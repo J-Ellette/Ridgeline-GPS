@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">Ridgeline GPS</string>
+    <string name="tab_explore">Explore</string>
+    <string name="tab_plan">Plan</string>
+    <string name="tab_record">Record</string>
+    <string name="tab_offline">Offline</string>
+    <string name="tab_profile">Profile</string>
 </resources>

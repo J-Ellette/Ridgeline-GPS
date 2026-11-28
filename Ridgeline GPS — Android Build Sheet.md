@@ -22,8 +22,8 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | Session | Status | Notes |
 | --- | --- | --- |
 | 1. Project setup | ✅ Done (Nov 28, 2026) | Package `com.jamesellette.trailmaster` (debug builds add `.debug`); min SDK 26, target SDK 37, compile SDK 37.2. Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21. Debug APK builds and launches on an API 37 emulator; APK: `app\build\outputs\apk\debug\app-debug.apk`. |
-| 2. Architecture skeleton | ⬜ Not started | |
-| 3. Design system | ⬜ Not started | |
+| 2. Architecture skeleton | ✅ Done (Nov 28, 2026) | 9 domain models, Room v1 (10 tables incl. FTS), 6 repositories + Hilt, type-safe bottom-bar navigation. 27 unit tests + 2 instrumented tests pass on the API 37 emulator. APK: `dist\session-02-debug.apk`. |
+| 3. Design system | ✅ Done (Nov 28, 2026) | `TrailMasterTheme` (light, dark, 2× high contrast), components, `UnitFormatter`, Units/Theme/High contrast settings on Profile. All unit tests, `ContrastTest`, `UnitsSettingTest` and `GalleryScreenshotTest` pass on the API 37 emulator. APK: `dist\session-03-debug.apk`. |
 | 4. CI, signing and release pipeline | ⬜ Not started | |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
@@ -99,18 +99,19 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 
 **Goal:** the bones every feature plugs into.
 
-- [ ] Domain models: `Trail`, `Route`, `Stage`, `Waypoint`, `Poi`, `Recording`, `TrackPoint`, `OfflineRegion`, `Hazard`
-- [ ] Room database, DAOs and migrations strategy
-- [ ] Repository interfaces + Hilt modules
-- [ ] Navigation graph with bottom bar: Explore, Plan, Record, Offline, Profile
+- [x] Domain models: `Trail`, `Route`, `Stage`, `Waypoint`, `Poi`, `Recording`, `TrackPoint`, `OfflineRegion`, `Hazard`
+- [x] Room database, DAOs and migrations strategy
+- [x] Repository interfaces + Hilt modules
+- [x] Navigation graph with bottom bar: Explore, Plan, Record, Offline, Profile
 
-**Target architecture (not implemented yet):**
+**Implemented:**
 - `:core:model`: all nine models plus `GeoPoint`, `BoundingBox` and the enums (difficulty, land manager, verification status, POI category and others). Includes `PolylineCodec`, which stores lines as compact encoded polylines at about 0.1 m precision.
 - `:core:database`: Room database at version 1 with 10 tables. That includes a trail full-text search table that Room keeps in sync automatically, so search already works offline (needed in Session 11). Track points are saved one row per GPS fix, and there is a lookup for unfinished recordings, both ready for Session 17's crash recovery. Deleting a route or recording also deletes its waypoints, stages or track points. The schema is exported to `core/database/schemas/`.
 - Migrations strategy: bump the version on every schema change, use Room's automatic migrations where possible and hand-written ones in `Migrations.ALL` otherwise. Never wipe the database to upgrade, because it holds user recordings that exist nowhere else.
 - `:core:data`: six repository interfaces with on-device Room implementations, wired up by a Hilt module that also supplies an injectable `Clock`. Search text is cleaned up before it reaches the full-text index.
-- Navigation: type-safe routes and a Material 3 bottom bar in `:app`. Each tab is an empty screen with a ViewModel that reads live data from its repository.
-- Tests: 14 DAO tests (Robolectric), polyline and search-query unit tests, and an instrumented `NavigationTest` that opens every tab.
+- Navigation: type-safe routes and a Material 3 bottom bar in `:app`. Each tab is an empty screen with a ViewModel that reads live data from its repository. Tab screens live in their feature modules: Explore in `:feature:map`, Plan in `:feature:planner`, Record in `:feature:record`, Offline in `:feature:offline`, Profile in `:feature:profile`.
+- Tests: 14 DAO tests (Robolectric), polyline, bounding-box and search-query unit tests, and an instrumented `NavigationTest` that opens every tab.
+- Build notes: KSP, Hilt, Room and kotlinx-serialization Gradle plugins are now applied. Robolectric runs on SDK 34, because SDK 35+ sandboxes need Java 21 and the build JDK is 17. Debug APKs for each session are copied to `dist\` (git-ignored).
 
 **Deferred:** an elevation profile column for route lines (Session 15, as a schema migration).
 
@@ -121,12 +122,12 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 
 **Goal:** an outdoor-ready look that reads in sunlight and with gloves.
 
-- [ ] Colour tokens (light, dark, high-contrast), type scale, spacing
-- [ ] Big touch targets (min 48 dp), one-handed reach for record controls
-- [ ] Core components: stat tile, trail card, elevation chip, difficulty badge, bottom sheet
-- [ ] Units setting wired through a formatter: imperial by default, with a metric option
+- [x] Colour tokens (light, dark, high-contrast), type scale, spacing
+- [x] Big touch targets (min 48 dp), one-handed reach for record controls
+- [x] Core components: stat tile, trail card, elevation chip, difficulty badge, bottom sheet
+- [x] Units setting wired through a formatter: imperial by default, with a metric option
 
-**Target design (not implemented yet):**
+**Implemented:**
 - **Theme (`:core:ui/theme`):** `TrailMasterTheme` with four fixed colour schemes: light, dark, light high-contrast and dark high-contrast. The palette is forest green, trail amber and water blue. Wallpaper-based colour is deliberately off, so map overlays look the same on every phone. Extra colour tokens cover difficulty, recording and elevation gain/loss. The `ContrastTest` unit test checks every text/background pair: at least 4.5:1 in the standard themes and 7:1 in high contrast.
 - **Type and spacing:** Material 3 type scale with heavier titles and labels, plus stat styles with even-width digits so live numbers don't jitter. A 4 dp spacing grid, and touch targets of 48 dp minimum, 64 dp large and 88 dp for the main record button.
 - **Units:** `UnitFormatter` in `:core:model` handles distance (switching to ft/m for short distances), elevation, pace, speed and durations. Imperial is the default. The choice is saved with DataStore (`UserPreferencesRepository`) and applied everywhere through the theme.
@@ -142,7 +143,9 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 - **Previews:** `DesignSystemGallery` previews in light, dark, both high-contrast themes, metric and 1.5× font size. `GalleryScreenshotTest` renders each gallery section on a device in each theme and saves PNGs.
 - **Tests:** formatter, preferences, contrast, and an instrumented check that switching units changes what's shown.
 
-**Deferred:** `RecordControls` isn't on the Record tab yet; it gets wired up with the recorder in Session 17. The empty tab screens from Session 2 still have some hard-coded English text, to move into string resources before Session 24.
+- **Build notes:** DataStore 1.3.0 added to the version catalog. `UserPreferencesRepository`'s unit test uses an in-memory DataStore, because the file-backed one can't replace its file on the Windows JVM; the instrumented `UnitsSettingTest` covers the real one on a device. Screenshots go to `Android/data/com.jamesellette.trailmaster.core.ui.test/files/gallery/`; pull them with `adb pull` after running with `-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true`. When both modules' instrumented tests run in one Gradle call, `:core:ui` sometimes reports "0 compatible devices"; run `:core:ui:connectedDebugAndroidTest` on its own if so.
+
+**Deferred:** `RecordControls` isn't on the Record tab yet; it gets wired up with the recorder in Session 17. Tab screen text is already in string resources (done in Session 2).
 
 **Delivers:** `:core:ui` with previews.
 **Done when:** components render in light and dark in Compose previews.

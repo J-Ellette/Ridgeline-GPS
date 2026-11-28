@@ -1,0 +1,57 @@
+package com.jamesellette.trailmaster.core.database
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import com.jamesellette.trailmaster.core.database.dao.HazardDao
+import com.jamesellette.trailmaster.core.database.dao.OfflineRegionDao
+import com.jamesellette.trailmaster.core.database.dao.PoiDao
+import com.jamesellette.trailmaster.core.database.dao.RecordingDao
+import com.jamesellette.trailmaster.core.database.dao.RouteDao
+import com.jamesellette.trailmaster.core.database.dao.TrailDao
+import com.jamesellette.trailmaster.core.database.entity.HazardEntity
+import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
+import com.jamesellette.trailmaster.core.database.entity.PoiEntity
+import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
+import com.jamesellette.trailmaster.core.database.entity.RouteEntity
+import com.jamesellette.trailmaster.core.database.entity.StageEntity
+import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailFtsEntity
+import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
+
+/**
+ * Migrations strategy: bump [version] on every schema change. Prefer Room auto-migrations
+ * (`autoMigrations = [AutoMigration(from = 1, to = 2)]`); write manual ones in [Migrations.ALL]
+ * when an auto-migration can't express the change. Never use destructive migration: this
+ * database holds user recordings that exist nowhere else.
+ */
+@Database(
+    version = 1,
+    exportSchema = true,
+    entities = [
+        TrailEntity::class,
+        TrailFtsEntity::class,
+        RouteEntity::class,
+        WaypointEntity::class,
+        StageEntity::class,
+        PoiEntity::class,
+        RecordingEntity::class,
+        TrackPointEntity::class,
+        OfflineRegionEntity::class,
+        HazardEntity::class,
+    ],
+)
+@TypeConverters(Converters::class)
+abstract class TrailMasterDatabase : RoomDatabase() {
+    abstract fun trailDao(): TrailDao
+    abstract fun routeDao(): RouteDao
+    abstract fun poiDao(): PoiDao
+    abstract fun recordingDao(): RecordingDao
+    abstract fun offlineRegionDao(): OfflineRegionDao
+    abstract fun hazardDao(): HazardDao
+
+    companion object {
+        const val NAME = "trailmaster.db"
+    }
+}

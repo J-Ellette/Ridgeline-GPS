@@ -1,0 +1,250 @@
+package com.jamesellette.trailmaster.core.database
+
+import com.jamesellette.trailmaster.core.database.dao.RouteWithDetails
+import com.jamesellette.trailmaster.core.database.entity.HazardEntity
+import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
+import com.jamesellette.trailmaster.core.database.entity.PoiEntity
+import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
+import com.jamesellette.trailmaster.core.database.entity.RouteEntity
+import com.jamesellette.trailmaster.core.database.entity.StageEntity
+import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailEntity
+import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
+import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.Hazard
+import com.jamesellette.trailmaster.core.model.OfflineRegion
+import com.jamesellette.trailmaster.core.model.Poi
+import com.jamesellette.trailmaster.core.model.PolylineCodec
+import com.jamesellette.trailmaster.core.model.Recording
+import com.jamesellette.trailmaster.core.model.Route
+import com.jamesellette.trailmaster.core.model.Stage
+import com.jamesellette.trailmaster.core.model.TrackPoint
+import com.jamesellette.trailmaster.core.model.Trail
+import com.jamesellette.trailmaster.core.model.Waypoint
+
+fun TrailEntity.asModel() = Trail(
+    id = id,
+    name = name,
+    description = description,
+    lengthMeters = lengthMeters,
+    ascentMeters = ascentMeters,
+    descentMeters = descentMeters,
+    shape = shape,
+    difficulty = difficulty,
+    landManager = landManager,
+    verificationStatus = verificationStatus,
+    start = GeoPoint(startLat, startLon),
+    bounds = BoundingBox(south, west, north, east),
+    geometry = PolylineCodec.decode(geometryPolyline),
+    isLongDistance = isLongDistance,
+    dogsAllowed = dogsAllowed,
+    permitRequired = permitRequired,
+    updatedAt = updatedAt,
+)
+
+fun Trail.asEntity() = TrailEntity(
+    id = id,
+    name = name,
+    description = description,
+    lengthMeters = lengthMeters,
+    ascentMeters = ascentMeters,
+    descentMeters = descentMeters,
+    shape = shape,
+    difficulty = difficulty,
+    landManager = landManager,
+    verificationStatus = verificationStatus,
+    startLat = start.latitude,
+    startLon = start.longitude,
+    south = bounds.south,
+    west = bounds.west,
+    north = bounds.north,
+    east = bounds.east,
+    geometryPolyline = PolylineCodec.encode(geometry),
+    isLongDistance = isLongDistance,
+    dogsAllowed = dogsAllowed,
+    permitRequired = permitRequired,
+    updatedAt = updatedAt,
+)
+
+/** Summary model without waypoints or stages, for lists. */
+fun RouteEntity.asModel() = Route(
+    id = id,
+    name = name,
+    routingMode = routingMode,
+    geometry = PolylineCodec.decode(geometryPolyline),
+    distanceMeters = distanceMeters,
+    ascentMeters = ascentMeters,
+    descentMeters = descentMeters,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+)
+
+fun RouteWithDetails.asModel() = route.asModel().copy(
+    waypoints = waypoints.sortedBy { it.order }.map { it.asModel() },
+    stages = stages.sortedBy { it.order }.map { it.asModel() },
+)
+
+fun Route.asEntity() = RouteEntity(
+    id = id,
+    name = name,
+    routingMode = routingMode,
+    geometryPolyline = PolylineCodec.encode(geometry),
+    distanceMeters = distanceMeters,
+    ascentMeters = ascentMeters,
+    descentMeters = descentMeters,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+)
+
+fun WaypointEntity.asModel() = Waypoint(
+    id = id,
+    routeId = routeId,
+    order = order,
+    point = GeoPoint(lat, lon, elevationMeters),
+    name = name,
+    poiId = poiId,
+)
+
+fun Waypoint.asEntity() = WaypointEntity(
+    id = id,
+    routeId = routeId,
+    order = order,
+    lat = point.latitude,
+    lon = point.longitude,
+    elevationMeters = point.elevationMeters,
+    name = name,
+    poiId = poiId,
+)
+
+fun StageEntity.asModel() = Stage(id, routeId, order, name, startWaypoint, endWaypoint, overnightPoiId)
+
+fun Stage.asEntity() = StageEntity(id, routeId, order, name, startWaypoint, endWaypoint, overnightPoiId)
+
+fun PoiEntity.asModel() = Poi(
+    id = id,
+    name = name,
+    category = category,
+    point = GeoPoint(lat, lon, elevationMeters),
+    description = description,
+    seasonalNotes = seasonalNotes,
+    updatedAt = updatedAt,
+)
+
+fun Poi.asEntity() = PoiEntity(
+    id = id,
+    name = name,
+    category = category,
+    lat = point.latitude,
+    lon = point.longitude,
+    elevationMeters = point.elevationMeters,
+    description = description,
+    seasonalNotes = seasonalNotes,
+    updatedAt = updatedAt,
+)
+
+fun RecordingEntity.asModel() = Recording(
+    id = id,
+    name = name,
+    status = status,
+    startedAt = startedAt,
+    endedAt = endedAt,
+    distanceMeters = distanceMeters,
+    movingTimeMillis = movingTimeMillis,
+    ascentMeters = ascentMeters,
+    descentMeters = descentMeters,
+    routeId = routeId,
+)
+
+fun Recording.asEntity() = RecordingEntity(
+    id = id,
+    name = name,
+    status = status,
+    startedAt = startedAt,
+    endedAt = endedAt,
+    distanceMeters = distanceMeters,
+    movingTimeMillis = movingTimeMillis,
+    ascentMeters = ascentMeters,
+    descentMeters = descentMeters,
+    routeId = routeId,
+)
+
+fun TrackPointEntity.asModel() = TrackPoint(
+    id = id,
+    recordingId = recordingId,
+    timestamp = timestamp,
+    point = GeoPoint(lat, lon, elevationMeters),
+    accuracyMeters = accuracyMeters,
+    speedMetersPerSecond = speedMetersPerSecond,
+    bearingDegrees = bearingDegrees,
+)
+
+fun TrackPoint.asEntity() = TrackPointEntity(
+    id = id,
+    recordingId = recordingId,
+    timestamp = timestamp,
+    lat = point.latitude,
+    lon = point.longitude,
+    elevationMeters = point.elevationMeters,
+    accuracyMeters = accuracyMeters,
+    speedMetersPerSecond = speedMetersPerSecond,
+    bearingDegrees = bearingDegrees,
+)
+
+fun OfflineRegionEntity.asModel() = OfflineRegion(
+    id = id,
+    name = name,
+    bounds = BoundingBox(south, west, north, east),
+    minZoom = minZoom,
+    maxZoom = maxZoom,
+    layerIds = layerIds,
+    status = status,
+    sizeBytes = sizeBytes,
+    downloadedBytes = downloadedBytes,
+    trailId = trailId,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+)
+
+fun OfflineRegion.asEntity() = OfflineRegionEntity(
+    id = id,
+    name = name,
+    south = bounds.south,
+    west = bounds.west,
+    north = bounds.north,
+    east = bounds.east,
+    minZoom = minZoom,
+    maxZoom = maxZoom,
+    layerIds = layerIds,
+    status = status,
+    sizeBytes = sizeBytes,
+    downloadedBytes = downloadedBytes,
+    trailId = trailId,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+)
+
+fun HazardEntity.asModel() = Hazard(
+    id = id,
+    type = type,
+    point = GeoPoint(lat, lon),
+    description = description,
+    reportedAt = reportedAt,
+    expiresAt = expiresAt,
+    confirmations = confirmations,
+    photoUrl = photoUrl,
+    synced = synced,
+)
+
+fun Hazard.asEntity() = HazardEntity(
+    id = id,
+    type = type,
+    lat = point.latitude,
+    lon = point.longitude,
+    description = description,
+    reportedAt = reportedAt,
+    expiresAt = expiresAt,
+    confirmations = confirmations,
+    photoUrl = photoUrl,
+    synced = synced,
+)

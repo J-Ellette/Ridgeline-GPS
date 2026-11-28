@@ -1,0 +1,30 @@
+package com.jamesellette.trailmaster.core.database.di
+
+import android.content.Context
+import androidx.room.Room
+import com.jamesellette.trailmaster.core.database.Migrations
+import com.jamesellette.trailmaster.core.database.TrailMasterDatabase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): TrailMasterDatabase =
+        Room.databaseBuilder(context, TrailMasterDatabase::class.java, TrailMasterDatabase.NAME)
+            .addMigrations(*Migrations.ALL)
+            .build()
+
+    @Provides fun trailDao(db: TrailMasterDatabase) = db.trailDao()
+    @Provides fun routeDao(db: TrailMasterDatabase) = db.routeDao()
+    @Provides fun poiDao(db: TrailMasterDatabase) = db.poiDao()
+    @Provides fun recordingDao(db: TrailMasterDatabase) = db.recordingDao()
+    @Provides fun offlineRegionDao(db: TrailMasterDatabase) = db.offlineRegionDao()
+    @Provides fun hazardDao(db: TrailMasterDatabase) = db.hazardDao()
+}

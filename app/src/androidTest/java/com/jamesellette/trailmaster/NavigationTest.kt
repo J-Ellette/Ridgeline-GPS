@@ -1,0 +1,53 @@
+package com.jamesellette.trailmaster
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.jamesellette.trailmaster.feature.map.EXPLORE_SCREEN_TAG
+import com.jamesellette.trailmaster.feature.offline.OFFLINE_SCREEN_TAG
+import com.jamesellette.trailmaster.feature.planner.PLAN_SCREEN_TAG
+import com.jamesellette.trailmaster.feature.profile.PROFILE_SCREEN_TAG
+import com.jamesellette.trailmaster.feature.record.RECORD_SCREEN_TAG
+import com.jamesellette.trailmaster.navigation.BOTTOM_BAR_TAG
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class NavigationTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun tab(label: String) =
+        compose.onNode(hasText(label) and hasAnyAncestor(hasTestTag(BOTTOM_BAR_TAG)), useUnmergedTree = true)
+
+    private fun tabItem(label: String) =
+        compose.onNode(hasAnyAncestor(hasTestTag(BOTTOM_BAR_TAG)) and hasText(label))
+
+    @Test
+    fun startsOnExplore() {
+        compose.onNode(hasTestTag(EXPLORE_SCREEN_TAG)).assertIsDisplayed()
+        tabItem("Explore").assertIsSelected()
+    }
+
+    @Test
+    fun everyTabOpens() {
+        val tabs = listOf(
+            "Plan" to PLAN_SCREEN_TAG,
+            "Record" to RECORD_SCREEN_TAG,
+            "Offline" to OFFLINE_SCREEN_TAG,
+            "Profile" to PROFILE_SCREEN_TAG,
+            "Explore" to EXPLORE_SCREEN_TAG,
+        )
+        for ((label, screenTag) in tabs) {
+            tab(label).performClick()
+            compose.onNode(hasTestTag(screenTag)).assertIsDisplayed()
+            tabItem(label).assertIsSelected()
+        }
+    }
+}

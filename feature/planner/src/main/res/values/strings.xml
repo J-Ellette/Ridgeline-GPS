@@ -1,0 +1,7 @@
+<resources>
+    <string name="plan_title">Plan</string>
+    <plurals name="plan_route_count">
+        <item quantity="one">%d planned route</item>
+        <item quantity="other">%d planned routes</item>
+    </plurals>
+</resources>

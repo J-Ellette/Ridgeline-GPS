@@ -1,0 +1,214 @@
+package com.jamesellette.trailmaster.core.database.dao
+
+import androidx.room.Dao
+import androidx.room.Embedded
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Relation
+import androidx.room.Transaction
+import androidx.room.Update
+import androidx.room.Upsert
+import com.jamesellette.trailmaster.core.database.entity.HazardEntity
+import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
+import com.jamesellette.trailmaster.core.database.entity.PoiEntity
+import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
+import com.jamesellette.trailmaster.core.database.entity.RouteEntity
+import com.jamesellette.trailmaster.core.database.entity.StageEntity
+import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailEntity
+import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
+import com.jamesellette.trailmaster.core.model.DownloadStatus
+import com.jamesellette.trailmaster.core.model.PoiCategory
+import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+
+@Dao
+interface TrailDao {
+    @Upsert
+    suspend fun upsert(trails: List<TrailEntity>)
+
+    @Query("SELECT * FROM trails WHERE id = :id")
+    fun observe(id: String): Flow<TrailEntity?>
+
+    @Query("SELECT COUNT(*) FROM trails")
+    fun observeCount(): Flow<Int>
+
+    /** [ftsQuery] must already be a safe FTS4 MATCH expression (see FtsQuery in :core:data). */
+    @Query(
+        """
+        SELECT trails.* FROM trails
+        JOIN trails_fts ON trails.rowid = trails_fts.rowid
+        WHERE trails_fts MATCH :ftsQuery
+        ORDER BY trails.name
+        LIMIT :limit
+        """,
+    )
+    fun search(ftsQuery: String, limit: Int): Flow<List<TrailEntity>>
+
+    /** Trails whose bounding box overlaps the given area. */
+    @Query(
+        """
+        SELECT * FROM trails
+        WHERE north >= :south AND south <= :north AND east >= :west AND west <= :east
+        ORDER BY name
+        LIMIT :limit
+        """,
+    )
+    fun inArea(south: Double, west: Double, north: Double, east: Double, limit: Int): Flow<List<TrailEntity>>
+
+    @Query("DELETE FROM trails WHERE id = :id")
+    suspend fun delete(id: String)
+}
+
+data class RouteWithDetails(
+    @Embedded val route: RouteEntity,
+    @Relation(parentColumn = "id", entityColumn = "route_id")
+    val waypoints: List<WaypointEntity>,
+    @Relation(parentColumn = "id", entityColumn = "route_id")
+    val stages: List<StageEntity>,
+)
+
+@Dao
+interface RouteDao {
+    @Insert
+    suspend fun insert(route: RouteEntity): Long
+
+    @Update
+    suspend fun update(route: RouteEntity)
+
+    @Insert
+    suspend fun insertWaypoints(waypoints: List<WaypointEntity>)
+
+    @Insert
+    suspend fun insertStages(stages: List<StageEntity>)
+
+    @Query("DELETE FROM waypoints WHERE route_id = :routeId")
+    suspend fun deleteWaypoints(routeId: Long)
+
+    @Query("DELETE FROM stages WHERE route_id = :routeId")
+    suspend fun deleteStages(routeId: Long)
+
+    /** Saves a route and replaces its waypoints and stages in one transaction. Returns the route ID. */
+    @Transaction
+    suspend fun save(route: RouteEntity, waypoints: List<WaypointEntity>, stages: List<StageEntity>): Long {
+        val id = if (route.id == 0L) insert(route) else route.id.also { update(route) }
+        deleteWaypoints(id)
+        deleteStages(id)
+        insertWaypoints(waypoints.map { it.copy(id = 0, routeId = id) })
+        insertStages(stages.map { it.copy(id = 0, routeId = id) })
+        return id
+    }
+
+    @Transaction
+    @Query("SELECT * FROM routes WHERE id = :id")
+    fun observe(id: Long): Flow<RouteWithDetails?>
+
+    @Query("SELECT * FROM routes ORDER BY updated_at DESC")
+    fun observeAll(): Flow<List<RouteEntity>>
+
+    /** Waypoints and stages are removed by ON DELETE CASCADE. */
+    @Query("DELETE FROM routes WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface PoiDao {
+    @Upsert
+    suspend fun upsert(pois: List<PoiEntity>)
+
+    @Query("SELECT * FROM pois WHERE id = :id")
+    fun observe(id: String): Flow<PoiEntity?>
+
+    @Query(
+        """
+        SELECT * FROM pois
+        WHERE lat BETWEEN :south AND :north AND lon BETWEEN :west AND :east
+        AND category IN (:categories)
+        """,
+    )
+    fun inArea(
+        south: Double,
+        west: Double,
+        north: Double,
+        east: Double,
+        categories: Collection<PoiCategory>,
+    ): Flow<List<PoiEntity>>
+}
+
+@Dao
+interface RecordingDao {
+    @Insert
+    suspend fun insert(recording: RecordingEntity): Long
+
+    @Update
+    suspend fun update(recording: RecordingEntity)
+
+    @Query("SELECT * FROM recordings WHERE id = :id")
+    fun observe(id: Long): Flow<RecordingEntity?>
+
+    @Query("SELECT * FROM recordings ORDER BY started_at DESC")
+    fun observeAll(): Flow<List<RecordingEntity>>
+
+    /** The most recent recording that never finished, e.g. after a crash or reboot. */
+    @Query("SELECT * FROM recordings WHERE status != 'FINISHED' ORDER BY started_at DESC LIMIT 1")
+    suspend fun findUnfinished(): RecordingEntity?
+
+    @Insert
+    suspend fun insertTrackPoint(point: TrackPointEntity): Long
+
+    @Query("SELECT * FROM track_points WHERE recording_id = :recordingId ORDER BY timestamp, id")
+    fun observeTrackPoints(recordingId: Long): Flow<List<TrackPointEntity>>
+
+    @Query("SELECT COUNT(*) FROM track_points WHERE recording_id = :recordingId")
+    suspend fun trackPointCount(recordingId: Long): Int
+
+    /** Track points are removed by ON DELETE CASCADE. */
+    @Query("DELETE FROM recordings WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface OfflineRegionDao {
+    @Insert
+    suspend fun insert(region: OfflineRegionEntity): Long
+
+    @Query("SELECT * FROM offline_regions ORDER BY created_at DESC")
+    fun observeAll(): Flow<List<OfflineRegionEntity>>
+
+    @Query("SELECT * FROM offline_regions WHERE id = :id")
+    fun observe(id: Long): Flow<OfflineRegionEntity?>
+
+    @Query(
+        """
+        UPDATE offline_regions
+        SET status = :status, downloaded_bytes = :downloadedBytes, updated_at = :updatedAt
+        WHERE id = :id
+        """,
+    )
+    suspend fun updateProgress(id: Long, status: DownloadStatus, downloadedBytes: Long, updatedAt: Instant)
+
+    @Query("DELETE FROM offline_regions WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface HazardDao {
+    @Upsert
+    suspend fun upsert(hazards: List<HazardEntity>)
+
+    @Query(
+        """
+        SELECT * FROM hazards
+        WHERE expires_at > :now
+        AND lat BETWEEN :south AND :north AND lon BETWEEN :west AND :east
+        ORDER BY reported_at DESC
+        """,
+    )
+    fun activeInArea(now: Instant, south: Double, west: Double, north: Double, east: Double): Flow<List<HazardEntity>>
+
+    @Query("SELECT * FROM hazards WHERE synced = 0")
+    suspend fun unsynced(): List<HazardEntity>
+
+    @Query("DELETE FROM hazards WHERE expires_at <= :now")
+    suspend fun deleteExpired(now: Instant): Int
+}

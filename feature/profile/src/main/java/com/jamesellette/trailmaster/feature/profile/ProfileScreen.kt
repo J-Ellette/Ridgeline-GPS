@@ -1,0 +1,166 @@
+package com.jamesellette.trailmaster.feature.profile
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jamesellette.trailmaster.core.model.Measurement
+import com.jamesellette.trailmaster.core.model.ThemeMode
+import com.jamesellette.trailmaster.core.model.UnitSystem
+import com.jamesellette.trailmaster.core.ui.component.StatTile
+import com.jamesellette.trailmaster.core.ui.theme.Spacing
+import com.jamesellette.trailmaster.core.ui.theme.TouchTarget
+import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
+
+const val PROFILE_SCREEN_TAG = "screen:profile"
+
+@Composable
+fun ProfileScreen(
+    modifier: Modifier = Modifier,
+    viewModel: ProfileViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ProfileContent(
+        state = state,
+        onUnitSystem = viewModel::setUnitSystem,
+        onThemeMode = viewModel::setThemeMode,
+        onHighContrast = viewModel::setHighContrast,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun ProfileContent(
+    state: ProfileUiState,
+    onUnitSystem: (UnitSystem) -> Unit,
+    onThemeMode: (ThemeMode) -> Unit,
+    onHighContrast: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val units = TrailTheme.units
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .testTag(PROFILE_SCREEN_TAG)
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = Spacing.l),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        Text(
+            stringResource(R.string.profile_title),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier
+                .padding(horizontal = Spacing.l)
+                .semantics { heading() },
+        )
+        Row(Modifier.padding(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            StatTile(
+                label = stringResource(R.string.profile_finished_hikes),
+                value = Measurement(state.finishedHikes.toString(), ""),
+                modifier = Modifier.weight(1f),
+            )
+            StatTile(
+                label = stringResource(R.string.profile_total_distance),
+                value = units.distance(state.totalDistanceMeters),
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        SectionHeader(stringResource(R.string.settings_units))
+        Column(Modifier.selectableGroup()) {
+            OptionRow(stringResource(R.string.settings_units_imperial), state.preferences.unitSystem == UnitSystem.IMPERIAL) {
+                onUnitSystem(UnitSystem.IMPERIAL)
+            }
+            OptionRow(stringResource(R.string.settings_units_metric), state.preferences.unitSystem == UnitSystem.METRIC) {
+                onUnitSystem(UnitSystem.METRIC)
+            }
+        }
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
+
+        SectionHeader(stringResource(R.string.settings_theme))
+        Column(Modifier.selectableGroup()) {
+            OptionRow(stringResource(R.string.settings_theme_system), state.preferences.themeMode == ThemeMode.SYSTEM) {
+                onThemeMode(ThemeMode.SYSTEM)
+            }
+            OptionRow(stringResource(R.string.settings_theme_light), state.preferences.themeMode == ThemeMode.LIGHT) {
+                onThemeMode(ThemeMode.LIGHT)
+            }
+            OptionRow(stringResource(R.string.settings_theme_dark), state.preferences.themeMode == ThemeMode.DARK) {
+                onThemeMode(ThemeMode.DARK)
+            }
+        }
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = TouchTarget.large)
+                .toggleable(value = state.preferences.highContrast, role = Role.Switch, onValueChange = onHighContrast)
+                .padding(horizontal = Spacing.l),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_high_contrast), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.settings_high_contrast_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = state.preferences.highContrast, onCheckedChange = null)
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .padding(horizontal = Spacing.l)
+            .padding(top = Spacing.m)
+            .semantics { heading() },
+    )
+}
+
+@Composable
+private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = TouchTarget.min)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = Spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
+}

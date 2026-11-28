@@ -1,0 +1,58 @@
+package com.jamesellette.trailmaster.core.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.jamesellette.trailmaster.core.data.repository.DataStoreUserPreferencesRepository
+import com.jamesellette.trailmaster.core.model.ThemeMode
+import com.jamesellette.trailmaster.core.model.UnitSystem
+import com.jamesellette.trailmaster.core.model.UserPreferences
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/**
+ * Uses an in-memory DataStore: the file-backed one can't replace its file on the Windows JVM
+ * (it works on Android, and the instrumented UnitsSettingTest covers the real store).
+ */
+class UserPreferencesRepositoryTest {
+    private class InMemoryDataStore : DataStore<Preferences> {
+        private val state = MutableStateFlow(emptyPreferences())
+        private val mutex = Mutex()
+        override val data: Flow<Preferences> = state
+        override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+            mutex.withLock { transform(state.value).also { state.value = it } }
+    }
+
+    private fun newStore(): DataStore<Preferences> = InMemoryDataStore()
+
+    @Test
+    fun defaultsAreImperialSystemThemeNoHighContrast() = runTest {
+        val repo = DataStoreUserPreferencesRepository(newStore())
+        assertEquals(UserPreferences(UnitSystem.IMPERIAL, ThemeMode.SYSTEM, false), repo.preferences.first())
+    }
+
+    @Test
+    fun changesArePersisted() = runTest {
+        val repo = DataStoreUserPreferencesRepository(newStore())
+        repo.setUnitSystem(UnitSystem.METRIC)
+        repo.setThemeMode(ThemeMode.DARK)
+        repo.setHighContrast(true)
+        assertEquals(UserPreferences(UnitSystem.METRIC, ThemeMode.DARK, true), repo.preferences.first())
+    }
+
+    @Test
+    fun unknownStoredValueFallsBackToDefault() = runTest {
+        val store = newStore()
+        store.edit { it[stringPreferencesKey("unit_system")] = "NAUTICAL" }
+        val repo = DataStoreUserPreferencesRepository(store)
+        assertEquals(UnitSystem.IMPERIAL, repo.preferences.first().unitSystem)
+    }
+}

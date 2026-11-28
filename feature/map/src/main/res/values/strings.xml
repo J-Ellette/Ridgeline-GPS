@@ -1,0 +1,7 @@
+<resources>
+    <string name="explore_title">Explore</string>
+    <plurals name="explore_trail_count">
+        <item quantity="one">%d trail saved on this device</item>
+        <item quantity="other">%d trails saved on this device</item>
+    </plurals>
+</resources>

@@ -1,0 +1,124 @@
+package com.jamesellette.trailmaster.core.model
+
+import java.time.Instant
+
+/** A trail from our trail API. IDs are server-assigned strings. */
+data class Trail(
+    val id: String,
+    val name: String,
+    val description: String = "",
+    val lengthMeters: Double,
+    val ascentMeters: Double,
+    val descentMeters: Double,
+    val shape: TrailShape,
+    val difficulty: Difficulty,
+    val landManager: LandManager = LandManager.UNKNOWN,
+    val verificationStatus: VerificationStatus = VerificationStatus.UNVERIFIED,
+    val start: GeoPoint,
+    val bounds: BoundingBox,
+    val geometry: List<GeoPoint> = emptyList(),
+    val isLongDistance: Boolean = false,
+    val dogsAllowed: Boolean? = null,
+    val permitRequired: Boolean = false,
+    val updatedAt: Instant,
+)
+
+/** A user-planned route. Local IDs are 0 until saved. */
+data class Route(
+    val id: Long = 0,
+    val name: String,
+    val routingMode: RoutingMode = RoutingMode.SNAP_TO_TRAILS,
+    val geometry: List<GeoPoint> = emptyList(),
+    val distanceMeters: Double = 0.0,
+    val ascentMeters: Double = 0.0,
+    val descentMeters: Double = 0.0,
+    val waypoints: List<Waypoint> = emptyList(),
+    val stages: List<Stage> = emptyList(),
+    val createdAt: Instant,
+    val updatedAt: Instant,
+)
+
+data class Waypoint(
+    val id: Long = 0,
+    val routeId: Long = 0,
+    /** Position of this waypoint along the route, starting at 0. */
+    val order: Int,
+    val point: GeoPoint,
+    val name: String? = null,
+    val poiId: String? = null,
+)
+
+/** One day of a multi-day route, spanning waypoint indexes [startWaypoint]..[endWaypoint]. */
+data class Stage(
+    val id: Long = 0,
+    val routeId: Long = 0,
+    val order: Int,
+    val name: String,
+    val startWaypoint: Int,
+    val endWaypoint: Int,
+    val overnightPoiId: String? = null,
+)
+
+data class Poi(
+    val id: String,
+    val name: String,
+    val category: PoiCategory,
+    val point: GeoPoint,
+    val description: String = "",
+    val seasonalNotes: String? = null,
+    val updatedAt: Instant,
+)
+
+data class Recording(
+    val id: Long = 0,
+    val name: String,
+    val status: RecordingStatus,
+    val startedAt: Instant,
+    val endedAt: Instant? = null,
+    val distanceMeters: Double = 0.0,
+    val movingTimeMillis: Long = 0,
+    val ascentMeters: Double = 0.0,
+    val descentMeters: Double = 0.0,
+    /** The planned route being followed, if any. */
+    val routeId: Long? = null,
+)
+
+/** One GPS fix. Stored one row per fix as it arrives, so nothing is lost on a crash. */
+data class TrackPoint(
+    val id: Long = 0,
+    val recordingId: Long,
+    val timestamp: Instant,
+    val point: GeoPoint,
+    val accuracyMeters: Float? = null,
+    val speedMetersPerSecond: Float? = null,
+    val bearingDegrees: Float? = null,
+)
+
+data class OfflineRegion(
+    val id: Long = 0,
+    val name: String,
+    val bounds: BoundingBox,
+    val minZoom: Int,
+    val maxZoom: Int,
+    val layerIds: List<String>,
+    val status: DownloadStatus = DownloadStatus.QUEUED,
+    val sizeBytes: Long = 0,
+    val downloadedBytes: Long = 0,
+    /** Set when the region is a trail corridor download. */
+    val trailId: String? = null,
+    val createdAt: Instant,
+    val updatedAt: Instant,
+)
+
+data class Hazard(
+    val id: String,
+    val type: HazardType,
+    val point: GeoPoint,
+    val description: String = "",
+    val reportedAt: Instant,
+    val expiresAt: Instant,
+    val confirmations: Int = 0,
+    val photoUrl: String? = null,
+    /** False until the report has been uploaded to the backend. */
+    val synced: Boolean = false,
+)

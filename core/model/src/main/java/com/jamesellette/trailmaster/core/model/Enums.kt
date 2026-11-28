@@ -1,0 +1,43 @@
+package com.jamesellette.trailmaster.core.model
+
+enum class Difficulty { EASY, MODERATE, HARD, STRENUOUS }
+
+enum class TrailShape { LOOP, OUT_AND_BACK, POINT_TO_POINT }
+
+enum class LandManager {
+    NATIONAL_PARK,
+    NATIONAL_FOREST,
+    BLM,
+    STATE_PARK,
+    FISH_AND_WILDLIFE,
+    LOCAL_PARK,
+    PRIVATE,
+    OTHER,
+    UNKNOWN,
+}
+
+/** Trails start unverified; an agency-data match starts as [VERIFIED]. */
+enum class VerificationStatus { UNVERIFIED, COMMUNITY_CHECKED, VERIFIED }
+
+enum class PoiCategory {
+    DRINKING_WATER,
+    SPRING,
+    BACKCOUNTRY_CAMPSITE,
+    SHELTER,
+    FIRE_LOOKOUT,
+    RANGER_STATION,
+    TRAILHEAD_PARKING,
+    VIEWPOINT,
+    PEAK,
+    RESUPPLY_TOWN,
+    LODGING,
+    TOILET,
+}
+
+enum class RoutingMode { SNAP_TO_TRAILS, SNAP_TO_ROADS, STRAIGHT_LINE }
+
+enum class RecordingStatus { RECORDING, PAUSED, FINISHED }
+
+enum class HazardType { WASHOUT, CLOSURE, BLOWDOWN, SNOW, BEAR_ACTIVITY, WILDFIRE, OTHER }
+
+enum class DownloadStatus { QUEUED, DOWNLOADING, PAUSED, COMPLETE, FAILED }

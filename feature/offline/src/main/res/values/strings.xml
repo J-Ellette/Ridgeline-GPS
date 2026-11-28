@@ -1,0 +1,7 @@
+<resources>
+    <string name="offline_title">Offline</string>
+    <plurals name="offline_region_count">
+        <item quantity="one">%d downloaded map area</item>
+        <item quantity="other">%d downloaded map areas</item>
+    </plurals>
+</resources>

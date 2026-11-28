@@ -1,0 +1,7 @@
+<resources>
+    <string name="record_title">Record</string>
+    <plurals name="record_recording_count">
+        <item quantity="one">%d recorded hike</item>
+        <item quantity="other">%d recorded hikes</item>
+    </plurals>
+</resources>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="profile_title">Profile</string>
+    <string name="profile_finished_hikes">Finished hikes</string>
+    <string name="profile_total_distance">Total distance</string>
+
+    <string name="settings_units">Units</string>
+    <string name="settings_units_imperial">Imperial (mi, ft)</string>
+    <string name="settings_units_metric">Metric (km, m)</string>
+
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_high_contrast">High contrast</string>
+    <string name="settings_high_contrast_summary">Sunlight mode: stronger colours for bright light</string>
+</resources>

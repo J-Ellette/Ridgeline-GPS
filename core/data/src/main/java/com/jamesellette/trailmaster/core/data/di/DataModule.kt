@@ -1,0 +1,39 @@
+package com.jamesellette.trailmaster.core.data.di
+
+import com.jamesellette.trailmaster.core.data.repository.HazardRepository
+import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
+import com.jamesellette.trailmaster.core.data.repository.PoiRepository
+import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
+import com.jamesellette.trailmaster.core.data.repository.RoomHazardRepository
+import com.jamesellette.trailmaster.core.data.repository.RoomOfflineRegionRepository
+import com.jamesellette.trailmaster.core.data.repository.RoomPoiRepository
+import com.jamesellette.trailmaster.core.data.repository.RoomRecordingRepository
+import com.jamesellette.trailmaster.core.data.repository.RoomRouteRepository
+import com.jamesellette.trailmaster.core.data.repository.RoomTrailRepository
+import com.jamesellette.trailmaster.core.data.repository.RouteRepository
+import com.jamesellette.trailmaster.core.data.repository.TrailRepository
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import java.time.Clock
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class DataModule {
+    @Binds @Singleton abstract fun trails(impl: RoomTrailRepository): TrailRepository
+    @Binds @Singleton abstract fun routes(impl: RoomRouteRepository): RouteRepository
+    @Binds @Singleton abstract fun pois(impl: RoomPoiRepository): PoiRepository
+    @Binds @Singleton abstract fun recordings(impl: RoomRecordingRepository): RecordingRepository
+    @Binds @Singleton abstract fun offlineRegions(impl: RoomOfflineRegionRepository): OfflineRegionRepository
+    @Binds @Singleton abstract fun hazards(impl: RoomHazardRepository): HazardRepository
+
+    companion object {
+        /** Injectable so tests can fix the time. */
+        @Provides
+        @Singleton
+        fun clock(): Clock = Clock.systemUTC()
+    }
+}

@@ -1,0 +1,55 @@
+<resources>
+    <!-- Difficulty -->
+    <string name="difficulty_easy">Easy</string>
+    <string name="difficulty_moderate">Moderate</string>
+    <string name="difficulty_hard">Hard</string>
+    <string name="difficulty_strenuous">Strenuous</string>
+    <string name="difficulty_description">Difficulty: %1$s, %2$d of %3$d</string>
+
+    <!-- Trail shape -->
+    <string name="shape_loop">Loop</string>
+    <string name="shape_out_and_back">Out and back</string>
+    <string name="shape_point_to_point">Point to point</string>
+
+    <!-- Land manager -->
+    <string name="land_national_park">National Park</string>
+    <string name="land_national_forest">National Forest</string>
+    <string name="land_blm">BLM land</string>
+    <string name="land_state_park">State park</string>
+    <string name="land_fish_and_wildlife">Wildlife refuge</string>
+    <string name="land_local_park">Local park</string>
+    <string name="land_private">Private land</string>
+    <string name="land_other">Other public land</string>
+    <string name="land_unknown">Land manager unknown</string>
+
+    <!-- Trail card -->
+    <string name="trail_verified">Verified trail</string>
+    <string name="trail_card_description">%1$s. %2$s. %3$s, %4$s, %5$s gain. %6$s.</string>
+
+    <!-- Stats and elevation -->
+    <string name="stat_description">%1$s: %2$s</string>
+    <string name="elevation_gain_loss_description">Elevation gain %1$s, loss %2$s</string>
+    <string name="elevation_gain_description">Elevation gain %1$s</string>
+
+    <!-- Record controls -->
+    <string name="record_start">Start recording</string>
+    <string name="record_pause">Pause recording</string>
+    <string name="record_resume">Resume recording</string>
+    <string name="record_stop">Stop and save recording</string>
+
+    <!-- Design system gallery (previews and screenshot tests) -->
+    <string name="gallery_colors">Colours</string>
+    <string name="gallery_type">Type</string>
+    <string name="gallery_stats">Stat tiles</string>
+    <string name="gallery_trail_cards">Trail cards</string>
+    <string name="gallery_badges">Difficulty and elevation</string>
+    <string name="gallery_record_controls">Record controls</string>
+    <string name="gallery_bottom_sheet">Bottom sheet</string>
+    <string name="gallery_sheet_body">Sheets hold layer pickers, POI details and download options.</string>
+    <string name="stat_distance">Distance</string>
+    <string name="stat_moving_time">Moving time</string>
+    <string name="stat_pace">Pace</string>
+    <string name="stat_ascent">Ascent</string>
+    <string name="stat_elevation">Elevation</string>
+    <string name="stat_total_distance">Total distance</string>
+</resources>

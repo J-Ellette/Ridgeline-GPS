@@ -1,0 +1,4 @@
+<resources>
+    <!-- Matches the Compose dark background (DarkColors.background). -->
+    <color name="window_background">#FF111411</color>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <!-- Matches the Compose light background (LightColors.background). -->
+    <color name="window_background">#FFFBFDF7</color>
+</resources>

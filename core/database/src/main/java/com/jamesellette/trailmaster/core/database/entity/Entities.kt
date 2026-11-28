@@ -1,0 +1,199 @@
+package com.jamesellette.trailmaster.core.database.entity
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Fts4
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.jamesellette.trailmaster.core.model.Difficulty
+import com.jamesellette.trailmaster.core.model.DownloadStatus
+import com.jamesellette.trailmaster.core.model.HazardType
+import com.jamesellette.trailmaster.core.model.LandManager
+import com.jamesellette.trailmaster.core.model.PoiCategory
+import com.jamesellette.trailmaster.core.model.RecordingStatus
+import com.jamesellette.trailmaster.core.model.RoutingMode
+import com.jamesellette.trailmaster.core.model.TrailShape
+import com.jamesellette.trailmaster.core.model.VerificationStatus
+import java.time.Instant
+
+// Lines are stored as encoded polylines (PolylineCodec, ~0.1 m precision) to keep rows small.
+// Bounding boxes are stored as four indexed columns so area queries stay cheap.
+
+@Entity(
+    tableName = "trails",
+    indices = [Index("start_lat", "start_lon"), Index("north", "south", "east", "west")],
+)
+data class TrailEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val description: String,
+    @ColumnInfo(name = "length_m") val lengthMeters: Double,
+    @ColumnInfo(name = "ascent_m") val ascentMeters: Double,
+    @ColumnInfo(name = "descent_m") val descentMeters: Double,
+    val shape: TrailShape,
+    val difficulty: Difficulty,
+    @ColumnInfo(name = "land_manager") val landManager: LandManager,
+    @ColumnInfo(name = "verification_status") val verificationStatus: VerificationStatus,
+    @ColumnInfo(name = "start_lat") val startLat: Double,
+    @ColumnInfo(name = "start_lon") val startLon: Double,
+    val south: Double,
+    val west: Double,
+    val north: Double,
+    val east: Double,
+    @ColumnInfo(name = "geometry_polyline") val geometryPolyline: String,
+    @ColumnInfo(name = "is_long_distance") val isLongDistance: Boolean,
+    @ColumnInfo(name = "dogs_allowed") val dogsAllowed: Boolean?,
+    @ColumnInfo(name = "permit_required") val permitRequired: Boolean,
+    @ColumnInfo(name = "updated_at") val updatedAt: Instant,
+)
+
+/** Full-text index over trails. External content, so Room keeps it in sync with triggers. */
+@Fts4(contentEntity = TrailEntity::class)
+@Entity(tableName = "trails_fts")
+data class TrailFtsEntity(
+    val name: String,
+    val description: String,
+)
+
+@Entity(tableName = "routes")
+data class RouteEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    @ColumnInfo(name = "routing_mode") val routingMode: RoutingMode,
+    @ColumnInfo(name = "geometry_polyline") val geometryPolyline: String,
+    @ColumnInfo(name = "distance_m") val distanceMeters: Double,
+    @ColumnInfo(name = "ascent_m") val ascentMeters: Double,
+    @ColumnInfo(name = "descent_m") val descentMeters: Double,
+    @ColumnInfo(name = "created_at") val createdAt: Instant,
+    @ColumnInfo(name = "updated_at") val updatedAt: Instant,
+)
+
+@Entity(
+    tableName = "waypoints",
+    foreignKeys = [
+        ForeignKey(
+            entity = RouteEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["route_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["route_id", "sort_order"], unique = true)],
+)
+data class WaypointEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "route_id") val routeId: Long,
+    @ColumnInfo(name = "sort_order") val order: Int,
+    val lat: Double,
+    val lon: Double,
+    @ColumnInfo(name = "elevation_m") val elevationMeters: Double?,
+    val name: String?,
+    @ColumnInfo(name = "poi_id") val poiId: String?,
+)
+
+@Entity(
+    tableName = "stages",
+    foreignKeys = [
+        ForeignKey(
+            entity = RouteEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["route_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["route_id", "sort_order"], unique = true)],
+)
+data class StageEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "route_id") val routeId: Long,
+    @ColumnInfo(name = "sort_order") val order: Int,
+    val name: String,
+    @ColumnInfo(name = "start_waypoint") val startWaypoint: Int,
+    @ColumnInfo(name = "end_waypoint") val endWaypoint: Int,
+    @ColumnInfo(name = "overnight_poi_id") val overnightPoiId: String?,
+)
+
+@Entity(tableName = "pois", indices = [Index("lat", "lon"), Index("category")])
+data class PoiEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val category: PoiCategory,
+    val lat: Double,
+    val lon: Double,
+    @ColumnInfo(name = "elevation_m") val elevationMeters: Double?,
+    val description: String,
+    @ColumnInfo(name = "seasonal_notes") val seasonalNotes: String?,
+    @ColumnInfo(name = "updated_at") val updatedAt: Instant,
+)
+
+@Entity(tableName = "recordings", indices = [Index("status")])
+data class RecordingEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val status: RecordingStatus,
+    @ColumnInfo(name = "started_at") val startedAt: Instant,
+    @ColumnInfo(name = "ended_at") val endedAt: Instant?,
+    @ColumnInfo(name = "distance_m") val distanceMeters: Double,
+    @ColumnInfo(name = "moving_time_ms") val movingTimeMillis: Long,
+    @ColumnInfo(name = "ascent_m") val ascentMeters: Double,
+    @ColumnInfo(name = "descent_m") val descentMeters: Double,
+    @ColumnInfo(name = "route_id") val routeId: Long?,
+)
+
+@Entity(
+    tableName = "track_points",
+    foreignKeys = [
+        ForeignKey(
+            entity = RecordingEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["recording_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("recording_id", "timestamp")],
+)
+data class TrackPointEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "recording_id") val recordingId: Long,
+    val timestamp: Instant,
+    val lat: Double,
+    val lon: Double,
+    @ColumnInfo(name = "elevation_m") val elevationMeters: Double?,
+    @ColumnInfo(name = "accuracy_m") val accuracyMeters: Float?,
+    @ColumnInfo(name = "speed_mps") val speedMetersPerSecond: Float?,
+    @ColumnInfo(name = "bearing_deg") val bearingDegrees: Float?,
+)
+
+@Entity(tableName = "offline_regions")
+data class OfflineRegionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val south: Double,
+    val west: Double,
+    val north: Double,
+    val east: Double,
+    @ColumnInfo(name = "min_zoom") val minZoom: Int,
+    @ColumnInfo(name = "max_zoom") val maxZoom: Int,
+    @ColumnInfo(name = "layer_ids") val layerIds: List<String>,
+    val status: DownloadStatus,
+    @ColumnInfo(name = "size_bytes") val sizeBytes: Long,
+    @ColumnInfo(name = "downloaded_bytes") val downloadedBytes: Long,
+    @ColumnInfo(name = "trail_id") val trailId: String?,
+    @ColumnInfo(name = "created_at") val createdAt: Instant,
+    @ColumnInfo(name = "updated_at") val updatedAt: Instant,
+)
+
+@Entity(tableName = "hazards", indices = [Index("lat", "lon"), Index("expires_at")])
+data class HazardEntity(
+    @PrimaryKey val id: String,
+    val type: HazardType,
+    val lat: Double,
+    val lon: Double,
+    val description: String,
+    @ColumnInfo(name = "reported_at") val reportedAt: Instant,
+    @ColumnInfo(name = "expires_at") val expiresAt: Instant,
+    val confirmations: Int,
+    @ColumnInfo(name = "photo_url") val photoUrl: String?,
+    val synced: Boolean,
+)
