@@ -21,12 +21,12 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 
 | Session | Status | Notes |
 | --- | --- | --- |
-| 1. Project setup | ✅ Done (Nov 27, 2026) | Package `com.jamesellette.trailmaster` (debug builds add `.debug`). Min SDK 26, target/compile SDK 37, Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21. Licence: proprietary, all rights reserved. Commit `7edf3db` on `main`. |
-| 2. Architecture skeleton | ✅ Done (Nov 27, 2026) | 14 DAO tests pass on Robolectric; instrumented test opens every tab on an API 37 emulator. Merged to `main`, tag `session-02`. |
-| 3. Design system | ✅ Done (Nov 28, 2026) | Components render in light, dark and both high-contrast themes (screenshots from the emulator); WCAG contrast checks pass. Branch `session-03-design-system`. |
-| 4. CI, signing and release pipeline | 🟡 Built, awaiting first CI run (Nov 28, 2026) | Signed release APK/AAB build and run locally. Repo: `J-Ellette/Ridgeline-GPS` (private). Done once the GitHub secrets are added and the CI-built APK installs on a phone. |
+| 1. Project setup | ✅ Done (Nov 28, 2026) | Package `com.jamesellette.trailmaster` (debug builds add `.debug`); min SDK 26, target SDK 37, compile SDK 37.2. Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21. Debug APK builds and launches on an API 37 emulator; APK: `app\build\outputs\apk\debug\app-debug.apk`. |
+| 2. Architecture skeleton | ⬜ Not started | |
+| 3. Design system | ⬜ Not started | |
+| 4. CI, signing and release pipeline | ⬜ Not started | |
 
-**How to use this sheet:** do one session at a time, in order. Each session lists a goal, the tasks, what it delivers and how to know it is done. A session is roughly 2 to 4 focused hours with Claude. Don't start the next session until the current one passes its "Done when" checks on a real device.
+**How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
 ## Tech stack and architecture
 
@@ -90,21 +90,21 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 - [x] Add Compose, Hilt, Room, coroutines, MapLibre, WorkManager dependencies
 - [x] Set up the git repo, `.gitignore`, README, licence
 
-**Implemented:** `com.jamesellette.trailmaster`, all 14 modules, shared Gradle setup in `build-logic/` convention plugins, versions pinned in `gradle/libs.versions.toml`, `.gitattributes` for line endings, proprietary `LICENSE`. Verified: `assembleDebug` passes and the app launches on the emulator. Still to do: install on a real phone.
+**Implemented:** `com.jamesellette.trailmaster`, all 14 modules, Gradle Kotlin DSL, Gradle 9.9.3 wrapper, and pinned dependencies in `gradle/libs.versions.toml`. Android modules use AGP built-in Kotlin; debug builds use the `.debug` application ID suffix. The repository has a `.gitignore`, README, `.gitattributes`, and proprietary `LICENSE`. Verified: `.\gradlew.bat assembleDebug` passes, and the debug APK installs and launches on an API 37 emulator. A real-phone install remains optional follow-up.
 
 **Delivers:** an empty app that runs on a device or emulator.
-**Done when:** `./gradlew assembleDebug` passes and the app launches.
+**Done when:** `.\gradlew.bat assembleDebug` passes and the app launches on a device or emulator.
 
 ### Session 2: Architecture skeleton
 
 **Goal:** the bones every feature plugs into.
 
-- [x] Domain models: `Trail`, `Route`, `Stage`, `Waypoint`, `Poi`, `Recording`, `TrackPoint`, `OfflineRegion`, `Hazard`
-- [x] Room database, DAOs and migrations strategy
-- [x] Repository interfaces + Hilt modules
-- [x] Navigation graph with bottom bar: Explore, Plan, Record, Offline, Profile
+- [ ] Domain models: `Trail`, `Route`, `Stage`, `Waypoint`, `Poi`, `Recording`, `TrackPoint`, `OfflineRegion`, `Hazard`
+- [ ] Room database, DAOs and migrations strategy
+- [ ] Repository interfaces + Hilt modules
+- [ ] Navigation graph with bottom bar: Explore, Plan, Record, Offline, Profile
 
-**Implemented:**
+**Target architecture (not implemented yet):**
 - `:core:model`: all nine models plus `GeoPoint`, `BoundingBox` and the enums (difficulty, land manager, verification status, POI category and others). Includes `PolylineCodec`, which stores lines as compact encoded polylines at about 0.1 m precision.
 - `:core:database`: Room database at version 1 with 10 tables. That includes a trail full-text search table that Room keeps in sync automatically, so search already works offline (needed in Session 11). Track points are saved one row per GPS fix, and there is a lookup for unfinished recordings, both ready for Session 17's crash recovery. Deleting a route or recording also deletes its waypoints, stages or track points. The schema is exported to `core/database/schemas/`.
 - Migrations strategy: bump the version on every schema change, use Room's automatic migrations where possible and hand-written ones in `Migrations.ALL` otherwise. Never wipe the database to upgrade, because it holds user recordings that exist nowhere else.
@@ -121,12 +121,12 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 
 **Goal:** an outdoor-ready look that reads in sunlight and with gloves.
 
-- [x] Colour tokens (light, dark, high-contrast), type scale, spacing
-- [x] Big touch targets (min 48 dp), one-handed reach for record controls
-- [x] Core components: stat tile, trail card, elevation chip, difficulty badge, bottom sheet
-- [x] Units setting wired through a formatter: imperial by default, with a metric option
+- [ ] Colour tokens (light, dark, high-contrast), type scale, spacing
+- [ ] Big touch targets (min 48 dp), one-handed reach for record controls
+- [ ] Core components: stat tile, trail card, elevation chip, difficulty badge, bottom sheet
+- [ ] Units setting wired through a formatter: imperial by default, with a metric option
 
-**Implemented:**
+**Target design (not implemented yet):**
 - **Theme (`:core:ui/theme`):** `TrailMasterTheme` with four fixed colour schemes: light, dark, light high-contrast and dark high-contrast. The palette is forest green, trail amber and water blue. Wallpaper-based colour is deliberately off, so map overlays look the same on every phone. Extra colour tokens cover difficulty, recording and elevation gain/loss. The `ContrastTest` unit test checks every text/background pair: at least 4.5:1 in the standard themes and 7:1 in high contrast.
 - **Type and spacing:** Material 3 type scale with heavier titles and labels, plus stat styles with even-width digits so live numbers don't jitter. A 4 dp spacing grid, and touch targets of 48 dp minimum, 64 dp large and 88 dp for the main record button.
 - **Units:** `UnitFormatter` in `:core:model` handles distance (switching to ft/m for short distances), elevation, pace, speed and durations. Imperial is the default. The choice is saved with DataStore (`UserPreferencesRepository`) and applied everywhere through the theme.
@@ -151,26 +151,17 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 
 **Goal:** every push produces a signed build.
 
-- [x] Generate an upload keystore (you keep the password; store it in GitHub Secrets)
-- [x] Signing config read from environment variables, never committed
-- [x] GitHub Actions: lint, unit tests, `assembleRelease` (APK) and `bundleRelease` (AAB)
-- [x] Crash reporting (e.g. Firebase Crashlytics or Sentry) and a basic privacy policy page
+- [ ] Generate an upload keystore (keep the password; store CI secrets in GitHub Secrets)
+- [ ] Signing config read from environment variables, never committed
+- [ ] GitHub Actions on pushes to `main`: lint, unit tests, `assembleRelease` (APK) and `bundleRelease` (AAB)
+- [ ] Crash reporting (e.g. Firebase Crashlytics or Sentry) and a basic privacy policy page
 
 **Delivers:** a signed release APK downloadable from CI.
 **Done when:** the APK from CI installs cleanly on a phone and opens.
 
-**Implemented:**
-- **Name:** the working name is now Ridgeline GPS. The app and watch app labels, README and this sheet use it. The code keeps its internal `trailmaster` package and class names. The application ID is still `com.jamesellette.trailmaster`: decide on the final ID before the first Play upload (Session 24), because it can't change after that.
-- **Upload keystore:** PKCS12, RSA 4096, alias `upload`, valid about 27 years. It is stored outside the repo in `%USERPROFILE%\.trailmaster\`, along with a base64 copy for GitHub Secrets.
-- **Signing:** a shared Gradle setup signs both the phone and Wear apps. CI supplies the key through `TRAILMASTER_UPLOAD_*` environment variables; local builds read the git-ignored `keystore.properties`. Without either, the build is unsigned.
-- **Version code:** CI sets it from the workflow run number (`TRAILMASTER_VERSION_CODE`), so every upload is higher than the last.
-- **CI:** `.github/workflows/android.yml` runs on pushes to `main` and `session-*` branches, tags and pull requests. It runs lint and unit tests, decodes the keystore from secrets, builds the signed phone APK and AAB plus the Wear APK, checks the signature, uploads everything as artifacts, then deletes the keystore.
-- **Crash reporting:** the `CrashReporter` interface is in place, but the only implementation logs on the device and sends nothing. The service decision is deferred.
-- **Privacy policy:** `docs/privacy-policy.md` says no data is collected and everything stays on the device.
-- **Verified locally:** lint passes on all modules; the release APK, AAB and Wear APK are signed with the upload certificate; the minified release build launches and every tab opens on the emulator.
+**Plan:** keep signing keys and passwords outside the repository; CI will receive credentials through GitHub Secrets. Configure CI for pushes to `main` only, and decide on crash reporting before writing the privacy policy. Keep the final application ID decision for Session 24, before the first Play upload.
 
 **Deferred:**
-- Choosing a crash reporting service, then updating the privacy policy.
 - Hosting the privacy policy at a public URL (needed for Play in Session 24).
 - Filling in the policy's contact email and effective date.
 - Optional: per-ABI APK splits. The universal release APK is 52 MB because of MapLibre's native libraries; Play's AAB download is much smaller.
