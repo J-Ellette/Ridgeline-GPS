@@ -5,7 +5,11 @@ plugins {
 
 android {
     namespace = "com.jamesellette.trailmaster.feature.profile"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         minSdk = 26
