@@ -1,10 +1,24 @@
+import io.sentry.android.gradle.extensions.InstrumentationFeature
+import io.sentry.android.gradle.instrumentation.logcat.LogcatLevel
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.sentry.android)
 }
+
+/**
+ * Secrets never live in the repository. CI passes them as environment variables (from GitHub
+ * Secrets); local builds can set the same names in ~/.gradle/gradle.properties.
+ */
+fun secret(name: String): String? =
+    providers.environmentVariable(name).orElse(providers.gradleProperty(name)).orNull?.takeIf { it.isNotBlank() }
+
+val releaseKeystore = secret("RIDGELINE_KEYSTORE_FILE")
+val sentryAuthToken = secret("SENTRY_AUTH_TOKEN")
 
 android {
     namespace = "com.jamesellette.trailmaster"
@@ -21,12 +35,36 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Empty when not configured: crash reporting then stays off.
+        buildConfigField("String", "SENTRY_DSN", "\"${secret("SENTRY_DSN").orEmpty()}\"")
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = secret("RIDGELINE_KEYSTORE_PASSWORD")
+                keyAlias = secret("RIDGELINE_KEY_ALIAS")
+                keyPassword = secret("RIDGELINE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
         }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Without a keystore (e.g. a contributor's machine) the release build is left unsigned.
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     compileOptions {
@@ -38,6 +76,35 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+sentry {
+    org = "ridgeline-gps"
+    projectName = "ridgeline-gps-android"
+    authToken = sentryAuthToken
+
+    // R8 mappings make release stack traces readable. Uploading needs SENTRY_AUTH_TOKEN (CI only).
+    includeProguardMapping = true
+    autoUploadProguardMapping = sentryAuthToken != null
+    includeSourceContext = sentryAuthToken != null
+    // No native code of our own; MapLibre's native frames come with its own symbols.
+    uploadNativeSymbols = false
+    // Don't send build telemetry about this project to Sentry.
+    telemetry = false
+
+    tracingInstrumentation {
+        enabled = true
+        features = setOf(InstrumentationFeature.DATABASE, InstrumentationFeature.COMPOSE)
+        logcat {
+            enabled = true
+            minLevel = LogcatLevel.WARNING
+        }
+    }
+
+    // Versions come from the catalog's BOM below instead.
+    autoInstallation {
+        enabled = false
     }
 }
 
@@ -63,6 +130,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    implementation(platform(libs.sentry.bom))
+    implementation(libs.sentry.android)
+    implementation(libs.sentry.compose.android)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))

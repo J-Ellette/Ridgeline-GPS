@@ -12,3 +12,5 @@ captures/
 .externalNativeBuild/
 .cxx/
 dist/
+# VS Code Java extension output
+bin/
