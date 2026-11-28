@@ -1,0 +1,458 @@
+# Ridgeline GPS — Android Build Sheet
+
+Nov 27, 2026 · @James
+
+## Overview
+
+We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app in 24 sessions across 6 phases. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS v1 launches in the United States only, on free data sources. Canada and Mexico follow in later releases.
+
+**v1 scope (Android phone + Wear OS):**
+
+- Trail discovery: search, filters and trail pages for day hikes and long-distance routes (Appalachian Trail, PCT, CDT, John Muir Trail, Long Trail)
+- Custom route planner: waypoints, snap-to-trail, elevation profile, multi-day stages
+- Hiker POIs: water, backcountry campsites, shelters and lean-tos, ranger stations, trailhead parking, viewpoints, resupply towns and lodging
+- Offline maps: download a trail's corridor or a custom rectangle, free of charge
+- GPS tracking: live stats, GPX import/export, off-route alerts, Live Locator, hazard reports, wildfire and closure alerts
+- Map layers: USGS Topo, USDA NAIP aerial imagery, public lands, historic USGS topos, hillshade, 3D terrain and our own trail and POI overlay, all free; paid and licensed maps (e.g. Purple Lizard) come later
+
+**Product principle:** offline is never behind a paywall. Every session's acceptance criteria include "works in flight mode" wherever it applies.
+
+## Progress
+
+| Session | Status | Notes |
+| --- | --- | --- |
+| 1. Project setup | ✅ Done (Nov 27, 2026) | Package `com.jamesellette.trailmaster` (debug builds add `.debug`). Min SDK 26, target/compile SDK 37, Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21. Licence: proprietary, all rights reserved. Commit `7edf3db` on `main`. |
+| 2. Architecture skeleton | ✅ Done (Nov 27, 2026) | 14 DAO tests pass on Robolectric; instrumented test opens every tab on an API 37 emulator. Merged to `main`, tag `session-02`. |
+| 3. Design system | ✅ Done (Nov 28, 2026) | Components render in light, dark and both high-contrast themes (screenshots from the emulator); WCAG contrast checks pass. Branch `session-03-design-system`. |
+| 4. CI, signing and release pipeline | 🟡 Built, awaiting first CI run (Nov 28, 2026) | Signed release APK/AAB build and run locally. Repo: `J-Ellette/Ridgeline-GPS` (private). Done once the GitHub secrets are added and the CI-built APK installs on a phone. |
+
+**How to use this sheet:** do one session at a time, in order. Each session lists a goal, the tasks, what it delivers and how to know it is done. A session is roughly 2 to 4 focused hours with Claude. Don't start the next session until the current one passes its "Done when" checks on a real device.
+
+## Tech stack and architecture
+
+The app is native Kotlin with an offline core. Maps, routing, trails and recordings all live on the device, and the backend is only for sync, sharing and community data.
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Language / UI | Kotlin, Jetpack Compose, Material 3 | Current Android standard; shares UI code with Wear OS Compose |
+| Architecture | MVVM + unidirectional state, Kotlin coroutines/Flow, Hilt DI | Testable, matches Google's guidance |
+| Maps | MapLibre Native Android (vector + raster, offline regions, 3D terrain) | Open source, no per-load fees, supports any tile source |
+| Tiles | No tile hosting in v1: USGS National Map tile services (topo, imagery, hillshade, elevation) as the base, with trail lines and POIs drawn as GeoJSON from our own trail API | Free public-domain sources; vector tile hosting decided later |
+| On-device DB | Room (SQLite) + FTS for search; GeoPackage/MBTiles for tile packs | Offline search and storage |
+| Routing / snapping | BRouter (offline, hiking profiles) on-device; GraphHopper or Valhalla server as an online fallback | Snap-to-trail must work with no signal |
+| Elevation | USGS 3DEP, sampled on-device | Profiles and gain/loss offline |
+| Location | FusedLocationProvider + a foreground service (type `location`) | Reliable recording with the screen off |
+| Background jobs | WorkManager | Tile downloads, sync, retries |
+| Backend | Supabase (Postgres + PostGIS, auth, storage, realtime) or Firebase | Accounts, sync, Live Locator, hazard reports |
+| Wear OS | Compose for Wear OS + Data Layer API | Companion map and stats on the wrist |
+| Build / CI | Gradle Kotlin DSL, version catalogs, GitHub Actions, signed release AAB + APK | Repeatable signed builds |
+
+**Module layout:** `:app`, `:core:model`, `:core:data`, `:core:database`, `:core:location`, `:core:ui`, `:feature:map`, `:feature:trails`, `:feature:planner`, `:feature:record`, `:feature:offline`, `:feature:safety`, `:feature:profile`, `:wear`.
+
+Check each library's current stable version in Session 1 and pin it in the version catalog.
+
+## Data and licensing reality check
+
+v1 is US-only and runs entirely on free sources. US federal maps, elevation, imagery and trail data are public domain, so v1 needs no tile hosting and no paid licences. Don't use the openstreetmap.org tile servers in the app: their usage policy forbids bulk downloads for offline use.
+
+| Source | What it gives | Access | Plan |
+| --- | --- | --- | --- |
+| USGS US Topo + Historical Topographic Map Collection | Current and historic US topo quads | Public domain | v1 base topo and historic overlay |
+| USGS 3DEP | US elevation (10 m, 1 m lidar in places) | Public domain | v1 profiles, hillshade, 3D |
+| USDA NAIP | US aerial imagery | Public domain | v1 satellite-style layer |
+| PAD-US (USGS) | Public land boundaries and managing agency | Public domain | v1 public lands layer |
+| USFS, NPS and BLM trail datasets | Official trail lines and trailheads | Public domain | v1: cross-check OSM to mark trails verified |
+| OpenStreetMap data | Paths, hiking routes, POIs | Open (ODbL: attribution + share-alike on the database) | v1: imported into our trail API, not loaded from OSM tile servers |
+| Recreation.gov RIDB API | Campgrounds, permits, facilities | Free with an API key | v1 permit and campsite info |
+| NPS alerts API, NIFC fire perimeters | Closures and active wildfires | Public | v1 safety overlay and alerts |
+| NRCan Toporama, CanVec, Parks Canada data | Canada topo, vector, trails | Open Government Licence – Canada | Later: Canada release |
+| INEGI (Mexico) | Topo and elevation | Free use with attribution (verify current terms) | Later: Mexico release |
+| Purple Lizard Maps, commercial satellite, tile providers | Specialty maps, imagery, hosted vector tiles | Paid | Later: paid sources |
+
+**The "130,000 verified trails" target** is a content goal, not a launch number. v1 imports OSM hiking routes for the US, then matches them against USFS, NPS and BLM data. Matches start as agency-verified; the rest go through a community review workflow.
+
+**Decisions:**
+
+- **Launch region:** US in v1; Canada and Mexico later.
+- **Budget:** free sources first; paid sources (satellite outside the US, licensed maps) are a later addition.
+- **Tiles:** no self-hosting and no tile provider to start. v1 uses USGS tile services plus our own trail API; revisit before the Canada release or if USGS services prove too slow.
+
+## Phase 1: Foundation (Sessions 1–4)
+
+By the end of Phase 1 you have a signed APK that installs, opens to a placeholder map screen, and builds cleanly in CI.
+
+### Session 1: Project setup
+
+**Goal:** a multi-module Android project that builds.
+
+- [x] Pick the package ID (e.g. `com.yourname.trailmaster`), min SDK 26, target the latest SDK
+- [x] Create the Gradle Kotlin DSL project with a version catalog and the module layout above
+- [x] Add Compose, Hilt, Room, coroutines, MapLibre, WorkManager dependencies
+- [x] Set up the git repo, `.gitignore`, README, licence
+
+**Implemented:** `com.jamesellette.trailmaster`, all 14 modules, shared Gradle setup in `build-logic/` convention plugins, versions pinned in `gradle/libs.versions.toml`, `.gitattributes` for line endings, proprietary `LICENSE`. Verified: `assembleDebug` passes and the app launches on the emulator. Still to do: install on a real phone.
+
+**Delivers:** an empty app that runs on a device or emulator.
+**Done when:** `./gradlew assembleDebug` passes and the app launches.
+
+### Session 2: Architecture skeleton
+
+**Goal:** the bones every feature plugs into.
+
+- [x] Domain models: `Trail`, `Route`, `Stage`, `Waypoint`, `Poi`, `Recording`, `TrackPoint`, `OfflineRegion`, `Hazard`
+- [x] Room database, DAOs and migrations strategy
+- [x] Repository interfaces + Hilt modules
+- [x] Navigation graph with bottom bar: Explore, Plan, Record, Offline, Profile
+
+**Implemented:**
+- `:core:model`: all nine models plus `GeoPoint`, `BoundingBox` and the enums (difficulty, land manager, verification status, POI category and others). Includes `PolylineCodec`, which stores lines as compact encoded polylines at about 0.1 m precision.
+- `:core:database`: Room database at version 1 with 10 tables. That includes a trail full-text search table that Room keeps in sync automatically, so search already works offline (needed in Session 11). Track points are saved one row per GPS fix, and there is a lookup for unfinished recordings, both ready for Session 17's crash recovery. Deleting a route or recording also deletes its waypoints, stages or track points. The schema is exported to `core/database/schemas/`.
+- Migrations strategy: bump the version on every schema change, use Room's automatic migrations where possible and hand-written ones in `Migrations.ALL` otherwise. Never wipe the database to upgrade, because it holds user recordings that exist nowhere else.
+- `:core:data`: six repository interfaces with on-device Room implementations, wired up by a Hilt module that also supplies an injectable `Clock`. Search text is cleaned up before it reaches the full-text index.
+- Navigation: type-safe routes and a Material 3 bottom bar in `:app`. Each tab is an empty screen with a ViewModel that reads live data from its repository.
+- Tests: 14 DAO tests (Robolectric), polyline and search-query unit tests, and an instrumented `NavigationTest` that opens every tab.
+
+**Deferred:** an elevation profile column for route lines (Session 15, as a schema migration).
+
+**Delivers:** navigable empty screens backed by a real database.
+**Done when:** unit tests for DAOs pass; every tab opens.
+
+### Session 3: Design system
+
+**Goal:** an outdoor-ready look that reads in sunlight and with gloves.
+
+- [x] Colour tokens (light, dark, high-contrast), type scale, spacing
+- [x] Big touch targets (min 48 dp), one-handed reach for record controls
+- [x] Core components: stat tile, trail card, elevation chip, difficulty badge, bottom sheet
+- [x] Units setting wired through a formatter: imperial by default, with a metric option
+
+**Implemented:**
+- **Theme (`:core:ui/theme`):** `TrailMasterTheme` with four fixed colour schemes: light, dark, light high-contrast and dark high-contrast. The palette is forest green, trail amber and water blue. Wallpaper-based colour is deliberately off, so map overlays look the same on every phone. Extra colour tokens cover difficulty, recording and elevation gain/loss. The `ContrastTest` unit test checks every text/background pair: at least 4.5:1 in the standard themes and 7:1 in high contrast.
+- **Type and spacing:** Material 3 type scale with heavier titles and labels, plus stat styles with even-width digits so live numbers don't jitter. A 4 dp spacing grid, and touch targets of 48 dp minimum, 64 dp large and 88 dp for the main record button.
+- **Units:** `UnitFormatter` in `:core:model` handles distance (switching to ft/m for short distances), elevation, pace, speed and durations. Imperial is the default. The choice is saved with DataStore (`UserPreferencesRepository`) and applied everywhere through the theme.
+- **Settings:** the Profile tab now has Units (imperial/metric), Theme (system/light/dark) and High contrast ("sunlight mode"). Changes apply immediately and survive restarts. The window background follows day/night, so there's no white flash at launch.
+- **Components (`:core:ui/component`):**
+  - `StatTile`: medium and large sizes.
+  - `TrailCard`: name, verified tick, land manager, distance, trail shape, gain and difficulty.
+  - `ElevationChip`: elevation gain and loss.
+  - `DifficultyBadge`: colour plus 1–4 pips, so it doesn't rely on colour alone.
+  - `TrailMasterBottomSheet` and `BottomSheetBody`.
+  - `RecordControls`: an 88 dp main button in the thumb zone and a 64 dp stop button off to the side.
+  - Each component has a screen-reader description, and all text is in `strings.xml`, ready for translation.
+- **Previews:** `DesignSystemGallery` previews in light, dark, both high-contrast themes, metric and 1.5× font size. `GalleryScreenshotTest` renders each gallery section on a device in each theme and saves PNGs.
+- **Tests:** formatter, preferences, contrast, and an instrumented check that switching units changes what's shown.
+
+**Deferred:** `RecordControls` isn't on the Record tab yet; it gets wired up with the recorder in Session 17. The empty tab screens from Session 2 still have some hard-coded English text, to move into string resources before Session 24.
+
+**Delivers:** `:core:ui` with previews.
+**Done when:** components render in light and dark in Compose previews.
+
+### Session 4: CI, signing and release pipeline
+
+**Goal:** every push produces a signed build.
+
+- [x] Generate an upload keystore (you keep the password; store it in GitHub Secrets)
+- [x] Signing config read from environment variables, never committed
+- [x] GitHub Actions: lint, unit tests, `assembleRelease` (APK) and `bundleRelease` (AAB)
+- [x] Crash reporting (e.g. Firebase Crashlytics or Sentry) and a basic privacy policy page
+
+**Delivers:** a signed release APK downloadable from CI.
+**Done when:** the APK from CI installs cleanly on a phone and opens.
+
+**Implemented:**
+- **Name:** the working name is now Ridgeline GPS. The app and watch app labels, README and this sheet use it. The code keeps its internal `trailmaster` package and class names. The application ID is still `com.jamesellette.trailmaster`: decide on the final ID before the first Play upload (Session 24), because it can't change after that.
+- **Upload keystore:** PKCS12, RSA 4096, alias `upload`, valid about 27 years. It is stored outside the repo in `%USERPROFILE%\.trailmaster\`, along with a base64 copy for GitHub Secrets.
+- **Signing:** a shared Gradle setup signs both the phone and Wear apps. CI supplies the key through `TRAILMASTER_UPLOAD_*` environment variables; local builds read the git-ignored `keystore.properties`. Without either, the build is unsigned.
+- **Version code:** CI sets it from the workflow run number (`TRAILMASTER_VERSION_CODE`), so every upload is higher than the last.
+- **CI:** `.github/workflows/android.yml` runs on pushes to `main` and `session-*` branches, tags and pull requests. It runs lint and unit tests, decodes the keystore from secrets, builds the signed phone APK and AAB plus the Wear APK, checks the signature, uploads everything as artifacts, then deletes the keystore.
+- **Crash reporting:** the `CrashReporter` interface is in place, but the only implementation logs on the device and sends nothing. The service decision is deferred.
+- **Privacy policy:** `docs/privacy-policy.md` says no data is collected and everything stays on the device.
+- **Verified locally:** lint passes on all modules; the release APK, AAB and Wear APK are signed with the upload certificate; the minified release build launches and every tab opens on the emulator.
+
+**Deferred:**
+- Choosing a crash reporting service, then updating the privacy policy.
+- Hosting the privacy policy at a public URL (needed for Play in Session 24).
+- Filling in the policy's contact email and effective date.
+- Optional: per-ABI APK splits. The universal release APK is 52 MB because of MapLibre's native libraries; Play's AAB download is much smaller.
+
+## Phase 2: Maps and offline (Sessions 5–9)
+
+By the end of Phase 2 the map is the heart of the app and works with no signal. This is the most important phase: offline maps are the product promise.
+
+### Session 5: Base map
+
+**Goal:** a fast, smooth topo map with your location on it.
+
+- [ ] MapLibre map view in Compose, with USGS US Topo as the base layer and our trail overlay on top
+- [ ] Location permission flow (precise, while-in-use first) and a location puck with heading
+- [ ] Compass, scale bar, recenter button, attribution screen (USGS, OSM contributors)
+
+**Delivers:** the Explore tab shows a live topo map.
+**Done when:** the map pans at 60 fps on a mid-range phone and tracks your position.
+
+### Session 6: Layers and layer switcher
+
+**Goal:** switch between map types like a pro.
+
+- [ ] Layer registry: each layer has an ID, tile URL template, min/max zoom, attribution, licence flag, offline-allowed flag
+- [ ] Layers at launch: USGS US Topo, NAIP aerial, public lands from PAD-US (colour by agency), 3DEP hillshade, trail and POI overlay from our API
+- [ ] Scale-aware layers: auto-switch between two layers at a zoom threshold (e.g. a national overview at low zoom, US Topo quads up close)
+- [ ] Layer picker bottom sheet with previews
+
+**Delivers:** a layer switcher.
+**Done when:** every layer loads, shows its attribution, and swaps without a reload.
+
+### Session 7: 3D terrain and route flyover
+
+**Goal:** see the ground ahead.
+
+- [ ] Terrain-RGB DEM source + 3D terrain toggle with tilt
+- [ ] Hillshade and slope-angle overlay (useful for steep or avalanche terrain)
+- [ ] Flyover preview: camera animates along a route line
+
+**Delivers:** 3D mode and a flyover of any line.
+**Done when:** flyover plays a sample GPX route end to end.
+
+### Session 8: Offline downloads
+
+**Goal:** download maps and use them with no signal, for free.
+
+- [ ] Download modes: a trail corridor (route buffered by ~1 km) and a custom rectangle drawn on the map
+- [ ] Choose layers and zoom range; show the estimated size before download
+- [ ] WorkManager download with progress, pause/resume, retry, Wi-Fi-only option
+- [ ] Offline tab: list, size, last updated, delete, update
+- [ ] Respect each layer's offline-allowed flag and tile usage policy
+
+**Delivers:** offline regions that survive app restarts.
+**Done when:** in flight mode, a downloaded area renders fully at every downloaded zoom.
+
+### Session 9: Historic and licensed layers
+
+**Goal:** add historic USGS topos now, and the first licensed layer once an agreement exists.
+
+- [ ] Secure key handling (keys from your backend, not hard-coded)
+- [ ] Layer entitlement check (which layers this user and region may see and download)
+- [ ] Historic USGS topo overlay with a swipe-compare slider; integrate the first signed provider (e.g. Purple Lizard Maps) within its display and caching terms
+
+**Delivers:** historic overlays, plus one licensed layer or a ready slot if the licence isn't signed yet.
+**Done when:** the licensed layer shows online and offline within its terms.
+
+## Phase 3: Trails and POIs (Sessions 10–13)
+
+By the end of Phase 3 a beginner can find a sensible hike nearby, read about it, and download it before leaving the house.
+
+### Session 10: Trail data pipeline
+
+**Goal:** turn OSM into a clean trail database.
+
+- [ ] Backend import job: extract OSM hiking/foot route relations (`route=hiking`, `route=foot`) for the US; merge USFS, NPS and BLM trail data
+- [ ] Compute per trail: length, ascent/descent (from DEM), loop vs point-to-point, start point, bounding box, simplified geometry
+- [ ] Difficulty estimate (distance + gain, e.g. a Naismith-style time estimate)
+- [ ] Store in PostGIS; expose a search API with bbox + filter queries
+- [ ] Verification status field: unverified → community-checked → verified (an agency-data match starts as verified); store the land manager for each trail
+
+**Delivers:** a trail API covering the US.
+**Done when:** querying a known area returns its marked trails with correct lengths (spot-check 10 against USGS or agency maps).
+
+### Session 11: Explore and search
+
+**Goal:** find the right hike quickly.
+
+- [ ] Trails near me / in map view, shown as lines and cards
+- [ ] Text search (trail names, places, long-distance routes)
+- [ ] Filters: length, duration, elevation gain, loop/linear, difficulty, land manager (National Park, National Forest, BLM, state park), dogs allowed, permit required
+- [ ] Cache recent results in Room so search works offline for downloaded areas
+
+**Delivers:** the Explore tab with search and filters.
+**Done when:** filtering "loops under 6 mi, under 1,500 ft gain" returns the right trails.
+
+### Session 12: Trail pages and long-distance routes
+
+**Goal:** everything you need to decide on a trail.
+
+- [ ] Trail page: map, stats, elevation profile, description, photos, comments
+- [ ] Long-distance routes (AT, PCT, CDT, Long Trail, John Muir Trail): sections and stages with merge, split and reverse
+- [ ] "Download this trail" button that creates an offline corridor (Session 8)
+- [ ] Save to lists (Wishlist, Done); permit, fee and season info from Recreation.gov and park pages
+
+**Delivers:** full trail detail screens.
+**Done when:** a long-distance route shows its stages and reversing it flips the profile.
+
+### Session 13: Hiker POIs
+
+**Goal:** show the things that matter on foot.
+
+- [ ] POI import from OSM: drinking water, springs, backcountry campsites, shelters and lean-tos, fire lookouts, ranger stations, trailhead parking, viewpoints, peaks, resupply towns, lodging, toilets
+- [ ] Category icons, clustering, and a POI filter chip row
+- [ ] POI detail sheet (opening info, seasonal notes, "water may be unreliable" warnings, bear canister and food storage rules)
+- [ ] POIs included in offline downloads
+
+**Delivers:** a POI layer that works offline.
+**Done when:** in flight mode, water sources and shelters show along a downloaded route.
+
+## Phase 4: Route planner (Sessions 14–16)
+
+By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratch, offline if needed, and move it to any GPS device as GPX.
+
+### Session 14: Waypoints and snap-to-trail
+
+**Goal:** draw a route that follows real paths.
+
+- [ ] Tap to add, drag to move, long-press to delete waypoints; undo/redo
+- [ ] Routing modes: snap to trails (hiking profile), snap to roads/tracks, straight line (off-trail)
+- [ ] Embed BRouter with hiking profiles; download its routing data with offline regions
+- [ ] Online fallback to a server router when on-device data is missing
+
+**Delivers:** a working route editor in the Plan tab.
+**Done when:** in flight mode, a route snaps to paths inside a downloaded area.
+
+### Session 15: Elevation profile and stats
+
+**Goal:** know where the climbing is.
+
+- [ ] Interactive elevation profile linked to the map (scrub the chart, the marker moves)
+- [ ] Distance, ascent, descent, max/min height, estimated moving time (adjustable pace)
+- [ ] Steepness colouring along the line
+- [ ] Save, rename, duplicate and reverse routes
+
+**Delivers:** route stats you can trust.
+**Done when:** stats for a known route match its published figures within ~5%.
+
+### Session 16: Multi-day stages and GPX
+
+**Goal:** break a trek into days and share it with any device.
+
+- [ ] Split a route into stages at waypoints, campsites or shelters; per-stage stats and profile
+- [ ] Attach overnight stops (campsite, shelter, lodging POI) and water refills per stage
+- [ ] Alternate route segments (bad-weather or variant lines)
+- [ ] GPX import (tracks, routes, waypoints) and export, always free
+- [ ] Android share sheet and "Open with" for `.gpx` files
+
+**Delivers:** multi-day planning with GPX in and out.
+**Done when:** a GPX exported from the app opens correctly in another app or GPS unit, and re-imports unchanged.
+
+## Phase 5: Tracking and safety (Sessions 17–20)
+
+By the end of Phase 5 you can record a full day on the hill with the phone in your pack, and the people at home can see where you are.
+
+### Session 17: GPS recording
+
+**Goal:** a recorder that never loses a track.
+
+- [ ] Foreground service (type `location`) with a persistent notification and pause/resume/stop
+- [ ] Write track points to Room as they arrive, so a crash or reboot loses nothing; resume on restart
+- [ ] Filter GPS noise (accuracy threshold, speed sanity check, auto-pause)
+- [ ] Live stats: distance, moving time, pace, ascent, altitude, time to finish
+- [ ] Battery modes: high accuracy vs battery saver interval
+
+**Delivers:** the Record tab.
+**Done when:** a 3-hour walk with the screen off records a clean track and uses a reasonable amount of battery (aim under ~15%).
+
+### Session 18: Follow a route and off-route alerts
+
+**Goal:** stay on line without staring at the screen.
+
+- [ ] Follow mode: progress along a planned route, distance remaining, next waypoint, ETA
+- [ ] Off-route alert when you are more than X m from the line for Y seconds (user-settable), with vibration and sound
+- [ ] "Back on route" alert and a bearing arrow back to the line
+- [ ] Trailhead approach: driving/walking directions to the start via an external maps intent
+
+**Delivers:** guided hiking.
+**Done when:** walking 100 m off a test route triggers an alert within the set time, in flight mode.
+
+### Session 19: Live Locator
+
+**Goal:** share your position with people at home.
+
+- [ ] Backend: a share session with a private link and an expiry
+- [ ] App posts positions at an interval when there is signal; queues them when there isn't
+- [ ] Simple web viewer page showing the live track and last-seen time
+- [ ] Clear on/off control and an auto-stop when the hike ends
+
+**Delivers:** a shareable live link.
+**Done when:** a contact's browser shows your position updating during a test walk.
+
+### Session 20: Hazard reports and recordings history
+
+**Goal:** community safety info and a log of your hikes.
+
+- [ ] Report a hazard on the map (washout, closure, blowdown, snow, bear activity) with photo and expiry
+- [ ] Show nearby hazards on the map and on trail pages; others can confirm or clear them. Overlay official wildfire perimeters (NIFC) and NPS closure alerts
+- [ ] Moderation basics: report abuse, auto-expire old reports
+- [ ] Recordings history: list, stats, map, export GPX, turn a recording into a route
+- [ ] Accounts and sync for routes, recordings and lists
+
+**Delivers:** hazards and history, synced across devices.
+**Done when:** a hazard posted on one phone appears on another; a recording exports as GPX.
+
+## Phase 6: Wear OS, polish and release (Sessions 21–24)
+
+By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
+
+### Session 21: Wear OS companion
+
+**Goal:** navigate from the wrist when the phone is in your pack.
+
+- [ ] `:wear` module: start/pause/stop recording, live stats tiles, off-route vibration
+- [ ] Small offline map on the watch for the active route (pushed from the phone over the Data Layer)
+- [ ] Watch face complication: distance remaining or time to next waypoint
+
+**Delivers:** a Wear OS app paired with the phone app.
+**Done when:** you can start a hike and get an off-route buzz on the watch with the phone screen off.
+
+### Session 22: Performance, battery and accessibility
+
+**Goal:** reliable on cheap phones in cold weather.
+
+- [ ] Profile startup, map rendering and recording; add Baseline Profiles
+- [ ] Battery test of long recordings; tune GPS intervals
+- [ ] Storage limits and cleanup for offline packs
+- [ ] TalkBack labels, font scaling, colour-blind-safe difficulty and steepness colours
+
+**Delivers:** a tuned app.
+**Done when:** cold start under ~2 s on a mid-range phone; accessibility scanner shows no critical issues.
+
+### Session 23: Field testing and QA
+
+**Goal:** prove it works outdoors, not just at a desk.
+
+- [ ] Instrumented tests for planner, GPX round-trip, recording recovery
+- [ ] Three real field tests: a short loop, a full day in a no-signal area, an overnight (multi-day) trip
+- [ ] Fix-list from field notes; retest offline flows end to end in flight mode
+
+**Delivers:** a tested release candidate.
+**Done when:** all three field tests complete with no lost tracks and no blank map tiles in downloaded areas.
+
+### Session 24: Store release
+
+**Goal:** ship it.
+
+- [ ] Play Console listing: screenshots, description, content rating, data safety form; availability set to the US; English strings, kept in resource files so Canadian French and Spanish can be added later
+- [ ] Background location declaration and demo video (Google requires this for location in the background)
+- [ ] Foreground service type declaration for location
+- [ ] Map and data attribution screen complete for every source
+- [ ] Release AAB to closed testing; keep a signed APK for direct installs
+
+**Delivers:** the app in closed testing on Google Play.
+**Done when:** testers install from the Play Store and the release passes review.
+
+## After v1 and the session checklist
+
+**Not in v1 (planned later):**
+
+- iOS app and Apple Watch: a separate native build or a Kotlin Multiplatform port of `:core`
+- Web planner in the browser, sharing the same backend
+- Canada release (NRCan maps, Parks Canada data, Canadian French), then Mexico (INEGI maps, Spanish), then the UK, Europe and Australia with national topo layers such as OS, Harvey, IGN, Kompass, Anavasi and VicMap, licensed one by one
+- Avalanche forecasts (avalanche.org, Avalanche Canada) and National Weather Service forecast overlays
+- Pushing routes to dedicated GPS devices (Garmin Connect IQ, etc.)
+- Paid sources (Purple Lizard, satellite outside the US, a tile provider or self-hosted vector tiles), and a paid tier for licensed premium layers only. Offline, GPX and safety tools stay free.
+
+**Checklist for every session:**
+
+1. Start from a clean `main` branch; create `session-NN-name`
+2. Read this session's goal and "Done when" before writing code
+3. Build, run unit tests, install on a real phone
+4. Test the offline case in flight mode wherever it applies
+5. Tick the tasks here, note anything deferred, merge, tag the build
+
+**Getting builds onto your phone:** CI (Session 4) produces the signed APK. You can also build locally with Android Studio. If your project folder is connected to this chat through the desktop app, Claude can run the Gradle build on your computer.
