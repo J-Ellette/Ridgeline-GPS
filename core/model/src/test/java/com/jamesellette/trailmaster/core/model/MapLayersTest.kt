@@ -1,0 +1,52 @@
+package com.jamesellette.trailmaster.core.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MapLayersTest {
+    @Test
+    fun registryHasUniqueIdsAndCompleteEntries() {
+        assertEquals(MapLayers.all.size, MapLayers.all.map { it.id }.toSet().size)
+        MapLayers.all.forEach { layer ->
+            assertTrue(layer.id, layer.attribution.isNotBlank())
+            layer.bands.forEach { band ->
+                assertTrue(band.url, band.url.startsWith("https://"))
+                assertTrue(band.url, "{z}" in band.url || "{bbox-epsg-3857}" in band.url)
+                assertTrue(band.url, band.minZoom <= band.maxZoom)
+            }
+        }
+        assertEquals(listOf(MapLayers.TOPO, MapLayers.AERIAL), MapLayers.bases)
+    }
+
+    @Test
+    fun publicLandsSwitchFromOverviewToDetailAtOneZoom() {
+        val layer = MapLayers.PUBLIC_LANDS
+        assertTrue(layer.isScaleAware)
+        assertFalse(MapLayers.TOPO.isScaleAware)
+        val (overview, detail) = layer.bands
+        val threshold = MapLayers.PUBLIC_LANDS_DETAIL_ZOOM.toDouble()
+        // No gap and no overlap: one band hands over to the other.
+        assertEquals(threshold, overview.showUntilZoom!!, 0.0)
+        assertEquals(threshold, detail.showFromZoom, 0.0)
+        assertTrue(overview.maxZoom < threshold && detail.minZoom >= threshold)
+        assertTrue(overview.url != detail.url)
+    }
+
+    @Test
+    fun selectionTogglesOverlaysAndKeepsDrawingOrder() {
+        val selection = MapLayers.DEFAULT_SELECTION
+            .withBase(MapLayers.AERIAL.id)
+            .toggle(MapLayers.PUBLIC_LANDS.id)
+            .toggle(MapLayers.HILLSHADE.id)
+        assertEquals(listOf(MapLayers.AERIAL, MapLayers.HILLSHADE, MapLayers.PUBLIC_LANDS, MapLayers.TRAILS), selection.layers)
+        assertEquals(setOf(MapLayers.HILLSHADE.id, MapLayers.TRAILS.id), selection.toggle(MapLayers.PUBLIC_LANDS.id).overlayIds)
+    }
+
+    @Test
+    fun sanitizeDropsUnknownAndMisplacedIds() {
+        val messy = LayerSelection(baseId = MapLayers.HILLSHADE.id, overlayIds = setOf("gone", MapLayers.AERIAL.id, MapLayers.TRAILS.id))
+        assertEquals(LayerSelection(MapLayers.TOPO.id, setOf(MapLayers.TRAILS.id)), messy.sanitized())
+    }
+}

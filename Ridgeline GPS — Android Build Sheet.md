@@ -27,6 +27,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 3. Design system | ✅ Done (Nov 28, 2026) | TrailMasterTheme (light, dark, high contrast), core components, units and theme settings on Profile. APK: `dist\session-03-debug.apk`. |
 | 4. CI, signing and release pipeline | ✅ Done (Nov 28, 2026) | GitHub Actions builds a signed release APK and AAB on every push to `main`; the CI APK installs and opens on the emulator. Sentry crash reporting, privacy policy draft, new app icon. APKs: `dist\session-04-debug.apk`, `dist\session-04-release-ci.apk`. |
 | 5. Base map | ✅ Done (Nov 28, 2026), emulator-verified | USGS topo map with location puck, recenter, compass, scale bar, attribution. Confirm 60 fps panning on a real phone. APK: `dist\session-05-debug.apk`. |
+| 6. Layers and layer switcher | ✅ Done (Nov 28, 2026), emulator-verified | Topo and aerial base maps; hillshade, public lands (PAD-US) and trails overlays; layer picker with previews; on-map credits. APK: `dist\session-06-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -267,13 +268,50 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 
 **Goal:** switch between map types like a pro.
 
-- [ ] Layer registry: each layer has an ID, tile URL template, min/max zoom, attribution, licence flag, offline-allowed flag
-- [ ] Layers at launch: USGS US Topo, NAIP aerial, public lands from PAD-US (colour by agency), 3DEP hillshade, trail and POI overlay from our API
-- [ ] Scale-aware layers: auto-switch between two layers at a zoom threshold (e.g. a national overview at low zoom, US Topo quads up close)
-- [ ] Layer picker bottom sheet with previews
+- [x] Layer registry: each layer has an ID, tile URL template, min/max zoom, attribution, licence flag, offline-allowed flag
+- [x] Layers at launch: USGS US Topo, NAIP aerial, public lands from PAD-US (colour by agency), 3DEP hillshade, trail and POI overlay from our API (trails overlay in place; POIs and the API come later, see Deferred)
+- [x] Scale-aware layers: auto-switch between two layers at a zoom threshold (e.g. a national overview at low zoom, US Topo quads up close)
+- [x] Layer picker bottom sheet with previews
 
 **Delivers:** a layer switcher.
 **Done when:** every layer loads, shows its attribution, and swaps without a reload.
+
+**Implemented:**
+- [MapLayer.kt](core/model/src/main/java/com/jamesellette/trailmaster/core/model/MapLayer.kt): the layer registry (`MapLayers`). Each layer has an ID, base or overlay, tile bands (URL template, source min/max zoom, the zoom range it's drawn at), a short credit, a licence (`PUBLIC_DOMAIN` or `ODBL`), an offline-allowed flag (for Session 8) and an opacity. It lives in `core:model` so the offline module can use it.
+- **Layers** (all US government open data, all fast pre-drawn tiles):
+
+  | Layer | Kind | Source | Zooms |
+  |---|---|---|---|
+  | Topo | base | USGS The National Map `USGSTopo` | 0–16 |
+  | Aerial | base | USGS The National Map `USGSImageryOnly` (USDA NAIP up close) | 0–16 |
+  | Hillshade | overlay, 35% | USGS `USGSShadedReliefOnly` (3DEP) | 0–16 |
+  | Public lands | overlay, 45%, scale-aware | PAD-US 3.0 `Fee_Manager` (all owners, by agency) to zoom 7, then `FederalManagementAgencies` (federal, by agency) from zoom 8 | 0–16 |
+  | Trails | overlay | on-device database (OpenStreetMap, ODbL) | all |
+
+- **Switching without a reload:** [MapStyle.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/MapStyle.kt) builds every layer into the style, hidden. The switcher only changes visibility (`TrailMapController.applyLayers`), so the camera and loaded tiles stay; hidden layers fetch nothing.
+- **Picker** ([LayerPicker.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/LayerPicker.kt)): a layers button above the recenter button opens a sheet with "Map type" (one of) and "Overlays" (any of). Each has a preview thumbnail, and each layer that's on gets a one-line description. Previews are bundled WebP images made from real tiles of the Boulder foothills, so they work offline.
+- **Credits:** a line at bottom left lists the credits for the layers that are on (e.g. "USGS · USGS PAD-US · © OpenStreetMap contributors"); tapping it opens the full "Map data" sheet, which credits every layer plus MapLibre. It replaces Session 5's ⓘ button.
+- The choice is saved in preferences (`UserPreferences.mapLayers`) and survives restarts. Layers removed in a later version fall back to the defaults (Topo + Trails). Updates are one atomic DataStore edit, so quick taps aren't lost.
+- **Tests:**
+  - unit: `MapLayersTest` (4), new `MapStyleTest` cases (3) and new `UserPreferencesRepositoryTest` cases (3)
+  - instrumented: `ExploreMapTest` now also switches base and overlays and checks the credit line follows (6 instrumented tests in all)
+
+**Build notes:**
+- **Sources tried and dropped:**
+  - **3DEP 1 m lidar hillshade, drawn live** (`3DEPElevation/ImageServer`): beautiful (individual trails show), but each tile takes 5–16 s and the server times out under a map's parallel load. It belongs with the DEM work in Session 7.
+  - **PAD-US 4.1, drawn live** (`edits.nationalmap.gov`): sharp and current, but it's USGS's editing server: about 4 s a tile zoomed out, and then it stopped answering altogether (60 s timeouts). Not fit for an app.
+- **PAD-US 3.0 gap:** the hosted tiles that are pre-drawn up close cover federal land only, so state and local land (state parks, city open space such as Boulder's) shows when zoomed out but not past zoom 7.
+- **Hosting:** the PAD-US tiles are hosted by USGS on ArcGIS Online (`services.arcgis.com/v01gqwM5QqNysAAi`); the rest are on `basemap.nationalmap.gov`.
+- **Emulator checks:**
+  - every layer loads, and switching keeps the camera where it was
+  - public lands hands over from the overview to federal detail at zoom 8 with no failed tiles
+  - the choice survives a reinstall
+- **Emulator zoom tip:** adb taps are too slow to make a double-tap, but `adb shell input keyevent 23` (D-pad centre) zooms MapLibre in by one level.
+
+**Deferred:**
+- **PAD-US from our own tiles:** current PAD-US 4.x, every owner, at every zoom, served from our API (Session 10 or with the API), ideally as vector tiles so taps can show the managing agency.
+- **POI overlay:** waits for POI data from the API.
+- **3DEP lidar hillshade:** Session 7, alongside the terrain DEM.
 
 ### Session 7: 3D terrain and route flyover
 

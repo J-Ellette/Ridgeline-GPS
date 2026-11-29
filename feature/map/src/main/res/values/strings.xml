@@ -8,10 +8,32 @@
     <string name="map_precise_location_off">Precise location is off, so your position on the map may be off by a mile or more.</string>
     <string name="map_precise_location_enable">Use precise</string>
 
+    <string name="map_layers_open">Map layers</string>
+    <string name="map_layers_title">Map layers</string>
+    <string name="map_layers_base">Map type</string>
+    <string name="map_layers_overlays">Overlays</string>
+    <string name="map_layers_scale_aware">Switches to detailed data from zoom %1$d.</string>
+    <string name="layer_topo_name">Topo</string>
+    <string name="layer_topo_description">USGS US Topo: contours, trails, streams and place names.</string>
+    <string name="layer_aerial_name">Aerial</string>
+    <string name="layer_aerial_description">USDA NAIP aerial photos, about 60 cm per pixel.</string>
+    <string name="layer_hillshade_name">Hillshade</string>
+    <string name="layer_hillshade_description">Shaded relief from USGS 3DEP elevation data, to show the shape of the land.</string>
+    <string name="layer_public_lands_name">Public lands</string>
+    <string name="layer_public_lands_description">Land ownership from PAD-US, coloured by agency. Zoomed out it shows all public land; zoomed in, federal land: national forests, BLM, parks and refuges.</string>
+    <string name="layer_trails_name">Trails</string>
+    <string name="layer_trails_description">Trails from our database, coloured by difficulty.</string>
+
     <string name="map_attribution_open">Map data sources</string>
     <string name="map_attribution_title">Map data</string>
     <string name="attribution_usgs_title">Topographic map: USGS The National Map</string>
     <string name="attribution_usgs_body">US Topo basemap from the U.S. Geological Survey. Public domain.</string>
+    <string name="attribution_aerial_title">Aerial imagery: USDA NAIP and USGS</string>
+    <string name="attribution_aerial_body">National Agriculture Imagery Program photos from the USDA Farm Production and Conservation Business Center, served by USGS The National Map. Public domain.</string>
+    <string name="attribution_hillshade_title">Hillshade: USGS 3D Elevation Program</string>
+    <string name="attribution_hillshade_body">Shaded relief from the USGS 3D Elevation Program, served by USGS The National Map. Public domain.</string>
+    <string name="attribution_padus_title">Public lands: USGS PAD-US</string>
+    <string name="attribution_padus_body">Protected Areas Database of the United States 3.0 (2022), USGS Gap Analysis Project. Boundaries are approximate: check signs and local rules before you rely on them. Public domain.</string>
     <string name="attribution_osm_title">Trail data: © OpenStreetMap contributors</string>
     <string name="attribution_osm_body">Trails and points of interest come from OpenStreetMap, available under the Open Database License.</string>
     <string name="attribution_osm_link">openstreetmap.org/copyright</string>

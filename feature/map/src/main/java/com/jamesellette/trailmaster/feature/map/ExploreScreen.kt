@@ -9,7 +9,10 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +20,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Card
@@ -26,8 +30,10 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +50,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -51,6 +59,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jamesellette.trailmaster.core.model.Difficulty
+import com.jamesellette.trailmaster.core.model.LayerLicense
+import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.ui.component.BottomSheetBody
 import com.jamesellette.trailmaster.core.ui.component.TrailMasterBottomSheet
 import com.jamesellette.trailmaster.core.ui.component.color
@@ -61,7 +71,9 @@ import kotlinx.coroutines.delay
 const val EXPLORE_SCREEN_TAG = "screen:explore"
 const val RECENTER_BUTTON_TAG = "map:recenter"
 const val ATTRIBUTION_BUTTON_TAG = "map:attribution"
+const val LAYERS_BUTTON_TAG = "map:layers"
 
+private val FAB_COLUMN_WIDTH = 56.dp + 16.dp
 private const val FIRST_FIX_ATTEMPTS = 20
 private const val FIRST_FIX_POLL_MS = 500L
 
@@ -84,8 +96,10 @@ fun ExploreScreen(
     val activity = LocalActivity.current
     val controller = rememberTrailMapController()
     val trails by viewModel.trails.collectAsStateWithLifecycle()
+    val layers by viewModel.layers.collectAsStateWithLifecycle()
     var access by remember { mutableStateOf(context.locationAccess()) }
     var showAttribution by remember { mutableStateOf(false) }
+    var showLayers by remember { mutableStateOf(false) }
     // Where the camera was when this screen opened; null on a fresh start.
     val restoredCamera = remember { viewModel.camera }
 
@@ -127,6 +141,12 @@ fun ExploreScreen(
         }
     }
 
+    // Switching layers only changes visibility: no style reload, the camera stays put.
+    LaunchedEffect(layers, style) {
+        val selection = layers ?: return@LaunchedEffect
+        if (style != null) controller.applyLayers(selection)
+    }
+
     val difficultyHex = Difficulty.entries.associateWith { it.color.toHex() }
     LaunchedEffect(trails, style, difficultyHex) {
         if (style != null) controller.setTrailsGeoJson(trailsGeoJson(trails) { difficultyHex.getValue(it.difficulty) })
@@ -158,13 +178,23 @@ fun ExploreScreen(
             )
         }
 
-        ScaleBar(
-            metersPerPixel = controller.metersPerPixel,
-            unitSystem = TrailTheme.units.unitSystem,
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(Spacing.l),
-        )
+                .padding(Spacing.l)
+                // Keep clear of the button column on the right.
+                .padding(end = FAB_COLUMN_WIDTH),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            ScaleBar(metersPerPixel = controller.metersPerPixel, unitSystem = TrailTheme.units.unitSystem)
+            layers?.let { selection ->
+                AttributionLine(
+                    credits = selection.layers.map { it.attribution }.distinct(),
+                    onClick = { showAttribution = true },
+                    modifier = Modifier.testTag(ATTRIBUTION_BUTTON_TAG),
+                )
+            }
+        }
 
         Column(
             modifier = Modifier
@@ -174,11 +204,11 @@ fun ExploreScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             SmallFloatingActionButton(
-                onClick = { showAttribution = true },
+                onClick = { showLayers = true },
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.testTag(ATTRIBUTION_BUTTON_TAG),
+                modifier = Modifier.testTag(LAYERS_BUTTON_TAG),
             ) {
-                Icon(painterResource(R.drawable.ic_info), contentDescription = stringResource(R.string.map_attribution_open))
+                Icon(painterResource(R.drawable.ic_layers), contentDescription = stringResource(R.string.map_layers_open))
             }
             FloatingActionButton(
                 onClick = {
@@ -208,6 +238,15 @@ fun ExploreScreen(
         }
     }
 
+    val selection = layers
+    if (showLayers && selection != null) {
+        LayerPickerSheet(
+            selection = selection,
+            onSelectBase = viewModel::selectBase,
+            onToggleOverlay = viewModel::toggleOverlay,
+            onDismiss = { showLayers = false },
+        )
+    }
     if (showAttribution) {
         AttributionSheet(onDismiss = { showAttribution = false })
     }
@@ -233,16 +272,43 @@ private fun PreciseLocationBanner(onEnable: () -> Unit, modifier: Modifier = Mod
     }
 }
 
+/** The credits for the layers on screen; tapping opens the full list. */
+@Composable
+private fun AttributionLine(credits: List<String>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val label = stringResource(R.string.map_attribution_open)
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+        modifier = modifier.clickable(onClickLabel = label, role = Role.Button, onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Spacing.s, vertical = Spacing.xxs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            Icon(painterResource(R.drawable.ic_info), contentDescription = null, modifier = Modifier.size(14.dp))
+            Text(credits.joinToString(" · "), style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+/** Credits every layer the app can show, not only the ones on now. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AttributionSheet(onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
-    TrailMasterBottomSheet(onDismissRequest = onDismiss) {
-        BottomSheetBody(title = stringResource(R.string.map_attribution_title)) {
-            AttributionEntry(stringResource(R.string.attribution_usgs_title), stringResource(R.string.attribution_usgs_body))
-            AttributionEntry(stringResource(R.string.attribution_osm_title), stringResource(R.string.attribution_osm_body)) {
-                TextButton(onClick = { uriHandler.openUri("https://www.openstreetmap.org/copyright") }) {
-                    Text(stringResource(R.string.attribution_osm_link))
+    TrailMasterBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        BottomSheetBody(title = stringResource(R.string.map_attribution_title), modifier = Modifier.verticalScroll(rememberScrollState())) {
+            MapLayers.all.forEach { layer ->
+                val ui = layer.ui
+                if (layer.license == LayerLicense.ODBL) {
+                    AttributionEntry(stringResource(ui.creditTitle), stringResource(ui.creditBody)) {
+                        TextButton(onClick = { uriHandler.openUri("https://www.openstreetmap.org/copyright") }) {
+                            Text(stringResource(R.string.attribution_osm_link))
+                        }
+                    }
+                } else {
+                    AttributionEntry(stringResource(ui.creditTitle), stringResource(ui.creditBody))
                 }
             }
             AttributionEntry(stringResource(R.string.attribution_maplibre_title), stringResource(R.string.attribution_maplibre_body))

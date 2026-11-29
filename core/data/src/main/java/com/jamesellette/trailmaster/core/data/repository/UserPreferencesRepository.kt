@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.ThemeMode
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import com.jamesellette.trailmaster.core.model.UserPreferences
@@ -21,6 +23,10 @@ interface UserPreferencesRepository {
     suspend fun setUnitSystem(unitSystem: UnitSystem)
     suspend fun setThemeMode(themeMode: ThemeMode)
     suspend fun setHighContrast(enabled: Boolean)
+    suspend fun setMapLayers(selection: LayerSelection)
+
+    /** Changes the layer selection in one atomic read-modify-write, so quick taps all count. */
+    suspend fun updateMapLayers(transform: (LayerSelection) -> LayerSelection)
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -35,6 +41,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 unitSystem = prefs[UNIT_SYSTEM].toEnum(defaults.unitSystem),
                 themeMode = prefs[THEME_MODE].toEnum(defaults.themeMode),
                 highContrast = prefs[HIGH_CONTRAST] ?: defaults.highContrast,
+                mapLayers = prefs.mapLayers(),
             )
         }
         .distinctUntilChanged()
@@ -51,10 +58,29 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         dataStore.edit { it[HIGH_CONTRAST] = enabled }
     }
 
+    override suspend fun setMapLayers(selection: LayerSelection) = updateMapLayers { selection }
+
+    override suspend fun updateMapLayers(transform: (LayerSelection) -> LayerSelection) {
+        dataStore.edit {
+            val selection = transform(it.mapLayers())
+            it[MAP_BASE_LAYER] = selection.baseId
+            it[MAP_OVERLAYS] = selection.overlayIds
+        }
+    }
+
     private companion object {
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")
+        val MAP_BASE_LAYER = stringPreferencesKey("map_base_layer")
+        val MAP_OVERLAYS = stringSetPreferencesKey("map_overlays")
+
+        val DEFAULT_LAYERS = UserPreferences().mapLayers
+
+        fun Preferences.mapLayers() = LayerSelection(
+            baseId = this[MAP_BASE_LAYER] ?: DEFAULT_LAYERS.baseId,
+            overlayIds = this[MAP_OVERLAYS] ?: DEFAULT_LAYERS.overlayIds,
+        ).sanitized()
 
         /** Unknown or missing values (e.g. from a future version) fall back to the default. */
         inline fun <reified E : Enum<E>> String?.toEnum(default: E): E =

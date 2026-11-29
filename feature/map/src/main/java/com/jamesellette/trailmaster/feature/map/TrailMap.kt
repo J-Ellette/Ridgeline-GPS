@@ -23,6 +23,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.MapLayers
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -35,6 +37,8 @@ import org.maplibre.android.location.modes.RenderMode
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.layers.Property
+import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.sources.GeoJsonSource
 
 /** Compose-side handle on the MapLibre map: camera, location puck and trail data. */
@@ -143,6 +147,16 @@ class TrailMapController internal constructor() {
         val west = bounds.longitudeWest.coerceIn(-180.0, 180.0)
         val east = bounds.longitudeEast.coerceIn(-180.0, 180.0)
         return if (south <= north && west <= east) BoundingBox(south, west, north, east) else null
+    }
+
+    /** Shows the selected base and overlays and hides the rest, without reloading the style. */
+    internal fun applyLayers(selection: LayerSelection) {
+        val style = style ?: return
+        MapLayers.all.forEach { layer ->
+            val visible = layer.id == selection.baseId || layer.id in selection.overlayIds
+            val visibility = PropertyFactory.visibility(if (visible) Property.VISIBLE else Property.NONE)
+            MapStyle.styleLayerIds(layer).forEach { style.getLayer(it)?.setProperties(visibility) }
+        }
     }
 
     internal fun setTrailsGeoJson(json: String) {

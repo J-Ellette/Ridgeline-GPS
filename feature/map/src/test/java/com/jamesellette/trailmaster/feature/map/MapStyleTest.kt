@@ -3,6 +3,7 @@ package com.jamesellette.trailmaster.feature.map
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.Difficulty
 import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.TrailShape
 import java.time.Instant
@@ -52,9 +53,28 @@ class MapStyleTest {
     }
 
     @Test
-    fun styleCapsTopoTilesAtZoom16() {
+    fun styleBuildsEveryLayerHiddenUntilSelected() {
         val style = MapStyle.json("#EEEEEE", "#FFFFFF")
+        val styleLayerIds = MapLayers.all.flatMap { MapStyle.styleLayerIds(it) }
+        styleLayerIds.forEach { assertTrue(it, style.contains("\"id\": \"$it\"")) }
+        assertEquals(styleLayerIds.size, Regex("\"visibility\": \"none\"").findAll(style).count())
+        MapLayers.all.flatMap { it.bands }.forEach { assertTrue(style.contains(it.url)) }
+    }
+
+    @Test
+    fun scaleAwareBandStartsAtItsZoom() {
+        val style = MapStyle.json("#EEEEEE", "#FFFFFF")
+        val id = MapLayers.PUBLIC_LANDS.id
+        assertTrue(style, style.contains("\"source\": \"$id-0\", \"maxzoom\": 8.0,"))
+        assertTrue(style, style.contains("\"source\": \"$id-1\", \"minzoom\": 8.0,"))
         assertTrue(style.contains("\"maxzoom\": 16"))
-        assertTrue(style.contains(MapStyle.TOPO_TILES))
+    }
+
+    @Test
+    fun overlaysDrawAboveBasesAndTrailsOnTop() {
+        val style = MapStyle.json("#EEEEEE", "#FFFFFF")
+        val positions = listOf("usgs-topo-0", "naip-aerial-0", "3dep-hillshade-0", "padus-public-lands-0", "padus-public-lands-1", MapStyle.TRAILS_LAYER)
+            .map { style.indexOf("\"id\": \"$it\"") }
+        assertEquals(positions.sorted(), positions)
     }
 }

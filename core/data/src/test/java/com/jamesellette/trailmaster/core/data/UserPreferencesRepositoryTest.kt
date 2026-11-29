@@ -5,7 +5,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.jamesellette.trailmaster.core.data.repository.DataStoreUserPreferencesRepository
+import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.ThemeMode
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import com.jamesellette.trailmaster.core.model.UserPreferences
@@ -54,5 +57,35 @@ class UserPreferencesRepositoryTest {
         store.edit { it[stringPreferencesKey("unit_system")] = "NAUTICAL" }
         val repo = DataStoreUserPreferencesRepository(store)
         assertEquals(UnitSystem.IMPERIAL, repo.preferences.first().unitSystem)
+    }
+
+    @Test
+    fun mapLayersPersistIncludingNoOverlays() = runTest {
+        val repo = DataStoreUserPreferencesRepository(newStore())
+        assertEquals(MapLayers.DEFAULT_SELECTION, repo.preferences.first().mapLayers)
+        repo.setMapLayers(LayerSelection(MapLayers.AERIAL.id, emptySet()))
+        assertEquals(LayerSelection(MapLayers.AERIAL.id, emptySet()), repo.preferences.first().mapLayers)
+        repo.setMapLayers(LayerSelection(MapLayers.TOPO.id, setOf(MapLayers.PUBLIC_LANDS.id, MapLayers.HILLSHADE.id)))
+        assertEquals(setOf(MapLayers.PUBLIC_LANDS.id, MapLayers.HILLSHADE.id), repo.preferences.first().mapLayers.overlayIds)
+    }
+
+    @Test
+    fun removedLayersFallBackToDefaults() = runTest {
+        val store = newStore()
+        store.edit {
+            it[stringPreferencesKey("map_base_layer")] = "old-layer"
+            it[stringSetPreferencesKey("map_overlays")] = setOf("gone", MapLayers.TOPO.id, MapLayers.HILLSHADE.id)
+        }
+        val layers = DataStoreUserPreferencesRepository(store).preferences.first().mapLayers
+        assertEquals(LayerSelection(MapLayers.TOPO.id, setOf(MapLayers.HILLSHADE.id)), layers)
+    }
+
+    @Test
+    fun updatesBuildOnEachOther() = runTest {
+        val repo = DataStoreUserPreferencesRepository(newStore())
+        repo.updateMapLayers { it.withBase(MapLayers.AERIAL.id) }
+        repo.updateMapLayers { it.toggle(MapLayers.PUBLIC_LANDS.id) }
+        repo.updateMapLayers { it.toggle(MapLayers.TRAILS.id) }
+        assertEquals(LayerSelection(MapLayers.AERIAL.id, setOf(MapLayers.PUBLIC_LANDS.id)), repo.preferences.first().mapLayers)
     }
 }

@@ -1,20 +1,17 @@
 package com.jamesellette.trailmaster.feature.map
 
+import com.jamesellette.trailmaster.core.model.MapLayer
+import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.Trail
 
 /**
- * The Session 5 map: USGS topo raster base with our trail overlay on top.
- * Session 6 replaces the fixed base with a layer registry.
+ * The map style: every layer in [MapLayers] is built in, hidden, and the layer switcher only
+ * changes visibility. Hidden layers fetch no tiles, and switching never reloads the style.
  */
 internal object MapStyle {
-    const val TOPO_SOURCE = "usgs-topo"
     const val TRAILS_SOURCE = "trails"
     const val TRAILS_CASING_LAYER = "trails-casing"
     const val TRAILS_LAYER = "trails-line"
-
-    /** USGS The National Map topo basemap. Cached tiles stop at zoom 16; MapLibre overzooms beyond. */
-    const val TOPO_TILES = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}"
-    const val TOPO_MAX_ZOOM = 16
 
     const val MAX_ZOOM = 19.0
     const val MIN_ZOOM = 2.0
@@ -25,43 +22,56 @@ internal object MapStyle {
     const val DEFAULT_ZOOM = 3.5
     const val LOCATION_ZOOM = 14.0
 
-    fun json(backgroundColor: String, casingColor: String): String = """
+    /** The style layer ids that draw [layer], bottom to top. */
+    fun styleLayerIds(layer: MapLayer): List<String> =
+        if (layer.bands.isEmpty()) listOf(TRAILS_CASING_LAYER, TRAILS_LAYER) else layer.bands.indices.map { "${layer.id}-$it" }
+
+    fun json(backgroundColor: String, casingColor: String, layers: List<MapLayer> = MapLayers.all): String {
+        val sources = buildList {
+            layers.forEach { layer ->
+                layer.bands.forEachIndexed { i, band ->
+                    add(
+                        """
+                        "${layer.id}-$i": {
+                          "type": "raster",
+                          "tiles": [${jsonString(band.url)}],
+                          "tileSize": ${band.tileSize},
+                          "minzoom": ${band.minZoom},
+                          "maxzoom": ${band.maxZoom},
+                          "attribution": ${jsonString(layer.attribution)}
+                        }
+                        """.trimIndent(),
+                    )
+                }
+            }
+            add(""""$TRAILS_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+        }
+        val styleLayers = buildList {
+            add("""{ "id": "background", "type": "background", "paint": { "background-color": "$backgroundColor" } }""")
+            layers.forEach { layer ->
+                if (layer.bands.isEmpty()) {
+                    add(trailLayer(TRAILS_CASING_LAYER, casingColor.let { "\"$it\"" }, "8, 3, 14, 7, 18, 12"))
+                    add(trailLayer(TRAILS_LAYER, """["get", "color"]""", "8, 1.5, 14, 4, 18, 8"))
+                } else {
+                    layer.bands.forEachIndexed { i, band ->
+                        val minZoom = if (band.showFromZoom > 0) """, "minzoom": ${band.showFromZoom}""" else ""
+                        val maxZoom = band.showUntilZoom?.let { """, "maxzoom": $it""" } ?: ""
+                        add(
+                            """{ "id": "${layer.id}-$i", "type": "raster", "source": "${layer.id}-$i"$minZoom$maxZoom, """ +
+                                """"layout": { "visibility": "none" }, "paint": { "raster-opacity": ${layer.opacity} } }""",
+                        )
+                    }
+                }
+            }
+        }
+        return """{ "version": 8, "sources": { ${sources.joinToString(",")} }, "layers": [ ${styleLayers.joinToString(",")} ] }"""
+    }
+
+    private fun trailLayer(id: String, color: String, widthStops: String) = """
         {
-          "version": 8,
-          "sources": {
-            "$TOPO_SOURCE": {
-              "type": "raster",
-              "tiles": ["$TOPO_TILES"],
-              "tileSize": 256,
-              "minzoom": 0,
-              "maxzoom": $TOPO_MAX_ZOOM,
-              "attribution": "USGS The National Map"
-            },
-            "$TRAILS_SOURCE": {
-              "type": "geojson",
-              "data": { "type": "FeatureCollection", "features": [] }
-            }
-          },
-          "layers": [
-            { "id": "background", "type": "background", "paint": { "background-color": "$backgroundColor" } },
-            { "id": "topo", "type": "raster", "source": "$TOPO_SOURCE" },
-            {
-              "id": "$TRAILS_CASING_LAYER", "type": "line", "source": "$TRAILS_SOURCE",
-              "layout": { "line-join": "round", "line-cap": "round" },
-              "paint": {
-                "line-color": "$casingColor",
-                "line-width": ["interpolate", ["linear"], ["zoom"], 8, 3, 14, 7, 18, 12]
-              }
-            },
-            {
-              "id": "$TRAILS_LAYER", "type": "line", "source": "$TRAILS_SOURCE",
-              "layout": { "line-join": "round", "line-cap": "round" },
-              "paint": {
-                "line-color": ["get", "color"],
-                "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 14, 4, 18, 8]
-              }
-            }
-          ]
+          "id": "$id", "type": "line", "source": "$TRAILS_SOURCE",
+          "layout": { "visibility": "none", "line-join": "round", "line-cap": "round" },
+          "paint": { "line-color": $color, "line-width": ["interpolate", ["linear"], ["zoom"], $widthStops] }
         }
     """.trimIndent()
 }
@@ -86,7 +96,7 @@ internal fun trailsGeoJson(trails: List<Trail>, colorOf: (Trail) -> String): Str
     append("]}")
 }
 
-private fun jsonString(value: String): String = buildString {
+internal fun jsonString(value: String): String = buildString {
     append('"')
     value.forEach { c ->
         when (c) {

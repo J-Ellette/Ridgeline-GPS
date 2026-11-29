@@ -1,17 +1,29 @@
 package com.jamesellette.trailmaster
 
 import android.Manifest
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
+import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.feature.map.ATTRIBUTION_BUTTON_TAG
 import com.jamesellette.trailmaster.feature.map.EXPLORE_SCREEN_TAG
+import com.jamesellette.trailmaster.feature.map.LAYERS_BUTTON_TAG
 import com.jamesellette.trailmaster.feature.map.RECENTER_BUTTON_TAG
+import com.jamesellette.trailmaster.feature.map.layerTag
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,9 +52,55 @@ class ExploreMapTest {
 
     @Test
     fun attributionCreditsEverySource() {
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag(ATTRIBUTION_BUTTON_TAG)).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag(ATTRIBUTION_BUTTON_TAG).performClick()
-        compose.onNodeWithText("Topographic map: USGS The National Map").assertIsDisplayed()
-        compose.onNodeWithText("Trail data: © OpenStreetMap contributors").assertIsDisplayed()
-        compose.onNodeWithText("Map display: MapLibre Native").assertIsDisplayed()
+        listOf(
+            "Topographic map: USGS The National Map",
+            "Aerial imagery: USDA NAIP and USGS",
+            "Hillshade: USGS 3D Elevation Program",
+            "Public lands: USGS PAD-US",
+            "Trail data: © OpenStreetMap contributors",
+            "Map display: MapLibre Native",
+        ).forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
     }
+
+    @Test
+    fun layerSwitcherChangesBaseAndOverlaysAndCredits() {
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag(ATTRIBUTION_BUTTON_TAG)).fetchSemanticsNodes().isNotEmpty() }
+        try {
+            compose.onNodeWithTag(LAYERS_BUTTON_TAG).performClick()
+            compose.onNodeWithTag(layerTag(MapLayers.TOPO.id)).assertIsSelected()
+            compose.onNodeWithTag(layerTag(MapLayers.TRAILS.id)).assertIsOn()
+            compose.onNodeWithTag(layerTag(MapLayers.PUBLIC_LANDS.id)).assertIsOff()
+
+            compose.onNodeWithTag(layerTag(MapLayers.AERIAL.id)).performClick()
+            compose.onNodeWithTag(layerTag(MapLayers.PUBLIC_LANDS.id)).performClick()
+            compose.onNodeWithTag(layerTag(MapLayers.HILLSHADE.id)).performClick()
+            compose.waitUntil(5_000) { isOn(MapLayers.HILLSHADE.id) }
+            compose.onNodeWithTag(layerTag(MapLayers.AERIAL.id)).assertIsSelected()
+            compose.onNodeWithTag(layerTag(MapLayers.PUBLIC_LANDS.id)).assertIsOn()
+
+            // The credit line on the map follows the layers that are on.
+            compose.onNodeWithText("USDA NAIP, USGS", substring = true).assertTextContains("USGS PAD-US", substring = true)
+        } finally {
+            restoreDefaultLayers()
+        }
+    }
+
+    private fun isOn(id: String) = compose.onAllNodes(hasTestTag(layerTag(id)) and isToggleableOn()).fetchSemanticsNodes().isNotEmpty()
+
+    /** Layer choices persist, so put the defaults back for the other tests. */
+    private fun restoreDefaultLayers() {
+        if (compose.onAllNodes(hasTestTag(layerTag(MapLayers.TOPO.id))).fetchSemanticsNodes().isEmpty()) {
+            compose.onNodeWithTag(LAYERS_BUTTON_TAG).performClick()
+        }
+        compose.onNodeWithTag(layerTag(MapLayers.TOPO.id)).performClick()
+        listOf(MapLayers.PUBLIC_LANDS.id, MapLayers.HILLSHADE.id).forEach { id ->
+            if (isOn(id)) compose.onNodeWithTag(layerTag(id)).performClick()
+        }
+        if (!isOn(MapLayers.TRAILS.id)) compose.onNodeWithTag(layerTag(MapLayers.TRAILS.id)).performClick()
+        compose.waitUntil(5_000) { !isOn(MapLayers.PUBLIC_LANDS.id) && !isOn(MapLayers.HILLSHADE.id) }
+    }
+
+    private fun isToggleableOn() = SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On)
 }
