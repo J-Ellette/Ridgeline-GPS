@@ -1,7 +1,20 @@
 <resources>
     <string name="explore_title">Explore</string>
-    <plurals name="explore_trail_count">
-        <item quantity="one">%d trail saved on this device</item>
-        <item quantity="other">%d trails saved on this device</item>
-    </plurals>
+
+    <string name="map_scale_description">Map scale: %1$s</string>
+    <string name="map_recenter">Show my location</string>
+    <string name="map_following">Following my location</string>
+    <string name="map_location_enable">Turn on location</string>
+    <string name="map_precise_location_off">Precise location is off, so your position on the map may be off by a mile or more.</string>
+    <string name="map_precise_location_enable">Use precise</string>
+
+    <string name="map_attribution_open">Map data sources</string>
+    <string name="map_attribution_title">Map data</string>
+    <string name="attribution_usgs_title">Topographic map: USGS The National Map</string>
+    <string name="attribution_usgs_body">US Topo basemap from the U.S. Geological Survey. Public domain.</string>
+    <string name="attribution_osm_title">Trail data: © OpenStreetMap contributors</string>
+    <string name="attribution_osm_body">Trails and points of interest come from OpenStreetMap, available under the Open Database License.</string>
+    <string name="attribution_osm_link">openstreetmap.org/copyright</string>
+    <string name="attribution_maplibre_title">Map display: MapLibre Native</string>
+    <string name="attribution_maplibre_body">Open-source map rendering, BSD licence.</string>
 </resources>

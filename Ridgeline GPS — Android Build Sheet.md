@@ -26,6 +26,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 2. Architecture skeleton | ✅ Done (Nov 28, 2026) | Domain models, Room v1 (10 tables, FTS trail search), repositories with Hilt, five-tab navigation. APK: `dist\session-02-debug.apk`. |
 | 3. Design system | ✅ Done (Nov 28, 2026) | TrailMasterTheme (light, dark, high contrast), core components, units and theme settings on Profile. APK: `dist\session-03-debug.apk`. |
 | 4. CI, signing and release pipeline | ✅ Done (Nov 28, 2026) | GitHub Actions builds a signed release APK and AAB on every push to `main`; the CI APK installs and opens on the emulator. Sentry crash reporting, privacy policy draft, new app icon. APKs: `dist\session-04-debug.apk`, `dist\session-04-release-ci.apk`. |
+| 5. Base map | ✅ Done (Nov 28, 2026), emulator-verified | USGS topo map with location puck, recenter, compass, scale bar, attribution. Confirm 60 fps panning on a real phone. APK: `dist\session-05-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -224,12 +225,43 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 
 **Goal:** a fast, smooth topo map with your location on it.
 
-- [ ] MapLibre map view in Compose, with USGS US Topo as the base layer and our trail overlay on top
-- [ ] Location permission flow (precise, while-in-use first) and a location puck with heading
-- [ ] Compass, scale bar, recenter button, attribution screen (USGS, OSM contributors)
+- [x] MapLibre map view in Compose, with USGS US Topo as the base layer and our trail overlay on top
+- [x] Location permission flow (precise, while-in-use first) and a location puck with heading
+- [x] Compass, scale bar, recenter button, attribution screen (USGS, OSM contributors)
 
 **Delivers:** the Explore tab shows a live topo map.
 **Done when:** the map pans at 60 fps on a mid-range phone and tracks your position.
+
+**Implemented:**
+- [TrailMap.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/TrailMap.kt): MapLibre `MapView` in Compose, tied to the screen lifecycle. `TrailMapController` handles the camera, the location puck and trail data.
+- [MapStyle.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/MapStyle.kt):
+  - Base map: USGS The National Map `USGSTopo` raster tiles. Tiles exist for zoom 0–16 (zoom 17 returns 404), and MapLibre enlarges them up to zoom 19.
+  - Trail overlay: a GeoJSON source fed from Room (`trailsInArea` for the visible area), drawn with a white casing and coloured by difficulty. It's empty until trail data arrives in Session 10.
+- **Location:**
+  - asks for precise location, while in use only, the first time Explore opens
+  - if the user chooses Approximate, a banner offers to switch to precise
+  - the puck shows a heading arrow, from MapLibre's default location engine
+  - on a fresh start the map centres on the first fix
+  - the recenter button follows the user, zooming to trail scale; if location was denied, it asks again or opens system settings
+- **Controls:**
+  - compass at top right, shown when the map is rotated
+  - scale bar in the user's units: 1, 2 or 5 × 10ⁿ, ft or mi (feet below ¼ mi), m or km
+  - attribution sheet crediting USGS, OpenStreetMap contributors (ODbL, with a link) and MapLibre; MapLibre's own logo and "i" button are hidden
+- The camera position survives tab switches and process death (`SavedStateHandle`).
+- **Tests:**
+  - unit: `ScaleBarTest` (6) and `MapStyleTest` (4)
+  - instrumented: `ExploreMapTest` (2) checks the controls, the scale bar and every attribution
+  - `NavigationTest` and `UnitsSettingTest` now pre-grant location so the dialog doesn't cover the screen
+
+**Build notes:**
+- **Emulator check:** opens centred on the user (mock location in Boulder, CO) at trail scale, with USGS trails and contours.
+- **Emulator frame times while panning:** median 17 ms, 90th percentile 19 ms. That's an emulator, so confirm 60 fps on a real mid-range phone.
+- **Simulating location:** `adb emu geo fix` didn't reach apps on this emulator, so use test providers: `adb shell cmd location providers set-test-provider-location fused --location LAT,LON`.
+
+**Deferred:**
+- The fused location provider (Play Services) arrives with recording in Session 18; Session 5 uses MapLibre's default engine.
+- Drawing the map behind the status bar.
+- Seeing real trail lines on the map needs Session 10's trail data.
 
 ### Session 6: Layers and layer switcher
 

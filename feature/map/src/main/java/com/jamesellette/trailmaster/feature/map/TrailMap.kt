@@ -1,0 +1,231 @@
+package com.jamesellette.trailmaster.feature.map
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.view.Gravity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.jamesellette.trailmaster.core.model.BoundingBox
+import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.location.LocationComponentActivationOptions
+import org.maplibre.android.location.LocationComponentOptions
+import org.maplibre.android.location.OnCameraTrackingChangedListener
+import org.maplibre.android.location.modes.CameraMode
+import org.maplibre.android.location.modes.RenderMode
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.sources.GeoJsonSource
+
+/** Compose-side handle on the MapLibre map: camera, location puck and trail data. */
+@Stable
+class TrailMapController internal constructor() {
+    internal var map: MapLibreMap? = null
+        private set
+    internal var style: Style? by mutableStateOf(null)
+        private set
+
+    /** Ground distance of one screen pixel at the map centre; drives the scale bar. */
+    var metersPerPixel by mutableDoubleStateOf(0.0)
+        private set
+
+    /** The camera is following the user's position. */
+    var isTracking by mutableStateOf(false)
+        private set
+
+    var isLocationShown by mutableStateOf(false)
+        private set
+
+    internal fun attach(map: MapLibreMap, style: Style) {
+        this.map = map
+        this.style = style
+        updateScale()
+    }
+
+    internal fun detach() {
+        map = null
+        style = null
+        isLocationShown = false
+        isTracking = false
+    }
+
+    internal fun updateScale() {
+        val map = map ?: return
+        metersPerPixel = map.projection.getMetersPerPixelAtLatitude(map.cameraPosition.target?.latitude ?: 0.0)
+    }
+
+    /** Shows the puck with a heading arrow. Call only once location permission is granted. */
+    @SuppressLint("MissingPermission")
+    internal fun showLocation(context: Context, puckColor: Color, accuracyColor: Color) {
+        val map = map ?: return
+        val style = style ?: return
+        val component = map.locationComponent
+        if (!component.isLocationComponentActivated) {
+            val options = LocationComponentOptions.builder(context)
+                .foregroundTintColor(puckColor.toArgb())
+                .bearingTintColor(puckColor.toArgb())
+                .accuracyColor(accuracyColor.toArgb())
+                .accuracyAlpha(0.15f)
+                .build()
+            component.activateLocationComponent(
+                LocationComponentActivationOptions.builder(context, style)
+                    .useDefaultLocationEngine(true)
+                    .locationComponentOptions(options)
+                    .build(),
+            )
+            component.addOnCameraTrackingChangedListener(object : OnCameraTrackingChangedListener {
+                override fun onCameraTrackingDismissed() {
+                    isTracking = false
+                }
+
+                override fun onCameraTrackingChanged(currentMode: Int) {
+                    isTracking = currentMode != CameraMode.NONE && currentMode != CameraMode.NONE_COMPASS && currentMode != CameraMode.NONE_GPS
+                }
+            })
+        }
+        component.isLocationComponentEnabled = true
+        component.renderMode = RenderMode.COMPASS
+        isLocationShown = true
+    }
+
+    /** Follows the user, zooming in to walking scale if the map is zoomed out. */
+    @SuppressLint("MissingPermission")
+    fun recenter() {
+        val map = map ?: return
+        val component = map.locationComponent
+        if (!component.isLocationComponentActivated || !component.isLocationComponentEnabled) return
+        // Zoom as part of the mode change: a separate zoom call is ignored while the camera transitions.
+        val zoom = if (map.cameraPosition.zoom < MapStyle.LOCATION_ZOOM) MapStyle.LOCATION_ZOOM else null
+        component.setCameraMode(CameraMode.TRACKING, 750L, zoom, null, null, null)
+    }
+
+    /** Jumps to the user's last known position without following; false if there isn't one yet. */
+    @SuppressLint("MissingPermission")
+    internal fun jumpToLastKnownLocation(): Boolean {
+        val map = map ?: return false
+        val component = map.locationComponent
+        if (!component.isLocationComponentActivated) return false
+        val location = component.lastKnownLocation ?: return false
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(location.latitude, location.longitude), MapStyle.LOCATION_ZOOM))
+        return true
+    }
+
+    internal fun snapshot(): CameraSnapshot? {
+        val position = map?.cameraPosition ?: return null
+        val target = position.target ?: return null
+        return CameraSnapshot(target.latitude, target.longitude, position.zoom, position.bearing)
+    }
+
+    internal fun visibleBounds(): BoundingBox? {
+        val bounds = map?.projection?.visibleRegion?.latLngBounds ?: return null
+        val south = bounds.latitudeSouth.coerceIn(-90.0, 90.0)
+        val north = bounds.latitudeNorth.coerceIn(-90.0, 90.0)
+        val west = bounds.longitudeWest.coerceIn(-180.0, 180.0)
+        val east = bounds.longitudeEast.coerceIn(-180.0, 180.0)
+        return if (south <= north && west <= east) BoundingBox(south, west, north, east) else null
+    }
+
+    internal fun setTrailsGeoJson(json: String) {
+        style?.getSourceAs<GeoJsonSource>(MapStyle.TRAILS_SOURCE)?.setGeoJson(json)
+    }
+}
+
+@Composable
+fun rememberTrailMapController(): TrailMapController = remember { TrailMapController() }
+
+/**
+ * A MapLibre [MapView] in Compose, tied to the screen's lifecycle.
+ * [onCameraIdle] runs after every pan or zoom settles.
+ */
+@Composable
+fun TrailMap(
+    controller: TrailMapController,
+    styleJson: String,
+    initialCamera: CameraSnapshot?,
+    onCameraIdle: () -> Unit,
+    modifier: Modifier = Modifier,
+    compassTopMarginPx: Int = 0,
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val mapView = remember {
+        MapLibre.getInstance(context)
+        MapView(context).apply { onCreate(null) }
+    }
+
+    LaunchedEffect(mapView, styleJson) {
+        mapView.getMapAsync { map ->
+            map.setMinZoomPreference(MapStyle.MIN_ZOOM)
+            map.setMaxZoomPreference(MapStyle.MAX_ZOOM)
+            map.uiSettings.apply {
+                isAttributionEnabled = false // our own attribution sheet credits every source
+                isLogoEnabled = false
+                isCompassEnabled = true
+                compassGravity = Gravity.TOP or Gravity.END
+                val margin = with(density) { 16.dp.roundToPx() }
+                setCompassMargins(margin, compassTopMarginPx + margin, margin, margin)
+                isRotateGesturesEnabled = true
+                isTiltGesturesEnabled = false // 3D arrives in Session 7
+            }
+            if (controller.map == null) {
+                val start = initialCamera ?: CameraSnapshot(MapStyle.DEFAULT_LAT, MapStyle.DEFAULT_LON, MapStyle.DEFAULT_ZOOM)
+                map.cameraPosition = CameraPosition.Builder()
+                    .target(LatLng(start.lat, start.lon))
+                    .zoom(start.zoom)
+                    .bearing(start.bearing)
+                    .build()
+                map.addOnCameraMoveListener { controller.updateScale() }
+                map.addOnCameraIdleListener {
+                    controller.updateScale()
+                    onCameraIdle()
+                }
+            }
+            map.setStyle(Style.Builder().fromJson(styleJson)) { style -> controller.attach(map, style) }
+        }
+    }
+
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, mapView) {
+        var started = false
+        var resumed = false
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> if (!started) { mapView.onStart(); started = true }
+                Lifecycle.Event.ON_RESUME -> if (!resumed) { mapView.onResume(); resumed = true }
+                Lifecycle.Event.ON_PAUSE -> if (resumed) { mapView.onPause(); resumed = false }
+                Lifecycle.Event.ON_STOP -> if (started) { mapView.onStop(); started = false }
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            if (resumed) mapView.onPause()
+            if (started) mapView.onStop()
+            controller.detach()
+            mapView.onDestroy()
+        }
+    }
+
+    AndroidView(factory = { mapView }, modifier = modifier)
+}

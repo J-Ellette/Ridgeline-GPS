@@ -1,5 +1,6 @@
 package com.jamesellette.trailmaster
 
+import android.Manifest
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.rule.GrantPermissionRule
 import com.jamesellette.trailmaster.navigation.BOTTOM_BAR_TAG
 import org.junit.After
 import org.junit.Rule
@@ -21,7 +23,14 @@ import org.junit.runner.RunWith
 /** Switching units on the Profile tab changes what's shown, through the real DataStore. */
 @RunWith(AndroidJUnit4::class)
 class UnitsSettingTest {
-    @get:Rule
+    /** Pre-granted so the location dialog on the Explore map doesn't cover the screen. */
+    @get:Rule(order = 0)
+    val permissions: GrantPermissionRule = GrantPermissionRule.grant(
+        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_COARSE_LOCATION,
+    )
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private fun totalDistanceIn(vararg units: String) = SemanticsMatcher("Total distance in ${units.toList()}") { node ->
