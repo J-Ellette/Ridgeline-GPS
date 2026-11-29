@@ -4,7 +4,7 @@ Nov 27, 2026 · @James
 
 ## Overview
 
-We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app in 24 sessions across 6 phases. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS v1 launches in the United States only, on free data sources. Canada and Mexico follow in later releases.
+We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app in 27 sessions across 6 phases. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS v1 launches in the United States only, on free data sources. Canada and Mexico follow in later releases.
 
 **v1 scope (Android phone + Wear OS):**
 
@@ -13,6 +13,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 - Hiker POIs: water, backcountry campsites, shelters and lean-tos, ranger stations, trailhead parking, viewpoints, resupply towns and lodging
 - Offline maps: download a trail's corridor or a custom rectangle, free of charge
 - GPS tracking: live stats, GPX import/export, off-route alerts, Live Locator, hazard reports, wildfire and closure alerts
+- Integrations: Health Connect (which reaches Samsung Health, Fitbit, Garmin Connect, COROS, Suunto, Polar, Zepp, WHOOP and MyFitnessPal), Strava, Bluetooth heart rate monitors, Galaxy Watch and Pixel Watch, NWS weather and alerts, air quality, file import/export (GPX, KML/KMZ, GeoJSON, FIT, TCX, CSV, MBTiles) and optional cloud backup. All are opt-in, and none is needed offline
 - Map layers: USGS Topo, USDA NAIP aerial imagery, public lands, historic USGS topos, hillshade, 3D terrain and our own trail and POI overlay, all free; paid and licensed maps (e.g. Purple Lizard) come later
 
 **Product principle:** offline is never behind a paywall. Every session's acceptance criteria include "works in flight mode" wherever it applies.
@@ -44,10 +45,13 @@ The app is native Kotlin with an offline core. Maps, routing, trails and recordi
 | Location | FusedLocationProvider + a foreground service (type `location`) | Reliable recording with the screen off |
 | Background jobs | WorkManager | Tile downloads, sync, retries |
 | Backend | Supabase (Postgres + PostGIS, auth, storage, realtime) or Firebase | Accounts, sync, Live Locator, hazard reports |
-| Wear OS | Compose for Wear OS + Data Layer API | Companion map and stats on the wrist |
+| Wear OS | Compose for Wear OS + Data Layer API + Health Services | Companion map, stats and heart rate on the wrist |
+| Health and fitness | Health Connect, Bluetooth LE Heart Rate Service, Strava API | Hikes reach the user's health apps; live heart rate |
+| Integrations | `:core:integration` (provider framework, consent, Keystore-encrypted credentials, WorkManager sync queue) and `:core:interop` (file formats) | Add services without touching the core |
+| Weather | NWS API, AirNow, EPA UV, NIFC, USGS water data; cached for offline | Free US public sources |
 | Build / CI | Gradle Kotlin DSL, version catalogs, GitHub Actions, signed release AAB + APK | Repeatable signed builds |
 
-**Module layout:** `:app`, `:core:model`, `:core:data`, `:core:database`, `:core:location`, `:core:ui`, `:feature:map`, `:feature:trails`, `:feature:planner`, `:feature:record`, `:feature:offline`, `:feature:safety`, `:feature:profile`, `:wear`.
+**Module layout:** `:app`, `:core:model`, `:core:data`, `:core:database`, `:core:location`, `:core:ui`, `:core:integration`, `:core:interop`, `:feature:map`, `:feature:trails`, `:feature:planner`, `:feature:record`, `:feature:offline`, `:feature:safety`, `:feature:profile`, `:wear`.
 
 Check each library's current stable version in Session 1 and pin it in the version catalog.
 
@@ -76,6 +80,33 @@ v1 is US-only and runs entirely on free sources. US federal maps, elevation, ima
 - **Launch region:** US in v1; Canada and Mexico later.
 - **Budget:** free sources first; paid sources (satellite outside the US, licensed maps) are a later addition.
 - **Tiles:** no self-hosting and no tile provider to start. v1 uses USGS tile services plus our own trail API; revisit before the Canada release or if USGS services prove too slow.
+
+## Integrations
+
+From [Ridgeline GPS Integration System.txt](Ridgeline%20GPS%20Integration%20System.txt). The aim is to make Ridgeline GPS the hub for a hike, an offline-first navigation and expedition platform rather than another tracker. Integration work starts in Phase 3.
+
+**Rules for every integration:**
+
+- **Offline-first.** Navigation, recording and maps never depend on an integration. An integration that is down or offline queues its work and retries.
+- **Opt-in.** Each integration is off by default, switched on separately in Profile → Connected apps, and asks only for the permissions it needs.
+- **Credentials are encrypted** (Android Keystore). Health data leaves the device only where the user sends it, and never goes into crash reports.
+- **Files first.** A file format works with every app that supports it, without an API or partnership, and stays free.
+- **One framework.** Every service is an `IntegrationProvider` in `:core:integration`, so adding one doesn't change the core app.
+
+Not every service has an open API. Some need partner approval, commercial agreements or fees, so v1 uses file exchange or Health Connect for those. Check each service's current terms in the session that adds it.
+
+| Area | v1 (session) | How | After v1 |
+| --- | --- | --- | --- |
+| Files | GPX, KML/KMZ, GeoJSON, FIT, TCX, CSV, MBTiles (14, 17, 19) | `:core:interop` readers and writers | GeoPDF |
+| Other hiking apps | AllTrails, Gaia GPS, Komoot, Wikiloc, onX, CalTopo, OsmAnd, Outdooractive; Google Earth (14) | File import and export (none of these needs an API) | Komoot partner API |
+| Google Maps | Directions to the trailhead (12, 20) | Navigation intent | |
+| Health | Health Connect, and through it Samsung Health, Fitbit, Garmin Connect, COROS, Suunto, Polar Flow, Zepp, WHOOP and MyFitnessPal (19) | Health Connect API: the default for every app that syncs with it | Apple Health (with iOS) |
+| Fitness platforms | Strava (19), which doesn't use Health Connect for this | OAuth API; app review before public release | Direct partner APIs only for what Health Connect can't do (e.g. pushing routes to Garmin or COROS devices) |
+| Sensors and watches | Bluetooth heart rate (19); Galaxy Watch and Pixel Watch (24) | BLE Heart Rate Service; Wear OS Health Services | Bluetooth environmental sensors, Garmin Connect IQ, Apple Watch |
+| Weather and environment | NWS forecasts and alerts, AirNow, EPA UV, NIFC wildfires, USGS stream gauges, sunrise/sunset, barometer (13, 18, 21) | Free public APIs, cached for offline | Avalanche.org, OpenWeather/Windy outside the US |
+| Safety | Live Locator (22), hazards (23) | Our backend | Garmin inReach, what3words, group sharing |
+| Backup | Any document-provider app: Google Drive, Dropbox, OneDrive, Nextcloud (23) | Android's file picker (Storage Access Framework) | Self-hosted WebDAV sync, Proton Drive |
+| Field journal | | | iNaturalist, eBird, Seek, Merlin, PeakFinder, Geocaching |
 
 ## Phase 1: Foundation (Sessions 1–4)
 
@@ -107,13 +138,13 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 **Target architecture (not implemented yet):**
 
 - `:core:model`: all nine models plus `GeoPoint`, `BoundingBox` and the enums (difficulty, land manager, verification status, POI category and others). Includes `PolylineCodec`, which stores lines as compact encoded polylines at about 0.1 m precision.
-- `:core:database`: Room database at version 1 with 10 tables. That includes a trail full-text search table that Room keeps in sync automatically, so search already works offline (needed in Session 11). Track points are saved one row per GPS fix, and there is a lookup for unfinished recordings, both ready for Session 17's crash recovery. Deleting a route or recording also deletes its waypoints, stages or track points. The schema is exported to `core/database/schemas/`.
+- `:core:database`: Room database at version 1 with 10 tables. That includes a trail full-text search table that Room keeps in sync automatically, so search already works offline (needed in Session 11). Track points are saved one row per GPS fix, and there is a lookup for unfinished recordings, both ready for Session 18's crash recovery. Deleting a route or recording also deletes its waypoints, stages or track points. The schema is exported to `core/database/schemas/`.
 - Migrations strategy: bump the version on every schema change, use Room's automatic migrations where possible and hand-written ones in `Migrations.ALL` otherwise. Never wipe the database to upgrade, because it holds user recordings that exist nowhere else.
 - `:core:data`: six repository interfaces with on-device Room implementations, wired up by a Hilt module that also supplies an injectable `Clock`. Search text is cleaned up before it reaches the full-text index.
 - Navigation: type-safe routes and a Material 3 bottom bar in `:app`. Each tab is an empty screen with a ViewModel that reads live data from its repository.
 - Tests: 14 DAO tests (Robolectric), polyline and search-query unit tests, and an instrumented `NavigationTest` that opens every tab.
 
-**Deferred:** an elevation profile column for route lines (Session 15, as a schema migration).
+**Deferred:** an elevation profile column for route lines (Session 16, as a schema migration).
 
 **Delivers:** navigable empty screens backed by a real database.
 **Done when:** unit tests for DAOs pass; every tab opens.
@@ -144,7 +175,7 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 - **Previews:** `DesignSystemGallery` previews in light, dark, both high-contrast themes, metric and 1.5× font size. `GalleryScreenshotTest` renders each gallery section on a device in each theme and saves PNGs.
 - **Tests:** formatter, preferences, contrast, and an instrumented check that switching units changes what's shown.
 
-**Deferred:** `RecordControls` isn't on the Record tab yet; it gets wired up with the recorder in Session 17. The empty tab screens from Session 2 still have some hard-coded English text, to move into string resources before Session 24.
+**Deferred:** `RecordControls` isn't on the Record tab yet; it gets wired up with the recorder in Session 18. The empty tab screens from Session 2 still have some hard-coded English text, to move into string resources before Session 24.
 
 **Delivers:** `:core:ui` with previews.
 **Done when:** components render in light and dark in Compose previews.
@@ -177,11 +208,11 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 **Delivers:** a signed release APK downloadable from CI.
 **Done when:** the APK from CI installs cleanly on a phone and opens.
 
-**Plan:** keep signing keys and passwords outside the repository; CI will receive credentials through GitHub Secrets. Configure CI for pushes to `main` only, and decide on crash reporting before writing the privacy policy. Keep the final application ID decision for Session 24, before the first Play upload.
+**Plan:** keep signing keys and passwords outside the repository; CI will receive credentials through GitHub Secrets. Configure CI for pushes to `main` only, and decide on crash reporting before writing the privacy policy. Keep the final application ID decision for Session 27, before the first Play upload.
 
 **Deferred:**
 
-- Hosting the privacy policy at a public URL (needed for Play in Session 24).
+- Hosting the privacy policy at a public URL (needed for Play in Session 27).
 - Filling in the policy's contact email and effective date.
 - Optional: per-ABI APK splits. The universal release APK is 52 MB because of MapLibre's native libraries; Play's AAB download is much smaller.
 
@@ -247,9 +278,9 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 **Delivers:** historic overlays, plus one licensed layer or a ready slot if the licence isn't signed yet.
 **Done when:** the licensed layer shows online and offline within its terms.
 
-## Phase 3: Trails and POIs (Sessions 10–13)
+## Phase 3: Trails, POIs and file import (Sessions 10–14)
 
-By the end of Phase 3 a beginner can find a sensible hike nearby, read about it, and download it before leaving the house.
+By the end of Phase 3 a beginner can find a sensible hike nearby, read about it, and download it before leaving the house. Someone switching from another hiking app can bring their trails with them.
 
 ### Session 10: Trail data pipeline
 
@@ -284,6 +315,7 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
 - [ ] Long-distance routes (AT, PCT, CDT, Long Trail, John Muir Trail): sections and stages with merge, split and reverse
 - [ ] "Download this trail" button that creates an offline corridor (Session 8)
 - [ ] Save to lists (Wishlist, Done); permit, fee and season info from Recreation.gov and park pages
+- [ ] "Directions to trailhead" button that opens Google Maps (or the user's maps app) with a navigation intent
 
 **Delivers:** full trail detail screens.
 **Done when:** a long-distance route shows its stages and reversing it flips the profile.
@@ -295,16 +327,39 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
 - [ ] POI import from OSM: drinking water, springs, backcountry campsites, shelters and lean-tos, fire lookouts, ranger stations, trailhead parking, viewpoints, peaks, resupply towns, lodging, toilets
 - [ ] Category icons, clustering, and a POI filter chip row
 - [ ] POI detail sheet (opening info, seasonal notes, "water may be unreliable" warnings, bear canister and food storage rules)
+- [ ] Stream and river crossings: the latest reading from the nearest USGS stream gauge when online, cached with its time for offline
 - [ ] POIs included in offline downloads
 
 **Delivers:** a POI layer that works offline.
 **Done when:** in flight mode, water sources and shelters show along a downloaded route.
 
-## Phase 4: Route planner (Sessions 14–16)
+### Session 14: Import/export engine and integration framework
+
+**Goal:** bring your trails from any app, and build the base that every connected service plugs into.
+
+- [ ] `:core:interop` import/export engine, one reader and writer per format, each with round-trip tests:
+  - GPX (tracks, routes, waypoints), KML and KMZ, GeoJSON: import and export
+  - FIT and TCX: import (export comes with health features in Session 19)
+  - CSV: export of hike statistics
+- [ ] Import flow: Android "Open with", the share sheet and a file picker. Preview on the map, then save as a route, a recording or waypoints. Flag likely duplicates (same start time and geometry).
+- [ ] "Switching from another app" guide: how to export GPX or KML from AllTrails, Gaia GPS, Komoot, Wikiloc, onX Backcountry, CalTopo, OsmAnd and Outdooractive. These need no API or partnership.
+- [ ] Export any trail or route as GPX, KML/KMZ (opens in Google Earth) or GeoJSON from its page
+- [ ] MBTiles import as a custom offline map layer, added to the Session 6 layer registry
+- [ ] `:core:integration` framework:
+  - an `IntegrationProvider` interface (ID, capabilities, connect, disconnect, sync) and an Integration Manager
+  - a consent record per provider, encrypted credential storage (Android Keystore)
+  - a WorkManager sync queue that retries when connectivity returns
+  - duplicate-activity detection
+- [ ] Profile → **Connected apps** screen: every provider is off by default and switched on separately
+
+**Delivers:** file import/export for every common format, and a tested integration framework ready for its first providers.
+**Done when:** GPX, KML, KMZ and GeoJSON files exported from other apps import correctly, and each re-imports unchanged after export from Ridgeline GPS.
+
+## Phase 4: Route planner (Sessions 15–17)
 
 By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratch, offline if needed, and move it to any GPS device as GPX.
 
-### Session 14: Waypoints and snap-to-trail
+### Session 15: Waypoints and snap-to-trail
 
 **Goal:** draw a route that follows real paths.
 
@@ -316,7 +371,7 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 **Delivers:** a working route editor in the Plan tab.
 **Done when:** in flight mode, a route snaps to paths inside a downloaded area.
 
-### Session 15: Elevation profile and stats
+### Session 16: Elevation profile and stats
 
 **Goal:** know where the climbing is.
 
@@ -328,24 +383,24 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 **Delivers:** route stats you can trust.
 **Done when:** stats for a known route match its published figures within ~5%.
 
-### Session 16: Multi-day stages and GPX
+### Session 17: Multi-day stages and GPX
 
 **Goal:** break a trek into days and share it with any device.
 
 - [ ] Split a route into stages at waypoints, campsites or shelters; per-stage stats and profile
 - [ ] Attach overnight stops (campsite, shelter, lodging POI) and water refills per stage
 - [ ] Alternate route segments (bad-weather or variant lines)
-- [ ] GPX import (tracks, routes, waypoints) and export, always free
-- [ ] Android share sheet and "Open with" for `.gpx` files
+- [ ] Stage-aware GPX and KML export with the Session 14 engine (one track per stage, overnight stops as waypoints), always free
+- [ ] Android share sheet for routes and stages
 
 **Delivers:** multi-day planning with GPX in and out.
 **Done when:** a GPX exported from the app opens correctly in another app or GPS unit, and re-imports unchanged.
 
-## Phase 5: Tracking and safety (Sessions 17–20)
+## Phase 5: Tracking, health and safety (Sessions 18–23)
 
-By the end of Phase 5 you can record a full day on the hill with the phone in your pack, and the people at home can see where you are.
+By the end of Phase 5 you can record a full day on the hill with the phone in your pack, with your heart rate and the weather alongside your track, and the people at home can see where you are.
 
-### Session 17: GPS recording
+### Session 18: GPS recording
 
 **Goal:** a recorder that never loses a track.
 
@@ -353,24 +408,70 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [ ] Write track points to Room as they arrive, so a crash or reboot loses nothing; resume on restart
 - [ ] Filter GPS noise (accuracy threshold, speed sanity check, auto-pause)
 - [ ] Live stats: distance, moving time, pace, ascent, altitude, time to finish
+- [ ] Barometric altitude from the phone's pressure sensor where available, blended with GPS for steadier ascent figures
+- [ ] Live dashboard with three panels:
+  - **Navigation**: coordinates, elevation, gain and loss, heading, distance travelled and remaining, ETA, gradient, GPS accuracy
+  - **Physical** and **Environment**: filled in by Sessions 19 and 21
 - [ ] Battery modes: high accuracy vs battery saver interval
 
 **Delivers:** the Record tab.
 **Done when:** a 3-hour walk with the screen off records a clean track and uses a reasonable amount of battery (aim under ~15%).
 
-### Session 18: Follow a route and off-route alerts
+### Session 19: Health and fitness
+
+**Goal:** your hike counts wherever your health data lives.
+
+- [ ] Android Health Connect:
+  - write each finished hike as a hiking exercise session with distance, elevation gained, calories and its GPS route
+  - read the heart rate, steps and calories a watch recorded during the hike
+  - Health Connect is the default route to every fitness app that syncs with it: Samsung Health, Fitbit, Garmin Connect, COROS, Suunto, Polar Flow, Zepp (Amazfit), WHOOP and MyFitnessPal. Their watches' heart rate and workouts reach us this way, and our hikes reach them, with no separate integration or partner approval.
+  - Each app shares different data types, in one or both directions, and this changes over time. Build a compatibility table in this session (which app reads and writes what) and show it in Connected apps.
+  - Import a workout another app wrote to Health Connect (with its route, if the user allows) as a recording, with duplicate protection
+- [ ] Health Connect permissions: ask for each one only when the user switches the integration on, and explain why. Sharing the exercise route is a separate opt-in.
+- [ ] Bluetooth LE heart rate monitors (the standard Heart Rate Service): pair from Connected apps, show live heart rate and zones while recording
+- [ ] Strava: connect with OAuth and upload finished hikes (FIT or GPX) through the sync queue. Strava's app review is needed before release to the public.
+- [ ] FIT and TCX export of recordings
+- [ ] Dashboard **Physical** panel: heart rate and zones, max heart rate, calories, steps and cadence (when a source provides them), moving vs resting time, an exertion estimate
+- [ ] Privacy: health data leaves the device only when the user sends it to Health Connect or Strava, and never in crash reports. Update the privacy policy and the Play data safety answers.
+
+**Delivers:** hikes in Health Connect, Samsung Health and Strava; live heart rate.
+**Done when:**
+- a recorded hike appears in Health Connect with its route, and shows in Samsung Health
+- it uploads to Strava once, and a second sync creates no duplicate
+- a Bluetooth chest strap shows live heart rate
+
+### Session 20: Follow a route and off-route alerts
 
 **Goal:** stay on line without staring at the screen.
 
 - [ ] Follow mode: progress along a planned route, distance remaining, next waypoint, ETA
 - [ ] Off-route alert when you are more than X m from the line for Y seconds (user-settable), with vibration and sound
 - [ ] "Back on route" alert and a bearing arrow back to the line
+- [ ] Return to start: guidance back along your own recorded track
 - [ ] Trailhead approach: driving/walking directions to the start via an external maps intent
 
 **Delivers:** guided hiking.
 **Done when:** walking 100 m off a test route triggers an alert within the set time, in flight mode.
 
-### Session 19: Live Locator
+### Session 21: Weather and environment
+
+**Goal:** know what the sky and the air are doing on your route.
+
+- [ ] National Weather Service (`api.weather.gov`, free, no key):
+  - hourly forecast for a trail or your position: temperature, feels-like, humidity, wind speed and direction, precipitation
+  - active alerts for the route's area: severe storms, flash floods, heat, winter weather
+- [ ] AirNow (free API key): air quality and wildfire smoke along the route
+- [ ] Active wildfire perimeters (NIFC) near the route, shared with Session 23's overlay
+- [ ] UV index from the EPA's UV index data
+- [ ] Sunrise, sunset and daylight remaining, calculated on the device
+- [ ] Pressure trend from the phone's barometer, with a falling-pressure warning
+- [ ] Download the forecast and alerts with offline regions and before a hike; when offline, always show when they were fetched
+- [ ] Dashboard **Environment** panel, and a weather row on trail pages
+
+**Delivers:** weather, air quality and alerts for your hike.
+**Done when:** a trail page shows its NWS forecast and any active alerts, and the saved forecast still shows (with its time) in flight mode.
+
+### Session 22: Live Locator
 
 **Goal:** share your position with people at home.
 
@@ -382,35 +483,38 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 **Delivers:** a shareable live link.
 **Done when:** a contact's browser shows your position updating during a test walk.
 
-### Session 20: Hazard reports and recordings history
+### Session 23: Hazard reports, history and backup
 
-**Goal:** community safety info and a log of your hikes.
+**Goal:** community safety info, a log of your hikes, and a backup you control.
 
 - [ ] Report a hazard on the map (washout, closure, blowdown, snow, bear activity) with photo and expiry
 - [ ] Show nearby hazards on the map and on trail pages; others can confirm or clear them. Overlay official wildfire perimeters (NIFC) and NPS closure alerts
 - [ ] Moderation basics: report abuse, auto-expire old reports
-- [ ] Recordings history: list, stats, map, export GPX, turn a recording into a route
+- [ ] Recordings history: list, stats, map, export (GPX, FIT, TCX, KML, CSV), turn a recording into a route
 - [ ] Accounts and sync for routes, recordings and lists
+- [ ] Optional backup to a folder the user picks with Android's file picker, with scheduled automatic backups. Google Drive, Dropbox, OneDrive, Nextcloud or any app that offers an Android document provider works this way, with no separate integration. Off by default; the app never needs it.
 
-**Delivers:** hazards and history, synced across devices.
-**Done when:** a hazard posted on one phone appears on another; a recording exports as GPX.
+**Delivers:** hazards and history, synced across devices, with optional cloud backup.
+**Done when:** a hazard posted on one phone appears on another; a recording exports as GPX; a backup to Google Drive restores on a fresh install.
 
-## Phase 6: Wear OS, polish and release (Sessions 21–24)
+## Phase 6: Wear OS, polish and release (Sessions 24–27)
 
 By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
 
-### Session 21: Wear OS companion
+### Session 24: Wear OS companion
 
 **Goal:** navigate from the wrist when the phone is in your pack.
 
 - [ ] `:wear` module: start/pause/stop recording, live stats tiles, off-route vibration
+- [ ] Watch screens: distance, elevation, heart rate, coordinates, compass bearing, distance to the next waypoint, trail-deviation alerts, return to start
+- [ ] Heart rate from the watch through Wear OS Health Services (Samsung Galaxy Watch, Google Pixel Watch) while recording
 - [ ] Small offline map on the watch for the active route (pushed from the phone over the Data Layer)
 - [ ] Watch face complication: distance remaining or time to next waypoint
 
 **Delivers:** a Wear OS app paired with the phone app.
-**Done when:** you can start a hike and get an off-route buzz on the watch with the phone screen off.
+**Done when:** you can start a hike from a Galaxy Watch, see its heart rate on the phone, and get an off-route buzz on the watch with the phone screen off.
 
-### Session 22: Performance, battery and accessibility
+### Session 25: Performance, battery and accessibility
 
 **Goal:** reliable on cheap phones in cold weather.
 
@@ -422,24 +526,27 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Delivers:** a tuned app.
 **Done when:** cold start under ~2 s on a mid-range phone; accessibility scanner shows no critical issues.
 
-### Session 23: Field testing and QA
+### Session 26: Field testing and QA
 
 **Goal:** prove it works outdoors, not just at a desk.
 
 - [ ] Instrumented tests for planner, GPX round-trip, recording recovery
 - [ ] Three real field tests: a short loop, a full day in a no-signal area, an overnight (multi-day) trip
+- [ ] Integration checks on a real hike: Health Connect and Samsung Health, Strava upload, Bluetooth chest strap, watch heart rate. Import GPX files from at least three other apps.
 - [ ] Fix-list from field notes; retest offline flows end to end in flight mode
 
 **Delivers:** a tested release candidate.
 **Done when:** all three field tests complete with no lost tracks and no blank map tiles in downloaded areas.
 
-### Session 24: Store release
+### Session 27: Store release
 
 **Goal:** ship it.
 
 - [ ] Play Console listing: screenshots, description, content rating, data safety form; availability set to the US; English strings, kept in resource files so Canadian French and Spanish can be added later
 - [ ] Background location declaration and demo video (Google requires this for location in the background)
 - [ ] Foreground service type declaration for location
+- [ ] Health Connect permissions declaration, and a data safety form that covers health and fitness data
+- [ ] Strava API app review approved before Strava sync is offered to everyone
 - [ ] Map and data attribution screen complete for every source
 - [ ] Release AAB to closed testing; keep a signed APK for direct installs
 
@@ -450,19 +557,32 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Not in v1 (planned later):**
 
-- iOS app and Apple Watch: a separate native build or a Kotlin Multiplatform port of `:core`
+- iOS app and Apple Watch: a separate native build or a Kotlin Multiplatform port of `:core`; Apple Health integration comes with it
 - Web planner in the browser, sharing the same backend
 - Canada release (NRCan maps, Parks Canada data, Canadian French), then Mexico (INEGI maps, Spanish), then the UK, Europe and Australia with national topo layers such as OS, Harvey, IGN, Kompass, Anavasi and VicMap, licensed one by one
-- Avalanche forecasts (avalanche.org, Avalanche Canada) and National Weather Service forecast overlays
-- Pushing routes to dedicated GPS devices (Garmin Connect IQ, etc.)
+- Avalanche advisories (avalanche.org, Avalanche Canada)
+- Pushing routes to dedicated GPS devices (Garmin Connect IQ, Garmin handhelds by file, etc.)
 - Paid sources (Purple Lizard, satellite outside the US, a tile provider or self-hosted vector tiles), and a paid tier for licensed premium layers only. Offline, GPX and safety tools stay free.
+- **Integrations that need partner approval** (apply early, because approval can take months):
+  - Garmin Connect Developer Program, COROS, Suunto, Polar: only for what Health Connect can't do, such as sending planned routes to the watch or reading data an app doesn't share with Health Connect. Activities and heart rate from these brands come through Health Connect in v1.
+  - Komoot (partner API) for two-way route sync. In v1, Komoot works by file import.
+  - Geocaching (API by partner approval)
+- **Expedition and backcountry:**
+  - satellite messenger interoperability (Garmin inReach, subject to access)
+  - group hiking and location sharing (extends Live Locator)
+  - Bluetooth environmental sensors (temperature, humidity, pressure)
+  - what3words locations (commercial licence)
+  - wildfire apps such as Watch Duty (no public API; NIFC perimeters cover v1)
+  - self-hosted sync (Nextcloud over WebDAV), Proton Drive
+- **Field journal:** iNaturalist and eBird observations, and hand-off to Seek, Merlin Bird ID and PeakFinder
+- GeoPDF map import; OpenWeather or Windy forecasts outside the US (paid)
 
 **Checklist for every session:**
 
-1. Start from a clean `main` branch; create `session-NN-name`
+1. Start from an up-to-date `main` (no feature branches)
 2. Read this session's goal and "Done when" before writing code
 3. Build, run unit tests, install on a real phone
 4. Test the offline case in flight mode wherever it applies
-5. Tick the tasks here, note anything deferred, merge, tag the build
+5. Tick the tasks here, note anything deferred, commit to `main` and let CI build the signed APK
 
 **Getting builds onto your phone:** CI (Session 4) produces the signed APK. You can also build locally with Android Studio. If your project folder is connected to this chat through the desktop app, Claude can run the Gradle build on your computer.
