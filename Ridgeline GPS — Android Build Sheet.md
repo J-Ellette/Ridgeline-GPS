@@ -22,9 +22,9 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | Session | Status | Notes |
 | --- | --- | --- |
 | 1. Project setup | ✅ Done (Nov 28, 2026) | Package `com.jamesellette.trailmaster` (debug builds add `.debug`); min SDK 26, target SDK 37, compile SDK 37.2. Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21. Debug APK builds and launches on an API 37 emulator; APK: `app\build\outputs\apk\debug\app-debug.apk`. |
-| 2. Architecture skeleton | ⬜ Not started | |
-| 3. Design system | ⬜ Not started | |
-| 4. CI, signing and release pipeline | ⬜ Not started | |
+| 2. Architecture skeleton | ✅ Done (Nov 28, 2026) | Domain models, Room v1 (10 tables, FTS trail search), repositories with Hilt, five-tab navigation. APK: `dist\session-02-debug.apk`. |
+| 3. Design system | ✅ Done (Nov 28, 2026) | TrailMasterTheme (light, dark, high contrast), core components, units and theme settings on Profile. APK: `dist\session-03-debug.apk`. |
+| 4. CI, signing and release pipeline | ✅ Done (Nov 28, 2026) | GitHub Actions builds a signed release APK and AAB on every push to `main`; the CI APK installs and opens on the emulator. Sentry crash reporting, privacy policy draft, new app icon. APKs: `dist\session-04-debug.apk`, `dist\session-04-release-ci.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
