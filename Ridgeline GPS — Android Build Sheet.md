@@ -359,7 +359,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 - **Offline 3D (Session 8):** the WebView doesn't read MapLibre Native's offline database, so offline regions must also store elevation tiles where the 3D view's proxy can serve them.
 - **Trails overlay in 3D:** waits for Session 10's trail data.
 - **3DEP 1 m lidar hillshade:** still not usable live (slow server). Better done by shading our own elevation tiles, like slope, once offline storage exists.
-- **Flyover entry points** from trail pages and planned routes, in Sessions 10–12.
+- **Flyover entry points:** a "Fly over" button on trail pages (Session 12, from the trail's stored geometry) and on planned routes.
 
 ### Session 8: Offline downloads
 
@@ -396,11 +396,15 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
 - [ ] Backend import job: extract OSM hiking/foot route relations (`route=hiking`, `route=foot`) for the US; merge USFS, NPS and BLM trail data
 - [ ] Compute per trail: length, ascent/descent (from DEM), loop vs point-to-point, start point, bounding box, simplified geometry
 - [ ] Difficulty estimate (distance + gain, e.g. a Naismith-style time estimate)
-- [ ] Store in PostGIS; expose a search API with bbox + filter queries
 - [ ] Verification status field: unverified → community-checked → verified (an agency-data match starts as verified); store the land manager for each trail
+- [ ] Delivery without a running server (decided Nov 29): the pipeline does its processing in PostGIS as a batch job, then publishes pre-built regional trail files (trail records with compactly encoded geometry, using the app's polyline encoding) to cloud storage behind a CDN, at a few dollars a month.
+  - Size check: a typical trail is a few KB encoded; all US hiking trails come to a few hundred MB, split into regions.
+  - The app downloads the region it needs, stores the trails in Room (the `Trail` model already has geometry), and searches and filters them locally. The same files serve offline use.
+  - A live database server only becomes worth it with accounts and community features (Sessions 22–23).
+- [ ] Regenerate and republish the files on a schedule (e.g. monthly), with a version number so the app knows when a region is out of date
 
-**Delivers:** a trail API covering the US.
-**Done when:** querying a known area returns its marked trails with correct lengths (spot-check 10 against USGS or agency maps).
+**Delivers:** trail data covering the US, as downloadable regional files.
+**Done when:** downloading a known area's file returns its marked trails with correct lengths (spot-check 10 against USGS or agency maps).
 
 ### Session 11: Explore and search
 
@@ -423,6 +427,7 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
 - [ ] "Download this trail" button that creates an offline corridor (Session 8)
 - [ ] Save to lists (Wishlist, Done); permit, fee and season info from Recreation.gov and park pages
 - [ ] "Directions to trailhead" button that opens Google Maps (or the user's maps app) with a navigation intent
+- [ ] "Fly over" button on every trail page: plays the trail in Session 7's 3D view straight from its stored geometry, with no GPX file involved
 
 **Delivers:** full trail detail screens.
 **Done when:** a long-distance route shows its stages and reversing it flips the profile.
