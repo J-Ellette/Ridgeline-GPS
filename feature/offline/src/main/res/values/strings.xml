@@ -26,6 +26,7 @@
     <string name="offline_delete_title">Delete “%1$s”?</string>
     <string name="offline_delete_body">Its maps will need signal again. Tiles shared with your other downloads are kept.</string>
 
+    <string name="offline_layer_outdoors">Outdoors</string>
     <string name="offline_layer_topo">Topo</string>
     <string name="offline_layer_aerial">Aerial</string>
     <string name="offline_layer_hillshade">Hillshade</string>

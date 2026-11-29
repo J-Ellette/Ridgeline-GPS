@@ -32,6 +32,8 @@ data class TileBand(
     val tileSize: Int = 256,
     /** Measured average tile size, for offline download estimates (Session 8). */
     val typicalTileBytes: Long = 25_000,
+    /** Vector tiles (Mapbox Vector Tile), drawn by our own style; raster images otherwise. */
+    val vector: Boolean = false,
 )
 
 /**
@@ -58,6 +60,24 @@ data class MapLayer(
 /** The layers the app ships with. Every source is US government open data or our own. */
 object MapLayers {
     private const val NATIONAL_MAP = "https://basemap.nationalmap.gov/arcgis/rest/services"
+
+    /** Our map host answers this reserved host on the device, from the Ridgeline Outdoors archive. */
+    const val OUTDOORS_HOST = "outdoors.ridgeline.invalid"
+
+    /**
+     * Ridgeline Outdoors: our own vector map built from OpenStreetMap (Sessions 9A–9B), hiker-first,
+     * hosted on Cloudflare R2. Tiles stop at zoom 14; vector tiles stay sharp when enlarged beyond.
+     */
+    val OUTDOORS = MapLayer(
+        id = "ridgeline-outdoors",
+        kind = LayerKind.BASE,
+        bands = listOf(
+            TileBand("https://$OUTDOORS_HOST/{z}/{x}/{y}.mvt", maxZoom = 14, typicalTileBytes = 30_000, vector = true),
+        ),
+        attribution = "© OpenStreetMap contributors",
+        license = LayerLicense.ODBL,
+        offlineAllowed = true,
+    )
 
     val TOPO = MapLayer(
         id = "usgs-topo",
@@ -172,7 +192,7 @@ object MapLayers {
     )
 
     /** Drawing order, bottom to top. */
-    val all: List<MapLayer> = listOf(TOPO, AERIAL, HILLSHADE, SLOPE, PUBLIC_LANDS, TRAILS)
+    val all: List<MapLayer> = listOf(OUTDOORS, TOPO, AERIAL, HILLSHADE, SLOPE, PUBLIC_LANDS, TRAILS)
     val bases: List<MapLayer> = all.filter { it.kind == LayerKind.BASE }
     val overlays: List<MapLayer> = all.filter { it.kind == LayerKind.OVERLAY }
 

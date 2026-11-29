@@ -17,7 +17,8 @@ class MapLayersTest {
                 assertTrue(band.url, band.minZoom <= band.maxZoom)
             }
         }
-        assertEquals(listOf(MapLayers.TOPO, MapLayers.AERIAL), MapLayers.bases)
+        assertEquals(listOf(MapLayers.OUTDOORS, MapLayers.TOPO, MapLayers.AERIAL), MapLayers.bases)
+        assertTrue(MapLayers.OUTDOORS.bands.single().vector)
     }
 
     @Test

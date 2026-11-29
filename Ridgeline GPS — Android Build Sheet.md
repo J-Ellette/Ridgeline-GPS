@@ -30,6 +30,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 6. Layers and layer switcher | ✅ Done (Nov 28, 2026), emulator-verified | Topo and aerial base maps; hillshade, public lands (PAD-US) and trails overlays; layer picker with previews; on-map credits. APK: `dist\session-06-debug.apk`. |
 | 7. 3D terrain and route flyover | ✅ Done (Nov 29, 2026), emulator-verified | 3D view with real terrain (MapLibre GL JS in a WebView), slope-angle overlay in 2D and 3D, flyover of the sample route or any GPX file. APK: `dist\session-07-debug.apk`. |
 | 8. Offline downloads | ✅ Done (Nov 29, 2026), emulator-verified | Download a map area or a route corridor with chosen layers, elevation and zooms; size estimate; background download with pause/resume/update/delete. Works in flight mode in 2D and 3D. APK: `dist\session-08-debug.apk`. |
+| 9A. Ridgeline Outdoors map, part 1 | ✅ Done (Nov 29, 2026), emulator-verified | Our own OSM vector map (Colorado for now) built with Planetiler, hosted on Cloudflare R2, read by the app from a PMTiles archive; works in 2D, 3D and offline. APK: `dist\session-09a-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -72,17 +73,21 @@ v1 is US-only and runs entirely on free sources. US federal maps, elevation, ima
 | USFS, NPS and BLM trail datasets | Official trail lines and trailheads | Public domain | v1: cross-check OSM to mark trails verified |
 | OpenStreetMap data | Paths, hiking routes, POIs | Open (ODbL: attribution + share-alike on the database) | v1: imported into our trail API, not loaded from OSM tile servers |
 | Recreation.gov RIDB API | Campgrounds, permits, facilities | Free with an API key | v1 permit and campsite info |
+| iNaturalist observations, via GBIF | Wildlife and plant sightings, with dates | Free; each observation and photo has its own licence (CC0, CC BY or CC BY-NC) | v1: species near each trail, fetched in the Session 10 pipeline. Names, counts and seasons are facts; photos only if CC0 or CC BY, with credit |
 | NPS alerts API, NIFC fire perimeters | Closures and active wildfires | Public | v1 safety overlay and alerts |
 | NRCan Toporama, CanVec, Parks Canada data | Canada topo, vector, trails | Open Government Licence – Canada | Later: Canada release |
 | INEGI (Mexico) | Topo and elevation | Free use with attribution (verify current terms) | Later: Mexico release |
-| Purple Lizard Maps, commercial satellite, tile providers | Specialty maps, imagery, hosted vector tiles | Paid | Later: paid sources |
+| Ridgeline Outdoors (our own vector map) | Outdoor base map built from OSM, with our trail and POI schema | ODbL data: credit "© OpenStreetMap contributors"; our tiles are a produced work | v1: Sessions 9A–9B, hosted on Cloudflare R2 |
+| Purple Lizard Maps, commercial satellite, tile providers | Specialty maps, imagery, hosted vector tiles | Paid | Later: paid sources, through Session 9B's entitlements |
 
 **The "130,000 verified trails" target** is a content goal, not a launch number. v1 imports OSM hiking routes for the US, then matches them against USFS, NPS and BLM data. Matches start as agency-verified; the rest go through a community review workflow.
 
 **Decisions:**
 
 - **Launch region:** US in v1; Canada and Mexico later.
-- **Budget:** free sources first; paid sources (satellite outside the US, licensed maps) are a later addition.
+- **Budget:** free sources first; paid sources (satellite outside the US, licensed maps) are a later addition. Updated Nov 29: paying for hosting, licences and services is fine wherever it gives the Pro version real commercial value.
+- **Business model (Nov 29):** a free basic app plus a paid Pro version; which features are Pro is decided later. Licensing treats the whole app as commercial, free tier included: no material with a non-commercial (NC) licence anywhere, and every source's attribution terms are followed.
+- **Hosting (Nov 29):** Cloudflare R2 for our map files and, later, trail files (no egress fees; a US map costs well under $1 a month).
 - **Tiles:** no self-hosting and no tile provider to start. v1 uses USGS tile services plus our own trail API; revisit before the Canada release or if USGS services prove too slow.
 
 ## Integrations
@@ -416,16 +421,77 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 - **Resizable frame:** the area frame is fixed; you move and zoom the map to fit. A frame with drag handles can come later if it's wanted.
 - **Storage overview** (total space used, delete all) and automatic monthly update reminders.
 
-### Session 9: Historic and licensed layers
+### Session 9A: Ridgeline Outdoors map, part 1: pipeline, hosting and renderer
 
-**Goal:** add historic USGS topos now, and the first licensed layer once an agreement exists.
+**Goal:** our own outdoor map, built from OpenStreetMap, hosted for pennies and readable offline. It's what makes the app look like no other.
 
-- [ ] Secure key handling (keys from your backend, not hard-coded)
-- [ ] Layer entitlement check (which layers this user and region may see and download)
-- [ ] Historic USGS topo overlay with a swipe-compare slider; integrate the first signed provider (e.g. Purple Lizard Maps) within its display and caching terms
+Decided Nov 29: build our own vector map instead of licensing one first. Purple Lizard, National Geographic Trails Illustrated or a tile company may still come later, through 9B's entitlement slot.
 
-**Delivers:** historic overlays, plus one licensed layer or a ready slot if the licence isn't signed yet.
-**Done when:** the licensed layer shows online and offline within its terms.
+- [x] Map build pipeline (a repeatable script, not hand steps): OSM extract from Geofabrik → Planetiler with our own YAML schema → one PMTiles file per region
+  - **schema "Ridgeline Outdoors":** water, land cover and land use, protected areas and parks, roads by class, buildings (zoom 14+), places
+  - **trails** with difficulty (`sac_scale`), surface, trail visibility, access, and membership in named hiking routes
+  - **hiker POIs:** peaks and saddles with elevation, springs and drinking water, campsites, shelters, trailheads, parking, toilets, viewpoints
+  - start with a Colorado extract for development; the full US comes once the style settles
+- [x] Hosting on Cloudflare R2 (no egress fees): versioned file names (e.g. `outdoors/us-2026-11.pmtiles`) plus a small manifest the app reads to find the current file. The public r2.dev URL is for development; attach our own domain before release.
+- [x] App: a PMTiles reader (header, directories, gzip) that fetches byte ranges from R2 through the shared `TileNetwork`, serving tiles to every renderer as ordinary `{z}/{x}/{y}` URLs on a reserved host (like slope)
+  - so the native map, the 3D WebView and offline downloads (Session 8) all work unchanged
+  - MapLibre Native's own PMTiles support isn't used: its byte-range requests can't be stored per tile offline, and GL JS has no PMTiles support
+- [x] Fonts and icons in the app's assets: OFL fonts as glyph files, CC0 icons; no third-party font or sprite servers
+- [x] A first "Ridgeline Outdoors" base layer in the layer registry, offline-downloadable, with the credit "© OpenStreetMap contributors"
+
+**Delivers:** our own vector base map for Colorado, from our own CDN, working online, offline and in 3D.
+**Done when:** the Colorado map renders from R2 on the emulator and in flight mode after a download, in 2D and 3D.
+
+**Implemented:**
+- **Pipeline** ([tools/mapbuild](tools/mapbuild/README.md)):
+  - [ridgeline-outdoors.yml](tools/mapbuild/ridgeline-outdoors.yml) is our Planetiler schema with 12 layers: water, waterway, landcover, landuse, protected areas and their labels, buildings, roads, trails (difficulty, visibility, surface, informal), POIs, water names and places
+  - [build.py](tools/mapbuild/build.py) downloads Planetiler and the Geofabrik extract (checksums verified) and builds the PMTiles file
+  - [publish.py](tools/mapbuild/publish.py) uploads a versioned archive, then the manifest
+  - Colorado: 390 MB of OSM in, 248 MB out, about 2.5 minutes on this laptop
+- **Hosting:** Cloudflare R2 bucket `ridgeline-maps` with public r2.dev access for development
+  - `outdoors/colorado-2026-11.pmtiles` is immutable and cached for a year; `outdoors/manifest.json` is cached for 5 minutes
+  - the map host is read at build time from `R2_PUBLIC_URL` (local) or the `RIDGELINE_MAP_BASE_URL` repository variable (CI)
+- **App:**
+  - [Pmtiles.kt](core/data/src/main/java/com/jamesellette/trailmaster/core/data/vectormap/Pmtiles.kt) reads PMTiles v3: header, varint directories, leaf directories (cached), gzip and Hilbert tile IDs, checked against the official library
+  - [VectorMaps.kt](core/data/src/main/java/com/jamesellette/trailmaster/core/data/vectormap/VectorMaps.kt) reads the manifest, fetches byte ranges from R2, and answers `https://outdoors.ridgeline.invalid/{z}/{x}/{y}.mvt` inside `TileNetwork`, so the native map, the 3D WebView and offline downloads all use it unchanged
+  - debug builds can read a local `files/dev-outdoors.pmtiles` instead
+  - [OutdoorsStyle.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/OutdoorsStyle.kt) is the first cartography: trails dashed and coloured by SAC difficulty, faint trails dotted, peaks with elevation in the user's units, springs, campsites, shelters, trailheads and viewpoints as shapes, protected areas with dashed green edges, and labels above every overlay
+  - Noto Sans glyphs (Latin and symbol ranges, 2.2 MB, OFL) are bundled and served by MapHttp, so labels work offline
+  - "Outdoors" is the first map type in the picker; Topo stays the default until 9B polishes the style
+- **Tests:** unit `PmtilesReaderTest` (4), plus the existing style consistency tests covering the new layers
+
+**Build notes:**
+- **Emulator checks:**
+  - after clearing app data so only R2 could supply it, the map loaded from R2 in 2D and 3D
+  - a downloaded area (Outdoors + elevation, zoom 10–16: 31 tiles, 2.6 MB) rendered fully in airplane mode in 2D and in 3D, with every other cache cleared
+- **MapLibre Native can't vary `line-dasharray` per feature:** a layer that tries is dropped silently, so trails and streams are split into one layer per dash pattern.
+- **Windows and Planetiler:** `--nodemap-type=array` writes a real ~90 GB file (no sparse files). It was caught, the file deleted, and the trap is noted in the README.
+- **MapLibre's own PMTiles support isn't used:** its byte-range requests can't be stored per tile offline, and GL JS lacks PMTiles.
+- **Vector tiles stop at zoom 14** and stay sharp beyond, so offline downloads of the Outdoors map are small.
+
+**Deferred to 9B:**
+- hiking route relations (needs a Java Planetiler profile)
+- icons (shapes for now)
+- dark and sunlight styles
+- contours and hillshade from elevation
+- the US build
+- a custom domain for the map host
+
+### Session 9B: Ridgeline Outdoors map, part 2: cartography, contours, historic topos and entitlements
+
+**Goal:** make the map beautiful and useful for hikers, add historic topos, and prepare the slot for paid layers.
+
+- [ ] Cartography: the full Ridgeline Outdoors style, light and dark, readable in sunlight (Session 3's high-contrast mode)
+  - trails coloured and dashed by difficulty and visibility; hiking routes highlighted; peaks with elevations; clear water and land cover
+  - labels and icons tuned per zoom
+- [ ] Contours generated on the phone from the elevation tiles, like slope: vector contour lines and labels in the user's units (e.g. 40 ft or 20 m, with index lines every fifth), working anywhere elevation exists, including offline
+- [ ] Hillshade drawn from the elevation tiles by the map itself (sharper than the USGS raster, and works offline)
+- [ ] Full US build and upload; a monthly rebuild with a new version in the manifest; the app offers an update for downloaded regions
+- [ ] Historic USGS topo overlay with a swipe-compare slider
+- [ ] Layer entitlements: which layers a user and region may see and download (ready for a Pro tier and licensed layers); keys for any licensed provider come from our backend, never the app
+
+**Delivers:** a distinctive, hiker-first map covering the US, historic topos, and an entitlement system.
+**Done when:** the US map shows contours in feet and metres to match the units setting, and a test entitlement can hide and show a layer.
 
 ## Phase 3: Trails, POIs and file import (Sessions 10–14)
 
@@ -444,6 +510,12 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
   - The app downloads the region it needs, stores the trails in Room (the `Trail` model already has geometry), and searches and filters them locally. The same files serve offline use.
   - A live database server only becomes worth it with accounts and community features (Sessions 22–23).
 - [ ] Regenerate and republish the files on a schedule (e.g. monthly), with a version number so the app knows when a region is out of date
+- [ ] Wildlife and plants near each trail, for Session 12's trail pages:
+  - source: iNaturalist research-grade observations through GBIF's bulk downloads (made for batch processing), not the live iNaturalist API from phones; that API asks for about 60 requests a minute at most and would block a whole user base
+  - per trail: species seen within the corridor, how often, and in which months; stored in the regional trail files, so it works offline
+  - species names, counts and months are always usable; keep a photo only if it's CC0 or CC BY, with the observer's credit (see the business model decision above)
+  - sensitive species already arrive with obscured locations; never try to sharpen them
+  - check iNaturalist's and GBIF's current terms for commercial apps before building this
 
 **Delivers:** trail data covering the US, as downloadable regional files.
 **Done when:** downloading a known area's file returns its marked trails with correct lengths (spot-check 10 against USGS or agency maps).
@@ -470,6 +542,7 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
 - [ ] Save to lists (Wishlist, Done); permit, fee and season info from Recreation.gov and park pages
 - [ ] "Directions to trailhead" button that opens Google Maps (or the user's maps app) with a navigation intent
 - [ ] "Fly over" button on every trail page: plays the trail in Session 7's 3D view straight from its stored geometry, with no GPX file involved
+- [ ] "Wildlife and plants seen near this trail" section (data from Session 10): the most-seen species, filterable by month ("wildflowers in July", "elk in October"), with CC0/CC BY photos and their credit, or names only; each links to its iNaturalist page, and a "Seen something? Add it on iNaturalist" link encourages contributions
 
 **Delivers:** full trail detail screens.
 **Done when:** a long-distance route shows its stages and reversing it flips the profile.
@@ -505,6 +578,7 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
   - a WorkManager sync queue that retries when connectivity returns
   - duplicate-activity detection
 - [ ] Profile → **Connected apps** screen: every provider is off by default and switched on separately
+- [ ] Optional, low priority: a Wanderer provider (open-source self-hosted trail catalogue) to sync trails and GPX with a user's own Wanderer server through its REST API. Talk to it only through the API: Wanderer is AGPL-3.0, so none of its code goes into the app.
 
 **Delivers:** file import/export for every common format, and a tested integration framework ready for its first providers.
 **Done when:** GPX, KML, KMZ and GeoJSON files exported from other apps import correctly, and each re-imports unchanged after export from Ridgeline GPS.
@@ -632,6 +706,7 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [ ] UV index from the EPA's UV index data
 - [ ] Sunrise, sunset and daylight remaining, calculated on the device
 - [ ] Pressure trend from the phone's barometer, with a falling-pressure warning
+- [ ] "Watch for" notes from the Session 10 wildlife data: species that matter for safety and were reported near the route in this season (rattlesnakes, bears, poison ivy or oak), worded as "reported nearby", never as a guarantee either way
 - [ ] NASA satellite data (public domain):
   - FIRMS active fire hotspots (MODIS and VIIRS, 375 m, within hours; free MAP_KEY) as a map layer and in route alerts, next to the NIFC perimeters
   - GIBS daily imagery as overview map layers (250 m–1 km, so regional, not trail scale), each labelled with its date: VIIRS/MODIS true colour (smoke plumes, fresh snow) and MODIS snow cover

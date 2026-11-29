@@ -20,6 +20,8 @@ jobs:
     env:
       # Secrets never live in the repository; see "CI secrets" in the build sheet.
       SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      # Public map host (Cloudflare R2) for the Ridgeline Outdoors map; a repository variable, not a secret.
+      RIDGELINE_MAP_BASE_URL: ${{ vars.RIDGELINE_MAP_BASE_URL }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
       RIDGELINE_KEYSTORE_PASSWORD: ${{ secrets.RIDGELINE_KEYSTORE_PASSWORD }}
       RIDGELINE_KEY_ALIAS: ${{ secrets.RIDGELINE_KEY_ALIAS }}

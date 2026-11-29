@@ -14,6 +14,16 @@ android {
 
     defaultConfig {
         minSdk = 26
+        // Public base URL of our map host (Cloudflare R2). Not a secret; empty means no Ridgeline Outdoors map.
+        val mapBaseUrl = providers.environmentVariable("RIDGELINE_MAP_BASE_URL")
+            .orElse(providers.gradleProperty("RIDGELINE_MAP_BASE_URL"))
+            .orElse(providers.gradleProperty("R2_PUBLIC_URL"))
+            .orNull.orEmpty().trimEnd('/')
+        buildConfigField("String", "MAP_BASE_URL", "\"$mapBaseUrl\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     compileOptions {

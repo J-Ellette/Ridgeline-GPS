@@ -82,8 +82,9 @@ fun Terrain3DScreen(
 
     val background = MaterialTheme.colorScheme.surfaceContainer.toHex()
     val selection = layers ?: MapLayers.DEFAULT_SELECTION
-    val styleJson = remember(selection, background) {
-        MapStyle.json(backgroundColor = background, casingColor = "#FFFFFF", selection = selection, terrain = true)
+    val units = TrailTheme.units.unitSystem
+    val styleJson = remember(selection, background, units) {
+        MapStyle.json(backgroundColor = background, casingColor = "#FFFFFF", selection = selection, terrain = true, units = units)
     }
 
     // Send the route once both it and the map are ready.

@@ -14,3 +14,7 @@ captures/
 dist/
 # VS Code Java extension output
 bin/
+
+# Map build workspace (Planetiler, OSM extracts, generated PMTiles)
+tools/mapbuild/work/
+tools/mapbuild/data/

@@ -1,6 +1,7 @@
 package com.jamesellette.trailmaster.feature.map.terrain
 
 import android.content.Context
+import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.jamesellette.trailmaster.core.model.MapLayers
@@ -36,7 +37,10 @@ internal object MapHttp {
     private fun build(context: Context): OkHttpClient {
         val network = EntryPointAccessors.fromApplication(context, TileNetworkEntryPoint::class.java).tileNetwork().mapClient
         // Slope reads elevation through the same client, so it works from downloaded elevation offline.
-        return network.newBuilder().addInterceptor(SlopeTileInterceptor(network)).build()
+        return network.newBuilder()
+            .addInterceptor(GlyphInterceptor(context.assets))
+            .addInterceptor(SlopeTileInterceptor(network))
+            .build()
     }
 
     /** Call after `MapLibre.getInstance`: MapLibre then fetches through our client. */
@@ -68,6 +72,36 @@ internal object MapHttp {
                 }
             },
         )
+    }
+}
+
+/** Answers `https://glyphs.ridgeline.invalid/{fontstack}/{range}.pbf` from the fonts bundled in assets/glyphs. */
+internal class GlyphInterceptor(private val assets: AssetManager) : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        if (request.url.host != GLYPH_HOST) return chain.proceed(request)
+        val segments = request.url.pathSegments
+        // A font stack may list fallbacks ("A,B"); we bundle single fonts, so take the first.
+        val font = segments.getOrNull(0)?.substringBefore(',')?.trim()
+        val range = segments.getOrNull(1)
+        val bytes = if (font != null && range != null && !font.contains("..") && !range.contains("..")) {
+            runCatching { assets.open("glyphs/$font/$range").use { it.readBytes() } }.getOrNull()
+        } else {
+            null
+        }
+        return Response.Builder()
+            .request(request)
+            .protocol(Protocol.HTTP_1_1)
+            .code(if (bytes != null) 200 else 404)
+            .message(if (bytes != null) "OK" else "No such glyphs")
+            .header("Cache-Control", "public, max-age=31536000")
+            .body((bytes ?: ByteArray(0)).toResponseBody(PBF))
+            .build()
+    }
+
+    private companion object {
+        const val GLYPH_HOST = "glyphs.ridgeline.invalid"
+        val PBF = "application/x-protobuf".toMediaType()
     }
 }
 

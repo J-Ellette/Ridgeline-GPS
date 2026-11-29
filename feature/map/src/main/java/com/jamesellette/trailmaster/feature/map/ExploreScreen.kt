@@ -176,9 +176,11 @@ fun ExploreScreen(
         if (style != null) controller.setTrailsGeoJson(trailsGeoJson(trails) { difficultyHex.getValue(it.difficulty) })
     }
 
+    val units = TrailTheme.units.unitSystem
     val styleJson = MapStyle.json(
         backgroundColor = MaterialTheme.colorScheme.surfaceContainer.toHex(),
         casingColor = "#FFFFFF",
+        units = units,
     )
 
     Box(modifier.fillMaxSize().testTag(EXPLORE_SCREEN_TAG)) {

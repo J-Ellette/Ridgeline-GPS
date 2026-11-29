@@ -1,0 +1,383 @@
+# Ridgeline Outdoors: our own outdoor vector map, built from OpenStreetMap with Planetiler.
+# Hiker-first: trails carry difficulty, surface and visibility; POIs are what a hiker looks for.
+# Build: see build.ps1 in this folder. Credit in the app: "© OpenStreetMap contributors".
+schema_name: Ridgeline Outdoors
+schema_description: Outdoor base map for Ridgeline GPS, built from OpenStreetMap
+attribution: <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>
+version: "1"
+
+args:
+  area:
+    description: Geofabrik area name (e.g. colorado, us)
+    default: colorado
+  osm_url: '${ "geofabrik:" + args.area }'
+  osm_local_path: '${ "work/" + args.area + "-latest.osm.pbf" }'
+  maxzoom: 14
+
+sources:
+  osm:
+    type: osm
+    url: '${ args.osm_url }'
+    local_path: '${ args.osm_local_path }'
+
+definitions:
+  attributes:
+    - &name
+      key: name
+      tag_value: name
+    - &ele
+      key: ele
+      tag_value: ele
+      type: integer
+
+layers:
+  # --- Water ---------------------------------------------------------------------------------
+  - id: water
+    features:
+      - source: osm
+        geometry: polygon
+        min_size: 2
+        include_when:
+          natural: [water, bay]
+          landuse: [reservoir, basin]
+          waterway: riverbank
+        min_zoom:
+          default_value: 12
+          overrides:
+            6: '${ feature.area("km2") >= 20.0 }'
+            8: '${ feature.area("km2") >= 2.0 }'
+            10: '${ feature.area("km2") >= 0.1 }'
+        attributes:
+          - key: class
+            value:
+              reservoir:
+                landuse: reservoir
+              lake: otherwise
+          - key: intermittent
+            value: true
+            include_when:
+              intermittent: "yes"
+    tile_post_process:
+      merge_polygons:
+        min_area: 2
+
+  - id: waterway
+    features:
+      - source: osm
+        geometry: line
+        include_when:
+          waterway: [river, stream, canal, ditch]
+        min_zoom:
+          default_value: 13
+          overrides:
+            8: { waterway: river }
+            11: { waterway: [stream, canal] }
+        attributes:
+          - key: class
+            tag_value: waterway
+          - <<: *name
+            min_zoom: 12
+          - key: intermittent
+            value: true
+            include_when:
+              intermittent: "yes"
+    tile_post_process:
+      merge_line_strings:
+        min_length: 1
+        tolerance: 0.5
+        buffer: 4
+
+  # --- Land ----------------------------------------------------------------------------------
+  - id: landcover
+    features:
+      - source: osm
+        geometry: polygon
+        min_size: 4
+        include_when:
+          natural: [wood, scrub, grassland, heath, bare_rock, scree, shingle, glacier, wetland, sand, beach]
+          landuse: [forest, meadow, grass]
+        min_zoom:
+          default_value: 12
+          overrides:
+            7: '${ feature.area("km2") >= 50.0 }'
+            9: '${ feature.area("km2") >= 5.0 }'
+            11: '${ feature.area("km2") >= 0.5 }'
+        attributes:
+          - key: class
+            value:
+              wood:
+                natural: wood
+                landuse: forest
+              scrub:
+                natural: [scrub, heath]
+              grass:
+                natural: grassland
+                landuse: [meadow, grass]
+              rock:
+                natural: [bare_rock, scree, shingle]
+              ice:
+                natural: glacier
+              wetland:
+                natural: wetland
+              sand: otherwise
+    tile_post_process:
+      merge_polygons:
+        min_area: 4
+
+  - id: landuse
+    features:
+      - source: osm
+        geometry: polygon
+        min_size: 4
+        include_when:
+          landuse: [residential, commercial, industrial, retail, farmland, orchard, vineyard, quarry, cemetery]
+          leisure: [golf_course, pitch, park]
+        min_zoom:
+          default_value: 12
+          overrides:
+            9: '${ feature.area("km2") >= 5.0 }'
+            11: '${ feature.area("km2") >= 0.5 }'
+        attributes:
+          - key: class
+            coalesce:
+              - tag_value: landuse
+              - tag_value: leisure
+    tile_post_process:
+      merge_polygons:
+        min_area: 4
+
+  # Parks, forests and wilderness: their boundaries matter for regulations and camping.
+  - id: protected
+    features:
+      - source: osm
+        geometry: polygon
+        min_size: 2
+        include_when:
+          boundary: [national_park, protected_area]
+          leisure: nature_reserve
+        min_zoom:
+          default_value: 10
+          overrides:
+            4: '${ feature.area("km2") >= 2000.0 }'
+            6: '${ feature.area("km2") >= 200.0 }'
+            8: '${ feature.area("km2") >= 10.0 }'
+        attributes:
+          - key: class
+            value:
+              national_park:
+                boundary: national_park
+              wilderness:
+                protect_class: "1b"
+              nature_reserve:
+                leisure: nature_reserve
+              protected_area: otherwise
+          - *name
+          - key: operator
+            tag_value: operator
+            min_zoom: 10
+
+  - id: protected_label
+    features:
+      - source: osm
+        geometry: polygon_point_on_surface
+        include_when:
+          __all__:
+            - boundary: [national_park, protected_area]
+            - name: __any__
+        min_zoom:
+          default_value: 11
+          overrides:
+            5: '${ feature.area("km2") >= 2000.0 }'
+            7: '${ feature.area("km2") >= 200.0 }'
+            9: '${ feature.area("km2") >= 10.0 }'
+        attributes:
+          - key: class
+            value:
+              national_park:
+                boundary: national_park
+              protected_area: otherwise
+          - *name
+
+  - id: building
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 14
+        min_size: 1
+        include_when:
+          building: __any__
+
+  # --- Transport -----------------------------------------------------------------------------
+  - id: road
+    features:
+      - source: osm
+        geometry: line
+        include_when:
+          highway: [motorway, motorway_link, trunk, trunk_link, primary, primary_link, secondary, secondary_link,
+                    tertiary, tertiary_link, unclassified, residential, living_street, service, track]
+        min_zoom:
+          default_value: 14
+          overrides:
+            5: { highway: motorway }
+            7: { highway: trunk }
+            8: { highway: [primary, motorway_link] }
+            9: { highway: secondary }
+            11: { highway: [tertiary, trunk_link, primary_link, secondary_link] }
+            12: { highway: [unclassified, residential, track, tertiary_link] }
+            13: { highway: [living_street, service] }
+        attributes:
+          - key: class
+            value: '${ feature.tags.highway.replace("_link", "") }'
+          - key: link
+            value: true
+            include_when:
+              highway: "%_link"
+          - <<: *name
+            min_zoom: 12
+          - key: ref
+            tag_value: ref
+            min_zoom: 10
+          - key: surface
+            tag_value: surface
+            min_zoom: 12
+          - key: tracktype
+            tag_value: tracktype
+            include_when:
+              highway: track
+          - key: access
+            value: "no"
+            include_when:
+              access: [private, "no"]
+    tile_post_process:
+      merge_line_strings:
+        min_length: 0.5
+        tolerance: 0.5
+        buffer: 4
+
+  # Trails: the heart of the map. Difficulty and visibility drive how they're drawn.
+  - id: trail
+    features:
+      - source: osm
+        geometry: line
+        include_when:
+          highway: [path, footway, bridleway, steps, cycleway]
+        exclude_when:
+          __any__:
+            - footway: [sidewalk, crossing]
+            - access: [private, "no"]
+        min_zoom:
+          default_value: 13
+          overrides:
+            11: '${ feature.tags.has("name") && feature.length("m") > 500.0 }'
+            12: { highway: [path, bridleway] }
+        attributes:
+          - key: class
+            tag_value: highway
+          - *name
+          - key: sac_scale
+            tag_value: sac_scale
+          - key: visibility
+            tag_value: trail_visibility
+          - key: surface
+            tag_value: surface
+          - key: informal
+            value: true
+            include_when:
+              informal: "yes"
+          - key: bicycle
+            value: "no"
+            include_when:
+              bicycle: "no"
+          - key: horse
+            value: "no"
+            include_when:
+              horse: "no"
+    tile_post_process:
+      merge_line_strings:
+        min_length: 0.5
+        tolerance: 0.4
+        buffer: 4
+
+  # --- Points --------------------------------------------------------------------------------
+  - id: poi
+    features:
+      - source: osm
+        geometry: point
+        include_when:
+          natural: [peak, volcano, saddle, spring, cave_entrance]
+          amenity: [drinking_water, shelter, toilets, parking, ranger_station]
+          tourism: [camp_site, wilderness_hut, alpine_hut, viewpoint, information]
+          highway: trailhead
+          waterway: waterfall
+          leisure: picnic_table
+        exclude_when:
+          __any__:
+            - access: [private, "no"]
+            - tourism: information
+              information: [board, map]
+        min_zoom:
+          default_value: 14
+          overrides:
+            9: '${ feature.tags.natural == "peak" && feature.tags.has("name") && feature.tags.has("ele") && double(feature.tags.ele) >= 4000.0 }'
+            10: '${ feature.tags.natural in ["peak", "volcano"] && feature.tags.has("name") }'
+            12: '${ feature.tags.highway == "trailhead" || feature.tags.tourism in ["camp_site", "wilderness_hut", "alpine_hut"] || (feature.tags.natural == "saddle" && feature.tags.has("name")) }'
+            13: '${ feature.tags.natural in ["peak", "spring"] || feature.tags.amenity in ["drinking_water", "shelter"] || feature.tags.tourism == "viewpoint" || feature.tags.waterway == "waterfall" }'
+        attributes:
+          - key: class
+            # First tag present wins; highway (only ever "trailhead" here) beats amenity=parking.
+            coalesce:
+              - tag_value: natural
+              - tag_value: tourism
+              - tag_value: waterway
+              - tag_value: highway
+              - tag_value: amenity
+              - tag_value: leisure
+          - *name
+          - *ele
+          - key: fee
+            value: true
+            include_when:
+              fee: "yes"
+          - key: seasonal
+            value: true
+            include_when:
+              seasonal: "yes"
+          - key: drinkable
+            tag_value: drinking_water
+
+  - id: water_name
+    features:
+      - source: osm
+        geometry: polygon_point_on_surface
+        include_when:
+          __all__:
+            - natural: water
+            - name: __any__
+        min_zoom:
+          default_value: 13
+          overrides:
+            9: '${ feature.area("km2") >= 5.0 }'
+            11: '${ feature.area("km2") >= 0.3 }'
+        attributes:
+          - *name
+
+  - id: place
+    features:
+      - source: osm
+        geometry: point
+        include_when:
+          place: [city, town, village, hamlet, locality]
+        min_zoom:
+          default_value: 13
+          overrides:
+            4: { place: city }
+            7: { place: town }
+            10: { place: village }
+            12: { place: [hamlet, locality] }
+        attributes:
+          - key: class
+            tag_value: place
+          - *name
+          - key: population
+            tag_value: population
+            type: integer

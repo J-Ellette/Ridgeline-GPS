@@ -1,6 +1,8 @@
 package com.jamesellette.trailmaster.core.data.offline
 
 import android.content.Context
+import com.jamesellette.trailmaster.core.data.vectormap.VectorMapArchives
+import com.jamesellette.trailmaster.core.data.vectormap.VectorTileInterceptor
 import com.jamesellette.trailmaster.core.database.OfflineTileDao
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -34,11 +36,21 @@ class TileNetwork @Inject constructor(
 ) {
     private val userAgent = UserAgentInterceptor()
 
+    /** Byte-range reads from our map host: no HTTP cache (206 responses aren't cacheable anyway). */
+    private val rangeClient: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .addInterceptor(userAgent)
+        .build()
+
+    private val vectorTiles = VectorTileInterceptor(VectorMapArchives(context, rangeClient))
+
     val mapClient: OkHttpClient = OkHttpClient.Builder()
         // MapLibre's own client allows 20 requests per host; OkHttp's default of 5 starves tile loading.
         .dispatcher(Dispatcher().apply { maxRequestsPerHost = 20 })
         .cache(Cache(File(context.cacheDir, "map-http"), CACHE_BYTES))
         .addInterceptor(OfflineFirstInterceptor(tiles))
+        .addInterceptor(vectorTiles)
         .addInterceptor(userAgent)
         .build()
 
@@ -52,6 +64,7 @@ class TileNetwork @Inject constructor(
         )
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
+        .addInterceptor(vectorTiles)
         .addInterceptor(userAgent)
         .build()
 

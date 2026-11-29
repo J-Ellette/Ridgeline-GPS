@@ -4,6 +4,7 @@ import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.Trail
+import com.jamesellette.trailmaster.core.model.UnitSystem
 
 /**
  * The map style: every layer in [MapLayers] is built in, hidden, and the layer switcher only
@@ -27,8 +28,11 @@ internal object MapStyle {
     const val LOCATION_ZOOM = 14.0
 
     /** The style layer ids that draw [layer], bottom to top. */
-    fun styleLayerIds(layer: MapLayer): List<String> =
-        if (layer.bands.isEmpty()) listOf(TRAILS_CASING_LAYER, TRAILS_LAYER) else layer.bands.indices.map { "${layer.id}-$it" }
+    fun styleLayerIds(layer: MapLayer): List<String> = when {
+        layer.bands.isEmpty() -> listOf(TRAILS_CASING_LAYER, TRAILS_LAYER)
+        layer.bands.first().vector -> OutdoorsStyle.layerIds(layer.id)
+        else -> layer.bands.indices.map { "${layer.id}-$it" }
+    }
 
     /**
      * The style JSON. With [selection], its layers start visible (the 3D screen); without, every
@@ -41,6 +45,7 @@ internal object MapStyle {
         layers: List<MapLayer> = MapLayers.all,
         selection: LayerSelection? = null,
         terrain: Boolean = false,
+        units: UnitSystem = UnitSystem.IMPERIAL,
     ): String {
         fun visibility(layer: MapLayer) =
             if (selection != null && (layer.id == selection.baseId || layer.id in selection.overlayIds)) "visible" else "none"
@@ -50,9 +55,9 @@ internal object MapStyle {
                     add(
                         """
                         "${layer.id}-$i": {
-                          "type": "raster",
+                          "type": "${if (band.vector) "vector" else "raster"}",
                           "tiles": [${jsonString(band.url)}],
-                          "tileSize": ${band.tileSize},
+                          ${if (band.vector) "" else "\"tileSize\": ${band.tileSize},"}
                           "minzoom": ${band.minZoom},
                           "maxzoom": ${band.maxZoom},
                           "attribution": ${jsonString(layer.attribution)}
@@ -70,10 +75,15 @@ internal object MapStyle {
                 add(""""$ROUTE_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             }
         }
+        // Vector base maps' labels go on top of everything, so overlays never hide them.
+        val labelLayers = mutableListOf<String>()
         val styleLayers = buildList {
             add("""{ "id": "background", "type": "background", "paint": { "background-color": "$backgroundColor" } }""")
             layers.forEach { layer ->
-                if (layer.bands.isEmpty()) {
+                if (layer.bands.firstOrNull()?.vector == true) {
+                    addAll(OutdoorsStyle.base(layer.id, "${layer.id}-0", visibility(layer)))
+                    labelLayers += OutdoorsStyle.labels(layer.id, "${layer.id}-0", visibility(layer), units)
+                } else if (layer.bands.isEmpty()) {
                     add(trailLayer(TRAILS_CASING_LAYER, TRAILS_SOURCE, casingColor.let { "\"$it\"" }, "8, 3, 14, 7, 18, 12", visibility(layer)))
                     add(trailLayer(TRAILS_LAYER, TRAILS_SOURCE, """["get", "color"]""", "8, 1.5, 14, 4, 18, 8", visibility(layer)))
                 } else {
@@ -87,6 +97,7 @@ internal object MapStyle {
                     }
                 }
             }
+            addAll(labelLayers)
             if (terrain) {
                 add(trailLayer("route-casing", ROUTE_SOURCE, "\"#FFFFFF\"", "8, 4, 14, 9, 18, 14", "visible"))
                 add(trailLayer("route-line", ROUTE_SOURCE, "\"$ROUTE_COLOR\"", "8, 2, 14, 5, 18, 9", "visible"))
@@ -98,7 +109,7 @@ internal object MapStyle {
         } else {
             ""
         }
-        return """{ "version": 8, "sources": { ${sources.joinToString(",")} }, "layers": [ ${styleLayers.joinToString(",")} ]$terrainJson }"""
+        return """{ "version": 8, "glyphs": "${OutdoorsStyle.GLYPHS_URL}", "sources": { ${sources.joinToString(",")} }, "layers": [ ${styleLayers.joinToString(",")} ]$terrainJson }"""
     }
 
     /** The flyover route: a strong orange that stands apart from every layer's colours. */

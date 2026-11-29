@@ -61,6 +61,11 @@ internal const val TERRAIN_SOURCES_URL = "https://github.com/tilezen/joerd/blob/
 
 internal val MapLayer.ui: LayerUi
     get() = when (id) {
+        MapLayers.OUTDOORS.id -> LayerUi(
+            R.string.layer_outdoors_name, R.string.layer_outdoors_description, R.drawable.map_layer_preview_outdoors,
+            R.string.attribution_outdoors_title, R.string.attribution_outdoors_body,
+            "https://www.openstreetmap.org/copyright" to R.string.attribution_osm_link,
+        )
         MapLayers.TOPO.id -> LayerUi(
             R.string.layer_topo_name, R.string.layer_topo_description, R.drawable.map_layer_preview_usgs_topo,
             R.string.attribution_usgs_title, R.string.attribution_usgs_body,
