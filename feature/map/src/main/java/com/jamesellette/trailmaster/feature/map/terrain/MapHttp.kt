@@ -5,9 +5,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.jamesellette.trailmaster.core.model.MapLayers
 import java.io.ByteArrayOutputStream
-import java.io.File
-import okhttp3.Cache
-import okhttp3.Dispatcher
+import android.net.ConnectivityManager
+import android.net.Network
+import android.os.Handler
+import android.os.Looper
+import com.jamesellette.trailmaster.core.data.offline.TileNetworkEntryPoint
+import dagger.hilt.android.EntryPointAccessors
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -15,34 +18,56 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
+import org.maplibre.android.MapLibre
 import org.maplibre.android.module.http.HttpRequestUtil
 
 /**
- * The one HTTP client for map data, shared by the native map and the 3D WebView: a disk cache
- * (so the elevation tiles behind slope and 3D are fetched once) and the slope tile renderer.
+ * The HTTP client every map uses (native map, 3D WebView, slope shading): the shared
+ * [TileNetwork] map client, which answers downloaded tiles from the offline store first, plus the
+ * slope tile renderer on top.
  */
 internal object MapHttp {
-    private const val CACHE_BYTES = 150L * 1024 * 1024
-
     @Volatile private var client: OkHttpClient? = null
 
     fun client(context: Context): OkHttpClient = client ?: synchronized(this) {
         client ?: build(context.applicationContext).also { client = it }
     }
 
+    private fun build(context: Context): OkHttpClient {
+        val network = EntryPointAccessors.fromApplication(context, TileNetworkEntryPoint::class.java).tileNetwork().mapClient
+        // Slope reads elevation through the same client, so it works from downloaded elevation offline.
+        return network.newBuilder().addInterceptor(SlopeTileInterceptor(network)).build()
+    }
+
     /** Call after `MapLibre.getInstance`: MapLibre then fetches through our client. */
     fun installInMapLibre(context: Context) {
         HttpRequestUtil.setOkHttpClient(client(context))
+        keepMapLibreAsking(context.applicationContext)
     }
 
-    private fun build(context: Context): OkHttpClient {
-        // MapLibre's own client allows 20 requests per host; the default of 5 starves tile loading.
-        val dispatcher = Dispatcher().apply { maxRequestsPerHost = 20 }
-        val network = OkHttpClient.Builder()
-            .dispatcher(dispatcher)
-            .cache(Cache(File(context.cacheDir, "map-http"), CACHE_BYTES))
-            .build()
-        return network.newBuilder().addInterceptor(SlopeTileInterceptor(network)).build()
+    @Volatile private var watchingNetwork = false
+
+    /**
+     * MapLibre stops requesting tiles while the phone is offline, so downloaded tiles (answered by
+     * our client) would never be asked for. Telling it we're always connected keeps requests
+     * flowing: downloaded tiles load from the store and the rest fail fast. When a network comes
+     * back, a quick off/on makes MapLibre retry what failed instead of waiting out its back-off.
+     */
+    private fun keepMapLibreAsking(context: Context) {
+        MapLibre.setConnected(true)
+        if (watchingNetwork) return
+        watchingNetwork = true
+        val connectivity = context.getSystemService(ConnectivityManager::class.java) ?: return
+        connectivity.registerDefaultNetworkCallback(
+            object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    Handler(Looper.getMainLooper()).post {
+                        MapLibre.setConnected(false)
+                        MapLibre.setConnected(true)
+                    }
+                }
+            },
+        )
     }
 }
 

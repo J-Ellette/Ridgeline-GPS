@@ -182,6 +182,15 @@ data class OfflineRegionEntity(
     @ColumnInfo(name = "trail_id") val trailId: String?,
     @ColumnInfo(name = "created_at") val createdAt: Instant,
     @ColumnInfo(name = "updated_at") val updatedAt: Instant,
+    // Added in version 2 (Session 8).
+    /** Encoded polyline of a corridor download's route; null for a rectangle. */
+    @ColumnInfo(name = "corridor_polyline") val corridorPolyline: String? = null,
+    @ColumnInfo(name = "corridor_buffer_meters", defaultValue = "1000.0") val corridorBufferMeters: Double = 1000.0,
+    @ColumnInfo(name = "include_elevation", defaultValue = "0") val includeElevation: Boolean = false,
+    @ColumnInfo(name = "wifi_only", defaultValue = "0") val wifiOnly: Boolean = false,
+    @ColumnInfo(name = "tile_count", defaultValue = "0") val tileCount: Long = 0,
+    @ColumnInfo(name = "tiles_done", defaultValue = "0") val tilesDone: Long = 0,
+    @ColumnInfo(name = "last_error") val lastError: String? = null,
 )
 
 @Entity(tableName = "hazards", indices = [Index("lat", "lon"), Index("expires_at")])

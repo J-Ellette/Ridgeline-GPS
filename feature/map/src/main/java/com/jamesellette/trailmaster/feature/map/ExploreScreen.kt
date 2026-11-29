@@ -10,6 +10,14 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -72,6 +80,8 @@ const val RECENTER_BUTTON_TAG = "map:recenter"
 const val ATTRIBUTION_BUTTON_TAG = "map:attribution"
 const val LAYERS_BUTTON_TAG = "map:layers"
 const val OPEN_3D_BUTTON_TAG = "map:3d"
+const val AREA_FRAME_TAG = "map:area:frame"
+const val AREA_CONTINUE_TAG = "map:area:continue"
 
 private val FAB_COLUMN_WIDTH = 56.dp + 16.dp
 private const val FIRST_FIX_ATTEMPTS = 20
@@ -90,9 +100,12 @@ internal fun Context.locationAccess(): LocationAccess = when {
 @Composable
 fun ExploreScreen(
     onOpen3D: (CameraSnapshot) -> Unit,
+    onDownloadArea: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
+    val selectingArea by viewModel.selectingArea.collectAsStateWithLifecycle()
+    val focus by viewModel.focus.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = LocalActivity.current
     val controller = rememberTrailMapController()
@@ -142,6 +155,16 @@ fun ExploreScreen(
         }
     }
 
+    // "Show on map" from the Offline tab.
+    val density = LocalDensity.current
+    LaunchedEffect(focus, style) {
+        val bounds = focus ?: return@LaunchedEffect
+        if (style == null) return@LaunchedEffect
+        viewModel.hasCenteredOnUser = true
+        controller.showBounds(bounds, with(density) { 48.dp.roundToPx() })
+        viewModel.consumeFocus()
+    }
+
     // Switching layers only changes visibility: no style reload, the camera stays put.
     LaunchedEffect(layers, style) {
         val selection = layers ?: return@LaunchedEffect
@@ -177,6 +200,20 @@ fun ExploreScreen(
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .padding(Spacing.l),
             )
+        }
+
+        if (selectingArea) {
+            val defaultName = stringResource(R.string.map_area_default_name)
+            AreaPicker(
+                onCancel = viewModel::cancelAreaSelection,
+                onContinue = { frame ->
+                    controller.boundsOf(frame.left, frame.top, frame.right, frame.bottom)?.let { bounds ->
+                        viewModel.confirmArea(bounds, defaultName)
+                        onDownloadArea()
+                    }
+                },
+            )
+            return@Box
         }
 
         Column(
@@ -262,6 +299,52 @@ fun ExploreScreen(
     }
     if (showAttribution) {
         AttributionSheet(onDismiss = { showAttribution = false })
+    }
+}
+
+/**
+ * "Pick an area to download": a frame over the map. Move and zoom the map until the area fits
+ * the frame; [onContinue] gets the frame's position in the map view, in pixels.
+ */
+@Composable
+private fun BoxScope.AreaPicker(onCancel: () -> Unit, onContinue: (Rect) -> Unit) {
+    var frame by remember { mutableStateOf<Rect?>(null) }
+    val outline = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(start = Spacing.xl, end = Spacing.xl, top = 72.dp, bottom = 180.dp)
+            .border(3.dp, outline, MaterialTheme.shapes.medium)
+            .onGloballyPositioned { frame = it.boundsInParent() }
+            .testTag(AREA_FRAME_TAG),
+    )
+    Card(
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
+        Text(
+            stringResource(R.string.map_area_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+        )
+    }
+    Row(
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(Spacing.l),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        // Tonal, not outlined: it sits on the busy map and must stay readable.
+        FilledTonalButton(onClick = onCancel) { Text(stringResource(R.string.map_area_cancel)) }
+        Button(
+            onClick = { frame?.let(onContinue) },
+            enabled = frame != null,
+            modifier = Modifier.testTag(AREA_CONTINUE_TAG),
+        ) { Text(stringResource(R.string.map_area_continue)) }
     }
 }
 

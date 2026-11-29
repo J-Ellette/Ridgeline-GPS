@@ -10,7 +10,10 @@ import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
+import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
+import com.jamesellette.trailmaster.core.model.OfflineRegionSpec
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 interface TrailRepository {
     fun observeTrail(id: String): Flow<Trail?>
@@ -58,7 +61,29 @@ interface OfflineRegionRepository {
     fun observeRegion(id: Long): Flow<OfflineRegion?>
     suspend fun create(region: OfflineRegion): Long
     suspend fun updateProgress(id: Long, status: DownloadStatus, downloadedBytes: Long)
+
+    /** Cancels any download and deletes the region and the tiles no other region uses. */
     suspend fun delete(id: Long)
+
+    /** Saves the region and starts downloading it. Returns its ID. */
+    suspend fun startDownload(spec: OfflineRegionSpec, wifiOnly: Boolean): Long
+    suspend fun pause(id: Long)
+    suspend fun resume(id: Long)
+
+    /** Downloads every tile again, for fresh maps. */
+    suspend fun refresh(id: Long)
+
+    /** The area picked on the map or from a route, waiting for the download screen. */
+    val draft: StateFlow<OfflineDraft?>
+    fun setDraft(draft: OfflineDraft?)
+
+    /** The Explore map shows its "pick an area" frame while this is true. */
+    val selectingArea: StateFlow<Boolean>
+    fun setSelectingArea(active: Boolean)
+
+    /** "Show on map": the Explore map moves here, then clears it. */
+    val focus: StateFlow<BoundingBox?>
+    fun showOnMap(bounds: BoundingBox?)
 }
 
 interface HazardRepository {

@@ -130,6 +130,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
     implementation(platform(libs.sentry.bom))
     implementation(libs.sentry.android)
     implementation(libs.sentry.compose.android)

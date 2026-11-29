@@ -3,6 +3,7 @@ package com.jamesellette.trailmaster.core.database.di
 import android.content.Context
 import androidx.room.Room
 import com.jamesellette.trailmaster.core.database.Migrations
+import com.jamesellette.trailmaster.core.database.OfflineTileDatabase
 import com.jamesellette.trailmaster.core.database.TrailMasterDatabase
 import dagger.Module
 import dagger.Provides
@@ -27,4 +28,14 @@ object DatabaseModule {
     @Provides fun recordingDao(db: TrailMasterDatabase) = db.recordingDao()
     @Provides fun offlineRegionDao(db: TrailMasterDatabase) = db.offlineRegionDao()
     @Provides fun hazardDao(db: TrailMasterDatabase) = db.hazardDao()
+
+    @Provides
+    @Singleton
+    fun provideTileDatabase(@ApplicationContext context: Context): OfflineTileDatabase =
+        // Tiles can always be downloaded again, so a schema change may simply start over.
+        Room.databaseBuilder(context, OfflineTileDatabase::class.java, OfflineTileDatabase.NAME)
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
+
+    @Provides fun offlineTileDao(db: OfflineTileDatabase) = db.tileDao()
 }

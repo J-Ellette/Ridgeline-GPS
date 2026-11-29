@@ -63,4 +63,10 @@
     <string name="flyover_finished">Finished</string>
     <string name="flyover_progress">Flyover %1$d%% done</string>
     <string name="flyover_gpx_error">Couldn\'t read that GPX file: it needs a track or route with at least two points.</string>
+
+    <string name="map_area_hint">Move and zoom the map so the area to download fits in the frame.</string>
+    <string name="map_area_cancel">Cancel</string>
+    <string name="map_area_continue">Continue</string>
+    <string name="map_area_default_name">Map area</string>
+    <string name="flyover_download">Download for offline</string>
 </resources>

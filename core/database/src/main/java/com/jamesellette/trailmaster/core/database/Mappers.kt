@@ -204,6 +204,13 @@ fun OfflineRegionEntity.asModel() = OfflineRegion(
     trailId = trailId,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    corridor = corridorPolyline?.let { PolylineCodec.decode(it) },
+    corridorBufferMeters = corridorBufferMeters,
+    includeElevation = includeElevation,
+    wifiOnly = wifiOnly,
+    tileCount = tileCount,
+    tilesDone = tilesDone,
+    lastError = lastError,
 )
 
 fun OfflineRegion.asEntity() = OfflineRegionEntity(
@@ -222,6 +229,13 @@ fun OfflineRegion.asEntity() = OfflineRegionEntity(
     trailId = trailId,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    corridorPolyline = corridor?.let { PolylineCodec.encode(it) },
+    corridorBufferMeters = corridorBufferMeters,
+    includeElevation = includeElevation,
+    wifiOnly = wifiOnly,
+    tileCount = tileCount,
+    tilesDone = tilesDone,
+    lastError = lastError,
 )
 
 fun HazardEntity.asModel() = Hazard(

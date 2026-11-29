@@ -178,6 +178,18 @@ interface OfflineRegionDao {
     @Query("SELECT * FROM offline_regions WHERE id = :id")
     fun observe(id: Long): Flow<OfflineRegionEntity?>
 
+    @Query("SELECT * FROM offline_regions WHERE id = :id")
+    suspend fun get(id: Long): OfflineRegionEntity?
+
+    @Query("SELECT * FROM offline_regions")
+    suspend fun all(): List<OfflineRegionEntity>
+
+    @Query("UPDATE offline_regions SET status = :status, last_error = :error, updated_at = :updatedAt WHERE id = :id")
+    suspend fun setStatus(id: Long, status: DownloadStatus, error: String?, updatedAt: Instant)
+
+    @Query("UPDATE offline_regions SET tiles_done = :tilesDone, downloaded_bytes = :downloadedBytes WHERE id = :id")
+    suspend fun setCounts(id: Long, tilesDone: Long, downloadedBytes: Long)
+
     @Query(
         """
         UPDATE offline_regions

@@ -3,10 +3,13 @@ package com.jamesellette.trailmaster.feature.map
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
+import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.TrailRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.OfflineArea
 import com.jamesellette.trailmaster.core.model.Trail
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -30,6 +33,7 @@ data class CameraSnapshot(val lat: Double, val lon: Double, val zoom: Double, va
 class ExploreViewModel @Inject constructor(
     repository: TrailRepository,
     private val preferences: UserPreferencesRepository,
+    private val offline: OfflineRegionRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -46,6 +50,22 @@ class ExploreViewModel @Inject constructor(
     val layers: StateFlow<LayerSelection?> = preferences.preferences
         .map { it.mapLayers }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The "pick an area to download" frame is showing (started from the Offline tab). */
+    val selectingArea: StateFlow<Boolean> get() = offline.selectingArea
+
+    /** An area to show, from "Show on map" in the Offline tab. */
+    val focus: StateFlow<BoundingBox?> get() = offline.focus
+
+    fun consumeFocus() = offline.showOnMap(null)
+
+    fun cancelAreaSelection() = offline.setSelectingArea(false)
+
+    /** Hands the framed area to the download screen. */
+    fun confirmArea(bounds: BoundingBox, name: String) {
+        offline.setDraft(OfflineDraft(name, OfflineArea.Rectangle(bounds)))
+        offline.setSelectingArea(false)
+    }
 
     fun selectBase(id: String) = updateLayers { it.withBase(id) }
 

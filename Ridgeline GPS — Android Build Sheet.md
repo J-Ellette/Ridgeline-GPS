@@ -29,6 +29,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 5. Base map | ✅ Done (Nov 28, 2026), emulator-verified | USGS topo map with location puck, recenter, compass, scale bar, attribution. Confirm 60 fps panning on a real phone. APK: `dist\session-05-debug.apk`. |
 | 6. Layers and layer switcher | ✅ Done (Nov 28, 2026), emulator-verified | Topo and aerial base maps; hillshade, public lands (PAD-US) and trails overlays; layer picker with previews; on-map credits. APK: `dist\session-06-debug.apk`. |
 | 7. 3D terrain and route flyover | ✅ Done (Nov 29, 2026), emulator-verified | 3D view with real terrain (MapLibre GL JS in a WebView), slope-angle overlay in 2D and 3D, flyover of the sample route or any GPX file. APK: `dist\session-07-debug.apk`. |
+| 8. Offline downloads | ✅ Done (Nov 29, 2026), emulator-verified | Download a map area or a route corridor with chosen layers, elevation and zooms; size estimate; background download with pause/resume/update/delete. Works in flight mode in 2D and 3D. APK: `dist\session-08-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -365,14 +366,55 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 
 **Goal:** download maps and use them with no signal, for free.
 
-- [ ] Download modes: a trail corridor (route buffered by ~1 km) and a custom rectangle drawn on the map
-- [ ] Choose layers and zoom range; show the estimated size before download
-- [ ] WorkManager download with progress, pause/resume, retry, Wi-Fi-only option
-- [ ] Offline tab: list, size, last updated, delete, update
-- [ ] Respect each layer's offline-allowed flag and tile usage policy
+- [x] Download modes: a trail corridor (route buffered by ~1 km) and a custom rectangle drawn on the map
+- [x] Choose layers and zoom range; show the estimated size before download
+- [x] WorkManager download with progress, pause/resume, retry, Wi-Fi-only option
+- [x] Offline tab: list, size, last updated, delete, update
+- [x] Respect each layer's offline-allowed flag and tile usage policy
 
 **Delivers:** offline regions that survive app restarts.
 **Done when:** in flight mode, a downloaded area renders fully at every downloaded zoom.
+
+**Implemented:**
+- **Design decision: our own tile store, not MapLibre's offline manager.** MapLibre's offline database only feeds the native map; the 3D view (a WebView) and slope shading (computed from elevation tiles) can't read it. Instead, [TileNetwork](core/data/src/main/java/com/jamesellette/trailmaster/core/data/offline/TileNetwork.kt) gives every renderer one HTTP client that answers downloaded tiles from the store first, so the 2D map, 3D and slope all work offline from the same download.
+  - MapLibre stops asking for tiles when the phone is offline, so the app tells it it's always connected; downloaded tiles load from the store, and the rest fail fast. When a network returns, a quick off/on makes MapLibre retry at once.
+- **Storage:**
+  - tiles live in a separate `offline-tiles.db`, keyed by exact URL, so a tile shared by two regions is stored once and deleted only when no region needs it; "no tile here" answers (404) are stored too, so offline maps know
+  - region rows stay in the main database, which moves to version 2 via a Room auto-migration (corridor line, elevation, Wi-Fi only, progress counts, last error), with a migration test
+- **Planning** ([OfflinePlan.kt](core/model/src/main/java/com/jamesellette/trailmaster/core/model/OfflinePlan.kt)):
+  - tile cover for rectangles and corridors (the route densified every 250 m, each piece padded by the buffer)
+  - each layer band is downloaded only at the zooms where it's shown (e.g. public lands' national overview only below zoom 8); slope means elevation
+  - the size estimate uses measured average tile sizes: topo 24 KB, aerial 27 KB, hillshade 9 KB, public lands 4–15 KB, elevation 95 KB
+  - regions over 40,000 tiles are refused
+- **Downloading** ([OfflineDownloadWorker.kt](core/data/src/main/java/com/jamesellette/trailmaster/core/data/offline/OfflineDownloadWorker.kt)):
+  - a WorkManager foreground job (data-sync type) with a progress notification
+  - progress is kept per tile, so pause, resume, retry, process death and reboots carry on where they stopped
+  - tiles another region already holds aren't fetched again; "Update" fetches everything again
+  - Wi-Fi-only uses an unmetered-network constraint
+  - failures retry with back-off up to 5 attempts, then show "Download stopped" with the reason
+  - **politeness:** 4 requests at a time, an app User-Agent, the tile cap, and only layers with `offlineAllowed` (all current layers are US government open data or open datasets)
+- **UI:**
+  - **Offline tab:** list with status (waiting, waiting for Wi-Fi, downloading %, paused, ready offline with date, stopped), progress bar, size and contents, and Show on map, Pause/Resume, Try again, Update and Delete (with confirmation)
+  - **New download:** "Area on the map" shows a frame on Explore; you fit the area by moving and zooming, then Continue. "Along a route (GPX file)" and the 3D view's "Download for offline" make a 1 km corridor
+  - **Download screen:** name, layers (starting from what the map shows), elevation, zoom range, Wi-Fi only, and a live size estimate
+- **Tests:**
+  - unit: `OfflinePlannerTest` (7), tile-store and corridor DAO tests, `MigrationTest` (1→2)
+  - instrumented: `OfflineDownloadTest` downloads the sample corridor through the app, waits for "Ready offline", turns on airplane mode, and checks that every planned tile (topo z10–16, elevation z10–15) is served from the device
+
+**Build notes:**
+- **Manual flight-mode check:** I cleared MapLibre's cache and the HTTP cache so only the offline store remained, then turned on airplane mode.
+  - The downloaded Boulder area rendered fully and sharply in 2D.
+  - The 3D view showed the same area in full relief from stored elevation.
+  - Outside the area, only lower-zoom tiles show, as expected.
+- **Size check:** a 0.8 × 1.2 mi area with topo, hillshade, public lands and elevation at zoom 10–16 is about 3 MB and took about 15 s on the emulator.
+- **Robolectric on Windows:** Room's migration helper needs its file-and-driver constructor there.
+- **New permissions:** foreground service (data sync) and notifications. Downloads send no personal data, so the privacy policy needs no change.
+
+**Deferred:**
+- **"Download this trail":** the button on trail pages comes with Session 12.
+- **Downloaded areas on the map:** outlining them waits for the readiness check (Session 20).
+- **Resizable frame:** the area frame is fixed; you move and zoom the map to fit. A frame with drag handles can come later if it's wanted.
+- **Storage overview** (total space used, delete all) and automatic monthly update reminders.
 
 ### Session 9: Historic and licensed layers
 

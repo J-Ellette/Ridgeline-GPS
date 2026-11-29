@@ -5,7 +5,7 @@ import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.PoiRepository
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.RoomHazardRepository
-import com.jamesellette.trailmaster.core.data.repository.RoomOfflineRegionRepository
+import com.jamesellette.trailmaster.core.data.offline.RoomOfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.RoomPoiRepository
 import com.jamesellette.trailmaster.core.data.repository.RoomRecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.RoomRouteRepository

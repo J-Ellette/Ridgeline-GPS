@@ -97,18 +97,40 @@ data class TrackPoint(
 data class OfflineRegion(
     val id: Long = 0,
     val name: String,
+    /** The rectangle, or the box around a corridor. */
     val bounds: BoundingBox,
     val minZoom: Int,
     val maxZoom: Int,
     val layerIds: List<String>,
     val status: DownloadStatus = DownloadStatus.QUEUED,
+    /** Estimated size before download; see [downloadedBytes] for what is stored. */
     val sizeBytes: Long = 0,
     val downloadedBytes: Long = 0,
     /** Set when the region is a trail corridor download. */
     val trailId: String? = null,
     val createdAt: Instant,
     val updatedAt: Instant,
-)
+    /** The route of a corridor download; null for a rectangle. */
+    val corridor: List<GeoPoint>? = null,
+    val corridorBufferMeters: Double = OfflineArea.DEFAULT_CORRIDOR_METERS,
+    val includeElevation: Boolean = false,
+    /** Download only on unmetered networks. */
+    val wifiOnly: Boolean = false,
+    val tileCount: Long = 0,
+    val tilesDone: Long = 0,
+    /** Why the last download attempt stopped, if it failed. */
+    val lastError: String? = null,
+) {
+    val area: OfflineArea
+        get() = corridor?.takeIf { it.size >= 2 }?.let { OfflineArea.Corridor(it, corridorBufferMeters) }
+            ?: OfflineArea.Rectangle(bounds)
+
+    val spec: OfflineRegionSpec
+        get() = OfflineRegionSpec(name, area, layerIds.toSet(), includeElevation, minZoom, maxZoom)
+
+    /** 0..1 */
+    val progress: Float get() = if (tileCount <= 0) 0f else (tilesDone.toFloat() / tileCount).coerceIn(0f, 1f)
+}
 
 data class Hazard(
     val id: String,

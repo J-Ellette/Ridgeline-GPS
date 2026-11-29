@@ -1,7 +1,57 @@
 <resources>
     <string name="offline_title">Offline</string>
-    <plurals name="offline_region_count">
-        <item quantity="one">%d downloaded map area</item>
-        <item quantity="other">%d downloaded map areas</item>
+    <string name="offline_empty">No offline maps yet. Download an area or a route, and its maps work with no signal.</string>
+    <string name="offline_new">Download</string>
+    <string name="offline_new_area">Area on the map</string>
+    <string name="offline_new_gpx">Along a route (GPX file)</string>
+    <string name="offline_gpx_error">Couldn\'t read that GPX file: it needs a track or route with at least two points.</string>
+    <string name="offline_route_unnamed">Route</string>
+
+    <string name="offline_status_waiting">Waiting to download</string>
+    <string name="offline_status_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="offline_status_downloading">Downloading: %1$d%%</string>
+    <string name="offline_status_paused">Paused at %1$d%%</string>
+    <string name="offline_status_failed">Download stopped at %1$d%%</string>
+    <string name="offline_status_ready">Ready offline · updated %1$s</string>
+    <string name="offline_contents">%1$s · zoom %2$d–%3$d</string>
+    <string name="offline_last_error">Last problem: %1$s</string>
+
+    <string name="offline_show_on_map">Show on map</string>
+    <string name="offline_pause">Pause</string>
+    <string name="offline_resume">Resume</string>
+    <string name="offline_retry">Try again</string>
+    <string name="offline_update">Update</string>
+    <string name="offline_delete">Delete</string>
+    <string name="offline_cancel">Cancel</string>
+    <string name="offline_delete_title">Delete “%1$s”?</string>
+    <string name="offline_delete_body">Its maps will need signal again. Tiles shared with your other downloads are kept.</string>
+
+    <string name="offline_layer_topo">Topo</string>
+    <string name="offline_layer_aerial">Aerial</string>
+    <string name="offline_layer_hillshade">Hillshade</string>
+    <string name="offline_layer_slope">Slope angle</string>
+    <string name="offline_layer_public_lands">Public lands</string>
+    <string name="offline_layer_other">Other layer</string>
+    <string name="offline_layer_elevation">Elevation</string>
+    <string name="offline_layer_elevation_long">Elevation (3D view and slope angle)</string>
+
+    <string name="offline_new_title">Download for offline</string>
+    <string name="offline_new_missing">Pick an area on the map or a route first.</string>
+    <string name="offline_new_name">Name</string>
+    <string name="offline_new_layers">Map layers</string>
+    <string name="offline_new_zoom">Zoom %1$d to %2$d</string>
+    <string name="offline_new_zoom_hint">Higher zooms show more detail and take much more space. 16 shows individual trails and buildings.</string>
+    <string name="offline_new_wifi_only">Download on Wi-Fi only</string>
+    <plurals name="offline_new_estimate">
+        <item quantity="one">About %1$s (%2$d tile)</item>
+        <item quantity="other">About %1$s (%2$d tiles)</item>
     </plurals>
+    <plurals name="offline_new_too_large">
+        <item quantity="one">Too large: %1$d tile. Choose a smaller area or fewer zoom levels (the limit is %2$d).</item>
+        <item quantity="other">Too large: %1$d tiles. Choose a smaller area or fewer zoom levels (the limit is %2$d).</item>
+    </plurals>
+    <string name="offline_new_nothing">Nothing to download: choose at least one layer.</string>
+    <string name="offline_new_start">Download</string>
+    <string name="offline_area_rectangle">Area %1$s × %2$s</string>
+    <string name="offline_area_corridor">The route and %1$s either side of it</string>
 </resources>

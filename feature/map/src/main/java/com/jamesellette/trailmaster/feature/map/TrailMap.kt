@@ -2,6 +2,7 @@ package com.jamesellette.trailmaster.feature.map
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.PointF
 import android.view.Gravity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -30,6 +31,7 @@ import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.location.LocationComponentOptions
 import org.maplibre.android.location.OnCameraTrackingChangedListener
@@ -158,6 +160,29 @@ class TrailMapController internal constructor() {
             val visibility = PropertyFactory.visibility(if (visible) Property.VISIBLE else Property.NONE)
             MapStyle.styleLayerIds(layer).forEach { style.getLayer(it)?.setProperties(visibility) }
         }
+    }
+
+    /** The area under a rectangle on screen (pixels in the map view), e.g. the "pick an area" frame. */
+    internal fun boundsOf(left: Float, top: Float, right: Float, bottom: Float): BoundingBox? {
+        val projection = map?.projection ?: return null
+        val corners = listOf(PointF(left, top), PointF(right, top), PointF(left, bottom), PointF(right, bottom))
+            .map { projection.fromScreenLocation(it) }
+        val south = corners.minOf { it.latitude }.coerceIn(-85.0, 85.0)
+        val north = corners.maxOf { it.latitude }.coerceIn(-85.0, 85.0)
+        val west = corners.minOf { it.longitude }.coerceIn(-180.0, 180.0)
+        val east = corners.maxOf { it.longitude }.coerceIn(-180.0, 180.0)
+        return if (south < north && west < east) BoundingBox(south, west, north, east) else null
+    }
+
+    /** Moves the camera to show [bounds] with [paddingPx] around it. */
+    internal fun showBounds(bounds: BoundingBox, paddingPx: Int) {
+        val map = map ?: return
+        val latLngBounds = LatLngBounds.Builder()
+            .include(LatLng(bounds.south, bounds.west))
+            .include(LatLng(bounds.north, bounds.east))
+            .build()
+        map.locationComponent.takeIf { it.isLocationComponentActivated }?.cameraMode = CameraMode.NONE
+        map.easeCamera(CameraUpdateFactory.newLatLngBounds(latLngBounds, paddingPx), 800)
     }
 
     internal fun setTrailsGeoJson(json: String) {

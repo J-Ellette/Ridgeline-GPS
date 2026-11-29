@@ -1,20 +1,79 @@
 package com.jamesellette.trailmaster.feature.offline
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
+import com.jamesellette.trailmaster.core.model.GpxFormatException
+import com.jamesellette.trailmaster.core.model.GpxParser
+import com.jamesellette.trailmaster.core.model.OfflineArea
+import com.jamesellette.trailmaster.core.model.OfflineRegion
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class OfflineViewModel @Inject constructor(
-    repository: OfflineRegionRepository,
+    private val repository: OfflineRegionRepository,
+    @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
-    /** Live count from the on-device database; proves the tab is wired to its repository. */
-    val count: StateFlow<Int> = repository.observeRegions().map { it.size }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+    /** Null until the database has answered, so the empty state doesn't flash. */
+    val regions: StateFlow<List<OfflineRegion>?> = repository.observeRegions()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _gpxError = MutableStateFlow(false)
+    val gpxError: StateFlow<Boolean> = _gpxError.asStateFlow()
+
+    fun pause(id: Long) = launch { repository.pause(id) }
+    fun resume(id: Long) = launch { repository.resume(id) }
+    fun refresh(id: Long) = launch { repository.refresh(id) }
+    fun delete(id: Long) = launch { repository.delete(id) }
+
+    fun showOnMap(region: OfflineRegion) = repository.showOnMap(region.bounds)
+
+    /** The map shows its "pick an area" frame. */
+    fun pickAreaOnMap() = repository.setSelectingArea(true)
+
+    /** Reads a GPX file into a corridor draft; [onReady] opens the download screen. */
+    fun corridorFromGpx(uri: Uri, onReady: () -> Unit) {
+        viewModelScope.launch {
+            val route = withContext(Dispatchers.IO) {
+                try {
+                    context.contentResolver.openInputStream(uri)?.use { GpxParser.parse(it) }
+                } catch (e: GpxFormatException) {
+                    null
+                } catch (e: IOException) {
+                    null
+                } catch (e: SecurityException) {
+                    null
+                }
+            }
+            if (route == null) {
+                _gpxError.value = true
+                return@launch
+            }
+            _gpxError.value = false
+            repository.setDraft(OfflineDraft(route.name ?: context.getString(R.string.offline_route_unnamed), OfflineArea.Corridor(route.points)))
+            onReady()
+        }
+    }
+
+    fun dismissGpxError() {
+        _gpxError.value = false
+    }
+
+    private fun launch(block: suspend () -> Unit) {
+        viewModelScope.launch { block() }
+    }
 }

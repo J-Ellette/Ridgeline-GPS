@@ -4,7 +4,6 @@ import com.jamesellette.trailmaster.core.data.FtsQuery
 import com.jamesellette.trailmaster.core.database.asEntity
 import com.jamesellette.trailmaster.core.database.asModel
 import com.jamesellette.trailmaster.core.database.dao.HazardDao
-import com.jamesellette.trailmaster.core.database.dao.OfflineRegionDao
 import com.jamesellette.trailmaster.core.database.dao.PoiDao
 import com.jamesellette.trailmaster.core.database.dao.RecordingDao
 import com.jamesellette.trailmaster.core.database.dao.RouteDao
@@ -13,7 +12,6 @@ import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.DownloadStatus
 import com.jamesellette.trailmaster.core.model.Hazard
-import com.jamesellette.trailmaster.core.model.OfflineRegion
 import com.jamesellette.trailmaster.core.model.Poi
 import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.Recording
@@ -108,24 +106,6 @@ internal class RoomRecordingRepository @Inject constructor(
     }
 
     override suspend fun findUnfinished() = dao.findUnfinished()?.asModel()
-    override suspend fun delete(id: Long) = dao.delete(id)
-}
-
-internal class RoomOfflineRegionRepository @Inject constructor(
-    private val dao: OfflineRegionDao,
-    private val clock: Clock,
-) : OfflineRegionRepository {
-    override fun observeRegions() = dao.observeAll().map { list -> list.map { it.asModel() } }
-    override fun observeRegion(id: Long) = dao.observe(id).map { it?.asModel() }
-
-    override suspend fun create(region: OfflineRegion): Long {
-        val now = clock.instant()
-        return dao.insert(region.copy(id = 0, createdAt = now, updatedAt = now).asEntity())
-    }
-
-    override suspend fun updateProgress(id: Long, status: DownloadStatus, downloadedBytes: Long) =
-        dao.updateProgress(id, status, downloadedBytes, clock.instant())
-
     override suspend fun delete(id: Long) = dao.delete(id)
 }
 

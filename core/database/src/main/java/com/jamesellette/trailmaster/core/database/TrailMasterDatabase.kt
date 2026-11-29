@@ -1,5 +1,6 @@
 package com.jamesellette.trailmaster.core.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
@@ -27,8 +28,12 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [
+        // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
+        AutoMigration(from = 1, to = 2),
+    ],
     entities = [
         TrailEntity::class,
         TrailFtsEntity::class,

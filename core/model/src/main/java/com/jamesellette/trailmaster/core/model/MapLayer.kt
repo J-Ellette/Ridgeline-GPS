@@ -30,6 +30,8 @@ data class TileBand(
     val showFromZoom: Double = 0.0,
     val showUntilZoom: Double? = null,
     val tileSize: Int = 256,
+    /** Measured average tile size, for offline download estimates (Session 8). */
+    val typicalTileBytes: Long = 25_000,
 )
 
 /**
@@ -60,7 +62,7 @@ object MapLayers {
     val TOPO = MapLayer(
         id = "usgs-topo",
         kind = LayerKind.BASE,
-        bands = listOf(TileBand("$NATIONAL_MAP/USGSTopo/MapServer/tile/{z}/{y}/{x}", maxZoom = 16)),
+        bands = listOf(TileBand("$NATIONAL_MAP/USGSTopo/MapServer/tile/{z}/{y}/{x}", maxZoom = 16, typicalTileBytes = 24_000)),
         attribution = "USGS",
         license = LayerLicense.PUBLIC_DOMAIN,
         offlineAllowed = true,
@@ -70,7 +72,7 @@ object MapLayers {
     val AERIAL = MapLayer(
         id = "naip-aerial",
         kind = LayerKind.BASE,
-        bands = listOf(TileBand("$NATIONAL_MAP/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}", maxZoom = 16)),
+        bands = listOf(TileBand("$NATIONAL_MAP/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}", maxZoom = 16, typicalTileBytes = 27_000)),
         attribution = "USDA NAIP, USGS",
         license = LayerLicense.PUBLIC_DOMAIN,
         offlineAllowed = true,
@@ -80,7 +82,7 @@ object MapLayers {
     val HILLSHADE = MapLayer(
         id = "3dep-hillshade",
         kind = LayerKind.OVERLAY,
-        bands = listOf(TileBand("$NATIONAL_MAP/USGSShadedReliefOnly/MapServer/tile/{z}/{y}/{x}", maxZoom = 16)),
+        bands = listOf(TileBand("$NATIONAL_MAP/USGSShadedReliefOnly/MapServer/tile/{z}/{y}/{x}", maxZoom = 16, typicalTileBytes = 9_000)),
         attribution = "USGS 3DEP",
         license = LayerLicense.PUBLIC_DOMAIN,
         offlineAllowed = true,
@@ -93,6 +95,7 @@ object MapLayers {
      */
     const val TERRAIN_DEM_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
     const val DEM_MAX_ZOOM = 15
+    const val DEM_TYPICAL_TILE_BYTES = 95_000L
     const val TERRAIN_ATTRIBUTION = "Terrain Tiles (Mapzen, AWS)"
 
     /** Slope tiles never leave the phone: this reserved `.invalid` host is answered on the device. */
@@ -141,12 +144,15 @@ object MapLayers {
                 url = "$PADUS/PADUS3_0Fee_Manager/MapServer/tile/{z}/{y}/{x}",
                 maxZoom = PUBLIC_LANDS_DETAIL_ZOOM - 1,
                 showUntilZoom = PUBLIC_LANDS_DETAIL_ZOOM.toDouble(),
+                typicalTileBytes = 15_000,
             ),
             TileBand(
                 url = "$PADUS/PADUS3_0FederalManagementAgencies/MapServer/tile/{z}/{y}/{x}",
                 minZoom = PUBLIC_LANDS_DETAIL_ZOOM,
                 maxZoom = 16,
                 showFromZoom = PUBLIC_LANDS_DETAIL_ZOOM.toDouble(),
+                // Mostly empty tiles away from public land.
+                typicalTileBytes = 4_000,
             ),
         ),
         attribution = "USGS PAD-US",

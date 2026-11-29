@@ -16,6 +16,9 @@ import kotlinx.serialization.Serializable
 /** The 3D terrain view, opened from Explore at the map's current camera. */
 @Serializable data class Terrain3DRoute(val lat: Double, val lon: Double, val zoom: Double, val bearing: Double)
 
+/** Choosing layers and zooms for an offline download; the area comes from the offline repository's draft. */
+@Serializable data object OfflineNewRoute
+
 enum class TopLevelDestination(
     val route: Any,
     @StringRes val label: Int,

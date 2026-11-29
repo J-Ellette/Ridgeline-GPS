@@ -25,6 +25,9 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+
+    // Migration tests read the exported schemas.
+    sourceSets["test"].assets.directories.add("$projectDir/schemas")
 }
 
 kotlin {

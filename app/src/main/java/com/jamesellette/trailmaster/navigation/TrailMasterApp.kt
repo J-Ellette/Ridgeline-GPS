@@ -25,6 +25,7 @@ import androidx.navigation.toRoute
 import com.jamesellette.trailmaster.feature.map.CameraSnapshot
 import com.jamesellette.trailmaster.feature.map.ExploreScreen
 import com.jamesellette.trailmaster.feature.map.terrain.Terrain3DScreen
+import com.jamesellette.trailmaster.feature.offline.NewDownloadScreen
 import com.jamesellette.trailmaster.feature.offline.OfflineScreen
 import com.jamesellette.trailmaster.feature.planner.PlanScreen
 import com.jamesellette.trailmaster.feature.profile.ProfileScreen
@@ -38,7 +39,8 @@ fun TrailMasterApp(navController: NavHostController = rememberNavController()) {
     val currentDestination = backStackEntry?.destination
 
     // Full-screen destinations (the 3D view) hide the tab bar.
-    val showBottomBar = currentDestination?.hasRoute(Terrain3DRoute::class) != true
+    val showBottomBar = currentDestination?.hasRoute(Terrain3DRoute::class) != true &&
+        currentDestination?.hasRoute(OfflineNewRoute::class) != true
 
     Scaffold(
         bottomBar = {
@@ -63,18 +65,37 @@ fun TrailMasterApp(navController: NavHostController = rememberNavController()) {
                 .consumeWindowInsets(padding),
         ) {
             composable<ExploreRoute> {
-                ExploreScreen(onOpen3D = { navController.navigate(Terrain3DRoute(it.lat, it.lon, it.zoom, it.bearing)) })
+                ExploreScreen(
+                    onOpen3D = { navController.navigate(Terrain3DRoute(it.lat, it.lon, it.zoom, it.bearing)) },
+                    onDownloadArea = { navController.navigate(OfflineNewRoute) },
+                )
             }
             composable<Terrain3DRoute> { entry ->
                 val route = entry.toRoute<Terrain3DRoute>()
                 Terrain3DScreen(
                     initialCamera = CameraSnapshot(route.lat, route.lon, route.zoom, route.bearing),
                     onBack = { navController.popBackStack() },
+                    onDownloadRoute = { navController.navigate(OfflineNewRoute) },
+                )
+            }
+            composable<OfflineNewRoute> {
+                NewDownloadScreen(
+                    onDone = {
+                        navController.popBackStack()
+                        navController.navigateToTab(TopLevelDestination.entries.first { it.route == OfflineRoute })
+                    },
+                    onCancel = { navController.popBackStack() },
                 )
             }
             composable<PlanRoute> { PlanScreen() }
             composable<RecordRoute> { RecordScreen() }
-            composable<OfflineRoute> { OfflineScreen() }
+            composable<OfflineRoute> {
+                OfflineScreen(
+                    onPickArea = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },
+                    onNewFromDraft = { navController.navigate(OfflineNewRoute) },
+                    onShowOnMap = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },
+                )
+            }
             composable<ProfileRoute> { ProfileScreen() }
         }
     }

@@ -35,6 +35,11 @@ dependencies {
     ksp(libs.hilt.compiler)
     api(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.datastore.preferences)
+    // Map tiles: the shared HTTP client and offline downloads (Session 8).
+    api(libs.okhttp)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

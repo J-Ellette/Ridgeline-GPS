@@ -4,7 +4,11 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
+import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.model.OfflineArea
+import com.jamesellette.trailmaster.feature.map.R
 import com.jamesellette.trailmaster.core.model.GpxFormatException
 import com.jamesellette.trailmaster.core.model.GpxParser
 import com.jamesellette.trailmaster.core.model.GpxRoute
@@ -35,6 +39,7 @@ sealed interface FlyoverRoute {
 @HiltViewModel
 class Terrain3DViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
+    private val offline: OfflineRegionRepository,
     @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -60,6 +65,13 @@ class Terrain3DViewModel @Inject constructor(
     fun loadSample() = load { context.assets.open(SAMPLE_ROUTE_ASSET) }
 
     fun loadGpx(uri: Uri) = load { context.contentResolver.openInputStream(uri) ?: throw IOException("Can't open $uri") }
+
+    /** Hands the loaded route to the offline download screen as a corridor. */
+    fun downloadRoute(): Boolean {
+        val loaded = (_route.value as? FlyoverRoute.Loaded)?.route ?: return false
+        offline.setDraft(OfflineDraft(loaded.name ?: context.getString(R.string.flyover_unnamed), OfflineArea.Corridor(loaded.points)))
+        return true
+    }
 
     fun clearRoute() {
         _route.value = FlyoverRoute.None

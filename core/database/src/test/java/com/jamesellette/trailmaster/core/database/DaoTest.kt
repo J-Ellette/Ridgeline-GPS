@@ -248,6 +248,54 @@ class DaoTest {
         assertEquals(500, loaded.downloadedBytes)
     }
 
+    @Test
+    fun offlineRegion_corridorAndCountsRoundTrip() = runTest {
+        val line = listOf(GeoPoint(40.0206, -105.2963), GeoPoint(40.0344, -105.3052))
+        val id = db.offlineRegionDao().insert(
+            OfflineRegion(
+                name = "Sanitas",
+                bounds = BoundingBox(40.0206, -105.3052, 40.0344, -105.2963),
+                minZoom = 12,
+                maxZoom = 15,
+                layerIds = listOf("usgs-topo"),
+                createdAt = now,
+                updatedAt = now,
+                corridor = line,
+                includeElevation = true,
+                wifiOnly = true,
+                tileCount = 80,
+            ).asEntity(),
+        )
+        db.offlineRegionDao().setCounts(id, tilesDone = 40, downloadedBytes = 1_234)
+        db.offlineRegionDao().setStatus(id, DownloadStatus.FAILED, "2 tiles failed", now)
+        val loaded = db.offlineRegionDao().get(id)!!.asModel()
+        assertEquals(line, loaded.corridor)
+        assertTrue(loaded.area is com.jamesellette.trailmaster.core.model.OfflineArea.Corridor)
+        assertTrue(loaded.includeElevation && loaded.wifiOnly)
+        assertEquals(0.5f, loaded.progress, 0f)
+        assertEquals("2 tiles failed", loaded.lastError)
+    }
+
+    @Test
+    fun offlineTiles_sharedTilesSurviveDeletingOneRegion() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val tiles = Room.inMemoryDatabaseBuilder(context, OfflineTileDatabase::class.java).allowMainThreadQueries().build()
+        val dao = tiles.tileDao()
+        dao.insertRegionTiles(listOf(RegionTileEntity(1, "a"), RegionTileEntity(1, "shared"), RegionTileEntity(2, "shared")))
+        listOf("a", "shared").forEach { dao.upsert(TileEntity(it, byteArrayOf(1, 2, 3), 200, "image/png", 0)) }
+        dao.markDone(1, listOf("a", "shared"))
+        assertEquals(2, dao.doneCount(1))
+        assertEquals(6, dao.regionBytes(1))
+        assertEquals(listOf("shared"), dao.pending(2, 10))
+
+        dao.deleteRegion(1)
+        assertNull(dao.tile("a"))
+        assertNotNull(dao.tile("shared"))
+        dao.deleteRegion(2)
+        assertNull(dao.tile("shared"))
+        tiles.close()
+    }
+
     // --- Hazards ---
 
     @Test

@@ -59,6 +59,7 @@ const val FLYOVER_PLAY_TAG = "flyover:play"
 const val FLYOVER_SPEED_TAG = "flyover:speed"
 const val FLYOVER_STATUS_TAG = "flyover:status"
 const val TERRAIN3D_LAYERS_TAG = "terrain3d:layers"
+const val FLYOVER_DOWNLOAD_TAG = "flyover:download"
 
 private val GPX_TYPES = arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream")
 
@@ -66,6 +67,7 @@ private val GPX_TYPES = arrayOf("application/gpx+xml", "application/xml", "text/
 fun Terrain3DScreen(
     initialCamera: CameraSnapshot,
     onBack: () -> Unit,
+    onDownloadRoute: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: Terrain3DViewModel = hiltViewModel(),
 ) {
@@ -137,6 +139,7 @@ fun Terrain3DScreen(
             onOpenGpx = { openGpx.launch(GPX_TYPES) },
             onClose = viewModel::clearRoute,
             onCycleSpeed = viewModel::cycleSpeed,
+            onDownload = { if (viewModel.downloadRoute()) onDownloadRoute() },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.navigationBars)
@@ -165,6 +168,7 @@ private fun FlyoverPanel(
     onOpenGpx: () -> Unit,
     onClose: () -> Unit,
     onCycleSpeed: () -> Unit,
+    onDownload: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -173,7 +177,12 @@ private fun FlyoverPanel(
     ) {
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             when (route) {
-                is FlyoverRoute.Loaded -> LoadedRoute(route.route, controller, speed, onClose, onCycleSpeed)
+                is FlyoverRoute.Loaded -> {
+                    LoadedRoute(route.route, controller, speed, onClose, onCycleSpeed)
+                    TextButton(onClick = onDownload, modifier = Modifier.testTag(FLYOVER_DOWNLOAD_TAG)) {
+                        Text(stringResource(R.string.flyover_download))
+                    }
+                }
                 FlyoverRoute.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
                 FlyoverRoute.None, FlyoverRoute.Unreadable -> {
                     Text(stringResource(R.string.flyover_title), style = MaterialTheme.typography.titleMedium)
