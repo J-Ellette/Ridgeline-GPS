@@ -21,7 +21,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.jamesellette.trailmaster.feature.map.CameraSnapshot
 import com.jamesellette.trailmaster.feature.map.ExploreScreen
+import com.jamesellette.trailmaster.feature.map.terrain.Terrain3DScreen
 import com.jamesellette.trailmaster.feature.offline.OfflineScreen
 import com.jamesellette.trailmaster.feature.planner.PlanScreen
 import com.jamesellette.trailmaster.feature.profile.ProfileScreen
@@ -34,9 +37,12 @@ fun TrailMasterApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
+    // Full-screen destinations (the 3D view) hide the tab bar.
+    val showBottomBar = currentDestination?.hasRoute(Terrain3DRoute::class) != true
+
     Scaffold(
         bottomBar = {
-            NavigationBar(modifier = Modifier.testTag(BOTTOM_BAR_TAG)) {
+            if (showBottomBar) NavigationBar(modifier = Modifier.testTag(BOTTOM_BAR_TAG)) {
                 TopLevelDestination.entries.forEach { destination ->
                     val selected = currentDestination?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
                     NavigationBarItem(
@@ -56,7 +62,16 @@ fun TrailMasterApp(navController: NavHostController = rememberNavController()) {
                 .padding(padding)
                 .consumeWindowInsets(padding),
         ) {
-            composable<ExploreRoute> { ExploreScreen() }
+            composable<ExploreRoute> {
+                ExploreScreen(onOpen3D = { navController.navigate(Terrain3DRoute(it.lat, it.lon, it.zoom, it.bearing)) })
+            }
+            composable<Terrain3DRoute> { entry ->
+                val route = entry.toRoute<Terrain3DRoute>()
+                Terrain3DScreen(
+                    initialCamera = CameraSnapshot(route.lat, route.lon, route.zoom, route.bearing),
+                    onBack = { navController.popBackStack() },
+                )
+            }
             composable<PlanRoute> { PlanScreen() }
             composable<RecordRoute> { RecordScreen() }
             composable<OfflineRoute> { OfflineScreen() }

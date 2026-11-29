@@ -1,5 +1,6 @@
 package com.jamesellette.trailmaster.feature.map
 
+import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.Trail
@@ -12,6 +13,9 @@ internal object MapStyle {
     const val TRAILS_SOURCE = "trails"
     const val TRAILS_CASING_LAYER = "trails-casing"
     const val TRAILS_LAYER = "trails-line"
+    const val DEM_SOURCE = "terrain-dem"
+    const val ROUTE_SOURCE = "route"
+    const val TERRAIN_EXAGGERATION = 1.3
 
     const val MAX_ZOOM = 19.0
     const val MIN_ZOOM = 2.0
@@ -26,7 +30,20 @@ internal object MapStyle {
     fun styleLayerIds(layer: MapLayer): List<String> =
         if (layer.bands.isEmpty()) listOf(TRAILS_CASING_LAYER, TRAILS_LAYER) else layer.bands.indices.map { "${layer.id}-$it" }
 
-    fun json(backgroundColor: String, casingColor: String, layers: List<MapLayer> = MapLayers.all): String {
+    /**
+     * The style JSON. With [selection], its layers start visible (the 3D screen); without, every
+     * layer starts hidden and [TrailMapController.applyLayers] shows them. [terrain] adds the
+     * elevation source, 3D terrain and a route line for the flyover (MapLibre GL JS only).
+     */
+    fun json(
+        backgroundColor: String,
+        casingColor: String,
+        layers: List<MapLayer> = MapLayers.all,
+        selection: LayerSelection? = null,
+        terrain: Boolean = false,
+    ): String {
+        fun visibility(layer: MapLayer) =
+            if (selection != null && (layer.id == selection.baseId || layer.id in selection.overlayIds)) "visible" else "none"
         val sources = buildList {
             layers.forEach { layer ->
                 layer.bands.forEachIndexed { i, band ->
@@ -45,32 +62,52 @@ internal object MapStyle {
                 }
             }
             add(""""$TRAILS_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+            if (terrain) {
+                add(
+                    """"$DEM_SOURCE": { "type": "raster-dem", "encoding": "terrarium", "tiles": [${jsonString(MapLayers.TERRAIN_DEM_TILES)}], """ +
+                        """"tileSize": 256, "minzoom": 0, "maxzoom": ${MapLayers.DEM_MAX_ZOOM}, "attribution": ${jsonString(MapLayers.TERRAIN_ATTRIBUTION)} }""",
+                )
+                add(""""$ROUTE_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+            }
         }
         val styleLayers = buildList {
             add("""{ "id": "background", "type": "background", "paint": { "background-color": "$backgroundColor" } }""")
             layers.forEach { layer ->
                 if (layer.bands.isEmpty()) {
-                    add(trailLayer(TRAILS_CASING_LAYER, casingColor.let { "\"$it\"" }, "8, 3, 14, 7, 18, 12"))
-                    add(trailLayer(TRAILS_LAYER, """["get", "color"]""", "8, 1.5, 14, 4, 18, 8"))
+                    add(trailLayer(TRAILS_CASING_LAYER, TRAILS_SOURCE, casingColor.let { "\"$it\"" }, "8, 3, 14, 7, 18, 12", visibility(layer)))
+                    add(trailLayer(TRAILS_LAYER, TRAILS_SOURCE, """["get", "color"]""", "8, 1.5, 14, 4, 18, 8", visibility(layer)))
                 } else {
                     layer.bands.forEachIndexed { i, band ->
                         val minZoom = if (band.showFromZoom > 0) """, "minzoom": ${band.showFromZoom}""" else ""
                         val maxZoom = band.showUntilZoom?.let { """, "maxzoom": $it""" } ?: ""
                         add(
                             """{ "id": "${layer.id}-$i", "type": "raster", "source": "${layer.id}-$i"$minZoom$maxZoom, """ +
-                                """"layout": { "visibility": "none" }, "paint": { "raster-opacity": ${layer.opacity} } }""",
+                                """"layout": { "visibility": "${visibility(layer)}" }, "paint": { "raster-opacity": ${layer.opacity} } }""",
                         )
                     }
                 }
             }
+            if (terrain) {
+                add(trailLayer("route-casing", ROUTE_SOURCE, "\"#FFFFFF\"", "8, 4, 14, 9, 18, 14", "visible"))
+                add(trailLayer("route-line", ROUTE_SOURCE, "\"$ROUTE_COLOR\"", "8, 2, 14, 5, 18, 9", "visible"))
+            }
         }
-        return """{ "version": 8, "sources": { ${sources.joinToString(",")} }, "layers": [ ${styleLayers.joinToString(",")} ] }"""
+        val terrainJson = if (terrain) {
+            """, "terrain": { "source": "$DEM_SOURCE", "exaggeration": $TERRAIN_EXAGGERATION }""" +
+                """, "sky": { "sky-color": "#9CC7EE", "horizon-color": "#E8F1F8", "sky-horizon-blend": 0.6 }"""
+        } else {
+            ""
+        }
+        return """{ "version": 8, "sources": { ${sources.joinToString(",")} }, "layers": [ ${styleLayers.joinToString(",")} ]$terrainJson }"""
     }
 
-    private fun trailLayer(id: String, color: String, widthStops: String) = """
+    /** The flyover route: a strong orange that stands apart from every layer's colours. */
+    const val ROUTE_COLOR = "#FF6D00"
+
+    private fun trailLayer(id: String, source: String, color: String, widthStops: String, visibility: String) = """
         {
-          "id": "$id", "type": "line", "source": "$TRAILS_SOURCE",
-          "layout": { "visibility": "none", "line-join": "round", "line-cap": "round" },
+          "id": "$id", "type": "line", "source": "$source",
+          "layout": { "visibility": "$visibility", "line-join": "round", "line-cap": "round" },
           "paint": { "line-color": $color, "line-width": ["interpolate", ["linear"], ["zoom"], $widthStops] }
         }
     """.trimIndent()

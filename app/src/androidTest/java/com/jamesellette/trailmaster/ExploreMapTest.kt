@@ -58,6 +58,7 @@ class ExploreMapTest {
             "Topographic map: USGS The National Map",
             "Aerial imagery: USDA NAIP and USGS",
             "Hillshade: USGS 3D Elevation Program",
+            "Slope and 3D terrain: Terrain Tiles",
             "Public lands: USGS PAD-US",
             "Trail data: © OpenStreetMap contributors",
             "Map display: MapLibre Native",

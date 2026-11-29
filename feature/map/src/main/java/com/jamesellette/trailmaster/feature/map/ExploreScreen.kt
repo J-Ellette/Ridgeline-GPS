@@ -59,7 +59,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jamesellette.trailmaster.core.model.Difficulty
-import com.jamesellette.trailmaster.core.model.LayerLicense
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.ui.component.BottomSheetBody
 import com.jamesellette.trailmaster.core.ui.component.TrailMasterBottomSheet
@@ -72,6 +71,7 @@ const val EXPLORE_SCREEN_TAG = "screen:explore"
 const val RECENTER_BUTTON_TAG = "map:recenter"
 const val ATTRIBUTION_BUTTON_TAG = "map:attribution"
 const val LAYERS_BUTTON_TAG = "map:layers"
+const val OPEN_3D_BUTTON_TAG = "map:3d"
 
 private val FAB_COLUMN_WIDTH = 56.dp + 16.dp
 private const val FIRST_FIX_ATTEMPTS = 20
@@ -89,6 +89,7 @@ internal fun Context.locationAccess(): LocationAccess = when {
 
 @Composable
 fun ExploreScreen(
+    onOpen3D: (CameraSnapshot) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
@@ -210,6 +211,18 @@ fun ExploreScreen(
             ) {
                 Icon(painterResource(R.drawable.ic_layers), contentDescription = stringResource(R.string.map_layers_open))
             }
+            SmallFloatingActionButton(
+                onClick = {
+                    val camera = controller.snapshot()
+                        ?: viewModel.camera
+                        ?: CameraSnapshot(MapStyle.DEFAULT_LAT, MapStyle.DEFAULT_LON, MapStyle.DEFAULT_ZOOM)
+                    onOpen3D(camera)
+                },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.testTag(OPEN_3D_BUTTON_TAG),
+            ) {
+                Icon(painterResource(R.drawable.ic_terrain), contentDescription = stringResource(R.string.map_open_3d))
+            }
             FloatingActionButton(
                 onClick = {
                     when {
@@ -301,11 +314,10 @@ private fun AttributionSheet(onDismiss: () -> Unit) {
         BottomSheetBody(title = stringResource(R.string.map_attribution_title), modifier = Modifier.verticalScroll(rememberScrollState())) {
             MapLayers.all.forEach { layer ->
                 val ui = layer.ui
-                if (layer.license == LayerLicense.ODBL) {
+                val link = ui.creditLink
+                if (link != null) {
                     AttributionEntry(stringResource(ui.creditTitle), stringResource(ui.creditBody)) {
-                        TextButton(onClick = { uriHandler.openUri("https://www.openstreetmap.org/copyright") }) {
-                            Text(stringResource(R.string.attribution_osm_link))
-                        }
+                        TextButton(onClick = { uriHandler.openUri(link.first) }) { Text(stringResource(link.second)) }
                     }
                 } else {
                     AttributionEntry(stringResource(ui.creditTitle), stringResource(ui.creditBody))

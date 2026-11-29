@@ -53,7 +53,11 @@ internal data class LayerUi(
     @DrawableRes val preview: Int,
     @StringRes val creditTitle: Int,
     @StringRes val creditBody: Int,
+    /** Where the full licence or source list lives, with its link label. */
+    val creditLink: Pair<String, Int>? = null,
 )
+
+internal const val TERRAIN_SOURCES_URL = "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
 
 internal val MapLayer.ui: LayerUi
     get() = when (id) {
@@ -69,6 +73,11 @@ internal val MapLayer.ui: LayerUi
             R.string.layer_hillshade_name, R.string.layer_hillshade_description, R.drawable.map_layer_preview_hillshade,
             R.string.attribution_hillshade_title, R.string.attribution_hillshade_body,
         )
+        MapLayers.SLOPE.id -> LayerUi(
+            R.string.layer_slope_name, R.string.layer_slope_description, R.drawable.map_layer_preview_slope,
+            R.string.attribution_terrain_title, R.string.attribution_terrain_body,
+            TERRAIN_SOURCES_URL to R.string.attribution_terrain_link,
+        )
         MapLayers.PUBLIC_LANDS.id -> LayerUi(
             R.string.layer_public_lands_name, R.string.layer_public_lands_description, R.drawable.map_layer_preview_padus_public_lands,
             R.string.attribution_padus_title, R.string.attribution_padus_body,
@@ -76,6 +85,7 @@ internal val MapLayer.ui: LayerUi
         MapLayers.TRAILS.id -> LayerUi(
             R.string.layer_trails_name, R.string.layer_trails_description, R.drawable.map_layer_preview_trails,
             R.string.attribution_osm_title, R.string.attribution_osm_body,
+            "https://www.openstreetmap.org/copyright" to R.string.attribution_osm_link,
         )
         else -> error("No UI for layer $id")
     }
@@ -132,14 +142,20 @@ private fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
 }
 
-/** Three tiles to a row, so the two base maps and three overlays line up. */
+/** Three tiles to a row, so base maps and overlays line up in one grid. */
 @Composable
 private fun LayerRow(layers: List<MapLayer>, tile: @Composable (MapLayer) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m), modifier = Modifier.fillMaxWidth()) {
-        layers.forEach { Box(Modifier.weight(1f)) { tile(it) } }
-        repeat(3 - layers.size) { Box(Modifier.weight(1f)) }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        layers.chunked(TILES_PER_ROW).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m), modifier = Modifier.fillMaxWidth()) {
+                row.forEach { Box(Modifier.weight(1f)) { tile(it) } }
+                repeat(TILES_PER_ROW - row.size) { Box(Modifier.weight(1f)) }
+            }
+        }
     }
 }
+
+private const val TILES_PER_ROW = 3
 
 @Composable
 private fun LayerTile(layer: MapLayer, selected: Boolean, modifier: Modifier = Modifier) {

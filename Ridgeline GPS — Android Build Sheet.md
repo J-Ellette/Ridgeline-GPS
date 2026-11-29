@@ -28,6 +28,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 4. CI, signing and release pipeline | ✅ Done (Nov 28, 2026) | GitHub Actions builds a signed release APK and AAB on every push to `main`; the CI APK installs and opens on the emulator. Sentry crash reporting, privacy policy draft, new app icon. APKs: `dist\session-04-debug.apk`, `dist\session-04-release-ci.apk`. |
 | 5. Base map | ✅ Done (Nov 28, 2026), emulator-verified | USGS topo map with location puck, recenter, compass, scale bar, attribution. Confirm 60 fps panning on a real phone. APK: `dist\session-05-debug.apk`. |
 | 6. Layers and layer switcher | ✅ Done (Nov 28, 2026), emulator-verified | Topo and aerial base maps; hillshade, public lands (PAD-US) and trails overlays; layer picker with previews; on-map credits. APK: `dist\session-06-debug.apk`. |
+| 7. 3D terrain and route flyover | ✅ Done (Nov 29, 2026), emulator-verified | 3D view with real terrain (MapLibre GL JS in a WebView), slope-angle overlay in 2D and 3D, flyover of the sample route or any GPX file. APK: `dist\session-07-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -317,12 +318,48 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 
 **Goal:** see the ground ahead.
 
-- [ ] Terrain-RGB DEM source + 3D terrain toggle with tilt
-- [ ] Hillshade and slope-angle overlay (useful for steep or avalanche terrain)
-- [ ] Flyover preview: camera animates along a route line
+- [x] Terrain-RGB DEM source + 3D terrain toggle with tilt
+- [x] Hillshade and slope-angle overlay (useful for steep or avalanche terrain)
+- [x] Flyover preview: camera animates along a route line
 
 **Delivers:** 3D mode and a flyover of any line.
 **Done when:** flyover plays a sample GPX route end to end.
+
+**Implemented:**
+- **Why a WebView:** MapLibre Native for Android (13.8) has no 3D terrain yet; it's in progress upstream and only unofficial forks have it. Decision (Nov 29): the main map stays native, and the 3D view is a separate screen running the official MapLibre GL JS 6.20.0, bundled in the app (`feature/map/src/main/assets/maplibre-gl/`, BSD-3 licence included, no CDN). When MapLibre Native ships terrain, 3D can move back into the native map.
+- **Elevation:** the Terrain Tiles open dataset on AWS (Terrarium encoding, zoom 0–15; USGS 3DEP in the US, NASA SRTM and others elsewhere). Registry constants `MapLayers.TERRAIN_DEM_TILES`, `DEM_MAX_ZOOM`.
+- **3D screen** ([Terrain3DScreen.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/terrain/Terrain3DScreen.kt), [Terrain3DMap.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/terrain/Terrain3DMap.kt), [terrain3d.js](feature/map/src/main/assets/terrain3d/terrain3d.js)):
+  - a terrain button on Explore opens it at the map's current position, tilted 60°, with 1.3× exaggeration and a sky; the tab bar hides
+  - same layers as the 2D map (shared preference) with its own layer button; switching diffs the style, no reload
+  - **security:** the page loads only from the app's assets (`WebViewAssetLoader`), has a strict Content-Security-Policy, can't navigate away, and has no file or content access; every tile request goes through the app's HTTP client, which adds the CORS header WebGL needs
+- **Slope angle** (new overlay, from zoom 10): [SlopeShader.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/terrain/SlopeShader.kt) computes slope from the elevation tiles on the phone (Horn's method, per-row pixel size) and colours avalanche bands: 27°, 30°, 35°, 45°, 60°+. [MapHttp.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/terrain/MapHttp.kt) answers the reserved host `slope.ridgeline.invalid` without touching the network, for both the native map (MapLibre uses our OkHttp client) and the WebView. The same client adds a 150 MB disk cache for map tiles.
+- **Hillshade:** Session 6's USGS hillshade overlay works in 3D too; the terrain itself is lit by GL JS.
+- **Flyover:**
+  - pick "Sample: Mount Sanitas" or open any GPX file (track or route points); the route drapes over the terrain with its length and climb
+  - play swoops to the start, then the camera follows the line at 62° pitch, facing 250 m ahead with smoothed turns
+  - pace is about 9 s per km (20 s–2 min), with 1×, 2× and 4× speeds; pause, replay, and a progress bar; dragging the map pauses it
+- **Sample route:** [mount-sanitas.gpx](feature/map/src/main/assets/routes/mount-sanitas.gpx), the Mount Sanitas Trail in Boulder (OpenStreetMap way 73591190, ODbL), trailhead to summit ridge: 1.9 km, climbing 394 m, with elevations from the terrain tiles.
+- **GPX reader** in `core:model` ([Gpx.kt](core/model/src/main/java/com/jamesellette/trailmaster/core/model/Gpx.kt)): tracks or routes, GPX 1.0 and 1.1, rejects DOCTYPE and external entities (XXE). Session 14's import engine builds on it.
+- The 2D map now allows two-finger tilt.
+- **Tests:**
+  - unit: `GpxParserTest` (5), `SlopeShaderTest` (5)
+  - instrumented: `FlyoverTest` opens 3D, loads the sample and plays it to "Finished" at 4× (about 16 s on the emulator); `ExploreMapTest` checks the new credit
+
+**Build notes:**
+- **WebView sizing gotcha:** `AndroidView` gives a WebView wrap-content height, which collapses the page's `height: 100%` to zero (blank map, no errors). Fixed with match-parent layout params and a fixed-position map div.
+- **`.mjs` files:** served as `text/javascript` explicitly, or module scripts won't run.
+- **Debug builds:** page console messages go to logcat (tag `Terrain3D`), and the page can be inspected with `chrome://inspect`.
+- **Emulator checks:**
+  - 3D terrain of Mount Sanitas and Dakota Ridge renders on the emulator's GPU
+  - the flyover plays end to end
+  - slope shows in 2D and 3D
+  - switching layers keeps the route (a bug found and fixed in testing)
+
+**Deferred:**
+- **Offline 3D (Session 8):** the WebView doesn't read MapLibre Native's offline database, so offline regions must also store elevation tiles where the 3D view's proxy can serve them.
+- **Trails overlay in 3D:** waits for Session 10's trail data.
+- **3DEP 1 m lidar hillshade:** still not usable live (slow server). Better done by shading our own elevation tiles, like slope, once offline storage exists.
+- **Flyover entry points** from trail pages and planned routes, in Sessions 10–12.
 
 ### Session 8: Offline downloads
 
@@ -483,6 +520,10 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
   - **Navigation**: coordinates, elevation, gain and loss, heading, distance travelled and remaining, ETA, gradient, GPS accuracy
   - **Physical** and **Environment**: filled in by Sessions 19 and 21
 - [ ] Battery modes: high accuracy vs battery saver interval
+- [ ] Quick field markers: while recording, drop a private, timestamped pin in one tap with a preset label (Water dry, Car parked, Check on return) or free text.
+  - Saved to Room immediately, so it works offline and survives a crash.
+  - Shown on the track, and exported as GPX waypoints (Sessions 14 and 17).
+  - Private by default: turning one into a public hazard report (Session 23) is a separate, deliberate step, never automatic.
 
 **Delivers:** the Record tab.
 **Done when:** a 3-hour walk with the screen off records a clean track and uses a reasonable amount of battery (aim under ~15%).
@@ -519,6 +560,15 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [ ] "Back on route" alert and a bearing arrow back to the line
 - [ ] Return to start: guidance back along your own recorded track
 - [ ] Trailhead approach: driving/walking directions to the start via an external maps intent
+- [ ] Offline readiness check before starting a route, and again whenever a planned route is edited (Session 15):
+  - shows whether the route corridor has downloaded maps (Session 8), elevation for 3D and slope (Session 7), routing data (Session 15's trail network) and POIs (Session 13)
+  - highlights uncovered sections on the map, including gaps an edit has introduced, with a one-tap "download the missing parts"
+  - shows when cached forecasts and alerts (Session 21) and closures and hazards (Session 23) were last fetched
+  - an item that doesn't exist yet (e.g. routing data before Session 15) shows as "not applicable", never as green
+- [ ] Junction cues: show the next meaningful fork on the route, the distance to it and the expected turn, using the downloaded trail network (Sessions 10 and 15).
+  - Only for routes fully matched to the network; where matching is uncertain, fade the cue out rather than guess (a wrong cue is worse than none).
+  - Filter trivial junctions (short spurs, viewpoints, social trails) so cues stay meaningful.
+  - The wrist vibration comes in Session 24.
 
 **Delivers:** guided hiking.
 **Done when:** walking 100 m off a test route triggers an alert within the set time, in flight mode.
@@ -535,6 +585,15 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [ ] UV index from the EPA's UV index data
 - [ ] Sunrise, sunset and daylight remaining, calculated on the device
 - [ ] Pressure trend from the phone's barometer, with a falling-pressure warning
+- [ ] NASA satellite data (public domain):
+  - FIRMS active fire hotspots (MODIS and VIIRS, 375 m, within hours; free MAP_KEY) as a map layer and in route alerts, next to the NIFC perimeters
+  - GIBS daily imagery as overview map layers (250 m–1 km, so regional, not trail scale), each labelled with its date: VIIRS/MODIS true colour (smoke plumes, fresh snow) and MODIS snow cover
+- [ ] Snow and avalanche:
+  - NOAA NOHRSC snow depth (SNODAS, daily, US) as a map layer, for spring and shoulder-season trips
+  - NRCS SNOTEL stations (snow depth, snow water equivalent, temperature) near the route, from the free AWDB API
+  - Avalanche danger by forecast zone from avalanche.org's public map layer, linking to the local avalanche centre's forecast (check its terms of use first); pairs with Session 7's slope-angle layer
+- [ ] Water: USGS real-time streamflow and gauge height (Water Services API, free) for gauges near river crossings on the route, with a "running high" flag against the gauge's normal range
+- [ ] Precipitation radar from NOAA (MRMS via nowCOAST, free) as an animated map layer
 - [ ] Download the forecast and alerts with offline regions and before a hike; when offline, always show when they were fetched
 - [ ] Dashboard **Environment** panel, and a weather row on trail pages
 
@@ -549,6 +608,13 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [ ] App posts positions at an interval when there is signal; queues them when there isn't
 - [ ] Simple web viewer page showing the live track and last-seen time
 - [ ] Clear on/off control and an auto-stop when the hike ends
+- [ ] Shareable trip plan with a return deadline, sent before departure:
+  - planned route, trailhead, expected return time and instructions for the trusted contact (e.g. who to call and when)
+  - the contact can open the plan even if the hike produces no location updates; if live sharing is on, the same page also shows the track
+  - shared through the phone's share sheet (text, email) with a plain-text summary in the message, so it goes out while there's signal and the essentials reach the contact even if our server is down
+  - the planned route is also available as GPX from the plan page
+- [ ] Update the privacy policy and Play data safety answers: trip plans and contact instructions are stored on our server, kept only until the plan expires.
+- [ ] Follow-on (after the plan ships): return check-in. The contact is alerted if the hiker hasn't checked in by the deadline. It needs a reliable server-side timer, easy "I'm back" and "extend" options to avoid false alarms, and clear wording that it isn't a rescue service.
 
 **Delivers:** a shareable live link.
 **Done when:** a contact's browser shows your position updating during a test walk.
@@ -580,6 +646,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Heart rate from the watch through Wear OS Health Services (Samsung Galaxy Watch, Google Pixel Watch) while recording
 - [ ] Small offline map on the watch for the active route (pushed from the phone over the Data Layer)
 - [ ] Watch face complication: distance remaining or time to next waypoint
+- [ ] Junction cue vibration (Session 20) with the turn direction on screen, and a "drop marker" button for quick field markers (Session 18)
 
 **Delivers:** a Wear OS app paired with the phone app.
 **Done when:** you can start a hike from a Galaxy Watch, see its heart rate on the phone, and get an off-route buzz on the watch with the phone screen off.
@@ -604,6 +671,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Three real field tests: a short loop, a full day in a no-signal area, an overnight (multi-day) trip
 - [ ] Integration checks on a real hike: Health Connect and Samsung Health, Strava upload, Bluetooth chest strap, watch heart rate. Import GPX files from at least three other apps.
 - [ ] Fix-list from field notes; retest offline flows end to end in flight mode
+- [ ] Flight-mode acceptance check: before each field test, the offline readiness check (Session 20) must show the route fully covered, and the hike must then need nothing that it reported as missing
 
 **Delivers:** a tested release candidate.
 **Done when:** all three field tests complete with no lost tracks and no blank map tiles in downloaded areas.

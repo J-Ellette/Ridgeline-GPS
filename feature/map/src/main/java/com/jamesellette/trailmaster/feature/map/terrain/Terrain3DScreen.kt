@@ -1,0 +1,263 @@
+package com.jamesellette.trailmaster.feature.map.terrain
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jamesellette.trailmaster.core.model.GpxRoute
+import com.jamesellette.trailmaster.core.model.MapLayers
+import com.jamesellette.trailmaster.core.ui.theme.Spacing
+import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
+import com.jamesellette.trailmaster.feature.map.CameraSnapshot
+import com.jamesellette.trailmaster.feature.map.LayerPickerSheet
+import com.jamesellette.trailmaster.feature.map.MapStyle
+import com.jamesellette.trailmaster.feature.map.R
+
+const val TERRAIN3D_SCREEN_TAG = "screen:terrain3d"
+const val FLYOVER_SAMPLE_TAG = "flyover:sample"
+const val FLYOVER_PLAY_TAG = "flyover:play"
+const val FLYOVER_SPEED_TAG = "flyover:speed"
+const val FLYOVER_STATUS_TAG = "flyover:status"
+const val TERRAIN3D_LAYERS_TAG = "terrain3d:layers"
+
+private val GPX_TYPES = arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream")
+
+@Composable
+fun Terrain3DScreen(
+    initialCamera: CameraSnapshot,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: Terrain3DViewModel = hiltViewModel(),
+) {
+    val controller = rememberTerrain3DController()
+    val layers by viewModel.layers.collectAsStateWithLifecycle()
+    val route by viewModel.route.collectAsStateWithLifecycle()
+    val speed by viewModel.speed.collectAsStateWithLifecycle()
+    var showLayers by remember { mutableStateOf(false) }
+    val openGpx = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.loadGpx(uri)
+    }
+
+    val background = MaterialTheme.colorScheme.surfaceContainer.toHex()
+    val selection = layers ?: MapLayers.DEFAULT_SELECTION
+    val styleJson = remember(selection, background) {
+        MapStyle.json(backgroundColor = background, casingColor = "#FFFFFF", selection = selection, terrain = true)
+    }
+
+    // Send the route once both it and the map are ready.
+    val loaded = (route as? FlyoverRoute.Loaded)?.route
+    LaunchedEffect(loaded, controller.isMapLoaded) {
+        if (!controller.isMapLoaded) return@LaunchedEffect
+        if (loaded != null) controller.setRoute(loaded.points) else controller.clearRoute()
+    }
+    LaunchedEffect(speed) { controller.setSpeed(speed) }
+
+    Box(modifier.fillMaxSize().testTag(TERRAIN3D_SCREEN_TAG)) {
+        Terrain3DMap(
+            controller = controller,
+            styleJson = styleJson,
+            initialCamera = initialCamera,
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        if (!controller.isMapLoaded) {
+            val loading = stringResource(R.string.terrain3d_loading)
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .semantics { contentDescription = loading },
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(Spacing.l),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            SmallFloatingActionButton(onClick = onBack, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.terrain3d_back))
+            }
+            SmallFloatingActionButton(
+                onClick = { showLayers = true },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.testTag(TERRAIN3D_LAYERS_TAG),
+            ) {
+                Icon(painterResource(R.drawable.ic_layers), contentDescription = stringResource(R.string.map_layers_open))
+            }
+        }
+
+        FlyoverPanel(
+            route = route,
+            controller = controller,
+            speed = speed,
+            credits = (selection.layers.map { it.attribution } + MapLayers.TERRAIN_ATTRIBUTION).distinct(),
+            onSample = viewModel::loadSample,
+            onOpenGpx = { openGpx.launch(GPX_TYPES) },
+            onClose = viewModel::clearRoute,
+            onCycleSpeed = viewModel::cycleSpeed,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(Spacing.l),
+        )
+    }
+
+    val current = layers
+    if (showLayers && current != null) {
+        LayerPickerSheet(
+            selection = current,
+            onSelectBase = viewModel::selectBase,
+            onToggleOverlay = viewModel::toggleOverlay,
+            onDismiss = { showLayers = false },
+        )
+    }
+}
+
+@Composable
+private fun FlyoverPanel(
+    route: FlyoverRoute,
+    controller: Terrain3DController,
+    speed: Int,
+    credits: List<String>,
+    onSample: () -> Unit,
+    onOpenGpx: () -> Unit,
+    onClose: () -> Unit,
+    onCycleSpeed: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
+        Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            when (route) {
+                is FlyoverRoute.Loaded -> LoadedRoute(route.route, controller, speed, onClose, onCycleSpeed)
+                FlyoverRoute.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                FlyoverRoute.None, FlyoverRoute.Unreadable -> {
+                    Text(stringResource(R.string.flyover_title), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(if (route == FlyoverRoute.Unreadable) R.string.flyover_gpx_error else R.string.flyover_intro),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (route == FlyoverRoute.Unreadable) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        OutlinedButton(onClick = onSample, modifier = Modifier.testTag(FLYOVER_SAMPLE_TAG)) {
+                            Text(stringResource(R.string.flyover_sample))
+                        }
+                        TextButton(onClick = onOpenGpx) { Text(stringResource(R.string.flyover_open_gpx)) }
+                    }
+                }
+            }
+            Text(
+                credits.joinToString(" · "),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LoadedRoute(
+    route: GpxRoute,
+    controller: Terrain3DController,
+    speed: Int,
+    onClose: () -> Unit,
+    onCycleSpeed: () -> Unit,
+) {
+    val units = TrailTheme.units
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                route.name ?: stringResource(R.string.flyover_unnamed),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val length = units.distance(route.lengthMeters).toString()
+            Text(
+                route.ascentMeters?.let { stringResource(R.string.flyover_route_summary, length, units.elevation(it).toString()) } ?: length,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = onClose) {
+            Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.flyover_close))
+        }
+    }
+    val percent = (controller.flyoverProgress * 100).toInt()
+    LinearProgressIndicator(progress = { controller.flyoverProgress }, modifier = Modifier.fillMaxWidth())
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        val (icon, label) = when {
+            controller.isFlying -> R.drawable.ic_pause to R.string.flyover_pause
+            controller.isFlyoverFinished -> R.drawable.ic_replay to R.string.flyover_replay
+            else -> R.drawable.ic_play to R.string.flyover_play
+        }
+        FilledIconButton(
+            onClick = { if (controller.isFlying) controller.pause() else controller.play(speed) },
+            enabled = controller.isMapLoaded,
+            modifier = Modifier.testTag(FLYOVER_PLAY_TAG),
+        ) {
+            Icon(painterResource(icon), contentDescription = stringResource(label))
+        }
+        val speedDescription = stringResource(R.string.flyover_speed, speed)
+        AssistChip(
+            onClick = onCycleSpeed,
+            label = { Text(stringResource(R.string.flyover_speed_label, speed)) },
+            modifier = Modifier
+                .testTag(FLYOVER_SPEED_TAG)
+                .semantics { contentDescription = speedDescription },
+        )
+        Text(
+            if (controller.isFlyoverFinished) stringResource(R.string.flyover_finished) else stringResource(R.string.flyover_progress, percent),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag(FLYOVER_STATUS_TAG),
+        )
+    }
+}
+
+private fun Color.toHex(): String = "#%06X".format(0xFFFFFF and toArgb())

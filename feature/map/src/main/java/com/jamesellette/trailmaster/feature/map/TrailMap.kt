@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayers
+import com.jamesellette.trailmaster.feature.map.terrain.MapHttp
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -184,6 +185,8 @@ fun TrailMap(
     val density = LocalDensity.current
     val mapView = remember {
         MapLibre.getInstance(context)
+        // Slope tiles and the shared tile cache come from our own HTTP client.
+        MapHttp.installInMapLibre(context)
         MapView(context).apply { onCreate(null) }
     }
 
@@ -199,7 +202,8 @@ fun TrailMap(
                 val margin = with(density) { 16.dp.roundToPx() }
                 setCompassMargins(margin, compassTopMarginPx + margin, margin, margin)
                 isRotateGesturesEnabled = true
-                isTiltGesturesEnabled = false // 3D arrives in Session 7
+                // Two-finger drag tilts the flat map; the 3D screen has real terrain.
+                isTiltGesturesEnabled = true
             }
             if (controller.map == null) {
                 val start = initialCamera ?: CameraSnapshot(MapStyle.DEFAULT_LAT, MapStyle.DEFAULT_LON, MapStyle.DEFAULT_ZOOM)

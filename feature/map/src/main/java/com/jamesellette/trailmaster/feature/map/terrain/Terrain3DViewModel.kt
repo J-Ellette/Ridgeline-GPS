@@ -1,0 +1,94 @@
+package com.jamesellette.trailmaster.feature.map.terrain
+
+import android.content.Context
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.model.GpxFormatException
+import com.jamesellette.trailmaster.core.model.GpxParser
+import com.jamesellette.trailmaster.core.model.GpxRoute
+import com.jamesellette.trailmaster.core.model.LayerSelection
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
+import java.io.InputStream
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** The route the flyover follows. */
+sealed interface FlyoverRoute {
+    data object None : FlyoverRoute
+    data object Loading : FlyoverRoute
+    data class Loaded(val route: GpxRoute) : FlyoverRoute
+    data object Unreadable : FlyoverRoute
+}
+
+@HiltViewModel
+class Terrain3DViewModel @Inject constructor(
+    private val preferences: UserPreferencesRepository,
+    @param:ApplicationContext private val context: Context,
+) : ViewModel() {
+
+    /** The same layer choice as the 2D map. */
+    val layers: StateFlow<LayerSelection?> = preferences.preferences
+        .map { it.mapLayers }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _route = MutableStateFlow<FlyoverRoute>(FlyoverRoute.None)
+    val route: StateFlow<FlyoverRoute> = _route.asStateFlow()
+
+    private val _speed = MutableStateFlow(SPEEDS.first())
+    val speed: StateFlow<Int> = _speed.asStateFlow()
+
+    fun selectBase(id: String) {
+        viewModelScope.launch { preferences.updateMapLayers { it.withBase(id) } }
+    }
+
+    fun toggleOverlay(id: String) {
+        viewModelScope.launch { preferences.updateMapLayers { it.toggle(id) } }
+    }
+
+    fun loadSample() = load { context.assets.open(SAMPLE_ROUTE_ASSET) }
+
+    fun loadGpx(uri: Uri) = load { context.contentResolver.openInputStream(uri) ?: throw IOException("Can't open $uri") }
+
+    fun clearRoute() {
+        _route.value = FlyoverRoute.None
+    }
+
+    /** 1× → 2× → 4× → 1×. */
+    fun cycleSpeed() {
+        _speed.value = SPEEDS[(SPEEDS.indexOf(_speed.value) + 1) % SPEEDS.size]
+    }
+
+    private fun load(open: () -> InputStream) {
+        _route.value = FlyoverRoute.Loading
+        viewModelScope.launch {
+            _route.value = withContext(Dispatchers.IO) {
+                try {
+                    open().use { FlyoverRoute.Loaded(GpxParser.parse(it)) }
+                } catch (e: GpxFormatException) {
+                    FlyoverRoute.Unreadable
+                } catch (e: IOException) {
+                    FlyoverRoute.Unreadable
+                } catch (e: SecurityException) {
+                    FlyoverRoute.Unreadable
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val SAMPLE_ROUTE_ASSET = "routes/mount-sanitas.gpx"
+        val SPEEDS = listOf(1, 2, 4)
+    }
+}

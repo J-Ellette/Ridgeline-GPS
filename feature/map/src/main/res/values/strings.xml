@@ -19,6 +19,8 @@
     <string name="layer_aerial_description">USDA NAIP aerial photos, about 60 cm per pixel.</string>
     <string name="layer_hillshade_name">Hillshade</string>
     <string name="layer_hillshade_description">Shaded relief from USGS 3DEP elevation data, to show the shape of the land.</string>
+    <string name="layer_slope_name">Slope angle</string>
+    <string name="layer_slope_description">Steepness from elevation data, from zoom 10: yellow 27–29°, orange 30–34°, red 35–44°, purple 45–59°, black 60° and up. Most avalanches start on 30–45° slopes.</string>
     <string name="layer_public_lands_name">Public lands</string>
     <string name="layer_public_lands_description">Land ownership from PAD-US, coloured by agency. Zoomed out it shows all public land; zoomed in, federal land: national forests, BLM, parks and refuges.</string>
     <string name="layer_trails_name">Trails</string>
@@ -32,6 +34,9 @@
     <string name="attribution_aerial_body">National Agriculture Imagery Program photos from the USDA Farm Production and Conservation Business Center, served by USGS The National Map. Public domain.</string>
     <string name="attribution_hillshade_title">Hillshade: USGS 3D Elevation Program</string>
     <string name="attribution_hillshade_body">Shaded relief from the USGS 3D Elevation Program, served by USGS The National Map. Public domain.</string>
+    <string name="attribution_terrain_title">Slope and 3D terrain: Terrain Tiles</string>
+    <string name="attribution_terrain_body">Elevation from the Terrain Tiles open dataset (Mapzen, hosted by Amazon Web Services), built from USGS 3DEP, NASA SRTM and other sources. Slope is calculated on your phone. It is not a substitute for avalanche training or a forecast.</string>
+    <string name="attribution_terrain_link">Terrain Tiles sources</string>
     <string name="attribution_padus_title">Public lands: USGS PAD-US</string>
     <string name="attribution_padus_body">Protected Areas Database of the United States 3.0 (2022), USGS Gap Analysis Project. Boundaries are approximate: check signs and local rules before you rely on them. Public domain.</string>
     <string name="attribution_osm_title">Trail data: © OpenStreetMap contributors</string>
@@ -39,4 +44,23 @@
     <string name="attribution_osm_link">openstreetmap.org/copyright</string>
     <string name="attribution_maplibre_title">Map display: MapLibre Native</string>
     <string name="attribution_maplibre_body">Open-source map rendering, BSD licence.</string>
+
+    <string name="map_open_3d">3D view</string>
+    <string name="terrain3d_back">Back to map</string>
+    <string name="terrain3d_loading">Loading 3D terrain</string>
+    <string name="flyover_title">Flyover</string>
+    <string name="flyover_intro">Fly along a route over the 3D terrain to see the ground ahead.</string>
+    <string name="flyover_sample">Sample: Mount Sanitas</string>
+    <string name="flyover_open_gpx">Open GPX file</string>
+    <string name="flyover_unnamed">Unnamed route</string>
+    <string name="flyover_route_summary">%1$s · climbs %2$s</string>
+    <string name="flyover_play">Play flyover</string>
+    <string name="flyover_pause">Pause flyover</string>
+    <string name="flyover_replay">Play flyover again</string>
+    <string name="flyover_speed">Flyover speed %1$d×</string>
+    <string name="flyover_speed_label">%1$d×</string>
+    <string name="flyover_close">Close route</string>
+    <string name="flyover_finished">Finished</string>
+    <string name="flyover_progress">Flyover %1$d%% done</string>
+    <string name="flyover_gpx_error">Couldn\'t read that GPX file: it needs a track or route with at least two points.</string>
 </resources>

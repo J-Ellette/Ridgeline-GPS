@@ -10,6 +10,9 @@ enum class LayerLicense {
 
     /** Open Database License (OpenStreetMap): credit required, derived databases stay ODbL. */
     ODBL,
+
+    /** Open data that may be used and stored freely with credit to its sources (AWS Terrain Tiles). */
+    OPEN_WITH_ATTRIBUTION,
 }
 
 /**
@@ -84,6 +87,41 @@ object MapLayers {
         opacity = 0.35f,
     )
 
+    /**
+     * Elevation for slope and 3D: the Terrain Tiles open dataset on AWS (Mapzen's Terrarium
+     * encoding), built from USGS 3DEP in the US and NASA SRTM and others elsewhere. Zoom 0–15.
+     */
+    const val TERRAIN_DEM_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+    const val DEM_MAX_ZOOM = 15
+    const val TERRAIN_ATTRIBUTION = "Terrain Tiles (Mapzen, AWS)"
+
+    /** Slope tiles never leave the phone: this reserved `.invalid` host is answered on the device. */
+    const val SLOPE_HOST = "slope.ridgeline.invalid"
+
+    /** First zoom with slope shading; zoomed further out, slope bands blur into noise. */
+    const val SLOPE_MIN_ZOOM = 10
+
+    /**
+     * Slope angle in avalanche bands (27°, 30°, 35°, 45°, 60°), shaded on the phone from the
+     * elevation tiles, so it works the same in 2D, in 3D and (later) offline.
+     */
+    val SLOPE = MapLayer(
+        id = "slope-angle",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(
+            TileBand(
+                url = "https://$SLOPE_HOST/{z}/{x}/{y}.png",
+                minZoom = SLOPE_MIN_ZOOM,
+                maxZoom = DEM_MAX_ZOOM,
+                showFromZoom = SLOPE_MIN_ZOOM.toDouble(),
+            ),
+        ),
+        attribution = TERRAIN_ATTRIBUTION,
+        license = LayerLicense.OPEN_WITH_ATTRIBUTION,
+        offlineAllowed = true,
+        opacity = 0.5f,
+    )
+
     /** Zoom at which public lands switch from the national overview to federal detail. */
     const val PUBLIC_LANDS_DETAIL_ZOOM = 8
 
@@ -128,7 +166,7 @@ object MapLayers {
     )
 
     /** Drawing order, bottom to top. */
-    val all: List<MapLayer> = listOf(TOPO, AERIAL, HILLSHADE, PUBLIC_LANDS, TRAILS)
+    val all: List<MapLayer> = listOf(TOPO, AERIAL, HILLSHADE, SLOPE, PUBLIC_LANDS, TRAILS)
     val bases: List<MapLayer> = all.filter { it.kind == LayerKind.BASE }
     val overlays: List<MapLayer> = all.filter { it.kind == LayerKind.OVERLAY }
 
