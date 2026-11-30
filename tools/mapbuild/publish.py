@@ -1,10 +1,11 @@
 """Uploads a built map to Cloudflare R2 and points the app's manifest at it.
 
-    python tools/mapbuild/publish.py colorado            # uploads work/outdoors-colorado.pmtiles
-    python tools/mapbuild/publish.py colorado --dry-run  # shows what would happen
+    python tools/mapbuild/publish.py colorado                      # uploads work/outdoors-colorado.pmtiles
+    python tools/mapbuild/publish.py co --product historic         # uploads work/historic-co.pmtiles
+    python tools/mapbuild/publish.py colorado --dry-run            # shows what would happen
 
-The archive gets a versioned name (outdoors/<region>-<YYYY-MM>.pmtiles), so phones mid-download
-keep reading a file that never changes; the manifest (outdoors/manifest.json) is replaced last.
+The archive gets a versioned name (<product>/<region>-<YYYY-MM>.pmtiles), so phones mid-download
+keep reading a file that never changes; the manifest (<product>/manifest.json) is replaced last.
 Credentials come from environment variables or ~/.gradle/gradle.properties and are never printed:
 R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (and R2_BUCKET, default ridgeline-maps).
 Needs boto3: pip install boto3
@@ -50,14 +51,15 @@ def upload(r2, archive: Path, bucket: str, key: str, config) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("region")
+    parser.add_argument("--product", default="outdoors", choices=["outdoors", "historic"])
     parser.add_argument("--version", default=datetime.date.today().strftime("%Y-%m"))
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    archive = HERE / "work" / f"outdoors-{args.region}.pmtiles"
+    archive = HERE / "work" / f"{args.product}-{args.region}.pmtiles"
     if not archive.exists():
-        sys.exit(f"{archive} not found; run build.py first")
-    key = f"outdoors/{args.region}-{args.version}.pmtiles"
+        sys.exit(f"{archive} not found; run build.py (or historic.py) first")
+    key = f"{args.product}/{args.region}-{args.version}.pmtiles"
     manifest = {"version": args.version, "region": args.region, "archive": key}
     print(f"Upload {archive.name} ({archive.stat().st_size / 1e6:.0f} MB) as {key}")
     print(f"Then manifest: {json.dumps(manifest)}")
@@ -85,7 +87,7 @@ def main() -> None:
     except Exception as e:  # noqa: BLE001 - report without dumping the endpoint (it contains the account ID)
         sys.exit(f"Upload failed ({type(e).__name__}); the manifest was not changed. Run again to retry.")
     r2.put_object(
-        Bucket=s["R2_BUCKET"], Key="outdoors/manifest.json", Body=json.dumps(manifest).encode(),
+        Bucket=s["R2_BUCKET"], Key=f"{args.product}/manifest.json", Body=json.dumps(manifest).encode(),
         ContentType="application/json", CacheControl="public, max-age=300",
     )
     print("Published.")

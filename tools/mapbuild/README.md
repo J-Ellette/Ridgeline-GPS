@@ -41,9 +41,34 @@ app reads to find the current file. Credentials (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY
 printed. The app's map host, `https://maps.ridgelinegps.com` (a custom domain on the bucket), is set as
 `RIDGELINE_MAP_BASE_URL` in the repository's `gradle.properties` and read at build time.
 
+## Historic topo maps
+
+[historic.py](historic.py) builds the historic overlay from the USGS Historical Topographic Map
+Collection (public domain), one state at a time:
+
+```
+pip install rasterio pillow pmtiles numpy     # rasterio bundles GDAL
+python tools/mapbuild/historic.py CO --bbox -105.35,39.98,-105.25,40.05   # a quick test patch
+python tools/mapbuild/historic.py CO
+python tools/mapbuild/publish.py co --product historic
+```
+
+- **Selection:** for each map cell, the oldest edition from before 1960 at 1:24,000–1:125,000, one
+  scan of it. Colorado: 611 sheets (a 6.2 GB download) out of 13,008, covering almost the whole state.
+- **Layering:** older maps are drawn over newer ones, but 1:125,000 sheets count as 15 years newer,
+  so a detailed sheet of the same era wins and coarse ones only fill gaps.
+- **Processing:** each sheet is cropped to its neatline (in its own datum, usually NAD27), reprojected
+  to Web Mercator at zoom 15, and composited. Lower zooms are built by downsampling, and tiles are
+  WebP with transparency.
+- **Names:** the GeoTIFF's name comes from the index's PDF link, because USGS drops full stops
+  ("Mt Harris"). A few indexed sheets have no GeoTIFF and are skipped.
+- **Metadata:** the archive lists every sheet (name, year, scale, bounds), so the app can show which
+  map you're looking at.
+
 ## Try a build on the emulator without uploading
 
-Debug builds read `files/dev-outdoors.pmtiles` in the app's data, if present, instead of R2:
+Debug builds read `files/dev-outdoors.pmtiles` (and `files/dev-historic.pmtiles`) in the app's data,
+if present, instead of R2:
 
 ```
 adb push tools/mapbuild/work/outdoors-colorado.pmtiles /data/local/tmp/dev-outdoors.pmtiles

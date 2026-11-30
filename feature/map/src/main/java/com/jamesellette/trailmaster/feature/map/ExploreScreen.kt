@@ -165,10 +165,15 @@ fun ExploreScreen(
         viewModel.consumeFocus()
     }
 
+    // With the historic overlay on, it's shown left of a divider by HistoricCompare, not on the main map.
+    val comparing = layers?.overlayIds?.contains(MapLayers.HISTORIC.id) == true
+    val historicSheets by viewModel.historicSheets.collectAsStateWithLifecycle()
+    LaunchedEffect(comparing) { if (comparing) viewModel.loadHistoricSheets() }
+
     // Switching layers only changes visibility: no style reload, the camera stays put.
     LaunchedEffect(layers, style) {
         val selection = layers ?: return@LaunchedEffect
-        if (style != null) controller.applyLayers(selection)
+        if (style != null) controller.applyLayers(selection.copy(overlayIds = selection.overlayIds - MapLayers.HISTORIC.id))
     }
 
     val difficultyHex = Difficulty.entries.associateWith { it.color.toHex() }
@@ -204,6 +209,10 @@ fun ExploreScreen(
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .padding(Spacing.l),
             )
+        }
+
+        if (comparing && style != null && !selectingArea) {
+            HistoricCompare(main = controller, sheets = historicSheets, modifier = Modifier.fillMaxSize())
         }
 
         if (selectingArea) {

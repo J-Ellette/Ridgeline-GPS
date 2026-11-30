@@ -75,6 +75,10 @@ internal val MapLayer.ui: LayerUi
             R.string.layer_aerial_name, R.string.layer_aerial_description, R.drawable.map_layer_preview_naip_aerial,
             R.string.attribution_aerial_title, R.string.attribution_aerial_body,
         )
+        MapLayers.HISTORIC.id -> LayerUi(
+            R.string.layer_historic_name, R.string.layer_historic_description, R.drawable.map_layer_preview_historic,
+            R.string.attribution_historic_title, R.string.attribution_historic_body,
+        )
         MapLayers.HILLSHADE.id -> LayerUi(
             R.string.layer_hillshade_name, R.string.layer_hillshade_description, R.drawable.map_layer_preview_hillshade,
             R.string.attribution_hillshade_title, R.string.attribution_hillshade_body,

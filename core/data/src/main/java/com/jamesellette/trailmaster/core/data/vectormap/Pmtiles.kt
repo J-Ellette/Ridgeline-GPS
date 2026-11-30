@@ -37,6 +37,14 @@ class PmtilesReader(private val source: RangeSource) {
         }
     }
 
+    /** The archive's metadata JSON (layer list, attribution, and for historic maps the sheet list). */
+    fun metadata(): String {
+        val h = header()
+        if (h.metadataLength == 0L) return "{}"
+        val bytes = source.read(h.metadataOffset, h.metadataLength.toInt())
+        return String(decompress(bytes, h.internalCompression), Charsets.UTF_8)
+    }
+
     /** The tile's bytes, uncompressed (e.g. a raw Mapbox Vector Tile), or null if the archive has none there. */
     fun tile(z: Int, x: Int, y: Int): ByteArray? {
         val h = header()

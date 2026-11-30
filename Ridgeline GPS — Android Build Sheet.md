@@ -200,6 +200,7 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 - [x] Crash reporting (e.g. Firebase Crashlytics or Sentry) and a basic privacy policy page
 
 **Implemented:**
+
 - **Signing.** Upload keystore at `%USERPROFILE%\.android-keys\ridgeline-upload.jks` (PKCS12, alias `upload`, RSA 4096). [app/build.gradle.kts](app/build.gradle.kts) reads `RIDGELINE_KEYSTORE_FILE`, `RIDGELINE_KEYSTORE_PASSWORD`, `RIDGELINE_KEY_ALIAS` and `RIDGELINE_KEY_PASSWORD` from environment variables, falling back to `~/.gradle/gradle.properties` for local builds. Without them the release build is unsigned.
 - **Release builds** use R8 (`isMinifyEnabled`, `isShrinkResources`), with line numbers kept for crash reports.
 - **CI.** [.github/workflows/android.yml](.github/workflows/android.yml) runs on pushes to `main`: JDK 21, `lint test`, then `assembleRelease bundleRelease`. It verifies the APK signature and uploads the APK, AAB and reports as artifacts. The keystore comes from a base64 secret and is deleted afterwards.
@@ -242,6 +243,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 **Done when:** the map pans at 60 fps on a mid-range phone and tracks your position.
 
 **Implemented:**
+
 - [TrailMap.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/TrailMap.kt): MapLibre `MapView` in Compose, tied to the screen lifecycle. `TrailMapController` handles the camera, the location puck and trail data.
 - [MapStyle.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/MapStyle.kt):
   - Base map: USGS The National Map `USGSTopo` raster tiles. Tiles exist for zoom 0–16 (zoom 17 returns 404), and MapLibre enlarges them up to zoom 19.
@@ -263,11 +265,13 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
   - `NavigationTest` and `UnitsSettingTest` now pre-grant location so the dialog doesn't cover the screen
 
 **Build notes:**
+
 - **Emulator check:** opens centred on the user (mock location in Boulder, CO) at trail scale, with USGS trails and contours.
 - **Emulator frame times while panning:** median 17 ms, 90th percentile 19 ms. That's an emulator, so confirm 60 fps on a real mid-range phone.
 - **Simulating location:** `adb emu geo fix` didn't reach apps on this emulator, so use test providers: `adb shell cmd location providers set-test-provider-location fused --location LAT,LON`.
 
 **Deferred:**
+
 - The fused location provider (Play Services) arrives with recording in Session 18; Session 5 uses MapLibre's default engine.
 - Drawing the map behind the status bar.
 - Seeing real trail lines on the map needs Session 10's trail data.
@@ -285,11 +289,12 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 **Done when:** every layer loads, shows its attribution, and swaps without a reload.
 
 **Implemented:**
+
 - [MapLayer.kt](core/model/src/main/java/com/jamesellette/trailmaster/core/model/MapLayer.kt): the layer registry (`MapLayers`). Each layer has an ID, base or overlay, tile bands (URL template, source min/max zoom, the zoom range it's drawn at), a short credit, a licence (`PUBLIC_DOMAIN` or `ODBL`), an offline-allowed flag (for Session 8) and an opacity. It lives in `core:model` so the offline module can use it.
 - **Layers** (all US government open data, all fast pre-drawn tiles):
 
   | Layer | Kind | Source | Zooms |
-  |---|---|---|---|
+  | --- | --- | --- | --- |
   | Topo | base | USGS The National Map `USGSTopo` | 0–16 |
   | Aerial | base | USGS The National Map `USGSImageryOnly` (USDA NAIP up close) | 0–16 |
   | Hillshade | overlay, 35% | USGS `USGSShadedReliefOnly` (3DEP) | 0–16 |
@@ -305,6 +310,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
   - instrumented: `ExploreMapTest` now also switches base and overlays and checks the credit line follows (6 instrumented tests in all)
 
 **Build notes:**
+
 - **Sources tried and dropped:**
   - **3DEP 1 m lidar hillshade, drawn live** (`3DEPElevation/ImageServer`): beautiful (individual trails show), but each tile takes 5–16 s and the server times out under a map's parallel load. It belongs with the DEM work in Session 7.
   - **PAD-US 4.1, drawn live** (`edits.nationalmap.gov`): sharp and current, but it's USGS's editing server: about 4 s a tile zoomed out, and then it stopped answering altogether (60 s timeouts). Not fit for an app.
@@ -317,6 +323,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 - **Emulator zoom tip:** adb taps are too slow to make a double-tap, but `adb shell input keyevent 23` (D-pad centre) zooms MapLibre in by one level.
 
 **Deferred:**
+
 - **PAD-US from our own tiles:** current PAD-US 4.x, every owner, at every zoom, served from our API (Session 10 or with the API), ideally as vector tiles so taps can show the managing agency.
 - **POI overlay:** waits for POI data from the API.
 - **3DEP lidar hillshade:** Session 7, alongside the terrain DEM.
@@ -333,6 +340,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 **Done when:** flyover plays a sample GPX route end to end.
 
 **Implemented:**
+
 - **Why a WebView:** MapLibre Native for Android (13.8) has no 3D terrain yet; it's in progress upstream and only unofficial forks have it. Decision (Nov 29): the main map stays native, and the 3D view is a separate screen running the official MapLibre GL JS 6.20.0, bundled in the app (`feature/map/src/main/assets/maplibre-gl/`, BSD-3 licence included, no CDN). When MapLibre Native ships terrain, 3D can move back into the native map.
 - **Elevation:** the Terrain Tiles open dataset on AWS (Terrarium encoding, zoom 0–15; USGS 3DEP in the US, NASA SRTM and others elsewhere). Registry constants `MapLayers.TERRAIN_DEM_TILES`, `DEM_MAX_ZOOM`.
 - **3D screen** ([Terrain3DScreen.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/terrain/Terrain3DScreen.kt), [Terrain3DMap.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/terrain/Terrain3DMap.kt), [terrain3d.js](feature/map/src/main/assets/terrain3d/terrain3d.js)):
@@ -353,6 +361,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
   - instrumented: `FlyoverTest` opens 3D, loads the sample and plays it to "Finished" at 4× (about 16 s on the emulator); `ExploreMapTest` checks the new credit
 
 **Build notes:**
+
 - **WebView sizing gotcha:** `AndroidView` gives a WebView wrap-content height, which collapses the page's `height: 100%` to zero (blank map, no errors). Fixed with match-parent layout params and a fixed-position map div.
 - **`.mjs` files:** served as `text/javascript` explicitly, or module scripts won't run.
 - **Debug builds:** page console messages go to logcat (tag `Terrain3D`), and the page can be inspected with `chrome://inspect`.
@@ -363,6 +372,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
   - switching layers keeps the route (a bug found and fixed in testing)
 
 **Deferred:**
+
 - **Offline 3D (Session 8):** the WebView doesn't read MapLibre Native's offline database, so offline regions must also store elevation tiles where the 3D view's proxy can serve them.
 - **Trails overlay in 3D:** waits for Session 10's trail data.
 - **3DEP 1 m lidar hillshade:** still not usable live (slow server). Better done by shading our own elevation tiles, like slope, once offline storage exists.
@@ -382,6 +392,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 **Done when:** in flight mode, a downloaded area renders fully at every downloaded zoom.
 
 **Implemented:**
+
 - **Design decision: our own tile store, not MapLibre's offline manager.** MapLibre's offline database only feeds the native map; the 3D view (a WebView) and slope shading (computed from elevation tiles) can't read it. Instead, [TileNetwork](core/data/src/main/java/com/jamesellette/trailmaster/core/data/offline/TileNetwork.kt) gives every renderer one HTTP client that answers downloaded tiles from the store first, so the 2D map, 3D and slope all work offline from the same download.
   - MapLibre stops asking for tiles when the phone is offline, so the app tells it it's always connected; downloaded tiles load from the store, and the rest fail fast. When a network returns, a quick off/on makes MapLibre retry at once.
 - **Storage:**
@@ -408,6 +419,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
   - instrumented: `OfflineDownloadTest` downloads the sample corridor through the app, waits for "Ready offline", turns on airplane mode, and checks that every planned tile (topo z10–16, elevation z10–15) is served from the device
 
 **Build notes:**
+
 - **Manual flight-mode check:** I cleared MapLibre's cache and the HTTP cache so only the offline store remained, then turned on airplane mode.
   - The downloaded Boulder area rendered fully and sharply in 2D.
   - The 3D view showed the same area in full relief from stored elevation.
@@ -417,6 +429,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 - **New permissions:** foreground service (data sync) and notifications. Downloads send no personal data, so the privacy policy needs no change.
 
 **Deferred:**
+
 - **"Download this trail":** the button on trail pages comes with Session 12.
 - **Downloaded areas on the map:** outlining them waits for the readiness check (Session 20).
 - **Resizable frame:** the area frame is fixed; you move and zoom the map to fit. A frame with drag handles can come later if it's wanted.
@@ -444,6 +457,7 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
 **Done when:** the Colorado map renders from R2 on the emulator and in flight mode after a download, in 2D and 3D.
 
 **Implemented:**
+
 - **Pipeline** ([tools/mapbuild](tools/mapbuild/README.md)):
   - [ridgeline-outdoors.yml](tools/mapbuild/ridgeline-outdoors.yml) is our Planetiler schema with 12 layers: water, waterway, landcover, landuse, protected areas and their labels, buildings, roads, trails (difficulty, visibility, surface, informal), POIs, water names and places
   - [build.py](tools/mapbuild/build.py) downloads Planetiler and the Geofabrik extract (checksums verified) and builds the PMTiles file
@@ -462,6 +476,7 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
 - **Tests:** unit `PmtilesReaderTest` (4), plus the existing style consistency tests covering the new layers
 
 **Build notes:**
+
 - **Emulator checks:**
   - after clearing app data so only R2 could supply it, the map loaded from R2 in 2D and 3D
   - a downloaded area (Outdoors + elevation, zoom 10–16: 31 tiles, 2.6 MB) rendered fully in airplane mode in 2D and in 3D, with every other cache cleared
@@ -471,6 +486,7 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
 - **Vector tiles stop at zoom 14** and stay sharp beyond, so offline downloads of the Outdoors map are small.
 
 **Deferred to 9B:**
+
 - hiking route relations (needs a Java Planetiler profile)
 - icons (shapes for now)
 - dark and sunlight styles
@@ -495,6 +511,7 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
 **Done when:** the US map shows contours in feet and metres to match the units setting, and a test entitlement can hide and show a layer.
 
 **Implemented:**
+
 - **Contours** ([Contours.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/terrain/Contours.kt)):
   - traced on the phone by marching squares over a 257×257 elevation grid (the tile plus one row and column from its east and south neighbours, so lines join across tiles), simplified, and encoded as Mapbox Vector Tiles
   - served from `contours.ridgeline.invalid/{ft|m}/{z}/{x}/{y}.mvt`
@@ -519,6 +536,7 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
   - all instrumented tests still pass
 
 **Build notes:**
+
 - **Emulator checks:**
   - contours and relief in feet ("6000", "5807 ft") and in metres ("1800", "1770 m", scale 1 km)
   - the dark style in night mode
@@ -531,6 +549,7 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
 - **R2 storage:** Colorado (0.25 GB) plus US (7.8 GB) is just under the 10 GB free tier. Delete old versions after each monthly publish, or expect about $0.015/GB-month beyond it.
 
 **Deferred:**
+
 - **Icons:** POIs use shapes from the bundled fonts (▲ ● ■ ◆ ◎); proper icons are a polish item for Session 25.
 - **Hiking route relations:** these need a Java Planetiler profile, which fits Session 10's trail pipeline.
 - **Automated monthly rebuild:** a cloud machine or larger CI runner runs `build.py us` + `publish.py us`; today it's run by hand.
@@ -545,6 +564,7 @@ USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheet
 - [ ] Start with Colorado to size it (storage and processing), then the US
 - [ ] A historic overlay in the layer registry (offline-downloadable), with each sheet's name and year shown on tap
 - [ ] Swipe-compare slider between the historic overlay and the current map
+- [ ] Candidate layers from the Forest Service Digital Maps (public domain): **FSTopo** (USFS topo with forest road and trail numbers as signed) and **MVUM** (Motor Vehicle Use Maps: where vehicles and dispersed camping are legal). Check for a tile service or build them like the historic overlay; MVUM may fit better as vector data with Session 10
 
 **Delivers:** historic topos for the US with a compare slider.
 **Done when:** swiping over Boulder compares the 1904 topo with today's map, online and offline.
@@ -572,9 +592,17 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
   - species names, counts and months are always usable; keep a photo only if it's CC0 or CC BY, with the observer's credit (see the business model decision above)
   - sensitive species already arrive with obscured locations; never try to sharpen them
   - check iNaturalist's and GBIF's current terms for commercial apps before building this
+- [ ] **Sources:** use the USGS **National Digital Trails** dataset (apps.nationalmap.gov/trails-explorer: USFS, NPS, BLM, FWS and other agency trails merged, public domain) as the agency reference for "verified", instead of merging each agency's dataset separately
+- [ ] **ODbL share-alike:** the regional trail files are a database derived from OpenStreetMap, so publish them (or offer them) under the ODbL with a public download link, and credit OpenStreetMap wherever they're used
+- [ ] **Stable trail IDs:** define them, deduplicate trails that cross regions, and decide what happens when a source deletes or splits a trail (saved trails and routes must not break)
+- [ ] **Safe updates:** validate a new regional file before it replaces the old one; an interrupted update leaves the previous download usable
+- [ ] **Automated monthly rebuild** of the Ridgeline Outdoors map (from 9B) and the trail files: one scheduled job (a cloud machine or a large CI runner) runs `build.py`, `publish.py` and the trail pipeline, then deletes superseded versions on R2
+- [ ] **Hiking route relations** (deferred from 9A): one Java Planetiler profile serves both the Outdoors map (route highlighting) and this session's route-relation import
+- [ ] **Provenance (with Sessions 11–13):** record the source and last update for access rules, permits and water points; keep **agency mapped** separate from **confirmed open**; use an explicit **unknown** for fields like dogs allowed and permit required, so missing data never quietly decides a filter result
 
 **Delivers:** trail data covering the US, as downloadable regional files.
 **Done when:** downloading a known area's file returns its marked trails with correct lengths (spot-check 10 against USGS or agency maps).
+**Also done when:** an interrupted update leaves the previous regional file usable, and a successful update keeps every saved trail reference working.
 
 ### Session 11: Explore and search
 
@@ -599,6 +627,8 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
 - [ ] "Directions to trailhead" button that opens Google Maps (or the user's maps app) with a navigation intent
 - [ ] "Fly over" button on every trail page: plays the trail in Session 7's 3D view straight from its stored geometry, with no GPX file involved
 - [ ] "Wildlife and plants seen near this trail" section (data from Session 10): the most-seen species, filterable by month ("wildflowers in July", "elk in October"), with CC0/CC BY photos and their credit, or names only; each links to its iNaturalist page, and a "Seen something? Add it on iNaturalist" link encourages contributions
+- [ ] **Sources:** the National Park Service's **National Trails System** GIS data (official lines for the National Scenic and Historic Trails: Appalachian, Pacific Crest, Continental Divide and others; public domain) as the authoritative geometry and sections for long-distance routes
+- [ ] Trail comments and photos need the backend and accounts (Sessions 21–22) and moderation (Session 23): build the page sections now, switch them on once accounts exist
 
 **Delivers:** full trail detail screens.
 **Done when:** a long-distance route shows its stages and reversing it flips the profile.
@@ -635,6 +665,9 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
   - duplicate-activity detection
 - [ ] Profile → **Connected apps** screen: every provider is off by default and switched on separately
 - [ ] Optional, low priority: a Wanderer provider (open-source self-hosted trail catalogue) to sync trails and GPX with a user's own Wanderer server through its REST API. Talk to it only through the API: Wanderer is AGPL-3.0, so none of its code goes into the app.
+- [ ] **Format matrix:** which fields survive import and export in each format (timestamps, segments, waypoints, heart rate); test those fields instead of "re-imports unchanged"
+- [ ] A failed import leaves no partial route, recording or waypoints behind
+- [ ] Every provider (Strava, Wanderer and the rest) has a "check this provider's terms" box ticked before it ships, as Session 21 does for avalanche.org
 
 **Delivers:** file import/export for every common format, and a tested integration framework ready for its first providers.
 **Done when:** GPX, KML, KMZ and GeoJSON files exported from other apps import correctly, and each re-imports unchanged after export from Ridgeline GPS.
@@ -651,6 +684,8 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 - [ ] Routing modes: snap to trails (hiking profile), snap to roads/tracks, straight line (off-trail)
 - [ ] Embed BRouter with hiking profiles; download its routing data with offline regions
 - [ ] Online fallback to a server router when on-device data is missing
+- [ ] **Routing data pipeline:** build (or mirror) BRouter's routing segments (.rd5) monthly into R2 with the other map files, instead of depending on BRouter's own server; offline downloads include the routing data for their area
+- [ ] When a route leaves downloaded routing coverage, say so plainly and offer to download the missing area; never fail silently
 
 **Delivers:** a working route editor in the Plan tab.
 **Done when:** in flight mode, a route snaps to paths inside a downloaded area.
@@ -701,9 +736,16 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
   - Saved to Room immediately, so it works offline and survives a crash.
   - Shown on the track, and exported as GPX waypoints (Sessions 14 and 17).
   - Private by default: turning one into a public hazard report (Session 23) is a separate, deliberate step, never automatic.
+- [ ] **First-run onboarding** (first item of this session): a welcome screen, then staged prompts for location, background location and notifications, each explained when it's needed. Google Play reviews the background-location explanation.
+- [ ] **Battery optimisation:** Samsung, Xiaomi and OnePlus can kill a recording service in the background; prompt for the battery-optimisation exemption with a clear reason, and test recording on those phones
+- [ ] **Coordinate formats:** a setting for decimal degrees, degrees-minutes-seconds, UTM and MGRS, used everywhere coordinates are shown or copied
+- [ ] **Compass tool** with magnetic declination from NOAA's World Magnetic Model (public domain, works offline), true or magnetic north selectable
+- [ ] **Recording recovery:** test process death and reboot separately; saved points survive, the app offers to resume the session, and any gap shows in the track
+- [ ] When the GPS fix becomes unreliable (poor accuracy, no fix), show it on the map and in the dashboard instead of drawing a confident position
 
 **Delivers:** the Record tab.
 **Done when:** a 3-hour walk with the screen off records a clean track and uses a reasonable amount of battery (aim under ~15%).
+**Also done when:** killing the app and rebooting the phone mid-recording each lose no saved points, offer to resume, and show the gap.
 
 ### Session 19: Health and fitness
 
@@ -724,6 +766,7 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 
 **Delivers:** hikes in Health Connect, Samsung Health and Strava; live heart rate.
 **Done when:**
+
 - a recorded hike appears in Health Connect with its route, and shows in Samsung Health
 - it uploads to Strava once, and a second sync creates no duplicate
 - a Bluetooth chest strap shows live heart rate
@@ -746,6 +789,7 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
   - Only for routes fully matched to the network; where matching is uncertain, fade the cue out rather than guess (a wrong cue is worse than none).
   - Filter trivial junctions (short spurs, viewpoints, social trails) so cues stay meaningful.
   - The wrist vibration comes in Session 24.
+- [ ] **Last known position:** a one-tap copy/share of your current or last known coordinates (in the chosen format) with its time, for emergencies, since SOS-style features are deferred
 
 **Delivers:** guided hiking.
 **Done when:** walking 100 m off a test route triggers an alert within the set time, in flight mode.
@@ -774,9 +818,13 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [ ] Precipitation radar from NOAA (MRMS via nowCOAST, free) as an animated map layer
 - [ ] Download the forecast and alerts with offline regions and before a hike; when offline, always show when they were fetched
 - [ ] Dashboard **Environment** panel, and a weather row on trail pages
+- [ ] **Backend decision** (before Session 22 starts costing money): pick the backend and accounts provider. Recommended: **Supabase** (Postgres with PostGIS like our trail pipeline, built-in auth, storage and row-level security, open source so it can be self-hosted later) over Firebase. Record the choice and costs here.
+- [ ] **Pro/Free decision** (before Session 22): settle which features are Pro, so the backend, billing and entitlements are built for the real split
+- [ ] **Freshness by feed:** define how long each feed (forecast, alerts, air quality, fire, radar, snow) stays valid offline and when it expires; distinguish **no active alerts** from **alerts unavailable** and always show when data was fetched
 
 **Delivers:** weather, air quality and alerts for your hike.
 **Done when:** a trail page shows its NWS forecast and any active alerts, and the saved forecast still shows (with its time) in flight mode.
+**Also done when:** with no signal, every safety feed shows its age, expired data is marked as such, and "alerts unavailable" never looks like "no alerts".
 
 ### Session 22: Live Locator
 
@@ -793,6 +841,8 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
   - the planned route is also available as GPX from the plan page
 - [ ] Update the privacy policy and Play data safety answers: trip plans and contact instructions are stored on our server, kept only until the plan expires.
 - [ ] Follow-on (after the plan ships): return check-in. The contact is alerted if the hiker hasn't checked in by the deadline. It needs a reliable server-side timer, easy "I'm back" and "extend" options to avoid false alarms, and clear wording that it isn't a rescue service.
+- [ ] **Accounts move here** (from Session 23): sign-in on the Session 21 backend, because live sharing and trip plans need a user and authentication
+- [ ] On the shared page, show when the last fix was recorded, even when it uploads later; test the viewer through signal loss, reconnection, and link expiry or revocation
 
 **Delivers:** a shareable live link.
 **Done when:** a contact's browser shows your position updating during a test walk.
@@ -807,6 +857,8 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [ ] Recordings history: list, stats, map, export (GPX, FIT, TCX, KML, CSV), turn a recording into a route
 - [ ] Accounts and sync for routes, recordings and lists
 - [ ] Optional backup to a folder the user picks with Android's file picker, with scheduled automatic backups. Google Drive, Dropbox, OneDrive, Nextcloud or any app that offers an Android document provider works this way, with no separate integration. Off by default; the app never needs it.
+- [ ] **Account and data deletion** (Google Play requirement): delete the account and its data from inside the app and from a web page, with what's kept (if anything) and for how long stated in the privacy policy
+- [ ] **Backup contents:** list what a backup includes, and define what happens when it's restored twice or into an account that already has data
 
 **Delivers:** hazards and history, synced across devices, with optional cloud backup.
 **Done when:** a hazard posted on one phone appears on another; a recording exports as GPX; a backup to Google Drive restores on a fresh install.
@@ -837,6 +889,9 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Battery test of long recordings; tune GPS intervals
 - [ ] Storage limits and cleanup for offline packs
 - [ ] TalkBack labels, font scaling, colour-blind-safe difficulty and steepness colours
+- [ ] **60 fps panning on a real phone** (carried from Session 5's "Done when"), plus large-screen, foldable and landscape layouts
+- [ ] **Offline storage tools** (deferred from Session 8): a storage overview, delete all, and a monthly "update your downloads" reminder
+- [ ] Proper POI icons for the Outdoors map (deferred from 9B), replacing the font shapes
 
 **Delivers:** a tuned app.
 **Done when:** cold start under ~2 s on a mid-range phone; accessibility scanner shows no critical issues.
@@ -850,6 +905,9 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Integration checks on a real hike: Health Connect and Samsung Health, Strava upload, Bluetooth chest strap, watch heart rate. Import GPX files from at least three other apps.
 - [ ] Fix-list from field notes; retest offline flows end to end in flight mode
 - [ ] Flight-mode acceptance check: before each field test, the offline readiness check (Session 20) must show the route fully covered, and the hike must then need nothing that it reported as missing
+- [ ] Run the instrumented tests in CI on an emulator (GitHub's Linux runners support it)
+- [ ] **Security review** before release: the 3D WebView (page lock-down, bridge), the tile proxy and interceptors, the backend and its access rules
+- [ ] **Upgrade test:** install an older release with saved recordings and offline downloads, upgrade, and check nothing is lost
 
 **Delivers:** a tested release candidate.
 **Done when:** all three field tests complete with no lost tracks and no blank map tiles in downloaded areas.
@@ -865,6 +923,10 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Strava API app review approved before Strava sync is offered to everyone
 - [ ] Map and data attribution screen complete for every source
 - [ ] Release AAB to closed testing; keep a signed APK for direct installs
+- [ ] **Play Billing:** the Pro subscription, restore purchases and a Pro/Free comparison screen, behind Session 9B's `EntitlementRepository`
+- [ ] **Safety disclaimer, terms and privacy policy:** a first-run disclaimer (not a rescue service, check conditions locally), terms of service, and the privacy policy hosted at a public URL on ridgelinegps.com
+- [ ] Account and data deletion web page linked from the Play listing (built in Session 23)
+- [ ] **Production map domain check:** the release build reads maps from `https://maps.ridgelinegps.com` (not r2.dev), with TLS 1.2+
 
 **Delivers:** the app in closed testing on Google Play.
 **Done when:** testers install from the Play Store and the release passes review.

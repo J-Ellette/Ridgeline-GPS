@@ -1,0 +1,56 @@
+Gaps:
+
+Pro tier and billing. Session 9B says entitlements stay Free "until Play Billing in Session 27", but Session 27 has no billing task. Add Play Billing, restore purchases and a Pro/Free feature list. The sheet says "decided later"; I'd settle it before Session 22, because the backend starts costing money there.
+Backend and accounts come too late. Session 22 (Live Locator) needs a server and auth, but accounts first appear in Session 23. Supabase vs Firebase is still undecided. Session 10 says "no running server", yet Session 12 wants trail comments and photos, which need a server and moderation. Add a "pick backend + auth" task to Session 21 or 22, and move accounts earlier or merge them into 22.
+First-run onboarding and permissions flow. Nothing covers the welcome screen or the staged location, background-location and notification prompts. Add it before Session 18, since Play reviews the background-location rationale.
+Safety disclaimer and terms of service. "Not a rescue service" appears only in Session 22. A navigation and safety app needs a first-run disclaimer, terms and a privacy policy hosted at a public URL. Add these to Session 27 at the latest.
+Account and data deletion. Play requires an in-app and web way to delete an account and its data. Add it to Sessions 23 and 27.
+ODbL share-alike. Session 10 publishes trail files derived from OSM. Add a task for the required attribution and for publishing or offering the derived database. The licensing section flags the obligation, but no session carries it out.
+Routing data pipeline. Session 15 embeds BRouter, but no session builds and hosts its routing data (.rd5 files) on R2. Add a pipeline task, plus a "download routing data with offline regions" step.
+Add acceptance criteria for three things first: updating map and trail data without breaking saved hikes, recovering an interrupted recording, and showing when safety information is stale or unavailable. The build sheet already covers the main hiking workflows. These additions would make it clearer what has to work when conditions are less predictable.
+
+
+Smaller additions to existing sessions:
+
+Session 9C–10: Map and trail publishing](/C:/Github/Ridgeline-GPS/Ridgeline%20GPS%20%E2%80%94%20Android%20Build%20Sheet.md:538) | Define stable trail IDs, how cross-region trails are deduplicated, and what happens when a source deletes or splits a trail. Validate a new regional file before replacing the old one. **Done when** an interrupted update leaves the previous download usable and a successful update preserves saved trail references. 
+Session 10–13: Trail and POI provenance](/C:/Github/Ridgeline-GPS/Ridgeline%20GPS%20%E2%80%94%20Android%20Build%20Sheet.md:560) | Record the source and last update for access rules, permits, and water points. Define **agency mapped** separately from **confirmed open**. Use an explicit **unknown** state for fields like dogs allowed and permit required, so missing data doesn’t quietly decide a filter result. |
+Session 14: File format support](/C:/Github/Ridgeline-GPS/Ridgeline%20GPS%20%E2%80%94%20Android%20Build%20Sheet.md:619) | Add a format matrix that says which fields survive import and export, especially timestamps, segments, waypoints, and heart rate. Replace “re-imports unchanged” with checks for the fields each format promises to preserve. Add a check that a failed import leaves no partial route or recording. |
+Session 15, 18 and 20: Offline navigation and recording](/C:/Github/Ridgeline-GPS/Ridgeline%20GPS%20%E2%80%94%20Android%20Build%20Sheet.md:646) | Specify what the app shows when a route leaves downloaded routing coverage or the GPS fix becomes unreliable. For recording recovery, test process death and reboot separately. **Done when** saved points survive, the app offers to recover the session, and any recording gap is visible in the track. |
+Session 18: Samsung, Xiaomi and OnePlus can kill a recording service in the background. Add a battery-optimisation exemption prompt and a test on those phones.
+Session 18: add a coordinate-format setting (decimal degrees, DMS, UTM, MGRS) and a compass tool with magnetic declination.
+Session 20: add a manual "last known position" copy/share for emergencies, since the SOS-style features are all deferred.
+Session 21–22: Weather and Live Locator](/C:/Github/Ridgeline-GPS/Ridgeline%20GPS%20%E2%80%94%20Android%20Build%20Sheet.md:753) | Define freshness and expiry by feed. Distinguish **no active alerts** from **alerts unavailable**. On the shared page, show when the last fix was recorded, even if it uploads later. Test the viewer through signal loss, reconnection, and link expiry or revocation. |
+Session 23, 26 and 27: Restore and release](/C:/Github/Ridgeline-GPS/Ridgeline%20GPS%20%E2%80%94%20Android%20Build%20Sheet.md:800) | List what a backup includes and what happens when it’s restored twice or into an account with existing data. Add an upgrade test using an older installed build with saved recordings and downloads. Give the production map domain from Session 9A an explicit release check. |
+Session 25: add the "confirm 60 fps panning on a real phone" check from Session 5, plus large-screen, foldable and landscape layouts.
+Session 26: run instrumented tests in CI on an emulator, and add a short security review (the WebView, tile proxy and backend) before release.
+Offline storage: the storage overview, delete-all and monthly update reminders deferred in Session 8 aren't assigned to a session. Session 25's cleanup item is the natural home.
+Hiking route relations: Session 9A deferred hiking-route relations, which need a Java Planetiler profile. They overlap Session 10's route-relation import, so share the work and note it in both.
+Automated monthly map rebuild: Session 9B left this as a manual step. Assign it to Session 10, which already has the monthly trail-file schedule.
+Session 14 / 19: a Wanderer provider is already marked low priority. I'd add an explicit "check each provider's terms" box per provider, as Session 21 does for avalanche.org.
+
+Some of the following maps are already in use.
+
+These maps are pretty clear, anything we can use?:
+https://satellite-map.com/
+HD Satellite Maps, Street Maps, Dark Maps, 3D Maps, Wind Maps, Radar Maps, Rain Maps, and Cloud Maps there.
+
+Any use from here?:
+https://search.earthdata.nasa.gov/
+
+Great maps:
+https://www.nps.gov/subjects/nationaltrailssystem/maps.htm
+
+Great maps and trails:
+https://opentrailmap.us/
+
+Great maps:
+https://experience.arcgis.com/experience/9ab8d03e2bec4d7fbfc27ba836e70aed/page/Home
+
+Great maps and trails:
+https://www.traillink.com/
+
+Great maps:
+https://apps.nationalmap.gov/trails-explorer/
+
+Great maps:
+https://www.earthdata.nasa.gov/

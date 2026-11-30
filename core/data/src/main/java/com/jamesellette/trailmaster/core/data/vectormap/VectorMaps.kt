@@ -8,6 +8,7 @@ import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
 import okhttp3.Interceptor
+import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -17,13 +18,14 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.json.JSONObject
 
 /**
- * Where the Ridgeline Outdoors map lives. The app reads `manifest.json` from our map host
- * (Cloudflare R2) to find the current archive, e.g. `{"version": "2026-11", "archive": "outdoors/us-2026-11.pmtiles"}`,
- * so a monthly rebuild needs no app update.
+ * Where one of our map products lives ("outdoors", "historic"). The app reads `<product>/manifest.json`
+ * from our map host (Cloudflare R2) to find the current archive, e.g.
+ * `{"version": "2026-11", "archive": "outdoors/us-2026-11.pmtiles"}`, so a rebuild needs no app update.
  */
 internal class VectorMapArchives(
     private val context: Context,
     private val http: OkHttpClient,
+    private val product: String = OUTDOORS,
     private val baseUrl: String = BuildConfig.MAP_BASE_URL,
 ) {
     private val lock = Any()
@@ -60,7 +62,7 @@ internal class VectorMapArchives(
 
     private fun open(): PmtilesReader? {
         // Debug builds can use a local archive pushed to the app's files (see tools/mapbuild/README.md).
-        val local = File(context.filesDir, DEV_ARCHIVE)
+        val local = File(context.filesDir, "dev-$product.pmtiles")
         if (local.exists() && context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             if (archive != local.path) {
                 reader = PmtilesReader(FileRangeSource(local)).also { it.header() }
@@ -70,7 +72,7 @@ internal class VectorMapArchives(
             return reader
         }
         if (baseUrl.isBlank()) return null
-        val manifest = http.newCall(Request.Builder().url("$baseUrl/$MANIFEST").build()).execute().use { response ->
+        val manifest = http.newCall(Request.Builder().url("$baseUrl/$product/manifest.json").build()).execute().use { response ->
             if (!response.isSuccessful) throw IOException("Map manifest: HTTP ${response.code}")
             JSONObject(response.body?.string().orEmpty())
         }
@@ -84,21 +86,25 @@ internal class VectorMapArchives(
     }
 
     companion object {
-        const val MANIFEST = "outdoors/manifest.json"
-        const val DEV_ARCHIVE = "dev-outdoors.pmtiles"
+        const val OUTDOORS = "outdoors"
+        const val HISTORIC = "historic"
         private const val RETRY_AFTER_MS = 30_000L
         private const val RECHECK_AFTER_MS = 6 * 60 * 60 * 1000L
     }
 }
 
 /**
- * Answers `https://outdoors.ridgeline.invalid/{z}/{x}/{y}.mvt` from the Ridgeline Outdoors archive,
- * so every renderer and the offline downloader see ordinary tile URLs.
+ * Answers `https://<host>/{z}/{x}/{y}.<ext>` from one of our archives (e.g. outdoors.ridgeline.invalid
+ * for the Outdoors map), so every renderer and the offline downloader see ordinary tile URLs.
  */
-internal class VectorTileInterceptor(private val archives: VectorMapArchives) : Interceptor {
+internal class VectorTileInterceptor(
+    private val archives: VectorMapArchives,
+    private val host: String = MapLayers.OUTDOORS_HOST,
+    private val mediaType: MediaType = MVT,
+) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        if (request.url.host != MapLayers.OUTDOORS_HOST) return chain.proceed(request)
+        if (request.url.host != host) return chain.proceed(request)
         val segments = request.url.pathSegments
         val z = segments.getOrNull(0)?.toIntOrNull()
         val x = segments.getOrNull(1)?.toIntOrNull()
@@ -110,7 +116,7 @@ internal class VectorTileInterceptor(private val archives: VectorMapArchives) : 
         } catch (e: IOException) {
             return respond(request, 503, ByteArray(0))
         }
-        // No tile means empty space (e.g. outside the map): an empty vector tile is the right answer.
+        // No tile means empty space (e.g. outside the map): "no content" is the right answer.
         return if (tile == null) respond(request, 204, ByteArray(0)) else respond(request, 200, tile)
     }
 
@@ -120,11 +126,12 @@ internal class VectorTileInterceptor(private val archives: VectorMapArchives) : 
         .code(code)
         .message(if (code < 300) "OK" else "Unavailable")
         .header("Cache-Control", if (code < 300) "public, max-age=604800" else "no-store")
-        .body(body.toResponseBody(MVT))
+        .body(body.toResponseBody(mediaType))
         .build()
 
-    private companion object {
+    companion object {
         val MVT = "application/vnd.mapbox-vector-tile".toMediaType()
+        val WEBP = "image/webp".toMediaType()
     }
 }
 

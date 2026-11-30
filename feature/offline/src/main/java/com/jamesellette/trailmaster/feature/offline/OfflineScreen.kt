@@ -249,6 +249,7 @@ internal fun layerName(id: String): String = stringResource(
         MapLayers.OUTDOORS.id -> R.string.offline_layer_outdoors
         MapLayers.TOPO.id -> R.string.offline_layer_topo
         MapLayers.AERIAL.id -> R.string.offline_layer_aerial
+        MapLayers.HISTORIC.id -> R.string.offline_layer_historic
         MapLayers.HILLSHADE.id -> R.string.offline_layer_hillshade
         MapLayers.SLOPE.id -> R.string.offline_layer_slope
         MapLayers.PUBLIC_LANDS.id -> R.string.offline_layer_public_lands

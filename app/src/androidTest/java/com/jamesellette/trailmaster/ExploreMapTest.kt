@@ -1,6 +1,7 @@
 package com.jamesellette.trailmaster
 
 import android.Manifest
+import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
@@ -17,10 +18,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.feature.map.ATTRIBUTION_BUTTON_TAG
 import com.jamesellette.trailmaster.feature.map.EXPLORE_SCREEN_TAG
+import com.jamesellette.trailmaster.feature.map.HISTORIC_DIVIDER_TAG
+import com.jamesellette.trailmaster.feature.map.HISTORIC_SHEET_TAG
 import com.jamesellette.trailmaster.feature.map.LAYERS_BUTTON_TAG
 import com.jamesellette.trailmaster.feature.map.RECENTER_BUTTON_TAG
 import com.jamesellette.trailmaster.feature.map.layerTag
@@ -104,4 +108,33 @@ class ExploreMapTest {
     }
 
     private fun isToggleableOn() = SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On)
+
+    @Test
+    fun historicOverlayOpensTheSwipeCompare() {
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag(ATTRIBUTION_BUTTON_TAG)).fetchSemanticsNodes().isNotEmpty() }
+        try {
+            compose.onNodeWithTag(LAYERS_BUTTON_TAG).performClick()
+            compose.onNodeWithTag(layerTag(MapLayers.HISTORIC.id)).performClick()
+            compose.waitUntil(5_000) { isOn(MapLayers.HISTORIC.id) }
+            closeSheet()
+            // The divider and the "which map is this" label appear over the map.
+            compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag(HISTORIC_DIVIDER_TAG)).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag(HISTORIC_SHEET_TAG).assertIsDisplayed()
+        } finally {
+            // Historic off again, for the other tests.
+            if (compose.onAllNodes(hasTestTag(layerTag(MapLayers.HISTORIC.id))).fetchSemanticsNodes().isEmpty()) {
+                compose.onNodeWithTag(LAYERS_BUTTON_TAG).performClick()
+            }
+            if (isOn(MapLayers.HISTORIC.id)) compose.onNodeWithTag(layerTag(MapLayers.HISTORIC.id)).performClick()
+            compose.waitUntil(5_000) { !isOn(MapLayers.HISTORIC.id) }
+            closeSheet()
+        }
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag(HISTORIC_DIVIDER_TAG)).fetchSemanticsNodes().isEmpty() }
+    }
+
+    /** Back goes to the focused window: the layer sheet (a dialog), not the activity. */
+    private fun closeSheet() {
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        compose.waitForIdle()
+    }
 }

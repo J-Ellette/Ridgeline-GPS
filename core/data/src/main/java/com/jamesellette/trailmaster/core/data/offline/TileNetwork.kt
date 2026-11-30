@@ -4,6 +4,8 @@ import android.content.Context
 import com.jamesellette.trailmaster.core.data.vectormap.VectorMapArchives
 import com.jamesellette.trailmaster.core.data.vectormap.VectorTileInterceptor
 import com.jamesellette.trailmaster.core.database.OfflineTileDao
+import com.jamesellette.trailmaster.core.model.HistoricSheet
+import com.jamesellette.trailmaster.core.model.MapLayers
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -44,10 +46,19 @@ class TileNetwork @Inject constructor(
         .build()
 
     private val archives = VectorMapArchives(context, rangeClient)
+    private val historicArchives = VectorMapArchives(context, rangeClient, VectorMapArchives.HISTORIC)
     private val vectorTiles = VectorTileInterceptor(archives)
+    private val historicTiles = VectorTileInterceptor(historicArchives, MapLayers.HISTORIC_HOST, VectorTileInterceptor.WEBP)
 
     /** The Ridgeline Outdoors map version on our host. Blocking (may read the manifest): call off the main thread. */
     fun outdoorsMapVersion(): String? = archives.version()
+
+    @Volatile private var sheets: List<HistoricSheet>? = null
+
+    /** The historic sheets in the current archive (name, year, scale, bounds). Blocking: call off the main thread. */
+    fun historicSheets(): List<HistoricSheet> = sheets ?: runCatching {
+        historicArchives.reader()?.let { HistoricSheet.parseAll(it.metadata()) }
+    }.getOrNull()?.also { sheets = it }.orEmpty()
 
     val mapClient: OkHttpClient = OkHttpClient.Builder()
         // MapLibre's own client allows 20 requests per host; OkHttp's default of 5 starves tile loading.
@@ -55,6 +66,7 @@ class TileNetwork @Inject constructor(
         .cache(Cache(File(context.cacheDir, "map-http"), CACHE_BYTES))
         .addInterceptor(OfflineFirstInterceptor(tiles))
         .addInterceptor(vectorTiles)
+        .addInterceptor(historicTiles)
         .addInterceptor(userAgent)
         .build()
 
@@ -69,6 +81,7 @@ class TileNetwork @Inject constructor(
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .addInterceptor(vectorTiles)
+        .addInterceptor(historicTiles)
         .addInterceptor(userAgent)
         .build()
 

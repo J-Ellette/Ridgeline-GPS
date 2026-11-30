@@ -38,6 +38,7 @@ import org.maplibre.android.location.OnCameraTrackingChangedListener
 import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.location.modes.RenderMode
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.Property
@@ -47,6 +48,8 @@ import org.maplibre.android.style.sources.GeoJsonSource
 /** Compose-side handle on the MapLibre map: camera, location puck and trail data. */
 @Stable
 class TrailMapController internal constructor() {
+    /** The map's view, so an overlay map (historic compare) can hand it touches. */
+    internal var view: MapView? = null
     internal var map: MapLibreMap? = null
         private set
     internal var style: Style? by mutableStateOf(null)
@@ -205,6 +208,11 @@ fun TrailMap(
     onCameraIdle: () -> Unit,
     modifier: Modifier = Modifier,
     compassTopMarginPx: Int = 0,
+    /**
+     * Draw into a TextureView instead of a SurfaceView, with a see-through background: needed for a
+     * map layered over another and clipped (the historic compare). Costs a little performance.
+     */
+    overlay: Boolean = false,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -212,7 +220,10 @@ fun TrailMap(
         MapLibre.getInstance(context)
         // Slope tiles and the shared tile cache come from our own HTTP client.
         MapHttp.installInMapLibre(context)
-        MapView(context).apply { onCreate(null) }
+        val options = MapLibreMapOptions.createFromAttributes(context)
+            .textureMode(overlay)
+            .translucentTextureSurface(overlay)
+        MapView(context, options).apply { onCreate(null) }
     }
 
     LaunchedEffect(mapView, styleJson) {
@@ -222,7 +233,8 @@ fun TrailMap(
             map.uiSettings.apply {
                 isAttributionEnabled = false // our own attribution sheet credits every source
                 isLogoEnabled = false
-                isCompassEnabled = true
+                isCompassEnabled = !overlay
+                if (overlay) setAllGesturesEnabled(false)
                 compassGravity = Gravity.TOP or Gravity.END
                 val margin = with(density) { 16.dp.roundToPx() }
                 setCompassMargins(margin, compassTopMarginPx + margin, margin, margin)
@@ -268,6 +280,11 @@ fun TrailMap(
             controller.detach()
             mapView.onDestroy()
         }
+    }
+
+    DisposableEffect(controller, mapView) {
+        controller.view = mapView
+        onDispose { if (controller.view === mapView) controller.view = null }
     }
 
     AndroidView(factory = { mapView }, modifier = modifier)

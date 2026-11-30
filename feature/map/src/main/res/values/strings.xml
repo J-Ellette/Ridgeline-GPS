@@ -20,6 +20,11 @@
     <string name="layer_topo_description">USGS US Topo: contours, trails, streams and place names.</string>
     <string name="layer_aerial_name">Aerial</string>
     <string name="layer_aerial_description">USDA NAIP aerial photos, about 60 cm per pixel.</string>
+    <string name="layer_historic_name">Historic</string>
+    <string name="layer_historic_description">USGS topo maps from 1882 to 1960, the oldest for each place. Drag the divider to compare with today.</string>
+    <string name="map_historic_divider">Compare divider: drag to show more of the historic or today\'s map</string>
+    <string name="map_historic_sheet">%1$s · %2$d · 1:%3$s</string>
+    <string name="map_historic_none">No historic map here</string>
     <string name="layer_hillshade_name">Hillshade</string>
     <string name="layer_hillshade_description">Shaded relief from USGS 3DEP elevation data, to show the shape of the land.</string>
     <string name="layer_slope_name">Slope angle</string>
@@ -37,6 +42,8 @@
     <string name="attribution_usgs_body">US Topo basemap from the U.S. Geological Survey. Public domain.</string>
     <string name="attribution_aerial_title">Aerial imagery: USDA NAIP and USGS</string>
     <string name="attribution_aerial_body">National Agriculture Imagery Program photos from the USDA Farm Production and Conservation Business Center, served by USGS The National Map. Public domain.</string>
+    <string name="attribution_historic_title">Historic maps: USGS Historical Topographic Map Collection</string>
+    <string name="attribution_historic_body">Scanned USGS topographic maps, 1882–1960, cropped and joined by Ridgeline GPS. Public domain. Old maps show old trails, roads and names: don\'t navigate by them alone.</string>
     <string name="attribution_hillshade_title">Hillshade: USGS 3D Elevation Program</string>
     <string name="attribution_hillshade_body">Shaded relief from the USGS 3D Elevation Program, served by USGS The National Map. Public domain.</string>
     <string name="attribution_terrain_title">Slope and 3D terrain: Terrain Tiles</string>

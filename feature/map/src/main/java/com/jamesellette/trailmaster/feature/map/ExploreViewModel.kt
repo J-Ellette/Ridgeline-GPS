@@ -4,12 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
+import com.jamesellette.trailmaster.core.data.offline.TileNetwork
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.TrailRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.AccessTier
+import com.jamesellette.trailmaster.core.model.HistoricSheet
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.OfflineArea
 import com.jamesellette.trailmaster.core.model.Trail
@@ -17,7 +19,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -27,6 +31,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Where the map camera is; kept across tab switches and process death. */
 data class CameraSnapshot(val lat: Double, val lon: Double, val zoom: Double, val bearing: Double = 0.0)
@@ -38,6 +43,7 @@ class ExploreViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val offline: OfflineRegionRepository,
     entitlements: EntitlementRepository,
+    private val tileNetwork: TileNetwork,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -51,6 +57,18 @@ class ExploreViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** The chosen base map and overlays; null until preferences have loaded. */
+    private val _historicSheets = MutableStateFlow<List<HistoricSheet>>(emptyList())
+
+    /** The sheets in the historic overlay, loaded the first time it's shown (for the "which map is this" label). */
+    val historicSheets: StateFlow<List<HistoricSheet>> = _historicSheets.asStateFlow()
+
+    fun loadHistoricSheets() {
+        if (_historicSheets.value.isNotEmpty()) return
+        viewModelScope.launch {
+            _historicSheets.value = withContext(Dispatchers.IO) { tileNetwork.historicSheets() }
+        }
+    }
+
     /** What the account unlocks; the picker marks locked layers. */
     val tier: StateFlow<AccessTier> = entitlements.tier
 

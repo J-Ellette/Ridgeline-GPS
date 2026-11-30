@@ -155,6 +155,24 @@ object MapLayers {
         opacity = 0.5f,
     )
 
+    /** Our map host answers this reserved host on the device, from the historic topo archive. */
+    const val HISTORIC_HOST = "historic.ridgeline.invalid"
+
+    /**
+     * Historic USGS topo maps (Session 9C): for each place the oldest sheet from before 1960 at a
+     * hiking scale, cropped and joined into one overlay. Built by tools/mapbuild/historic.py, hosted on R2.
+     */
+    val HISTORIC = MapLayer(
+        id = "historic-topo",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(
+            TileBand("https://$HISTORIC_HOST/{z}/{x}/{y}.webp", minZoom = 8, maxZoom = 15, typicalTileBytes = 20_000),
+        ),
+        attribution = "USGS historic topos",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = true,
+    )
+
     /** Zoom at which public lands switch from the national overview to federal detail. */
     const val PUBLIC_LANDS_DETAIL_ZOOM = 8
 
@@ -202,7 +220,7 @@ object MapLayers {
     )
 
     /** Drawing order, bottom to top. */
-    val all: List<MapLayer> = listOf(OUTDOORS, TOPO, AERIAL, HILLSHADE, SLOPE, PUBLIC_LANDS, TRAILS)
+    val all: List<MapLayer> = listOf(OUTDOORS, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, TRAILS)
     val bases: List<MapLayer> = all.filter { it.kind == LayerKind.BASE }
     val overlays: List<MapLayer> = all.filter { it.kind == LayerKind.OVERLAY }
 

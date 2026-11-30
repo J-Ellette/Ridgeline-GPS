@@ -30,6 +30,7 @@
     <string name="offline_layer_outdoors">Outdoors</string>
     <string name="offline_layer_topo">Topo</string>
     <string name="offline_layer_aerial">Aerial</string>
+    <string name="offline_layer_historic">Historic maps</string>
     <string name="offline_layer_hillshade">Hillshade</string>
     <string name="offline_layer_slope">Slope angle</string>
     <string name="offline_layer_public_lands">Public lands</string>
