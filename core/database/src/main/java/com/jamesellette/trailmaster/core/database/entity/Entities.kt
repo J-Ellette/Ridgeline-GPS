@@ -191,6 +191,8 @@ data class OfflineRegionEntity(
     @ColumnInfo(name = "tile_count", defaultValue = "0") val tileCount: Long = 0,
     @ColumnInfo(name = "tiles_done", defaultValue = "0") val tilesDone: Long = 0,
     @ColumnInfo(name = "last_error") val lastError: String? = null,
+    // Added in version 3 (Session 9B).
+    @ColumnInfo(name = "map_version") val mapVersion: String? = null,
 )
 
 @Entity(tableName = "hazards", indices = [Index("lat", "lon"), Index("expires_at")])

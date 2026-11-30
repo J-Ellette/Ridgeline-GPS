@@ -31,6 +31,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 7. 3D terrain and route flyover | ✅ Done (Nov 29, 2026), emulator-verified | 3D view with real terrain (MapLibre GL JS in a WebView), slope-angle overlay in 2D and 3D, flyover of the sample route or any GPX file. APK: `dist\session-07-debug.apk`. |
 | 8. Offline downloads | ✅ Done (Nov 29, 2026), emulator-verified | Download a map area or a route corridor with chosen layers, elevation and zooms; size estimate; background download with pause/resume/update/delete. Works in flight mode in 2D and 3D. APK: `dist\session-08-debug.apk`. |
 | 9A. Ridgeline Outdoors map, part 1 | ✅ Done (Nov 29, 2026), emulator-verified | Our own OSM vector map (Colorado for now) built with Planetiler, hosted on Cloudflare R2, read by the app from a PMTiles archive; works in 2D, 3D and offline. APK: `dist\session-09a-debug.apk`. |
+| 9B. Ridgeline Outdoors map, part 2 | ✅ Done (Nov 29, 2026), emulator-verified | Full US map (7.8 GB) on R2; contours and hillshade from elevation on the phone, in the user's units; light, dark and sunlight styles; layer entitlements (Free/Pro); "map update available" for downloads. APK: `dist\session-09b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -481,17 +482,72 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
 
 **Goal:** make the map beautiful and useful for hikers, add historic topos, and prepare the slot for paid layers.
 
-- [ ] Cartography: the full Ridgeline Outdoors style, light and dark, readable in sunlight (Session 3's high-contrast mode)
+- [x] Cartography: the full Ridgeline Outdoors style, light and dark, readable in sunlight (Session 3's high-contrast mode)
   - trails coloured and dashed by difficulty and visibility; hiking routes highlighted; peaks with elevations; clear water and land cover
   - labels and icons tuned per zoom
-- [ ] Contours generated on the phone from the elevation tiles, like slope: vector contour lines and labels in the user's units (e.g. 40 ft or 20 m, with index lines every fifth), working anywhere elevation exists, including offline
-- [ ] Hillshade drawn from the elevation tiles by the map itself (sharper than the USGS raster, and works offline)
-- [ ] Full US build and upload; a monthly rebuild with a new version in the manifest; the app offers an update for downloaded regions
-- [ ] Historic USGS topo overlay with a swipe-compare slider
-- [ ] Layer entitlements: which layers a user and region may see and download (ready for a Pro tier and licensed layers); keys for any licensed provider come from our backend, never the app
+- [x] Contours generated on the phone from the elevation tiles, like slope: vector contour lines and labels in the user's units (e.g. 40 ft or 20 m, with index lines every fifth), working anywhere elevation exists, including offline
+- [x] Hillshade drawn from the elevation tiles by the map itself (sharper than the USGS raster, and works offline)
+- [x] Full US build and upload; a monthly rebuild with a new version in the manifest; the app offers an update for downloaded regions
+- [ ] ~~Historic USGS topo overlay with a swipe-compare slider~~: moved to Session 9C (no USGS tile service exists; it needs its own pipeline)
+- [x] Layer entitlements: which layers a user and region may see and download (ready for a Pro tier and licensed layers); keys for any licensed provider come from our backend, never the app
 
 **Delivers:** a distinctive, hiker-first map covering the US, historic topos, and an entitlement system.
 **Done when:** the US map shows contours in feet and metres to match the units setting, and a test entitlement can hide and show a layer.
+
+**Implemented:**
+- **Contours** ([Contours.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/terrain/Contours.kt)):
+  - traced on the phone by marching squares over a 257×257 elevation grid (the tile plus one row and column from its east and south neighbours, so lines join across tiles), simplified, and encoded as Mapbox Vector Tiles
+  - served from `contours.ridgeline.invalid/{ft|m}/{z}/{x}/{y}.mvt`
+  - intervals: zoom 11 every 200 ft or 100 m; zoom 12 every 100 ft or 50 m; zoom 13+ every 40 ft or 20 m, with index lines every 5th and labels on them
+  - work offline from downloaded elevation
+- **Hillshade** from the same elevation, drawn by MapLibre's hillshade layer in both renderers; downloading the Outdoors map now includes elevation automatically.
+- **Three palettes** ([OutdoorsStyle.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/OutdoorsStyle.kt)):
+  - Light
+  - Dark, following the app theme
+  - Sunlight, the high-contrast setting: white land, black text, stronger trail colours at 1.5× width, firmer contours
+  - the theme exposes `TrailTheme.appearance` for this
+- **Entitlements:**
+  - `AccessTier` (FREE, PRO) and `MapLayer.requiredTier` (everything is free today)
+  - `LayerSelection.allowedFor(tier)` keeps the saved choice but shows only what the account unlocks
+  - `EntitlementRepository` is Free for everyone until Play Billing in Session 27
+  - the picker shows "(Pro)" and disables locked layers, and downloads offer only unlocked layers
+- **Map versions:** the manifest is re-checked every 6 hours, so a new archive is picked up without a restart.
+  - Downloads record the map version they hold (Room v3, migration tested), and the Offline tab shows "A newer Outdoors map is available".
+- **US map:** `outdoors/us-2026-11.pmtiles`, 7.8 GB, built from Geofabrik's 12.3 GB US extract in 48.5 minutes on this laptop (6 GB heap), and published as the current map.
+- **Tests:**
+  - unit: `ContoursTest` (6), palette and style tests (2), the entitlement test, the Outdoors-implies-elevation planner test, and `MigrationTest` 2→3
+  - all instrumented tests still pass
+
+**Build notes:**
+- **Emulator checks:**
+  - contours and relief in feet ("6000", "5807 ft") and in metres ("1800", "1770 m", scale 1 km)
+  - the dark style in night mode
+  - the sunlight style with high contrast
+- **The US build's 16 errors** were peaks tagged with text elevations like "1234 m"; those 16 peaks were dropped. The schema now checks the format first; the next monthly build includes them.
+- **Map host:** `https://maps.ridgelinegps.com`, a custom domain on the R2 bucket (Nov 29); `ridgelinegps.com` is registered at Cloudflare.
+  - It's set in the repository's `gradle.properties` (`RIDGELINE_MAP_BASE_URL`) and the CI repository variable.
+  - It was checked on a fresh install at Yellowstone, outside the old Colorado build.
+  - The r2.dev address can be switched off; only debug APKs built before this change used it.
+- **R2 storage:** Colorado (0.25 GB) plus US (7.8 GB) is just under the 10 GB free tier. Delete old versions after each monthly publish, or expect about $0.015/GB-month beyond it.
+
+**Deferred:**
+- **Icons:** POIs use shapes from the bundled fonts (▲ ● ■ ◆ ◎); proper icons are a polish item for Session 25.
+- **Hiking route relations:** these need a Java Planetiler profile, which fits Session 10's trail pipeline.
+- **Automated monthly rebuild:** a cloud machine or larger CI runner runs `build.py us` + `publish.py us`; today it's run by hand.
+
+### Session 9C: Historic topo maps
+
+**Goal:** see the land as it was: historic USGS topos as an overlay, compared with today's map by swiping.
+
+USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheets, 1884–2006, public domain) as individual GeoTIFFs through topoView and The National Map, with no tile service. So, like the Outdoors map, we build our own.
+
+- [ ] Pipeline in tools/mapbuild: choose an edition per quad (e.g. the oldest 1:24,000 and 1:62,500), download GeoTIFFs from The National Map, reproject to Web Mercator, crop collars, and write a raster PMTiles per region to R2
+- [ ] Start with Colorado to size it (storage and processing), then the US
+- [ ] A historic overlay in the layer registry (offline-downloadable), with each sheet's name and year shown on tap
+- [ ] Swipe-compare slider between the historic overlay and the current map
+
+**Delivers:** historic topos for the US with a compare slider.
+**Done when:** swiping over Boulder compares the 1904 topo with today's map, online and offline.
 
 ## Phase 3: Trails, POIs and file import (Sessions 10–14)
 

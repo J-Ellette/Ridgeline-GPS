@@ -53,6 +53,7 @@ const val OFFLINE_NEW_AREA_TAG = "offline:new:area"
 const val OFFLINE_NEW_GPX_TAG = "offline:new:gpx"
 fun offlineRegionTag(id: Long) = "offline:region:$id"
 fun offlineRegionStatusTag(id: Long) = "offline:region:$id:status"
+fun offlineRegionUpdateTag(id: Long) = "offline:region:$id:update"
 
 private val GPX_TYPES = arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream")
 
@@ -66,6 +67,7 @@ fun OfflineScreen(
 ) {
     val regions by viewModel.regions.collectAsStateWithLifecycle()
     val gpxError by viewModel.gpxError.collectAsStateWithLifecycle()
+    val latestMapVersion by viewModel.latestMapVersion.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<OfflineRegion?>(null) }
     val openGpx = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -103,6 +105,8 @@ fun OfflineScreen(
             items(list.orEmpty(), key = { it.id }) { region ->
                 RegionCard(
                     region = region,
+                    updateAvailable = region.status == DownloadStatus.COMPLETE && region.mapVersion != null &&
+                        latestMapVersion != null && region.mapVersion != latestMapVersion,
                     onPause = { viewModel.pause(region.id) },
                     onResume = { viewModel.resume(region.id) },
                     onRefresh = { viewModel.refresh(region.id) },
@@ -162,6 +166,7 @@ fun OfflineScreen(
 @Composable
 private fun RegionCard(
     region: OfflineRegion,
+    updateAvailable: Boolean,
     onPause: () -> Unit,
     onResume: () -> Unit,
     onRefresh: () -> Unit,
@@ -184,6 +189,14 @@ private fun RegionCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (updateAvailable) {
+                Text(
+                    stringResource(R.string.offline_map_update),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag(offlineRegionUpdateTag(region.id)),
+                )
+            }
             region.lastError?.takeIf { region.status != DownloadStatus.COMPLETE }?.let {
                 Text(stringResource(R.string.offline_last_error, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }

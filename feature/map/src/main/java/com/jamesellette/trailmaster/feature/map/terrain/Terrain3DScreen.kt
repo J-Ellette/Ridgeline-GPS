@@ -51,6 +51,7 @@ import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 import com.jamesellette.trailmaster.feature.map.CameraSnapshot
 import com.jamesellette.trailmaster.feature.map.LayerPickerSheet
 import com.jamesellette.trailmaster.feature.map.MapStyle
+import com.jamesellette.trailmaster.feature.map.OutdoorsPalette
 import com.jamesellette.trailmaster.feature.map.R
 
 const val TERRAIN3D_SCREEN_TAG = "screen:terrain3d"
@@ -83,8 +84,11 @@ fun Terrain3DScreen(
     val background = MaterialTheme.colorScheme.surfaceContainer.toHex()
     val selection = layers ?: MapLayers.DEFAULT_SELECTION
     val units = TrailTheme.units.unitSystem
-    val styleJson = remember(selection, background, units) {
-        MapStyle.json(backgroundColor = background, casingColor = "#FFFFFF", selection = selection, terrain = true, units = units)
+    val palette = TrailTheme.appearance.let { OutdoorsPalette.of(it.dark, it.highContrast) }
+    val styleJson = remember(selection, background, units, palette) {
+        MapStyle.json(
+            backgroundColor = background, casingColor = "#FFFFFF", selection = selection, terrain = true, units = units, palette = palette,
+        )
     }
 
     // Send the route once both it and the map are ready.
@@ -150,11 +154,13 @@ fun Terrain3DScreen(
 
     val current = layers
     if (showLayers && current != null) {
+        val tier by viewModel.tier.collectAsStateWithLifecycle()
         LayerPickerSheet(
             selection = current,
             onSelectBase = viewModel::selectBase,
             onToggleOverlay = viewModel::toggleOverlay,
             onDismiss = { showLayers = false },
+            tier = tier,
         )
     }
 }

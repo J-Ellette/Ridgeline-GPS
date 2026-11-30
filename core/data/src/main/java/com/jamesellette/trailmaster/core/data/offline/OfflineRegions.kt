@@ -13,9 +13,11 @@ import com.jamesellette.trailmaster.core.model.OfflineRegion
 import com.jamesellette.trailmaster.core.model.OfflineRegionSpec
 import java.time.Clock
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 /** An area picked on the map or from a route, waiting for the user to choose what to download. */
 data class OfflineDraft(val name: String, val area: OfflineArea)
@@ -25,8 +27,11 @@ internal class RoomOfflineRegionRepository @Inject constructor(
     private val tiles: OfflineTileDao,
     private val scheduler: OfflineDownloadScheduler,
     private val handoff: OfflineHandoff,
+    private val network: TileNetwork,
     private val clock: Clock,
 ) : OfflineRegionRepository {
+    override suspend fun latestMapVersion(): String? = withContext(Dispatchers.IO) { network.outdoorsMapVersion() }
+
     override fun observeRegions() = dao.observeAll().map { list -> list.map { it.asModel() } }
     override fun observeRegion(id: Long) = dao.observe(id).map { it?.asModel() }
 

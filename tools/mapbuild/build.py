@@ -1,7 +1,7 @@
 """Builds the Ridgeline Outdoors map for one Geofabrik region.
 
     python tools/mapbuild/build.py colorado          # development
-    python tools/mapbuild/build.py us --memory 24g    # the full US (see README.md for disk and memory)
+    python tools/mapbuild/build.py us --memory 6g     # the full US (see README.md for disk and memory)
 
 Downloads Planetiler and the OSM extract into tools/mapbuild/work (checksums verified), then
 writes work/outdoors-<region>.pmtiles. Re-running skips downloads that are already there.

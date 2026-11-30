@@ -91,7 +91,7 @@ fun NewDownloadScreen(
         )
 
         Text(stringResource(R.string.offline_new_layers), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-        NewDownloadViewModel.offerableLayers.forEach { layer ->
+        viewModel.offerable.forEach { layer ->
             CheckRow(
                 label = layerName(layer.id),
                 checked = layer.id in choices.layerIds,

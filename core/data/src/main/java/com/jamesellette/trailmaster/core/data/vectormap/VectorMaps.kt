@@ -28,37 +28,66 @@ internal class VectorMapArchives(
 ) {
     private val lock = Any()
     private var reader: PmtilesReader? = null
+    private var archive: String? = null
+    private var version: String? = null
+    private var checkedAt = 0L
     private var failedAt = 0L
 
-    /** The reader for the current archive, or null if there's no map host or it can't be reached now. */
+    /**
+     * The reader for the current archive, or null if there's no map host or it can't be reached now.
+     * The manifest is checked again every few hours, so a monthly rebuild is picked up without a restart.
+     */
     fun reader(): PmtilesReader? = synchronized(lock) {
-        reader?.let { return it }
-        // Don't hammer the manifest while offline: try again after a pause.
-        if (System.currentTimeMillis() - failedAt < RETRY_AFTER_MS) return null
+        val now = System.currentTimeMillis()
+        val current = reader
+        if (current != null && now - checkedAt < RECHECK_AFTER_MS) return current
+        // Don't hammer the manifest while offline: try again after a pause, keeping any open archive.
+        if (now - failedAt < RETRY_AFTER_MS) return current
         val opened = runCatching { open() }.getOrNull()
-        if (opened == null) failedAt = System.currentTimeMillis() else reader = opened
+        if (opened == null) {
+            failedAt = now
+            return current
+        }
+        checkedAt = now
         opened
+    }
+
+    /** The current map version from the manifest (e.g. "2026-11"), or null if unknown. */
+    fun version(): String? {
+        reader()
+        return synchronized(lock) { version }
     }
 
     private fun open(): PmtilesReader? {
         // Debug builds can use a local archive pushed to the app's files (see tools/mapbuild/README.md).
         val local = File(context.filesDir, DEV_ARCHIVE)
         if (local.exists() && context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-            return PmtilesReader(FileRangeSource(local)).also { it.header() }
+            if (archive != local.path) {
+                reader = PmtilesReader(FileRangeSource(local)).also { it.header() }
+                archive = local.path
+                version = "dev"
+            }
+            return reader
         }
         if (baseUrl.isBlank()) return null
         val manifest = http.newCall(Request.Builder().url("$baseUrl/$MANIFEST").build()).execute().use { response ->
             if (!response.isSuccessful) throw IOException("Map manifest: HTTP ${response.code}")
             JSONObject(response.body?.string().orEmpty())
         }
-        val archiveUrl = "$baseUrl/${manifest.getString("archive")}"
-        return PmtilesReader(HttpRangeSource(http, archiveUrl)).also { it.header() }
+        val path = manifest.getString("archive")
+        if (path != archive || reader == null) {
+            reader = PmtilesReader(HttpRangeSource(http, "$baseUrl/$path")).also { it.header() }
+            archive = path
+            version = manifest.optString("version").ifBlank { null }
+        }
+        return reader
     }
 
     companion object {
         const val MANIFEST = "outdoors/manifest.json"
         const val DEV_ARCHIVE = "dev-outdoors.pmtiles"
         private const val RETRY_AFTER_MS = 30_000L
+        private const val RECHECK_AFTER_MS = 6 * 60 * 60 * 1000L
     }
 }
 

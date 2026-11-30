@@ -28,11 +28,13 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 2,
+    version = 3,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
         AutoMigration(from = 1, to = 2),
+        // Session 9B: which Ridgeline Outdoors map version an offline region holds.
+        AutoMigration(from = 2, to = 3),
     ],
     entities = [
         TrailEntity::class,

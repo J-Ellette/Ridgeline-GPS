@@ -13,6 +13,7 @@
     <string name="map_layers_base">Map type</string>
     <string name="map_layers_overlays">Overlays</string>
     <string name="map_layers_scale_aware">Switches to detailed data from zoom %1$d.</string>
+    <string name="map_layer_locked">%1$s (Pro)</string>
     <string name="layer_outdoors_name">Outdoors</string>
     <string name="layer_outdoors_description">Ridgeline\'s own map: trails coloured by difficulty, peaks with elevations, water sources, campsites and public land.</string>
     <string name="layer_topo_name">Topo</string>

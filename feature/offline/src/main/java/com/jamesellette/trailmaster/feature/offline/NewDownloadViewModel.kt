@@ -3,8 +3,10 @@ package com.jamesellette.trailmaster.feature.offline
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
+import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.OfflinePlan
 import com.jamesellette.trailmaster.core.model.OfflinePlanner
@@ -37,7 +39,11 @@ data class DownloadChoices(
 class NewDownloadViewModel @Inject constructor(
     private val repository: OfflineRegionRepository,
     private val preferences: UserPreferencesRepository,
+    private val entitlements: EntitlementRepository,
 ) : ViewModel() {
+    /** Layers this account may download (Pro-only layers need Pro). */
+    val offerable: List<MapLayer> get() = offerableLayers.filter { it.availableTo(entitlements.tier.value) }
+
     /** Captured once: the screen works on this area even if another draft is set meanwhile. */
     val draft: OfflineDraft? = repository.draft.value
 
@@ -62,7 +68,7 @@ class NewDownloadViewModel @Inject constructor(
         // Start from the layers the map is showing, so the download looks like the map.
         viewModelScope.launch {
             val shown = preferences.preferences.first().mapLayers.layers
-                .filter { it in offerableLayers }
+                .filter { it in offerable }
                 .map { it.id }
                 .toSet()
             if (shown.isNotEmpty()) _choices.update { it.copy(layerIds = shown) }

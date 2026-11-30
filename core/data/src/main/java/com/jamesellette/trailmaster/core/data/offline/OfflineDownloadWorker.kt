@@ -23,6 +23,7 @@ import com.jamesellette.trailmaster.core.database.TileEntity
 import com.jamesellette.trailmaster.core.database.asModel
 import com.jamesellette.trailmaster.core.database.dao.OfflineRegionDao
 import com.jamesellette.trailmaster.core.model.DownloadStatus
+import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.OfflinePlanner
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -128,6 +129,9 @@ class OfflineDownloadWorker @AssistedInject constructor(
         regions.setCounts(regionId, tiles.doneCount(regionId), tiles.regionBytes(regionId))
         return when {
             remaining == 0 -> {
+                if (MapLayers.OUTDOORS.id in region.layerIds) {
+                    regions.setMapVersion(regionId, withContext(Dispatchers.IO) { network.outdoorsMapVersion() })
+                }
                 regions.setStatus(regionId, DownloadStatus.COMPLETE, null, clock.instant())
                 Result.success()
             }

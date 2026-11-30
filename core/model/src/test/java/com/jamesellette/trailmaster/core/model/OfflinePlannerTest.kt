@@ -74,6 +74,13 @@ class OfflinePlannerTest {
     }
 
     @Test
+    fun outdoorsBringsElevationForReliefAndContours() {
+        val plan = OfflinePlanner.plan(spec(layers = setOf(MapLayers.OUTDOORS.id), zooms = 10..16))
+        assertEquals(listOf(MapLayers.OUTDOORS.id, ELEVATION_SOURCE_ID), plan.sources.map { it.layerId })
+        assertEquals(10..14, plan.sources[0].zooms) // vector tiles stop at 14 and stay sharp beyond
+    }
+
+    @Test
     fun urlsMatchTheCount() {
         val s = spec(layers = setOf(MapLayers.TOPO.id, MapLayers.HILLSHADE.id), elevation = true, zooms = 11..13)
         val urls = OfflinePlanner.urls(s).toList()

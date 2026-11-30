@@ -177,10 +177,12 @@ fun ExploreScreen(
     }
 
     val units = TrailTheme.units.unitSystem
+    val appearance = TrailTheme.appearance
     val styleJson = MapStyle.json(
         backgroundColor = MaterialTheme.colorScheme.surfaceContainer.toHex(),
         casingColor = "#FFFFFF",
         units = units,
+        palette = OutdoorsPalette.of(appearance.dark, appearance.highContrast),
     )
 
     Box(modifier.fillMaxSize().testTag(EXPLORE_SCREEN_TAG)) {
@@ -292,11 +294,13 @@ fun ExploreScreen(
 
     val selection = layers
     if (showLayers && selection != null) {
+        val tier by viewModel.tier.collectAsStateWithLifecycle()
         LayerPickerSheet(
             selection = selection,
             onSelectBase = viewModel::selectBase,
             onToggleOverlay = viewModel::toggleOverlay,
             onDismiss = { showLayers = false },
+            tier = tier,
         )
     }
     if (showAttribution) {

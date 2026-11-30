@@ -20,7 +20,7 @@ Geofabrik's checksums are verified.
 | Region | OSM extract | Result | Time on a laptop | Heap |
 | --- | --- | --- | --- | --- |
 | Colorado | 390 MB | 248 MB | about 2.5 min | 6 GB |
-| US (estimate) | about 10 GB | 10–15 GB | 1–2 h | 24 GB+, with 60 GB of free disk |
+| US | 12.3 GB | 7.8 GB | 48.5 min (16 GB RAM laptop) | 6 GB, with about 40 GB of free disk |
 
 Don't pass `--nodemap-type=array` on Windows: Windows has no sparse files, so it writes a real
 ~90 GB file.
@@ -38,7 +38,8 @@ python tools/mapbuild/publish.py colorado
 This uploads `outdoors/<region>-<YYYY-MM>.pmtiles`, then replaces `outdoors/manifest.json`, which the
 app reads to find the current file. Credentials (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
 `R2_SECRET_ACCESS_KEY`) come from the environment or `~/.gradle/gradle.properties` and are never
-printed. The app's map host is `R2_PUBLIC_URL` (or `RIDGELINE_MAP_BASE_URL`), read at build time.
+printed. The app's map host, `https://maps.ridgelinegps.com` (a custom domain on the bucket), is set as
+`RIDGELINE_MAP_BASE_URL` in the repository's `gradle.properties` and read at build time.
 
 ## Try a build on the emulator without uploading
 

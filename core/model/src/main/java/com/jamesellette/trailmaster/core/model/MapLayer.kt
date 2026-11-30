@@ -1,5 +1,11 @@
 package com.jamesellette.trailmaster.core.model
 
+/**
+ * What a user's account unlocks. Ordered: a higher tier includes everything below it. Which
+ * features are Pro is decided later (Session 27); licensed layers will need [PRO].
+ */
+enum class AccessTier { FREE, PRO }
+
 /** A base map replaces the whole picture; overlays draw on top of it and can be combined. */
 enum class LayerKind { BASE, OVERLAY }
 
@@ -53,8 +59,12 @@ data class MapLayer(
     /** May be saved for offline use (Session 8): the provider's terms allow storing tiles. */
     val offlineAllowed: Boolean,
     val opacity: Float = 1f,
+    /** The tier needed to show or download this layer. */
+    val requiredTier: AccessTier = AccessTier.FREE,
 ) {
     val isScaleAware: Boolean get() = bands.size > 1
+
+    fun availableTo(tier: AccessTier): Boolean = tier >= requiredTier
 }
 
 /** The layers the app ships with. Every source is US government open data or our own. */
@@ -208,6 +218,18 @@ data class LayerSelection(val baseId: String, val overlayIds: Set<String>) {
         baseId = MapLayers.byId(baseId)?.takeIf { it.kind == LayerKind.BASE }?.id ?: MapLayers.DEFAULT_SELECTION.baseId,
         overlayIds = overlayIds.filterTo(mutableSetOf()) { MapLayers.byId(it)?.kind == LayerKind.OVERLAY },
     )
+
+    /**
+     * The selection limited to what [tier] unlocks: a locked base falls back to the default, locked
+     * overlays are left out. The saved choice is kept, so upgrading brings the layers back.
+     */
+    fun allowedFor(tier: AccessTier, layers: List<MapLayer> = MapLayers.all): LayerSelection {
+        fun allowed(id: String) = layers.firstOrNull { it.id == id }?.availableTo(tier) == true
+        return LayerSelection(
+            baseId = baseId.takeIf { allowed(it) } ?: MapLayers.DEFAULT_SELECTION.baseId,
+            overlayIds = overlayIds.filterTo(mutableSetOf()) { allowed(it) },
+        )
+    }
 
     /** Active layers in drawing order. */
     val layers: List<MapLayer>

@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
+import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.model.OfflineArea
@@ -12,6 +13,7 @@ import com.jamesellette.trailmaster.feature.map.R
 import com.jamesellette.trailmaster.core.model.GpxFormatException
 import com.jamesellette.trailmaster.core.model.GpxParser
 import com.jamesellette.trailmaster.core.model.GpxRoute
+import com.jamesellette.trailmaster.core.model.AccessTier
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -22,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -40,13 +43,18 @@ sealed interface FlyoverRoute {
 class Terrain3DViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val offline: OfflineRegionRepository,
+    entitlements: EntitlementRepository,
     @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     /** The same layer choice as the 2D map. */
-    val layers: StateFlow<LayerSelection?> = preferences.preferences
-        .map { it.mapLayers }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    /** What the account unlocks; the picker marks locked layers. */
+    val tier: StateFlow<AccessTier> = entitlements.tier
+
+    /** The saved choice, limited to the layers this account may see. */
+    val layers: StateFlow<LayerSelection?> = combine(preferences.preferences, entitlements.tier) { prefs, tier ->
+        prefs.mapLayers.allowedFor(tier)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _route = MutableStateFlow<FlyoverRoute>(FlyoverRoute.None)
     val route: StateFlow<FlyoverRoute> = _route.asStateFlow()

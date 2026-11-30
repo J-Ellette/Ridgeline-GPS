@@ -5,6 +5,7 @@ import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.UnitSystem
+import com.jamesellette.trailmaster.feature.map.terrain.ContourIntervals
 
 /**
  * The map style: every layer in [MapLayers] is built in, hidden, and the layer switcher only
@@ -16,6 +17,7 @@ internal object MapStyle {
     const val TRAILS_LAYER = "trails-line"
     const val DEM_SOURCE = "terrain-dem"
     const val ROUTE_SOURCE = "route"
+    const val CONTOUR_SOURCE = "contours"
     const val TERRAIN_EXAGGERATION = 1.3
 
     const val MAX_ZOOM = 19.0
@@ -46,6 +48,7 @@ internal object MapStyle {
         selection: LayerSelection? = null,
         terrain: Boolean = false,
         units: UnitSystem = UnitSystem.IMPERIAL,
+        palette: OutdoorsPalette = OutdoorsPalette.LIGHT,
     ): String {
         fun visibility(layer: MapLayer) =
             if (selection != null && (layer.id == selection.baseId || layer.id in selection.overlayIds)) "visible" else "none"
@@ -67,11 +70,21 @@ internal object MapStyle {
                 }
             }
             add(""""$TRAILS_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
-            if (terrain) {
+            // Elevation feeds 3D terrain and the Outdoors map's hillshade; contours are traced from it on the phone.
+            val outdoors = layers.any { it.bands.firstOrNull()?.vector == true }
+            if (terrain || outdoors) {
                 add(
                     """"$DEM_SOURCE": { "type": "raster-dem", "encoding": "terrarium", "tiles": [${jsonString(MapLayers.TERRAIN_DEM_TILES)}], """ +
                         """"tileSize": 256, "minzoom": 0, "maxzoom": ${MapLayers.DEM_MAX_ZOOM}, "attribution": ${jsonString(MapLayers.TERRAIN_ATTRIBUTION)} }""",
                 )
+            }
+            if (outdoors) {
+                add(
+                    """"$CONTOUR_SOURCE": { "type": "vector", "tiles": [${jsonString(OutdoorsStyle.contourTiles(units))}], """ +
+                        """"minzoom": ${ContourIntervals.MIN_ZOOM}, "maxzoom": ${MapLayers.DEM_MAX_ZOOM} }""",
+                )
+            }
+            if (terrain) {
                 add(""""$ROUTE_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             }
         }
@@ -81,8 +94,8 @@ internal object MapStyle {
             add("""{ "id": "background", "type": "background", "paint": { "background-color": "$backgroundColor" } }""")
             layers.forEach { layer ->
                 if (layer.bands.firstOrNull()?.vector == true) {
-                    addAll(OutdoorsStyle.base(layer.id, "${layer.id}-0", visibility(layer)))
-                    labelLayers += OutdoorsStyle.labels(layer.id, "${layer.id}-0", visibility(layer), units)
+                    addAll(OutdoorsStyle.base(layer.id, "${layer.id}-0", DEM_SOURCE, CONTOUR_SOURCE, visibility(layer), palette))
+                    labelLayers += OutdoorsStyle.labels(layer.id, "${layer.id}-0", CONTOUR_SOURCE, visibility(layer), units, palette)
                 } else if (layer.bands.isEmpty()) {
                     add(trailLayer(TRAILS_CASING_LAYER, TRAILS_SOURCE, casingColor.let { "\"$it\"" }, "8, 3, 14, 7, 18, 12", visibility(layer)))
                     add(trailLayer(TRAILS_LAYER, TRAILS_SOURCE, """["get", "color"]""", "8, 1.5, 14, 4, 18, 8", visibility(layer)))

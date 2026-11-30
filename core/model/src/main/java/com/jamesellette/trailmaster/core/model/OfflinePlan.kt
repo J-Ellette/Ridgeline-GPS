@@ -98,8 +98,9 @@ object OfflinePlanner {
                         add(PlannedSource(layer.id, band.url, zooms, count, count * band.typicalTileBytes))
                     }
                 }
-            // Slope is shaded on the phone from elevation, so choosing it means downloading elevation.
-            if (spec.includeElevation || MapLayers.SLOPE.id in spec.layerIds) {
+            // Slope, and the Outdoors map's hillshade and contours, come from elevation on the phone,
+            // so choosing them means downloading elevation.
+            if (spec.includeElevation || MapLayers.SLOPE.id in spec.layerIds || MapLayers.OUTDOORS.id in spec.layerIds) {
                 val top = min(spec.maxZoom, MapLayers.DEM_MAX_ZOOM)
                 val zooms = if (spec.minZoom <= top) spec.minZoom..top else null
                 val count = zooms?.sumOf { tileCount(spec.area, it) } ?: 0L

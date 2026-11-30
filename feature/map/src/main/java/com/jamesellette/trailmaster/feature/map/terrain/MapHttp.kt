@@ -5,6 +5,7 @@ import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.jamesellette.trailmaster.core.model.MapLayers
+import com.jamesellette.trailmaster.core.model.UnitSystem
 import java.io.ByteArrayOutputStream
 import android.net.ConnectivityManager
 import android.net.Network
@@ -40,6 +41,7 @@ internal object MapHttp {
         return network.newBuilder()
             .addInterceptor(GlyphInterceptor(context.assets))
             .addInterceptor(SlopeTileInterceptor(network))
+            .addInterceptor(ContourTileInterceptor(network))
             .build()
     }
 
@@ -138,6 +140,71 @@ internal class SlopeTileInterceptor(private val network: OkHttpClient) : Interce
     }
 }
 
+/**
+ * Answers `https://contours.ridgeline.invalid/{ft|m}/{z}/{x}/{y}.mvt` with contour lines traced on
+ * the phone from the elevation tile (plus its east and south neighbours, so lines join across tiles).
+ */
+internal class ContourTileInterceptor(private val network: OkHttpClient) : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        if (request.url.host != CONTOUR_HOST) return chain.proceed(request)
+        val s = request.url.pathSegments
+        val units = when (s.getOrNull(0)) {
+            "ft" -> UnitSystem.IMPERIAL
+            "m" -> UnitSystem.METRIC
+            else -> null
+        }
+        val tile = SlopeTiles.parse(s.drop(1).mapIndexed { i, part -> if (i == 2) part.removeSuffix(".mvt") else part })
+        val interval = tile?.let { units?.let { u -> ContourIntervals.forZoom(it.z, u) } }
+        if (units == null || tile == null || interval == null) return empty(request, 204)
+        val grid = ContourGrid.load(network, tile) ?: return empty(request, 503)
+        val lines = ContourGenerator.lines(grid, SlopeShader.TILE_SIZE, interval, ContourIntervals.metersPerUnit(units))
+        return Response.Builder()
+            .request(request)
+            .protocol(Protocol.HTTP_1_1)
+            .code(200)
+            .message("OK")
+            .header("Cache-Control", "public, max-age=2592000")
+            .body(MvtEncoder.encode("contour", lines).toResponseBody(MVT))
+            .build()
+    }
+
+    private fun empty(request: Request, code: Int) = Response.Builder()
+        .request(request)
+        .protocol(Protocol.HTTP_1_1)
+        .code(code)
+        .message(if (code < 300) "No contours" else "Elevation unavailable")
+        .body(ByteArray(0).toResponseBody(MVT))
+        .build()
+
+    private companion object {
+        const val CONTOUR_HOST = "contours.ridgeline.invalid"
+        val MVT = "application/vnd.mapbox-vector-tile".toMediaType()
+    }
+}
+
+/** A (size + 1)² elevation grid: the tile plus the first column and row of its east and south neighbours. */
+internal object ContourGrid {
+    fun load(network: OkHttpClient, tile: SlopeTiles.Tile): FloatArray? {
+        val size = SlopeShader.TILE_SIZE
+        val n = 1 shl tile.z
+        val main = SlopeTiles.elevations(network, tile) ?: return null
+        val east = SlopeTiles.elevations(network, tile.copy(x = (tile.x + 1) % n))
+        val south = if (tile.y + 1 < n) SlopeTiles.elevations(network, tile.copy(y = tile.y + 1)) else null
+        val corner = if (tile.y + 1 < n) SlopeTiles.elevations(network, SlopeTiles.Tile(tile.z, (tile.x + 1) % n, tile.y + 1)) else null
+        val w = size + 1
+        val grid = FloatArray(w * w)
+        for (j in 0 until size) {
+            System.arraycopy(main, j * size, grid, j * w, size)
+            // A missing neighbour repeats the edge: lines stop at the tile edge instead of failing.
+            grid[j * w + size] = east?.get(j * size) ?: main[j * size + size - 1]
+        }
+        for (i in 0 until size) grid[size * w + i] = south?.get(i) ?: main[(size - 1) * size + i]
+        grid[size * w + size] = corner?.get(0) ?: grid[(size - 1) * w + size]
+        return grid
+    }
+}
+
 internal object SlopeTiles {
     data class Tile(val z: Int, val x: Int, val y: Int)
 
@@ -150,8 +217,8 @@ internal object SlopeTiles {
         return if (z in 0..MapLayers.DEM_MAX_ZOOM && x in 0 until n && y in 0 until n) Tile(z, x, y) else null
     }
 
-    /** The slope PNG for [tile], or null if the elevation tile couldn't be fetched or read. */
-    fun render(network: OkHttpClient, tile: Tile): ByteArray? {
+    /** Elevations in metres for [tile] (row-major, 256 × 256), or null if the elevation tile is unavailable. */
+    fun elevations(network: OkHttpClient, tile: Tile): FloatArray? {
         val url = MapLayers.TERRAIN_DEM_TILES
             .replace("{z}", tile.z.toString())
             .replace("{x}", tile.x.toString())
@@ -166,7 +233,14 @@ internal object SlopeTiles {
         if (dem.width != size || dem.height != size) return null
         val rgb = IntArray(size * size).also { dem.getPixels(it, 0, size, 0, 0, size, size) }
         dem.recycle()
-        val shaded = SlopeShader.shade(SlopeShader.decodeTerrarium(rgb), tile.z, tile.y)
+        return SlopeShader.decodeTerrarium(rgb)
+    }
+
+    /** The slope PNG for [tile], or null if the elevation tile couldn't be fetched or read. */
+    fun render(network: OkHttpClient, tile: Tile): ByteArray? {
+        val elevation = elevations(network, tile) ?: return null
+        val size = SlopeShader.TILE_SIZE
+        val shaded = SlopeShader.shade(elevation, tile.z, tile.y)
         val out = Bitmap.createBitmap(shaded, size, size, Bitmap.Config.ARGB_8888)
         return ByteArrayOutputStream().use { stream ->
             out.compress(Bitmap.CompressFormat.PNG, 100, stream)

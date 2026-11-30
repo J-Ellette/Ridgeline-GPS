@@ -190,6 +190,9 @@ interface OfflineRegionDao {
     @Query("UPDATE offline_regions SET tiles_done = :tilesDone, downloaded_bytes = :downloadedBytes WHERE id = :id")
     suspend fun setCounts(id: Long, tilesDone: Long, downloadedBytes: Long)
 
+    @Query("UPDATE offline_regions SET map_version = :version WHERE id = :id")
+    suspend fun setMapVersion(id: Long, version: String?)
+
     @Query(
         """
         UPDATE offline_regions

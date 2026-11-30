@@ -120,6 +120,8 @@ data class OfflineRegion(
     val tilesDone: Long = 0,
     /** Why the last download attempt stopped, if it failed. */
     val lastError: String? = null,
+    /** The Ridgeline Outdoors map version this region holds (e.g. "2026-11"), if it includes that map. */
+    val mapVersion: String? = null,
 ) {
     val area: OfflineArea
         get() = corridor?.takeIf { it.size >= 2 }?.let { OfflineArea.Corridor(it, corridorBufferMeters) }

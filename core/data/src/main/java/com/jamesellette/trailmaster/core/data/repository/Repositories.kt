@@ -81,6 +81,9 @@ interface OfflineRegionRepository {
     val selectingArea: StateFlow<Boolean>
     fun setSelectingArea(active: Boolean)
 
+    /** The Ridgeline Outdoors map version on our host now, or null if unknown (e.g. offline). */
+    suspend fun latestMapVersion(): String?
+
     /** "Show on map": the Explore map moves here, then clears it. */
     val focus: StateFlow<BoundingBox?>
     fun showOnMap(bounds: BoundingBox?)

@@ -4,10 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
+import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.TrailRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.AccessTier
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.OfflineArea
 import com.jamesellette.trailmaster.core.model.Trail
@@ -18,6 +20,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -34,6 +37,7 @@ class ExploreViewModel @Inject constructor(
     repository: TrailRepository,
     private val preferences: UserPreferencesRepository,
     private val offline: OfflineRegionRepository,
+    entitlements: EntitlementRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -47,9 +51,13 @@ class ExploreViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** The chosen base map and overlays; null until preferences have loaded. */
-    val layers: StateFlow<LayerSelection?> = preferences.preferences
-        .map { it.mapLayers }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    /** What the account unlocks; the picker marks locked layers. */
+    val tier: StateFlow<AccessTier> = entitlements.tier
+
+    /** The saved choice, limited to the layers this account may see. */
+    val layers: StateFlow<LayerSelection?> = combine(preferences.preferences, entitlements.tier) { prefs, tier ->
+        prefs.mapLayers.allowedFor(tier)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The "pick an area to download" frame is showing (started from the Offline tab). */
     val selectingArea: StateFlow<Boolean> get() = offline.selectingArea

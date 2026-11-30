@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.jamesellette.trailmaster.core.model.AccessTier
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
@@ -102,6 +103,7 @@ internal fun LayerPickerSheet(
     onSelectBase: (String) -> Unit,
     onToggleOverlay: (String) -> Unit,
     onDismiss: () -> Unit,
+    tier: AccessTier = AccessTier.FREE,
 ) {
     TrailMasterBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         BottomSheetBody(title = stringResource(R.string.map_layers_title), modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -110,8 +112,10 @@ internal fun LayerPickerSheet(
                 LayerTile(
                     layer = layer,
                     selected = layer.id == selection.baseId,
+                    locked = !layer.availableTo(tier),
                     modifier = Modifier.selectable(
                         selected = layer.id == selection.baseId,
+                        enabled = layer.availableTo(tier),
                         role = Role.RadioButton,
                         onClick = { onSelectBase(layer.id) },
                     ),
@@ -122,8 +126,10 @@ internal fun LayerPickerSheet(
                 LayerTile(
                     layer = layer,
                     selected = layer.id in selection.overlayIds,
+                    locked = !layer.availableTo(tier),
                     modifier = Modifier.toggleable(
                         value = layer.id in selection.overlayIds,
+                        enabled = layer.availableTo(tier),
                         role = Role.Checkbox,
                         onValueChange = { onToggleOverlay(layer.id) },
                     ),
@@ -163,7 +169,7 @@ private fun LayerRow(layers: List<MapLayer>, tile: @Composable (MapLayer) -> Uni
 private const val TILES_PER_ROW = 3
 
 @Composable
-private fun LayerTile(layer: MapLayer, selected: Boolean, modifier: Modifier = Modifier) {
+private fun LayerTile(layer: MapLayer, selected: Boolean, locked: Boolean = false, modifier: Modifier = Modifier) {
     val shape = MaterialTheme.shapes.medium
     Column(
         modifier = modifier.testTag(layerTag(layer.id)).padding(vertical = Spacing.xs),
@@ -197,9 +203,13 @@ private fun LayerTile(layer: MapLayer, selected: Boolean, modifier: Modifier = M
             }
         }
         Text(
-            stringResource(layer.ui.name),
+            if (locked) stringResource(R.string.map_layer_locked, stringResource(layer.ui.name)) else stringResource(layer.ui.name),
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            color = when {
+                locked -> MaterialTheme.colorScheme.onSurfaceVariant
+                selected -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurface
+            },
             textAlign = TextAlign.Center,
         )
     }

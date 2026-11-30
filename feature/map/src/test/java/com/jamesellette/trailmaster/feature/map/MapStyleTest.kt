@@ -77,4 +77,26 @@ class MapStyleTest {
             .map { style.indexOf("\"id\": \"$it\"") }
         assertEquals(positions.sorted(), positions)
     }
+
+    @Test
+    fun everyPaletteBuildsTheSameLayersInItsOwnColours() {
+        val styles = listOf(OutdoorsPalette.LIGHT, OutdoorsPalette.DARK, OutdoorsPalette.SUNLIGHT).map { palette ->
+            palette to MapStyle.json("#EEEEEE", "#FFFFFF", palette = palette)
+        }
+        val ids = styles.map { (_, json) -> Regex("\"id\": \"([^\"]+)\"").findAll(json).map { it.groupValues[1] }.toList() }
+        assertEquals(ids[0], ids[1])
+        assertEquals(ids[0], ids[2])
+        styles.forEach { (palette, json) -> assertTrue(json.contains(palette.land) && json.contains(palette.trailMountain)) }
+        assertTrue(OutdoorsPalette.of(dark = false, highContrast = true) == OutdoorsPalette.SUNLIGHT)
+        assertTrue(OutdoorsPalette.of(dark = true, highContrast = false) == OutdoorsPalette.DARK)
+    }
+
+    @Test
+    fun outdoorsStyleHasReliefContoursAndGlyphs() {
+        val style = MapStyle.json("#EEEEEE", "#FFFFFF", units = com.jamesellette.trailmaster.core.model.UnitSystem.METRIC)
+        assertTrue(style.contains("\"type\": \"hillshade\""))
+        assertTrue(style.contains("https://contours.ridgeline.invalid/m/{z}/{x}/{y}.mvt"))
+        assertTrue(style.contains(OutdoorsStyle.GLYPHS_URL))
+        assertTrue(style.contains("\"type\": \"raster-dem\""))
+    }
 }

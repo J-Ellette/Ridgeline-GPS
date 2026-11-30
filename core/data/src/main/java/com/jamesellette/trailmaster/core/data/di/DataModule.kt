@@ -1,5 +1,7 @@
 package com.jamesellette.trailmaster.core.data.di
 
+import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
+import com.jamesellette.trailmaster.core.data.repository.FreeTierEntitlements
 import com.jamesellette.trailmaster.core.data.repository.HazardRepository
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.PoiRepository
@@ -29,6 +31,7 @@ internal abstract class DataModule {
     @Binds @Singleton abstract fun recordings(impl: RoomRecordingRepository): RecordingRepository
     @Binds @Singleton abstract fun offlineRegions(impl: RoomOfflineRegionRepository): OfflineRegionRepository
     @Binds @Singleton abstract fun hazards(impl: RoomHazardRepository): HazardRepository
+    @Binds @Singleton abstract fun entitlements(impl: FreeTierEntitlements): EntitlementRepository
 
     companion object {
         /** Injectable so tests can fix the time. */

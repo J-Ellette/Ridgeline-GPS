@@ -43,7 +43,11 @@ class TileNetwork @Inject constructor(
         .addInterceptor(userAgent)
         .build()
 
-    private val vectorTiles = VectorTileInterceptor(VectorMapArchives(context, rangeClient))
+    private val archives = VectorMapArchives(context, rangeClient)
+    private val vectorTiles = VectorTileInterceptor(archives)
+
+    /** The Ridgeline Outdoors map version on our host. Blocking (may read the manifest): call off the main thread. */
+    fun outdoorsMapVersion(): String? = archives.version()
 
     val mapClient: OkHttpClient = OkHttpClient.Builder()
         // MapLibre's own client allows 20 requests per host; OkHttp's default of 5 starves tile loading.

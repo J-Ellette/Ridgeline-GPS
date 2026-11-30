@@ -14,6 +14,7 @@
     <string name="offline_status_failed">Download stopped at %1$d%%</string>
     <string name="offline_status_ready">Ready offline · updated %1$s</string>
     <string name="offline_contents">%1$s · zoom %2$d–%3$d</string>
+    <string name="offline_map_update">A newer Outdoors map is available: tap Update to download it.</string>
     <string name="offline_last_error">Last problem: %1$s</string>
 
     <string name="offline_show_on_map">Show on map</string>

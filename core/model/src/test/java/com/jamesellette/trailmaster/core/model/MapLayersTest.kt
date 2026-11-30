@@ -46,6 +46,23 @@ class MapLayersTest {
     }
 
     @Test
+    fun entitlementHidesAndShowsALockedLayer() {
+        // A test layer that needs Pro, alongside the real ones.
+        val premium = MapLayer(
+            id = "premium-test", kind = LayerKind.OVERLAY, bands = MapLayers.HILLSHADE.bands, attribution = "Test",
+            license = LayerLicense.PUBLIC_DOMAIN, offlineAllowed = false, requiredTier = AccessTier.PRO,
+        )
+        val layers = MapLayers.all + premium
+        val chosen = LayerSelection(MapLayers.TOPO.id, setOf(premium.id, MapLayers.TRAILS.id))
+        assertFalse(premium.availableTo(AccessTier.FREE))
+        assertTrue(premium.availableTo(AccessTier.PRO))
+        assertEquals(setOf(MapLayers.TRAILS.id), chosen.allowedFor(AccessTier.FREE, layers).overlayIds)
+        assertEquals(setOf(premium.id, MapLayers.TRAILS.id), chosen.allowedFor(AccessTier.PRO, layers).overlayIds)
+        // Every shipped layer is free today.
+        assertTrue(MapLayers.all.all { it.availableTo(AccessTier.FREE) })
+    }
+
+    @Test
     fun sanitizeDropsUnknownAndMisplacedIds() {
         val messy = LayerSelection(baseId = MapLayers.HILLSHADE.id, overlayIds = setOf("gone", MapLayers.AERIAL.id, MapLayers.TRAILS.id))
         assertEquals(LayerSelection(MapLayers.TOPO.id, setOf(MapLayers.TRAILS.id)), messy.sanitized())

@@ -18,6 +18,11 @@ val LocalTrailColors = staticCompositionLocalOf { LightTrailColors }
 val LocalStatTypography = staticCompositionLocalOf { TrailStatTypography }
 val LocalUnitFormatter = staticCompositionLocalOf { UnitFormatter() }
 
+/** Which theme is showing, for things that draw their own colours (the map style). */
+data class ThemeAppearance(val dark: Boolean, val highContrast: Boolean)
+
+val LocalThemeAppearance = staticCompositionLocalOf { ThemeAppearance(dark = false, highContrast = false) }
+
 /**
  * App theme. Wallpaper-based (dynamic) colour is deliberately not used, so map overlays and
  * difficulty colours look the same on every phone.
@@ -44,6 +49,7 @@ fun TrailMasterTheme(
         LocalTrailColors provides trailColors,
         LocalStatTypography provides TrailStatTypography,
         LocalUnitFormatter provides formatter,
+        LocalThemeAppearance provides ThemeAppearance(darkTheme, highContrast),
     ) {
         MaterialTheme(colorScheme = colorScheme, typography = TrailTypography, content = content)
     }
@@ -68,4 +74,6 @@ object TrailTheme {
         @Composable @ReadOnlyComposable get() = LocalStatTypography.current
     val units: UnitFormatter
         @Composable @ReadOnlyComposable get() = LocalUnitFormatter.current
+    val appearance: ThemeAppearance
+        @Composable @ReadOnlyComposable get() = LocalThemeAppearance.current
 }

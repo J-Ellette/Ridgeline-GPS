@@ -52,6 +52,28 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version2To3_addsMapVersion() {
+        helper.createDatabase(2).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO offline_regions (id, name, south, west, north, east, min_zoom, max_zoom, layer_ids, status,
+                    size_bytes, downloaded_bytes, trail_id, created_at, updated_at, corridor_polyline, corridor_buffer_meters,
+                    include_elevation, wifi_only, tile_count, tiles_done, last_error)
+                VALUES (8, 'Sanitas', 40.0, -105.3, 40.04, -105.27, 10, 16, 'ridgeline-outdoors', 'COMPLETE', 1, 1, NULL, 0, 0,
+                    NULL, 1000.0, 1, 0, 31, 31, NULL)
+                """.trimIndent(),
+            )
+        }
+        helper.runMigrationsAndValidate(3).use { db ->
+            db.prepare("SELECT name, map_version FROM offline_regions WHERE id = 8").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("Sanitas", c.getText(0))
+                assertEquals(true, c.isNull(1))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test"
     }

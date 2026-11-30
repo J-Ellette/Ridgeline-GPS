@@ -32,6 +32,14 @@ class OfflineViewModel @Inject constructor(
     val regions: StateFlow<List<OfflineRegion>?> = repository.observeRegions()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** The current Outdoors map version, to offer updates for regions holding an older one. */
+    private val _latestMapVersion = MutableStateFlow<String?>(null)
+    val latestMapVersion: StateFlow<String?> = _latestMapVersion.asStateFlow()
+
+    init {
+        viewModelScope.launch { _latestMapVersion.value = repository.latestMapVersion() }
+    }
+
     private val _gpxError = MutableStateFlow(false)
     val gpxError: StateFlow<Boolean> = _gpxError.asStateFlow()
 

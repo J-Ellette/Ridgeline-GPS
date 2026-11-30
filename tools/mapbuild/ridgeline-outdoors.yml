@@ -318,7 +318,8 @@ layers:
         min_zoom:
           default_value: 14
           overrides:
-            9: '${ feature.tags.natural == "peak" && feature.tags.has("name") && feature.tags.has("ele") && double(feature.tags.ele) >= 4000.0 }'
+            # ele must be a plain number to compare: some peaks are tagged like "1234 m".
+            9: '${ feature.tags.natural == "peak" && feature.tags.has("name") && feature.tags.has("ele") && feature.tags.ele.matches("^[0-9]+([.][0-9]+)?$") && double(feature.tags.ele) >= 4000.0 }'
             10: '${ feature.tags.natural in ["peak", "volcano"] && feature.tags.has("name") }'
             12: '${ feature.tags.highway == "trailhead" || feature.tags.tourism in ["camp_site", "wilderness_hut", "alpine_hut"] || (feature.tags.natural == "saddle" && feature.tags.has("name")) }'
             13: '${ feature.tags.natural in ["peak", "spring"] || feature.tags.amenity in ["drinking_water", "shelter"] || feature.tags.tourism == "viewpoint" || feature.tags.waterway == "waterfall" }'

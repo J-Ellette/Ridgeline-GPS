@@ -211,6 +211,7 @@ fun OfflineRegionEntity.asModel() = OfflineRegion(
     tileCount = tileCount,
     tilesDone = tilesDone,
     lastError = lastError,
+    mapVersion = mapVersion,
 )
 
 fun OfflineRegion.asEntity() = OfflineRegionEntity(
@@ -236,6 +237,7 @@ fun OfflineRegion.asEntity() = OfflineRegionEntity(
     tileCount = tileCount,
     tilesDone = tilesDone,
     lastError = lastError,
+    mapVersion = mapVersion,
 )
 
 fun HazardEntity.asModel() = Hazard(

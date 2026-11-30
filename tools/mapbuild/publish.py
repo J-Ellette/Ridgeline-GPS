@@ -39,6 +39,14 @@ def settings() -> dict:
     return found
 
 
+def upload(r2, archive: Path, bucket: str, key: str, config) -> None:
+    r2.upload_file(
+        str(archive), bucket, key, Config=config,
+        # Each versioned file never changes, so phones and the CDN may keep it for a long time.
+        ExtraArgs={"ContentType": "application/vnd.pmtiles", "CacheControl": "public, max-age=31536000, immutable"},
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("region")
@@ -58,6 +66,7 @@ def main() -> None:
 
     import boto3
     from boto3.s3.transfer import TransferConfig
+    from botocore.config import Config
 
     s = settings()
     r2 = boto3.client(
@@ -66,13 +75,15 @@ def main() -> None:
         aws_access_key_id=s["R2_ACCESS_KEY_ID"],
         aws_secret_access_key=s["R2_SECRET_ACCESS_KEY"],
         region_name="auto",
+        # Home connections drop long uploads now and then: retry each part with back-off.
+        config=Config(retries={"max_attempts": 10, "mode": "adaptive"}, connect_timeout=30, read_timeout=300),
     )
-    big_parts = TransferConfig(multipart_chunksize=64 * 1024 * 1024, max_concurrency=8)
-    r2.upload_file(
-        str(archive), s["R2_BUCKET"], key, Config=big_parts,
-        # Each versioned file never changes, so phones and the CDN may keep it for a long time.
-        ExtraArgs={"ContentType": "application/vnd.pmtiles", "CacheControl": "public, max-age=31536000, immutable"},
-    )
+    # A few parts at a time: more parallel uploads just saturate a home connection and get dropped.
+    big_parts = TransferConfig(multipart_threshold=64 * 1024 * 1024, multipart_chunksize=64 * 1024 * 1024, max_concurrency=4)
+    try:
+        upload(r2, archive, s["R2_BUCKET"], key, big_parts)
+    except Exception as e:  # noqa: BLE001 - report without dumping the endpoint (it contains the account ID)
+        sys.exit(f"Upload failed ({type(e).__name__}); the manifest was not changed. Run again to retry.")
     r2.put_object(
         Bucket=s["R2_BUCKET"], Key="outdoors/manifest.json", Body=json.dumps(manifest).encode(),
         ContentType="application/json", CacheControl="public, max-age=300",
