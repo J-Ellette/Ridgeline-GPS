@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
 package com.jamesellette.trailmaster.core.model
 
 /** One scanned historic map sheet in the historic overlay: what you're looking at, and from when. */
