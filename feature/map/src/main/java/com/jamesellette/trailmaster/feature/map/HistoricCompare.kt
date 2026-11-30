@@ -172,8 +172,8 @@ internal fun HistoricCompare(
             )
         }
 
-        // Which sheet you're looking at, and from when.
-        Card(
+        // Which sheet you're looking at, and from when (once the sheet list has loaded).
+        if (sheets.isNotEmpty()) Card(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .windowInsetsPadding(WindowInsets.statusBars)

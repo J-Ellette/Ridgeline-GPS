@@ -84,12 +84,23 @@ internal class VectorMapArchives(
         }
         val path = manifest.getString("archive")
         if (path != archive || reader == null) {
-            reader = PmtilesReader(HttpRangeSource(http, "$baseUrl/$path")).also { it.header() }
+            val opened = PmtilesReader(HttpRangeSource(http, "$baseUrl/$path")).also { it.header() }
+            // Keep a copy of the metadata (e.g. the historic sheet list) for when there's no signal.
+            runCatching { savedMetadataFile().writeText(opened.metadata()) }
+            reader = opened
             archive = path
             version = manifest.optString("version").ifBlank { null }
         }
         return reader
     }
+
+    /**
+     * The metadata saved when the archive was last opened (on any screen, or by an offline download),
+     * or null if it never has been. For use with no signal; prefer [reader]'s when there is one.
+     */
+    fun savedMetadata(): String? = runCatching { savedMetadataFile().takeIf { it.exists() }?.readText() }.getOrNull()
+
+    private fun savedMetadataFile() = File(context.filesDir, "map-$product-metadata.json")
 
     companion object {
         const val OUTDOORS = "outdoors"

@@ -26,6 +26,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -62,16 +63,19 @@ class ExploreViewModel @Inject constructor(
         .flatMapLatest { repository.trailsInArea(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** The chosen base map and overlays; null until preferences have loaded. */
     private val _historicSheets = MutableStateFlow<List<HistoricSheet>>(emptyList())
 
     /** The sheets in the historic overlay, loaded the first time it's shown (for the "which map is this" label). */
     val historicSheets: StateFlow<List<HistoricSheet>> = _historicSheets.asStateFlow()
 
-    fun loadHistoricSheets() {
-        if (_historicSheets.value.isNotEmpty()) return
-        viewModelScope.launch {
-            _historicSheets.value = withContext(Dispatchers.IO) { tileNetwork.historicSheets() }
+    /**
+     * Loads the sheet list, trying again every so often until it arrives (e.g. the app started with no
+     * signal and no saved copy). Runs while the caller's scope lives: the overlay being on.
+     */
+    suspend fun loadHistoricSheets() {
+        while (_historicSheets.value.isEmpty()) {
+            val sheets = withContext(Dispatchers.IO) { tileNetwork.historicSheets() }
+            if (sheets.isNotEmpty()) _historicSheets.value = sheets else delay(SHEETS_RETRY_MS)
         }
     }
 
@@ -153,5 +157,6 @@ class ExploreViewModel @Inject constructor(
         const val KEY_CENTERED = "camera.centeredOnUser"
         const val KEY_ASKED = "location.asked"
         const val KEY_DENIED = "location.denied"
+        const val SHEETS_RETRY_MS = 30_000L
     }
 }

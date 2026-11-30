@@ -125,6 +125,8 @@ class ExploreMapTest {
             closeSheet()
             // The divider and the "which map is this" label appear over the map.
             compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag(HISTORIC_DIVIDER_TAG)).fetchSemanticsNodes().isNotEmpty() }
+            // The label waits for the sheet list (read from the archive, or the copy saved on the phone).
+            compose.waitUntil(20_000) { compose.onAllNodes(hasTestTag(HISTORIC_SHEET_TAG)).fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag(HISTORIC_SHEET_TAG).assertIsDisplayed()
         } finally {
             // Historic off again, for the other tests.

@@ -61,10 +61,17 @@ class TileNetwork @Inject constructor(
 
     @Volatile private var sheets: List<HistoricSheet>? = null
 
-    /** The historic sheets in the current archive (name, year, scale, bounds). Blocking: call off the main thread. */
-    fun historicSheets(): List<HistoricSheet> = sheets ?: runCatching {
-        historicArchives.reader()?.let { HistoricSheet.parseAll(it.metadata()) }
-    }.getOrNull()?.also { sheets = it }.orEmpty()
+    /**
+     * The historic sheets in the current archive (name, year, scale, bounds), or with no signal the list
+     * saved when it was last opened. Empty if neither is available. Blocking: call off the main thread.
+     */
+    fun historicSheets(): List<HistoricSheet> {
+        sheets?.let { return it }
+        val live = runCatching { historicArchives.reader()?.metadata() }.getOrNull()
+        if (live != null) return HistoricSheet.parseAll(live).also { sheets = it }
+        // Not remembered: the live list replaces it once there's a connection.
+        return historicArchives.savedMetadata()?.let { HistoricSheet.parseAll(it) }.orEmpty()
+    }
 
     val mapClient: OkHttpClient = OkHttpClient.Builder()
         // MapLibre's own client allows 20 requests per host; OkHttp's default of 5 starves tile loading.
