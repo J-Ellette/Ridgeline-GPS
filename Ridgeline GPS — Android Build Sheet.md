@@ -32,7 +32,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 8. Offline downloads | ✅ Done (Nov 29, 2026), emulator-verified | Download a map area or a route corridor with chosen layers, elevation and zooms; size estimate; background download with pause/resume/update/delete. Works in flight mode in 2D and 3D. APK: `dist\session-08-debug.apk`. |
 | 9A. Ridgeline Outdoors map, part 1 | ✅ Done (Nov 29, 2026), emulator-verified | Our own OSM vector map (Colorado for now) built with Planetiler, hosted on Cloudflare R2, read by the app from a PMTiles archive; works in 2D, 3D and offline. APK: `dist\session-09a-debug.apk`. |
 | 9B. Ridgeline Outdoors map, part 2 | ✅ Done (Nov 29, 2026), emulator-verified | Full US map (7.8 GB) on R2; contours and hillshade from elevation on the phone, in the user's units; light, dark and sunlight styles; layer entitlements (Free/Pro); "map update available" for downloads. APK: `dist\session-09b-debug.apk`. |
-| 9C. Historic topo maps | ✅ Done for Colorado (Nov 30, 2026), emulator-verified | Pipeline from the USGS Historical Topographic Map Collection; Colorado (611 sheets, 1.39 GB) on R2; Historic overlay with a swipe-compare divider and a sheet label, online and offline. US build deferred. APK: `dist\session-09c-debug.apk`. |
+| 9C. Historic topo maps | ✅ Done (Nov 30, 2026), emulator-verified for Colorado | Pipeline from the USGS Historical Topographic Map Collection; the lower 48 and DC (21,505 sheets, 60 GB) on R2; Historic overlay with a swipe-compare divider and a sheet label, online and offline. Alaska, Hawaii and territories not built. APK: `dist\session-09c-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -562,7 +562,7 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
 USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheets, 1884–2006, public domain) as individual GeoTIFFs through topoView and The National Map, with no tile service. So, like the Outdoors map, we build our own.
 
 - [x] Pipeline in tools/mapbuild: choose an edition per quad (e.g. the oldest 1:24,000 and 1:62,500), download GeoTIFFs from The National Map, reproject to Web Mercator, crop collars, and write a raster PMTiles per region to R2
-- [x] Start with Colorado to size it (storage and processing), then the US (Colorado done and sized; the US is deferred, see below)
+- [x] Start with Colorado to size it (storage and processing), then the US (the lower 48 and DC; Alaska, Hawaii and the territories are deferred)
 - [x] A historic overlay in the layer registry (offline-downloadable), with each sheet's name and year shown (a label for the sheet at the divider, rather than on tap)
 - [x] Swipe-compare slider between the historic overlay and the current map
 - [ ] Candidate layers from the Forest Service Digital Maps (public domain): **FSTopo** (USFS topo with forest road and trail numbers as signed) and **MVUM** (Motor Vehicle Use Maps: where vehicles and dispersed camping are legal). Check for a tile service or build them like the historic overlay; MVUM may fit better as vector data with Session 10
@@ -574,11 +574,13 @@ USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheet
 
 - **Pipeline** ([historic.py](tools/mapbuild/historic.py), documented in [the README](tools/mapbuild/README.md)):
   - selection from the USGS index (`topomaps_all.csv`, 409,000 rows): for each map cell, the oldest edition from before 1960 at 1:24,000–1:125,000
+  - states are added to one resumable store (`work/historic/store-us.sqlite`) that keeps each sheet's tiles as WebP; sheets render in parallel, and adding states only redoes the tiles they touch
   - each sheet is cropped to its neatline in its own datum (usually NAD27), reprojected to Web Mercator at zoom 15 and composited; zooms 14 to 8 are built by downsampling; tiles are WebP with transparency
   - layering: older sheets are drawn over newer ones, but 1:125,000 sheets count as 15 years newer, so a detailed sheet of the same era wins and coarse ones only fill gaps
   - the archive's metadata lists every sheet (name, year, scale, bounds)
-  - `publish.py --product historic` uploads `historic/<region>-<YYYY-MM>.pmtiles` and `historic/manifest.json`
-- **Colorado:** 611 sheets (a 6.2 GB download) out of 13,008, covering almost the whole state; `historic/co-2026-11.pmtiles`, 1.39 GB, about 2.5 hours on this laptop.
+  - `publish.py --product historic --version <v>` uploads `historic/<region>-<v>.pmtiles` and `historic/manifest.json`
+- **Colorado (first build):** 611 sheets (a 6.2 GB download) out of 13,008, covering almost the whole state; 1.39 GB, about 2.5 hours on this laptop.
+- **Lower 48 and DC (Nov 30):** 21,505 sheets (about 230 GB downloaded, deleted as used; 78 indexed sheets have no GeoTIFF at USGS), built in three batches (West, plains and central, East) in about 12 hours on this laptop; `historic/us-2026-11-30b.pmtiles`, 60 GB. Tiles read back from R2 at Boulder, Yosemite, Seattle, Moab, Bozeman, Austin, the Smokies, Mt Washington, the Adirondacks, the Everglades and Chicago.
 - **App:**
   - `MapLayers.HISTORIC`, an overlay served from `historic.ridgeline.invalid/{z}/{x}/{y}.webp` (zoom 8–15, public domain), downloadable for offline use, with a picker preview and credits
   - the archive reader is shared with the Outdoors map (`VectorMapArchives` per product, with a `dev-historic.pmtiles` file for debug builds)
@@ -594,8 +596,8 @@ USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheet
   - a downloaded Boulder area (Topo, Historic, Elevation; 2.2 MB) shows the same with Wi-Fi and mobile data off, after a restart, including the label
   - the sheet over Boulder is from 1902, not 1904 as guessed above
 - **Fixed during testing:** starting the app with no signal left the label at "No historic map here" for good, because the sheet list came only from R2 and was tried once.
-- **Disk:** the build's working database stores uncompressed tiles, 75 GB for Colorado (`tools/mapbuild/work/historic/tiles-co.sqlite`, safe to delete once published).
-- **R2 storage:** Colorado and US Outdoors (8.05 GB) plus Colorado Historic (1.39 GB) is about 9.4 GB, just under the 10 GB free tier.
+- **Disk:** the first pipeline stored uncompressed tiles (75 GB for Colorado), so it was rewritten to keep WebP per sheet. The lower-48 store is 135 GB (`tools/mapbuild/work/historic/store-us.sqlite`); keep it to add states cheaply, or delete it once published. Writing the archive needs about twice its size free.
+- **R2 storage:** US Outdoors (7.8 GB), Colorado Outdoors (0.25 GB) and US Historic (60 GB) is about 68 GB, about $0.90 a month beyond the 10 GB free tier. The superseded `historic/co-2026-11.pmtiles` and `historic/us-2026-11-30.pmtiles` (the western states) can be deleted.
 - **Emulator testing:**
   - the app asks for balanced-accuracy location, which ignores the emulator's GPS fix (`adb emu geo fix`); set a test location on the network and fused providers instead (`cmd location providers set-test-provider-location`)
   - turning on airplane mode crashed the emulator once (and lost its unflushed data); `svc wifi disable` and `svc data disable` test the same thing
@@ -603,10 +605,8 @@ USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheet
 
 **Deferred:**
 
-- **US historic build:** Colorado is about 1/30 of the lower 48, so the US is roughly 40 GB on R2 (about $0.50 a month beyond the free tier) and 3 days of processing on this laptop. Before running it:
-  - store compressed tiles in the working database instead of raw pixels (Colorado's 75 GB would be about 1.5 GB)
-  - run it on a larger machine, with Session 10's automated rebuild
-  - publish states as they finish, or one US archive
+- **Alaska, Hawaii and the territories:** not built. Add them with `historic.py AK HI PR` (Alaska's sheets are mostly 1:63,360, and its far west crosses the antimeridian, so test first).
+- **In-app check of the US build:** the full archive was checked by reading tiles from R2; look at a few eastern places in the app with the next emulator session.
 - **Tiles that failed offline:** historic tiles requested with no signal (outside a download) didn't reappear within two minutes of reconnecting, until the app restarted. Look at how MapLibre retries a 503 from our interceptor (Session 25 polish).
 - **Sheet on tap:** the label shows the sheet at the divider; tapping the map to name any sheet is a small addition if wanted.
 - **FSTopo and MVUM** (listed above) are still candidates.

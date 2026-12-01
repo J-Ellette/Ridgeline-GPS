@@ -44,26 +44,37 @@ printed. The app's map host, `https://maps.ridgelinegps.com` (a custom domain on
 ## Historic topo maps
 
 [historic.py](historic.py) builds the historic overlay from the USGS Historical Topographic Map
-Collection (public domain), one state at a time:
+Collection (public domain). States are added to one store, and the store is written out as a single
+archive:
 
 ```
 pip install rasterio pillow pmtiles numpy     # rasterio bundles GDAL
-python tools/mapbuild/historic.py CO --bbox -105.35,39.98,-105.25,40.05   # a quick test patch
-python tools/mapbuild/historic.py CO
-python tools/mapbuild/publish.py co --product historic
+python tools/mapbuild/historic.py CO --bbox -105.35,39.98,-105.25,40.05   # a quick test patch (store "test")
+python tools/mapbuild/historic.py CO UT AZ        # add states to the "us" store, then write work/historic-us.pmtiles
+python tools/mapbuild/historic.py                 # just rebuild and write the archive
+python tools/mapbuild/publish.py us --product historic --version 2026-11-30b
 ```
 
 - **Selection:** for each map cell, the oldest edition from before 1960 at 1:24,000–1:125,000, one
-  scan of it. Colorado: 611 sheets (a 6.2 GB download) out of 13,008, covering almost the whole state.
+  scan of it. The lower 48 and DC: 21,505 sheets (about 230 GB of GeoTIFFs, deleted as they're used);
+  78 indexed sheets have no GeoTIFF at USGS and are recorded as missing. Alaska, Hawaii and the
+  territories aren't built yet.
 - **Layering:** older maps are drawn over newer ones, but 1:125,000 sheets count as 15 years newer,
   so a detailed sheet of the same era wins and coarse ones only fill gaps.
-- **Processing:** each sheet is cropped to its neatline (in its own datum, usually NAD27), reprojected
-  to Web Mercator at zoom 15, and composited. Lower zooms are built by downsampling, and tiles are
-  WebP with transparency.
+- **Processing:** each sheet is cropped to its neatline (in its own datum, usually NAD27) and
+  reprojected to Web Mercator at zoom 15, in parallel (`--workers`, default cores − 2). Its tiles are
+  kept as WebP in the store; overlapping sheets are composited, lower zooms are built by
+  downsampling, and only tiles touched by new sheets are redone.
+- **Store:** `work/historic/store-<name>.sqlite` holds each sheet's status and tiles plus the finished
+  tiles. A run can be stopped at any point and picks up where it stopped. Lower 48: 135 GB.
+- **Output:** the lower 48 is a 60 GB archive. Writing it needs about twice that free (the
+  pmtiles writer keeps a temporary copy). Lower 48 on this laptop (8 cores): about 12 hours.
 - **Names:** the GeoTIFF's name comes from the index's PDF link, because USGS drops full stops
-  ("Mt Harris"). A few indexed sheets have no GeoTIFF and are skipped.
+  ("Mt Harris").
 - **Metadata:** the archive lists every sheet (name, year, scale, bounds), so the app can show which
   map you're looking at.
+- **Publishing:** give each upload a new `--version` (the default is the month), so phones reading
+  the old file never see it change under the same name.
 
 ## Try a build on the emulator without uploading
 
