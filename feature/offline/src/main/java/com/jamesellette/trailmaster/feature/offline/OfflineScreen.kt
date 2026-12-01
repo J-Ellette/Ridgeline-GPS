@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jamesellette.trailmaster.core.model.DownloadStatus
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.OfflineRegion
+import com.jamesellette.trailmaster.core.model.TrailRegion
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -76,6 +77,9 @@ fun OfflineScreen(
     val latestMapVersion by viewModel.latestMapVersion.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<OfflineRegion?>(null) }
+    val trailRegions by viewModel.trailRegions.collectAsStateWithLifecycle()
+    var pickTrails by remember { mutableStateOf(false) }
+    var confirmTrailDelete by remember { mutableStateOf<TrailRegion?>(null) }
     val openGpx = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.corridorFromGpx(uri, onNewFromDraft)
     }
@@ -123,6 +127,15 @@ fun OfflineScreen(
                     },
                 )
             }
+            trailRegionsSection(
+                regions = trailRegions,
+                onAdd = {
+                    viewModel.refreshTrailList()
+                    pickTrails = true
+                },
+                onDownload = viewModel::downloadTrails,
+                onDelete = { confirmTrailDelete = it },
+            )
         }
 
         Box(Modifier.align(Alignment.BottomEnd).padding(Spacing.l)) {
@@ -151,6 +164,33 @@ fun OfflineScreen(
                 )
             }
         }
+    }
+
+    if (pickTrails) {
+        TrailRegionPicker(
+            regions = trailRegions,
+            onPick = {
+                viewModel.downloadTrails(it)
+                pickTrails = false
+            },
+            onRetryList = viewModel::refreshTrailList,
+            onDismiss = { pickTrails = false },
+        )
+    }
+
+    confirmTrailDelete?.let { region ->
+        AlertDialog(
+            onDismissRequest = { confirmTrailDelete = null },
+            title = { Text(stringResource(R.string.trails_delete_title, region.name)) },
+            text = { Text(stringResource(R.string.trails_delete_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteTrails(region.code)
+                    confirmTrailDelete = null
+                }) { Text(stringResource(R.string.offline_delete)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmTrailDelete = null }) { Text(stringResource(R.string.offline_cancel)) } },
+        )
     }
 
     confirmDelete?.let { region ->

@@ -153,10 +153,16 @@ internal fun trailsGeoJson(trails: List<Trail>, colorOf: (Trail) -> String): Str
         append(""","name":""").append(jsonString(trail.name))
         append(""","difficulty":""").append(jsonString(trail.difficulty.name))
         append(""","color":""").append(jsonString(colorOf(trail)))
-        append("""},"geometry":{"type":"LineString","coordinates":[""")
-        trail.geometry.forEachIndexed { i, p ->
-            if (i > 0) append(',')
-            append('[').append(p.longitude).append(',').append(p.latitude).append(']')
+        // The main line and any branches, as one MultiLineString so the trail highlights as a whole.
+        append("""},"geometry":{"type":"MultiLineString","coordinates":[""")
+        (listOf(trail.geometry) + trail.branches.filter { it.size >= 2 }).forEachIndexed { j, line ->
+            if (j > 0) append(',')
+            append('[')
+            line.forEachIndexed { i, p ->
+                if (i > 0) append(',')
+                append('[').append(p.longitude).append(',').append(p.latitude).append(']')
+            }
+            append(']')
         }
         append("]}}")
     }

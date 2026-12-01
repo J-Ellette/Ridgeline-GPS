@@ -20,6 +20,8 @@ import com.jamesellette.trailmaster.core.data.repository.RoomRouteRepository
 import com.jamesellette.trailmaster.core.data.repository.RoomTrailRepository
 import com.jamesellette.trailmaster.core.data.repository.RouteRepository
 import com.jamesellette.trailmaster.core.data.repository.TrailRepository
+import com.jamesellette.trailmaster.core.data.trails.DefaultTrailRegionRepository
+import com.jamesellette.trailmaster.core.data.trails.TrailRegionRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -38,6 +40,7 @@ internal abstract class DataModule {
     @Binds @Singleton abstract fun offlineRegions(impl: RoomOfflineRegionRepository): OfflineRegionRepository
     @Binds @Singleton abstract fun hazards(impl: RoomHazardRepository): HazardRepository
     @Binds @Singleton abstract fun entitlements(impl: FreeTierEntitlements): EntitlementRepository
+    @Binds @Singleton abstract fun trailRegions(impl: DefaultTrailRegionRepository): TrailRegionRepository
 
     companion object {
         /** Injectable so tests can fix the time. */

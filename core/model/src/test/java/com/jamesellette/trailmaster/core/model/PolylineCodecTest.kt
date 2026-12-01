@@ -52,4 +52,20 @@ class PolylineCodecTest {
     fun truncatedInputFails() {
         PolylineCodec.decode("_izlhA~rlgdF_{ge")
     }
+
+    @Test
+    fun partsRoundTripAndMatchThePipelinesEncoding() {
+        val main = listOf(GeoPoint(40.020607, -105.296279), GeoPoint(40.0212, -105.2951), GeoPoint(40.0226, -105.2938))
+        val spur = listOf(GeoPoint(40.0212, -105.2951), GeoPoint(40.0205, -105.2940))
+        val encoded = PolylineCodec.encodeParts(listOf(main, emptyList(), spur))
+        assertEquals(1, encoded.count { it == ' ' })
+        val decoded = PolylineCodec.decodeParts(encoded)
+        assertEquals(2, decoded.size)
+        assertEquals(main.size, decoded[0].size)
+        assertEquals(40.0205, decoded[1][1].latitude, 1e-6)
+        // A single line is a one-part string, so older single-line values still read.
+        assertEquals(listOf(PolylineCodec.decode(PolylineCodec.encode(main))), PolylineCodec.decodeParts(PolylineCodec.encode(main)))
+        // tools/mapbuild/trails.py encode_polyline([(-105.296279, 40.020607)]) (longitude, latitude in Python)
+        assertEquals("}ftikAlxwygE", PolylineCodec.encode(listOf(GeoPoint(40.020607, -105.296279))))
+    }
 }

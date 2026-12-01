@@ -18,3 +18,7 @@ bin/
 # Map build workspace (Planetiler, OSM extracts, generated PMTiles)
 tools/mapbuild/work/
 tools/mapbuild/data/
+
+# Python bytecode and Kotlin compiler sessions
+__pycache__/
+.kotlin/

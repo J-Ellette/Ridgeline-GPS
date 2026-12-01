@@ -16,6 +16,7 @@ import com.jamesellette.trailmaster.core.database.dao.PoiDao
 import com.jamesellette.trailmaster.core.database.dao.RecordingDao
 import com.jamesellette.trailmaster.core.database.dao.RouteDao
 import com.jamesellette.trailmaster.core.database.dao.TrailDao
+import com.jamesellette.trailmaster.core.database.dao.TrailRegionDao
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
 import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
@@ -25,6 +26,8 @@ import com.jamesellette.trailmaster.core.database.entity.StageEntity
 import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailFtsEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailRegionEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailRegionMemberEntity
 import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
 
 /**
@@ -34,7 +37,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
@@ -45,6 +48,8 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
     entities = [
         TrailEntity::class,
         TrailFtsEntity::class,
+        TrailRegionEntity::class,
+        TrailRegionMemberEntity::class,
         RouteEntity::class,
         WaypointEntity::class,
         StageEntity::class,
@@ -58,6 +63,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
 @TypeConverters(Converters::class)
 abstract class TrailMasterDatabase : RoomDatabase() {
     abstract fun trailDao(): TrailDao
+    abstract fun trailRegionDao(): TrailRegionDao
     abstract fun routeDao(): RouteDao
     abstract fun poiDao(): PoiDao
     abstract fun recordingDao(): RecordingDao

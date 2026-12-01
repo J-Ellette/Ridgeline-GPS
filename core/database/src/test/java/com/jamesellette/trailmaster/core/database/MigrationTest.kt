@@ -80,6 +80,44 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version3To4_keepsTrailsAndTheirSearchAndAddsTrailRegions() {
+        helper.createDatabase(3).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO trails (id, name, description, length_m, ascent_m, descent_m, shape, difficulty, land_manager,
+                    verification_status, start_lat, start_lon, south, west, north, east, geometry_polyline,
+                    is_long_distance, dogs_allowed, permit_required, updated_at)
+                VALUES ('w73591190', 'Mount Sanitas Trail', '', 1931.0, 393.0, 0.0, 'POINT_TO_POINT', 'MODERATE', 'LOCAL_PARK',
+                    'VERIFIED', 40.02, -105.29, 40.02, -105.3, 40.03, -105.29, '', 0, NULL, 0, 0)
+                """.trimIndent(),
+            )
+        }
+        helper.runMigrationsAndValidate(4, listOf(Migrations.MIGRATION_3_4)).use { db ->
+            db.prepare("SELECT name, permit_required FROM trails WHERE id = 'w73591190'").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("Mount Sanitas Trail", c.getText(0))
+                assertEquals(0L, c.getLong(1))
+            }
+            // The full-text index still finds it, and new rows are indexed by the recreated triggers.
+            db.execSQL(
+                """
+                INSERT INTO trails (id, name, description, length_m, ascent_m, descent_m, shape, difficulty, land_manager,
+                    verification_status, start_lat, start_lon, south, west, north, east, geometry_polyline,
+                    is_long_distance, dogs_allowed, permit_required, updated_at)
+                VALUES ('r1', 'Royal Arch', '', 1272.0, 261.0, 34.0, 'POINT_TO_POINT', 'MODERATE', 'LOCAL_PARK',
+                    'VERIFIED', 39.99, -105.29, 39.98, -105.3, 39.99, -105.28, '', 0, NULL, NULL, 0)
+                """.trimIndent(),
+            )
+            db.prepare("SELECT count(*) FROM trails_fts WHERE trails_fts MATCH 'sanitas OR royal'").use { c ->
+                assertEquals(true, c.step())
+                assertEquals(2L, c.getLong(0))
+            }
+            db.execSQL("INSERT INTO trail_regions (code, name, version, trail_count, bytes, installed_at) VALUES ('CO', 'Colorado', 'v', 1, 1, 0)")
+            db.execSQL("INSERT INTO trail_region_members (region_code, trail_id) VALUES ('CO', 'w73591190')")
+        }
+    }
+
     private companion object {
         const val DB = "migration-test"
     }

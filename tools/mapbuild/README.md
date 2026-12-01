@@ -76,6 +76,47 @@ python tools/mapbuild/publish.py us --product historic --version 2026-11-30b
 - **Publishing:** give each upload a new `--version` (the default is the month), so phones reading
   the old file never see it change under the same name.
 
+## Trail files
+
+[trails.py](trails.py) builds the trail database the app downloads: one gzipped file of trails per
+state, with no database server (DuckDB reads the OSM file directly):
+
+```
+pip install duckdb shapely pyproj numpy pillow
+python tools/mapbuild/trails.py CO --pbf tools/mapbuild/work/colorado-latest.osm.pbf --version test   # one state, quickly
+python tools/mapbuild/trails.py --all                    # every state and DC, from work/us-latest.osm.pbf
+python tools/mapbuild/publish.py trails --product trails  # new files to R2, then trails/manifest.json
+```
+
+- **Trails:** OSM hiking route relations (`route=hiking`/`foot`, ID `r<relation>`), and named
+  footpaths (`highway=path/footway/bridleway/cycleway`, not sidewalks, private or `foot=no`): connected
+  ways with the same name become one trail (ID `w<lowest way ID>`), and ways in a route relation of
+  the same name are left to it. Named paths under 300 m are dropped. Each trail is a main line plus
+  any branches.
+- **Measures:** length; ascent and descent from AWS Terrain Tiles at zoom 13 (USGS 3DEP in the US,
+  sampled every 25 m, ignoring changes under 3 m); loop if the ends are within 60 m; the start is a
+  trailhead or car park within 300 m of an end, else the lower end; geometry simplified to 3 m.
+- **Difficulty:** Naismith (5 km/h plus an hour per 600 m of climb) for the hike most people do (a
+  loop once round, anything else out and back): easy under 1.5 h, moderate under 3, hard under 5.5,
+  else strenuous; an average grade of 15% (or 25%) moves it up one level (or two).
+- **Verified:** at least 70% of the trail within 25 m of a USGS National Digital Trails segment
+  (from the National Transportation Dataset, public domain); the agency's dog rule is used where it has one.
+- **Land manager:** whoever manages most of the land along the trail in USGS PAD-US 4.1 (from its
+  map service, cached per state in `work/trails/padus/`); unknown if less than 30% is on PAD-US land.
+  The USGS trails' own maintainer field isn't used: Colorado's collection labels most trails "State".
+- **Unknowns stay unknown:** dogs and permits are null unless a source says so.
+- **Files:** `work/trails/out/<version>/<STATE>.ndjson.gz`, a header line then one trail per line,
+  geometry in the app's polyline encoding (parts separated by spaces). A trail across a state line is
+  in both files with the same ID. `work/trails/out/manifest.json` lists each state's latest file with
+  its own version, path, size and SHA-256; the app checks all of them before installing.
+- **Licence:** the files are derived from OpenStreetMap, so they're published under the ODbL at
+  public URLs (`maps.ridgelinegps.com/trails/...`), and the app credits OpenStreetMap.
+- **Colorado:** 8,769 trails in a 3.0 MB file, 72% verified, built in about a minute (plus a
+  one-time download of 4,238 elevation tiles).
+- **US (Dec 1, 2026):** 50 states and DC, 146,691 trails, 47.8 MB, 36% verified; about 16 minutes
+  for the OSM extraction and 75 for the states. Alaska's PAD-US parcels are huge, so they're fetched a few at a
+  time with simpler shapes when the service times out; a parcel that still fails is left out and logged.
+
 ## Try a build on the emulator without uploading
 
 Debug builds read `files/dev-outdoors.pmtiles` (and `files/dev-historic.pmtiles`) in the app's data,

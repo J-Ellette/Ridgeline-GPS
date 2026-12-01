@@ -51,12 +51,12 @@ interface TrailDao {
     )
     fun search(ftsQuery: String, limit: Int): Flow<List<TrailEntity>>
 
-    /** Trails whose bounding box overlaps the given area. */
+    /** Trails whose bounding box overlaps the given area, longest first (so a full map shows the main trails). */
     @Query(
         """
         SELECT * FROM trails
         WHERE north >= :south AND south <= :north AND east >= :west AND west <= :east
-        ORDER BY name
+        ORDER BY length_m DESC
         LIMIT :limit
         """,
     )

@@ -33,6 +33,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 9A. Ridgeline Outdoors map, part 1 | ✅ Done (Nov 29, 2026), emulator-verified | Our own OSM vector map (Colorado for now) built with Planetiler, hosted on Cloudflare R2, read by the app from a PMTiles archive; works in 2D, 3D and offline. APK: `dist\session-09a-debug.apk`. |
 | 9B. Ridgeline Outdoors map, part 2 | ✅ Done (Nov 29, 2026), emulator-verified | Full US map (7.8 GB) on R2; contours and hillshade from elevation on the phone, in the user's units; light, dark and sunlight styles; layer entitlements (Free/Pro); "map update available" for downloads. APK: `dist\session-09b-debug.apk`. |
 | 9C. Historic topo maps | ✅ Done (Nov 30, 2026), emulator-verified for Colorado | Pipeline from the USGS Historical Topographic Map Collection; the lower 48 and DC (21,505 sheets, 60 GB) on R2; Historic overlay with a swipe-compare divider and a sheet label, online and offline. Alaska, Hawaii and territories not built. APK: `dist\session-09c-debug.apk`. |
+| 10A. Trail data pipeline | ✅ Done (Dec 1, 2026), emulator-verified for Colorado | Trail files for the 50 states and DC (146,691 trails, 47.8 MB) built from OSM with DuckDB, with length, climb, difficulty, verification against USGS National Digital Trails and land manager from PAD-US; on R2 with a manifest. The app downloads a state, checks it and installs it safely (Offline tab). APK: `dist\session-10a-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -75,7 +76,7 @@ v1 is US-only and runs entirely on free sources. US federal maps, elevation, ima
 | USFS, NPS and BLM trail datasets | Official trail lines and trailheads | Public domain | v1: cross-check OSM to mark trails verified |
 | OpenStreetMap data | Paths, hiking routes, POIs | Open (ODbL: attribution + share-alike on the database) | v1: imported into our trail API, not loaded from OSM tile servers |
 | Recreation.gov RIDB API | Campgrounds, permits, facilities | Free with an API key | v1 permit and campsite info |
-| iNaturalist observations, via GBIF | Wildlife and plant sightings, with dates | Free; each observation and photo has its own licence (CC0, CC BY or CC BY-NC) | v1: species near each trail, fetched in the Session 10 pipeline. Names, counts and seasons are facts; photos only if CC0 or CC BY, with credit |
+| iNaturalist observations, via GBIF | Wildlife and plant sightings, with dates | Free; each observation and photo has its own licence (CC0, CC BY or CC BY-NC) | v1: species near each trail, fetched in the Session 10B pipeline. Names, counts and seasons are facts; photos only if CC0 or CC BY, with credit |
 | NPS alerts API, NIFC fire perimeters | Closures and active wildfires | Public | v1 safety overlay and alerts |
 | NRCan Toporama, CanVec, Parks Canada data | Canada topo, vector, trails | Open Government Licence – Canada | Later: Canada release |
 | INEGI (Mexico) | Topo and elevation | Free use with attribution (verify current terms) | Later: Mexico release |
@@ -552,7 +553,7 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
 **Deferred:**
 
 - **Icons:** POIs use shapes from the bundled fonts (▲ ● ■ ◆ ◎); proper icons are a polish item for Session 25.
-- **Hiking route relations:** these need a Java Planetiler profile, which fits Session 10's trail pipeline.
+- **Hiking route relations:** these need a Java Planetiler profile, which fits Session 10B (with the trail pipeline).
 - **Automated monthly rebuild:** a cloud machine or larger CI runner runs `build.py us` + `publish.py us`; today it's run by hand.
 
 ### Session 9C: Historic topo maps
@@ -615,36 +616,86 @@ USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheet
 
 By the end of Phase 3 a beginner can find a sensible hike nearby, read about it, and download it before leaving the house. Someone switching from another hiking app can bring their trails with them.
 
-### Session 10: Trail data pipeline
+### Session 10A: Trail data pipeline and regional trail files
 
-**Goal:** turn OSM into a clean trail database.
+**Goal:** turn OSM into a clean trail database, delivered as per-state files the app installs safely.
 
-- [ ] Backend import job: extract OSM hiking/foot route relations (`route=hiking`, `route=foot`) for the US; merge USFS, NPS and BLM trail data
-- [ ] Compute per trail: length, ascent/descent (from DEM), loop vs point-to-point, start point, bounding box, simplified geometry
-- [ ] Difficulty estimate (distance + gain, e.g. a Naismith-style time estimate)
-- [ ] Verification status field: unverified → community-checked → verified (an agency-data match starts as verified); store the land manager for each trail
-- [ ] Delivery without a running server (decided Nov 29): the pipeline does its processing in PostGIS as a batch job, then publishes pre-built regional trail files (trail records with compactly encoded geometry, using the app's polyline encoding) to cloud storage behind a CDN, at a few dollars a month.
-  - Size check: a typical trail is a few KB encoded; all US hiking trails come to a few hundred MB, split into regions.
-  - The app downloads the region it needs, stores the trails in Room (the `Trail` model already has geometry), and searches and filters them locally. The same files serve offline use.
+Session 10 was split in two (Dec 1, 2026): 10A is the trail pipeline and its delivery to the app; 10B adds wildlife, the automated monthly rebuild and the Planetiler route profile.
+
+- [x] Import job: OSM hiking/foot route relations (`route=hiking`, `route=foot`) and named footpaths for the US; checked against USGS National Digital Trails rather than merging each agency's data
+- [x] Compute per trail: length, ascent/descent (from DEM), loop vs point-to-point, start point, bounding box, simplified geometry
+- [x] Difficulty estimate (distance + gain, a Naismith-style time estimate)
+- [x] Verification status field: unverified → community-checked → verified (an agency-data match starts as verified); store the land manager for each trail
+- [x] Delivery without a running server (decided Nov 29): pre-built regional trail files (trail records with geometry in the app's polyline encoding) on R2 behind the CDN. The app downloads a state, stores its trails in Room, and searches and filters them locally; the same files serve offline use. The processing uses DuckDB (decided Dec 1) instead of PostGIS: it reads the OSM file directly, so there's no database server to run.
   - A live database server only becomes worth it with accounts and community features (Sessions 22–23).
-- [ ] Regenerate and republish the files on a schedule (e.g. monthly), with a version number so the app knows when a region is out of date
+- [x] Versioned files, so the app knows when a state is out of date (each state has its own version in the manifest)
+- [x] **Sources:** the USGS **National Digital Trails** (USFS, NPS, BLM, FWS and other agency trails merged, public domain) as the agency reference for "verified"
+- [x] **ODbL share-alike:** the files are derived from OpenStreetMap, published under the ODbL at public URLs, and credited in the app
+- [x] **Stable trail IDs:** defined, with trails that cross state lines kept once on the phone; deleted and split trails are covered under Deferred
+- [x] **Safe updates:** a new file is checked in full before it replaces the old one; an interrupted or bad update leaves the previous data in place
+- [x] **Provenance (with Sessions 11–13):** each trail records its sources and last update; **agency mapped** (verified) is kept apart from **confirmed open**, and dogs and permits are an explicit **unknown** unless a source says so
+
+**Delivers:** trail data covering the US, as downloadable state files.
+**Done when:** downloading a known area's file returns its marked trails with correct lengths (spot-check 10 against USGS or agency maps).
+**Also done when:** an interrupted update leaves the previous regional file usable, and a successful update keeps every saved trail reference working.
+
+**Implemented:**
+
+- **Pipeline** ([trails.py](tools/mapbuild/trails.py), documented in [the README](tools/mapbuild/README.md)):
+  - DuckDB spatial reads the US OSM file (`ST_ReadOSM`) and pulls out hiking route relations, named footpaths and trailheads. Connected ways with the same name are joined into one trail, and ways already in a same-name route relation are left to it. The extraction (about 16 minutes for the US) is cached in `work/trails/osm-<name>.sqlite`.
+  - **IDs:** `r<relation ID>` for route relations, `w<lowest way ID>` for joined footpaths; a trail across a state line has the same ID in both files
+  - **measures:** length; ascent and descent from AWS Terrain Tiles (USGS 3DEP) at zoom 13, sampled every 25 m with a 3 m threshold; loop if the ends are within 60 m; start at a trailhead or car park within 300 m of an end, else the lower end; geometry simplified to 3 m; a trail is a main line plus any branches
+  - **difficulty:** Naismith time for the hike most people do (a loop once round, anything else out and back), with steep trails moved up a level or two
+  - **verified:** at least 70% of the trail within 25 m of a USGS National Digital Trails segment
+  - **land manager:** from USGS PAD-US 4.1 (its map service, cached per state), whoever manages most of the land along the trail
+  - **files:** `trails/<version>/<STATE>.ndjson.gz` (a header line, then one trail per line) and `trails/manifest.json`, which lists each state's file with its version, size, SHA-256, count and bounds; `publish.py trails --product trails` uploads them to R2
+- **US build (Dec 1):** 50 states and DC, 146,691 trails (a trail across a state line is in each state's file) in 47.8 MB, 36% verified; files from 0.1 MB (Delaware, DC) to 4.8 MB (California, 13,876 trails). The OSM extraction took about 16 minutes and the states about 75 minutes on this laptop, plus a one-time download of the elevation tiles, USGS trails and PAD-US parcels. Verified shares vary with each state's agency data (Colorado 72%, Kansas 1%).
+- **App:**
+  - Room v4: a hand-written migration 3→4 rebuilds the trails table (permit becomes nullable, so unknown stays unknown) and its full-text index, and adds `trail_regions` and `trail_region_members`
+  - `TrailFileReader` checks a file before anything is installed: size and SHA-256 against the manifest, the header (format, version, region), every trail (ID, name, numbers, geometry) and the count. Values from a newer pipeline fall back to the safest meaning, and a newer file format asks for an app update.
+  - `TrailRegionWorker` (WorkManager, with a notification) downloads to a temporary file, checks it, and installs it in one transaction (`TrailRegionDao.install`); a network failure retries up to five times, and a bad file fails with a message
+  - **trail references:** updating or removing a state deletes a trail only if no other installed state has it and no offline download refers to it, so saved trails and routes keep working
+  - the Offline tab has a Trails section: pick a state (with its trail count and size), see it downloading, ready, failed (with retry) or with an update available, and delete it; the ODbL credit to OpenStreetMap is shown there
+  - the map's trails overlay draws each trail's branches as well as its main line
+- **Tests:** `TrailFileReaderTest` (6); new `DaoTest` cases for branches and unknowns, for updates that drop trails, and for removing a state while another state or a download still uses its trails; `MigrationTest` for 3→4 (trails and their search kept); `PolylineCodecTest` checks that the app decodes the pipeline's encoding. All unit tests pass.
+
+**Build notes:**
+
+- **Spot checks (the trail as mapped in OSM, against published figures):**
+  - Mount Sanitas 1.20 mi / 1,291 ft (1.2 mi / about 1,340 ft); Quandary Peak 3.14 mi / 3,340 ft (about 3.4 mi / 3,450 ft); Mount Bierstadt 3.69 mi / 2,602 ft; Hanging Lake 1.62 mi / 1,135 ft
+  - Colorado Trail segments 11, 13 and 14: 21.0, 23.0 and 20.2 mi (published 21.5, 22.4 and 20.4)
+  - Alum Cave (Smokies) 4.97 mi / 2,682 ft; Tuckerman Ravine 3.68 mi / 4,156 ft; Grinnell Glacier 3.37 mi; the Precipice (Acadia) 0.67 mi / 1,020 ft; Delicate Arch 1.58 mi / 598 ft
+  - difficulty reads sensibly: Sanitas and Hanging Lake moderate, Bierstadt hard, Quandary, Maroon Peak and the Mist Trail strenuous, Emerald Lake and Delicate Arch easy
+  - land managers: Boulder's trails local park, Rocky Mountain National Park national park, the 14ers national forest, Mailbox Peak (Washington DNR land) other
+- **Emulator checks (Dec 1):** the 3→4 migration on the installed app; the Trails section lists Colorado (8,769 trails, 3.0 MB); downloading it reaches "Ready offline" and draws the trails around Boulder; deleting it removes them; downloading again works.
+- **Not tested end to end:** a bad file on the live host, because that would have meant replacing the live manifest. The unit tests cover the checks, and an interrupted download only ever touches a temporary file.
+- **Ascent depends on direction:** the file gives ascent and descent from the start. Bright Angel starts at the rim, so it shows 617 ft of ascent and about 4,400 ft of descent. The trail page (Session 12) should show the climb for the whole hike (both, for an out and back).
+- **Duplicates and pieces:** a trail mapped twice under slightly different names (e.g. "Precipice Trail" and "The Precipice Trail") appears twice. A trail whose OSM ways have gaps or name changes comes as several pieces (Angels Landing is two). Cleaning these up needs fuzzy name matching (Session 11, with search).
+- **PAD-US:** the ScienceBase download can't be scripted, so the pipeline uses the PAD-US map service. Alaska's parcels (some close to a million points) time it out, so the pipeline then asks for them a few at a time, simplified further.
+- **Ignored files:** `__pycache__/` and `.kotlin/` (compiler session files) are now in `.gitignore`.
+
+**Deferred:**
+
+- **Trails only in the agency data** (in National Digital Trails but not in OSM) aren't added: OSM is the base, and the agency data only verifies.
+- **Removed or split trails:** a trail that disappears from a new file is deleted only if nothing uses it. A split trail gets new IDs for its new pieces (the piece with the lowest way ID keeps the old one). Saved routes store their own geometry, so they don't break; mapping old IDs to new ones can come with Session 12 if needed.
+- **Community-checked** status needs accounts (Sessions 22–23).
+- **Territories** (Puerto Rico and others) aren't built.
+
+### Session 10B: Wildlife, monthly rebuild and route relations
+
+**Goal:** add wildlife and plants to the trail files, and rebuild everything automatically each month.
+
 - [ ] Wildlife and plants near each trail, for Session 12's trail pages:
   - source: iNaturalist research-grade observations through GBIF's bulk downloads (made for batch processing), not the live iNaturalist API from phones; that API asks for about 60 requests a minute at most and would block a whole user base
   - per trail: species seen within the corridor, how often, and in which months; stored in the regional trail files, so it works offline
   - species names, counts and months are always usable; keep a photo only if it's CC0 or CC BY, with the observer's credit (see the business model decision above)
   - sensitive species already arrive with obscured locations; never try to sharpen them
   - check iNaturalist's and GBIF's current terms for commercial apps before building this
-- [ ] **Sources:** use the USGS **National Digital Trails** dataset (apps.nationalmap.gov/trails-explorer: USFS, NPS, BLM, FWS and other agency trails merged, public domain) as the agency reference for "verified", instead of merging each agency's dataset separately
-- [ ] **ODbL share-alike:** the regional trail files are a database derived from OpenStreetMap, so publish them (or offer them) under the ODbL with a public download link, and credit OpenStreetMap wherever they're used
-- [ ] **Stable trail IDs:** define them, deduplicate trails that cross regions, and decide what happens when a source deletes or splits a trail (saved trails and routes must not break)
-- [ ] **Safe updates:** validate a new regional file before it replaces the old one; an interrupted update leaves the previous download usable
-- [ ] **Automated monthly rebuild** of the Ridgeline Outdoors map (from 9B) and the trail files: one scheduled job (a cloud machine or a large CI runner) runs `build.py`, `publish.py` and the trail pipeline, then deletes superseded versions on R2
-- [ ] **Hiking route relations** (deferred from 9A): one Java Planetiler profile serves both the Outdoors map (route highlighting) and this session's route-relation import
-- [ ] **Provenance (with Sessions 11–13):** record the source and last update for access rules, permits and water points; keep **agency mapped** separate from **confirmed open**; use an explicit **unknown** for fields like dogs allowed and permit required, so missing data never quietly decides a filter result
+- [ ] **Automated monthly rebuild** of the Ridgeline Outdoors map (from 9B) and the trail files: one scheduled job (a cloud machine or a large CI runner) runs `build.py`, `publish.py` and `trails.py`, then deletes superseded versions on R2
+- [ ] **Hiking route relations** (deferred from 9A): one Java Planetiler profile highlights hiking routes on the Outdoors map, using the same relations as `trails.py`
 
-**Delivers:** trail data covering the US, as downloadable regional files.
-**Done when:** downloading a known area's file returns its marked trails with correct lengths (spot-check 10 against USGS or agency maps).
-**Also done when:** an interrupted update leaves the previous regional file usable, and a successful update keeps every saved trail reference working.
+**Delivers:** trail files with wildlife data, kept current every month.
+**Done when:** a trail's file lists the species seen near it by month, and a scheduled run publishes new map and trail files without anyone at the keyboard.
 
 ### Session 11: Explore and search
 
@@ -668,7 +719,7 @@ By the end of Phase 3 a beginner can find a sensible hike nearby, read about it,
 - [ ] Save to lists (Wishlist, Done); permit, fee and season info from Recreation.gov and park pages
 - [ ] "Directions to trailhead" button that opens Google Maps (or the user's maps app) with a navigation intent
 - [ ] "Fly over" button on every trail page: plays the trail in Session 7's 3D view straight from its stored geometry, with no GPX file involved
-- [ ] "Wildlife and plants seen near this trail" section (data from Session 10): the most-seen species, filterable by month ("wildflowers in July", "elk in October"), with CC0/CC BY photos and their credit, or names only; each links to its iNaturalist page, and a "Seen something? Add it on iNaturalist" link encourages contributions
+- [ ] "Wildlife and plants seen near this trail" section (data from Session 10B): the most-seen species, filterable by month ("wildflowers in July", "elk in October"), with CC0/CC BY photos and their credit, or names only; each links to its iNaturalist page, and a "Seen something? Add it on iNaturalist" link encourages contributions
 - [ ] **Sources:** the National Park Service's **National Trails System** GIS data (official lines for the National Scenic and Historic Trails: Appalachian, Pacific Crest, Continental Divide and others; public domain) as the authoritative geometry and sections for long-distance routes
 - [ ] Trail comments and photos need the backend and accounts (Sessions 21–22) and moderation (Session 23): build the page sections now, switch them on once accounts exist
 
@@ -848,7 +899,7 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [ ] UV index from the EPA's UV index data
 - [ ] Sunrise, sunset and daylight remaining, calculated on the device
 - [ ] Pressure trend from the phone's barometer, with a falling-pressure warning
-- [ ] "Watch for" notes from the Session 10 wildlife data: species that matter for safety and were reported near the route in this season (rattlesnakes, bears, poison ivy or oak), worded as "reported nearby", never as a guarantee either way
+- [ ] "Watch for" notes from the Session 10B wildlife data: species that matter for safety and were reported near the route in this season (rattlesnakes, bears, poison ivy or oak), worded as "reported nearby", never as a guarantee either way
 - [ ] NASA satellite data (public domain):
   - FIRMS active fire hotspots (MODIS and VIIRS, 375 m, within hours; free MAP_KEY) as a map layer and in route alerts, next to the NIFC perimeters
   - GIBS daily imagery as overview map layers (250 m–1 km, so regional, not trail scale), each labelled with its date: VIIRS/MODIS true colour (smoke plumes, fresh snow) and MODIS snow cover

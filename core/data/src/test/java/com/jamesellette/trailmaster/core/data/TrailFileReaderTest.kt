@@ -1,0 +1,140 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.core.data
+
+import com.jamesellette.trailmaster.core.data.trails.DefaultTrailRegionRepository
+import com.jamesellette.trailmaster.core.data.trails.TrailFileException
+import com.jamesellette.trailmaster.core.data.trails.TrailFileReader
+import com.jamesellette.trailmaster.core.database.entity.TrailRegionEntity
+import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.Difficulty
+import com.jamesellette.trailmaster.core.model.LandManager
+import com.jamesellette.trailmaster.core.model.TrailManifest
+import com.jamesellette.trailmaster.core.model.TrailRegionFile
+import com.jamesellette.trailmaster.core.model.TrailRegionState
+import com.jamesellette.trailmaster.core.model.TrailShape
+import com.jamesellette.trailmaster.core.model.VerificationStatus
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.security.MessageDigest
+import java.time.Instant
+import java.util.zip.GZIPOutputStream
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TrailFileReaderTest {
+    private val now = Instant.parse("2026-12-01T00:00:00Z")
+    private val region = TrailRegionFile("CO", "Colorado", "2026-12-01", "trails/2026-12-01/CO.ndjson.gz", 0, "", 2, BoundingBox(37.0, -109.1, 41.0, -102.0))
+
+    private fun header(count: Int = 2, region: String = "CO", formatVersion: Int = 1) =
+        """{"format":"ridgeline-trails","format_version":$formatVersion,"region":"$region","name":"Colorado","version":"2026-12-01","count":$count}"""
+
+    // As tools/mapbuild/trails.py writes them (Mount Sanitas Trail, trimmed).
+    private val sanitas =
+        """{"id":"w73591190","name":"Mount Sanitas Trail","description":"","length_m":1931.5,"ascent_m":393.4,"descent_m":0.0,""" +
+            """"shape":"POINT_TO_POINT","difficulty":"MODERATE","land_manager":"LOCAL_PARK","verification":"VERIFIED",""" +
+            """"start":[40.020607,-105.296279],"bounds":[40.020607,-105.296279,40.0226,-105.2938],""" +
+            """"geometry":"}ftikAlxwygEad@uhAovAgpA _luikAvnuygEvj@wcA","long_distance":false,"dogs":null,"permit":null,""" +
+            """"updated":"2026-12-01T01:00:00Z","ref":null,"agency_match":1.0,"sources":["osm","usgs-ndt"]}"""
+    private val future =
+        """{"id":"r42","name":"A new kind of trail","length_m":100,"ascent_m":1,"descent_m":1,"shape":"FIGURE_EIGHT",""" +
+            """"difficulty":"EXTREME","land_manager":"TRIBAL","verification":"AUDITED","start":[40,-105],"bounds":[40,-105,40.1,-104.9],""" +
+            """"geometry":"__lhkA~buggE_ibE_ibE","long_distance":true,"dogs":false}"""
+
+    private fun gz(vararg lines: String): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        GZIPOutputStream(bytes).bufferedWriter().use { w -> lines.forEach { w.write(it); w.write("\n") } }
+        return bytes.toByteArray()
+    }
+
+    private fun read(vararg lines: String) = TrailFileReader.read(ByteArrayInputStream(gz(*lines)), region, now)
+
+    @Test
+    fun readsTrailsWithBranchesUnknownsAndNewerValues() {
+        val trails = read(header(), sanitas, future)
+        val s = trails[0]
+        assertEquals("Mount Sanitas Trail", s.name)
+        assertEquals(1931.5, s.lengthMeters, 0.0)
+        assertEquals(TrailShape.POINT_TO_POINT, s.shape)
+        assertEquals(LandManager.LOCAL_PARK, s.landManager)
+        assertEquals(VerificationStatus.VERIFIED, s.verificationStatus)
+        assertEquals(40.020607, s.startLat, 0.0)
+        assertTrue(s.geometryPolyline.contains(' ')) // main line plus a branch
+        assertNull(s.dogsAllowed)
+        assertNull(s.permitRequired)
+        assertEquals(Instant.parse("2026-12-01T01:00:00Z"), s.updatedAt)
+
+        // Values from a newer pipeline fall back to the safest meaning; missing fields to unknown.
+        val f = trails[1]
+        assertEquals(TrailShape.POINT_TO_POINT, f.shape)
+        assertEquals(Difficulty.MODERATE, f.difficulty)
+        assertEquals(LandManager.UNKNOWN, f.landManager)
+        assertEquals(VerificationStatus.UNVERIFIED, f.verificationStatus)
+        assertEquals(false, f.dogsAllowed)
+        assertNull(f.permitRequired)
+        assertEquals(now, f.updatedAt)
+    }
+
+    @Test
+    fun rejectsTheWrongRegionACountMismatchAndANewerFormat() {
+        assertThrows(TrailFileException::class.java) { read(header(region = "UT"), sanitas, future) }
+        assertThrows(TrailFileException::class.java) { read(header(count = 3), sanitas, future) }
+        val newer = assertThrows(TrailFileException::class.java) { read(header(formatVersion = 2), sanitas, future) }
+        assertTrue(newer.message!!.contains("newer version of the app"))
+    }
+
+    @Test
+    fun rejectsABadTrailOrADuplicate() {
+        assertThrows(TrailFileException::class.java) { read(header(), sanitas, sanitas) }
+        assertThrows(TrailFileException::class.java) { read(header(), sanitas, sanitas.replace("\"length_m\":1931.5", "\"length_m\":-1")) }
+        assertThrows(TrailFileException::class.java) { read(header(), sanitas, future.replace("__lhkA~buggE_ibE_ibE", "_gayjA")) }
+        assertThrows(TrailFileException::class.java) { read(header(), sanitas, "{not json") }
+    }
+
+    @Test
+    fun verifyChecksSizeAndChecksum() {
+        val bytes = gz(header(1), sanitas)
+        val file = File.createTempFile("trails", ".gz").apply { writeBytes(bytes); deleteOnExit() }
+        val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        TrailFileReader.verify(file, region.copy(bytes = bytes.size.toLong(), sha256 = sha))
+        assertThrows(TrailFileException::class.java) { TrailFileReader.verify(file, region.copy(bytes = bytes.size + 1L, sha256 = sha)) }
+        assertThrows(TrailFileException::class.java) { TrailFileReader.verify(file, region.copy(bytes = bytes.size.toLong(), sha256 = "00$sha".take(64))) }
+    }
+
+    @Test
+    fun readsTheManifest() {
+        val manifest = TrailFileReader.manifest(
+            """{"format":"ridgeline-trails","format_version":1,"version":"2026-12-01","regions":[
+              {"code":"CO","name":"Colorado","version":"2026-12-01","path":"trails/2026-12-01/CO.ndjson.gz","bytes":3000000,
+               "sha256":"ab","count":8769,"bounds":[36.9925,-109.0602,41.0034,-102.0415]}],"license":"ODbL-1.0"}""",
+        )
+        assertEquals("2026-12-01", manifest.version)
+        assertEquals("trails/2026-12-01/CO.ndjson.gz", manifest.regions.single().path)
+        assertEquals(8769, manifest.regions.single().trailCount)
+    }
+
+    @Test
+    fun mergeShowsAvailableInstalledAndUpdates() {
+        val manifest = TrailManifest("v2", listOf(region.copy(version = "v2"), region.copy(code = "UT", name = "Utah", version = "v2")))
+        val installed = listOf(
+            TrailRegionEntity("CO", "Colorado", "v1", 10, 1, now),
+            TrailRegionEntity("WY", "Wyoming", "v1", 5, 1, now), // no longer on the host: still listed
+        )
+        val regions = DefaultTrailRegionRepository.merge(manifest, installed, emptyMap()).associateBy { it.code }
+        assertTrue(regions.getValue("CO").updateAvailable)
+        assertEquals(TrailRegionState.INSTALLED, regions.getValue("CO").state)
+        assertEquals(TrailRegionState.AVAILABLE, regions.getValue("UT").state)
+        assertFalse(regions.getValue("UT").isInstalled)
+        assertEquals(TrailRegionState.INSTALLED, regions.getValue("WY").state)
+        assertFalse(regions.getValue("WY").updateAvailable)
+    }
+}

@@ -29,25 +29,29 @@ import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.Waypoint
 
-fun TrailEntity.asModel() = Trail(
-    id = id,
-    name = name,
-    description = description,
-    lengthMeters = lengthMeters,
-    ascentMeters = ascentMeters,
-    descentMeters = descentMeters,
-    shape = shape,
-    difficulty = difficulty,
-    landManager = landManager,
-    verificationStatus = verificationStatus,
-    start = GeoPoint(startLat, startLon),
-    bounds = BoundingBox(south, west, north, east),
-    geometry = PolylineCodec.decode(geometryPolyline),
-    isLongDistance = isLongDistance,
-    dogsAllowed = dogsAllowed,
-    permitRequired = permitRequired,
-    updatedAt = updatedAt,
-)
+fun TrailEntity.asModel(): Trail {
+    val parts = PolylineCodec.decodeParts(geometryPolyline)
+    return Trail(
+        id = id,
+        name = name,
+        description = description,
+        lengthMeters = lengthMeters,
+        ascentMeters = ascentMeters,
+        descentMeters = descentMeters,
+        shape = shape,
+        difficulty = difficulty,
+        landManager = landManager,
+        verificationStatus = verificationStatus,
+        start = GeoPoint(startLat, startLon),
+        bounds = BoundingBox(south, west, north, east),
+        geometry = parts.firstOrNull().orEmpty(),
+        branches = parts.drop(1),
+        isLongDistance = isLongDistance,
+        dogsAllowed = dogsAllowed,
+        permitRequired = permitRequired,
+        updatedAt = updatedAt,
+    )
+}
 
 fun Trail.asEntity() = TrailEntity(
     id = id,
@@ -66,7 +70,7 @@ fun Trail.asEntity() = TrailEntity(
     west = bounds.west,
     north = bounds.north,
     east = bounds.east,
-    geometryPolyline = PolylineCodec.encode(geometry),
+    geometryPolyline = PolylineCodec.encodeParts(listOf(geometry) + branches),
     isLongDistance = isLongDistance,
     dogsAllowed = dogsAllowed,
     permitRequired = permitRequired,

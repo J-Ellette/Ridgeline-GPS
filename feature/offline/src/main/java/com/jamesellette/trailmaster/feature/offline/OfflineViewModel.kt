@@ -12,10 +12,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
+import com.jamesellette.trailmaster.core.data.trails.TrailRegionRepository
 import com.jamesellette.trailmaster.core.model.GpxFormatException
 import com.jamesellette.trailmaster.core.model.GpxParser
 import com.jamesellette.trailmaster.core.model.OfflineArea
 import com.jamesellette.trailmaster.core.model.OfflineRegion
+import com.jamesellette.trailmaster.core.model.TrailRegion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
@@ -32,6 +34,7 @@ import kotlinx.coroutines.withContext
 @HiltViewModel
 class OfflineViewModel @Inject constructor(
     private val repository: OfflineRegionRepository,
+    private val trails: TrailRegionRepository,
     @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
     /** Null until the database has answered, so the empty state doesn't flash. */
@@ -42,9 +45,18 @@ class OfflineViewModel @Inject constructor(
     private val _latestMapVersion = MutableStateFlow<String?>(null)
     val latestMapVersion: StateFlow<String?> = _latestMapVersion.asStateFlow()
 
+    /** Trail files: every state on the host, with what's installed. */
+    val trailRegions: StateFlow<List<TrailRegion>> = trails.observeRegions()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     init {
         viewModelScope.launch { _latestMapVersion.value = repository.latestMapVersion() }
+        refreshTrailList()
     }
+
+    fun refreshTrailList() = launch { trails.refresh() }
+    fun downloadTrails(code: String) = trails.download(code)
+    fun deleteTrails(code: String) = launch { trails.remove(code) }
 
     private val _gpxError = MutableStateFlow(false)
     val gpxError: StateFlow<Boolean> = _gpxError.asStateFlow()

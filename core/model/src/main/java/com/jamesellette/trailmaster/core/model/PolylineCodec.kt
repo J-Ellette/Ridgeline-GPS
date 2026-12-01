@@ -30,6 +30,15 @@ object PolylineCodec {
         return out.toString()
     }
 
+    /** Several lines in one string, separated by spaces (a character the encoding never uses). */
+    fun encodeParts(parts: List<List<GeoPoint>>): String =
+        parts.filter { it.isNotEmpty() }.joinToString(PART_SEPARATOR.toString()) { encode(it) }
+
+    fun decodeParts(encoded: String): List<List<GeoPoint>> =
+        encoded.split(PART_SEPARATOR).filter { it.isNotEmpty() }.map { decode(it) }
+
+    private const val PART_SEPARATOR = ' '
+
     fun decode(encoded: String): List<GeoPoint> {
         val points = ArrayList<GeoPoint>(encoded.length / 6)
         var index = 0

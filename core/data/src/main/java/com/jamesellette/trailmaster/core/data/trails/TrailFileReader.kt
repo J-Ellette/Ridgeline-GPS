@@ -1,0 +1,182 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.core.data.trails
+
+import com.jamesellette.trailmaster.core.database.entity.TrailEntity
+import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.Difficulty
+import com.jamesellette.trailmaster.core.model.LandManager
+import com.jamesellette.trailmaster.core.model.PolylineCodec
+import com.jamesellette.trailmaster.core.model.TrailManifest
+import com.jamesellette.trailmaster.core.model.TrailRegionFile
+import com.jamesellette.trailmaster.core.model.TrailShape
+import com.jamesellette.trailmaster.core.model.VerificationStatus
+import java.io.File
+import java.io.InputStream
+import java.security.MessageDigest
+import java.time.Instant
+import java.util.zip.GZIPInputStream
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.longOrNull
+
+/** A trail file or manifest that can't be used. Nothing is installed from it. */
+class TrailFileException(message: String) : Exception(message)
+
+/**
+ * Reads our trail files (tools/mapbuild/trails.py): a gzipped file of JSON lines, a header first, then
+ * one trail per line. Everything is checked before anything is installed: size and SHA-256 against the
+ * manifest, then the header, every trail, and the count.
+ */
+object TrailFileReader {
+    /** The newest file format this app understands. */
+    const val FORMAT_VERSION = 1
+    private const val FORMAT = "ridgeline-trails"
+
+    fun manifest(text: String): TrailManifest {
+        val root = parse(text)
+        checkFormat(root, "manifest")
+        val regions = root.array("regions").map { element ->
+            val r = element.jsonObject
+            TrailRegionFile(
+                code = r.string("code"),
+                name = r.string("name"),
+                version = r.string("version"),
+                path = r.string("path"),
+                bytes = r.long("bytes"),
+                sha256 = r.string("sha256"),
+                trailCount = r.int("count"),
+                bounds = r.array("bounds").doubles(4).let { BoundingBox(it[0], it[1], it[2], it[3]) },
+            )
+        }
+        return TrailManifest(version = root.string("version"), regions = regions)
+    }
+
+    /** Checks a downloaded file's size and SHA-256 against the manifest. */
+    fun verify(file: File, expected: TrailRegionFile) {
+        if (file.length() != expected.bytes) {
+            throw TrailFileException("Download incomplete (${file.length()} of ${expected.bytes} bytes)")
+        }
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+        val hex = digest.digest().joinToString("") { "%02x".format(it) }
+        if (!hex.equals(expected.sha256, ignoreCase = true)) throw TrailFileException("Download corrupted (checksum mismatch)")
+    }
+
+    /** Reads every trail in a gzipped trail file for [expected]'s region. */
+    fun read(gzipped: InputStream, expected: TrailRegionFile, installedAt: Instant): List<TrailEntity> {
+        val lines = GZIPInputStream(gzipped).bufferedReader(Charsets.UTF_8).lineSequence().iterator()
+        if (!lines.hasNext()) throw TrailFileException("Empty trail file")
+        val header = parse(lines.next())
+        checkFormat(header, "trail file")
+        if (header.string("region") != expected.code) {
+            throw TrailFileException("Wrong region: expected ${expected.code}, got ${header.string("region")}")
+        }
+        val count = header.int("count")
+        val trails = ArrayList<TrailEntity>(count)
+        val ids = HashSet<String>(count * 2)
+        var lineNumber = 1
+        for (line in lines) {
+            lineNumber++
+            if (line.isBlank()) continue
+            val trail = try {
+                trail(parse(line), installedAt)
+            } catch (e: TrailFileException) {
+                throw TrailFileException("Trail on line $lineNumber: ${e.message}")
+            }
+            if (!ids.add(trail.id)) throw TrailFileException("Trail ${trail.id} appears twice")
+            trails += trail
+        }
+        if (trails.size != count) throw TrailFileException("Expected $count trails, found ${trails.size}")
+        return trails
+    }
+
+    private fun trail(o: JsonObject, installedAt: Instant): TrailEntity {
+        val id = o.string("id").also { if (it.isBlank()) throw TrailFileException("no ID") }
+        val geometry = o.string("geometry")
+        val parts = try {
+            PolylineCodec.decodeParts(geometry)
+        } catch (e: IllegalArgumentException) {
+            throw TrailFileException("$id: bad geometry")
+        }
+        if (parts.isEmpty() || parts[0].size < 2) throw TrailFileException("$id: no line")
+        val start = o.array("start").doubles(2)
+        val bounds = o.array("bounds").doubles(4)
+        return TrailEntity(
+            id = id,
+            name = o.string("name").ifBlank { throw TrailFileException("$id: no name") },
+            description = o.optString("description").orEmpty(),
+            lengthMeters = o.nonNegative("length_m", id),
+            ascentMeters = o.nonNegative("ascent_m", id),
+            descentMeters = o.nonNegative("descent_m", id),
+            // Values a newer pipeline might add fall back to the safest meaning.
+            shape = enumOr(o.optString("shape"), TrailShape.POINT_TO_POINT),
+            difficulty = enumOr(o.optString("difficulty"), Difficulty.MODERATE),
+            landManager = enumOr(o.optString("land_manager"), LandManager.UNKNOWN),
+            verificationStatus = enumOr(o.optString("verification"), VerificationStatus.UNVERIFIED),
+            startLat = start[0],
+            startLon = start[1],
+            south = bounds[0],
+            west = bounds[1],
+            north = bounds[2],
+            east = bounds[3],
+            geometryPolyline = geometry,
+            isLongDistance = o.optBoolean("long_distance") ?: false,
+            dogsAllowed = o.optBoolean("dogs"),
+            permitRequired = o.optBoolean("permit"),
+            updatedAt = o.optString("updated")?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: installedAt,
+        )
+    }
+
+    private fun checkFormat(o: JsonObject, what: String) {
+        if (o.optString("format") != FORMAT) throw TrailFileException("Not a Ridgeline $what")
+        val version = o.int("format_version")
+        if (version > FORMAT_VERSION) throw TrailFileException("This $what needs a newer version of the app")
+    }
+
+    private fun parse(text: String): JsonObject = try {
+        Json.parseToJsonElement(text).jsonObject
+    } catch (e: IllegalArgumentException) {
+        throw TrailFileException("Not valid JSON")
+    }
+
+    private inline fun <reified E : Enum<E>> enumOr(name: String?, fallback: E): E =
+        name?.let { n -> enumValues<E>().firstOrNull { it.name == n } } ?: fallback
+
+    private fun JsonObject.field(key: String): JsonElement = get(key) ?: throw TrailFileException("missing $key")
+    private fun JsonObject.primitive(key: String): JsonPrimitive =
+        field(key) as? JsonPrimitive ?: throw TrailFileException("$key isn't a value")
+    private fun JsonObject.string(key: String): String =
+        primitive(key).takeIf { it.isString }?.content ?: throw TrailFileException("$key isn't text")
+    private fun JsonObject.optString(key: String): String? = (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content
+    private fun JsonObject.optBoolean(key: String): Boolean? = (get(key) as? JsonPrimitive)?.takeIf { it !is JsonNull }?.booleanOrNull
+    private fun JsonObject.int(key: String): Int = primitive(key).intOrNull ?: throw TrailFileException("$key isn't a whole number")
+    private fun JsonObject.long(key: String): Long = primitive(key).longOrNull ?: throw TrailFileException("$key isn't a whole number")
+    private fun JsonObject.array(key: String): JsonArray = field(key) as? JsonArray ?: throw TrailFileException("$key isn't a list")
+    private fun JsonObject.nonNegative(key: String, id: String): Double =
+        primitive(key).doubleOrNull?.takeIf { it.isFinite() && it >= 0 } ?: throw TrailFileException("$id: bad $key")
+
+    private fun JsonArray.doubles(size: Int): List<Double> {
+        if (this.size != size) throw TrailFileException("expected $size numbers")
+        return map { (it as? JsonPrimitive)?.doubleOrNull?.takeIf { d -> d.isFinite() } ?: throw TrailFileException("bad number") }
+    }
+}

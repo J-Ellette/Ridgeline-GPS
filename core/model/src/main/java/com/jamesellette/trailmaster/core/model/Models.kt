@@ -8,7 +8,10 @@ package com.jamesellette.trailmaster.core.model
 
 import java.time.Instant
 
-/** A trail from our trail API. IDs are server-assigned strings. */
+/**
+ * A trail from our trail files (Session 10). IDs are stable strings from the pipeline: "r<id>" for an
+ * OpenStreetMap route relation, "w<id>" for named paths (the lowest OSM way ID among them).
+ */
 data class Trail(
     val id: String,
     val name: String,
@@ -22,10 +25,15 @@ data class Trail(
     val verificationStatus: VerificationStatus = VerificationStatus.UNVERIFIED,
     val start: GeoPoint,
     val bounds: BoundingBox,
+    /** The main line, running from [start]. */
     val geometry: List<GeoPoint> = emptyList(),
+    /** Other parts of the trail: spurs, or pieces that don't join the main line. */
+    val branches: List<List<GeoPoint>> = emptyList(),
     val isLongDistance: Boolean = false,
+    /** Null when unknown, so missing data never decides a filter. */
     val dogsAllowed: Boolean? = null,
-    val permitRequired: Boolean = false,
+    /** Null when unknown. */
+    val permitRequired: Boolean? = null,
     val updatedAt: Instant,
 )
 

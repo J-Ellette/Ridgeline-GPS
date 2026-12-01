@@ -1,0 +1,770 @@
+"""Builds the trail database: one downloadable file of trails per state, from OpenStreetMap and USGS.
+
+    python tools/mapbuild/trails.py CO                          # extract (if needed) and build Colorado
+    python tools/mapbuild/trails.py CO UT --pbf work/colorado-latest.osm.pbf
+    python tools/mapbuild/trails.py --all                       # every state and DC
+    python tools/mapbuild/publish.py trails --product trails    # upload work/trails/out/<version>/ and the manifest
+
+Steps:
+  1. Extract (DuckDB spatial, no database server): OSM hiking route relations (route=hiking/foot) and
+     named footpaths (highway=path/footway/bridleway/cycleway). Connected ways with the same name become
+     one trail; ways already in a route relation of the same name are left to the relation.
+     Kept in work/trails/osm-<pbf name>.sqlite, so states can be built again without re-reading OSM.
+  2. Measure: length, ascent and descent (AWS Terrain Tiles at zoom 13, from USGS 3DEP in the US),
+     loop or point-to-point, the start point (a trailhead if one is near an end, else the lower end),
+     bounds, simplified geometry, and a difficulty from a Naismith-style time estimate.
+  3. Verify: compare each trail with the USGS National Digital Trails (from the National
+     Transportation Dataset, public domain). Mostly on an agency trail -> verified (with the agency's
+     dog rule, where it has one). The land manager is whoever manages most of the land the trail
+     crosses, from USGS PAD-US 4.1 (public domain).
+  4. Write work/trails/out/<version>/<STATE>.ndjson.gz (a header line, then one trail per line) and
+     update work/trails/out/manifest.json, which lists each region's latest file with its own version,
+     path (trails/<version>/<STATE>.ndjson.gz on the host), size and SHA-256. A trail that crosses a
+     state line is in both files with the same ID.
+
+The files are a database derived from OpenStreetMap, so they are published under the ODbL (see the
+manifest's licence fields) at public URLs.
+
+Needs: pip install duckdb shapely pyproj numpy pillow
+"""
+import argparse
+import concurrent.futures as cf
+import datetime
+import gzip
+import hashlib
+import io
+import json
+import math
+import sqlite3
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+WORK = HERE / "work" / "trails"
+STATES_URL = "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_500k.zip"
+NTD_URL = "https://prd-tnm.s3.amazonaws.com/StagedProducts/Tran/GPKG/TRAN_{name}_State_GPKG.zip"
+DEM_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+DEM_ZOOM = 13
+USER_AGENT = "RidgelineGPS-build/1.0"
+
+FORMAT_VERSION = 1
+# The 50 states and DC (Census codes); territories aren't in the US OSM extract.
+STATES = ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ "
+          "NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY").split()
+
+PATH_HIGHWAYS = ("path", "footway", "bridleway", "cycleway")
+MIN_NAMED_LENGTH_M = 300          # shorter named paths are connectors, not trails
+LOOP_CLOSE_M = 60                 # ends this close: a loop
+TRAILHEAD_NEAR_M = 300
+SIMPLIFY_M = 3.0                  # geometry tolerance in the files
+SAMPLE_M = 25.0                   # elevation sample spacing
+ASCENT_HYSTERESIS_M = 3.0         # ignore wiggles smaller than this (DEM noise)
+MATCH_SAMPLE_M = 50.0
+MATCH_TOLERANCE_M = 25.0
+VERIFIED_FRACTION = 0.7
+LONG_DISTANCE_M = 80_000
+
+EARTH_R = 6_371_008.8
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# --------------------------------------------------------------------------------------------------
+# Small geometry helpers (lon/lat in degrees, distances in metres)
+
+def haversine(lon1, lat1, lon2, lat2):
+    lon1, lat1, lon2, lat2 = map(np.radians, (lon1, lat1, lon2, lat2))
+    a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
+    return 2 * EARTH_R * np.arcsin(np.sqrt(np.minimum(a, 1.0)))
+
+
+def line_length(coords: np.ndarray) -> float:
+    if len(coords) < 2:
+        return 0.0
+    return float(haversine(coords[:-1, 0], coords[:-1, 1], coords[1:, 0], coords[1:, 1]).sum())
+
+
+def densify(coords: np.ndarray, step: float) -> np.ndarray:
+    """Points every `step` metres along the line (always including both ends)."""
+    seg = haversine(coords[:-1, 0], coords[:-1, 1], coords[1:, 0], coords[1:, 1])
+    cum = np.concatenate([[0.0], np.cumsum(seg)])
+    total = cum[-1]
+    if total <= 0:
+        return coords[:1]
+    d = np.append(np.arange(0.0, total, step), total)
+    return np.column_stack([np.interp(d, cum, coords[:, 0]), np.interp(d, cum, coords[:, 1])])
+
+
+def encode_polyline(coords: np.ndarray) -> str:
+    """The app's PolylineCodec: Google's algorithm at 6 decimals, latitude first."""
+    out = []
+    last_lat = last_lon = 0
+    for lon, lat in coords:
+        ilat, ilon = int(round(lat * 1e6)), int(round(lon * 1e6))
+        for v in (ilat - last_lat, ilon - last_lon):
+            v = ~(v << 1) if v < 0 else v << 1
+            while v >= 0x20:
+                out.append(chr((0x20 | (v & 0x1F)) + 63))
+                v >>= 5
+            out.append(chr(v + 63))
+        last_lat, last_lon = ilat, ilon
+    return "".join(out)
+
+
+# --------------------------------------------------------------------------------------------------
+# 1. Extract from OSM
+
+def osm_store_path(pbf: Path) -> Path:
+    return WORK / f"osm-{pbf.name.removesuffix('.osm.pbf')}.sqlite"
+
+
+def extract(pbf: Path) -> Path:
+    """Reads trails out of the OSM file into a small SQLite store (skipped if it's newer than the file)."""
+    import duckdb
+    import shapely
+    from shapely.ops import linemerge
+
+    store = osm_store_path(pbf)
+    if store.exists() and store.stat().st_mtime > pbf.stat().st_mtime:
+        log(f"Using {store.name}")
+        return store
+    t0 = time.time()
+    tmp = WORK / "duckdb-tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect()
+    con.execute(f"INSTALL spatial; LOAD spatial; SET memory_limit='6GB'; SET temp_directory='{tmp.as_posix()}'")
+    src = f"ST_ReadOSM('{pbf.as_posix()}')"
+
+    log(f"Reading route relations from {pbf.name}")
+    con.execute(f"""
+        CREATE TABLE rel AS SELECT id, tags, refs, ref_types FROM {src}
+        WHERE kind = 'relation' AND tags['type'] = 'route' AND tags['route'] IN ('hiking', 'foot')""")
+    con.execute("""
+        CREATE TABLE relway AS
+        SELECT DISTINCT id AS rel, ref AS way FROM (SELECT id, unnest(refs) AS ref, unnest(ref_types) AS t FROM rel)
+        WHERE t = 'way'""")
+
+    log("Reading ways")
+    hw = ", ".join(f"'{h}'" for h in PATH_HIGHWAYS)
+    con.execute(f"""
+        CREATE TABLE w AS SELECT id, tags, refs FROM {src}
+        WHERE kind = 'way' AND (
+            id IN (SELECT way FROM relway)
+            OR (tags['highway'] IN ({hw}) AND tags['name'] IS NOT NULL
+                AND coalesce(tags['footway'], '') NOT IN ('sidewalk', 'crossing')
+                AND coalesce(tags['access'], '') NOT IN ('private', 'no')
+                AND coalesce(tags['foot'], '') <> 'no'
+                AND coalesce(tags['area'], '') <> 'yes'))""")
+    con.execute("CREATE TABLE wn AS SELECT id AS way, unnest(refs) AS node, generate_subscripts(refs, 1) AS i FROM w")
+
+    log("Reading nodes")
+    con.execute(f"""
+        CREATE TABLE n AS SELECT id, lon, lat FROM {src}
+        WHERE kind = 'node' AND id IN (SELECT node FROM wn)""")
+    con.execute(f"""
+        CREATE TABLE th AS SELECT lon, lat FROM {src}
+        WHERE kind = 'node' AND (tags['highway'] = 'trailhead' OR tags['amenity'] = 'parking')""")
+
+    counts = con.execute("SELECT (SELECT count(*) FROM rel), (SELECT count(*) FROM w), (SELECT count(*) FROM th)").fetchone()
+    log(f"  {counts[0]} route relations, {counts[1]} ways, {counts[2]} trailheads and car parks ({time.time() - t0:.0f} s)")
+
+    # Way geometries.
+    coords: dict[int, np.ndarray] = {}
+    cur = con.execute("""
+        SELECT wn.way, list(n.lon ORDER BY wn.i), list(n.lat ORDER BY wn.i)
+        FROM wn JOIN n ON n.id = wn.node GROUP BY wn.way""")
+    while rows := cur.fetchmany(50_000):
+        for way, lons, lats in rows:
+            if len(lons) >= 2:
+                coords[way] = np.column_stack([np.asarray(lons), np.asarray(lats)])
+    way_tags = {wid: dict(tags or {}) for wid, tags in con.execute("SELECT id, tags FROM w").fetchall()}
+
+    trails = []
+
+    # Route relations.
+    for rid, tags, refs, types in con.execute("SELECT id, tags, refs, ref_types FROM rel").fetchall():
+        tags = dict(tags or {})
+        members = [r for r, t in zip(refs, types) if t == "way" and r in coords]
+        name = tags.get("name") or tags.get("ref")
+        if not members or not name:
+            continue
+        trails.append(("r", rid, name, tags, members))
+
+    # Named ways: connected ways with the same name, unless their relation already has that name.
+    def norm(s):
+        return " ".join(s.lower().split())
+
+    covered = set()
+    rel_names = {rid: norm(dict(tags or {}).get("name") or "") for rid, tags in con.execute("SELECT id, tags FROM rel").fetchall()}
+    for rid, way in con.execute("SELECT rel, way FROM relway").fetchall():
+        name = way_tags.get(way, {}).get("name")
+        if name and norm(name) == rel_names.get(rid):
+            covered.add(way)
+
+    named = {wid: norm(t["name"]) for wid, t in way_tags.items()
+             if t.get("name") and t.get("highway") in PATH_HIGHWAYS and wid not in covered
+             and t.get("footway") not in ("sidewalk", "crossing") and t.get("access") not in ("private", "no")
+             and t.get("foot") != "no" and t.get("area") != "yes" and wid in coords}
+    parent = {w: w for w in named}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    con.execute("CREATE TABLE nw AS SELECT unnest(?::BIGINT[]) AS way, unnest(?::VARCHAR[]) AS name",
+                [list(named), list(named.values())])
+    for a, b in con.execute("""
+        SELECT a.way, b.way FROM wn a JOIN wn b ON a.node = b.node AND a.way < b.way
+        JOIN nw na ON na.way = a.way JOIN nw nb ON nb.way = b.way AND nb.name = na.name""").fetchall():
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[max(ra, rb)] = min(ra, rb)
+    groups = defaultdict(list)
+    for w in named:
+        groups[find(w)].append(w)
+    for root, members in groups.items():
+        names = Counter(way_tags[w]["name"] for w in members)
+        tags = dict(way_tags[min(members)])
+        trails.append(("w", min(members), names.most_common(1)[0][0], tags, sorted(members)))
+
+    # Merge each trail's ways into as few lines as possible.
+    WORK.mkdir(parents=True, exist_ok=True)
+    part = store.with_suffix(".part")
+    part.unlink(missing_ok=True)
+    db = sqlite3.connect(part)
+    db.execute("""CREATE TABLE trails (id TEXT PRIMARY KEY, name TEXT, tags TEXT, parts TEXT,
+                  w REAL, s REAL, e REAL, n REAL, length REAL)""")
+    db.execute("CREATE TABLE trailheads (lon REAL, lat REAL)")
+    db.executemany("INSERT INTO trailheads VALUES (?, ?)", con.execute("SELECT lon, lat FROM th").fetchall())
+    kept = 0
+    for kind, oid, name, tags, members in trails:
+        lines = shapely.MultiLineString([coords[w] for w in members])
+        merged = linemerge(lines)
+        parts = [np.asarray(g.coords) for g in getattr(merged, "geoms", [merged])]
+        parts = [p for p in parts if len(p) >= 2]
+        length = sum(line_length(p) for p in parts)
+        if not parts or (kind == "w" and length < MIN_NAMED_LENGTH_M):
+            continue
+        parts.sort(key=line_length, reverse=True)
+        allc = np.concatenate(parts)
+        keep_tags = {k: v for k, v in tags.items() if k in (
+            "name", "ref", "network", "operator", "description", "dog", "highway", "sac_scale", "trail_visibility",
+            "surface", "website", "wikipedia", "wikidata", "osmc:symbol", "distance", "access", "fee")}
+        db.execute("INSERT INTO trails VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+            f"{kind}{oid}", name, json.dumps(keep_tags),
+            json.dumps([np.round(p, 7).tolist() for p in parts]),
+            float(allc[:, 0].min()), float(allc[:, 1].min()), float(allc[:, 0].max()), float(allc[:, 1].max()), length))
+        kept += 1
+    db.commit()
+    db.close()
+    part.replace(store)
+    log(f"Extracted {kept} trails ({sum(1 for t in trails if t[0] == 'r')} route relations) in {time.time() - t0:.0f} s")
+    return store
+
+
+# --------------------------------------------------------------------------------------------------
+# 2. Elevation
+
+class Dem:
+    """Terrarium elevation tiles, downloaded once into work/trails/dem/ and sampled bilinearly."""
+
+    def __init__(self):
+        self.dir = WORK / "dem" / str(DEM_ZOOM)
+        self.cache: dict[tuple[int, int], np.ndarray | None] = {}
+
+    def tile_xy(self, lon, lat):
+        n = 2 ** DEM_ZOOM
+        x = (np.asarray(lon) + 180.0) / 360.0 * n
+        lat_r = np.radians(np.asarray(lat))
+        y = (1.0 - np.arcsinh(np.tan(lat_r)) / math.pi) / 2.0 * n
+        return x, y
+
+    def tiles_for(self, coords: np.ndarray) -> set[tuple[int, int]]:
+        x, y = self.tile_xy(coords[:, 0], coords[:, 1])
+        return set(zip(np.floor(x).astype(int).tolist(), np.floor(y).astype(int).tolist()))
+
+    def path(self, x, y):
+        return self.dir / str(x) / f"{y}.png"
+
+    def fetch(self, tiles: set[tuple[int, int]]):
+        missing = [t for t in tiles if not self.path(*t).exists()]
+        if not missing:
+            return
+        log(f"Downloading {len(missing)} elevation tiles")
+
+        def get(t):
+            p = self.path(*t)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            for attempt in range(4):
+                try:
+                    req = urllib.request.Request(DEM_URL.format(z=DEM_ZOOM, x=t[0], y=t[1]), headers={"User-Agent": USER_AGENT})
+                    with urllib.request.urlopen(req, timeout=60) as r:
+                        data = r.read()
+                    p.with_suffix(".part").write_bytes(data)
+                    p.with_suffix(".part").replace(p)
+                    return
+                except urllib.error.HTTPError as e:
+                    if e.code in (403, 404):
+                        p.write_bytes(b"")  # no tile here (sea)
+                        return
+                except Exception:
+                    pass
+                time.sleep(2 ** attempt)
+
+        with cf.ThreadPoolExecutor(16) as pool:
+            for i, _ in enumerate(pool.map(get, missing), 1):
+                if i % 2000 == 0:
+                    log(f"  {i}/{len(missing)}")
+
+    def tile(self, x, y):
+        key = (x, y)
+        if key not in self.cache:
+            if len(self.cache) > 4000:
+                self.cache.clear()
+            from PIL import Image
+            p = self.path(x, y)
+            arr = None
+            if p.exists() and p.stat().st_size:
+                rgb = np.asarray(Image.open(p).convert("RGB"), dtype=np.float32)
+                arr = rgb[:, :, 0] * 256.0 + rgb[:, :, 1] + rgb[:, :, 2] / 256.0 - 32768.0
+            self.cache[key] = arr
+        return self.cache[key]
+
+    def sample(self, coords: np.ndarray) -> np.ndarray:
+        x, y = self.tile_xy(coords[:, 0], coords[:, 1])
+        px, py = x * 256 - 0.5, y * 256 - 0.5
+        x0, y0 = np.floor(px).astype(np.int64), np.floor(py).astype(np.int64)
+        dx, dy = px - x0, py - y0
+
+        def value(xx, yy):
+            out = np.full(len(xx), np.nan)
+            keys = (xx // 256) * (1 << 24) + (yy // 256)
+            for k in np.unique(keys):
+                m = keys == k
+                t = self.tile(int(k >> 24), int(k & 0xFFFFFF))
+                if t is not None:
+                    out[m] = t[yy[m] % 256, xx[m] % 256]
+            return out
+
+        return (value(x0, y0) * (1 - dx) * (1 - dy) + value(x0 + 1, y0) * dx * (1 - dy)
+                + value(x0, y0 + 1) * (1 - dx) * dy + value(x0 + 1, y0 + 1) * dx * dy)
+
+
+def climb(elev: np.ndarray) -> tuple[float, float]:
+    """Ascent and descent along a profile, ignoring changes smaller than the hysteresis."""
+    e = elev[~np.isnan(elev)]
+    if len(e) < 2:
+        return 0.0, 0.0
+    up = down = 0.0
+    ref = e[0]
+    for v in e[1:]:
+        if v - ref >= ASCENT_HYSTERESIS_M:
+            up += v - ref
+            ref = v
+        elif ref - v >= ASCENT_HYSTERESIS_M:
+            down += ref - v
+            ref = v
+    return up, down
+
+
+LEVELS = ["EASY", "MODERATE", "HARD", "STRENUOUS"]
+
+
+def difficulty(length_m: float, ascent_m: float, descent_m: float, loop: bool) -> str:
+    """
+    Effort for the hike most people do: a loop once round, anything else out and back. Naismith's rule
+    (5 km/h plus an hour per 600 m of climb) gives the hours; a steep climb (15% average grade, or 25%)
+    moves it up one or two levels.
+    """
+    if loop:
+        dist, climb_m = length_m, ascent_m
+    else:
+        dist, climb_m = 2 * length_m, ascent_m + descent_m
+    hours = dist / 5000.0 + climb_m / 600.0
+    level = 0 if hours < 1.5 else 1 if hours < 3.0 else 2 if hours < 5.5 else 3
+    grade = max(ascent_m, descent_m) / length_m if length_m > 0 else 0.0
+    level += 2 if grade >= 0.25 else 1 if grade >= 0.15 else 0
+    return LEVELS[min(level, 3)]
+
+
+# --------------------------------------------------------------------------------------------------
+# 3. Verification (USGS National Digital Trails) and land managers (USGS PAD-US)
+
+def metric_crs(code: str) -> str:
+    """A projection in metres for the state: CONUS Albers, or Alaska's or Hawaii's own."""
+    return {"AK": "EPSG:3338", "HI": "EPSG:32604"}.get(code, "EPSG:5070")
+
+
+def state_names() -> dict[str, tuple[str, object]]:
+    """Census code -> (name, polygon)."""
+    import duckdb
+    import shapely
+    path = WORK / "cb_2024_us_state_500k.zip"
+    if not path.exists():
+        download(STATES_URL, path)
+    con = duckdb.connect()
+    con.execute("LOAD spatial")
+    rows = con.execute(f"SELECT STUSPS, NAME, ST_AsWKB(geom) FROM ST_Read('/vsizip/{path.as_posix()}/cb_2024_us_state_500k.shp')").fetchall()
+    return {code: (name, shapely.from_wkb(bytes(wkb))) for code, name, wkb in rows}
+
+
+def download(url: str, path: Path):
+    log(f"Downloading {url}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(path.suffix + ".part")
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=120) as r, open(part, "wb") as f:
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
+    part.replace(path)
+
+
+def _valid(g):
+    """The geometry repaired if it's invalid (point-in-polygon tests on a self-crossing ring go wrong)."""
+    import shapely
+    if g is None or shapely.is_valid(g):
+        return g
+    try:
+        return shapely.make_valid(g)
+    except shapely.errors.GEOSException:
+        return g.buffer(0)
+
+
+def _get(url: str, attempts: int = 5) -> bytes:
+    for attempt in range(attempts):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return r.read()
+        except Exception:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(5 * 2 ** attempt)
+
+
+class Projected:
+    """Geometry in the state's metric projection."""
+
+    def __init__(self, code: str):
+        from pyproj import Transformer
+        self.t = Transformer.from_crs("EPSG:4326", metric_crs(code), always_xy=True)
+
+    def geoms(self, geoms):
+        import shapely
+        return shapely.transform(geoms, lambda c: np.column_stack(self.t.transform(c[:, 0], c[:, 1])))
+
+    def points(self, parts: list[np.ndarray], step: float):
+        """Points every `step` metres along the trail."""
+        import shapely
+        pts = np.concatenate([densify(p, step) for p in parts])
+        x, y = self.t.transform(pts[:, 0], pts[:, 1])
+        return shapely.points(x, y)
+
+
+class AgencyTrails:
+    """
+    A state's USGS National Digital Trails segments (agency trail data: USFS, NPS, BLM, FWS, state and
+    local sources). Their maintainer field isn't used for the land manager: some states' collections
+    label every trail "State".
+    """
+
+    def __init__(self, state_name: str, proj: Projected):
+        import duckdb
+        import shapely
+
+        safe = state_name.replace(" ", "_")
+        gpkg = WORK / "ntd" / f"TRAN_{safe}_State_GPKG.gpkg"
+        if not gpkg.exists():
+            z = WORK / "ntd" / f"TRAN_{safe}_State_GPKG.zip"
+            download(NTD_URL.format(name=safe), z)
+            with zipfile.ZipFile(z) as zf:
+                zf.extract(gpkg.name, gpkg.parent)
+            z.unlink()
+        con = duckdb.connect()
+        con.execute("LOAD spatial")
+        rows = con.execute(f"""
+            SELECT ST_AsWKB(ST_Force2D(SHAPE)), pets_desc
+            FROM ST_Read('{gpkg.as_posix()}', layer='Trans_TrailSegment')""").fetchall()
+        self.proj = proj
+        self.pets = [r[1] for r in rows]
+        self.tree = shapely.STRtree(proj.geoms(shapely.from_wkb([bytes(r[0]) for r in rows])))
+        log(f"  {len(rows)} USGS trail segments")
+
+    def match(self, parts: list[np.ndarray]) -> tuple[float, bool | None]:
+        """(fraction of the trail within MATCH_TOLERANCE_M of an agency trail, the agency's dog rule or None)."""
+        points = self.proj.points(parts, MATCH_SAMPLE_M)
+        idx_pt, idx_geom = self.tree.query(points, predicate="dwithin", distance=MATCH_TOLERANCE_M)
+        if len(idx_pt) == 0:
+            return 0.0, None
+        pets = Counter(self.pets[g] for g in idx_geom if self.pets[g] in ("Yes", "No"))
+        dogs = None if not pets else pets.most_common(1)[0][0] == "Yes"
+        return len(np.unique(idx_pt)) / len(points), dogs
+
+
+PADUS_QUERY = "https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0/query"
+# PAD-US manager names -> the app's LandManager. Other federal, state and district managers -> OTHER.
+PADUS_MANAGERS = {
+    "NPS": "NATIONAL_PARK", "USFS": "NATIONAL_FOREST", "BLM": "BLM", "FWS": "FISH_AND_WILDLIFE",
+    "SPR": "STATE_PARK", "CITY": "LOCAL_PARK", "CNTY": "LOCAL_PARK", "REG": "LOCAL_PARK", "RWD": "LOCAL_PARK",
+    "UNKL": "LOCAL_PARK", "PVT": "PRIVATE", "NGO": "PRIVATE",
+}
+LAND_MIN_FRACTION = 0.3   # less of the trail than this on PAD-US land: manager unknown
+
+
+class LandManagers:
+    """A state's PAD-US 4.1 fee (ownership) parcels, from the USGS map service, cached in work/trails/padus/."""
+
+    def __init__(self, code: str, proj: Projected):
+        import shapely
+        path = WORK / "padus" / f"{code}.json"
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            # Parcels by ID, 200 at a time, shapes simplified to about 50 m (plenty to tell whose
+            # land a trail is on). Some parcels (Alaska's) have close to a million points and time the
+            # service out: a batch that does is split into tens, then single parcels simplified to
+            # about 800 m, and a parcel that still fails is left out (its trails may show "unknown").
+            ids = json.loads(_get(f"{PADUS_QUERY}?" + urllib.parse.urlencode(
+                {"where": f"State_Nm='{code}'", "returnIdsOnly": "true", "f": "json"})))["objectIds"] or []
+            ids.sort()
+
+            def fetch(batch, tolerance):
+                params = urllib.parse.urlencode({
+                    "objectIds": ",".join(map(str, batch)), "outFields": "Mang_Name", "outSR": 4326,
+                    "f": "geojson", "maxAllowableOffset": tolerance})
+                return json.loads(_get(f"{PADUS_QUERY}?{params}", attempts=2)).get("features", [])
+
+            features, skipped = [], []
+            for i in range(0, len(ids), 200):
+                try:
+                    features += fetch(ids[i:i + 200], 0.0005)
+                    continue
+                except Exception:
+                    log(f"  PAD-US timed out on parcels {i}-{i + 199}; asking for fewer at a time")
+                for j in range(i, min(i + 200, len(ids)), 10):
+                    try:
+                        features += fetch(ids[j:j + 10], 0.002)
+                        continue
+                    except Exception:
+                        pass
+                    for one in ids[j:j + 10]:
+                        try:
+                            features += fetch([one], 0.008)
+                        except Exception:
+                            skipped.append(one)
+                            log(f"  PAD-US parcel {one} timed out; left out")
+            log(f"  {len(features)} of {len(ids)} PAD-US parcels" + (f" ({len(skipped)} left out)" if skipped else ""))
+            path.with_suffix(".part").write_text(json.dumps(features))
+            path.with_suffix(".part").replace(path)
+        features = [f for f in json.loads(path.read_text()) if f.get("geometry")]
+        geoms = shapely.from_geojson([json.dumps(f["geometry"]) for f in features])
+        self.managers = [(f.get("properties") or {}).get("Mang_Name") for f in features]
+        self.proj = proj
+        self.tree = shapely.STRtree(proj.geoms(np.array([_valid(g) for g in geoms], dtype=object)))
+        log(f"  {len(features)} PAD-US parcels")
+
+    def manager(self, parts: list[np.ndarray]) -> str:
+        """Whoever manages most of the land along the trail, or UNKNOWN."""
+        points = self.proj.points(parts, MATCH_SAMPLE_M)
+        idx_pt, idx_geom = self.tree.query(points, predicate="intersects")
+        counts, seen = Counter(), set()
+        for pt, g in zip(idx_pt.tolist(), idx_geom.tolist()):
+            m = self.managers[g]
+            if m and m != "UNK" and pt not in seen:
+                seen.add(pt)
+                counts[PADUS_MANAGERS.get(m, "OTHER")] += 1
+        if not counts or len(seen) / len(points) < LAND_MIN_FRACTION:
+            return "UNKNOWN"
+        return counts.most_common(1)[0][0]
+
+
+# --------------------------------------------------------------------------------------------------
+# 4. Build a state's file
+
+def build_state(code: str, name: str, polygon, store: Path, version: str, dem: Dem, out_dir: Path) -> dict:
+    import shapely
+    from shapely.prepared import prep
+
+    t0 = time.time()
+    db = sqlite3.connect(store)
+    w, s, e, n = polygon.bounds
+    rows = db.execute("SELECT id, name, tags, parts, length FROM trails WHERE e >= ? AND w <= ? AND n >= ? AND s <= ?",
+                      (w, e, s, n)).fetchall()
+    inside = prep(polygon)
+    trails = []
+    for tid, tname, tags, parts, length in rows:
+        parts = [np.asarray(p) for p in json.loads(parts)]
+        if inside.intersects(shapely.MultiLineString(parts)):
+            trails.append((tid, tname, json.loads(tags), parts, length))
+    log(f"{code}: {len(trails)} trails")
+
+    trailheads = np.asarray(db.execute("SELECT lon, lat FROM trailheads WHERE lon BETWEEN ? AND ? AND lat BETWEEN ? AND ?",
+                                       (w - 0.1, e + 0.1, s - 0.1, n + 0.1)).fetchall() or np.empty((0, 2)))
+    th_tree = shapely.STRtree(shapely.points(trailheads)) if len(trailheads) else None
+
+    tiles = set()
+    samples = {}
+    for tid, _, _, parts, _ in trails:
+        samples[tid] = [densify(p, SAMPLE_M) for p in parts]
+        for sp in samples[tid]:
+            tiles |= dem.tiles_for(sp)
+    dem.fetch(tiles)
+
+    proj = Projected(code)
+    agency = AgencyTrails(name, proj)
+    land = LandManagers(code, proj)
+    updated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{code}.ndjson.gz"
+    part = path.with_suffix(".part")
+    stats = Counter()
+    records = []
+    for tid, tname, tags, parts, length in trails:
+        main = parts[0]
+        # Start: a trailhead near one end of the main line, else its lower end. Lines run from the start.
+        ends = [main[0], main[-1]]
+        elev_main = dem.sample(samples[tid][0])
+        loop = haversine(main[0][0], main[0][1], main[-1][0], main[-1][1]) <= LOOP_CLOSE_M
+        start_at_end = False
+        if not loop:
+            near = [_nearest_m(th_tree, trailheads, p) if th_tree is not None else math.inf for p in ends]
+            if min(near) <= TRAILHEAD_NEAR_M and near[0] != near[1]:
+                start_at_end = near[1] < near[0]
+            elif not np.isnan(elev_main[[0, -1]]).any():
+                start_at_end = elev_main[-1] < elev_main[0]
+        if start_at_end:
+            parts[0] = main = main[::-1]
+            samples[tid][0] = samples[tid][0][::-1]
+            elev_main = elev_main[::-1]
+        up = down = 0.0
+        for i, sp in enumerate(samples[tid]):
+            u, d = climb(elev_main if i == 0 else dem.sample(sp))
+            up, down = up + u, down + d
+
+        fraction, agency_dogs = agency.match(parts)
+        manager = land.manager(parts)
+        verified = fraction >= VERIFIED_FRACTION
+        dog = tags.get("dog")
+        dogs = False if dog == "no" else True if dog in ("yes", "leashed", "unleashed") else agency_dogs if verified else None
+
+        simplified = [shapely.simplify(shapely.LineString(p), SIMPLIFY_M / 111_320.0) for p in parts]
+        enc = " ".join(encode_polyline(np.asarray(g.coords)) for g in simplified if len(g.coords) >= 2)
+        allc = np.concatenate(parts)
+        rec = {
+            "id": tid,
+            "name": tname,
+            "description": tags.get("description", ""),
+            "length_m": round(length, 1),
+            "ascent_m": round(up, 1),
+            "descent_m": round(down, 1),
+            "shape": "LOOP" if loop else "POINT_TO_POINT",
+            "difficulty": difficulty(length, up, down, loop),
+            "land_manager": manager,
+            "verification": "VERIFIED" if verified else "UNVERIFIED",
+            "start": [round(float(main[0][1]), 6), round(float(main[0][0]), 6)],
+            "bounds": [round(float(allc[:, 1].min()), 6), round(float(allc[:, 0].min()), 6),
+                       round(float(allc[:, 1].max()), 6), round(float(allc[:, 0].max()), 6)],
+            "geometry": enc,
+            "long_distance": length >= LONG_DISTANCE_M or tags.get("network") in ("nwn", "rwn") and tid.startswith("r"),
+            "dogs": dogs,
+            "permit": None,
+            "updated": updated,
+            "ref": tags.get("ref"),
+            "agency_match": round(fraction, 2),
+            "sources": ["osm"] + (["usgs-ndt"] if fraction > 0 else []),
+        }
+        records.append(rec)
+        stats[rec["verification"]] += 1
+        stats[rec["difficulty"]] += 1
+
+    records.sort(key=lambda r: r["id"])
+    header = {
+        "format": "ridgeline-trails", "format_version": FORMAT_VERSION, "region": code, "name": name,
+        "version": version, "count": len(records),
+        "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails and PAD-US (public domain); elevation: USGS 3DEP via AWS Terrain Tiles",
+    }
+    with gzip.open(part, "wt", encoding="utf-8", compresslevel=9) as f:
+        f.write(json.dumps(header, separators=(",", ":")) + "\n")
+        for r in records:
+            f.write(json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n")
+    part.replace(path)
+    data = path.read_bytes()
+    entry = {
+        "code": code, "name": name, "version": version, "path": f"trails/{version}/{path.name}",
+        "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+        "count": len(records), "bounds": [round(s, 4), round(w, 4), round(n, 4), round(e, 4)],
+    }
+    log(f"{code}: wrote {path.name} ({len(data) / 1e6:.1f} MB, {len(records)} trails; "
+        f"{stats['VERIFIED']} verified; easy {stats['EASY']}, moderate {stats['MODERATE']}, hard {stats['HARD']}, "
+        f"strenuous {stats['STRENUOUS']}) in {time.time() - t0:.0f} s")
+    return entry
+
+
+def _nearest_m(tree, pts, p) -> float:
+    import shapely
+    i = tree.nearest(shapely.Point(p[0], p[1]))
+    q = pts[i]
+    return float(haversine(p[0], p[1], q[0], q[1]))
+
+
+def write_manifest(version: str, entries: list[dict]):
+    """work/trails/out/manifest.json: every region's latest file (regions keep their own versions)."""
+    path = WORK / "out" / "manifest.json"
+    old = json.loads(path.read_text()) if path.exists() else {}
+    regions = {r["code"]: r for r in old.get("regions", [])}
+    regions.update({e["code"]: e for e in entries})
+    manifest = {
+        "format": "ridgeline-trails", "format_version": FORMAT_VERSION, "version": version,
+        "regions": sorted(regions.values(), key=lambda r: r["name"]),
+        "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails (public domain)",
+    }
+    path.write_text(json.dumps(manifest, indent=1))
+    log(f"Manifest: {len(manifest['regions'])} regions")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("states", nargs="*", help="Census codes, e.g. CO UT")
+    parser.add_argument("--all", action="store_true", help="every state and DC")
+    parser.add_argument("--pbf", default=str(HERE / "work" / "us-latest.osm.pbf"))
+    parser.add_argument("--version", default=datetime.date.today().isoformat())
+    args = parser.parse_args()
+    codes = STATES if args.all else [c.upper() for c in args.states]
+    if not codes:
+        parser.error("name some states, or --all")
+    unknown = [c for c in codes if c not in STATES]
+    if unknown:
+        parser.error(f"unknown state codes: {unknown}")
+
+    store = extract(Path(args.pbf))
+    states = state_names()
+    dem = Dem()
+    out_dir = WORK / "out" / args.version
+    entries, failed = [], []
+    for c in codes:
+        try:
+            entries.append(build_state(c, states[c][0], states[c][1], store, args.version, dem, out_dir))
+        except Exception as e:  # noqa: BLE001 - one state's source being down shouldn't stop the rest
+            log(f"{c}: FAILED ({type(e).__name__}: {e}); run again with just {c} later")
+            failed.append(c)
+    write_manifest(args.version, entries)
+    if failed:
+        log(f"Failed: {' '.join(failed)}")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

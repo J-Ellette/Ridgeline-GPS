@@ -89,6 +89,56 @@ class DaoTest {
     }
 
     @Test
+    fun trail_branchesAndUnknownPermitRoundTrip() = runTest {
+        val spur = listOf(GeoPoint(35.01, -83.01), GeoPoint(35.012, -83.0))
+        val original = trail("t1", "Charlies Bunion").copy(branches = listOf(spur), dogsAllowed = null, permitRequired = null)
+        db.trailDao().upsert(listOf(original.asEntity()))
+        val loaded = db.trailDao().observe("t1").first()!!.asModel()
+        assertEquals(1, loaded.branches.size)
+        assertEquals(spur.size, loaded.branches[0].size)
+        assertNull(loaded.permitRequired)
+        assertNull(loaded.dogsAllowed)
+    }
+
+    // --- Trail regions ---
+
+    private fun region(code: String, version: String) =
+        com.jamesellette.trailmaster.core.database.entity.TrailRegionEntity(code, code, version, 0, 0, now)
+
+    @Test
+    fun trailRegion_updateDropsTrailsTheNewFileLacks() = runTest {
+        val dao = db.trailRegionDao()
+        dao.install(region("CO", "v1"), listOf(trail("a", "A"), trail("b", "B")).map { it.asEntity() })
+        dao.install(region("CO", "v2"), listOf(trail("a", "A renamed"), trail("c", "C")).map { it.asEntity() })
+        assertEquals("A renamed", db.trailDao().observe("a").first()!!.name)
+        assertNull(db.trailDao().observe("b").first())
+        assertNotNull(db.trailDao().observe("c").first())
+        assertEquals("v2", dao.get("CO")!!.version)
+    }
+
+    @Test
+    fun trailRegion_removeKeepsTrailsAnotherRegionOrADownloadUses() = runTest {
+        val dao = db.trailRegionDao()
+        // "border" crosses into Utah; "used" has an offline map download.
+        dao.install(region("CO", "v1"), listOf(trail("border", "Border"), trail("used", "Used"), trail("gone", "Gone")).map { it.asEntity() })
+        dao.install(region("UT", "v1"), listOf(trail("border", "Border")).map { it.asEntity() })
+        db.offlineRegionDao().insert(
+            OfflineRegion(
+                name = "Used corridor", bounds = BoundingBox(35.0, -83.0, 35.1, -82.9), minZoom = 10, maxZoom = 14,
+                layerIds = listOf("usgs-topo"), trailId = "used", createdAt = now, updatedAt = now,
+            ).asEntity(),
+        )
+        dao.remove("CO")
+        assertNull(dao.get("CO"))
+        assertNotNull(db.trailDao().observe("border").first())
+        assertNotNull(db.trailDao().observe("used").first())
+        assertNull(db.trailDao().observe("gone").first())
+        // The full-text index followed the deletes.
+        assertEquals(listOf("border"), db.trailDao().search("bor*", 10).first().map { it.id })
+        assertEquals(emptyList<String>(), db.trailDao().search("gone*", 10).first().map { it.id })
+    }
+
+    @Test
     fun trail_upsertReplacesExisting() = runTest {
         db.trailDao().upsert(listOf(trail("t1", "Old name").asEntity()))
         db.trailDao().upsert(listOf(trail("t1", "New name").asEntity()))

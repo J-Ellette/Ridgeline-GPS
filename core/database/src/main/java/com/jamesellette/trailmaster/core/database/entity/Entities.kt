@@ -24,6 +24,7 @@ import com.jamesellette.trailmaster.core.model.VerificationStatus
 import java.time.Instant
 
 // Lines are stored as encoded polylines (PolylineCodec, ~0.1 m precision) to keep rows small.
+// A trail's geometry_polyline holds its main line, then any branches, separated by spaces.
 // Bounding boxes are stored as four indexed columns so area queries stay cheap.
 
 @Entity(
@@ -50,8 +51,31 @@ data class TrailEntity(
     @ColumnInfo(name = "geometry_polyline") val geometryPolyline: String,
     @ColumnInfo(name = "is_long_distance") val isLongDistance: Boolean,
     @ColumnInfo(name = "dogs_allowed") val dogsAllowed: Boolean?,
-    @ColumnInfo(name = "permit_required") val permitRequired: Boolean,
+    @ColumnInfo(name = "permit_required") val permitRequired: Boolean?,
     @ColumnInfo(name = "updated_at") val updatedAt: Instant,
+)
+
+/** A trail file installed from our host (one per US state). */
+@Entity(tableName = "trail_regions")
+data class TrailRegionEntity(
+    @PrimaryKey val code: String,
+    val name: String,
+    /** The version of the file installed, from the trail manifest. */
+    val version: String,
+    @ColumnInfo(name = "trail_count") val trailCount: Int,
+    val bytes: Long,
+    @ColumnInfo(name = "installed_at") val installedAt: Instant,
+)
+
+/** Which trails came from which region. A trail across a state line belongs to both. */
+@Entity(
+    tableName = "trail_region_members",
+    primaryKeys = ["region_code", "trail_id"],
+    indices = [Index("trail_id")],
+)
+data class TrailRegionMemberEntity(
+    @ColumnInfo(name = "region_code") val regionCode: String,
+    @ColumnInfo(name = "trail_id") val trailId: String,
 )
 
 /** Full-text index over trails. External content, so Room keeps it in sync with triggers. */
