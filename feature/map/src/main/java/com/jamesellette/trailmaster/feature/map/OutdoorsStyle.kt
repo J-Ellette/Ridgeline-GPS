@@ -28,6 +28,7 @@ internal data class OutdoorsPalette(
     val trailHalo: String, val trailHaloOpacity: Double,
     val trailEasy: String, val trailMountain: String, val trailDemanding: String, val trailAlpine: String, val cycleway: String,
     val trailWidth: Double,
+    val routeNational: String, val routeRegional: String, val routeLocal: String, val routeOpacity: Double,
     val text: String, val roadText: String, val trailText: String, val parkText: String, val peakText: String, val halo: String,
     val waterPoi: String, val campPoi: String, val trailheadPoi: String, val otherPoi: String, val peakMark: String,
 ) {
@@ -47,6 +48,7 @@ internal data class OutdoorsPalette(
             trailHalo = "#FFFFFF", trailHaloOpacity = 0.7,
             trailEasy = "#A0522D", trailMountain = "#C0392B", trailDemanding = "#7B1FA2", trailAlpine = "#1E1E1E", cycleway = "#2C7BB6",
             trailWidth = 1.0,
+            routeNational = "#E8590C", routeRegional = "#D6336C", routeLocal = "#E0A100", routeOpacity = 0.35,
             text = "#2B2A28", roadText = "#4A4640", trailText = "#7A2E1C", parkText = "#2E6B31", peakText = "#3E2F22", halo = "#FFFFFF",
             waterPoi = "#1E74C6", campPoi = "#2E7D32", trailheadPoi = "#B23C17", otherPoi = "#555049", peakMark = "#6B4A2E",
         )
@@ -66,6 +68,7 @@ internal data class OutdoorsPalette(
             trailHalo = "#000000", trailHaloOpacity = 0.5,
             trailEasy = "#E0915A", trailMountain = "#F06A55", trailDemanding = "#CE93D8", trailAlpine = "#ECECEC", cycleway = "#6CB4EE",
             trailWidth = 1.0,
+            routeNational = "#FF922B", routeRegional = "#F783AC", routeLocal = "#FCC419", routeOpacity = 0.3,
             text = "#E6E2DA", roadText = "#C9C3B8", trailText = "#F2B394", parkText = "#9FD8A2", peakText = "#EDE0CC", halo = "#101410",
             waterPoi = "#6CB4EE", campPoi = "#81C784", trailheadPoi = "#FF8A65", otherPoi = "#BDB6AA", peakMark = "#D7B98F",
         )
@@ -80,6 +83,7 @@ internal data class OutdoorsPalette(
             roadCasing = "#6E665C",
             trailEasy = "#8B3A10", trailMountain = "#B00000", trailDemanding = "#6A00A8", trailAlpine = "#000000", cycleway = "#0B5CA8",
             trailWidth = 1.5,
+            routeNational = "#D9480F", routeRegional = "#A61E4D", routeLocal = "#C78A00", routeOpacity = 0.45,
             text = "#000000", roadText = "#1A1A1A", trailText = "#5A1800", parkText = "#0E4A12", peakText = "#000000",
             waterPoi = "#0B5CA8", campPoi = "#1B5E20", trailheadPoi = "#9A2A00", otherPoi = "#222222", peakMark = "#3E2410",
         )
@@ -118,10 +122,10 @@ internal object OutdoorsStyle {
     private val BASE_IDS = listOf(
         "land", "landcover", "landuse", "hillshade", "contour", "contour-index", "protected-fill", "protected-line",
         "water", "waterway", "waterway-intermittent", "building",
-        "road-casing", "road", "track", "trail-casing", "trail", "trail-faint",
+        "road-casing", "road", "track", "route", "trail-casing", "trail", "trail-faint",
     )
     private val LABEL_IDS = listOf(
-        "contour-label", "water-name", "waterway-name", "road-name", "trail-name", "protected-name", "poi", "peak", "place",
+        "contour-label", "water-name", "waterway-name", "road-name", "route-name", "trail-name", "protected-name", "poi", "peak", "place",
     )
 
     fun base(
@@ -188,6 +192,14 @@ internal object OutdoorsStyle {
           "paint": { "line-color": "${p.track}", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.8, 16, 2.5],
                      "line-dasharray": [4, 1.5] } }
         """.trimIndent(),
+        // Waymarked hiking routes (OSM route relations): a wide translucent band under the trail line,
+        // coloured by network, so a long route reads as one line from far out.
+        """
+        { "id": "$prefix-route", "type": "line", "source": "$source", "source-layer": "route", "minzoom": 5,
+          "layout": { "visibility": "$visibility", "line-join": "round", "line-cap": "round" },
+          "paint": { "line-color": ${routeColor(p)}, "line-opacity": ${p.routeOpacity},
+                     "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.5, 10, 3.5, 16, 9] } }
+        """.trimIndent(),
         // A soft halo so trails read over any land cover.
         """
         { "id": "$prefix-trail-casing", "type": "line", "source": "$source", "source-layer": "trail",
@@ -234,6 +246,13 @@ internal object OutdoorsStyle {
               "layout": { "visibility": "$visibility", "symbol-placement": "line", "text-field": ["get", "name"],
                           "text-font": ["$FONT"], "text-size": 11 },
               "paint": { "text-color": "${p.roadText}", "text-halo-color": "${p.halo}", "text-halo-width": 1.4 } }
+            """.trimIndent(),
+            // Route names while zoomed out; trail names take over from zoom 13.
+            """
+            { "id": "$prefix-route-name", "type": "symbol", "source": "$source", "source-layer": "route", "minzoom": 8, "maxzoom": 13,
+              "layout": { "visibility": "$visibility", "symbol-placement": "line", "text-field": ["coalesce", ["get", "name"], ["get", "ref"], ""],
+                          "text-font": ["$FONT_BOLD"], "text-size": 11, "symbol-spacing": 500, "text-max-angle": 30 },
+              "paint": { "text-color": ${routeColor(p)}, "text-halo-color": "${p.halo}", "text-halo-width": 1.6 } }
             """.trimIndent(),
             """
             { "id": "$prefix-trail-name", "type": "symbol", "source": "$source", "source-layer": "trail", "minzoom": 13,
@@ -308,6 +327,9 @@ internal object OutdoorsStyle {
             "line-opacity": $opacity,
             "line-dasharray": $dashes } }
     """.trimIndent()
+
+    private fun routeColor(p: OutdoorsPalette) =
+        """["match", ["get", "network"], "national", "${p.routeNational}", "regional", "${p.routeRegional}", "${p.routeLocal}"]"""
 
     private fun roadWidth(extra: Double) = """["interpolate", ["exponential", 1.5], ["zoom"],
         6, ["+", ["match", ["get", "class"], ["motorway", "trunk"], 1.2, "primary", 0.8, 0.3], ${extra / 3}],

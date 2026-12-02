@@ -19,6 +19,10 @@ sources:
     type: osm
     url: '${ args.osm_url }'
     local_path: '${ args.osm_local_path }'
+  # Hiking route relations, written by build.py from trails.py's extraction.
+  routes:
+    type: geopackage
+    local_path: '${ "work/trails/routes-" + args.area + ".gpkg" }'
 
 definitions:
   attributes:
@@ -252,6 +256,32 @@ layers:
       merge_line_strings:
         min_length: 0.5
         tolerance: 0.5
+        buffer: 4
+
+  # Waymarked hiking routes (OSM route relations): national ones from zoom 5, regional from 7, local
+  # from 9. The app draws them as a band under the trails. trail_id matches the trail files.
+  - id: route
+    features:
+      - source: routes
+        geometry: line
+        min_zoom:
+          default_value: 9
+          overrides:
+            5: { network: national }
+            7: { network: regional }
+        attributes:
+          - key: name
+            tag_value: name
+          - key: ref
+            tag_value: ref
+          - key: network
+            tag_value: network
+          - key: trail_id
+            tag_value: trail_id
+    tile_post_process:
+      merge_line_strings:
+        min_length: 0.5
+        tolerance: 0.4
         buffer: 4
 
   # Trails: the heart of the map. Difficulty and visibility drive how they're drawn.

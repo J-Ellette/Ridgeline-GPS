@@ -76,5 +76,5 @@
     <string name="trails_delete_title">Delete %1$s trails?</string>
     <string name="trails_delete_body">Trails used by your map downloads, or by a neighbouring state you’ve downloaded, are kept.</string>
     <string name="trails_close">Close</string>
-    <string name="trails_licence">Trail data © OpenStreetMap contributors, available under the Open Database License (ODbL). Verified against USGS National Digital Trails; land managers from USGS PAD-US.</string>
+    <string name="trails_licence">Trail data © OpenStreetMap contributors, available under the Open Database License (ODbL). Verified against USGS National Digital Trails; land managers from USGS PAD-US. Wildlife and plants seen nearby: iNaturalist contributors via GBIF.org (CC0 and CC BY 4.0 observations).</string>
 </resources>

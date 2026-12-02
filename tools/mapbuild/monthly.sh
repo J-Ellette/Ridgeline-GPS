@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# The monthly rebuild, run on a fresh Ubuntu 24.04 machine by .github/workflows/monthly-maps.yml
+# (or by hand on any Linux box with ~300 GB of disk and 32 GB of RAM):
+#
+#   1. the Ridgeline Outdoors map for the US, with hiking routes (build.py)
+#   2. every state's trail file, with wildlife from GBIF's latest snapshot (trails.py)
+#   3. publish both to R2, then delete superseded versions (keeping the previous one)
+#
+# R2 credentials come from the environment (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY).
+# Run from the repository root. SKIP_OUTDOORS=1 rebuilds only the trail files.
+set -euo pipefail
+
+cd "$(dirname "$0")/../.."
+MAPBUILD=tools/mapbuild
+VERSION=$(date -u +%Y-%m-%d)
+MONTH=$(date -u +%Y-%m)
+log() { echo "[$(date -u +%H:%M:%S)] $*"; }
+
+log "Installing tools"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq openjdk-21-jre-headless python3-venv curl > /dev/null
+python3 -m venv /opt/mapbuild
+/opt/mapbuild/bin/pip install -q -r "$MAPBUILD/requirements.txt"
+PY=/opt/mapbuild/bin/python
+
+log "Restoring build caches and the live trail manifest"
+$PY "$MAPBUILD/publish.py" cache --pull
+mkdir -p "$MAPBUILD/work/trails/out"
+# States that fail this month keep last month's file in the manifest instead of vanishing.
+curl -fsS https://maps.ridgelinegps.com/trails/manifest.json -o "$MAPBUILD/work/trails/out/manifest.json" || true
+
+if [ "${SKIP_OUTDOORS:-}" != "1" ]; then
+  log "Building the Outdoors map ($MONTH)"
+  $PY "$MAPBUILD/build.py" us --memory 24g
+fi
+
+log "Building trail files ($VERSION)"
+trails_status=0
+$PY -u "$MAPBUILD/trails.py" --all --version "$VERSION" || trails_status=$?
+# trails.py exits 1 if some states failed; the others are still in the manifest.
+
+if [ "${SKIP_OUTDOORS:-}" != "1" ]; then
+  log "Publishing the Outdoors map"
+  $PY "$MAPBUILD/publish.py" us --version "$MONTH" --prune
+fi
+log "Publishing trail files"
+$PY "$MAPBUILD/publish.py" trails --product trails --prune
+$PY "$MAPBUILD/publish.py" cache --push
+
+if [ "$trails_status" != "0" ]; then
+  log "Done, but some states failed (they keep last month's files): see 'Failed:' above"
+  exit 2
+fi
+log "Done"

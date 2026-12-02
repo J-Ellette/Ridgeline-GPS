@@ -28,6 +28,8 @@ import com.jamesellette.trailmaster.core.database.entity.TrailEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailFtsEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailRegionMemberEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailSpeciesEntity
+import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
 
 /**
@@ -37,19 +39,23 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
         AutoMigration(from = 1, to = 2),
         // Session 9B: which Ridgeline Outdoors map version an offline region holds.
         AutoMigration(from = 2, to = 3),
+        // Session 10B: species reported near each trail (3 to 4 is hand-written, in Migrations).
+        AutoMigration(from = 4, to = 5),
     ],
     entities = [
         TrailEntity::class,
         TrailFtsEntity::class,
         TrailRegionEntity::class,
         TrailRegionMemberEntity::class,
+        SpeciesEntity::class,
+        TrailSpeciesEntity::class,
         RouteEntity::class,
         WaypointEntity::class,
         StageEntity::class,

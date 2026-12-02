@@ -56,7 +56,8 @@ class TrailFileReaderTest {
         return bytes.toByteArray()
     }
 
-    private fun read(vararg lines: String) = TrailFileReader.read(ByteArrayInputStream(gz(*lines)), region, now)
+    private fun contents(vararg lines: String) = TrailFileReader.read(ByteArrayInputStream(gz(*lines)), region, now)
+    private fun read(vararg lines: String) = contents(*lines).trails
 
     @Test
     fun readsTrailsWithBranchesUnknownsAndNewerValues() {
@@ -98,6 +99,36 @@ class TrailFileReaderTest {
         assertThrows(TrailFileException::class.java) { read(header(), sanitas, sanitas.replace("\"length_m\":1931.5", "\"length_m\":-1")) }
         assertThrows(TrailFileException::class.java) { read(header(), sanitas, future.replace("__lhkA~buggE_ibE_ibE", "_gayjA")) }
         assertThrows(TrailFileException::class.java) { read(header(), sanitas, "{not json") }
+    }
+
+    // As trails.py writes them: the species list in the header, indices on each trail.
+    private val speciesHeader = header().dropLast(1) +
+        ""","species":[["Odocoileus hemionus","Mule deer","MAMMAL"],["Castilleja miniata","Giant red paintbrush","PLANT"],""" +
+        """["Unlisted species",null,"SOMETHING_NEW"]]}"""
+
+    @Test
+    fun readsSpeciesNearEachTrail() {
+        val withSpecies = sanitas.dropLast(1) + ""","species":[[1,12,96],[0,4,4095]]}"""
+        val c = contents(speciesHeader, withSpecies, future)
+        assertEquals(2, c.trailSpecies.size)
+        val paintbrush = c.trailSpecies.first { it.scientificName == "Castilleja miniata" }
+        assertEquals("w73591190", paintbrush.trailId)
+        assertEquals(12, paintbrush.observations)
+        assertEquals(96, paintbrush.monthBits) // June and July
+        // Only species some trail lists are kept.
+        assertEquals(setOf("Odocoileus hemionus", "Castilleja miniata"), c.species.map { it.scientificName }.toSet())
+        assertEquals("PLANT", c.species.first { it.scientificName == "Castilleja miniata" }.group)
+        // Files without wildlife still read.
+        assertTrue(contents(header(), sanitas, future).species.isEmpty())
+    }
+
+    @Test
+    fun rejectsBadSpeciesEntries() {
+        fun withSpecies(entries: String) = sanitas.dropLast(1) + ",\"species\":$entries}"
+        assertThrows(TrailFileException::class.java) { contents(speciesHeader, withSpecies("[[7,1,1]]"), future) }
+        assertThrows(TrailFileException::class.java) { contents(speciesHeader, withSpecies("[[0,0,1]]"), future) }
+        assertThrows(TrailFileException::class.java) { contents(speciesHeader, withSpecies("[[0,1,4096]]"), future) }
+        assertThrows(TrailFileException::class.java) { contents(speciesHeader, withSpecies("[[0,1,1],[0,2,1]]"), future) }
     }
 
     @Test

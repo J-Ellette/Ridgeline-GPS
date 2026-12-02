@@ -12,9 +12,11 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailRegionMemberEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailSpeciesEntity
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -36,15 +38,24 @@ abstract class TrailRegionDao {
     @Query("SELECT trail_id FROM trail_region_members WHERE region_code = :code")
     abstract suspend fun memberIds(code: String): List<String>
 
-    /** Replaces the region's trails with [trails]. */
+    /** Replaces the region's trails with [trails], and their species with [trailSpecies]. */
     @Transaction
-    open suspend fun install(region: TrailRegionEntity, trails: List<TrailEntity>) {
+    open suspend fun install(
+        region: TrailRegionEntity,
+        trails: List<TrailEntity>,
+        species: List<SpeciesEntity> = emptyList(),
+        trailSpecies: List<TrailSpeciesEntity> = emptyList(),
+    ) {
         val previous = memberIds(region.code).toHashSet()
         trails.chunked(CHUNK).forEach { upsertTrails(it) }
+        species.chunked(CHUNK).forEach { upsertSpecies(it) }
+        trails.chunked(CHUNK).forEach { chunk -> clearTrailSpecies(chunk.map { it.id }) }
+        trailSpecies.chunked(CHUNK).forEach { insertTrailSpecies(it) }
         clearMembers(region.code)
         trails.chunked(CHUNK).forEach { chunk -> insertMembers(chunk.map { TrailRegionMemberEntity(region.code, it.id) }) }
         val kept = trails.mapTo(HashSet()) { it.id }
         (previous - kept).chunked(CHUNK).forEach { deleteUnused(it) }
+        deleteOrphanSpecies()
         upsertRegion(region)
     }
 
@@ -53,11 +64,33 @@ abstract class TrailRegionDao {
         val previous = memberIds(code)
         clearMembers(code)
         previous.chunked(CHUNK).forEach { deleteUnused(it) }
+        deleteOrphanSpecies()
         deleteRegion(code)
+    }
+
+    /** Species lists of trails that are gone, then species no trail lists. */
+    protected open suspend fun deleteOrphanSpecies() {
+        deleteSpeciesOfMissingTrails()
+        deleteUnlistedSpecies()
     }
 
     @Upsert
     protected abstract suspend fun upsertTrails(trails: List<TrailEntity>)
+
+    @Upsert
+    protected abstract suspend fun upsertSpecies(species: List<SpeciesEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    protected abstract suspend fun insertTrailSpecies(rows: List<TrailSpeciesEntity>)
+
+    @Query("DELETE FROM trail_species WHERE trail_id IN (:trailIds)")
+    protected abstract suspend fun clearTrailSpecies(trailIds: List<String>)
+
+    @Query("DELETE FROM trail_species WHERE trail_id NOT IN (SELECT id FROM trails)")
+    protected abstract suspend fun deleteSpeciesOfMissingTrails()
+
+    @Query("DELETE FROM species WHERE scientific_name NOT IN (SELECT scientific_name FROM trail_species)")
+    protected abstract suspend fun deleteUnlistedSpecies()
 
     @Upsert
     protected abstract suspend fun upsertRegion(region: TrailRegionEntity)

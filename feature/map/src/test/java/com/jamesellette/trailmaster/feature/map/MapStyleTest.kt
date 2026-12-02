@@ -105,4 +105,15 @@ class MapStyleTest {
         assertTrue(style.contains(OutdoorsStyle.GLYPHS_URL))
         assertTrue(style.contains("\"type\": \"raster-dem\""))
     }
+
+    @Test
+    fun hikingRoutesDrawUnderTrailsAndAreNamedWhileZoomedOut() {
+        val style = MapStyle.json("#EEEEEE", "#FFFFFF")
+        val ids = Regex("\"id\": \"([^\"]+)\"").findAll(style).map { it.groupValues[1] }.toList()
+        val route = ids.indexOfFirst { it.endsWith("-route") }
+        assertTrue(route >= 0 && route < ids.indexOfFirst { it.endsWith("-trail-casing") })
+        assertTrue(ids.any { it.endsWith("-route-name") })
+        assertTrue(style.contains("\"source-layer\": \"route\""))
+        assertTrue(style.contains(OutdoorsPalette.LIGHT.routeNational))
+    }
 }

@@ -34,6 +34,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 9B. Ridgeline Outdoors map, part 2 | ✅ Done (Nov 29, 2026), emulator-verified | Full US map (7.8 GB) on R2; contours and hillshade from elevation on the phone, in the user's units; light, dark and sunlight styles; layer entitlements (Free/Pro); "map update available" for downloads. APK: `dist\session-09b-debug.apk`. |
 | 9C. Historic topo maps | ✅ Done (Nov 30, 2026), emulator-verified for Colorado | Pipeline from the USGS Historical Topographic Map Collection; the lower 48 and DC (21,505 sheets, 60 GB) on R2; Historic overlay with a swipe-compare divider and a sheet label, online and offline. Alaska, Hawaii and territories not built. APK: `dist\session-09c-debug.apk`. |
 | 10A. Trail data pipeline | ✅ Done (Dec 1, 2026), emulator-verified for Colorado | Trail files for the 50 states and DC (146,691 trails, 47.8 MB) built from OSM with DuckDB, with length, climb, difficulty, verification against USGS National Digital Trails and land manager from PAD-US; on R2 with a manifest. The app downloads a state, checks it and installs it safely (Offline tab). APK: `dist\session-10a-debug.apk`. |
+| 10B. Wildlife and monthly rebuild | ✅ Done (Dec 1, 2026), emulator-verified for Colorado | Species seen near each trail (iNaturalist research-grade, CC0 and CC BY only, via GBIF) in every state's trail file: 41,993 trails list species. Hiking routes drawn on the Outdoors map (`outdoors/us-2026-12.pmtiles`). Monthly rebuild on a rented Hetzner machine via GitHub Actions, pruning old versions on R2. Room v5. APK: `dist\session-10b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -685,17 +686,62 @@ Session 10 was split in two (Dec 1, 2026): 10A is the trail pipeline and its del
 
 **Goal:** add wildlife and plants to the trail files, and rebuild everything automatically each month.
 
-- [ ] Wildlife and plants near each trail, for Session 12's trail pages:
-  - source: iNaturalist research-grade observations through GBIF's bulk downloads (made for batch processing), not the live iNaturalist API from phones; that API asks for about 60 requests a minute at most and would block a whole user base
+- [x] Wildlife and plants near each trail, for Session 12's trail pages:
+  - source: iNaturalist research-grade observations through GBIF's monthly snapshot on AWS (bulk, no account and no API limits), not the live iNaturalist API from phones; that API asks for about 60 requests a minute at most and would block a whole user base
   - per trail: species seen within the corridor, how often, and in which months; stored in the regional trail files, so it works offline
   - species names, counts and months are always usable; keep a photo only if it's CC0 or CC BY, with the observer's credit (see the business model decision above)
   - sensitive species already arrive with obscured locations; never try to sharpen them
   - check iNaturalist's and GBIF's current terms for commercial apps before building this
-- [ ] **Automated monthly rebuild** of the Ridgeline Outdoors map (from 9B) and the trail files: one scheduled job (a cloud machine or a large CI runner) runs `build.py`, `publish.py` and `trails.py`, then deletes superseded versions on R2
-- [ ] **Hiking route relations** (deferred from 9A): one Java Planetiler profile highlights hiking routes on the Outdoors map, using the same relations as `trails.py`
+- [x] **Automated monthly rebuild** of the Ridgeline Outdoors map (from 9B) and the trail files: one scheduled job (a cloud machine or a large CI runner) runs `build.py`, `publish.py` and `trails.py`, then deletes superseded versions on R2
+- [x] **Hiking route relations** (deferred from 9A): highlighted on the Outdoors map, using the same relations as `trails.py` (through a GeoPackage, so no Java profile was needed)
 
 **Delivers:** trail files with wildlife data, kept current every month.
 **Done when:** a trail's file lists the species seen near it by month, and a scheduled run publishes new map and trail files without anyone at the keyboard.
+
+**Decisions (Dec 1):**
+
+- **Licences:** only CC0 and CC BY 4.0 observations, because the app is sold (Pro). That's 11.6 million of iNaturalist's 71.4 million US research-grade records; the other 59.8 million are CC BY-NC. Widening it later is one line (`LICENCES` in wildlife.py) and a rebuild.
+- **Rebuild host:** a Hetzner Cloud machine created by a GitHub workflow for each run and deleted afterwards (well under $1 a month).
+
+**Implemented:**
+
+- **Wildlife** ([wildlife.py](tools/mapbuild/wildlife.py), used by `trails.py`):
+  - the snapshot has about 10,000 Parquet files; a first pass over the small dataset column finds the ~1,200 with iNaturalist records, then only those are read, into `work/wildlife/inat-us-<snapshot>.parquet` (about 9.4 million US observations of 55,000 species, in under 4 minutes)
+  - records with a location uncertainty over 250 m are left out, which drops obscured (sensitive) species instead of sharpening them; an extract under a million observations stops the build
+  - per trail: species seen within 100 m at least twice, the 40 most seen, with observation counts and a 12-bit month mask
+  - species are identified by scientific name, because GBIF is midway through moving its taxon keys from numbers to text (its snapshot has both, and its API only knows the numbers)
+  - English names from GBIF's species API: ITIS's name (the US authority) if it has one, else the one most sources agree on, which outvotes the Spanish and German names mislabelled as English; cached in `work/wildlife/common-names.json`
+  - file format: the header lists the file's species (`[scientific, English or null, group]`) and the credit; each trail lists `[index, observations, month bits]`. Older apps ignore both fields.
+- **US trail files with wildlife:** from GBIF's December snapshot, version `2026-12-01b` on R2 (51 files, 51.7 MB, up from 47.8 MB): 41,993 of 146,691 trails list species (Colorado 2,003 of 8,769), with 18,773 English names looked up; about 73 minutes of build time. The checksums of the live files match the manifest. The previous version, `2026-12-01`, stays on R2 until the next prune.
+- **Hiking routes on the map:** `trails.write_routes` writes the route relations to `work/trails/routes-<region>.gpkg`, and the schema reads it as a second source into a `route` layer (name, ref, network, and the `trail_id` the trail files use). National routes appear from zoom 5, regional from 7, local from 9. The app draws a translucent band under the trails, coloured by network (national orange, regional magenta, local amber, in all three palettes; blue read as water), with route names from zoom 8 to 12. The US map has 15,255 routes: `outdoors/us-2026-12.pmtiles`, 7.8 GB, built in 58 minutes on this laptop.
+- **Monthly rebuild:**
+  - [monthly.sh](tools/mapbuild/monthly.sh) installs the tools on a fresh Ubuntu machine, restores the build caches, fetches the live trail manifest (so a state that fails keeps last month's file), builds the map and the trail files, publishes both, and saves the caches
+  - `publish.py --prune` deletes superseded versions on R2, keeping the current one and the one before it (a phone may be part-way through reading it), and only for the region being published
+  - `publish.py cache --pull/--push` keeps the slow lookups (PAD-US parcels, English names) under `build-cache/` on R2; they're public data
+  - [monthly-maps.yml](.github/workflows/monthly-maps.yml) runs at 06:00 UTC on the 3rd of each month (GBIF's snapshot is out on the 1st), or by hand with "trails only". It creates a `cpx51` machine in Ashburn, copies the tools and the R2 keys over SSH (never on a command line), runs the build detached and follows its log, and always deletes the machine and its key, and any an earlier run left behind.
+  - repository secrets: `HCLOUD_TOKEN` (added by James), and `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (set from `gradle.properties` without printing them)
+- **App:**
+  - Room v5 (auto-migration): `species` (scientific name, English name, group) and `trail_species` (trail, species, observations, months)
+  - `TrailFileReader` reads and checks the species (a known index, a positive count, a valid month mask, no species twice on a trail); a file without wildlife still reads
+  - installing a state replaces its trails' species; species of deleted trails, and species no trail lists, are removed in the same transaction
+  - `TrailRepository.observeSpecies(trailId)` gives `TrailSpecies` (species, observations, months, `seenIn(month)`) for Session 12's trail page
+  - the Offline tab's credit now names "iNaturalist contributors via GBIF.org"
+- **Tests:** `TrailFileReaderTest` (species read and rejected), `DaoTest.trailRegion_speciesFollowTheirTrails`, `MigrationTest` 4→5, `MapStyleTest.hikingRoutesDrawUnderTrailsAndAreNamedWhileZoomedOut`. All unit tests pass.
+
+**Build notes:**
+
+- **GBIF changed its vocabulary in the December snapshot:** occurrence status `PRESENT` became `DETECTED`, so the first US run matched nothing and wrote files with no wildlife (not published). The filter now leaves out only absences, and the size guard stops a repeat.
+- **Some English names are still off:** GBIF's sources split close calls, so ponderosa pine comes out as "western yellow pine" (7 sources against 6, ITIS listing both).
+- **Emulator (Colorado):** the 10B app upgraded the 10A database to version 5 and kept its 8,769 trails. The Offline tab showed "Update available" for Colorado; after updating, the database holds 1,855 species and 17,587 trail–species rows on 2,003 trails (Emerald Lake Trail: Steller's jay, Rocky Mountain cutthroat trout, Clark's nutcracker, pond-lily, golden-mantled ground squirrel). At Kenosha Pass the Outdoors map draws the Colorado Trail's route band; the regional colour was changed from blue to magenta there, because blue read as a stream.
+- **Blank squares on the Outdoors map (found on James's phone in Tulsa):** while the live map was Colorado-only, tiles elsewhere were answered "nothing here" and MapLibre was told to keep that for a week; the tile URLs don't name the map version, so after the US map went live some zoom-13 tiles stayed blank (background and contours only). Now only real tiles are cached, and the app empties MapLibre's tile cache whenever the Outdoors map version changes (downloaded areas are untouched), which also shows a monthly rebuild straight away. The published tiles there were checked and are complete.
+- **Not yet run on Hetzner:** the workflow needs to be on `main` first. Start it by hand (Actions → Monthly map rebuild → Run workflow, "trails only") for a first, shorter test.
+
+**Deferred:**
+
+- **Photos:** the snapshot has no photo links. CC0/CC BY photos with their credit need iNaturalist's or GBIF's media data; add them with Session 12's trail page, or show names only.
+- **Names from iNaturalist:** the names hikers see in iNaturalist would fix the odd ones, but its API allows about 60 requests a minute, so a first fill of 55,000 species takes most of a day; worth doing once, cached.
+- **GBIF citation:** GBIF asks users of its data to cite a DOI. For snapshot use, that means registering a "derived dataset" on GBIF.org (a free account), which can be done before release.
+- **Tapping a route on the map** to open its trail (the `trail_id` is already in the tiles) comes with Session 12.
 
 ### Session 11: Explore and search
 

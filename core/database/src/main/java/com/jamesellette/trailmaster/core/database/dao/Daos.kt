@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.core.database.dao
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Insert
@@ -19,6 +20,7 @@ import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
 import com.jamesellette.trailmaster.core.database.entity.RouteEntity
+import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.StageEntity
 import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
@@ -64,7 +66,24 @@ interface TrailDao {
 
     @Query("DELETE FROM trails WHERE id = :id")
     suspend fun delete(id: String)
+
+    /** Species reported near a trail, most-observed first. */
+    @Query(
+        """
+        SELECT species.*, trail_species.observations, trail_species.month_bits FROM trail_species
+        JOIN species ON species.scientific_name = trail_species.scientific_name
+        WHERE trail_species.trail_id = :trailId
+        ORDER BY trail_species.observations DESC, species.scientific_name
+        """,
+    )
+    fun observeSpecies(trailId: String): Flow<List<TrailSpeciesRow>>
 }
+
+data class TrailSpeciesRow(
+    @Embedded val species: SpeciesEntity,
+    val observations: Int,
+    @ColumnInfo(name = "month_bits") val monthBits: Int,
+)
 
 data class RouteWithDetails(
     @Embedded val route: RouteEntity,

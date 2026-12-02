@@ -77,7 +77,11 @@ def main() -> None:
 
     WORK.mkdir(exist_ok=True)
     jar = ensure_planetiler()
-    ensure_extract(args.region)
+    pbf = ensure_extract(args.region)
+    # Hiking route relations come from the trail pipeline's extraction (cached), so the map's routes
+    # carry the same IDs as the trail files.
+    import trails
+    trails.write_routes(trails.extract(pbf), WORK / "trails" / f"routes-{args.region}.gpkg")
     output = WORK / f"outdoors-{args.region}.pmtiles"
     command = [
         "java", f"-Xmx{args.memory}", "-jar", str(jar), "generate-custom",

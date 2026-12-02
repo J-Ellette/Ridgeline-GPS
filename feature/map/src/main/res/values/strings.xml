@@ -37,7 +37,7 @@
     <string name="map_attribution_open">Map data sources</string>
     <string name="map_attribution_title">Map data</string>
     <string name="attribution_outdoors_title">Outdoors map: Ridgeline GPS, data © OpenStreetMap contributors</string>
-    <string name="attribution_outdoors_body">Our own map, drawn from OpenStreetMap data, available under the Open Database License. Labels use Noto Sans (SIL Open Font License).</string>
+    <string name="attribution_outdoors_body">Our own map, drawn from OpenStreetMap data (including its waymarked hiking routes), available under the Open Database License. Labels use Noto Sans (SIL Open Font License).</string>
     <string name="attribution_usgs_title">Topographic map: USGS The National Map</string>
     <string name="attribution_usgs_body">US Topo basemap from the U.S. Geological Survey. Public domain.</string>
     <string name="attribution_aerial_title">Aerial imagery: USDA NAIP and USGS</string>

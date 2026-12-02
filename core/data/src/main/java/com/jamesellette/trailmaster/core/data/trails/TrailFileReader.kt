@@ -6,11 +6,14 @@
  */
 package com.jamesellette.trailmaster.core.data.trails
 
+import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailSpeciesEntity
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.Difficulty
 import com.jamesellette.trailmaster.core.model.LandManager
 import com.jamesellette.trailmaster.core.model.PolylineCodec
+import com.jamesellette.trailmaster.core.model.SpeciesGroup
 import com.jamesellette.trailmaster.core.model.TrailManifest
 import com.jamesellette.trailmaster.core.model.TrailRegionFile
 import com.jamesellette.trailmaster.core.model.TrailShape
@@ -34,6 +37,14 @@ import kotlinx.serialization.json.longOrNull
 
 /** A trail file or manifest that can't be used. Nothing is installed from it. */
 class TrailFileException(message: String) : Exception(message)
+
+/** Everything in one trail file, checked and ready to install. */
+data class TrailFileContents(
+    val trails: List<TrailEntity>,
+    /** Species the trails list (older files have none). */
+    val species: List<SpeciesEntity> = emptyList(),
+    val trailSpecies: List<TrailSpeciesEntity> = emptyList(),
+)
 
 /**
  * Reads our trail files (tools/mapbuild/trails.py): a gzipped file of JSON lines, a header first, then
@@ -82,8 +93,8 @@ object TrailFileReader {
         if (!hex.equals(expected.sha256, ignoreCase = true)) throw TrailFileException("Download corrupted (checksum mismatch)")
     }
 
-    /** Reads every trail in a gzipped trail file for [expected]'s region. */
-    fun read(gzipped: InputStream, expected: TrailRegionFile, installedAt: Instant): List<TrailEntity> {
+    /** Reads every trail (and the species reported near it) in a gzipped trail file for [expected]'s region. */
+    fun read(gzipped: InputStream, expected: TrailRegionFile, installedAt: Instant): TrailFileContents {
         val lines = GZIPInputStream(gzipped).bufferedReader(Charsets.UTF_8).lineSequence().iterator()
         if (!lines.hasNext()) throw TrailFileException("Empty trail file")
         val header = parse(lines.next())
@@ -92,6 +103,8 @@ object TrailFileReader {
             throw TrailFileException("Wrong region: expected ${expected.code}, got ${header.string("region")}")
         }
         val count = header.int("count")
+        val species = species(header)
+        val trailSpecies = ArrayList<TrailSpeciesEntity>()
         val trails = ArrayList<TrailEntity>(count)
         val ids = HashSet<String>(count * 2)
         var lineNumber = 1
@@ -99,7 +112,8 @@ object TrailFileReader {
             lineNumber++
             if (line.isBlank()) continue
             val trail = try {
-                trail(parse(line), installedAt)
+                val o = parse(line)
+                trail(o, installedAt).also { trailSpecies += trailSpecies(o, it.id, species) }
             } catch (e: TrailFileException) {
                 throw TrailFileException("Trail on line $lineNumber: ${e.message}")
             }
@@ -107,7 +121,40 @@ object TrailFileReader {
             trails += trail
         }
         if (trails.size != count) throw TrailFileException("Expected $count trails, found ${trails.size}")
-        return trails
+        val listed = trailSpecies.mapTo(HashSet()) { it.scientificName }
+        return TrailFileContents(trails, species.filter { it.scientificName in listed }, trailSpecies)
+    }
+
+    /** The header's species list: [[scientific name, English name or null, group], ...]. */
+    private fun species(header: JsonObject): List<SpeciesEntity> {
+        val list = header["species"] as? JsonArray ?: return emptyList()
+        val seen = HashSet<String>()
+        return list.mapIndexed { i, element ->
+            val entry = element as? JsonArray ?: throw TrailFileException("Species $i isn't a list")
+            if (entry.size < 3) throw TrailFileException("Species $i is incomplete")
+            val scientific = (entry[0] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+                ?: throw TrailFileException("Species $i has no name")
+            if (!seen.add(scientific)) throw TrailFileException("Species $scientific appears twice")
+            val common = (entry[1] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+            val group = (entry[2] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            SpeciesEntity(scientific, common, enumOr(group, SpeciesGroup.OTHER_ANIMAL).name)
+        }
+    }
+
+    /** A trail's species: [[index into the header's list, observations, month bits], ...]. */
+    private fun trailSpecies(o: JsonObject, id: String, species: List<SpeciesEntity>): List<TrailSpeciesEntity> {
+        val list = o["species"] as? JsonArray ?: return emptyList()
+        val seen = HashSet<String>()
+        return list.map { element ->
+            val v = (element as? JsonArray)?.takeIf { it.size >= 3 }?.map { (it as? JsonPrimitive)?.intOrNull }
+                ?: throw TrailFileException("$id: bad species entry")
+            val index = v[0]?.takeIf { it in species.indices } ?: throw TrailFileException("$id: unknown species")
+            val observations = v[1]?.takeIf { it > 0 } ?: throw TrailFileException("$id: bad observation count")
+            val months = v[2]?.takeIf { it in 0..0xFFF } ?: throw TrailFileException("$id: bad months")
+            val name = species[index].scientificName
+            if (!seen.add(name)) throw TrailFileException("$id: species listed twice")
+            TrailSpeciesEntity(id, name, observations, months)
+        }
     }
 
     private fun trail(o: JsonObject, installedAt: Instant): TrailEntity {

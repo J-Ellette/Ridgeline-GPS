@@ -1,0 +1,7 @@
+# Python packages for build.py, trails.py, wildlife.py and publish.py (historic.py needs more; see the README).
+boto3
+duckdb>=1.3
+numpy
+pillow
+pyproj
+shapely>=2

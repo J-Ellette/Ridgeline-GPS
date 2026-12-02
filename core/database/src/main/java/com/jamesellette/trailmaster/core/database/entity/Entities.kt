@@ -78,6 +78,28 @@ data class TrailRegionMemberEntity(
     @ColumnInfo(name = "trail_id") val trailId: String,
 )
 
+/** A species some installed trail lists, by scientific name. Unused ones are removed with their trails. */
+@Entity(tableName = "species")
+data class SpeciesEntity(
+    @PrimaryKey @ColumnInfo(name = "scientific_name") val scientificName: String,
+    @ColumnInfo(name = "common_name") val commonName: String?,
+    /** A [com.jamesellette.trailmaster.core.model.SpeciesGroup] name. */
+    @ColumnInfo(name = "species_group") val group: String,
+)
+
+/** A species reported near a trail: how many observations, and in which months (bit 0 is January). */
+@Entity(
+    tableName = "trail_species",
+    primaryKeys = ["trail_id", "scientific_name"],
+    indices = [Index("scientific_name")],
+)
+data class TrailSpeciesEntity(
+    @ColumnInfo(name = "trail_id") val trailId: String,
+    @ColumnInfo(name = "scientific_name") val scientificName: String,
+    val observations: Int,
+    @ColumnInfo(name = "month_bits") val monthBits: Int,
+)
+
 /** Full-text index over trails. External content, so Room keeps it in sync with triggers. */
 @Fts4(contentEntity = TrailEntity::class)
 @Entity(tableName = "trails_fts")

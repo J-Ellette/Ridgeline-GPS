@@ -16,6 +16,7 @@ import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
+import com.jamesellette.trailmaster.core.model.TrailSpecies
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
 import com.jamesellette.trailmaster.core.model.OfflineRegionSpec
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +30,9 @@ interface TrailRepository {
     fun search(query: String, limit: Int = 50): Flow<List<Trail>>
     fun trailsInArea(bounds: BoundingBox, limit: Int = 200): Flow<List<Trail>>
     suspend fun upsert(trails: List<Trail>)
+
+    /** Species reported near a trail (from its trail file), most-observed first; empty if none. */
+    fun observeSpecies(trailId: String): Flow<List<TrailSpecies>>
 }
 
 interface RouteRepository {

@@ -28,6 +28,10 @@ import com.jamesellette.trailmaster.core.model.Stage
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.Waypoint
+import com.jamesellette.trailmaster.core.model.Species
+import com.jamesellette.trailmaster.core.model.SpeciesGroup
+import com.jamesellette.trailmaster.core.model.TrailSpecies
+import com.jamesellette.trailmaster.core.database.dao.TrailSpeciesRow
 
 fun TrailEntity.asModel(): Trail {
     val parts = PolylineCodec.decodeParts(geometryPolyline)
@@ -273,4 +277,14 @@ fun Hazard.asEntity() = HazardEntity(
     confirmations = confirmations,
     photoUrl = photoUrl,
     synced = synced,
+)
+
+fun TrailSpeciesRow.asModel() = TrailSpecies(
+    species = Species(
+        scientificName = species.scientificName,
+        commonName = species.commonName,
+        group = SpeciesGroup.entries.firstOrNull { it.name == species.group } ?: SpeciesGroup.OTHER_ANIMAL,
+    ),
+    observations = observations,
+    monthBits = monthBits,
 )

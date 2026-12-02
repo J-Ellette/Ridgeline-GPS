@@ -274,6 +274,38 @@ def extract(pbf: Path) -> Path:
     return store
 
 
+ROUTE_NETWORKS = {"iwn": "national", "nwn": "national", "rwn": "regional"}  # anything else: local
+
+
+def write_routes(store: Path, out: Path) -> Path:
+    """Writes the hiking route relations as a GeoPackage for the Outdoors map (layer "route"), with the
+    same IDs as the trail files, so the map and the trail database agree on what a route is."""
+    import duckdb
+
+    if out.exists() and out.stat().st_mtime > store.stat().st_mtime:
+        return out
+    db = sqlite3.connect(store)
+    rows = []
+    for tid, name, tags, parts in db.execute("SELECT id, name, tags, parts FROM trails WHERE id LIKE 'r%'"):
+        t = json.loads(tags)
+        lines = ", ".join("(" + ", ".join(f"{x} {y}" for x, y in p) + ")" for p in json.loads(parts))
+        network = str(t.get("network", "")).split(":")[-1].lower()
+        rows.append((tid, name, t.get("ref"), ROUTE_NETWORKS.get(network, "local"), f"MULTILINESTRING ({lines})"))
+    db.close()
+    part = out.with_name(out.stem + ".part.gpkg")
+    part.unlink(missing_ok=True)
+    con = duckdb.connect()
+    con.execute("INSTALL spatial; LOAD spatial; SET geometry_always_xy = true")  # longitude, latitude
+    con.execute("CREATE TABLE routes (trail_id VARCHAR, name VARCHAR, ref VARCHAR, network VARCHAR, wkt VARCHAR)")
+    con.executemany("INSERT INTO routes VALUES (?, ?, ?, ?, ?)", rows)
+    con.execute(f"""COPY (SELECT trail_id, name, ref, network, ST_GeomFromText(wkt) AS geom FROM routes)
+                    TO '{part.as_posix()}' WITH (FORMAT GDAL, DRIVER 'GPKG', SRS 'EPSG:4326', LAYER_NAME 'routes')""")
+    con.close()
+    part.replace(out)
+    log(f"Wrote {len(rows)} hiking routes to {out.name}")
+    return out
+
+
 # --------------------------------------------------------------------------------------------------
 # 2. Elevation
 
@@ -592,7 +624,8 @@ class LandManagers:
 # --------------------------------------------------------------------------------------------------
 # 4. Build a state's file
 
-def build_state(code: str, name: str, polygon, store: Path, version: str, dem: Dem, out_dir: Path) -> dict:
+def build_state(code: str, name: str, polygon, store: Path, version: str, dem: Dem, out_dir: Path,
+                observations: Path | None = None, names=None, snapshot: str | None = None) -> dict:
     import shapely
     from shapely.prepared import prep
 
@@ -624,6 +657,15 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     proj = Projected(code)
     agency = AgencyTrails(name, proj)
     land = LandManagers(code, proj)
+    wild = None
+    if observations is not None:
+        import wildlife
+        # Over the trails' own extent (not the state's), so a trail across a state line gets the same
+        # species in both files.
+        tb = np.array([[p[:, 0].min(), p[:, 1].min(), p[:, 0].max(), p[:, 1].max()] for t in trails for p in t[3]])             if trails else np.array([[w, s, e, n]])
+        wild = wildlife.Wildlife(observations, (tb[:, 0].min() - 0.01, tb[:, 1].min() - 0.01,
+                                                tb[:, 2].max() + 0.01, tb[:, 3].max() + 0.01), proj, names)
+        log(f"  {wild.count:,} wildlife observations")
     updated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{code}.ndjson.gz"
@@ -684,6 +726,12 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
             "agency_match": round(fraction, 2),
             "sources": ["osm"] + (["usgs-ndt"] if fraction > 0 else []),
         }
+        if wild is not None:
+            near = wild.near(proj.geoms(shapely.MultiLineString(parts)))
+            rec["species"] = near  # replaced by indices into the header's list below
+            if near:
+                rec["sources"].append("inaturalist-gbif")
+                stats["wildlife"] += 1
         records.append(rec)
         stats[rec["verification"]] += 1
         stats[rec["difficulty"]] += 1
@@ -695,6 +743,14 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
         "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
         "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails and PAD-US (public domain); elevation: USGS 3DEP via AWS Terrain Tiles",
     }
+    if wild is not None:
+        import wildlife
+        # header "species": [[scientific name, English name or null, group], ...]; each trail's
+        # "species": [[index into that list, observations, month bits (bit 0 = January)], ...].
+        header["species"], per_trail = wildlife.species_table([r["species"] for r in records], names)
+        for r, entries in zip(records, per_trail):
+            r["species"] = entries
+        header["wildlife_attribution"] = wildlife.credit(snapshot)
     with gzip.open(part, "wt", encoding="utf-8", compresslevel=9) as f:
         f.write(json.dumps(header, separators=(",", ":")) + "\n")
         for r in records:
@@ -708,7 +764,7 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     }
     log(f"{code}: wrote {path.name} ({len(data) / 1e6:.1f} MB, {len(records)} trails; "
         f"{stats['VERIFIED']} verified; easy {stats['EASY']}, moderate {stats['MODERATE']}, hard {stats['HARD']}, "
-        f"strenuous {stats['STRENUOUS']}) in {time.time() - t0:.0f} s")
+        f"strenuous {stats['STRENUOUS']}; wildlife on {stats['wildlife']}) in {time.time() - t0:.0f} s")
     return entry
 
 
@@ -741,6 +797,8 @@ def main():
     parser.add_argument("--all", action="store_true", help="every state and DC")
     parser.add_argument("--pbf", default=str(HERE / "work" / "us-latest.osm.pbf"))
     parser.add_argument("--version", default=datetime.date.today().isoformat())
+    parser.add_argument("--no-wildlife", action="store_true", help="leave out the species seen near each trail")
+    parser.add_argument("--snapshot", help="GBIF snapshot date for wildlife (default: the latest)")
     args = parser.parse_args()
     codes = STATES if args.all else [c.upper() for c in args.states]
     if not codes:
@@ -752,11 +810,17 @@ def main():
     store = extract(Path(args.pbf))
     states = state_names()
     dem = Dem()
+    observations = names = snapshot = None
+    if not args.no_wildlife:
+        import wildlife
+        snapshot = args.snapshot or wildlife.latest_snapshot()
+        observations, names = wildlife.observations(snapshot), wildlife.Names()
     out_dir = WORK / "out" / args.version
     entries, failed = [], []
     for c in codes:
         try:
-            entries.append(build_state(c, states[c][0], states[c][1], store, args.version, dem, out_dir))
+            entries.append(build_state(c, states[c][0], states[c][1], store, args.version, dem, out_dir,
+                                       observations, names, snapshot))
         except Exception as e:  # noqa: BLE001 - one state's source being down shouldn't stop the rest
             log(f"{c}: FAILED ({type(e).__name__}: {e}); run again with just {c} later")
             failed.append(c)

@@ -161,10 +161,15 @@ class TrailRegionWorker @AssistedInject constructor(
             runCatching { setForeground(foregroundInfo(file.name)) }
             files.download(file, temp)
             TrailFileReader.verify(temp, file)
-            val trails = withContext(Dispatchers.IO) {
+            val contents = withContext(Dispatchers.IO) {
                 temp.inputStream().buffered().use { TrailFileReader.read(it, file, clock.instant()) }
             }
-            dao.install(TrailRegionEntity(file.code, file.name, file.version, trails.size, file.bytes, clock.instant()), trails)
+            dao.install(
+                TrailRegionEntity(file.code, file.name, file.version, contents.trails.size, file.bytes, clock.instant()),
+                contents.trails,
+                contents.species,
+                contents.trailSpecies,
+            )
             Result.success()
         } catch (e: IOException) {
             if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else failure(e.message ?: "Network error")

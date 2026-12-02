@@ -142,7 +142,9 @@ internal class VectorTileInterceptor(
         .protocol(Protocol.HTTP_1_1)
         .code(code)
         .message(if (code < 300) "OK" else "Unavailable")
-        .header("Cache-Control", if (code < 300) "public, max-age=604800" else "no-store")
+        // Only real tiles are kept: a "nothing here" answer may come from an archive that didn't cover
+        // the area (e.g. the Colorado-only map), and caching it left blank squares after the US map arrived.
+        .header("Cache-Control", if (code == 200) "public, max-age=604800" else "no-store")
         .body(body.toResponseBody(mediaType))
         .build()
 

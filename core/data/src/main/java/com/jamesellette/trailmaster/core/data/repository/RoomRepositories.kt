@@ -48,6 +48,8 @@ internal class RoomTrailRepository @Inject constructor(
         dao.inArea(bounds.south, bounds.west, bounds.north, bounds.east, limit).map { list -> list.map { it.asModel() } }
 
     override suspend fun upsert(trails: List<Trail>) = dao.upsert(trails.map { it.asEntity() })
+
+    override fun observeSpecies(trailId: String) = dao.observeSpecies(trailId).map { list -> list.map { it.asModel() } }
 }
 
 internal class RoomRouteRepository @Inject constructor(

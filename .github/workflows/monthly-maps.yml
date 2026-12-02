@@ -1,0 +1,108 @@
+# Monthly rebuild of the Ridgeline Outdoors map and the trail files (tools/mapbuild/monthly.sh).
+#
+# GitHub's runners are too small (it needs ~300 GB of disk and 32 GB of RAM), so this job rents a
+# Hetzner Cloud machine by the hour, runs the build there, and always deletes the machine afterwards.
+# A run takes about 3 hours and costs well under $1.
+#
+# Repository secrets: HCLOUD_TOKEN (a Hetzner Cloud API token with read/write access), R2_ACCOUNT_ID,
+# R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY. Optional repository variables: HCLOUD_SERVER_TYPE (default
+# cpx51: 16 vCPU, 32 GB, 360 GB) and HCLOUD_LOCATION (default ash, Ashburn).
+name: Monthly map rebuild
+
+on:
+  schedule:
+    # The 3rd of each month: GBIF's snapshot is out on the 1st, Geofabrik's US extract is daily.
+    - cron: "0 6 3 * *"
+  workflow_dispatch:
+    inputs:
+      skip_outdoors:
+        description: Rebuild only the trail files
+        type: boolean
+        default: false
+
+concurrency:
+  group: monthly-maps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    # GitHub stops a job at 6 hours; leave time for the cleanup step.
+    timeout-minutes: 340
+    env:
+      HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
+      SERVER: ridgeline-maps-${{ github.run_id }}
+      SSH: ssh -i ~/.ssh/build -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ConnectTimeout=10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check settings
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+        run: |
+          [ -n "$HCLOUD_TOKEN" ] || { echo "::error::Add the HCLOUD_TOKEN repository secret"; exit 1; }
+          [ -n "$R2_ACCOUNT_ID" ] || { echo "::error::Add the R2_* repository secrets"; exit 1; }
+
+      - name: Install the Hetzner CLI
+        run: |
+          curl -fsSL https://github.com/hetznercloud/cli/releases/latest/download/hcloud-linux-amd64.tar.gz | sudo tar xz -C /usr/local/bin hcloud
+          hcloud version
+
+      - name: Create the build machine
+        run: |
+          mkdir -p ~/.ssh && ssh-keygen -t ed25519 -N "" -q -f ~/.ssh/build
+          hcloud ssh-key create --name "$SERVER" --public-key-from-file ~/.ssh/build.pub --label ridgeline=monthly
+          hcloud server create --name "$SERVER" --image ubuntu-24.04 \
+            --type "${{ vars.HCLOUD_SERVER_TYPE || 'cpx51' }}" --location "${{ vars.HCLOUD_LOCATION || 'ash' }}" \
+            --ssh-key "$SERVER" --label ridgeline=monthly
+          echo "IP=$(hcloud server ip "$SERVER")" >> "$GITHUB_ENV"
+
+      - name: Wait for it to boot
+        run: |
+          for i in $(seq 1 60); do
+            $SSH root@"$IP" true 2>/dev/null && exit 0
+            sleep 10
+          done
+          echo "::error::The build machine didn't answer over SSH"; exit 1
+
+      - name: Copy the build tools and credentials
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          tar cz --exclude=tools/mapbuild/work --exclude=__pycache__ tools/mapbuild | $SSH root@"$IP" "mkdir -p /root/repo && tar xz -C /root/repo"
+          # Credentials go over SSH's stdin into a root-only file, never onto a command line.
+          printf 'export R2_ACCOUNT_ID=%q R2_ACCESS_KEY_ID=%q R2_SECRET_ACCESS_KEY=%q SKIP_OUTDOORS=%q\n' \
+            "$R2_ACCOUNT_ID" "$R2_ACCESS_KEY_ID" "$R2_SECRET_ACCESS_KEY" "${{ inputs.skip_outdoors && '1' || '' }}" \
+            | $SSH root@"$IP" "umask 077 && cat > /root/build.env"
+
+      - name: Build and publish
+        run: |
+          # Runs detached on the machine, so a dropped SSH connection doesn't stop it; the log is followed here.
+          $SSH root@"$IP" "cd /root/repo && nohup bash -c '. /root/build.env; bash tools/mapbuild/monthly.sh; echo \$? > /root/exit' > /root/build.log 2>&1 &"
+          shown=0
+          while true; do
+            sleep 60
+            lines=$($SSH root@"$IP" "wc -l < /root/build.log" 2>/dev/null || echo "$shown")
+            if [ "$lines" -gt "$shown" ]; then
+              $SSH root@"$IP" "sed -n '$((shown + 1)),${lines}p' /root/build.log" 2>/dev/null | grep -vE '^\s+[0-9]+/[0-9]+$' || true
+              shown=$lines
+            fi
+            if code=$($SSH root@"$IP" "cat /root/exit 2>/dev/null" 2>/dev/null) && [ -n "$code" ]; then
+              $SSH root@"$IP" "sed -n '$((shown + 1)),\$p' /root/build.log" 2>/dev/null || true
+              [ "$code" = "2" ] && echo "::warning::Some states failed and kept last month's trail files"
+              [ "$code" = "0" ] || [ "$code" = "2" ]
+              exit $?
+            fi
+          done
+
+      - name: Delete the build machine
+        if: always()
+        run: |
+          # Every machine and key this workflow made, in case an earlier run was cut off.
+          for s in $(hcloud server list -l ridgeline=monthly -o noheader -o columns=name); do hcloud server delete "$s"; done
+          for k in $(hcloud ssh-key list -l ridgeline=monthly -o noheader -o columns=name); do hcloud ssh-key delete "$k"; done

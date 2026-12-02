@@ -28,6 +28,7 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.maplibre.android.MapLibre
 import org.maplibre.android.module.http.HttpRequestUtil
+import org.maplibre.android.offline.OfflineManager
 
 /**
  * The HTTP client every map uses (native map, 3D WebView, slope shading): the shared
@@ -55,7 +56,47 @@ internal object MapHttp {
     fun installInMapLibre(context: Context) {
         HttpRequestUtil.setOkHttpClient(client(context))
         keepMapLibreAsking(context.applicationContext)
+        clearCacheOnNewMap(context.applicationContext)
     }
+
+    @Volatile private var checkedMapVersion = false
+
+    /**
+     * Outdoors tile URLs don't name the map version, so MapLibre's cache would keep last month's tiles
+     * (or a "nothing here" answer from an archive that didn't cover the area) after a new map is
+     * published. When the version differs from the one the cache was filled with, empty the cache.
+     * Downloaded areas live in our own tile store and aren't touched.
+     */
+    private fun clearCacheOnNewMap(context: Context) {
+        if (checkedMapVersion) return
+        checkedMapVersion = true
+        val network = EntryPointAccessors.fromApplication(context, TileNetworkEntryPoint::class.java).tileNetwork()
+        Thread {
+            val version = runCatching { network.outdoorsMapVersion() }.getOrNull()
+            if (version == null) {
+                checkedMapVersion = false // no signal: try again next time a map opens
+                return@Thread
+            }
+            val prefs = context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+            if (prefs.getString(KEY_CACHED_MAP_VERSION, null) == version) return@Thread
+            Handler(Looper.getMainLooper()).post {
+                OfflineManager.getInstance(context).clearAmbientCache(
+                    object : OfflineManager.FileSourceCallback {
+                        override fun onSuccess() {
+                            prefs.edit().putString(KEY_CACHED_MAP_VERSION, version).apply()
+                        }
+
+                        override fun onError(message: String) {
+                            checkedMapVersion = false
+                        }
+                    },
+                )
+            }
+        }.apply { isDaemon = true }.start()
+    }
+
+    private const val CACHE_PREFS = "map-cache"
+    private const val KEY_CACHED_MAP_VERSION = "outdoors-version"
 
     @Volatile private var watchingNetwork = false
 

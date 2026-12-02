@@ -4,6 +4,8 @@
     python tools/mapbuild/publish.py co --product historic         # uploads work/historic-co.pmtiles
     python tools/mapbuild/publish.py colorado --dry-run            # shows what would happen
     python tools/mapbuild/publish.py trails --product trails       # uploads new trail files, then trails/manifest.json
+    python tools/mapbuild/publish.py us --prune                    # ... then deletes superseded versions (keeps one)
+    python tools/mapbuild/publish.py cache --pull                  # build caches from R2 (monthly job), --push to save
 
 The archive gets a versioned name (<product>/<region>-<YYYY-MM>.pmtiles), so phones mid-download
 keep reading a file that never changes; the manifest (<product>/manifest.json) is replaced last.
@@ -101,15 +103,76 @@ def publish_trails(dry_run: bool) -> None:
     print("Published.")
 
 
+def prune(r2, bucket: str, product: str, current: set[str], region: str = "") -> None:
+    """Deletes superseded versions of a product on R2, keeping the current ones and the newest one
+    before them (a phone may still be part-way through reading it)."""
+    if product == "trails":
+        # Versions are folders: trails/<version>/<STATE>.ndjson.gz
+        keys = [o["Key"] for page in r2.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix="trails/")
+                for o in page.get("Contents", []) if o["Key"].count("/") == 2]
+        version = lambda k: k.split("/")[1]
+    else:
+        # Only this region's archives (outdoors/us-2026-11.pmtiles, outdoors/us-2026-12.pmtiles, ...).
+        keys = [o["Key"] for page in r2.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=f"{product}/{region}-")
+                for o in page.get("Contents", []) if o["Key"].endswith(".pmtiles")]
+        version = lambda k: k
+    versions = sorted({version(k) for k in keys})
+    older = [v for v in versions if v not in current and v < max(current)]
+    keep = set(current) | set(older[-1:])
+    for k in keys:
+        if version(k) not in keep:
+            print(f"Delete superseded {k}")
+            r2.delete_object(Bucket=bucket, Key=k)
+
+
+CACHE = {  # local path -> R2 key: slow lookups worth keeping between monthly runs (public data)
+    "work/trails/padus": "build-cache/padus",
+    "work/wildlife/common-names.json": "build-cache/common-names.json",
+}
+
+
+def sync_cache(push: bool) -> None:
+    s = settings()
+    r2 = client(s)
+    for local, key in CACHE.items():
+        path = HERE / local
+        if push:
+            files = sorted(path.glob("*.json")) if path.is_dir() else [path] if path.exists() else []
+            for f in files:
+                r2.upload_file(str(f), s["R2_BUCKET"], f"{key}/{f.name}" if path.is_dir() else key,
+                               ExtraArgs={"ContentType": "application/json"})
+            print(f"Saved {len(files)} file(s) from {local}")
+        else:
+            objects = [o["Key"] for page in r2.get_paginator("list_objects_v2").paginate(Bucket=s["R2_BUCKET"], Prefix=key)
+                       for o in page.get("Contents", [])]
+            for k in objects:
+                dest = HERE / local / Path(k).name if k != key else path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                r2.download_file(s["R2_BUCKET"], k, str(dest))
+            print(f"Restored {len(objects)} file(s) to {local}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("region")
     parser.add_argument("--product", default="outdoors", choices=["outdoors", "historic", "trails"])
     parser.add_argument("--version", default=datetime.date.today().strftime("%Y-%m"))
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--prune", action="store_true", help="then delete superseded versions, keeping one")
+    parser.add_argument("--pull", action="store_true", help="with region 'cache': restore build caches")
+    parser.add_argument("--push", action="store_true", help="with region 'cache': save build caches")
     args = parser.parse_args()
+    if args.region == "cache":
+        if args.pull == args.push:
+            parser.error("cache needs --pull or --push")
+        sync_cache(push=args.push)
+        return
     if args.product == "trails":
         publish_trails(args.dry_run)
+        if args.prune and not args.dry_run:
+            s = settings()
+            manifest = json.loads((HERE / "work" / "trails" / "out" / "manifest.json").read_text())
+            prune(client(s), s["R2_BUCKET"], "trails", {r["version"] for r in manifest["regions"]})
         return
 
     archive = HERE / "work" / f"{args.product}-{args.region}.pmtiles"
@@ -137,6 +200,8 @@ def main() -> None:
         ContentType="application/json", CacheControl="public, max-age=300",
     )
     print("Published.")
+    if args.prune:
+        prune(r2, s["R2_BUCKET"], args.product, {key}, args.region)
 
 
 if __name__ == "__main__":

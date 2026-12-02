@@ -118,6 +118,21 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version4To5_keepsTrailRegionsAndAddsSpecies() {
+        helper.createDatabase(4).use { db ->
+            db.execSQL("INSERT INTO trail_regions (code, name, version, trail_count, bytes, installed_at) VALUES ('CO', 'Colorado', 'v', 1, 1, 0)")
+        }
+        helper.runMigrationsAndValidate(5).use { db ->
+            db.prepare("SELECT name FROM trail_regions WHERE code = 'CO'").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("Colorado", c.getText(0))
+            }
+            db.execSQL("INSERT INTO species (scientific_name, common_name, species_group) VALUES ('Odocoileus hemionus', 'Mule deer', 'MAMMAL')")
+            db.execSQL("INSERT INTO trail_species (trail_id, scientific_name, observations, month_bits) VALUES ('w1', 'Odocoileus hemionus', 3, 1)")
+        }
+    }
+
     private companion object {
         const val DB = "migration-test"
     }

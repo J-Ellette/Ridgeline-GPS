@@ -10,6 +10,8 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailSpeciesEntity
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.Difficulty
 import com.jamesellette.trailmaster.core.model.DownloadStatus
@@ -27,6 +29,8 @@ import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.TrailShape
 import com.jamesellette.trailmaster.core.model.Waypoint
+import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -37,8 +41,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.Duration
-import java.time.Instant
 
 @RunWith(AndroidJUnit4::class)
 class DaoTest {
@@ -136,6 +138,31 @@ class DaoTest {
         // The full-text index followed the deletes.
         assertEquals(listOf("border"), db.trailDao().search("bor*", 10).first().map { it.id })
         assertEquals(emptyList<String>(), db.trailDao().search("gone*", 10).first().map { it.id })
+    }
+
+    @Test
+    fun trailRegion_speciesFollowTheirTrails() = runTest {
+        val dao = db.trailRegionDao()
+        val deer = SpeciesEntity("Odocoileus hemionus", "Mule deer", "MAMMAL")
+        val paintbrush = SpeciesEntity("Castilleja miniata", null, "PLANT")
+        dao.install(
+            region("CO", "v1"),
+            listOf(trail("a", "A"), trail("b", "B")).map { it.asEntity() },
+            listOf(deer, paintbrush),
+            listOf(TrailSpeciesEntity("a", deer.scientificName, 3, 1), TrailSpeciesEntity("a", paintbrush.scientificName, 9, 96),
+                TrailSpeciesEntity("b", paintbrush.scientificName, 2, 64)),
+        )
+        val a = db.trailDao().observeSpecies("a").first().map { it.asModel() }
+        assertEquals(listOf("Castilleja miniata", "Odocoileus hemionus"), a.map { it.species.scientificName }) // most seen first
+        assertEquals("Castilleja miniata", a[0].species.displayName) // no English name
+        assertTrue(a[0].seenIn(java.time.Month.JULY) && !a[0].seenIn(java.time.Month.MAY))
+
+        // An update replaces a trail's list; trail b is dropped, and with it the species only it listed.
+        dao.install(region("CO", "v2"), listOf(trail("a", "A").asEntity()), listOf(deer), listOf(TrailSpeciesEntity("a", deer.scientificName, 5, 1)))
+        assertEquals(listOf(5), db.trailDao().observeSpecies("a").first().map { it.observations })
+        assertEquals(emptyList<Any>(), db.trailDao().observeSpecies("b").first())
+        dao.remove("CO")
+        assertEquals(emptyList<Any>(), db.trailDao().observeSpecies("a").first())
     }
 
     @Test

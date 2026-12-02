@@ -82,7 +82,7 @@ python tools/mapbuild/publish.py us --product historic --version 2026-11-30b
 state, with no database server (DuckDB reads the OSM file directly):
 
 ```
-pip install duckdb shapely pyproj numpy pillow
+pip install -r tools/mapbuild/requirements.txt
 python tools/mapbuild/trails.py CO --pbf tools/mapbuild/work/colorado-latest.osm.pbf --version test   # one state, quickly
 python tools/mapbuild/trails.py --all                    # every state and DC, from work/us-latest.osm.pbf
 python tools/mapbuild/publish.py trails --product trails  # new files to R2, then trails/manifest.json
@@ -117,6 +117,54 @@ python tools/mapbuild/publish.py trails --product trails  # new files to R2, the
   for the OSM extraction and 75 for the states. Alaska's PAD-US parcels are huge, so they're fetched a few at a
   time with simpler shapes when the service times out; a parcel that still fails is left out and logged.
 
+### Wildlife and plants near each trail
+
+[wildlife.py](wildlife.py) reads GBIF's monthly occurrence snapshot on AWS
+(`s3://gbif-open-data-us-east-1`, public, no account) with DuckDB, and `trails.py` adds what it finds to
+each trail. `python tools/mapbuild/trails.py --no-wildlife ...` leaves it out.
+
+- **Records:** iNaturalist research-grade observations in the US, licensed **CC0 or CC BY 4.0** only
+  (`LICENCES` in wildlife.py; CC BY-NC, most of iNaturalist, is left out while the app is sold, and
+  adding it later is a one-line change and a rebuild). Records with a location uncertainty over 250 m
+  are dropped, which leaves out obscured (sensitive) species rather than sharpening them.
+- **Extract:** a first pass over the snapshot's small dataset column finds the ~1,200 of ~10,000 files
+  holding iNaturalist records, then those are read: `work/wildlife/inat-us-<snapshot>.parquet`, about
+  9 million observations of 55,000 species, in about 4 minutes.
+- **Per trail:** species seen within 100 m of it at least twice, the 40 most seen, each with its
+  observation count and the months it was seen. Species are identified by scientific name (GBIF's
+  taxon keys are mid-change). English names come from GBIF's species API, preferring ITIS's name, else
+  the one most sources agree on, cached in `work/wildlife/common-names.json`.
+- **Format:** the file header has `"species": [[scientific name, English name or null, group], ...]`
+  and `"wildlife_attribution"`; each trail has `"species": [[index, observations, month bits], ...]`
+  (bit 0 is January). Groups are the app's `SpeciesGroup` names (BIRD, MAMMAL, PLANT, ...).
+- **Credit:** "iNaturalist contributors via GBIF.org", with the snapshot date, in the file and the app.
+
+### Hiking routes on the Outdoors map
+
+`build.py` writes the hiking route relations from the trail extraction to
+`work/trails/routes-<region>.gpkg` (`trails.write_routes`), and the schema reads it as a second source
+into a `route` layer (name, ref, network, and `trail_id` matching the trail files). National routes
+(`iwn`/`nwn`) appear from zoom 5, regional (`rwn`) from 7, local from 9. The app draws them as a
+translucent band under the trails, coloured by network, with route names from zoom 8 to 12. So
+`build.py` needs this folder's Python packages (`pip install -r tools/mapbuild/requirements.txt`).
+
+## Monthly rebuild
+
+[monthly.sh](monthly.sh) rebuilds and publishes everything: the US Outdoors map (`<YYYY-MM>`), then
+every state's trail file (`<YYYY-MM-DD>`) with the latest GBIF snapshot, then deletes superseded
+versions on R2, keeping the previous one (`publish.py --prune`). States that fail keep last month's
+file, because the live manifest is fetched first. Slow lookups (PAD-US parcels, English names) are kept
+between runs under `build-cache/` on R2 (`publish.py cache --pull/--push`; public data only).
+
+[.github/workflows/monthly-maps.yml](../../.github/workflows/monthly-maps.yml) runs it on the 3rd of each
+month (or by hand, optionally trails only). It creates a Hetzner Cloud machine (default `cpx51` in
+Ashburn: 16 vCPU, 32 GB, 360 GB), copies this folder and the R2 credentials over SSH, follows the log,
+and always deletes the machine (and any left by an earlier run) at the end. It needs the repository
+secrets `HCLOUD_TOKEN`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
+
+Versions must change every run: published files are cached as immutable, so a trail version is never
+reused (a second build on the same day needs a suffix, e.g. `2026-12-01b`).
+
 ## Try a build on the emulator without uploading
 
 Debug builds read `files/dev-outdoors.pmtiles` (and `files/dev-historic.pmtiles`) in the app's data,
@@ -135,3 +183,8 @@ adb shell rm /data/local/tmp/dev-outdoors.pmtiles
 - Map data: © OpenStreetMap contributors, ODbL. The tiles are a produced work; the app credits OSM.
 - Fonts: Noto Sans glyphs (SIL Open Font License), Latin and symbol ranges bundled in
   `feature/map/src/main/assets/glyphs` with `OFL.txt`.
+- Trail files: derived from OpenStreetMap, so published under the ODbL at public URLs. USGS National
+  Digital Trails, PAD-US and 3DEP elevation are public domain.
+- Wildlife: iNaturalist observations via GBIF, CC0 and CC BY 4.0 records only; credited as
+  "iNaturalist contributors via GBIF.org" with the snapshot date. Species names, counts and months are
+  kept, not photos or observers' notes.
