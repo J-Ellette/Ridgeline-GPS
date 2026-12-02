@@ -25,8 +25,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-/** An area picked on the map or from a route, waiting for the user to choose what to download. */
-data class OfflineDraft(val name: String, val area: OfflineArea)
+/**
+ * An area picked on the map or from a route, waiting for the user to choose what to download;
+ * [trailId] when it is a trail's corridor, so the download keeps that trail on the phone.
+ */
+data class OfflineDraft(val name: String, val area: OfflineArea, val trailId: String? = null)
 
 internal class RoomOfflineRegionRepository @Inject constructor(
     private val dao: OfflineRegionDao,
@@ -62,6 +65,7 @@ internal class RoomOfflineRegionRepository @Inject constructor(
             OfflineRegion(
                 name = spec.name,
                 bounds = bounds,
+                trailId = spec.trailId,
                 minZoom = spec.minZoom,
                 maxZoom = spec.maxZoom,
                 layerIds = spec.layerIds.sorted(),

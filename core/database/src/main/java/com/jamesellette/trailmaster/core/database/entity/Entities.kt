@@ -19,6 +19,7 @@ import com.jamesellette.trailmaster.core.model.LandManager
 import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.RecordingStatus
 import com.jamesellette.trailmaster.core.model.RoutingMode
+import com.jamesellette.trailmaster.core.model.SavedList
 import com.jamesellette.trailmaster.core.model.TrailShape
 import com.jamesellette.trailmaster.core.model.VerificationStatus
 import java.time.Instant
@@ -266,4 +267,19 @@ data class HazardEntity(
 data class RecentSearchEntity(
     @PrimaryKey val text: String,
     @ColumnInfo(name = "searched_at") val searchedAt: Instant,
+)
+
+/**
+ * A trail saved to one of the user's lists (Wishlist, Done). A saved trail is kept on the phone
+ * even if its state is removed or a new file drops it.
+ */
+@Entity(
+    tableName = "saved_trails",
+    primaryKeys = ["trail_id", "list"],
+    indices = [Index("list", "saved_at")],
+)
+data class SavedTrailEntity(
+    @ColumnInfo(name = "trail_id") val trailId: String,
+    val list: SavedList,
+    @ColumnInfo(name = "saved_at") val savedAt: Instant,
 )

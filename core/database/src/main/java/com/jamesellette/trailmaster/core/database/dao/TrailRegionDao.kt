@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.Flow
  * the previous contents stay as they were.
  *
  * A trail is deleted only when no installed region has it and nothing refers to it (a trail's
- * offline map download, and later saved trails), so a trail a source drops or renumbers keeps working
+ * offline map download, or a saved list), so a trail a source drops or renumbers keeps working
  * wherever it's been used.
  */
 @Dao
@@ -110,6 +110,7 @@ abstract class TrailRegionDao {
         DELETE FROM trails WHERE id IN (:ids)
         AND id NOT IN (SELECT trail_id FROM trail_region_members)
         AND id NOT IN (SELECT trail_id FROM offline_regions WHERE trail_id IS NOT NULL)
+        AND id NOT IN (SELECT trail_id FROM saved_trails)
         """,
     )
     protected abstract suspend fun deleteUnused(ids: List<String>)

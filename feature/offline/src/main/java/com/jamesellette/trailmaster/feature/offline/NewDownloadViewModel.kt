@@ -104,6 +104,7 @@ class NewDownloadViewModel @Inject constructor(
         includeElevation = c.includeElevation,
         minZoom = c.minZoom,
         maxZoom = c.maxZoom,
+        trailId = d.trailId,
     )
 
     companion object {

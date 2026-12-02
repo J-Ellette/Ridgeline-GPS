@@ -11,6 +11,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.jamesellette.trailmaster.core.database.entity.RecentSearchEntity
+import com.jamesellette.trailmaster.core.database.entity.SavedTrailEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailSpeciesEntity
 import com.jamesellette.trailmaster.core.model.BoundingBox
@@ -26,6 +27,7 @@ import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.RecordingStatus
 import com.jamesellette.trailmaster.core.model.Route
+import com.jamesellette.trailmaster.core.model.SavedList
 import com.jamesellette.trailmaster.core.model.Stage
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
@@ -295,6 +297,27 @@ class DaoTest {
         assertEquals(listOf("falls", "lake"), recent.observe(10).first().map { it.text })
     }
 
+
+    @Test
+    fun savedTrails_listsAndSurviveTheirStateBeingRemoved() = runTest {
+        val regions = db.trailRegionDao()
+        regions.install(region("CO", "v1"), listOf(trail("a", "A"), trail("b", "B"), trail("c", "C")).map { it.asEntity() })
+        val saved = db.savedTrailDao()
+        saved.save(SavedTrailEntity("a", SavedList.WISHLIST, now))
+        saved.save(SavedTrailEntity("b", SavedList.WISHLIST, now.plusSeconds(1)))
+        saved.save(SavedTrailEntity("b", SavedList.DONE, now.plusSeconds(2)))
+        assertEquals(listOf("b", "a"), saved.observeTrails(SavedList.WISHLIST).first().map { it.id })
+        assertEquals(setOf(SavedList.WISHLIST, SavedList.DONE), saved.observeLists("b").first().toSet())
+
+        saved.remove("b", SavedList.WISHLIST)
+        assertEquals(listOf(SavedList.DONE), saved.observeLists("b").first())
+
+        // Removing Colorado keeps the saved trails and drops the rest.
+        regions.remove("CO")
+        assertNotNull(db.trailDao().observe("a").first())
+        assertNotNull(db.trailDao().observe("b").first())
+        assertNull(db.trailDao().observe("c").first())
+    }
     // --- Routes ---
 
     private fun sampleRoute() = Route(

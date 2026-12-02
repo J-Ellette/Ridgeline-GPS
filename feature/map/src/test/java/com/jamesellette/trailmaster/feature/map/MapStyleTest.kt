@@ -59,6 +59,16 @@ class MapStyleTest {
     }
 
     @Test
+    fun layerIdsAreUnique() {
+        // MapLibre Native only warns about a repeated id; MapLibre GL JS (the 3D view) rejects the whole style.
+        listOf(MapStyle.json("#EEEEEE", "#FFFFFF"), MapStyle.json("#EEEEEE", "#FFFFFF", terrain = true)).forEach { style ->
+            val ids = Regex("\"id\":\\s*\"([^\"]+)\"").findAll(style).map { it.groupValues[1] }.toList()
+            assertEquals(ids.groupBy { it }.filterValues { it.size > 1 }.keys.toString(), ids.size, ids.toSet().size)
+        }
+        assertTrue(MapStyle.json("#EEEEEE", "#FFFFFF").contains("\"id\": \"${MapStyle.MARKER_LAYER}\""))
+    }
+
+    @Test
     fun styleBuildsEveryLayerHiddenUntilSelected() {
         val style = MapStyle.json("#EEEEEE", "#FFFFFF")
         val styleLayerIds = MapLayers.all.flatMap { MapStyle.styleLayerIds(it) }

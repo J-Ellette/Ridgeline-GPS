@@ -110,6 +110,7 @@ internal fun Context.locationAccess(): LocationAccess = when {
 fun ExploreScreen(
     onOpen3D: (CameraSnapshot) -> Unit,
     onDownloadArea: () -> Unit,
+    onOpenTrail: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
@@ -359,7 +360,7 @@ fun ExploreScreen(
                 SelectedTrailCard(
                     trail = trail,
                     origin = controller.userLocation(),
-                    onShow = { showTrail(trail) },
+                    onShow = { onOpenTrail(trail.id) },
                     onClose = { viewModel.select(null) },
                 )
             }

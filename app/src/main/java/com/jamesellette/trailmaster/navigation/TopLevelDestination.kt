@@ -19,8 +19,11 @@ import kotlinx.serialization.Serializable
 @Serializable data object OfflineRoute
 @Serializable data object ProfileRoute
 
-/** The 3D terrain view, opened from Explore at the map's current camera. */
-@Serializable data class Terrain3DRoute(val lat: Double, val lon: Double, val zoom: Double, val bearing: Double)
+/** The 3D terrain view, opened from Explore at the map's current camera, or from a trail page to fly over [trailId]. */
+@Serializable data class Terrain3DRoute(val lat: Double, val lon: Double, val zoom: Double, val bearing: Double, val trailId: String? = null)
+
+/** A trail's page. */
+@Serializable data class TrailRoute(val trailId: String)
 
 /** Choosing layers and zooms for an offline download; the area comes from the offline repository's draft. */
 @Serializable data object OfflineNewRoute

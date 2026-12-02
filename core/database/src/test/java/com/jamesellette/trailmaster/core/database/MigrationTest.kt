@@ -147,6 +147,20 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version6To7_keepsRecentSearchesAndAddsSavedTrails() {
+        helper.createDatabase(6).use { db ->
+            db.execSQL("INSERT INTO recent_searches (text, searched_at) VALUES ('lake', 0)")
+        }
+        helper.runMigrationsAndValidate(7).use { db ->
+            db.prepare("SELECT text FROM recent_searches").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("lake", c.getText(0))
+            }
+            db.execSQL("INSERT INTO saved_trails (trail_id, list, saved_at) VALUES ('r1', 'WISHLIST', 0)")
+        }
+    }
+
     private companion object {
         const val DB = "migration-test"
     }

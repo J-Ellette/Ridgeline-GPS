@@ -27,6 +27,9 @@ internal object MapStyle {
     const val SELECTED_HALO_LAYER = "selected-trail-halo"
     const val SELECTED_LAYER = "selected-trail-line"
     const val SELECTED_HALO_COLOR = "#FFD43B"
+    /** Points on a trail page's map: the start, and where the finger is on the elevation profile. */
+    const val MARKER_SOURCE = "page-markers"
+    const val MARKER_LAYER = "page-markers"
     const val DEM_SOURCE = "terrain-dem"
     const val ROUTE_SOURCE = "route"
     const val CONTOUR_SOURCE = "contours"
@@ -83,6 +86,7 @@ internal object MapStyle {
             }
             add(""""$TRAILS_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             add(""""$SELECTED_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+            add(""""$MARKER_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             // Elevation feeds 3D terrain and the Outdoors map's hillshade; contours are traced from it on the phone.
             val outdoors = layers.any { it.bands.firstOrNull()?.vector == true }
             if (terrain || outdoors) {
@@ -125,6 +129,7 @@ internal object MapStyle {
             }
             add(trailLayer(SELECTED_HALO_LAYER, SELECTED_SOURCE, "\"$SELECTED_HALO_COLOR\"", "8, 8, 14, 16, 18, 24", "visible", opacity = 0.8))
             add(trailLayer(SELECTED_LAYER, SELECTED_SOURCE, """["get", "color"]""", "8, 3, 14, 6, 18, 10", "visible"))
+            add(markerLayer())
             addAll(labelLayers)
             if (terrain) {
                 add(trailLayer("route-casing", ROUTE_SOURCE, "\"#FFFFFF\"", "8, 4, 14, 9, 18, 14", "visible"))
@@ -142,6 +147,17 @@ internal object MapStyle {
 
     /** The flyover route: a strong orange that stands apart from every layer's colours. */
     const val ROUTE_COLOR = "#FF6D00"
+
+    /** Circles for [MARKER_SOURCE]: each feature gives its own `color`. */
+    private fun markerLayer() = """
+        {
+          "id": "$MARKER_LAYER", "type": "circle", "source": "$MARKER_SOURCE",
+          "paint": {
+            "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 5, 16, 8],
+            "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2.5
+          }
+        }
+    """.trimIndent()
 
     private fun trailLayer(id: String, source: String, color: String, widthStops: String, visibility: String, opacity: Double = 1.0) = """
         {

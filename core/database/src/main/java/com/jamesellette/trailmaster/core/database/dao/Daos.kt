@@ -23,6 +23,7 @@ import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.RecentSearchEntity
 import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
 import com.jamesellette.trailmaster.core.database.entity.RouteEntity
+import com.jamesellette.trailmaster.core.database.entity.SavedTrailEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.StageEntity
 import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
@@ -35,6 +36,7 @@ import com.jamesellette.trailmaster.core.model.DownloadStatus
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.TrailFilter
 import com.jamesellette.trailmaster.core.model.PoiCategory
+import com.jamesellette.trailmaster.core.model.SavedList
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
@@ -298,4 +300,26 @@ interface RecentSearchDao {
 
     @Query("DELETE FROM recent_searches")
     suspend fun clear()
+}
+
+@Dao
+interface SavedTrailDao {
+    /** The lists [trailId] is saved to. */
+    @Query("SELECT list FROM saved_trails WHERE trail_id = :trailId")
+    fun observeLists(trailId: String): Flow<List<SavedList>>
+
+    /** Trails saved to [list], most recently saved first. */
+    @Query(
+        """
+        SELECT trails.* FROM saved_trails JOIN trails ON trails.id = saved_trails.trail_id
+        WHERE saved_trails.list = :list ORDER BY saved_trails.saved_at DESC
+        """,
+    )
+    fun observeTrails(list: SavedList): Flow<List<TrailEntity>>
+
+    @Upsert
+    suspend fun save(saved: SavedTrailEntity)
+
+    @Query("DELETE FROM saved_trails WHERE trail_id = :trailId AND list = :list")
+    suspend fun remove(trailId: String, list: SavedList)
 }

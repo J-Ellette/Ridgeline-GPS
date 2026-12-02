@@ -50,6 +50,8 @@ data class OfflineRegionSpec(
     val includeElevation: Boolean,
     val minZoom: Int,
     val maxZoom: Int,
+    /** The trail this download is for, if any. */
+    val trailId: String? = null,
 ) {
     init {
         require(minZoom in 0..MAX_OFFLINE_ZOOM && maxZoom in minZoom..MAX_OFFLINE_ZOOM) { "zoom range $minZoom..$maxZoom" }

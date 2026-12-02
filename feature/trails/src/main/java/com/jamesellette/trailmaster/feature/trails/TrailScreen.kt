@@ -1,0 +1,394 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.feature.trails
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jamesellette.trailmaster.core.model.DownloadStatus
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.HikeTime
+import com.jamesellette.trailmaster.core.model.OfflineRegion
+import com.jamesellette.trailmaster.core.model.SavedList
+import com.jamesellette.trailmaster.core.model.Trail
+import com.jamesellette.trailmaster.core.model.TrailForm
+import com.jamesellette.trailmaster.core.model.VerificationStatus
+import com.jamesellette.trailmaster.core.model.form
+import com.jamesellette.trailmaster.core.model.hikeAscentMeters
+import com.jamesellette.trailmaster.core.model.hikeLengthMeters
+import com.jamesellette.trailmaster.core.model.openStreetMapUrl
+import com.jamesellette.trailmaster.core.ui.component.DifficultyBadge
+import com.jamesellette.trailmaster.core.ui.component.StatTile
+import com.jamesellette.trailmaster.core.ui.component.labelRes
+import com.jamesellette.trailmaster.core.ui.theme.Spacing
+import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
+import com.jamesellette.trailmaster.feature.map.TrailPreviewMap
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import com.jamesellette.trailmaster.feature.map.R as MapR
+
+const val TRAIL_SCREEN_TAG = "screen:trail"
+const val TRAIL_WISHLIST_TAG = "trail:wishlist"
+const val TRAIL_DONE_TAG = "trail:done"
+const val TRAIL_DOWNLOAD_TAG = "trail:download"
+const val TRAIL_DIRECTIONS_TAG = "trail:directions"
+const val TRAIL_FLYOVER_TAG = "trail:flyover"
+const val TRAIL_PROFILE_TAG = "trail:profile"
+
+/**
+ * Everything needed to decide on a trail: where it goes, how long and steep it is, its rules,
+ * what lives near it, and buttons to save it, download it, drive to it or fly over it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TrailScreen(
+    onBack: () -> Unit,
+    /** The trail's corridor is in the offline draft: open the download screen. */
+    onDownload: () -> Unit,
+    /** Open the Offline tab, where an existing download is listed. */
+    onOpenOffline: () -> Unit,
+    onFlyover: (Trail) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: TrailViewModel = hiltViewModel(),
+) {
+    val state by viewModel.trail.collectAsStateWithLifecycle()
+    val title = (state as? TrailState.Loaded)?.trail?.name.orEmpty()
+    Scaffold(
+        modifier = modifier.testTag(TRAIL_SCREEN_TAG),
+        topBar = {
+            TopAppBar(
+                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(painterResource(MapR.drawable.ic_arrow_back), contentDescription = stringResource(R.string.trail_back))
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            when (val s = state) {
+                TrailState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                TrailState.Missing -> Text(
+                    stringResource(R.string.trail_missing),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.align(Alignment.Center).padding(Spacing.xl),
+                )
+                is TrailState.Loaded -> TrailPage(s.trail, viewModel, onDownload, onOpenOffline, onFlyover)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrailPage(
+    trail: Trail,
+    viewModel: TrailViewModel,
+    onDownload: () -> Unit,
+    onOpenOffline: () -> Unit,
+    onFlyover: (Trail) -> Unit,
+) {
+    val layers by viewModel.layers.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val saved by viewModel.savedLists.collectAsStateWithLifecycle()
+    val download by viewModel.download.collectAsStateWithLifecycle()
+    val species by viewModel.species.collectAsStateWithLifecycle()
+    var cursor by remember(trail.id) { mutableStateOf<GeoPoint?>(null) }
+    val context = LocalContext.current
+    LaunchedEffect(trail) { viewModel.loadProfile(trail) }
+
+    LazyColumn(Modifier.fillMaxSize()) {
+        item {
+            TrailPreviewMap(
+                trail = trail,
+                layers = layers,
+                cursor = cursor,
+                modifier = Modifier.fillMaxWidth().height(240.dp),
+            )
+        }
+        item { Header(trail) }
+        item {
+            Actions(
+                saved = saved,
+                download = download,
+                onSave = viewModel::setSaved,
+                onDownload = {
+                    if (download == null || download?.status == DownloadStatus.FAILED) {
+                        if (viewModel.prepareDownload(trail)) onDownload()
+                    } else {
+                        onOpenOffline()
+                    }
+                },
+                onDirections = { openDirections(context, trail) },
+                onFlyover = { onFlyover(trail) },
+            )
+        }
+        item { HikeStats(trail, (profile as? ProfileState.Loaded)?.profile?.maxElevation) }
+        item {
+            Section(stringResource(R.string.trail_profile)) {
+                ElevationProfileCard(
+                    state = profile,
+                    onCursor = { cursor = it?.point },
+                    onRetry = { viewModel.loadProfile(trail, force = true) },
+                )
+            }
+        }
+        item { Section(stringResource(R.string.trail_about)) { About(trail) } }
+        item { Section(stringResource(R.string.trail_wildlife)) { WildlifeSection(species) } }
+        item { Spacer(Spacing.xxl) }
+    }
+}
+
+@Composable
+private fun Header(trail: Trail) {
+    Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(trail.name, style = MaterialTheme.typography.headlineSmall)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            DifficultyBadge(trail.difficulty)
+            Text(
+                stringResource(trail.landManager.labelRes),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+private fun Actions(
+    saved: Set<SavedList>,
+    download: OfflineRegion?,
+    onSave: (SavedList, Boolean) -> Unit,
+    onDownload: () -> Unit,
+    onDirections: () -> Unit,
+    onFlyover: () -> Unit,
+) {
+    FlowRow(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        val wished = SavedList.WISHLIST in saved
+        ActionButton(
+            icon = if (wished) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border,
+            label = stringResource(if (wished) R.string.trail_saved_wishlist else R.string.trail_save_wishlist),
+            selected = wished,
+            onClick = { onSave(SavedList.WISHLIST, !wished) },
+            tag = TRAIL_WISHLIST_TAG,
+        )
+        val done = SavedList.DONE in saved
+        ActionButton(
+            icon = if (done) R.drawable.ic_check_circle else R.drawable.ic_check_circle_outline,
+            label = stringResource(if (done) R.string.trail_saved_done else R.string.trail_save_done),
+            selected = done,
+            onClick = { onSave(SavedList.DONE, !done) },
+            tag = TRAIL_DONE_TAG,
+        )
+        val (downloadIcon, downloadLabel) = when (download?.status) {
+            null -> R.drawable.ic_download to stringResource(R.string.trail_download)
+            DownloadStatus.COMPLETE -> R.drawable.ic_download_done to stringResource(R.string.trail_downloaded)
+            DownloadStatus.DOWNLOADING -> R.drawable.ic_download to stringResource(R.string.trail_downloading, (download.progress * 100).toInt())
+            DownloadStatus.QUEUED -> R.drawable.ic_download to stringResource(R.string.trail_download_queued)
+            DownloadStatus.PAUSED -> R.drawable.ic_download to stringResource(R.string.trail_download_paused)
+            DownloadStatus.FAILED -> R.drawable.ic_download to stringResource(R.string.trail_download_failed)
+        }
+        ActionButton(downloadIcon, downloadLabel, selected = download?.status == DownloadStatus.COMPLETE, onClick = onDownload, tag = TRAIL_DOWNLOAD_TAG)
+        ActionButton(R.drawable.ic_directions, stringResource(R.string.trail_directions), selected = false, onClick = onDirections, tag = TRAIL_DIRECTIONS_TAG)
+        ActionButton(MapR.drawable.ic_terrain, stringResource(R.string.trail_flyover), selected = false, onClick = onFlyover, tag = TRAIL_FLYOVER_TAG)
+    }
+}
+
+@Composable
+private fun ActionButton(@DrawableRes icon: Int, label: String, selected: Boolean, onClick: () -> Unit, tag: String) {
+    val content: @Composable () -> Unit = {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Spacing.s)
+        Text(label)
+    }
+    if (selected) {
+        FilledTonalButton(onClick = onClick, modifier = Modifier.testTag(tag)) { content() }
+    } else {
+        OutlinedButton(onClick = onClick, modifier = Modifier.testTag(tag)) { content() }
+    }
+}
+
+/** The hike most people do (a loop once, anything else out and back), plus the trail one way. */
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+private fun HikeStats(trail: Trail, highPoint: Double?) {
+    val units = TrailTheme.units
+    val loop = trail.form == TrailForm.LOOP
+    val minutes = HikeTime.minutes(trail.hikeLengthMeters, trail.hikeAscentMeters)
+    Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Text(
+            stringResource(if (loop) R.string.trail_hike_loop else R.string.trail_hike_out_and_back),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            StatTile(stringResource(R.string.trail_stat_length), units.distance(trail.hikeLengthMeters))
+            StatTile(stringResource(R.string.trail_stat_gain), units.elevation(trail.hikeAscentMeters))
+            StatTile(stringResource(R.string.trail_stat_time), durationMeasurement(units.duration(minutes * 60L)))
+            if (highPoint != null) StatTile(stringResource(R.string.trail_stat_high), units.elevation(highPoint))
+        }
+        if (!loop) {
+            Text(
+                stringResource(
+                    R.string.trail_one_way,
+                    units.distance(trail.lengthMeters).toString(),
+                    units.elevation(trail.ascentMeters).toString(),
+                    units.elevation(trail.descentMeters).toString(),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            stringResource(R.string.trail_time_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** "2 h 05 min" as a stat tile value with no separate unit. */
+private fun durationMeasurement(text: String) = com.jamesellette.trailmaster.core.model.Measurement(text, "")
+
+@Composable
+private fun About(trail: Trail) {
+    val uriHandler = LocalUriHandler.current
+    val unknown = stringResource(R.string.trail_unknown)
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        if (trail.description.isNotBlank()) {
+            Text(trail.description, style = MaterialTheme.typography.bodyLarge)
+        }
+        Fact(stringResource(R.string.trail_fact_land), stringResource(trail.landManager.labelRes))
+        Fact(
+            stringResource(R.string.trail_fact_verified),
+            stringResource(if (trail.verificationStatus == VerificationStatus.VERIFIED) R.string.trail_verified_yes else R.string.trail_verified_no),
+        )
+        Fact(
+            stringResource(R.string.trail_fact_dogs),
+            when (trail.dogsAllowed) {
+                true -> stringResource(R.string.trail_dogs_yes)
+                false -> stringResource(R.string.trail_dogs_no)
+                null -> unknown
+            },
+        )
+        Fact(
+            stringResource(R.string.trail_fact_permit),
+            when (trail.permitRequired) {
+                true -> stringResource(R.string.trail_permit_yes)
+                false -> stringResource(R.string.trail_permit_no)
+                null -> unknown
+            },
+        )
+        val updated = remember(trail.updatedAt) {
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(trail.updatedAt.atZone(ZoneId.systemDefault()))
+        }
+        Fact(stringResource(R.string.trail_fact_updated), updated)
+        trail.openStreetMapUrl?.let { url ->
+            TextButton(onClick = { uriHandler.openUri(url) }, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
+                Text(stringResource(R.string.trail_open_osm))
+                Spacer(Spacing.s)
+                Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            }
+        }
+        Text(
+            stringResource(R.string.trail_credit),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun Fact(label: String, value: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth(0.28f),
+        )
+        Text(value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+internal fun Section(title: String, content: @Composable () -> Unit) {
+    Column(Modifier.padding(horizontal = Spacing.l)) {
+        HorizontalDivider(Modifier.padding(vertical = Spacing.m))
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = Spacing.s))
+        content()
+    }
+}
+
+@Composable
+internal fun Spacer(size: androidx.compose.ui.unit.Dp) = androidx.compose.foundation.layout.Spacer(Modifier.size(size))
+
+/**
+ * Directions to the trail's start in the user's maps app. The Google Maps directions link opens
+ * the Google Maps app where it's installed, and a browser otherwise.
+ */
+private fun openDirections(context: Context, trail: Trail) {
+    val destination = "${trail.start.latitude},${trail.start.longitude}"
+    val uri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$destination&travelmode=driving")
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.trail_directions_none, Toast.LENGTH_SHORT).show()
+    }
+}

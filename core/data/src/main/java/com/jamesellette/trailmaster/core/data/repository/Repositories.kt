@@ -14,6 +14,7 @@ import com.jamesellette.trailmaster.core.model.Poi
 import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.Route
+import com.jamesellette.trailmaster.core.model.SavedList
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.TrailFilter
 import com.jamesellette.trailmaster.core.model.GeoPoint
@@ -57,6 +58,15 @@ interface TrailRepository {
 
     /** Species reported near a trail (from its trail file), most-observed first; empty if none. */
     fun observeSpecies(trailId: String): Flow<List<TrailSpecies>>
+
+    /** The lists [trailId] is saved to. */
+    fun observeSavedLists(trailId: String): Flow<Set<SavedList>>
+
+    /** Trails saved to [list], most recently saved first. */
+    fun observeSavedTrails(list: SavedList): Flow<List<Trail>>
+
+    /** Adds [trailId] to [list], or takes it off. A saved trail stays on the phone. */
+    suspend fun setSaved(trailId: String, list: SavedList, saved: Boolean)
 }
 
 interface RouteRepository {

@@ -36,6 +36,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 10A. Trail data pipeline | ✅ Done (Dec 1, 2026), emulator-verified for Colorado | Trail files for the 50 states and DC (146,691 trails, 47.8 MB) built from OSM with DuckDB, with length, climb, difficulty, verification against USGS National Digital Trails and land manager from PAD-US; on R2 with a manifest. The app downloads a state, checks it and installs it safely (Offline tab). APK: `dist\session-10a-debug.apk`. |
 | 10B. Wildlife and monthly rebuild | ✅ Done (Dec 1, 2026), emulator-verified for Colorado | Species seen near each trail (iNaturalist research-grade, CC0 and CC BY only, via GBIF) in every state's trail file: 41,993 trails list species. Hiking routes drawn on the Outdoors map (`outdoors/us-2026-12.pmtiles`). Monthly rebuild on a rented Hetzner machine via GitHub Actions, pruning old versions on R2. Room v5. APK: `dist\session-10b-debug.apk`. |
 | 11. Explore and search | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | Search bar and filters on Explore (length, hiking time, gain, loop or line, difficulty, land manager, dogs, permits); trails in view as lines and cards; tap a trail to highlight it; offline trail search, places via the phone's geocoder, recent searches (Room v6). APK: `dist\session-11-debug.apk`. |
+| 12A. Trail pages | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | Trail page from Explore: map, hike stats, elevation profile measured on the phone (works offline where downloaded), facts and OSM link, wildlife by month and group; Wishlist and Done lists (Room v7); download a trail's corridor, directions, and a 3D flyover of its stored line. Long-distance routes and permits move to 12B. APK: `dist\session-12a-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -775,21 +776,64 @@ Session 10 was split in two (Dec 1, 2026): 10A is the trail pipeline and its del
 - **Trails on the map are named trails from the trail files.** The dashed paths on the Outdoors map include unnamed paths that aren't in the files, so the Trails overlay shows fewer lines than the base map in places (e.g. 5 trails at Kenosha Pass).
 - **Emulator:** the database upgraded to version 6 with Colorado's 8,769 trails; the filters, the list ("32 trails here" above Boulder), tapping a line (1st/2nd Flatiron), trail search, place search (Estes Park) and recent searches all checked.
 
-### Session 12: Trail pages and long-distance routes
+### Session 12A: Trail pages
 
 **Goal:** everything you need to decide on a trail.
 
-- [ ] Trail page: map, stats, elevation profile, description, photos, comments
-- [ ] Long-distance routes (AT, PCT, CDT, Long Trail, John Muir Trail): sections and stages with merge, split and reverse
-- [ ] "Download this trail" button that creates an offline corridor (Session 8)
-- [ ] Save to lists (Wishlist, Done); permit, fee and season info from Recreation.gov and park pages
-- [ ] "Directions to trailhead" button that opens Google Maps (or the user's maps app) with a navigation intent
-- [ ] "Fly over" button on every trail page: plays the trail in Session 7's 3D view straight from its stored geometry, with no GPX file involved
-- [ ] "Wildlife and plants seen near this trail" section (data from Session 10B): the most-seen species, filterable by month ("wildflowers in July", "elk in October"), with CC0/CC BY photos and their credit, or names only; each links to its iNaturalist page, and a "Seen something? Add it on iNaturalist" link encourages contributions
-- [ ] **Sources:** the National Park Service's **National Trails System** GIS data (official lines for the National Scenic and Historic Trails: Appalachian, Pacific Crest, Continental Divide and others; public domain) as the authoritative geometry and sections for long-distance routes
-- [ ] Trail comments and photos need the backend and accounts (Sessions 21–22) and moderation (Session 23): build the page sections now, switch them on once accounts exist
+Session 12 was split in two (Dec 2, 2026): 12A is the trail page, built from data already on the phone; 12B adds long-distance routes from the National Trails System, and permit, fee and season information from Recreation.gov.
+
+- [x] Trail page: map, stats, elevation profile, description; photos and comments wait for accounts (see Deferred)
+- [x] "Download this trail" button that creates an offline corridor (Session 8)
+- [x] Save to lists (Wishlist, Done)
+- [x] "Directions to trailhead" button that opens Google Maps (or the browser) with directions
+- [x] "Fly over" button on every trail page: plays the trail in Session 7's 3D view straight from its stored geometry, with no GPX file involved
+- [x] "Wildlife and plants seen near this trail" section (data from Session 10B): the most-seen species, filterable by month ("wildflowers in July", "elk in October") and group, names only (the trail files have no photos), each linking to iNaturalist, with a "Seen something? Add it on iNaturalist" link
 
 **Delivers:** full trail detail screens.
+**Done when:** tapping a trail on Explore opens its page, and save, download, directions and flyover all work from it; the profile works offline in a downloaded area.
+
+**Status:** ✅ Done (Dec 2, 2026), emulator-verified for Colorado. APK: `dist\session-12a-debug.apk`.
+
+**Implemented:**
+
+- **Trail page** (`:feature:trails`, [TrailScreen.kt](feature/trails/src/main/java/com/jamesellette/trailmaster/feature/trails/TrailScreen.kt)), opened by tapping the trail's card on Explore:
+  - a still map of the trail on the user's layers, with its start marked
+  - name, difficulty and land manager
+  - buttons: Wishlist, Done it, Download (then its progress or "Downloaded"), Directions, Fly over
+  - the hike most people do: once round a loop, otherwise out and back, with length, climb, hiking time and high point; for a line, the one-way length, climb and drop as well (this answers 10A's note on Bright Angel)
+  - facts: description (when OSM has one), land, whether it matches agency trail data, dogs, permit (unknown says "check local rules"), last update, a link to the trail on OpenStreetMap, and the ODbL credit
+- **Elevation profile:** sampled on the phone every 25 m from the map's elevation tiles (Terrain Tiles, zoom 13 for trails up to 100 km), using the trail pipeline's 3 m rule for climb. It comes through the map's HTTP client, so it works offline wherever the trail or area was downloaded with elevation. Dragging along the profile shows the distance and height and puts a marker on the map.
+- **Lists:** Room v7 (auto-migration) adds `saved_trails`. A saved trail stays on the phone even if its state is deleted or a new file drops it, as trails with downloads already did.
+- **Download:** the trail's line goes to the download screen as a corridor that carries the trail's ID, so the page knows it's downloaded and the trail is kept.
+- **Flyover:** the 3D view takes a trail ID and flies the stored line; "Download for offline" there also carries the trail ID.
+- **Wildlife:** month chips (any month, or January to December) and group chips (birds, mammals, plants, insects and spiders, reptiles and amphibians, fungi, other; only groups present show), the first 10 with "Show all", a strip of the months each was seen in, and a tap opens the species on iNaturalist.
+- **Tests:** `ElevationProfileTest` (climb rule, reversing, sampling, tile maths, out-and-back climb, OSM links); `DaoTest` for lists and for saved trails surviving their state's removal; `MigrationTest` 6→7; `MapStyleTest` checks that no style layer id repeats. All unit tests pass.
+
+**Build notes:**
+
+- **Profile against the trail file:** Royal Arch climbs 869 ft from the start on the phone and 856 ft in the file (the two read the elevation tiles slightly differently); the page's stats use the file, and the profile its own numbers.
+- **Emulator checks (Dec 2):** Royal Arch from search → card → page; Wishlist kept after reinstalling; profile scrub moves the marker; August shows 3 species and July none; Fly over plays the trail in 3D; Download made a "Royal Arch" corridor (3.7 MB, ready offline) and the page then shows "Downloaded"; in flight mode the profile still loads from the download.
+- **A repeated layer id broke the 3D view** while building this: the phone's map only warns about it, but the 3D view's MapLibre GL JS rejects the whole style. `MapStyleTest` now guards against it.
+- **Directions** use a Google Maps directions link: it opens the Google Maps app where it's installed and a browser otherwise. Not tried on the emulator, which has no Google Maps.
+
+**Deferred:**
+
+- **Photos and comments** need accounts (Sessions 22–23) and moderation; they're not on the page yet.
+- **Species photos:** the 10B trail files carry names, counts and months only. Photos (CC0 or CC BY, with credit) would need the pipeline to pick and credit them first.
+- **Branches in downloads:** a trail's download corridor follows its main line; branches farther than 1 km from it aren't covered.
+- **Lists screen:** saved trails are stored and shown on each page; a screen listing Wishlist and Done comes with the Plan or Profile tab work.
+
+### Session 12B: Long-distance routes and permits
+
+**Goal:** long-distance routes in sections and stages, and the rules for getting on a trail.
+
+- [ ] Long-distance routes (AT, PCT, CDT, Long Trail, John Muir Trail): sections and stages with merge, split and reverse
+- [ ] **Sources:** the National Park Service's **National Trails System** GIS data (official lines for the National Scenic and Historic Trails: Appalachian, Pacific Crest, Continental Divide and others; public domain) as the authoritative geometry and sections for long-distance routes
+- [ ] Permit, fee and season info from Recreation.gov (RIDB, fetched in the pipeline so no API key is in the app) and park pages; fills the trail files' permit field and switches on Session 11's permit filter
+- [ ] Reverse on a trail page flips the elevation profile and climb
+- [ ] Pinch to zoom during a flyover (requested Dec 2): zooming in for a closer look at the ground keeps the flyover going at the new distance, instead of stopping it and zooming back out when it restarts
+
+**Delivers:** long-distance route pages and permit information.
 **Done when:** a long-distance route shows its stages and reversing it flips the profile.
 
 ### Session 13: Hiker POIs

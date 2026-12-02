@@ -36,8 +36,12 @@ import com.jamesellette.trailmaster.feature.offline.OfflineScreen
 import com.jamesellette.trailmaster.feature.planner.PlanScreen
 import com.jamesellette.trailmaster.feature.profile.ProfileScreen
 import com.jamesellette.trailmaster.feature.record.RecordScreen
+import com.jamesellette.trailmaster.feature.trails.TrailScreen
 
 const val BOTTOM_BAR_TAG = "bottomBar"
+
+/** How close the 3D view starts for a trail's flyover. */
+private const val TRAIL_FLYOVER_ZOOM = 12.5
 
 @Composable
 fun TrailMasterApp(navController: NavHostController = rememberNavController()) {
@@ -74,6 +78,18 @@ fun TrailMasterApp(navController: NavHostController = rememberNavController()) {
                 ExploreScreen(
                     onOpen3D = { navController.navigate(Terrain3DRoute(it.lat, it.lon, it.zoom, it.bearing)) },
                     onDownloadArea = { navController.navigate(OfflineNewRoute) },
+                    onOpenTrail = { navController.navigate(TrailRoute(it)) },
+                )
+            }
+            composable<TrailRoute> {
+                TrailScreen(
+                    onBack = { navController.popBackStack() },
+                    onDownload = { navController.navigate(OfflineNewRoute) },
+                    onOpenOffline = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == OfflineRoute }) },
+                    onFlyover = { trail ->
+                        val center = trail.bounds.center
+                        navController.navigate(Terrain3DRoute(center.latitude, center.longitude, TRAIL_FLYOVER_ZOOM, 0.0, trail.id))
+                    },
                 )
             }
             composable<Terrain3DRoute> { entry ->

@@ -1,0 +1,75 @@
+<resources>
+    <!-- Trail page (Session 12A) -->
+    <string name="trail_back">Back</string>
+    <string name="trail_missing">This trail isn\'t on the phone any more. Download its state again in the Offline tab.</string>
+    <string name="trail_save_wishlist">Wishlist</string>
+    <string name="trail_saved_wishlist">On wishlist</string>
+    <string name="trail_save_done">Done it</string>
+    <string name="trail_saved_done">Done</string>
+    <string name="trail_download">Download</string>
+    <string name="trail_downloading">Downloading %1$d%%</string>
+    <string name="trail_downloaded">Downloaded</string>
+    <string name="trail_download_queued">Waiting to download</string>
+    <string name="trail_download_paused">Download paused</string>
+    <string name="trail_download_failed">Download failed</string>
+    <string name="trail_directions">Directions</string>
+    <string name="trail_directions_none">No maps app to open directions.</string>
+    <string name="trail_flyover">Fly over</string>
+
+    <string name="trail_stat_length">Length</string>
+    <string name="trail_stat_gain">Gain</string>
+    <string name="trail_stat_time">Time</string>
+    <string name="trail_stat_high">High point</string>
+    <string name="trail_hike_loop">Once round the loop</string>
+    <string name="trail_hike_out_and_back">Out and back</string>
+    <string name="trail_one_way">One way: %1$s, climbs %2$s and drops %3$s.</string>
+    <string name="trail_time_note">Moving time at 3 mph plus an hour per 2,000 ft of climb, without breaks.</string>
+
+    <string name="trail_profile">Elevation</string>
+    <string name="trail_profile_loading">Measuring elevation along the trail…</string>
+    <string name="trail_profile_unavailable">The elevation profile needs a signal, or a download of this trail with elevation.</string>
+    <string name="trail_profile_retry">Try again</string>
+    <string name="trail_profile_summary">From the start: climbs %1$s, drops %2$s. Low %3$s, high %4$s.</string>
+    <string name="trail_profile_at">%1$s from the start · %2$s</string>
+    <string name="trail_profile_hint">Touch the profile to see a point on the map.</string>
+    <string name="trail_profile_description">Elevation profile, %1$s long, from %2$s to %3$s.</string>
+
+    <string name="trail_about">About this trail</string>
+    <string name="trail_fact_land">Land</string>
+    <string name="trail_fact_verified">Checked</string>
+    <string name="trail_verified_yes">Matches agency trail data (USGS National Digital Trails)</string>
+    <string name="trail_verified_no">Not yet matched with agency trail data</string>
+    <string name="trail_fact_dogs">Dogs</string>
+    <string name="trail_dogs_yes">Allowed</string>
+    <string name="trail_dogs_no">Not allowed</string>
+    <string name="trail_fact_permit">Permit</string>
+    <string name="trail_permit_yes">Needed</string>
+    <string name="trail_permit_no">Not needed</string>
+    <string name="trail_unknown">Unknown: check local rules before you go</string>
+    <string name="trail_fact_updated">Updated</string>
+    <string name="trail_open_osm">View or fix this trail on OpenStreetMap</string>
+    <string name="trail_credit">Trail data © OpenStreetMap contributors, under the Open Database License.</string>
+
+    <string name="trail_wildlife">Wildlife and plants seen nearby</string>
+    <string name="trail_wildlife_none">No wildlife or plants reported near this trail yet.</string>
+    <string name="trail_wildlife_none_month">Nothing reported near this trail in %1$s.</string>
+    <string name="trail_wildlife_any_month">Any month</string>
+    <string name="trail_wildlife_all">All</string>
+    <string name="trail_wildlife_birds">Birds</string>
+    <string name="trail_wildlife_mammals">Mammals</string>
+    <string name="trail_wildlife_plants">Plants</string>
+    <string name="trail_wildlife_insects">Insects and spiders</string>
+    <string name="trail_wildlife_reptiles">Reptiles and amphibians</string>
+    <string name="trail_wildlife_fungi">Fungi</string>
+    <string name="trail_wildlife_other">Other</string>
+    <plurals name="trail_wildlife_sightings">
+        <item quantity="one">%1$d sighting</item>
+        <item quantity="other">%1$d sightings</item>
+    </plurals>
+    <string name="trail_wildlife_row">%1$s · %2$s</string>
+    <string name="trail_wildlife_open">Open %1$s on iNaturalist</string>
+    <string name="trail_wildlife_more">Show all %1$d</string>
+    <string name="trail_wildlife_less">Show fewer</string>
+    <string name="trail_wildlife_note">Research-grade iNaturalist observations within 100 m of the trail (CC0 and CC BY, via GBIF). Seen nearby, not a promise either way.</string>
+    <string name="trail_wildlife_add">Seen something? Add it on iNaturalist</string>
+</resources>

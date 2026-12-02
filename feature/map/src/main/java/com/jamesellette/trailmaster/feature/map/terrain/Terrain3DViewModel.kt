@@ -8,11 +8,13 @@ package com.jamesellette.trailmaster.feature.map.terrain
 
 import android.content.Context
 import android.net.Uri
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
+import com.jamesellette.trailmaster.core.data.repository.TrailRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.model.OfflineArea
 import com.jamesellette.trailmaster.feature.map.R
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -49,6 +52,8 @@ sealed interface FlyoverRoute {
 class Terrain3DViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val offline: OfflineRegionRepository,
+    private val trails: TrailRepository,
+    savedState: SavedStateHandle,
     entitlements: EntitlementRepository,
     @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
@@ -68,6 +73,23 @@ class Terrain3DViewModel @Inject constructor(
     private val _speed = MutableStateFlow(SPEEDS.first())
     val speed: StateFlow<Int> = _speed.asStateFlow()
 
+    /** Opened from a trail's page: fly its stored line, no GPX file involved. */
+    private var trailId: String? = savedState.get<String>(TRAIL_ID_KEY)
+
+    init {
+        trailId?.let { id ->
+            _route.value = FlyoverRoute.Loading
+            viewModelScope.launch {
+                val trail = trails.observeTrail(id).first()
+                _route.value = if (trail != null && trail.geometry.size >= 2) {
+                    FlyoverRoute.Loaded(GpxRoute(trail.name, trail.geometry))
+                } else {
+                    FlyoverRoute.Unreadable
+                }
+            }
+        }
+    }
+
     fun selectBase(id: String) {
         viewModelScope.launch { preferences.updateMapLayers { it.withBase(id) } }
     }
@@ -83,11 +105,12 @@ class Terrain3DViewModel @Inject constructor(
     /** Hands the loaded route to the offline download screen as a corridor. */
     fun downloadRoute(): Boolean {
         val loaded = (_route.value as? FlyoverRoute.Loaded)?.route ?: return false
-        offline.setDraft(OfflineDraft(loaded.name ?: context.getString(R.string.flyover_unnamed), OfflineArea.Corridor(loaded.points)))
+        offline.setDraft(OfflineDraft(loaded.name ?: context.getString(R.string.flyover_unnamed), OfflineArea.Corridor(loaded.points), trailId))
         return true
     }
 
     fun clearRoute() {
+        trailId = null
         _route.value = FlyoverRoute.None
     }
 
@@ -97,6 +120,7 @@ class Terrain3DViewModel @Inject constructor(
     }
 
     private fun load(open: () -> InputStream) {
+        trailId = null
         _route.value = FlyoverRoute.Loading
         viewModelScope.launch {
             _route.value = withContext(Dispatchers.IO) {
@@ -115,6 +139,9 @@ class Terrain3DViewModel @Inject constructor(
 
     companion object {
         const val SAMPLE_ROUTE_ASSET = "routes/mount-sanitas.gpx"
+
+        /** The navigation argument naming the trail to fly (the 3D route's `trailId`). */
+        const val TRAIL_ID_KEY = "trailId"
         val SPEEDS = listOf(1, 2, 4)
     }
 }

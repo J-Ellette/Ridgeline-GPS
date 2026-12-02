@@ -198,7 +198,7 @@ internal fun TrailListSheet(trails: List<Trail>, origin: GeoPoint?, onTrail: (Tr
     }
 }
 
-/** The picked trail, over the bottom of the map. */
+/** The picked trail, over the bottom of the map; tapping it opens the trail's page. */
 @Composable
 internal fun SelectedTrailCard(trail: Trail, origin: GeoPoint?, onShow: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.testTag(SELECTED_CARD_TAG)) {

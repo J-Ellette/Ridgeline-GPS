@@ -219,6 +219,10 @@ class TrailMapController internal constructor() {
         style?.getSourceAs<GeoJsonSource>(MapStyle.SELECTED_SOURCE)?.setGeoJson(json)
     }
 
+    internal fun setMarkersGeoJson(json: String) {
+        style?.getSourceAs<GeoJsonSource>(MapStyle.MARKER_SOURCE)?.setGeoJson(json)
+    }
+
     /** The id of the trail line drawn under [point] (screen pixels), within a finger's width; null if none. */
     internal fun trailAt(point: PointF, slopPx: Float): String? {
         val map = map ?: return null

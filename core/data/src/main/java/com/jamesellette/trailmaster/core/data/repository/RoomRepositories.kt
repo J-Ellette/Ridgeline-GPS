@@ -15,9 +15,11 @@ import com.jamesellette.trailmaster.core.database.dao.PoiDao
 import com.jamesellette.trailmaster.core.database.dao.RecentSearchDao
 import com.jamesellette.trailmaster.core.database.dao.RecordingDao
 import com.jamesellette.trailmaster.core.database.dao.RouteDao
+import com.jamesellette.trailmaster.core.database.dao.SavedTrailDao
 import com.jamesellette.trailmaster.core.database.dao.TrailDao
 import com.jamesellette.trailmaster.core.database.entity.RecentSearchEntity
 import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
+import com.jamesellette.trailmaster.core.database.entity.SavedTrailEntity
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.DownloadStatus
 import com.jamesellette.trailmaster.core.model.GeoPoint
@@ -27,6 +29,7 @@ import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.RecordingStatus
 import com.jamesellette.trailmaster.core.model.Route
+import com.jamesellette.trailmaster.core.model.SavedList
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.TrailFilter
@@ -41,6 +44,7 @@ import javax.inject.Inject
 internal class RoomTrailRepository @Inject constructor(
     private val dao: TrailDao,
     private val recentSearches: RecentSearchDao,
+    private val savedTrails: SavedTrailDao,
     private val clock: Clock,
 ) : TrailRepository {
     override fun observeTrail(id: String) = dao.observe(id).map { it?.asModel() }
@@ -73,6 +77,14 @@ internal class RoomTrailRepository @Inject constructor(
     override suspend fun upsert(trails: List<Trail>) = dao.upsert(trails.map { it.asEntity() })
 
     override fun observeSpecies(trailId: String) = dao.observeSpecies(trailId).map { list -> list.map { it.asModel() } }
+
+    override fun observeSavedLists(trailId: String) = savedTrails.observeLists(trailId).map { it.toSet() }
+
+    override fun observeSavedTrails(list: SavedList) = savedTrails.observeTrails(list).map { rows -> rows.map { it.asModel() } }
+
+    override suspend fun setSaved(trailId: String, list: SavedList, saved: Boolean) {
+        if (saved) savedTrails.save(SavedTrailEntity(trailId, list, clock.instant())) else savedTrails.remove(trailId, list)
+    }
 
     private companion object {
         const val KEEP_RECENT_SEARCHES = 20
