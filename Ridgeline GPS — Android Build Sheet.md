@@ -35,6 +35,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 9C. Historic topo maps | ✅ Done (Nov 30, 2026), emulator-verified for Colorado | Pipeline from the USGS Historical Topographic Map Collection; the lower 48 and DC (21,505 sheets, 60 GB) on R2; Historic overlay with a swipe-compare divider and a sheet label, online and offline. Alaska, Hawaii and territories not built. APK: `dist\session-09c-debug.apk`. |
 | 10A. Trail data pipeline | ✅ Done (Dec 1, 2026), emulator-verified for Colorado | Trail files for the 50 states and DC (146,691 trails, 47.8 MB) built from OSM with DuckDB, with length, climb, difficulty, verification against USGS National Digital Trails and land manager from PAD-US; on R2 with a manifest. The app downloads a state, checks it and installs it safely (Offline tab). APK: `dist\session-10a-debug.apk`. |
 | 10B. Wildlife and monthly rebuild | ✅ Done (Dec 1, 2026), emulator-verified for Colorado | Species seen near each trail (iNaturalist research-grade, CC0 and CC BY only, via GBIF) in every state's trail file: 41,993 trails list species. Hiking routes drawn on the Outdoors map (`outdoors/us-2026-12.pmtiles`). Monthly rebuild on a rented Hetzner machine via GitHub Actions, pruning old versions on R2. Room v5. APK: `dist\session-10b-debug.apk`. |
+| 11. Explore and search | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | Search bar and filters on Explore (length, hiking time, gain, loop or line, difficulty, land manager, dogs, permits); trails in view as lines and cards; tap a trail to highlight it; offline trail search, places via the phone's geocoder, recent searches (Room v6). APK: `dist\session-11-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -747,13 +748,32 @@ Session 10 was split in two (Dec 1, 2026): 10A is the trail pipeline and its del
 
 **Goal:** find the right hike quickly.
 
-- [ ] Trails near me / in map view, shown as lines and cards
-- [ ] Text search (trail names, places, long-distance routes)
-- [ ] Filters: length, duration, elevation gain, loop/linear, difficulty, land manager (National Park, National Forest, BLM, state park), dogs allowed, permit required
-- [ ] Cache recent results in Room so search works offline for downloaded areas
+- [x] Trails near me / in map view, shown as lines and cards
+- [x] Text search (trail names, places, long-distance routes)
+- [x] Filters: length, duration, elevation gain, loop/linear, difficulty, land manager (National Park, National Forest, BLM, state park), dogs allowed, permit required
+- [x] Cache recent results in Room so search works offline for downloaded areas
 
 **Delivers:** the Explore tab with search and filters.
 **Done when:** filtering "loops under 6 mi, under 1,500 ft gain" returns the right trails.
+
+**Status:** ✅ Done (Dec 2, 2026), emulator-verified for Colorado. APK: `dist\session-11-debug.apk`.
+
+**Implemented:**
+
+- **One trail query** ([TrailQuery.kt](core/database/src/main/java/com/jamesellette/trailmaster/core/database/TrailQuery.kt)): an area and/or words (the offline full-text index), the filters, and an order. For the map, trails mostly inside the view come first, then long ones passing through, longest first (300 at most); for search, nearest start first.
+- **Filters** (`TrailFilter` in `:core:model`): length, hiking time, elevation gain, loop or line, difficulty, land manager (National Park, National Forest, BLM, state park, wildlife refuge, local park), "allows dogs" and "no permit needed". Unknown data never hides a trail: "allows dogs" hides only trails where dogs are known not to be allowed. Presets are round numbers in the user's units (3/6/10/15 mi or 5/10/15/25 km; 500/1,000/1,500/3,000 ft or 150/300/500/1,000 m; 1/2/4/8 h). The filters apply to the map lines, the list and search, and update as they're set.
+- **Hiking time** (`HikeTime`): Naismith's rule as guidebooks use it, 3 mph plus an hour per 2,000 ft of climb, moving time without breaks. Trail cards now show it.
+- **Explore tab:** a search bar and filter button over the map (with a count of filters on); "N trails here" opens the trails in view as cards; tapping a trail line, a card or a search result highlights the trail (a yellow halo, shown even with the Trails overlay off), fits it on screen clear of the bar, buttons and card, and shows its card with how far away it starts.
+- **Search:** trail names and descriptions from the trail files on the phone, so it works offline wherever a state is downloaded, nearest first and filtered. Places (towns, parks, peaks) come from Android's own geocoder when there's a signal; picking one moves the map there. Recent searches are kept in Room (`recent_searches`, the last 20) and shown before typing, with Clear.
+- **Room v6** (auto-migration): `recent_searches`.
+- **Tests:** `DaoTest` covers the done-when query (loops under 6 mi and 1,500 ft), every filter against `TrailFilter.matches`, unknown dog and permit data, the in-view order, nearest-first search with filters, and recent searches; `MigrationTest` 5→6.
+
+**Build notes:**
+
+- **Done when, on real data:** Colorado has 252 loops under 6 mi with under 1,500 ft of gain; with those filters, searching "canyon" near Boulder lists Canyon Loop (3.2 mi, 479 ft, ~1 h 18 min), Canyon View Loop and Cabin Canyon Trail, and nothing that breaks the filters.
+- **What the data can filter on today:** shape is only "loop" or "line" (OSM trails don't say out-and-back), dogs are known for about 1 in 8 Colorado trails, and no trail file has permit data yet, so the permit switch stays hidden until one does.
+- **Trails on the map are named trails from the trail files.** The dashed paths on the Outdoors map include unnamed paths that aren't in the files, so the Trails overlay shows fewer lines than the base map in places (e.g. 5 trails at Kenosha Pass).
+- **Emulator:** the database upgraded to version 6 with Colorado's 8,769 trails; the filters, the list ("32 trails here" above Boulder), tapping a line (1st/2nd Flatiron), trail search, place search (Estes Park) and recent searches all checked.
 
 ### Session 12: Trail pages and long-distance routes
 

@@ -24,6 +24,8 @@
 
     <!-- Trail card -->
     <string name="trail_verified">Verified trail</string>
+    <!-- Estimated moving time, e.g. "~2 h 05 min". -->
+    <string name="trail_hike_time">~%1$s</string>
     <string name="trail_card_description">%1$s. %2$s. %3$s, %4$s, %5$s gain. %6$s.</string>
 
     <!-- Stats and elevation -->

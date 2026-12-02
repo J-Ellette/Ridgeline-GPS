@@ -7,16 +7,20 @@
 package com.jamesellette.trailmaster.core.data.repository
 
 import com.jamesellette.trailmaster.core.data.FtsQuery
+import com.jamesellette.trailmaster.core.database.TrailOrder
 import com.jamesellette.trailmaster.core.database.asEntity
 import com.jamesellette.trailmaster.core.database.asModel
 import com.jamesellette.trailmaster.core.database.dao.HazardDao
 import com.jamesellette.trailmaster.core.database.dao.PoiDao
+import com.jamesellette.trailmaster.core.database.dao.RecentSearchDao
 import com.jamesellette.trailmaster.core.database.dao.RecordingDao
 import com.jamesellette.trailmaster.core.database.dao.RouteDao
 import com.jamesellette.trailmaster.core.database.dao.TrailDao
+import com.jamesellette.trailmaster.core.database.entity.RecentSearchEntity
 import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.DownloadStatus
+import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.Hazard
 import com.jamesellette.trailmaster.core.model.Poi
 import com.jamesellette.trailmaster.core.model.PoiCategory
@@ -25,6 +29,7 @@ import com.jamesellette.trailmaster.core.model.RecordingStatus
 import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
+import com.jamesellette.trailmaster.core.model.TrailFilter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -35,6 +40,8 @@ import javax.inject.Inject
 
 internal class RoomTrailRepository @Inject constructor(
     private val dao: TrailDao,
+    private val recentSearches: RecentSearchDao,
+    private val clock: Clock,
 ) : TrailRepository {
     override fun observeTrail(id: String) = dao.observe(id).map { it?.asModel() }
     override fun observeTrailCount() = dao.observeCount()
@@ -44,12 +51,33 @@ internal class RoomTrailRepository @Inject constructor(
         return dao.search(fts, limit).map { list -> list.map { it.asModel() } }
     }
 
-    override fun trailsInArea(bounds: BoundingBox, limit: Int) =
-        dao.inArea(bounds.south, bounds.west, bounds.north, bounds.east, limit).map { list -> list.map { it.asModel() } }
+    override fun trailsInArea(bounds: BoundingBox, limit: Int) = find(area = bounds, limit = limit)
+
+    override fun find(filter: TrailFilter, area: BoundingBox?, text: String?, near: GeoPoint?, limit: Int): Flow<List<Trail>> {
+        val fts = text?.takeIf { it.isNotBlank() }?.let { FtsQuery.from(it) ?: return flowOf(emptyList()) }
+        val order = if (near != null) TrailOrder.NEAREST else TrailOrder.IN_AREA
+        return dao.find(filter, area, fts, order, near, limit).map { list -> list.map { it.asModel() } }
+    }
+
+    override fun observeHasPermitData() = dao.observeHasPermitData()
+
+    override fun observeRecentSearches(limit: Int) = recentSearches.observe(limit).map { list -> list.map { it.text } }
+
+    override suspend fun addRecentSearch(text: String) {
+        val trimmed = text.trim().take(MAX_SEARCH_LENGTH)
+        if (trimmed.isNotEmpty()) recentSearches.add(RecentSearchEntity(trimmed, clock.instant()), KEEP_RECENT_SEARCHES)
+    }
+
+    override suspend fun clearRecentSearches() = recentSearches.clear()
 
     override suspend fun upsert(trails: List<Trail>) = dao.upsert(trails.map { it.asEntity() })
 
     override fun observeSpecies(trailId: String) = dao.observeSpecies(trailId).map { list -> list.map { it.asModel() } }
+
+    private companion object {
+        const val KEEP_RECENT_SEARCHES = 20
+        const val MAX_SEARCH_LENGTH = 100
+    }
 }
 
 internal class RoomRouteRepository @Inject constructor(

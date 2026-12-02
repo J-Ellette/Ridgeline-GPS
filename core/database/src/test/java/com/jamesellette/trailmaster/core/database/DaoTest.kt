@@ -10,6 +10,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.jamesellette.trailmaster.core.database.entity.RecentSearchEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailSpeciesEntity
 import com.jamesellette.trailmaster.core.model.BoundingBox
@@ -18,6 +19,7 @@ import com.jamesellette.trailmaster.core.model.DownloadStatus
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.Hazard
 import com.jamesellette.trailmaster.core.model.HazardType
+import com.jamesellette.trailmaster.core.model.LandManager
 import com.jamesellette.trailmaster.core.model.OfflineRegion
 import com.jamesellette.trailmaster.core.model.Poi
 import com.jamesellette.trailmaster.core.model.PoiCategory
@@ -27,6 +29,8 @@ import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.Stage
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
+import com.jamesellette.trailmaster.core.model.TrailFilter
+import com.jamesellette.trailmaster.core.model.TrailForm
 import com.jamesellette.trailmaster.core.model.TrailShape
 import com.jamesellette.trailmaster.core.model.Waypoint
 import java.time.Duration
@@ -199,6 +203,96 @@ class DaoTest {
         upsertTrails(trail("near", "Near", lat = 35.0, lon = -83.0), trail("far", "Far", lat = 45.0, lon = -70.0))
         val results = db.trailDao().inArea(34.9, -83.1, 35.01, -82.99, limit = 50).first()
         assertEquals(listOf("near"), results.map { it.id })
+    }
+
+    // --- Explore ---
+
+    private fun hike(id: String, miles: Double, gainFeet: Double, shape: TrailShape = TrailShape.LOOP) =
+        trail(id, "Trail $id").copy(lengthMeters = miles * 1609.344, ascentMeters = gainFeet * 0.3048, shape = shape)
+
+    private suspend fun find(
+        filter: TrailFilter = TrailFilter(),
+        area: BoundingBox? = null,
+        fts: String? = null,
+        order: TrailOrder = TrailOrder.IN_AREA,
+        near: GeoPoint? = null,
+    ) = db.trailDao().find(filter, area, fts, order, near).first().map { it.id }
+
+    @Test
+    fun explore_loopsUnderSixMilesAndUnder1500Feet() = runTest {
+        upsertTrails(
+            hike("fits", 5.9, 1400.0),
+            hike("tooLong", 6.1, 800.0),
+            hike("tooSteep", 4.0, 1600.0),
+            hike("line", 3.0, 500.0, TrailShape.POINT_TO_POINT),
+            hike("small", 1.0, 100.0),
+        )
+        val filter = TrailFilter(maxLengthMeters = 6 * 1609.344, maxAscentMeters = 1500 * 0.3048, forms = setOf(TrailForm.LOOP))
+        assertEquals(setOf("fits", "small"), find(filter).toSet())
+        assertEquals(setOf("line"), find(TrailFilter(forms = setOf(TrailForm.LINE))).toSet())
+    }
+
+    @Test
+    fun explore_filtersMatchTheModel() = runTest {
+        val trails = listOf(
+            hike("a", 2.0, 200.0).copy(difficulty = Difficulty.EASY, landManager = LandManager.STATE_PARK, dogsAllowed = true),
+            hike("b", 8.0, 2500.0).copy(difficulty = Difficulty.HARD, landManager = LandManager.NATIONAL_PARK, dogsAllowed = false),
+            hike("c", 4.0, 900.0, TrailShape.OUT_AND_BACK).copy(landManager = LandManager.NATIONAL_FOREST, permitRequired = true),
+            hike("d", 12.0, 3500.0).copy(difficulty = Difficulty.STRENUOUS),
+        )
+        upsertTrails(*trails.toTypedArray())
+        val filters = listOf(
+            TrailFilter(maxMinutes = 120),
+            TrailFilter(maxMinutes = 300),
+            TrailFilter(difficulties = setOf(Difficulty.EASY, Difficulty.HARD)),
+            TrailFilter(landManagers = setOf(LandManager.NATIONAL_PARK, LandManager.NATIONAL_FOREST)),
+            TrailFilter(dogsAllowed = true),
+            TrailFilter(noPermit = true),
+            TrailFilter(forms = setOf(TrailForm.LOOP, TrailForm.LINE)),
+        )
+        filters.forEach { filter ->
+            assertEquals(filter.toString(), trails.filter(filter::matches).map { it.id }.toSet(), find(filter).toSet())
+        }
+        // Unknown dog rules and permits never hide a trail.
+        assertEquals(setOf("a", "c", "d"), find(TrailFilter(dogsAllowed = true)).toSet())
+        assertEquals(setOf("a", "b", "d"), find(TrailFilter(noPermit = true)).toSet())
+    }
+
+    @Test
+    fun explore_inAreaPutsTrailsInsideBeforeLongOnesPassingThrough() = runTest {
+        val long = trail("long", "Long Trail").copy(lengthMeters = 500_000.0, bounds = BoundingBox(30.0, -90.0, 40.0, -80.0))
+        val local = trail("local", "Local Loop", lat = 35.0, lon = -83.0)
+        upsertTrails(long, local)
+        val view = BoundingBox(34.99, -83.01, 35.03, -82.97)
+        assertEquals(listOf("local", "long"), find(area = view))
+    }
+
+    @Test
+    fun explore_textSearchNearestFirstWithFilters() = runTest {
+        upsertTrails(
+            trail("farLake", "Lake Trail", lat = 40.0, lon = -105.0),
+            trail("nearLake", "Lake Loop", lat = 35.0, lon = -83.0),
+            trail("ridge", "Ridge Trail", lat = 35.0, lon = -83.0),
+        )
+        assertEquals(listOf("nearLake", "farLake"), find(fts = "lake*", order = TrailOrder.NEAREST, near = GeoPoint(35.1, -83.1)))
+        assertEquals(listOf("farLake", "nearLake"), find(fts = "lake*", order = TrailOrder.NEAREST, near = GeoPoint(40.0, -105.0)))
+        val longOnly = TrailFilter(maxLengthMeters = 1000.0)
+        assertTrue(find(longOnly, fts = "lake*").isEmpty())
+    }
+
+    @Test
+    fun explore_permitDataAndRecentSearches() = runTest {
+        upsertTrails(trail("t1", "One"))
+        assertEquals(false, db.trailDao().observeHasPermitData().first())
+        upsertTrails(trail("t2", "Two").copy(permitRequired = false))
+        assertEquals(true, db.trailDao().observeHasPermitData().first())
+
+        val recent = db.recentSearchDao()
+        recent.add(RecentSearchEntity("lake", now), keep = 2)
+        recent.add(RecentSearchEntity("ridge", now.plusSeconds(1)), keep = 2)
+        recent.add(RecentSearchEntity("lake", now.plusSeconds(2)), keep = 2)
+        recent.add(RecentSearchEntity("falls", now.plusSeconds(3)), keep = 2)
+        assertEquals(listOf("falls", "lake"), recent.observe(10).first().map { it.text })
     }
 
     // --- Routes ---

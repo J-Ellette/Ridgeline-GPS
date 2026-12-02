@@ -133,6 +133,20 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version5To6_keepsSpeciesAndAddsRecentSearches() {
+        helper.createDatabase(5).use { db ->
+            db.execSQL("INSERT INTO species (scientific_name, common_name, species_group) VALUES ('Pica princeps', 'American pika', 'MAMMAL')")
+        }
+        helper.runMigrationsAndValidate(6).use { db ->
+            db.prepare("SELECT common_name FROM species").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("American pika", c.getText(0))
+            }
+            db.execSQL("INSERT INTO recent_searches (text, searched_at) VALUES ('lake', 0)")
+        }
+    }
+
     private companion object {
         const val DB = "migration-test"
     }

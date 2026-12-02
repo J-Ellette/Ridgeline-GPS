@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.jamesellette.trailmaster.core.model.HikeTime
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.VerificationStatus
 import com.jamesellette.trailmaster.core.ui.R
@@ -37,10 +38,13 @@ import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TouchTarget
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 
-/** A trail in a list: name, verified tick, land manager, distance, shape, gain and difficulty. */
+/**
+ * A trail in a list: name, verified tick, land manager, distance, shape, hiking time, gain and
+ * difficulty. [note] is an extra line under the land manager (e.g. how far away the trail starts).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TrailCard(trail: Trail, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun TrailCard(trail: Trail, onClick: () -> Unit, modifier: Modifier = Modifier, note: String? = null) {
     val units = TrailTheme.units
     val verified = trail.verificationStatus == VerificationStatus.VERIFIED
     val verifiedLabel = stringResource(R.string.trail_verified)
@@ -49,8 +53,11 @@ fun TrailCard(trail: Trail, onClick: () -> Unit, modifier: Modifier = Modifier) 
     val shape = stringResource(trail.shape.labelRes)
     val gain = units.elevation(trail.ascentMeters).toString()
     val difficulty = stringResource(trail.difficulty.labelRes)
+    val time = units.duration(HikeTime.minutes(trail.lengthMeters, trail.ascentMeters) * 60L)
+    val timeLabel = stringResource(R.string.trail_hike_time, time)
     val name = if (verified) "${trail.name}, $verifiedLabel" else trail.name
-    val description = stringResource(R.string.trail_card_description, name, landManager, distance, shape, gain, difficulty)
+    val description = stringResource(R.string.trail_card_description, name, landManager, distance, shape, gain, difficulty) +
+        " " + timeLabel + "." + (note?.let { " $it." } ?: "")
 
     Card(
         onClick = onClick,
@@ -83,12 +90,15 @@ fun TrailCard(trail: Trail, onClick: () -> Unit, modifier: Modifier = Modifier) 
                 }
             }
             Text(landManager, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (note != null) {
+                Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("$distance · $shape", style = MaterialTheme.typography.labelLarge)
+                Text("$distance · $shape · $timeLabel", style = MaterialTheme.typography.labelLarge)
                 ElevationChip(gainMeters = trail.ascentMeters)
                 DifficultyBadge(trail.difficulty)
             }

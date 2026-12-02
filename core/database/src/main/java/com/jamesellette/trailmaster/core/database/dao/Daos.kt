@@ -11,13 +11,16 @@ import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Relation
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
+import androidx.sqlite.db.SupportSQLiteQuery
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
 import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
+import com.jamesellette.trailmaster.core.database.entity.RecentSearchEntity
 import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
 import com.jamesellette.trailmaster.core.database.entity.RouteEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
@@ -25,7 +28,12 @@ import com.jamesellette.trailmaster.core.database.entity.StageEntity
 import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
 import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
+import com.jamesellette.trailmaster.core.database.TrailOrder
+import com.jamesellette.trailmaster.core.database.TrailQuery
+import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.DownloadStatus
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.TrailFilter
 import com.jamesellette.trailmaster.core.model.PoiCategory
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -63,6 +71,23 @@ interface TrailDao {
         """,
     )
     fun inArea(south: Double, west: Double, north: Double, east: Double, limit: Int): Flow<List<TrailEntity>>
+
+    /** Explore: trails passing [filter], in [area] and/or matching [ftsQuery] (see [TrailQuery.build]). */
+    fun find(
+        filter: TrailFilter = TrailFilter(),
+        area: BoundingBox? = null,
+        ftsQuery: String? = null,
+        order: TrailOrder = TrailOrder.IN_AREA,
+        near: GeoPoint? = null,
+        limit: Int = 200,
+    ): Flow<List<TrailEntity>> = findRaw(TrailQuery.build(filter, area, ftsQuery, order, near, limit))
+
+    @RawQuery(observedEntities = [TrailEntity::class])
+    fun findRaw(query: SupportSQLiteQuery): Flow<List<TrailEntity>>
+
+    /** True once any installed trail says whether it needs a permit (the filter is hidden until then). */
+    @Query("SELECT EXISTS(SELECT 1 FROM trails WHERE permit_required IS NOT NULL)")
+    fun observeHasPermitData(): Flow<Boolean>
 
     @Query("DELETE FROM trails WHERE id = :id")
     suspend fun delete(id: String)
@@ -251,4 +276,26 @@ interface HazardDao {
 
     @Query("DELETE FROM hazards WHERE expires_at <= :now")
     suspend fun deleteExpired(now: Instant): Int
+}
+
+@Dao
+interface RecentSearchDao {
+    @Query("SELECT * FROM recent_searches ORDER BY searched_at DESC LIMIT :limit")
+    fun observe(limit: Int): Flow<List<RecentSearchEntity>>
+
+    /** Records [search], keeping only the newest [keep]. */
+    @Transaction
+    suspend fun add(search: RecentSearchEntity, keep: Int) {
+        upsert(search)
+        trim(keep)
+    }
+
+    @Upsert
+    suspend fun upsert(search: RecentSearchEntity)
+
+    @Query("DELETE FROM recent_searches WHERE text NOT IN (SELECT text FROM recent_searches ORDER BY searched_at DESC LIMIT :keep)")
+    suspend fun trim(keep: Int)
+
+    @Query("DELETE FROM recent_searches")
+    suspend fun clear()
 }

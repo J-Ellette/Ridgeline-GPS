@@ -20,7 +20,9 @@ import com.jamesellette.trailmaster.core.model.AccessTier
 import com.jamesellette.trailmaster.core.model.HistoricSheet
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.OfflineArea
+import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.Trail
+import com.jamesellette.trailmaster.core.model.TrailFilter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.FlowPreview
@@ -35,6 +37,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -46,7 +50,8 @@ data class CameraSnapshot(val lat: Double, val lon: Double, val zoom: Double, va
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ExploreViewModel @Inject constructor(
-    repository: TrailRepository,
+    private val repository: TrailRepository,
+    private val places: PlaceSearch,
     private val preferences: UserPreferencesRepository,
     private val offline: OfflineRegionRepository,
     entitlements: EntitlementRepository,
@@ -56,12 +61,79 @@ class ExploreViewModel @Inject constructor(
 
     private val visibleBounds = MutableStateFlow<BoundingBox?>(null)
 
-    /** Trails in (or near) the visible area, from the on-device database. */
-    val trails: StateFlow<List<Trail>> = visibleBounds
-        .filterNotNull()
-        .debounce(250)
-        .flatMapLatest { repository.trailsInArea(it) }
+    private val _filter = MutableStateFlow(TrailFilter())
+
+    /** The Explore filters; they apply to the map, the area list and search. */
+    val filter: StateFlow<TrailFilter> = _filter.asStateFlow()
+
+    fun setFilter(filter: TrailFilter) {
+        _filter.value = filter
+    }
+
+    /**
+     * Trails in the visible area passing the filters, from the on-device database: the ones mostly
+     * in view first, then long ones passing through. Drawn on the map and listed as cards.
+     */
+    val trails: StateFlow<List<Trail>> = combine(visibleBounds.filterNotNull().debounce(250), _filter) { bounds, filter -> bounds to filter }
+        .flatMapLatest { (bounds, filter) -> repository.find(filter, area = bounds, limit = EXPLORE_AREA_LIMIT) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** No installed trail has permit data yet, so the "no permit" filter is hidden. */
+    val hasPermitData: StateFlow<Boolean> = repository.observeHasPermitData()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
+
+    /** Where search measures "nearest" from: the user if known, else the map centre. */
+    private val searchOrigin = MutableStateFlow<GeoPoint?>(null)
+
+    fun setQuery(text: String) {
+        _query.value = text
+    }
+
+    fun setSearchOrigin(point: GeoPoint?) {
+        searchOrigin.value = point ?: camera?.let { GeoPoint(it.lat, it.lon) }
+    }
+
+    /** Trails whose name or description matches, nearest first, passing the filters. Works offline. */
+    val searchResults: StateFlow<List<Trail>> = combine(_query.debounce(150), _filter, searchOrigin) { q, f, o -> Triple(q, f, o) }
+        .flatMapLatest { (q, f, o) -> if (q.isBlank()) flowOf(emptyList()) else repository.find(f, text = q, near = o, limit = SEARCH_LIMIT) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Towns, parks and peaks from the phone's geocoder (online only). */
+    val placeResults: StateFlow<List<Place>> = _query.debounce(PLACE_DEBOUNCE_MS)
+        .mapLatest { q -> if (q.trim().length < MIN_PLACE_QUERY) emptyList() else places.find(q) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** How many trails are installed (search explains how to get some when there are none). */
+    val trailCount: StateFlow<Int> = repository.observeTrailCount()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    val recentSearches: StateFlow<List<String>> = repository.observeRecentSearches()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Remembers what was searched once the user picks a result. */
+    fun rememberSearch() {
+        val text = _query.value
+        if (text.isNotBlank()) viewModelScope.launch { repository.addRecentSearch(text) }
+    }
+
+    fun clearRecentSearches() {
+        viewModelScope.launch { repository.clearRecentSearches() }
+    }
+
+    private val selectedId = MutableStateFlow<String?>(savedState[KEY_SELECTED])
+
+    /** The trail picked on the map or from a list, highlighted with a card. */
+    val selectedTrail: StateFlow<Trail?> = selectedId
+        .flatMapLatest { id -> if (id == null) flowOf(null) else repository.observeTrail(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun select(trailId: String?) {
+        selectedId.value = trailId
+        savedState[KEY_SELECTED] = trailId
+    }
 
     private val _historicSheets = MutableStateFlow<List<HistoricSheet>>(emptyList())
 
@@ -158,5 +230,9 @@ class ExploreViewModel @Inject constructor(
         const val KEY_ASKED = "location.asked"
         const val KEY_DENIED = "location.denied"
         const val SHEETS_RETRY_MS = 30_000L
+        const val KEY_SELECTED = "explore.selected"
+        const val SEARCH_LIMIT = 50
+        const val PLACE_DEBOUNCE_MS = 500L
+        const val MIN_PLACE_QUERY = 3
     }
 }

@@ -260,3 +260,10 @@ data class HazardEntity(
     @ColumnInfo(name = "photo_url") val photoUrl: String?,
     val synced: Boolean,
 )
+
+/** Something the user searched for on Explore, newest first; the same text is kept once. */
+@Entity(tableName = "recent_searches")
+data class RecentSearchEntity(
+    @PrimaryKey val text: String,
+    @ColumnInfo(name = "searched_at") val searchedAt: Instant,
+)

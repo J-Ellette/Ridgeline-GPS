@@ -54,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +75,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jamesellette.trailmaster.core.model.Difficulty
 import com.jamesellette.trailmaster.core.model.MapLayers
+import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.ui.component.BottomSheetBody
 import com.jamesellette.trailmaster.core.ui.component.TrailMasterBottomSheet
 import com.jamesellette.trailmaster.core.ui.component.color
@@ -89,7 +91,8 @@ const val OPEN_3D_BUTTON_TAG = "map:3d"
 const val AREA_FRAME_TAG = "map:area:frame"
 const val AREA_CONTINUE_TAG = "map:area:continue"
 
-private val FAB_COLUMN_WIDTH = 56.dp + 16.dp
+/** How far in a picked place opens (a town and its trailheads). */
+private const val PLACE_ZOOM = 12.5
 private const val FIRST_FIX_ATTEMPTS = 20
 private const val FIRST_FIX_POLL_MS = 500L
 
@@ -187,6 +190,28 @@ fun ExploreScreen(
         if (style != null) controller.setTrailsGeoJson(trailsGeoJson(trails) { difficultyHex.getValue(it.difficulty) })
     }
 
+    val filter by viewModel.filter.collectAsStateWithLifecycle()
+    val selected by viewModel.selectedTrail.collectAsStateWithLifecycle()
+    var showSearch by rememberSaveable { mutableStateOf(false) }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    var showList by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(selected, style, difficultyHex) {
+        if (style != null) {
+            controller.setSelectedGeoJson(trailsGeoJson(listOfNotNull(selected)) { difficultyHex.getValue(it.difficulty) })
+        }
+    }
+    // Room for the search bar above the compass.
+    val compassTop = WindowInsets.statusBars.getTop(density) + with(density) { (48.dp + Spacing.l).roundToPx() }
+    val trailPadding = with(density) { 48.dp.roundToPx() }
+    // Clear of the trail card at the bottom and the button column on the right.
+    val trailBottom = with(density) { 300.dp.roundToPx() }
+    val trailEnd = with(density) { (56.dp + Spacing.l * 2).roundToPx() }
+    fun showTrail(trail: Trail) {
+        viewModel.select(trail.id)
+        controller.showBounds(trail.bounds, trailPadding, trailBottom, trailEnd, compassTop + trailPadding)
+    }
+    val tapSlop = with(density) { 12.dp.toPx() }
+
     val units = TrailTheme.units.unitSystem
     val appearance = TrailTheme.appearance
     val styleJson = MapStyle.json(
@@ -204,17 +229,39 @@ fun ExploreScreen(
             onCameraIdle = {
                 controller.snapshot()?.let { viewModel.onCameraIdle(it, controller.visibleBounds()) }
             },
+            compassTopMarginPx = compassTop,
+            onTap = { point ->
+                val id = controller.trailAt(point, tapSlop)
+                when {
+                    id != null -> viewModel.select(id)
+                    selected != null -> viewModel.select(null)
+                }
+                id != null
+            },
             modifier = Modifier.fillMaxSize(),
         )
 
-        if (access == LocationAccess.APPROXIMATE) {
-            PreciseLocationBanner(
-                onEnable = { permissionLauncher.launch(LOCATION_PERMISSIONS) },
+        if (!selectingArea) {
+            Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(Spacing.l),
-            )
+                    .padding(horizontal = Spacing.l, vertical = Spacing.s),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
+                ExploreSearchBar(
+                    filterCount = filter.count,
+                    onOpenSearch = {
+                        viewModel.setSearchOrigin(controller.userLocation())
+                        showSearch = true
+                    },
+                    onOpenFilters = { showFilters = true },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (access == LocationAccess.APPROXIMATE) {
+                    PreciseLocationBanner(onEnable = { permissionLauncher.launch(LOCATION_PERMISSIONS) })
+                }
+            }
         }
 
         if (comparing && style != null && !selectingArea) {
@@ -237,74 +284,140 @@ fun ExploreScreen(
 
         Column(
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(Spacing.l)
-                // Keep clear of the button column on the right.
-                .padding(end = FAB_COLUMN_WIDTH),
-            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            ScaleBar(metersPerPixel = controller.metersPerPixel, unitSystem = TrailTheme.units.unitSystem)
-            layers?.let { selection ->
-                AttributionLine(
-                    credits = selection.layers.map { it.attribution }.distinct(),
-                    onClick = { showAttribution = true },
-                    modifier = Modifier.testTag(ATTRIBUTION_BUTTON_TAG),
+            Row(verticalAlignment = Alignment.Bottom) {
+                Column(
+                    modifier = Modifier.weight(1f).padding(end = Spacing.l),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                ) {
+                    if (selected == null) AreaListButton(count = trails.size, onClick = { showList = true })
+                    ScaleBar(metersPerPixel = controller.metersPerPixel, unitSystem = TrailTheme.units.unitSystem)
+                    layers?.let { selection ->
+                        AttributionLine(
+                            credits = selection.layers.map { it.attribution }.distinct(),
+                            onClick = { showAttribution = true },
+                            modifier = Modifier.testTag(ATTRIBUTION_BUTTON_TAG),
+                        )
+                    }
+                }
+
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.m),
+                ) {
+                    SmallFloatingActionButton(
+                        onClick = { showLayers = true },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.testTag(LAYERS_BUTTON_TAG),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_layers), contentDescription = stringResource(R.string.map_layers_open))
+                    }
+                    SmallFloatingActionButton(
+                        onClick = {
+                            val camera = controller.snapshot()
+                                ?: viewModel.camera
+                                ?: CameraSnapshot(MapStyle.DEFAULT_LAT, MapStyle.DEFAULT_LON, MapStyle.DEFAULT_ZOOM)
+                            onOpen3D(camera)
+                        },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.testTag(OPEN_3D_BUTTON_TAG),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_terrain), contentDescription = stringResource(R.string.map_open_3d))
+                    }
+                    FloatingActionButton(
+                        onClick = {
+                            when {
+                                access != LocationAccess.NONE -> controller.recenter()
+                                // Denied before and Android won't ask again: only settings can change it.
+                                viewModel.locationDenied && activity != null &&
+                                    !activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) ->
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                else -> permissionLauncher.launch(LOCATION_PERMISSIONS)
+                            }
+                        },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = if (controller.isTracking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.testTag(RECENTER_BUTTON_TAG),
+                    ) {
+                        val (icon, label) = when {
+                            access == LocationAccess.NONE -> R.drawable.ic_location_disabled to R.string.map_location_enable
+                            controller.isTracking -> R.drawable.ic_my_location to R.string.map_following
+                            else -> R.drawable.ic_location_searching to R.string.map_recenter
+                        }
+                        Icon(painterResource(icon), contentDescription = stringResource(label))
+                    }
+                }
+            }
+            selected?.let { trail ->
+                SelectedTrailCard(
+                    trail = trail,
+                    origin = controller.userLocation(),
+                    onShow = { showTrail(trail) },
+                    onClose = { viewModel.select(null) },
                 )
             }
         }
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(Spacing.l),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.m),
-        ) {
-            SmallFloatingActionButton(
-                onClick = { showLayers = true },
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.testTag(LAYERS_BUTTON_TAG),
-            ) {
-                Icon(painterResource(R.drawable.ic_layers), contentDescription = stringResource(R.string.map_layers_open))
-            }
-            SmallFloatingActionButton(
-                onClick = {
-                    val camera = controller.snapshot()
-                        ?: viewModel.camera
-                        ?: CameraSnapshot(MapStyle.DEFAULT_LAT, MapStyle.DEFAULT_LON, MapStyle.DEFAULT_ZOOM)
-                    onOpen3D(camera)
+        if (showSearch) {
+            val query by viewModel.query.collectAsStateWithLifecycle()
+            val results by viewModel.searchResults.collectAsStateWithLifecycle()
+            val places by viewModel.placeResults.collectAsStateWithLifecycle()
+            val recent by viewModel.recentSearches.collectAsStateWithLifecycle()
+            val trailCount by viewModel.trailCount.collectAsStateWithLifecycle()
+            ExploreSearchScreen(
+                query = query,
+                onQueryChange = viewModel::setQuery,
+                trails = results,
+                places = places,
+                recent = recent,
+                origin = controller.userLocation(),
+                filterCount = filter.count,
+                hasTrails = trailCount > 0,
+                onTrail = { trail ->
+                    viewModel.rememberSearch()
+                    showSearch = false
+                    showTrail(trail)
                 },
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.testTag(OPEN_3D_BUTTON_TAG),
-            ) {
-                Icon(painterResource(R.drawable.ic_terrain), contentDescription = stringResource(R.string.map_open_3d))
-            }
-            FloatingActionButton(
-                onClick = {
-                    when {
-                        access != LocationAccess.NONE -> controller.recenter()
-                        // Denied before and Android won't ask again: only settings can change it.
-                        viewModel.locationDenied && activity != null &&
-                            !activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) ->
-                            context.startActivity(
-                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                            )
-                        else -> permissionLauncher.launch(LOCATION_PERMISSIONS)
-                    }
+                onPlace = { place ->
+                    viewModel.rememberSearch()
+                    showSearch = false
+                    viewModel.select(null)
+                    controller.showPoint(place.point, PLACE_ZOOM)
                 },
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = if (controller.isTracking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.testTag(RECENTER_BUTTON_TAG),
-            ) {
-                val (icon, label) = when {
-                    access == LocationAccess.NONE -> R.drawable.ic_location_disabled to R.string.map_location_enable
-                    controller.isTracking -> R.drawable.ic_my_location to R.string.map_following
-                    else -> R.drawable.ic_location_searching to R.string.map_recenter
-                }
-                Icon(painterResource(icon), contentDescription = stringResource(label))
-            }
+                onOpenFilters = { showFilters = true },
+                onClearRecent = viewModel::clearRecentSearches,
+                onClose = { showSearch = false },
+            )
         }
+    }
+
+    if (showFilters) {
+        val hasPermitData by viewModel.hasPermitData.collectAsStateWithLifecycle()
+        FilterSheet(
+            filter = filter,
+            hasPermitData = hasPermitData,
+            resultCount = trails.size,
+            onChange = viewModel::setFilter,
+            onDismiss = { showFilters = false },
+        )
+    }
+    if (showList) {
+        TrailListSheet(
+            trails = trails,
+            origin = controller.userLocation(),
+            onTrail = { trail ->
+                showList = false
+                showTrail(trail)
+            },
+            onDismiss = { showList = false },
+        )
     }
 
     val selection = layers

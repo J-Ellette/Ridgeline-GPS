@@ -15,6 +15,8 @@ import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.TrackPoint
+import com.jamesellette.trailmaster.core.model.TrailFilter
+import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.TrailSpecies
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
@@ -29,6 +31,28 @@ interface TrailRepository {
     /** Offline full-text search over trail names and descriptions. */
     fun search(query: String, limit: Int = 50): Flow<List<Trail>>
     fun trailsInArea(bounds: BoundingBox, limit: Int = 200): Flow<List<Trail>>
+
+    /**
+     * Explore: trails passing [filter], in [area] and/or matching [text] (offline full-text search).
+     * With [near], nearest start first; otherwise trails mostly inside [area] first, then longest.
+     * Blank [text] means no text search.
+     */
+    fun find(
+        filter: TrailFilter = TrailFilter(),
+        area: BoundingBox? = null,
+        text: String? = null,
+        near: GeoPoint? = null,
+        limit: Int = 200,
+    ): Flow<List<Trail>>
+
+    /** Whether any installed trail says if it needs a permit (until then the filter means nothing). */
+    fun observeHasPermitData(): Flow<Boolean>
+
+    /** Recent Explore searches, newest first. */
+    fun observeRecentSearches(limit: Int = 8): Flow<List<String>>
+    suspend fun addRecentSearch(text: String)
+    suspend fun clearRecentSearches()
+
     suspend fun upsert(trails: List<Trail>)
 
     /** Species reported near a trail (from its trail file), most-observed first; empty if none. */

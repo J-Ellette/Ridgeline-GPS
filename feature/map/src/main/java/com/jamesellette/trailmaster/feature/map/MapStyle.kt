@@ -21,6 +21,12 @@ internal object MapStyle {
     const val TRAILS_SOURCE = "trails"
     const val TRAILS_CASING_LAYER = "trails-casing"
     const val TRAILS_LAYER = "trails-line"
+
+    /** The trail picked on Explore, drawn over everything but labels whether or not the Trails overlay is on. */
+    const val SELECTED_SOURCE = "selected-trail"
+    const val SELECTED_HALO_LAYER = "selected-trail-halo"
+    const val SELECTED_LAYER = "selected-trail-line"
+    const val SELECTED_HALO_COLOR = "#FFD43B"
     const val DEM_SOURCE = "terrain-dem"
     const val ROUTE_SOURCE = "route"
     const val CONTOUR_SOURCE = "contours"
@@ -76,6 +82,7 @@ internal object MapStyle {
                 }
             }
             add(""""$TRAILS_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+            add(""""$SELECTED_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             // Elevation feeds 3D terrain and the Outdoors map's hillshade; contours are traced from it on the phone.
             val outdoors = layers.any { it.bands.firstOrNull()?.vector == true }
             if (terrain || outdoors) {
@@ -116,6 +123,8 @@ internal object MapStyle {
                     }
                 }
             }
+            add(trailLayer(SELECTED_HALO_LAYER, SELECTED_SOURCE, "\"$SELECTED_HALO_COLOR\"", "8, 8, 14, 16, 18, 24", "visible", opacity = 0.8))
+            add(trailLayer(SELECTED_LAYER, SELECTED_SOURCE, """["get", "color"]""", "8, 3, 14, 6, 18, 10", "visible"))
             addAll(labelLayers)
             if (terrain) {
                 add(trailLayer("route-casing", ROUTE_SOURCE, "\"#FFFFFF\"", "8, 4, 14, 9, 18, 14", "visible"))
@@ -134,11 +143,11 @@ internal object MapStyle {
     /** The flyover route: a strong orange that stands apart from every layer's colours. */
     const val ROUTE_COLOR = "#FF6D00"
 
-    private fun trailLayer(id: String, source: String, color: String, widthStops: String, visibility: String) = """
+    private fun trailLayer(id: String, source: String, color: String, widthStops: String, visibility: String, opacity: Double = 1.0) = """
         {
           "id": "$id", "type": "line", "source": "$source",
           "layout": { "visibility": "$visibility", "line-join": "round", "line-cap": "round" },
-          "paint": { "line-color": $color, "line-width": ["interpolate", ["linear"], ["zoom"], $widthStops] }
+          "paint": { "line-color": $color, "line-opacity": $opacity, "line-width": ["interpolate", ["linear"], ["zoom"], $widthStops] }
         }
     """.trimIndent()
 }

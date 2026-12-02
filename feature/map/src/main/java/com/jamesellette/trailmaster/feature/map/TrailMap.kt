@@ -9,6 +9,7 @@ package com.jamesellette.trailmaster.feature.map
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PointF
+import android.graphics.RectF
 import android.view.Gravity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +32,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.feature.map.terrain.MapHttp
@@ -146,6 +149,20 @@ class TrailMapController internal constructor() {
         return true
     }
 
+    /** The user's last known position, if the puck is on and has a fix. */
+    internal fun userLocation(): GeoPoint? {
+        val component = map?.locationComponent?.takeIf { it.isLocationComponentActivated } ?: return null
+        val location = component.lastKnownLocation ?: return null
+        return GeoPoint(location.latitude, location.longitude)
+    }
+
+    /** Moves the camera to [point] at [zoom]. */
+    internal fun showPoint(point: GeoPoint, zoom: Double) {
+        val map = map ?: return
+        map.locationComponent.takeIf { it.isLocationComponentActivated }?.cameraMode = CameraMode.NONE
+        map.easeCamera(CameraUpdateFactory.newLatLngZoom(LatLng(point.latitude, point.longitude), zoom), 800)
+    }
+
     internal fun snapshot(): CameraSnapshot? {
         val position = map?.cameraPosition ?: return null
         val target = position.target ?: return null
@@ -184,18 +201,31 @@ class TrailMapController internal constructor() {
     }
 
     /** Moves the camera to show [bounds] with [paddingPx] around it. */
-    internal fun showBounds(bounds: BoundingBox, paddingPx: Int) {
+    internal fun showBounds(bounds: BoundingBox, paddingPx: Int, bottomPx: Int = paddingPx, endPx: Int = paddingPx, topPx: Int = paddingPx) {
         val map = map ?: return
         val latLngBounds = LatLngBounds.Builder()
             .include(LatLng(bounds.south, bounds.west))
             .include(LatLng(bounds.north, bounds.east))
             .build()
         map.locationComponent.takeIf { it.isLocationComponentActivated }?.cameraMode = CameraMode.NONE
-        map.easeCamera(CameraUpdateFactory.newLatLngBounds(latLngBounds, paddingPx), 800)
+        map.easeCamera(CameraUpdateFactory.newLatLngBounds(latLngBounds, paddingPx, topPx, endPx, bottomPx), 800)
     }
 
     internal fun setTrailsGeoJson(json: String) {
         style?.getSourceAs<GeoJsonSource>(MapStyle.TRAILS_SOURCE)?.setGeoJson(json)
+    }
+
+    internal fun setSelectedGeoJson(json: String) {
+        style?.getSourceAs<GeoJsonSource>(MapStyle.SELECTED_SOURCE)?.setGeoJson(json)
+    }
+
+    /** The id of the trail line drawn under [point] (screen pixels), within a finger's width; null if none. */
+    internal fun trailAt(point: PointF, slopPx: Float): String? {
+        val map = map ?: return null
+        val box = RectF(point.x - slopPx, point.y - slopPx, point.x + slopPx, point.y + slopPx)
+        val layers = arrayOf(MapStyle.SELECTED_LAYER, MapStyle.TRAILS_LAYER, MapStyle.TRAILS_CASING_LAYER)
+        return map.queryRenderedFeatures(box, *layers)
+            .firstNotNullOfOrNull { runCatching { it.getStringProperty("id") }.getOrNull() }
     }
 }
 
@@ -214,6 +244,8 @@ fun TrailMap(
     onCameraIdle: () -> Unit,
     modifier: Modifier = Modifier,
     compassTopMarginPx: Int = 0,
+    /** A tap on the map, in screen pixels; return true if it was used. */
+    onTap: ((PointF) -> Boolean)? = null,
     /**
      * Draw into a TextureView instead of a SurfaceView, with a see-through background: needed for a
      * map layered over another and clipped (the historic compare). Costs a little performance.
@@ -222,6 +254,7 @@ fun TrailMap(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val currentOnTap by rememberUpdatedState(onTap)
     val mapView = remember {
         MapLibre.getInstance(context)
         // Slope tiles and the shared tile cache come from our own HTTP client.
@@ -256,6 +289,7 @@ fun TrailMap(
                     .bearing(start.bearing)
                     .build()
                 map.addOnCameraMoveListener { controller.updateScale() }
+                map.addOnMapClickListener { latLng -> currentOnTap?.invoke(map.projection.toScreenLocation(latLng)) ?: false }
                 map.addOnCameraIdleListener {
                     controller.updateScale()
                     onCameraIdle()
