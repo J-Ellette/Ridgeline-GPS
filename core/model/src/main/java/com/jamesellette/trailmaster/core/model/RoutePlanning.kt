@@ -137,6 +137,16 @@ data class RouteDraft(
         return copy(legs = legs.mapIndexed { i, old -> if (i == index) leg else old })
     }
 
+    /**
+     * Leg [index] kept as drawn by a finger (Session 15B): [points] between its waypoints, as a
+     * straight-line-mode leg, if the waypoints haven't moved since.
+     */
+    fun withFreehandLeg(index: Int, from: GeoPoint, to: GeoPoint, points: List<GeoPoint>): RouteDraft {
+        if (index !in legs.indices || this.points[index] != from || this.points[index + 1] != to) return this
+        val line = listOf(from) + points.drop(1).dropLast(1) + to
+        return copy(legs = legs.mapIndexed { i, old -> if (i == index) PlannedLeg(RoutingMode.STRAIGHT_LINE, line, LegSource.STRAIGHT) else old })
+    }
+
     /** The route the other way round. */
     fun reversed(): RouteDraft = RouteDraft(points.reversed(), legs.reversed().map { it.copy(points = it.points.reversed()) })
 }
@@ -219,5 +229,115 @@ object RouteDrafts {
     /** The waypoints to save for [draft]: each after the first carries the leg that reaches it. */
     fun waypoints(draft: RouteDraft): List<Waypoint> = draft.points.mapIndexed { i, p ->
         Waypoint(order = i, point = p, leg = draft.legs.getOrNull(i - 1))
+    }
+}
+
+/**
+ * A route sketched with a finger (Session 15B): the sketch becomes waypoints a few hundred metres apart,
+ * each stretch is routed, and the routed line is kept only where it follows what was drawn; elsewhere
+ * the stretch stays as drawn.
+ */
+object Sketches {
+    /** Distance between the waypoints a sketch is cut into. */
+    const val SPACING_METERS = 250.0
+
+    /** How far a routed stretch may stray from the sketch and still count as following it. */
+    const val MAX_DEVIATION_METERS = 60.0
+
+    /** A sketch starting this close to the route's last waypoint carries on from it. */
+    const val JOIN_METERS = 40.0
+
+    /**
+     * Where to put waypoints along [sketch], as indexes into it: the start, then one every [spacing]
+     * metres along the line, and the end (a last stretch under half of [spacing] joins the one before).
+     * Empty when the sketch is too short to be a line.
+     */
+    fun waypoints(sketch: List<GeoPoint>, spacing: Double = SPACING_METERS): List<Int> {
+        if (sketch.size < 2) return emptyList()
+        val total = sketch.zipWithNext { a, b -> distanceMeters(a, b) }.sum()
+        if (total < MIN_SKETCH_METERS) return emptyList()
+        val out = mutableListOf(0)
+        var run = 0.0
+        for (i in 1 until sketch.size) {
+            run += distanceMeters(sketch[i - 1], sketch[i])
+            if (run >= spacing && i < sketch.lastIndex) {
+                out += i
+                run = 0.0
+            }
+        }
+        if (out.size > 1 && run < spacing * 0.5) out.removeAt(out.lastIndex)
+        out += sketch.lastIndex
+        return out
+    }
+
+    /**
+     * True if [routed] keeps within [maxDeviation] of the drawn [stretch] all the way and isn't a long
+     * way round (no more than twice the drawn length, plus a little for reaching the path).
+     */
+    fun follows(routed: List<GeoPoint>, stretch: List<GeoPoint>, maxDeviation: Double = MAX_DEVIATION_METERS): Boolean {
+        if (routed.size < 2 || stretch.size < 2) return false
+        val drawn = stretch.zipWithNext { a, b -> distanceMeters(a, b) }.sum()
+        val length = routed.zipWithNext { a, b -> distanceMeters(a, b) }.sum()
+        if (length > drawn * 2 + 100) return false
+        return densify(routed, maxDeviation / 2).all { distanceToLine(it, stretch) <= maxDeviation }
+    }
+
+    /** [points] with near-straight runs dropped (Douglas-Peucker), keeping the drawn shape within [tolerance] metres. */
+    fun simplify(points: List<GeoPoint>, tolerance: Double = 10.0): List<GeoPoint> {
+        if (points.size <= 2) return points
+        val keep = BooleanArray(points.size).also { it[0] = true; it[points.lastIndex] = true }
+        val stack = ArrayDeque<Pair<Int, Int>>().apply { addLast(0 to points.lastIndex) }
+        while (stack.isNotEmpty()) {
+            val (a, b) = stack.removeLast()
+            var worst = -1
+            var worstD = tolerance
+            for (i in a + 1 until b) {
+                val d = distanceToSegment(points[i], points[a], points[b])
+                if (d > worstD) {
+                    worst = i
+                    worstD = d
+                }
+            }
+            if (worst >= 0) {
+                keep[worst] = true
+                stack.addLast(a to worst)
+                stack.addLast(worst to b)
+            }
+        }
+        return points.filterIndexed { i, _ -> keep[i] }
+    }
+
+    /** Metres from [p] to the nearest point of [line]. */
+    fun distanceToLine(p: GeoPoint, line: List<GeoPoint>): Double =
+        if (line.size == 1) distanceMeters(p, line[0]) else line.zipWithNext { a, b -> distanceToSegment(p, a, b) }.min()
+
+    private const val MIN_SKETCH_METERS = 30.0
+
+    /** [line] with extra points so no gap is longer than [step] metres (so a long straight routed segment is checked along its length). */
+    private fun densify(line: List<GeoPoint>, step: Double): List<GeoPoint> = buildList {
+        line.zipWithNext { a, b ->
+            add(a)
+            val n = (distanceMeters(a, b) / step).toInt()
+            for (k in 1..n) {
+                val t = k.toDouble() / (n + 1)
+                add(GeoPoint(a.latitude + (b.latitude - a.latitude) * t, a.longitude + (b.longitude - a.longitude) * t))
+            }
+        }
+        add(line.last())
+    }
+
+    /** Metres from [p] to the segment [a]-[b], on a local flat projection (fine at sketch scale). */
+    private fun distanceToSegment(p: GeoPoint, a: GeoPoint, b: GeoPoint): Double {
+        val mPerLat = 111_320.0
+        val mPerLon = 111_320.0 * kotlin.math.cos(Math.toRadians(p.latitude))
+        val ax = (a.longitude - p.longitude) * mPerLon
+        val ay = (a.latitude - p.latitude) * mPerLat
+        val bx = (b.longitude - p.longitude) * mPerLon
+        val by = (b.latitude - p.latitude) * mPerLat
+        val dx = bx - ax
+        val dy = by - ay
+        val len2 = dx * dx + dy * dy
+        val t = if (len2 == 0.0) 0.0 else (-(ax * dx + ay * dy) / len2).coerceIn(0.0, 1.0)
+        return kotlin.math.hypot(ax + t * dx, ay + t * dy)
     }
 }

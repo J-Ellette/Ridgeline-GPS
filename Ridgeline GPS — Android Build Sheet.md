@@ -42,6 +42,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 14A. Import and export | ✅ Done (Dec 2, 2026), emulator-verified | `:core:interop` reads and writes GPX, KML, KMZ and GeoJSON, reads FIT and TCX, writes CSV stats, with a tested format matrix; import by Open with, Share or the Plan tab, with a map preview, duplicate warnings and all-or-nothing saving; the Plan tab lists routes, recordings and places; export from routes, recordings, trail pages and long-distance stages; switching guide; offline POI search. Integration framework, MBTiles and trail clean-up move to 14B. Room v10. APK: `dist\session-14a-debug.apk`. |
 | 14B. Integration framework, MBTiles and trail clean-up | ✅ Done (Dec 3, 2026), emulator-verified | MBTiles raster maps as layers (picker or Open with; offline; Your maps list); `:core:integration` with providers, consent records, Keystore-encrypted sign-ins, a WorkManager sync queue and duplicate detection, plus a debug test service; Profile → Connected apps; trail copies and split pieces merged in the pipeline with aliases for old IDs (all 51 states rebuilt and published, 12,382 merged); flyover position dot; POI banner moved off the Explore map. Room v11. Wanderer deferred. APK: `dist\session-14b-debug.apk`. |
 | 15. Waypoints and snap-to-trail | ✅ Done (Dec 3, 2026), emulator-verified | BRouter vendored (MIT) and routing on the phone; trails, roads-and-tracks and straight-line legs; route editor with tap, drag, long-press, undo/redo, reverse and Edit for saved routes; routing data mirrored for the US (92 tiles, 1.79 GB) and downloaded with offline maps or on demand; Offline tab routing section. Room v12. Finger drawing moved to 15B. APK: `dist\session-15-debug.apk`. |
+| 15B. Draw a route with a finger | ✅ Done (Dec 3, 2026), emulator-verified | A pencil button in the route editor turns on draw mode. A finger's line is cut into waypoints about 250 m apart; each stretch is routed and kept only where it follows the drawing (within 60 m), otherwise it stays as drawn. One undo removes a whole sketch. Also: states' trails download automatically where you browse. APK: `dist\session-15b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1132,10 +1133,31 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 
 **Goal:** sketch a route on the map and have it follow the paths.
 
-Split from Session 15 (Dec 3, 2026).
+Split from Session 15 (Dec 3, 2026). **Status: ✅ Done (Dec 3, 2026), emulator-verified.**
 
-- [ ] **Draw a route with a finger** (idea, Dec 2): a draw mode where the finger sketches the line on the map; the sketch is simplified to waypoints a few hundred metres apart, and each stretch snaps to paths where they're close and stays freehand where they aren't; a Pro candidate
-- [ ] Undo removes the whole sketch; the result is an ordinary editable route (Session 15)
+- [x] **Draw a route with a finger** (idea, Dec 2): a draw mode where the finger sketches the line on the map; the sketch is simplified to waypoints a few hundred metres apart, and each stretch snaps to paths where they're close and stays freehand where they aren't; a Pro candidate
+- [x] Undo removes the whole sketch; the result is an ordinary editable route (Session 15)
+
+**Implementation notes:**
+
+- **Turning it on:** a pencil button beside Save. While it's on, one finger draws instead of panning; turn it off to move the map. A tap while drawing still adds a waypoint.
+- **The live line:** drawn in blue under the finger (`SKETCH` in the editor's leg layer).
+- **From sketch to waypoints** (`Sketches` in `RoutePlanning.kt`, pure and unit-tested):
+  - a waypoint every 250 m along the drawn line, plus the end; a last stretch under 125 m joins the one before
+  - a sketch starting within 40 m of the route's end carries on from it
+- **Snapping:** each stretch is routed in the current mode (Trails or Roads & tracks). The routed line is kept only if it stays within 60 m of the drawing all along and is no more than twice as long, plus 100 m.
+- **Otherwise:** the stretch stays as drawn, simplified to within 10 m, as a purple straight-line-mode leg that keeps its shape. If BRouter finds no path, it does the same. In Straight line mode the whole sketch stays as drawn.
+- **Undo and editing:** the whole sketch is one edit, so a single Undo removes it and Redo brings it back. The result is an ordinary route: waypoints can be dragged or deleted, and it saves and re-opens like any other.
+- **Not decided:** whether drawing is Pro only. It's free for now, like the rest of the editor; the decision goes with the Pro split.
+
+**Build notes:**
+
+- **Checked on the emulator:**
+  - a line drawn along Baseline Road and the trail up to Chautauqua became an orange routed route (0.7 mi)
+  - a line drawn straight up the open slope below Flagstaff Mountain stayed purple, as drawn, carrying on from the first sketch
+  - Undo removed each sketch whole, and Redo restored it
+- **First try at the button:** a "Draw" chip after the mode chips was cut off at the screen edge, so it became the pencil button in the top row.
+- **Climb on drawn stretches:** not counted, since they have no elevations, same as straight-line legs. Session 16 covers it.
 
 **Delivers:** fast route sketching.
 **Done when:** a line drawn along a trail with a finger becomes a route that follows the trail, and a stretch drawn across open ground stays as drawn.

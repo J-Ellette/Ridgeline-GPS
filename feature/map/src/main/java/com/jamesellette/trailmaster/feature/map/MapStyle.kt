@@ -215,6 +215,8 @@ internal object MapStyle {
     /** Colours of the editor's legs: routed along paths, straight by choice, and straight while waiting for routing. */
     const val EDIT_ROUTED_COLOR = "#FF6D00"
     const val EDIT_STRAIGHT_COLOR = "#7B1FA2"
+    /** The line a finger is drawing (Session 15B), before it becomes waypoints. */
+    const val EDIT_SKETCH_COLOR = "#1565C0"
     const val EDIT_PLACEHOLDER_COLOR = "#78909C"
 
     /**
@@ -228,7 +230,7 @@ internal object MapStyle {
           "id": "$EDIT_LEG_LAYER", "type": "line", "source": "$EDIT_LEG_SOURCE",
           "layout": { "line-join": "round", "line-cap": "round" },
           "paint": {
-            "line-color": ["match", ["get", "source"], "ROUTED", "$EDIT_ROUTED_COLOR", "STRAIGHT", "$EDIT_STRAIGHT_COLOR", "$EDIT_PLACEHOLDER_COLOR"],
+            "line-color": ["match", ["get", "source"], "ROUTED", "$EDIT_ROUTED_COLOR", "STRAIGHT", "$EDIT_STRAIGHT_COLOR", "SKETCH", "$EDIT_SKETCH_COLOR", "$EDIT_PLACEHOLDER_COLOR"],
             "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 14, 5, 18, 9]
           }
         }

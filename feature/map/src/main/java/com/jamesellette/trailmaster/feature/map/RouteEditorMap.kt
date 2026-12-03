@@ -55,6 +55,9 @@ fun RouteEditorMap(
     onDelete: (Int) -> Unit,
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
+    /** Draw mode (Session 15B): one finger sketches a line, handed to [onSketch] when it lifts. */
+    drawing: Boolean = false,
+    onSketch: (List<GeoPoint>) -> Unit = {},
     /** Bounds to show first (an existing route); null starts at the user's last known position. */
     initialBounds: BoundingBox? = null,
     /** Space at the top and bottom of the screen that overlays cover, so a fitted route isn't hidden. */
@@ -83,14 +86,17 @@ fun RouteEditorMap(
     var dragging by remember { mutableStateOf<Pair<Int, GeoPoint>?>(null) }
     val shown = dragging?.let { (i, p) -> if (i in draft.points.indices) draft.move(i, p) else draft } ?: draft
     val currentDraft by rememberUpdatedState(draft)
+    val isDrawing by rememberUpdatedState(drawing)
+    // The line being drawn, while the finger is down.
+    var sketch by remember { mutableStateOf<List<GeoPoint>>(emptyList()) }
     val slopPx = with(density) { 28.dp.toPx() }
 
     LaunchedEffect(layers, style) {
         val selection = layers ?: return@LaunchedEffect
         if (style != null) controller.applyLayers(selection.copy(overlayIds = selection.overlayIds - MapLayers.HISTORIC.id))
     }
-    LaunchedEffect(shown, selected, style) {
-        if (style != null) controller.setEditorGeoJson(legsGeoJson(shown), pointsGeoJson(shown, selected))
+    LaunchedEffect(shown, selected, sketch, style) {
+        if (style != null) controller.setEditorGeoJson(legsGeoJson(shown, sketch), pointsGeoJson(shown, selected))
     }
     LaunchedEffect(initialBounds, style) {
         if (style != null && initialBounds != null) {
@@ -110,6 +116,8 @@ fun RouteEditorMap(
             private val main = Handler(Looper.getMainLooper())
             private var downAt: PointF? = null
             private var moved = false
+            private var sketching = false
+            private var lastAt: PointF? = null
 
             // A finger held still on a waypoint deletes it (the map never sees this touch, so it can't).
             private val longPress = Runnable {
@@ -122,6 +130,13 @@ fun RouteEditorMap(
             }
 
             override fun start(at: PointF): Boolean {
+                if (isDrawing) {
+                    val p = controller.geoPoint(at) ?: return false
+                    sketching = true
+                    lastAt = at
+                    sketch = listOf(p)
+                    return true
+                }
                 val i = waypointAt(at) ?: return false
                 controller.geoPoint(at) ?: return false
                 dragging = i to currentDraft.points[i]
@@ -133,6 +148,15 @@ fun RouteEditorMap(
             }
 
             override fun move(to: PointF) {
+                if (sketching) {
+                    val last = lastAt
+                    // A point every few pixels is plenty; the line is simplified afterwards.
+                    if (last == null || hypot((to.x - last.x).toDouble(), (to.y - last.y).toDouble()) >= SKETCH_STEP_PX) {
+                        controller.geoPoint(to)?.let { sketch = sketch + it }
+                        lastAt = to
+                    }
+                    return
+                }
                 val i = dragging?.first ?: return
                 val down = downAt
                 if (!moved && down != null && hypot((to.x - down.x).toDouble(), (to.y - down.y).toDouble()) > slopPx / 3) {
@@ -143,6 +167,13 @@ fun RouteEditorMap(
             }
 
             override fun end(at: PointF) {
+                if (sketching) {
+                    sketching = false
+                    val line = sketch + listOfNotNull(controller.geoPoint(at))
+                    sketch = emptyList()
+                    onSketch(line)
+                    return
+                }
                 main.removeCallbacks(longPress)
                 val (i, p) = dragging ?: return
                 dragging = null
@@ -153,6 +184,11 @@ fun RouteEditorMap(
             }
 
             override fun cancel() {
+                if (sketching) {
+                    sketching = false
+                    sketch = emptyList()
+                    return
+                }
                 main.removeCallbacks(longPress)
                 dragging = null
                 onSelect(null)
@@ -179,9 +215,18 @@ fun RouteEditorMap(
     )
 }
 
-/** The legs as GeoJSON lines, each with its `source` (ROUTED, STRAIGHT or PLACEHOLDER). */
-internal fun legsGeoJson(draft: RouteDraft): String = buildString {
+/** The legs as GeoJSON lines, each with its `source` (ROUTED, STRAIGHT or PLACEHOLDER), and any line being drawn (SKETCH). */
+internal fun legsGeoJson(draft: RouteDraft, sketch: List<GeoPoint> = emptyList()): String = buildString {
     append("""{"type":"FeatureCollection","features":[""")
+    if (sketch.size >= 2) {
+        append("""{"type":"Feature","properties":{"source":"SKETCH","leg":-1},"geometry":{"type":"LineString","coordinates":[""")
+        sketch.forEachIndexed { j, p ->
+            if (j > 0) append(',')
+            append('[').append(p.longitude).append(',').append(p.latitude).append(']')
+        }
+        append("]}}")
+        if (draft.legs.isNotEmpty()) append(',')
+    }
     draft.legs.forEachIndexed { i, leg ->
         if (i > 0) append(',')
         append("""{"type":"Feature","properties":{"source":"""").append(leg.source.name)
@@ -222,5 +267,7 @@ private fun lastKnown(context: Context): GeoPoint? {
     return lm.getProviders(true).mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
         .maxByOrNull { it.time }?.let { GeoPoint(it.latitude, it.longitude) }
 }
+
+private const val SKETCH_STEP_PX = 6.0
 
 private fun Color.toHex(): String = "#%06X".format(0xFFFFFF and toArgb())

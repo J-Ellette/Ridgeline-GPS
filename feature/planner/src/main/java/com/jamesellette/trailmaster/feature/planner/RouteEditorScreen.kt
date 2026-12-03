@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -59,6 +60,7 @@ const val ROUTE_SAVE_TAG = "route-editor:save"
 const val ROUTE_UNDO_TAG = "route-editor:undo"
 const val ROUTE_REDO_TAG = "route-editor:redo"
 const val ROUTE_DOWNLOAD_TAG = "route-editor:download"
+const val ROUTE_DRAW_TAG = "route-editor:draw"
 
 /** Plan → New route, or Edit on a route's page (Session 15). */
 @Composable
@@ -86,6 +88,8 @@ fun RouteEditorScreen(
                 onMove = viewModel::move,
                 onDelete = viewModel::delete,
                 onSelect = viewModel::select,
+                drawing = state.drawing,
+                onSketch = viewModel::sketch,
                 initialBounds = initialBounds,
                 topPaddingPx = with(density) { 160.dp.roundToPx() },
                 bottomPaddingPx = with(density) { 240.dp.roundToPx() },
@@ -95,6 +99,8 @@ fun RouteEditorScreen(
         TopPanel(
             name = state.name,
             mode = state.mode,
+            drawing = state.drawing,
+            onDrawing = viewModel::setDrawing,
             canSave = state.draft.points.size >= 2,
             onName = viewModel::setName,
             onMode = viewModel::setMode,
@@ -117,6 +123,8 @@ fun RouteEditorScreen(
 private fun TopPanel(
     name: String,
     mode: RoutingMode,
+    drawing: Boolean,
+    onDrawing: (Boolean) -> Unit,
     canSave: Boolean,
     onName: (String) -> Unit,
     onMode: (RoutingMode) -> Unit,
@@ -137,6 +145,9 @@ private fun TopPanel(
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
+                FilledIconToggleButton(checked = drawing, onCheckedChange = onDrawing, modifier = Modifier.testTag(ROUTE_DRAW_TAG)) {
+                    Icon(painterResource(R.drawable.ic_draw), contentDescription = stringResource(R.string.editor_draw))
+                }
                 TextButton(onClick = onSave, enabled = canSave, modifier = Modifier.testTag(ROUTE_SAVE_TAG)) {
                     Text(stringResource(R.string.editor_save))
                 }
@@ -174,7 +185,15 @@ private fun BottomPanel(
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    if (state.draft.points.size < 2) {
+                    if (state.drawing) {
+                        if (state.draft.points.size >= 2) {
+                            Text(
+                                stringResource(R.string.editor_stats, units.distance(state.lengthMeters).toString(), units.elevation(state.climb.first).toString()),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                        Text(stringResource(R.string.editor_hint_draw), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else if (state.draft.points.size < 2) {
                         Text(stringResource(R.string.editor_hint), style = MaterialTheme.typography.bodyMedium)
                     } else {
                         val (up, _) = state.climb

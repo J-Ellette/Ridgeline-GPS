@@ -96,6 +96,8 @@
     <string name="editor_mode_roads">Roads &amp; tracks</string>
     <string name="editor_mode_straight">Straight line</string>
     <string name="editor_hint">Tap the map to add your start, then each place to go through.</string>
+    <string name="editor_draw">Draw</string>
+    <string name="editor_hint_draw">Draw the route with one finger: it follows paths where your line is near one. Turn Draw off to move the map.</string>
     <string name="editor_hint_short">Tap to add · drag a point to move it · long-press to delete</string>
     <string name="editor_stats">%1$s · climbs %2$s</string>
     <string name="editor_undo">Undo</string>

@@ -27,6 +27,8 @@ import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.RouteDraft
 import com.jamesellette.trailmaster.core.model.RouteDrafts
 import com.jamesellette.trailmaster.core.model.RoutingMode
+import com.jamesellette.trailmaster.core.model.Sketches
+import com.jamesellette.trailmaster.core.model.distanceMeters
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
@@ -68,6 +70,8 @@ data class RouteEditorState(
     /** Legs no path could join (e.g. a waypoint far from any path), drawn straight. */
     val noPath: Int = 0,
     val selected: Int? = null,
+    /** Draw mode (Session 15B): one finger sketches the route instead of moving the map. */
+    val drawing: Boolean = false,
     val loaded: Boolean = false,
     val saved: Long? = null,
 ) {
@@ -98,6 +102,8 @@ class RouteEditorViewModel @Inject constructor(
     /** Legs being routed, by their ends and mode (indexes shift as waypoints are added and deleted). */
     private val inFlight = HashMap<Triple<GeoPoint, GeoPoint, RoutingMode>, Job>()
     private var downloadJob: Job? = null
+    /** Stretches drawn with a finger, by the waypoints at their ends: routed only where the route follows them. */
+    private val sketched = HashMap<Pair<GeoPoint, GeoPoint>, List<GeoPoint>>()
 
     private val _state = MutableStateFlow(RouteEditorState(loaded = routeId == 0L))
     val state: StateFlow<RouteEditorState> = _state.asStateFlow()
@@ -121,6 +127,38 @@ class RouteEditorViewModel @Inject constructor(
     }
 
     fun setMode(mode: RoutingMode) = _state.update { it.copy(mode = mode) }
+
+    fun setDrawing(on: Boolean) = _state.update { it.copy(drawing = on) }
+
+    /**
+     * A line drawn with a finger: cut into waypoints a few hundred metres apart and added as one edit
+     * (one undo removes it). Each stretch is routed in the current mode and kept only where the route
+     * follows the drawing; elsewhere, and in straight-line mode, it stays as drawn.
+     */
+    fun sketch(line: List<GeoPoint>) {
+        val cuts = Sketches.waypoints(line)
+        if (cuts.size < 2) {
+            line.firstOrNull()?.let(::add)
+            return
+        }
+        val mode = _state.value.mode
+        var d = history.current
+        // Starting at (or near) the route's end carries on from it.
+        val first = if (d.points.isNotEmpty() && distanceMeters(d.points.last(), line[cuts[0]]) <= Sketches.JOIN_METERS) 1 else 0
+        for (k in first until cuts.size) {
+            d = d.append(line[cuts[k]], mode)
+            if (k == 0) continue
+            val from = d.points[d.points.size - 2]
+            val to = d.points.last()
+            val stretch = Sketches.simplify(line.subList(cuts[k - 1], cuts[k] + 1))
+            if (mode == RoutingMode.STRAIGHT_LINE) {
+                d = d.withFreehandLeg(d.legs.lastIndex, from, to, stretch)
+            } else {
+                sketched[from to to] = stretch
+            }
+        }
+        edit(d)
+    }
 
     fun setName(name: String) = _state.update { it.copy(name = name.take(MAX_NAME)) }
 
@@ -233,15 +271,32 @@ class RouteEditorViewModel @Inject constructor(
                         is LegOutcome.Routed -> {
                             // The leg may have moved in the list since: find it by its ends.
                             val now = history.current
-                            val at = now.legs.indices.firstOrNull { now.points[it] == from && now.points[it + 1] == to && now.legs[it].mode == mode }
+                            val at = legAt(now, from, to, mode)
+                            val drawn = sketched[from to to]
                             if (at != null) {
-                                history.replace(now.withRoutedLeg(at, from, to, outcome.leg))
+                                val next = if (drawn != null && !Sketches.follows(outcome.leg.points, drawn)) {
+                                    now.withFreehandLeg(at, from, to, drawn)
+                                } else {
+                                    now.withRoutedLeg(at, from, to, outcome.leg)
+                                }
+                                history.replace(next)
                                 _state.update { it.copy(draft = history.current) }
                             }
                             clearMissingIfHere()
                         }
                         is LegOutcome.NeedsData -> needData(outcome.tiles)
-                        is LegOutcome.NoPath -> _state.update { it.copy(noPath = it.noPath + 1) }
+                        is LegOutcome.NoPath -> {
+                            // A drawn stretch with no path near it simply stays as drawn.
+                            val drawn = sketched[from to to]
+                            val now = history.current
+                            val at = legAt(now, from, to, mode)
+                            if (drawn != null && at != null) {
+                                history.replace(now.withFreehandLeg(at, from, to, drawn))
+                                _state.update { it.copy(draft = history.current) }
+                            } else {
+                                _state.update { it.copy(noPath = it.noPath + 1) }
+                            }
+                        }
                     }
                 } finally {
                     _state.update { it.copy(routing = (it.routing - 1).coerceAtLeast(0)) }
@@ -249,6 +304,9 @@ class RouteEditorViewModel @Inject constructor(
             }
         }
     }
+
+    private fun legAt(d: RouteDraft, from: GeoPoint, to: GeoPoint, mode: RoutingMode): Int? =
+        d.legs.indices.firstOrNull { d.points[it] == from && d.points[it + 1] == to && d.legs[it].mode == mode }
 
     /** Drops the missing-data notice once the data is on the phone (downloaded, or brought by an offline map). */
     private fun clearMissingIfHere() {

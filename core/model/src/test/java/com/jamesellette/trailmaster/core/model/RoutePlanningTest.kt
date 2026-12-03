@@ -170,4 +170,53 @@ class RoutePlanningTest {
         assertEquals(PolylineCodec.encode(flat), PolylineCodec.encodeWithElevation(flat))
         assertEquals(flat, PolylineCodec.decodeWithElevation(PolylineCodec.encode(flat)))
     }
+
+    /** A finger's line due north from [start]: a point every [stepM] metres for [lengthM]. */
+    private fun northLine(start: GeoPoint, lengthM: Double, stepM: Double = 10.0): List<GeoPoint> =
+        (0..(lengthM / stepM).toInt()).map { GeoPoint(start.latitude + it * stepM / 111_320.0, start.longitude) }
+
+    @Test
+    fun aSketchIsCutEveryFewHundredMetres() {
+        val sketch = northLine(a, 1000.0)
+        val cuts = Sketches.waypoints(sketch, spacing = 250.0)
+        assertEquals(0, cuts.first())
+        assertEquals(sketch.lastIndex, cuts.last())
+        assertEquals(5, cuts.size) // 0, 250, 500, 750, 1000 m
+        // A short tail joins the stretch before it rather than making a tiny leg.
+        assertEquals(4, Sketches.waypoints(northLine(a, 800.0), spacing = 250.0).size)
+        // A dab of the finger isn't a route.
+        assertTrue(Sketches.waypoints(northLine(a, 15.0)).isEmpty())
+    }
+
+    @Test
+    fun aRoutedStretchCountsOnlyIfItFollowsTheSketch() {
+        val drawn = northLine(a, 500.0)
+        // A trail 30 m east of where the finger went: it follows.
+        val nearby = drawn.map { GeoPoint(it.latitude, it.longitude + 30.0 / 85_000.0) }
+        assertTrue(Sketches.follows(nearby, drawn))
+        // A road that swings 400 m out and back: it doesn't.
+        val mid = GeoPoint(drawn[25].latitude, drawn[25].longitude + 400.0 / 85_000.0)
+        assertFalse(Sketches.follows(listOf(drawn.first(), mid, drawn.last()), drawn))
+    }
+
+    @Test
+    fun simplifyingKeepsTheCorners() {
+        val corner = GeoPoint(40.01, -105.30)
+        val line = northLine(a, 1113.0, 50.0).dropLast(1) + corner + (1..10).map { GeoPoint(40.01, -105.30 + it * 0.001) }
+        val simple = Sketches.simplify(line, tolerance = 5.0)
+        assertTrue(simple.size <= 4)
+        assertTrue(simple.any { distanceMeters(it, corner) < 60 })
+    }
+
+    @Test
+    fun aFreehandLegKeepsTheDrawnShape() {
+        val bend = GeoPoint(40.005, -105.31)
+        val draft = RouteDraft().append(a, RoutingMode.SNAP_TO_TRAILS).append(b, RoutingMode.SNAP_TO_TRAILS)
+        val free = draft.withFreehandLeg(0, a, b, listOf(a, bend, b))
+        assertEquals(PlannedLeg(RoutingMode.STRAIGHT_LINE, listOf(a, bend, b), LegSource.STRAIGHT), free.legs[0])
+        assertTrue(free.placeholders.isEmpty())
+        // Stale: b has moved.
+        val moved = draft.move(1, c)
+        assertSame(moved, moved.withFreehandLeg(0, a, b, listOf(a, bend, b)))
+    }
 }
