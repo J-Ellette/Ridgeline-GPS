@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.navigation
 
+import com.jamesellette.trailmaster.feature.profile.ConnectedAppsScreen
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -173,7 +174,8 @@ fun TrailMasterApp(
                     onShowOnMap = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },
                 )
             }
-            composable<ProfileRoute> { ProfileScreen() }
+            composable<ProfileRoute> { ProfileScreen(onConnectedApps = { navController.navigate(ConnectedAppsRoute) }) }
+            composable<ConnectedAppsRoute> { ConnectedAppsScreen(onBack = { navController.popBackStack() }) }
         }
     }
 }

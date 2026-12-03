@@ -209,4 +209,21 @@ class MigrationTest {
             db.execSQL("INSERT INTO places (name, lat, lon, elevation_m, description, symbol, time, created_at) VALUES ('Spring', 40, -105, NULL, NULL, NULL, NULL, 0)")
         }
     }
+
+    @Test
+    fun version10To11_addsAliasesAndConnectedApps() {
+        helper.createDatabase(10).use { db ->
+            db.execSQL("INSERT INTO places (name, lat, lon, elevation_m, description, symbol, time, created_at) VALUES ('Spring', 40, -105, NULL, NULL, NULL, NULL, 0)")
+        }
+        helper.runMigrationsAndValidate(11).use { db ->
+            db.execSQL("INSERT INTO trail_aliases (alias_id, trail_id) VALUES ('w2', 'r1')")
+            db.execSQL("INSERT INTO integration_consents (provider_id, granted_at, revoked_at, consent_version, last_synced_at, last_error) VALUES ('strava', 0, NULL, 1, NULL, NULL)")
+            db.execSQL("INSERT INTO sync_jobs (provider_id, created_at, attempts, last_error) VALUES ('strava', 0, 0, NULL)")
+            db.execSQL("INSERT INTO synced_activities (provider_id, external_id, name, duplicate, synced_at) VALUES ('strava', '1', 'Hike', 0, 0)")
+            db.prepare("SELECT COUNT(*) FROM places").use { c ->
+                assertEquals(true, c.step())
+                assertEquals(1L, c.getLong(0))
+            }
+        }
+    }
 }

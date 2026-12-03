@@ -10,14 +10,17 @@ Steps:
      named footpaths (highway=path/footway/bridleway/cycleway). Connected ways with the same name become
      one trail; ways already in a route relation of the same name are left to the relation.
      Kept in work/trails/osm-<pbf name>.sqlite, so states can be built again without re-reading OSM.
-  2. Measure: length, ascent and descent (AWS Terrain Tiles at zoom 13, from USGS 3DEP in the US),
+  2. Tidy (dedupe.py): a trail mapped twice (a route and named ways, "Precipice Trail" and "The Precipice
+     Trail") is kept once, and pieces of one trail split by a gap are joined; the dropped IDs are kept
+     as the trail's "aliases".
+  3. Measure: length, ascent and descent (AWS Terrain Tiles at zoom 13, from USGS 3DEP in the US),
      loop or point-to-point, the start point (a trailhead if one is near an end, else the lower end),
      bounds, simplified geometry, and a difficulty from a Naismith-style time estimate.
-  3. Verify: compare each trail with the USGS National Digital Trails (from the National
+  4. Verify: compare each trail with the USGS National Digital Trails (from the National
      Transportation Dataset, public domain). Mostly on an agency trail -> verified (with the agency's
      dog rule, where it has one). The land manager is whoever manages most of the land the trail
      crosses, from USGS PAD-US 4.1 (public domain).
-  4. Write work/trails/out/<version>/<STATE>.ndjson.gz (a header line, then one trail per line) and
+  5. Write work/trails/out/<version>/<STATE>.ndjson.gz (a header line, then one trail per line) and
      update work/trails/out/manifest.json, which lists each region's latest file with its own version,
      path (trails/<version>/<STATE>.ndjson.gz on the host), size and SHA-256. A trail that crosses a
      state line is in both files with the same ID.
@@ -640,7 +643,15 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
         parts = [np.asarray(p) for p in json.loads(parts)]
         if inside.intersects(shapely.MultiLineString(parts)):
             trails.append((tid, tname, json.loads(tags), parts, length))
-    log(f"{code}: {len(trails)} trails")
+    proj = Projected(code)
+    # One trail mapped twice becomes one; pieces of one trail split by a gap are joined (Session 14B).
+    import dedupe
+    found = len(trails)
+    trails, aliases = dedupe.tidy(trails, proj)
+    aliases_of = defaultdict(list)
+    for old, new in aliases.items():
+        aliases_of[new].append(old)
+    log(f"{code}: {len(trails)} trails ({found - len(trails)} copies and pieces merged)")
 
     trailheads = np.asarray(db.execute("SELECT lon, lat FROM trailheads WHERE lon BETWEEN ? AND ? AND lat BETWEEN ? AND ?",
                                        (w - 0.1, e + 0.1, s - 0.1, n + 0.1)).fetchall() or np.empty((0, 2)))
@@ -654,7 +665,6 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
             tiles |= dem.tiles_for(sp)
     dem.fetch(tiles)
 
-    proj = Projected(code)
     agency = AgencyTrails(name, proj)
     land = LandManagers(code, proj)
     wild = None
@@ -726,6 +736,9 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
             "agency_match": round(fraction, 2),
             "sources": ["osm"] + (["usgs-ndt"] if fraction > 0 else []),
         }
+        if aliases_of.get(tid):
+            # IDs this trail replaced (copies and pieces), so saved trails and old links still find it.
+            rec["aliases"] = sorted(aliases_of[tid])
         if wild is not None:
             near = wild.near(proj.geoms(shapely.MultiLineString(parts)))
             rec["species"] = near  # replaced by indices into the header's list below

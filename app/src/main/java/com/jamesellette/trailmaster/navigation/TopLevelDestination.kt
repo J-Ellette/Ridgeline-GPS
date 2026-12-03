@@ -48,6 +48,9 @@ import kotlinx.serialization.Serializable
 /** How to export from other hiking apps. */
 @Serializable data object SwitchingGuideRoute
 
+/** Profile → Connected apps (Session 14B). */
+@Serializable data object ConnectedAppsRoute
+
 /** Choosing layers and zooms for an offline download; the area comes from the offline repository's draft. */
 @Serializable data object OfflineNewRoute
 

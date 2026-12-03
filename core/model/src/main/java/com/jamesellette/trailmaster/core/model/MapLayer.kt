@@ -6,6 +6,10 @@
  */
 package com.jamesellette.trailmaster.core.model
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
 /**
  * What a user's account unlocks. Ordered: a higher tier includes everything below it. Which
  * features are Pro is decided later (Session 27); licensed layers will need [PRO].
@@ -25,6 +29,9 @@ enum class LayerLicense {
 
     /** Open data that may be used and stored freely with credit to its sources (AWS Terrain Tiles). */
     OPEN_WITH_ATTRIBUTION,
+
+    /** A map file the user added (MBTiles): theirs to use; we show whatever credit it carries. */
+    USER_PROVIDED,
 }
 
 /**
@@ -67,7 +74,12 @@ data class MapLayer(
     val opacity: Float = 1f,
     /** The tier needed to show or download this layer. */
     val requiredTier: AccessTier = AccessTier.FREE,
+    /** The name shown for a map the user added; built-in layers are named in the app's strings. */
+    val userName: String? = null,
 ) {
+    /** A map file the user added (Session 14B), as opposed to one the app ships with. */
+    val isUserMap: Boolean get() = license == LayerLicense.USER_PROVIDED
+
     val isScaleAware: Boolean get() = bands.size > 1
 
     fun availableTo(tier: AccessTier): Boolean = tier >= requiredTier
@@ -225,10 +237,37 @@ object MapLayers {
         offlineAllowed = true,
     )
 
-    /** Drawing order, bottom to top. */
-    val all: List<MapLayer> = listOf(OUTDOORS, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, TRAILS)
-    val bases: List<MapLayer> = all.filter { it.kind == LayerKind.BASE }
-    val overlays: List<MapLayer> = all.filter { it.kind == LayerKind.OVERLAY }
+    /** The layers the app ships with, in drawing order. */
+    val builtIn: List<MapLayer> = listOf(OUTDOORS, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, TRAILS)
+
+    /** Our host answers this reserved host on the device, from the user's MBTiles files. */
+    const val USER_MAPS_HOST = "mbtiles.ridgeline.invalid"
+
+    private val _userMaps = MutableStateFlow<List<MapLayer>>(emptyList())
+
+    /**
+     * Maps the user added from MBTiles files (Session 14B). Set by the app when it starts and whenever
+     * one is added or removed; screens that build a map style watch it so a new map appears at once.
+     */
+    val userMaps: StateFlow<List<MapLayer>> = _userMaps.asStateFlow()
+
+    fun setUserMaps(layers: List<MapLayer>) {
+        require(layers.all { it.isUserMap }) { "Only user maps can be added" }
+        _userMaps.value = layers
+    }
+
+    /**
+     * Drawing order, bottom to top: the user's base maps after ours, and their overlays above ours
+     * but under the trail lines.
+     */
+    val all: List<MapLayer>
+        get() {
+            val user = _userMaps.value
+            return listOf(OUTDOORS, TOPO, AERIAL) + user.filter { it.kind == LayerKind.BASE } +
+                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS
+        }
+    val bases: List<MapLayer> get() = all.filter { it.kind == LayerKind.BASE }
+    val overlays: List<MapLayer> get() = all.filter { it.kind == LayerKind.OVERLAY }
 
     val DEFAULT_SELECTION = LayerSelection(TOPO.id, setOf(TRAILS.id))
 

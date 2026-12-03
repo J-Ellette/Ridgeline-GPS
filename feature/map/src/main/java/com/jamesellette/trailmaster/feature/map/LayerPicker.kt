@@ -6,6 +6,24 @@
  */
 package com.jamesellette.trailmaster.feature.map
 
+import java.io.File
+import com.jamesellette.trailmaster.core.data.usermaps.UserMap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
+import android.text.format.Formatter
+import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -106,6 +124,24 @@ internal val MapLayer.ui: LayerUi
         else -> error("No UI for layer $id")
     }
 
+/** A layer's name: the user's name for a map they added, else ours. */
+@Composable
+internal fun layerName(layer: MapLayer): String = layer.userName ?: stringResource(layer.ui.name)
+
+@Composable
+private fun layerDescription(layer: MapLayer): String =
+    if (layer.isUserMap) stringResource(R.string.layer_user_description) else stringResource(layer.ui.description)
+
+/** The "Your maps" part of the layer switcher (Session 14B): MBTiles maps the user added. */
+internal class UserMapControls(
+    val maps: List<UserMap>,
+    val preview: (String) -> File?,
+    val adding: Boolean,
+    val onAdd: () -> Unit,
+    val onRemove: (UserMap) -> Unit,
+    val onSetOverlay: (UserMap, Boolean) -> Unit,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LayerPickerSheet(
@@ -114,13 +150,18 @@ internal fun LayerPickerSheet(
     onToggleOverlay: (String) -> Unit,
     onDismiss: () -> Unit,
     tier: AccessTier = AccessTier.FREE,
+    userMaps: UserMapControls? = null,
 ) {
+    // Maps added or removed while the sheet is open appear at once.
+    val registered by MapLayers.userMaps.collectAsState()
+    val preview: (String) -> File? = userMaps?.preview ?: { null }
     TrailMasterBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         BottomSheetBody(title = stringResource(R.string.map_layers_title), modifier = Modifier.verticalScroll(rememberScrollState())) {
             SectionTitle(stringResource(R.string.map_layers_base))
             LayerRow(MapLayers.bases) { layer ->
                 LayerTile(
                     layer = layer,
+                    preview = preview,
                     selected = layer.id == selection.baseId,
                     locked = !layer.availableTo(tier),
                     modifier = Modifier.selectable(
@@ -135,6 +176,7 @@ internal fun LayerPickerSheet(
             LayerRow(MapLayers.overlays) { layer ->
                 LayerTile(
                     layer = layer,
+                    preview = preview,
                     selected = layer.id in selection.overlayIds,
                     locked = !layer.availableTo(tier),
                     modifier = Modifier.toggleable(
@@ -148,15 +190,70 @@ internal fun LayerPickerSheet(
             // What the selected layers are, in a sentence each.
             selection.layers.forEach { layer ->
                 Text(
-                    text = stringResource(layer.ui.name) + " — " + stringResource(layer.ui.description) +
+                    text = layerName(layer) + " — " + layerDescription(layer) +
                         (layer.bands.getOrNull(1)?.let { " " + stringResource(R.string.map_layers_scale_aware, it.showFromZoom.toInt()) } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (userMaps != null) {
+                key(registered) { UserMapsSection(userMaps) }
+            }
         }
     }
 }
+
+@Composable
+private fun UserMapsSection(controls: UserMapControls) {
+    val context = LocalContext.current
+    var removing by remember { mutableStateOf<UserMap?>(null) }
+    SectionTitle(stringResource(R.string.map_layers_your_maps))
+    Text(
+        stringResource(R.string.map_layers_your_maps_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    controls.maps.forEach { map ->
+        Row(
+            Modifier.fillMaxWidth().testTag("usermap:${map.id}"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(map.name, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.user_map_details, map.minZoom, map.maxZoom, Formatter.formatShortFileSize(context, map.bytes)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(stringResource(R.string.user_map_overlay), style = MaterialTheme.typography.labelMedium)
+            Switch(checked = map.overlay, onCheckedChange = { controls.onSetOverlay(map, it) })
+            IconButton(onClick = { removing = map }) {
+                Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.user_map_remove, map.name))
+            }
+        }
+    }
+    OutlinedButton(onClick = controls.onAdd, enabled = !controls.adding, modifier = Modifier.testTag(ADD_USER_MAP_TAG)) {
+        Text(stringResource(if (controls.adding) R.string.user_map_adding else R.string.map_layers_add_map))
+    }
+    removing?.let { map ->
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text(stringResource(R.string.user_map_remove_title, map.name)) },
+            text = { Text(stringResource(R.string.user_map_remove_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    controls.onRemove(map)
+                    removing = null
+                }) { Text(stringResource(R.string.user_map_remove_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.user_map_cancel)) } },
+        )
+    }
+}
+
+const val ADD_USER_MAP_TAG = "add-user-map"
 
 @Composable
 private fun SectionTitle(text: String) {
@@ -179,7 +276,13 @@ private fun LayerRow(layers: List<MapLayer>, tile: @Composable (MapLayer) -> Uni
 private const val TILES_PER_ROW = 3
 
 @Composable
-private fun LayerTile(layer: MapLayer, selected: Boolean, locked: Boolean = false, modifier: Modifier = Modifier) {
+private fun LayerTile(
+    layer: MapLayer,
+    selected: Boolean,
+    locked: Boolean = false,
+    preview: (String) -> File? = { null },
+    modifier: Modifier = Modifier,
+) {
     val shape = MaterialTheme.shapes.medium
     Column(
         modifier = modifier.testTag(layerTag(layer.id)).padding(vertical = Spacing.xs),
@@ -187,8 +290,18 @@ private fun LayerTile(layer: MapLayer, selected: Boolean, locked: Boolean = fals
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         Box {
+            val userPreview = if (layer.isUserMap) {
+                val file = preview(layer.id)
+                remember(file) { file?.let { BitmapFactory.decodeFile(it.path)?.asImageBitmap() } }
+            } else {
+                null
+            }
             Image(
-                painter = painterResource(layer.ui.preview),
+                painter = when {
+                    userPreview != null -> BitmapPainter(userPreview)
+                    layer.isUserMap -> painterResource(R.drawable.map_layer_preview_usgs_topo)
+                    else -> painterResource(layer.ui.preview)
+                },
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -213,7 +326,7 @@ private fun LayerTile(layer: MapLayer, selected: Boolean, locked: Boolean = fals
             }
         }
         Text(
-            if (locked) stringResource(R.string.map_layer_locked, stringResource(layer.ui.name)) else stringResource(layer.ui.name),
+            if (locked) stringResource(R.string.map_layer_locked, layerName(layer)) else layerName(layer),
             style = MaterialTheme.typography.labelLarge,
             color = when {
                 locked -> MaterialTheme.colorScheme.onSurfaceVariant

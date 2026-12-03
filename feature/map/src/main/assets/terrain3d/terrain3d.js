@@ -22,6 +22,7 @@ let fly = null;     // { elapsed, duration, speed, playing, bearing, lastFrame, 
 const EMPTY = { type: 'FeatureCollection', features: [] };
 let routeData = EMPTY; // what the route source shows; carried into every new style
 let flyZoom = FLY_ZOOM; // the flyover's zoom: the user can pinch it closer or farther, and it's kept
+let dot = null;          // the flyover's position on the trail, a marker that sits on the terrain
 const clampFlyZoom = z => Math.max(FLY_MIN_ZOOM, Math.min(FLY_MAX_ZOOM, z));
 
 // --- Geometry -------------------------------------------------------------------------------
@@ -66,6 +67,19 @@ function pointAt(distanceM) {
 /** Shortest signed turn from bearing a to b, in degrees (-180..180]. */
 const turn = (a, b) => ((b - a + 540) % 360) - 180;
 
+/** Puts the dot at [distanceM] along the route (creating it the first time). */
+function showDot(distanceM) {
+  if (!map || !route) return;
+  if (!dot) {
+    const el = document.createElement('div');
+    el.className = 'fly-dot';
+    dot = new maplibregl.Marker({ element: el });
+  }
+  dot.setLngLat(pointAt(distanceM)).addTo(map);
+}
+
+function hideDot() { dot?.remove(); }
+
 // --- Flyover --------------------------------------------------------------------------------
 
 function cameraAt(distanceM) {
@@ -85,6 +99,7 @@ function frame(now) {
   const { center, heading } = cameraAt(progress * route.total);
   fly.bearing = (fly.bearing + turn(fly.bearing, heading) * Math.min(1, (dt * fly.speed) / TURN_RATE_MS) + 360) % 360;
   map.jumpTo({ center, bearing: fly.bearing, pitch: FLY_PITCH, zoom: flyZoom });
+  showDot(progress * route.total);
 
   if (progress >= 1) {
     fly.playing = false;
@@ -151,6 +166,7 @@ window.ridgeline = {
     const bounds = route.coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(route.coords[0], route.coords[0]));
     const start = bearing(route.coords[0], pointAt(Math.min(route.total, LOOK_AHEAD_M)));
     map.fitBounds(bounds, { padding: 80, pitch: 55, bearing: start, duration: 1200, maxZoom: 15 });
+    showDot(0);
     send('onFlyover', 0, false);
   },
 
@@ -160,6 +176,7 @@ window.ridgeline = {
     fly = null;
     routeData = EMPTY;
     map?.getSource('route')?.setData(routeData);
+    hideDot();
   },
 
   /** Plays the flyover from where it stopped (or the start), at speed × normal pace. */
@@ -174,6 +191,7 @@ window.ridgeline = {
         playing: false,
         bearing: heading,
       };
+      showDot(0);
       // Swoop down to the start before setting off.
       map.easeTo({ center: route.coords[0], zoom: flyZoom, pitch: FLY_PITCH, bearing: heading, duration: 1500 });
       map.once('moveend', () => { if (fly && !fly.playing) startFrames(); });

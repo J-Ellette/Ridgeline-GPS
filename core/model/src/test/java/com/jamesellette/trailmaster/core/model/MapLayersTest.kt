@@ -73,4 +73,35 @@ class MapLayersTest {
         val messy = LayerSelection(baseId = MapLayers.HILLSHADE.id, overlayIds = setOf("gone", MapLayers.AERIAL.id, MapLayers.TRAILS.id))
         assertEquals(LayerSelection(MapLayers.TOPO.id, setOf(MapLayers.TRAILS.id)), messy.sanitized())
     }
+
+    private fun userMap(id: String, kind: LayerKind) = MapLayer(
+        id = id, kind = kind, bands = listOf(TileBand("https://${MapLayers.USER_MAPS_HOST}/$id/{z}/{x}/{y}", maxZoom = 15)),
+        attribution = "Mine", license = LayerLicense.USER_PROVIDED, offlineAllowed = false, userName = "My $id",
+    )
+
+    @Test
+    fun userMapsJoinTheRegistryInDrawingOrder() {
+        try {
+            val base = userMap("user-base", LayerKind.BASE)
+            val overlay = userMap("user-over", LayerKind.OVERLAY)
+            MapLayers.setUserMaps(listOf(overlay, base))
+            assertEquals(listOf(MapLayers.OUTDOORS, MapLayers.TOPO, MapLayers.AERIAL, base), MapLayers.bases)
+            // Over our overlays, under the trail lines.
+            assertEquals(listOf(overlay, MapLayers.TRAILS), MapLayers.overlays.takeLast(2))
+            assertEquals(base, MapLayers.byId("user-base"))
+            assertTrue(base.isUserMap)
+            // A saved choice of a user map survives; once the map is removed it falls back.
+            val chosen = LayerSelection("user-base", setOf("user-over"))
+            assertEquals(chosen, chosen.sanitized())
+            MapLayers.setUserMaps(emptyList())
+            assertEquals(LayerSelection(MapLayers.TOPO.id, emptySet()), chosen.sanitized())
+        } finally {
+            MapLayers.setUserMaps(emptyList())
+        }
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun onlyUserMapsCanBeAdded() {
+        MapLayers.setUserMaps(listOf(MapLayers.TOPO))
+    }
 }

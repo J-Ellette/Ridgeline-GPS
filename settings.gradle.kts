@@ -24,6 +24,7 @@ include(
     ":core:location",
     ":core:ui",
     ":core:interop",
+    ":core:integration",
     ":feature:map",
     ":feature:trails",
     ":feature:planner",

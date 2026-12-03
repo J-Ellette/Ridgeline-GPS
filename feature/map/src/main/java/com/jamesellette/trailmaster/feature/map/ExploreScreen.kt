@@ -6,6 +6,8 @@
  */
 package com.jamesellette.trailmaster.feature.map
 
+import android.widget.Toast
+import android.provider.OpenableColumns
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -127,6 +129,20 @@ fun ExploreScreen(
     var access by remember { mutableStateOf(context.locationAccess()) }
     var showAttribution by remember { mutableStateOf(false) }
     var showLayers by remember { mutableStateOf(false) }
+    // MBTiles maps (Session 14B): pick a file, then show where it is.
+    val userMaps by viewModel.userMaps.collectAsStateWithLifecycle()
+    val addingMap by viewModel.addingMap.collectAsStateWithLifecycle()
+    val userMapEvent by viewModel.userMapEvents.collectAsStateWithLifecycle()
+    val pickMap = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val name = runCatching {
+                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) c.getString(0) else null
+                }
+            }.getOrNull()
+            viewModel.addUserMap(uri, name)
+        }
+    }
     // Where the camera was when this screen opened; null on a fresh start.
     val restoredCamera = remember { viewModel.camera }
 
@@ -219,7 +235,10 @@ fun ExploreScreen(
 
     val units = TrailTheme.units.unitSystem
     val appearance = TrailTheme.appearance
+    // Maps the user adds or removes change the style's layers.
+    val registeredUserMaps by MapLayers.userMaps.collectAsStateWithLifecycle()
     val styleJson = MapStyle.json(
+        layers = remember(registeredUserMaps) { MapLayers.all },
         backgroundColor = MaterialTheme.colorScheme.surfaceContainer.toHex(),
         casingColor = "#FFFFFF",
         units = units,
@@ -230,10 +249,20 @@ fun ExploreScreen(
     // Hiker POIs: their symbols go into each new style, then the POIs in view.
     val pois by viewModel.pois.collectAsStateWithLifecycle()
     val poiGroups by viewModel.poiGroups.collectAsStateWithLifecycle()
-    val hasPois by viewModel.hasPois.collectAsStateWithLifecycle()
     val selectedPoi by viewModel.selectedPoi.collectAsStateWithLifecycle()
     val poiIconPx = with(density) { 26.dp.roundToPx() }
     LaunchedEffect(style) { if (style != null) controller.addPoiImages(poiIconPx) }
+    LaunchedEffect(userMapEvent) {
+        when (val e = userMapEvent) {
+            is UserMapEvent.Added -> {
+                Toast.makeText(context, context.getString(R.string.user_map_added, e.map.name), Toast.LENGTH_SHORT).show()
+                e.map.bounds?.let { controller.showBounds(it, trailPadding) }
+            }
+            is UserMapEvent.Failed -> Toast.makeText(context, context.getString(R.string.user_map_failed, e.message), Toast.LENGTH_LONG).show()
+            null -> Unit
+        }
+        if (userMapEvent != null) viewModel.consumeUserMapEvent()
+    }
     LaunchedEffect(pois, style) { if (style != null) controller.setPoisGeoJson(poisGeoJson(pois)) }
 
     Box(modifier.fillMaxSize().testTag(EXPLORE_SCREEN_TAG)) {
@@ -285,16 +314,8 @@ fun ExploreScreen(
                     onOpenFilters = { showFilters = true },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                // Where POIs come from is explained in the Offline tab's Trails section, not over the map.
                 PoiChipRow(groups = poiGroups, onToggle = viewModel::togglePoiGroup)
-                if (!hasPois && poiGroups.isNotEmpty()) {
-                    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)) {
-                        Text(
-                            stringResource(R.string.poi_none_installed),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs),
-                        )
-                    }
-                }
                 if (access == LocationAccess.APPROXIMATE) {
                     PreciseLocationBanner(onEnable = { permissionLauncher.launch(LOCATION_PERMISSIONS) })
                 }
@@ -494,6 +515,14 @@ fun ExploreScreen(
             onToggleOverlay = viewModel::toggleOverlay,
             onDismiss = { showLayers = false },
             tier = tier,
+            userMaps = UserMapControls(
+                maps = userMaps,
+                preview = viewModel::userMapPreview,
+                adding = addingMap,
+                onAdd = { pickMap.launch(arrayOf("*/*")) },
+                onRemove = viewModel::removeUserMap,
+                onSetOverlay = viewModel::setUserMapOverlay,
+            ),
         )
     }
     if (showAttribution) {
@@ -595,6 +624,10 @@ private fun AttributionSheet(onDismiss: () -> Unit) {
     TrailMasterBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         BottomSheetBody(title = stringResource(R.string.map_attribution_title), modifier = Modifier.verticalScroll(rememberScrollState())) {
             MapLayers.all.forEach { layer ->
+                if (layer.isUserMap) {
+                    AttributionEntry(layer.userName.orEmpty(), stringResource(R.string.attribution_user_map_body, layer.attribution))
+                    return@forEach
+                }
                 val ui = layer.ui
                 val link = ui.creditLink
                 if (link != null) {

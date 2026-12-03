@@ -27,7 +27,7 @@ internal object FitFormat {
     private class MessageDef(val global: Int, val bigEndian: Boolean, val fields: List<FieldDef>, val devBytes: Int)
 
     fun read(input: InputStream): GeoFile {
-        val bytes = input.readNBytes(MAX_BYTES + 1)
+        val bytes = input.readAtMost(MAX_BYTES + 1)
         if (bytes.size > MAX_BYTES) throw GeoFormatException("The FIT file is too large")
         val segments = mutableListOf<List<TrackPoint>>()
         var segment = mutableListOf<TrackPoint>()

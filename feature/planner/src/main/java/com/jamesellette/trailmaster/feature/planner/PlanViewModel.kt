@@ -6,6 +6,10 @@
  */
 package com.jamesellette.trailmaster.feature.planner
 
+import com.jamesellette.trailmaster.core.interop.readAtMost
+import com.jamesellette.trailmaster.core.data.usermaps.UserMaps
+import com.jamesellette.trailmaster.core.data.usermaps.UserMapException
+import com.jamesellette.trailmaster.core.data.usermaps.Mbtiles
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
@@ -158,10 +162,13 @@ class LibraryItemViewModel @Inject constructor(
 sealed interface ImportState {
     data object Reading : ImportState
     data class Failed(val reason: Reason, val detail: String? = null) : ImportState {
-        enum class Reason { UNREADABLE, NOT_GPS, BAD_FILE }
+        enum class Reason { UNREADABLE, NOT_GPS, BAD_FILE, BAD_MAP }
     }
     data class Ready(val file: GeoFile, val format: GeoFormat, val duplicates: List<LikelyDuplicate>) : ImportState
     data class Saved(val counts: ImportCounts) : ImportState
+
+    /** The file was an MBTiles map, added to the map layers (Session 14B). */
+    data class MapAdded(val name: String) : ImportState
 }
 
 @HiltViewModel
@@ -169,8 +176,9 @@ class ImportViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val library: LibraryRepository,
     @param:ApplicationContext private val context: Context,
-    preferences: UserPreferencesRepository,
+    private val preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
+    private val userMaps: UserMaps,
 ) : ViewModel() {
     private val uri = Uri.parse(checkNotNull(savedState.get<String>(URI_KEY)))
 
@@ -193,8 +201,11 @@ class ImportViewModel @Inject constructor(
     private suspend fun read(): ImportState = withContext(Dispatchers.IO) {
         val bytes = try {
             displayName = displayName(uri) ?: displayName
+            // An MBTiles map (a SQLite file, often far bigger than a GPS file) becomes a map layer.
+            val head = context.contentResolver.openInputStream(uri)?.use { it.readAtMost(16) }
+            if (head != null && Mbtiles.isSqlite(head)) return@withContext addMap()
             context.contentResolver.openInputStream(uri)?.use { input ->
-                val data = input.readNBytes(MAX_BYTES + 1)
+                val data = input.readAtMost(MAX_BYTES + 1)
                 if (data.size > MAX_BYTES) throw IOException("too large")
                 data
             } ?: return@withContext ImportState.Failed(ImportState.Failed.Reason.UNREADABLE)
@@ -211,6 +222,15 @@ class ImportViewModel @Inject constructor(
         } catch (e: GeoFormatException) {
             ImportState.Failed(ImportState.Failed.Reason.BAD_FILE, e.message)
         }
+    }
+
+    private suspend fun addMap(): ImportState = try {
+        val map = userMaps.add(uri, displayName)
+        // Show it straight away.
+        preferences.updateMapLayers { if (map.overlay) it.copy(overlayIds = it.overlayIds + map.id) else it.withBase(map.id) }
+        ImportState.MapAdded(map.name)
+    } catch (e: UserMapException) {
+        ImportState.Failed(ImportState.Failed.Reason.BAD_MAP, e.message)
     }
 
     private fun displayName(uri: Uri): String? = runCatching {

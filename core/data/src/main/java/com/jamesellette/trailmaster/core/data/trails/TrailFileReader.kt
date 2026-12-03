@@ -9,6 +9,7 @@ package com.jamesellette.trailmaster.core.data.trails
 import com.jamesellette.trailmaster.core.database.encodeDetails
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailAliasEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailSpeciesEntity
 import com.jamesellette.trailmaster.core.model.BoundingBox
@@ -50,6 +51,8 @@ data class TrailFileContents(
     val trailSpecies: List<TrailSpeciesEntity> = emptyList(),
     /** Hiker POIs in the region (format 2 on; older files have none). */
     val pois: List<PoiEntity> = emptyList(),
+    /** IDs of trails merged into others (copies and pieces; Session 14B), pointing at the merged trail. */
+    val aliases: List<TrailAliasEntity> = emptyList(),
 )
 
 /**
@@ -128,6 +131,7 @@ object TrailFileReader {
         val species = species(header)
         val trailSpecies = ArrayList<TrailSpeciesEntity>()
         val trails = ArrayList<TrailEntity>(count)
+        val aliases = ArrayList<TrailAliasEntity>()
         val ids = HashSet<String>(count * 2)
         var lineNumber = 1
         for (line in lines) {
@@ -144,7 +148,12 @@ object TrailFileReader {
                 continue
             }
             val trail = try {
-                trail(o, installedAt).also { trailSpecies += trailSpecies(o, it.id, species) }
+                trail(o, installedAt).also { t ->
+                    trailSpecies += trailSpecies(o, t.id, species)
+                    (o["aliases"] as? JsonArray)?.forEach { a ->
+                        (a as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { aliases += TrailAliasEntity(it, t.id) }
+                    }
+                }
             } catch (e: TrailFileException) {
                 throw TrailFileException("Trail on line $lineNumber: ${e.message}")
             }
@@ -154,7 +163,9 @@ object TrailFileReader {
         if (trails.size != count) throw TrailFileException("Expected $count trails, found ${trails.size}")
         if (poiLines != poiCount) throw TrailFileException("Expected $poiCount POIs, found $poiLines")
         val listed = trailSpecies.mapTo(HashSet()) { it.scientificName }
-        return TrailFileContents(trails, species.filter { it.scientificName in listed }, trailSpecies, pois)
+        // An ID that's a trail in its own right in this file isn't an alias.
+        val realAliases = aliases.filter { it.aliasId !in ids }.distinctBy { it.aliasId }
+        return TrailFileContents(trails, species.filter { it.scientificName in listed }, trailSpecies, pois, realAliases)
     }
 
     /** The header's species list: [[scientific name, English name or null, group], ...]. */

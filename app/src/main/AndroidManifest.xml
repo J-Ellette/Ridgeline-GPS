@@ -46,6 +46,9 @@
                 <data android:mimeType="application/vnd.ant.fit" />
                 <data android:mimeType="application/vnd.garmin.tcx+xml" />
                 <data android:mimeType="application/octet-stream" />
+                <!-- MBTiles maps (Session 14B) -->
+                <data android:mimeType="application/vnd.sqlite3" />
+                <data android:mimeType="application/x-sqlite3" />
                 <data android:mimeType="application/xml" />
                 <data android:mimeType="text/xml" />
             </intent-filter>
@@ -61,6 +64,9 @@
                 <data android:mimeType="application/vnd.ant.fit" />
                 <data android:mimeType="application/vnd.garmin.tcx+xml" />
                 <data android:mimeType="application/octet-stream" />
+                <!-- MBTiles maps (Session 14B) -->
+                <data android:mimeType="application/vnd.sqlite3" />
+                <data android:mimeType="application/x-sqlite3" />
                 <data android:mimeType="application/xml" />
                 <data android:mimeType="text/xml" />
             </intent-filter>

@@ -111,6 +111,7 @@ sentry {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:database"))
+    implementation(project(":core:integration"))
     implementation(project(":core:location"))
     implementation(project(":core:model"))
     implementation(project(":core:ui"))

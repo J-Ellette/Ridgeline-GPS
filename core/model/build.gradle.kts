@@ -7,5 +7,7 @@ kotlin {
 }
 
 dependencies {
+    // StateFlow for the layer registry's user-added maps (Session 14B).
+    api(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit)
 }

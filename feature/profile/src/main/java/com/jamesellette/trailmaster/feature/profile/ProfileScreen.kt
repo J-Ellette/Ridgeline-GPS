@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.profile
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,6 +48,7 @@ const val PROFILE_SCREEN_TAG = "screen:profile"
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
+    onConnectedApps: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -55,6 +57,7 @@ fun ProfileScreen(
         onUnitSystem = viewModel::setUnitSystem,
         onThemeMode = viewModel::setThemeMode,
         onHighContrast = viewModel::setHighContrast,
+        onConnectedApps = onConnectedApps,
         modifier = modifier,
     )
 }
@@ -66,6 +69,7 @@ internal fun ProfileContent(
     onThemeMode: (ThemeMode) -> Unit,
     onHighContrast: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onConnectedApps: () -> Unit = {},
 ) {
     val units = TrailTheme.units
     Column(
@@ -139,8 +143,31 @@ internal fun ProfileContent(
             }
             Switch(checked = state.preferences.highContrast, onCheckedChange = null)
         }
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
+
+        SectionHeader(stringResource(R.string.profile_accounts))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = TouchTarget.large)
+                .clickable(onClick = onConnectedApps)
+                .testTag(CONNECTED_APPS_ROW_TAG)
+                .padding(horizontal = Spacing.l),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.connected_apps_title), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.connected_apps_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
+
+const val CONNECTED_APPS_ROW_TAG = "profile:connected-apps"
 
 @Composable
 private fun SectionHeader(text: String) {

@@ -183,6 +183,7 @@ class TrailRegionWorker @AssistedInject constructor(
                 contents.species,
                 contents.trailSpecies,
                 contents.pois,
+                contents.aliases,
             )
             Result.success()
         } catch (e: IOException) {

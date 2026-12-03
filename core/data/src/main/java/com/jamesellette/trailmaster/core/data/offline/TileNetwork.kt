@@ -7,6 +7,8 @@
 package com.jamesellette.trailmaster.core.data.offline
 
 import android.content.Context
+import com.jamesellette.trailmaster.core.data.usermaps.UserMapInterceptor
+import com.jamesellette.trailmaster.core.data.usermaps.UserMaps
 import com.jamesellette.trailmaster.core.data.vectormap.VectorMapArchives
 import com.jamesellette.trailmaster.core.data.vectormap.VectorTileInterceptor
 import com.jamesellette.trailmaster.core.database.OfflineTileDao
@@ -41,6 +43,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 class TileNetwork @Inject constructor(
     @ApplicationContext context: Context,
     tiles: OfflineTileDao,
+    userMaps: UserMaps,
 ) {
     private val userAgent = UserAgentInterceptor()
 
@@ -55,6 +58,7 @@ class TileNetwork @Inject constructor(
     private val historicArchives = VectorMapArchives(context, rangeClient, VectorMapArchives.HISTORIC)
     private val vectorTiles = VectorTileInterceptor(archives)
     private val historicTiles = VectorTileInterceptor(historicArchives, MapLayers.HISTORIC_HOST, VectorTileInterceptor.WEBP)
+    private val userMapTiles = UserMapInterceptor(userMaps)
 
     /** The Ridgeline Outdoors map version on our host. Blocking (may read the manifest): call off the main thread. */
     fun outdoorsMapVersion(): String? = archives.version()
@@ -77,6 +81,7 @@ class TileNetwork @Inject constructor(
         // MapLibre's own client allows 20 requests per host; OkHttp's default of 5 starves tile loading.
         .dispatcher(Dispatcher().apply { maxRequestsPerHost = 20 })
         .cache(Cache(File(context.cacheDir, "map-http"), CACHE_BYTES))
+        .addInterceptor(userMapTiles)
         .addInterceptor(OfflineFirstInterceptor(tiles))
         .addInterceptor(vectorTiles)
         .addInterceptor(historicTiles)

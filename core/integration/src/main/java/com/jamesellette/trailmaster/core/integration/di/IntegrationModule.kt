@@ -1,0 +1,44 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.core.integration.di
+
+import com.jamesellette.trailmaster.core.integration.IntegrationProvider
+import com.jamesellette.trailmaster.core.integration.KeystoreSecretBox
+import com.jamesellette.trailmaster.core.integration.SecretBox
+import com.jamesellette.trailmaster.core.integration.SyncScheduler
+import com.jamesellette.trailmaster.core.integration.TestServiceProvider
+import com.jamesellette.trailmaster.core.integration.WorkManagerSyncScheduler
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+import dagger.multibindings.Multibinds
+
+/**
+ * Connected apps. Each provider is added to the set here; [com.jamesellette.trailmaster.core.integration.Providers]
+ * keeps out of release builds any whose terms haven't been checked, and the debug-only test service.
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class IntegrationModule {
+    @Multibinds
+    abstract fun providers(): Set<IntegrationProvider>
+
+    @Binds
+    @IntoSet
+    abstract fun testService(provider: TestServiceProvider): IntegrationProvider
+
+    @Binds
+    abstract fun scheduler(scheduler: WorkManagerSyncScheduler): SyncScheduler
+
+    companion object {
+        @Provides
+        fun secretBox(): SecretBox = KeystoreSecretBox()
+    }
+}

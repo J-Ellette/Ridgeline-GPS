@@ -37,7 +37,9 @@
     <string name="import_title">Import</string>
     <string name="import_reading">Reading the file…</string>
     <string name="import_error">Couldn\'t import this file: %1$s</string>
-    <string name="import_not_gps">This doesn\'t look like a GPS file. Ridgeline GPS reads GPX, KML, KMZ, GeoJSON, FIT and TCX.</string>
+    <string name="import_not_gps">This doesn\'t look like a GPS file. Ridgeline GPS reads GPX, KML, KMZ, GeoJSON, FIT and TCX, and MBTiles maps.</string>
+    <string name="import_map_added">Map added: %1$s. It\'s in the map layers.</string>
+    <string name="import_map_error">Couldn\'t add this map: %1$s</string>
     <string name="import_unreadable">Couldn\'t open the file. Try saving it to your phone first, then import it from Plan.</string>
     <plurals name="import_tracks">
         <item quantity="one">%1$d track</item>

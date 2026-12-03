@@ -40,6 +40,7 @@ object DatabaseModule {
     @Provides fun recordingDao(db: TrailMasterDatabase) = db.recordingDao()
     @Provides fun offlineRegionDao(db: TrailMasterDatabase) = db.offlineRegionDao()
     @Provides fun hazardDao(db: TrailMasterDatabase) = db.hazardDao()
+    @Provides fun integrationDao(db: TrailMasterDatabase) = db.integrationDao()
 
     @Provides
     @Singleton

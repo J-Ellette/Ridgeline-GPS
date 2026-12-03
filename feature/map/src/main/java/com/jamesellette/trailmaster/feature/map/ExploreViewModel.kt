@@ -6,6 +6,11 @@
  */
 package com.jamesellette.trailmaster.feature.map
 
+import com.jamesellette.trailmaster.core.model.MapLayers
+import com.jamesellette.trailmaster.core.data.usermaps.UserMaps
+import com.jamesellette.trailmaster.core.data.usermaps.UserMapException
+import com.jamesellette.trailmaster.core.data.usermaps.UserMap
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -65,6 +70,7 @@ class ExploreViewModel @Inject constructor(
     entitlements: EntitlementRepository,
     private val tileNetwork: TileNetwork,
     private val savedState: SavedStateHandle,
+    private val userMapStore: UserMaps,
 ) : ViewModel() {
 
     private val visibleBounds = MutableStateFlow<BoundingBox?>(null)
@@ -166,9 +172,6 @@ class ExploreViewModel @Inject constructor(
         viewModelScope.launch { preferences.updatePoiGroups { if (group in it) it - group else it + group } }
     }
 
-    /** Whether any POIs are on the phone (the chips explain how to get some when there are none). */
-    val hasPois: StateFlow<Boolean> = poiRepository.observePoiCount().map { it > 0 }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     /** POIs in and around the view for the chips that are on; none when zoomed out too far to be useful. */
     val pois: StateFlow<List<Poi>> = combine(visibleBounds.filterNotNull().debounce(250), zoom, poiGroups) { b, z, g -> Triple(b, z, g) }
@@ -248,6 +251,74 @@ class ExploreViewModel @Inject constructor(
     fun confirmArea(bounds: BoundingBox, name: String) {
         offline.setDraft(OfflineDraft(name, OfflineArea.Rectangle(bounds)))
         offline.setSelectingArea(false)
+    }
+
+    /** MBTiles maps the user added (Session 14B). */
+    val userMaps: StateFlow<List<UserMap>> = MapLayers.userMaps.map { userMapStore.all() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), userMapStore.all())
+
+    private val _addingMap = MutableStateFlow(false)
+    val addingMap: StateFlow<Boolean> = _addingMap.asStateFlow()
+
+    /** The result of adding a map: shown once, then cleared. */
+    private val _userMapEvents = MutableStateFlow<UserMapEvent?>(null)
+    val userMapEvents: StateFlow<UserMapEvent?> = _userMapEvents.asStateFlow()
+
+    fun consumeUserMapEvent() {
+        _userMapEvents.value = null
+    }
+
+    fun userMapPreview(id: String) = userMapStore.preview(id)
+
+    /** Adds an MBTiles file as a map and turns it on. */
+    fun addUserMap(uri: Uri, displayName: String?) {
+        if (_addingMap.value) return
+        _addingMap.value = true
+        viewModelScope.launch {
+            _userMapEvents.value = try {
+                val map = userMapStore.add(uri, displayName)
+                updateLayers { if (map.overlay) it.copy(overlayIds = it.overlayIds + map.id) else it.withBase(map.id) }
+                UserMapEvent.Added(map)
+            } catch (e: UserMapException) {
+                UserMapEvent.Failed(e.message.orEmpty())
+            } catch (e: java.io.IOException) {
+                UserMapEvent.Failed(e.message.orEmpty())
+            } finally {
+                _addingMap.value = false
+            }
+        }
+    }
+
+    /** Deletes a map the user added; if it was showing, the default base map takes its place. */
+    fun removeUserMap(map: UserMap) {
+        viewModelScope.launch {
+            preferences.updateMapLayers {
+                LayerSelection(
+                    baseId = if (it.baseId == map.id) MapLayers.DEFAULT_SELECTION.baseId else it.baseId,
+                    overlayIds = it.overlayIds - map.id,
+                )
+            }
+            userMapStore.remove(map.id)
+        }
+    }
+
+    /** Moves a map between the base maps and the overlays, keeping it on if it was. */
+    fun setUserMapOverlay(map: UserMap, overlay: Boolean) {
+        viewModelScope.launch {
+            val shown = layers.value?.let { it.baseId == map.id || map.id in it.overlayIds } == true
+            preferences.updateMapLayers {
+                val cleared = LayerSelection(
+                    baseId = if (it.baseId == map.id) MapLayers.DEFAULT_SELECTION.baseId else it.baseId,
+                    overlayIds = it.overlayIds - map.id,
+                )
+                when {
+                    !shown -> cleared
+                    overlay -> cleared.copy(overlayIds = cleared.overlayIds + map.id)
+                    else -> cleared.withBase(map.id)
+                }
+            }
+            userMapStore.setOverlay(map.id, overlay)
+        }
     }
 
     fun selectBase(id: String) = updateLayers { it.withBase(id) }
@@ -331,4 +402,10 @@ internal fun BoundingBox.grown(fraction: Double): BoundingBox {
     val dLat = (north - south) * fraction
     val dLon = (east - west) * fraction
     return BoundingBox((south - dLat).coerceAtLeast(-90.0), (west - dLon).coerceAtLeast(-180.0), (north + dLat).coerceAtMost(90.0), (east + dLon).coerceAtMost(180.0))
+}
+
+/** What happened when the user added a map file. */
+sealed interface UserMapEvent {
+    data class Added(val map: UserMap) : UserMapEvent
+    data class Failed(val message: String) : UserMapEvent
 }

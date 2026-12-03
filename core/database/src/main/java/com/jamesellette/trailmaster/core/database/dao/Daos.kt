@@ -52,7 +52,8 @@ interface TrailDao {
     @Upsert
     suspend fun upsert(trails: List<TrailEntity>)
 
-    @Query("SELECT * FROM trails WHERE id = :id")
+    /** The trail, or the one a newer trail file merged it into (its ID is then an alias). */
+    @Query("SELECT * FROM trails WHERE id = :id OR id = (SELECT trail_id FROM trail_aliases WHERE alias_id = :id) ORDER BY id = :id DESC LIMIT 1")
     fun observe(id: String): Flow<TrailEntity?>
 
     @Query("SELECT COUNT(*) FROM trails")

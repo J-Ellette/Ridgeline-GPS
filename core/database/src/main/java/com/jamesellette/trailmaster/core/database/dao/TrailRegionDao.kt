@@ -14,6 +14,7 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailAliasEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailRegionMemberEntity
@@ -47,8 +48,13 @@ abstract class TrailRegionDao {
         species: List<SpeciesEntity> = emptyList(),
         trailSpecies: List<TrailSpeciesEntity> = emptyList(),
         pois: List<PoiEntity> = emptyList(),
+        aliases: List<TrailAliasEntity> = emptyList(),
     ) {
         val previous = memberIds(region.code).toHashSet()
+        // Trails the file merged into others: saved lists and offline maps follow them to the merged trail.
+        aliases.chunked(CHUNK).forEach { upsertAliases(it) }
+        moveSavedToAliasTargets()
+        moveOfflineToAliasTargets()
         trails.chunked(CHUNK).forEach { upsertTrails(it) }
         species.chunked(CHUNK).forEach { upsertSpecies(it) }
         trails.chunked(CHUNK).forEach { chunk -> clearTrailSpecies(chunk.map { it.id }) }
@@ -61,6 +67,7 @@ abstract class TrailRegionDao {
         deletePois(region.code)
         pois.chunked(CHUNK).forEach { upsertPois(it) }
         upsertRegion(region)
+        deleteDanglingAliases()
     }
 
     @Transaction
@@ -71,7 +78,32 @@ abstract class TrailRegionDao {
         deleteOrphanSpecies()
         deletePois(code)
         deleteRegion(code)
+        deleteDanglingAliases()
     }
+
+    @Upsert
+    protected abstract suspend fun upsertAliases(aliases: List<TrailAliasEntity>)
+
+    /** Saved trails whose ID is now an alias move to the trail it points to (once, if saved under both). */
+    @Query(
+        """
+        UPDATE OR REPLACE saved_trails SET trail_id = (SELECT trail_id FROM trail_aliases WHERE alias_id = saved_trails.trail_id)
+        WHERE trail_id IN (SELECT alias_id FROM trail_aliases)
+        """,
+    )
+    protected abstract suspend fun moveSavedToAliasTargets()
+
+    @Query(
+        """
+        UPDATE offline_regions SET trail_id = (SELECT trail_id FROM trail_aliases WHERE alias_id = offline_regions.trail_id)
+        WHERE trail_id IN (SELECT alias_id FROM trail_aliases)
+        """,
+    )
+    protected abstract suspend fun moveOfflineToAliasTargets()
+
+    /** Aliases pointing at trails that are no longer on the phone. */
+    @Query("DELETE FROM trail_aliases WHERE trail_id NOT IN (SELECT id FROM trails)")
+    protected abstract suspend fun deleteDanglingAliases()
 
     /** Species lists of trails that are gone, then species no trail lists. */
     protected open suspend fun deleteOrphanSpecies() {

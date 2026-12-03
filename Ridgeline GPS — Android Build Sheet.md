@@ -40,6 +40,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 12B. Long-distance routes | ✅ Done (Dec 2, 2026), emulator-verified | AT, PCT, CDT, John Muir Trail and Long Trail in one 1.2 MB file (Offline tab), joined from OSM sections and checked against USGS (83–97% match); route pages with stages to split, join, reverse, fly over and download; pinch-to-zoom during flyovers. Permits deferred. Room v8. APK: `dist\session-12b-debug.apk`. |
 | 13. Hiker POIs | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | 357,640 POIs from OSM in the state trail files (format 2): water, springs, campsites, shelters, lookouts, ranger stations, trailheads, viewpoints, peaks, towns, lodging, toilets and stream crossings; chip row, drawn symbols, clusters and a detail sheet with water and food storage notes; crossings show the nearest USGS gauge (cached offline); "Along this trail" on trail pages; map downloads bring their states' trails and POIs. Room v9. APK: `dist\session-13-debug.apk`. |
 | 14A. Import and export | ✅ Done (Dec 2, 2026), emulator-verified | `:core:interop` reads and writes GPX, KML, KMZ and GeoJSON, reads FIT and TCX, writes CSV stats, with a tested format matrix; import by Open with, Share or the Plan tab, with a map preview, duplicate warnings and all-or-nothing saving; the Plan tab lists routes, recordings and places; export from routes, recordings, trail pages and long-distance stages; switching guide; offline POI search. Integration framework, MBTiles and trail clean-up move to 14B. Room v10. APK: `dist\session-14a-debug.apk`. |
+| 14B. Integration framework, MBTiles and trail clean-up | ✅ Done (Dec 3, 2026), emulator-verified | MBTiles raster maps as layers (picker or Open with; offline; Your maps list); `:core:integration` with providers, consent records, Keystore-encrypted sign-ins, a WorkManager sync queue and duplicate detection, plus a debug test service; Profile → Connected apps; trail copies and split pieces merged in the pipeline with aliases for old IDs (all 51 states rebuilt and published, 12,382 merged); flyover position dot; POI banner moved off the Explore map. Room v11. Wanderer deferred. APK: `dist\session-14b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -956,19 +957,89 @@ Session 14 was split in two (Dec 2, 2026): 14A is files in and out; 14B is the i
 
 **Goal:** the base that every connected service plugs into, your own maps, and tidier trail data.
 
-- [ ] MBTiles import as a custom offline map layer, added to the Session 6 layer registry
-- [ ] `:core:integration` framework:
+- [x] MBTiles import as a custom offline map layer, added to the Session 6 layer registry
+- [x] `:core:integration` framework:
   - an `IntegrationProvider` interface (ID, capabilities, connect, disconnect, sync) and an Integration Manager
   - a consent record per provider, encrypted credential storage (Android Keystore)
   - a WorkManager sync queue that retries when connectivity returns
   - duplicate-activity detection
-- [ ] Profile → **Connected apps** screen: every provider is off by default and switched on separately
-- [ ] Optional, low priority: a Wanderer provider (open-source self-hosted trail catalogue) to sync trails and GPX with a user's own Wanderer server through its REST API. Talk to it only through the API: Wanderer is AGPL-3.0, so none of its code goes into the app.
-- [ ] Every provider (Strava, Wanderer and the rest) has a "check this provider's terms" box ticked before it ships, as Session 21 does for avalanche.org
-- [ ] **Duplicate and split trails** (added Dec 2), from 10A's notes: in the pipeline, merge a trail mapped twice under near-identical names ("Precipice Trail" and "The Precipice Trail") and join pieces of one trail split by gaps or name changes (Angels Landing's two halves), keeping the old IDs pointing to the merged trail
+- [x] Profile → **Connected apps** screen: every provider is off by default and switched on separately
+- [ ] Optional, low priority (deferred, see below): a Wanderer provider (open-source self-hosted trail catalogue) to sync trails and GPX with a user's own Wanderer server through its REST API. Talk to it only through the API: Wanderer is AGPL-3.0, so none of its code goes into the app.
+- [x] Every provider (Strava, Wanderer and the rest) has a "check this provider's terms" box ticked before it ships, as Session 21 does for avalanche.org
+- [x] **Duplicate and split trails** (added Dec 2), from 10A's notes: in the pipeline, merge a trail mapped twice under near-identical names ("Precipice Trail" and "The Precipice Trail") and join pieces of one trail split by gaps or name changes (Angels Landing's two halves), keeping the old IDs pointing to the merged trail
 
 **Delivers:** a tested integration framework ready for its first providers, MBTiles maps, and cleaner trail data.
 **Done when:** an MBTiles file shows as a layer offline; a test provider connects, syncs through the queue after a network outage, and disconnects cleanly; Precipice Trail and Angels Landing each appear once.
+
+- [x] **Less on the Explore map** (requested Dec 3): the "Download a state's trails in the Offline tab…" banner under the POI chips is gone; the Offline tab's Trails intro now says that each state also brings the water, campsites, shelters and other places the chips show
+- [x] **Flyover position dot** (requested Dec 3): during a 3D flyover, a dot like the "you are here" dot (blue with a white ring) shows where on the trail the flyover is; it waits at the start before Play and stays put when paused
+
+**Status:** ✅ Done (Dec 3, 2026), emulator-verified. APK: `dist\session-14b-debug.apk`.
+
+**Implemented:**
+
+- **MBTiles maps** (`core/data/usermaps`):
+  - **adding a map:** from Map layers → Your maps → "Add a map file (MBTiles)", or by opening or sharing an `.mbtiles` file into the app (the import screen recognises a SQLite file and adds it as a map). The file is copied into the app and checked:
+    - the tile format is read from the tiles themselves (PNG, JPEG or WebP); vector MBTiles are refused with a clear message, since a file carries no style to draw them with
+    - zooms are clamped to the tiles actually in the file; bounds, name, credit (HTML stripped) and base map or overlay come from the metadata
+    - a preview tile near the middle of the map is saved for the layer switcher
+  - **the layer registry** now has the user's maps alongside ours (`MapLayers.userMaps`, a StateFlow). Base maps sit after ours; overlays sit over ours but under the trail lines. Map styles rebuild when one is added or removed. Tiles are answered on the phone from `mbtiles.ridgeline.invalid`, so 2D, 3D and offline all work the same.
+  - **Your maps list:** each map has an Overlay switch (moving a showing map between base and overlay keeps it on), Remove (deletes the file; the default base map takes over if it was showing) and size and zooms. A new map is turned on and the camera moves to it. The credit line and the attribution sheet show the file's credit.
+- **`:core:integration`:**
+  - **providers:** `IntegrationProvider` covers ID, name, description, consent text and version, capabilities, connect, disconnect and sync. `Credentials` never prints its values.
+  - **terms check:** a `TermsCheck` (terms URL, date checked, summary) is the "terms checked" box; `Providers.shippable` keeps any provider without one out of release builds (tested).
+  - **`IntegrationManager`:**
+    - `connect` records the consent (with the consent text's version), stores the sign-in encrypted and queues the first sync
+    - `disconnect` tells the provider (best effort), deletes the sign-in, withdraws the consent, cancels and clears the queue, and forgets which activities were synced; hikes already brought in stay
+    - `runQueued` syncs: no connection → retried; revoked sign-in → stops and asks the user to reconnect; a refreshed sign-in is saved
+  - **duplicate activities:**
+    - an activity synced before is skipped by its provider ID
+    - one that matches a hike already on the phone (same start within a minute, similar length: the 14A rule) is noted, not added
+  - **sign-ins:** `CredentialStore` keeps each provider's sign-in as AES-256-GCM, with a key in the Android Keystore, in the no-backup folder (sign-ins don't travel in backups).
+  - **sync queue:** a unique WorkManager job per provider, which needs a network connection and backs off exponentially (`IntegrationSyncWorker`).
+  - **Room v11** (auto-migration): `integration_consents`, `sync_jobs`, `synced_activities`.
+  - **test service:** a debug-only provider. Each sync reaches our map host, so it fails with no signal like a real service, and brings in today's sample hike.
+- **Profile → Connected apps:**
+  - every provider is listed off; switching one on shows what it shares and needs Connect
+  - status shows "Waiting for a connection to sync" when offline, then the last sync time, and has a Sync now button
+  - switching off asks first, and says the hikes stay
+- **Trail clean-up** (`tools/mapbuild/dedupe.py`, run by `trails.py` for every state):
+  - **copies:** a trail lying 90% on another with a related name (the same words in order, ignoring "the", "trail" and the like) goes into it. Between same-name copies, a route relation wins, then the longer trail; otherwise the narrower name goes.
+  - **pieces:** same-name pieces within 100 m of each other that don't overlap are joined into one trail. Generic names ("Connector", "Loop", "Spur" and similar) are never joined.
+  - **aliases:** dropped IDs are written as the kept trail's `"aliases"`, an optional field (format stays 2).
+  - **in the app:** aliases go into a `trail_aliases` table (Room v11). Installing a state moves saved trails and offline trail maps from an alias to its trail. Opening an old trail ID shows the merged trail, and aliases go with their trail.
+- **Flyover dot:** a MapLibre GL JS marker styled like the location dot, which follows the terrain.
+- **Fix:** 14A's import and FIT reader used `InputStream.readNBytes` (Android 13+ only), which would crash on Android 8–12. They now use `readAtMost` from core:interop.
+- **Tests:**
+  - `MbtilesTest` (formats, vector refusal, metadata, TMS rows)
+  - `MapLayersTest` (user maps in drawing order, saved choices)
+  - `DaoTest` (aliases move saved trails; disconnect clears the queue)
+  - `MigrationTest` 10→11
+  - `IntegrationManagerTest` (off by default; connect; a sync that fails offline stays queued then succeeds; no duplicates; disconnect; revoked sign-in; the WorkManager queue waits for the network and runs when it returns; release builds offer only checked providers; sign-ins stored sealed)
+  - `tools/mapbuild/test_dedupe.py` (copies, related names, joined pieces, separate trails, generic names)
+  - 186 unit tests pass, plus 6 Python tests
+
+**Build notes:**
+
+- **Emulator checks (Dec 3):**
+  - **MBTiles:** a test grid MBTiles (74 tiles, zoom 10–15 over Boulder) added from the picker came in as an overlay, turned on and showed in flight mode, each tile labelled with its zoom/column/row, with its credit on the map. Removing it deleted the file and took it off the map.
+  - **Connected apps:**
+    - **in flight mode:** connecting the test service showed "Waiting for a connection to sync"
+    - **back online:** turning flight mode off ran the queued sync by itself, and "Test hike 2026-12-03" (1.3 mi, 40 min) appeared under Recordings
+    - **Sync now:** didn't add it twice
+    - **disconnecting:** removed the encrypted sign-in file
+  - **Flyover:** the dot moved along Mount Sanitas during the flyover.
+- **Trail clean-up across the US** (rebuild of Dec 3, version 2026-12-03):
+  - **Maine:** 3,441 trails → 3,326; the Precipice Trail is kept as its route relation, with "The Precipice Trail" (w128538064) as an alias.
+  - **Utah:** 4,550 → 4,178; Angels Landing appears once, inside "Angels Landing Trail--West Rim Trail", with the short "Angels Landing Trail" path as its alias.
+  - **elsewhere:** Colorado 815 merged, California 1,050, Arizona 487.
+  - **across the US:** 134,309 trails after 12,382 copies and pieces were merged.
+  - **published:** all 51 states went to R2 as version 2026-12-03 (approved Dec 3). On the emulator, Colorado offered the update; Maine downloaded with 3,326 trails, and searching "precipice" lists the Precipice Trail once.
+- **Not tested on the emulator:**
+  - opening an `.mbtiles` through "Open with" (same code as the picker)
+  - a 512-pixel or JPEG MBTiles from a real tool (the unit tests cover formats)
+- **Deferred:** the Wanderer provider (optional) waits for the first real providers (Strava with Session 19's health features, or when a Wanderer server is available to test against). The framework is ready for it: a provider class, a `TermsCheck`, and binding it into the set.
+- **During testing:** the emulator showed "isn't responding" while the US trail rebuild was using the computer's CPU. The trace showed the app's main thread answering Android's own assist request, not stuck in app code.
 
 ## Phase 4: Route planner (Sessions 15–17B)
 
@@ -1024,13 +1095,14 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 - [ ] "Generate a Hike" from the Explore menu, a POI's sheet, a trail page and a long-press on the map: start from my location, a search result or a point picked on the map
 - [ ] A length slider (e.g. 1 to 25 mi, in the user's units) that rebuilds the loop as it moves, showing length and estimated time at each end of the slider and for the current loop
 - [ ] Loops built by the Session 15 router (BRouter round trips), preferring trails, paths and quiet roads near trails, and roads where there's nothing else; several different loops for the same length ("Try another")
+- [ ] **Reach a trail when one is in walking distance** (added Dec 3): whenever a trail is within reach for the chosen length, the loop always tries to walk there, follow the trail, and come back (e.g. a 4 mi loop from home with a trail 0.8 mi away: 0.8 mi there, a stretch of the trail, and back); the trail section counts toward the length, and the loop's card says which trail it uses. Only when no trail fits the length does it make a normal neighbourhood walk.
 - [ ] Activity modes sharing the same tool: hiking first; walking, running and strollers (no steps, smooth surfaces) as profiles
 - [ ] The loop's elevation profile and stats (Session 16), and the POIs along it: the Session 13 hiker POIs plus everyday ones for town walks (parks, playgrounds and sports grounds, cafés and shops, bus stops, toilets), shown on the map and in a list by distance along the loop
 - [ ] Adjust it: drag the line to add a via point and the loop re-routes
 - [ ] Save it as a route (Plan tab), share it, download its corridor for offline (Session 8), or start following it (Session 20); works offline where the routing data is downloaded
 
 **Delivers:** one-tap loop hikes of a chosen length.
-**Done when:** from a point in a city and a point near trails, the slider gives loops within ~10% of the chosen length that follow trails where they exist, with POIs along them, including in flight mode inside a downloaded area.
+**Done when:** from a point in a city and a point near trails, the slider gives loops within ~10% of the chosen length that follow trails where they exist (from a street a short walk from a trail, a long enough loop goes to the trail and along it), with POIs along them, including in flight mode inside a downloaded area.
 
 ## Phase 5: Tracking, health and safety (Sessions 18–23B)
 

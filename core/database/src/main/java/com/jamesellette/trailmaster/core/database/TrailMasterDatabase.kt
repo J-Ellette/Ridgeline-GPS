@@ -11,6 +11,11 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.jamesellette.trailmaster.core.database.dao.HazardDao
+import com.jamesellette.trailmaster.core.database.dao.IntegrationDao
+import com.jamesellette.trailmaster.core.database.entity.IntegrationConsentEntity
+import com.jamesellette.trailmaster.core.database.entity.SyncJobEntity
+import com.jamesellette.trailmaster.core.database.entity.SyncedActivityEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailAliasEntity
 import com.jamesellette.trailmaster.core.database.dao.OfflineRegionDao
 import com.jamesellette.trailmaster.core.database.dao.PoiDao
 import com.jamesellette.trailmaster.core.database.dao.RecentSearchDao
@@ -51,7 +56,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 10,
+    version = 11,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
@@ -70,6 +75,8 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         AutoMigration(from = 8, to = 9),
         // Session 14A: imported places, and track points' segment, heart rate and cadence.
         AutoMigration(from = 9, to = 10),
+        // Session 14B: trail aliases (merged copies and pieces), connected apps and their sync queue.
+        AutoMigration(from = 10, to = 11),
     ],
     entities = [
         TrailEntity::class,
@@ -93,6 +100,10 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         TrackPointEntity::class,
         OfflineRegionEntity::class,
         HazardEntity::class,
+        TrailAliasEntity::class,
+        IntegrationConsentEntity::class,
+        SyncJobEntity::class,
+        SyncedActivityEntity::class,
     ],
 )
 @TypeConverters(Converters::class)
@@ -109,6 +120,7 @@ abstract class TrailMasterDatabase : RoomDatabase() {
     abstract fun recordingDao(): RecordingDao
     abstract fun offlineRegionDao(): OfflineRegionDao
     abstract fun hazardDao(): HazardDao
+    abstract fun integrationDao(): IntegrationDao
 
     companion object {
         const val NAME = "trailmaster.db"

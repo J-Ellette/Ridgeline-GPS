@@ -6,6 +6,10 @@
  */
 package com.jamesellette.trailmaster.core.database
 
+import com.jamesellette.trailmaster.core.database.entity.SyncedActivityEntity
+import com.jamesellette.trailmaster.core.database.entity.SyncJobEntity
+import com.jamesellette.trailmaster.core.database.entity.IntegrationConsentEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailAliasEntity
 import com.jamesellette.trailmaster.core.model.RoutingMode
 import com.jamesellette.trailmaster.core.model.ImportCounts
 import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
@@ -625,5 +629,45 @@ class DaoTest {
         assertTrue(db.routeDao().observeAll().first().isEmpty())
         assertTrue(db.recordingDao().observeAll().first().isEmpty())
         assertEquals(listOf("Existing"), db.placeDao().observeAll().first().map { it.name })
+    }
+
+    // --- Trail aliases and connected apps (Session 14B) ---
+
+    @Test
+    fun trailAliases_savedTrailsFollowTheMergedTrailAndOldIdsStillWork() = runTest {
+        val regions = db.trailRegionDao()
+        regions.install(region("ME", "v1"), listOf(trail("r1", "Precipice Trail"), trail("w2", "The Precipice Trail")).map { it.asEntity() })
+        val saved = db.savedTrailDao()
+        saved.save(SavedTrailEntity("w2", SavedList.WISHLIST, now))
+        saved.save(SavedTrailEntity("w2", SavedList.DONE, now))
+        saved.save(SavedTrailEntity("r1", SavedList.DONE, now))
+        // The new file has one Precipice Trail; the copy's ID points to it.
+        regions.install(region("ME", "v2"), listOf(trail("r1", "Precipice Trail").asEntity()), aliases = listOf(TrailAliasEntity("w2", "r1")))
+        assertEquals(listOf("r1"), saved.observeTrails(SavedList.WISHLIST).first().map { it.id })
+        assertEquals(listOf("r1"), saved.observeTrails(SavedList.DONE).first().map { it.id })
+        // Nothing refers to the copy any more, so it's gone, and its old ID opens the merged trail.
+        assertEquals("r1", db.trailDao().observe("w2").first()?.id)
+        assertEquals("r1", db.trailDao().observe("r1").first()?.id)
+        // Removing the region drops the alias with its trail.
+        saved.remove("r1", SavedList.WISHLIST)
+        saved.remove("r1", SavedList.DONE)
+        regions.remove("ME")
+        assertNull(db.trailDao().observe("w2").first())
+    }
+
+    @Test
+    fun integrations_disconnectWithdrawsConsentAndClearsTheQueue() = runTest {
+        val dao = db.integrationDao()
+        dao.upsertConsent(IntegrationConsentEntity("strava", now, null, 1, null, null))
+        dao.insertJob(SyncJobEntity(providerId = "strava", createdAt = now))
+        dao.insertSynced(SyncedActivityEntity("strava", "123", "Hike", false, now))
+        dao.insertSynced(SyncedActivityEntity("strava", "123", "Hike again", false, now))
+        assertEquals(listOf("123"), dao.syncedIds("strava", listOf("123", "456")))
+        assertEquals(1, dao.observeJobs().first().size)
+
+        dao.disconnect("strava", now.plusSeconds(60))
+        assertEquals(now.plusSeconds(60), dao.consent("strava")?.revokedAt)
+        assertTrue(dao.jobs("strava").isEmpty())
+        assertTrue(dao.syncedIds("strava", listOf("123")).isEmpty())
     }
 }

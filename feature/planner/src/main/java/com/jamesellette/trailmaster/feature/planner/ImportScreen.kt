@@ -78,6 +78,10 @@ fun ImportScreen(
             Toast.makeText(context, context.getString(R.string.import_saved, parts.joinToString(", ")), Toast.LENGTH_LONG).show()
             onSaved()
         }
+        (state as? ImportState.MapAdded)?.let { added ->
+            Toast.makeText(context, context.getString(R.string.import_map_added, added.name), Toast.LENGTH_LONG).show()
+            onSaved()
+        }
     }
 
     Scaffold(
@@ -93,7 +97,7 @@ fun ImportScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (val s = state) {
-                ImportState.Reading, is ImportState.Saved -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                ImportState.Reading, is ImportState.Saved, is ImportState.MapAdded -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator()
                     Text(stringResource(R.string.import_reading), modifier = Modifier.padding(Spacing.m))
                 }
@@ -102,6 +106,7 @@ fun ImportScreen(
                         ImportState.Failed.Reason.UNREADABLE -> stringResource(R.string.import_unreadable)
                         ImportState.Failed.Reason.NOT_GPS -> stringResource(R.string.import_not_gps)
                         ImportState.Failed.Reason.BAD_FILE -> stringResource(R.string.import_error, s.detail.orEmpty())
+                        ImportState.Failed.Reason.BAD_MAP -> stringResource(R.string.import_map_error, s.detail.orEmpty())
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.align(Alignment.Center).padding(Spacing.xl),

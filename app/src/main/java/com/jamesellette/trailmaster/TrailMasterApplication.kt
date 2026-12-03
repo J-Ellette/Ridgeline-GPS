@@ -9,6 +9,7 @@ package com.jamesellette.trailmaster
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.jamesellette.trailmaster.core.data.usermaps.UserMaps
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -17,6 +18,8 @@ class TrailMasterApplication : Application(), Configuration.Provider {
     // WorkManager builds workers (offline downloads) through Hilt, so they get their dependencies.
     @Inject lateinit var workerFactory: HiltWorkerFactory
 
+    @Inject lateinit var userMaps: UserMaps
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -24,5 +27,7 @@ class TrailMasterApplication : Application(), Configuration.Provider {
         // Before super.onCreate() (where Hilt builds its graph) so start-up crashes are reported too.
         CrashReporting.init(this)
         super.onCreate()
+        // The user's MBTiles maps join the layer list before any screen reads the saved layer choice.
+        userMaps.load()
     }
 }

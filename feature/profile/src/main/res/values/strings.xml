@@ -14,4 +14,24 @@
 
     <string name="settings_high_contrast">High contrast</string>
     <string name="settings_high_contrast_summary">Sunlight mode: stronger colours for bright light</string>
+    <string name="profile_accounts">Accounts</string>
+    <string name="connected_apps_title">Connected apps</string>
+    <string name="connected_apps_summary">Bring hikes in from other apps and services</string>
+    <string name="connected_apps_back">Back</string>
+    <string name="connected_apps_intro">Connect other apps to bring your hikes into Ridgeline GPS. Each one is off until you turn it on, and you can disconnect at any time.</string>
+    <string name="connected_apps_none">No apps to connect yet. Strava, Garmin and others are coming.</string>
+    <string name="connected_apps_consent_title">Connect %1$s?</string>
+    <string name="connected_apps_consent_footer">Your sign-in is kept encrypted on this phone. Disconnecting deletes it.</string>
+    <string name="connected_apps_connect">Connect</string>
+    <string name="connected_apps_cancel">Cancel</string>
+    <string name="connected_apps_disconnect_title">Disconnect %1$s?</string>
+    <string name="connected_apps_disconnect_body">Your sign-in is deleted from this phone and nothing more is synced. Hikes it brought in stay in your recordings.</string>
+    <string name="connected_apps_disconnect">Disconnect</string>
+    <string name="connected_apps_sync_now">Sync now</string>
+    <string name="connected_apps_connected">Connected</string>
+    <string name="connected_apps_synced">Connected · last synced %1$s</string>
+    <string name="connected_apps_syncing">Syncing…</string>
+    <string name="connected_apps_waiting">Waiting for a connection to sync</string>
+    <string name="connected_apps_sign_in_again">Signed out: turn it off and on again to reconnect</string>
+    <string name="connected_apps_connect_failed">Couldn\'t connect. Try again when you have a signal.</string>
 </resources>

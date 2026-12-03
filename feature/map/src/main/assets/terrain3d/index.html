@@ -13,6 +13,9 @@
     #map { position: fixed; inset: 0; }
     /* The app draws its own credits and controls. */
     .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { display: none; }
+    /* Where the flyover is on the trail: drawn like the "you are here" dot on the 2D map. */
+    .fly-dot { width: 18px; height: 18px; border-radius: 50%; background: #1E88E5; border: 3px solid #FFFFFF;
+               box-shadow: 0 0 0 6px rgba(30, 136, 229, 0.25), 0 1px 4px rgba(0, 0, 0, 0.4); box-sizing: border-box; }
   </style>
 </head>
 <body>
