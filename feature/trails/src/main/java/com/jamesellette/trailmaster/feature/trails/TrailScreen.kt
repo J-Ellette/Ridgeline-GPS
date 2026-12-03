@@ -84,6 +84,7 @@ const val TRAIL_DOWNLOAD_TAG = "trail:download"
 const val TRAIL_DIRECTIONS_TAG = "trail:directions"
 const val TRAIL_FLYOVER_TAG = "trail:flyover"
 const val TRAIL_PROFILE_TAG = "trail:profile"
+const val TRAIL_PART_OF_TAG = "trail:partOf"
 
 /**
  * Everything needed to decide on a trail: where it goes, how long and steep it is, its rules,
@@ -98,6 +99,7 @@ fun TrailScreen(
     /** Open the Offline tab, where an existing download is listed. */
     onOpenOffline: () -> Unit,
     onFlyover: (Trail) -> Unit,
+    onOpenRoute: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: TrailViewModel = hiltViewModel(),
 ) {
@@ -124,7 +126,7 @@ fun TrailScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.align(Alignment.Center).padding(Spacing.xl),
                 )
-                is TrailState.Loaded -> TrailPage(s.trail, viewModel, onDownload, onOpenOffline, onFlyover)
+                is TrailState.Loaded -> TrailPage(s.trail, viewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute)
             }
         }
     }
@@ -137,12 +139,14 @@ private fun TrailPage(
     onDownload: () -> Unit,
     onOpenOffline: () -> Unit,
     onFlyover: (Trail) -> Unit,
+    onOpenRoute: (String) -> Unit,
 ) {
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     val profile by viewModel.profile.collectAsStateWithLifecycle()
     val saved by viewModel.savedLists.collectAsStateWithLifecycle()
     val download by viewModel.download.collectAsStateWithLifecycle()
     val species by viewModel.species.collectAsStateWithLifecycle()
+    val partOf by viewModel.partOf.collectAsStateWithLifecycle()
     var cursor by remember(trail.id) { mutableStateOf<GeoPoint?>(null) }
     val context = LocalContext.current
     LaunchedEffect(trail) { viewModel.loadProfile(trail) }
@@ -157,6 +161,17 @@ private fun TrailPage(
             )
         }
         item { Header(trail) }
+        if (partOf.isNotEmpty()) {
+            item {
+                Column(Modifier.padding(horizontal = Spacing.l)) {
+                    partOf.forEach { route ->
+                        FilledTonalButton(onClick = { onOpenRoute(route.id) }, modifier = Modifier.testTag(TRAIL_PART_OF_TAG)) {
+                            Text(stringResource(R.string.trail_part_of, route.name))
+                        }
+                    }
+                }
+            }
+        }
         item {
             Actions(
                 saved = saved,

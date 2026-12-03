@@ -89,6 +89,7 @@
     <string name="explore_recent">Recent searches</string>
     <string name="explore_recent_clear">Clear</string>
     <string name="explore_results_trails">Trails</string>
+    <string name="explore_results_routes">Long-distance routes</string>
     <string name="explore_results_places">Places</string>
     <string name="explore_no_results">No trails match. Places need a signal.</string>
     <string name="explore_no_results_filtered">No trails match with these filters.</string>

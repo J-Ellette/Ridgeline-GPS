@@ -787,6 +787,8 @@ def write_manifest(version: str, entries: list[dict]):
         "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
         "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails (public domain)",
     }
+    if "long_distance" in old:
+        manifest["long_distance"] = old["long_distance"]  # longdistance.py's entry, until it runs again
     path.write_text(json.dumps(manifest, indent=1))
     log(f"Manifest: {len(manifest['regions'])} regions")
 

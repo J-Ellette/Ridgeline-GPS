@@ -7,6 +7,11 @@
 package com.jamesellette.trailmaster.core.database
 
 import com.jamesellette.trailmaster.core.database.dao.RouteWithDetails
+import com.jamesellette.trailmaster.core.database.dao.LongDistanceRouteWithSections
+import com.jamesellette.trailmaster.core.database.entity.StagePlanEntity
+import com.jamesellette.trailmaster.core.model.LongDistanceRoute
+import com.jamesellette.trailmaster.core.model.RouteSection
+import com.jamesellette.trailmaster.core.model.StagePlan
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
 import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
@@ -288,3 +293,44 @@ fun TrailSpeciesRow.asModel() = TrailSpecies(
     observations = observations,
     monthBits = monthBits,
 )
+
+fun LongDistanceRouteWithSections.asModel() = LongDistanceRoute(
+    id = route.id,
+    name = route.name,
+    officialName = route.officialName,
+    lengthMeters = route.lengthMeters,
+    ascentMeters = route.ascentMeters,
+    descentMeters = route.descentMeters,
+    bounds = BoundingBox(route.south, route.west, route.north, route.east),
+    profileSpacingMeters = route.profileSpacingMeters,
+    agencyMatch = route.agencyMatch,
+    sections = sections.sortedBy { it.idx }.map { s ->
+        RouteSection(
+            index = s.idx,
+            trailId = s.trailId,
+            name = s.name,
+            lengthMeters = s.lengthMeters,
+            ascentMeters = s.ascentMeters,
+            descentMeters = s.descentMeters,
+            gapBeforeMeters = s.gapBeforeMeters,
+            geometry = PolylineCodec.decode(s.geometryPolyline),
+            profile = decodeProfile(s.profile),
+        )
+    },
+)
+
+fun StagePlanEntity.asModel() = StagePlan(
+    reversed = reversed,
+    cuts = cuts?.let { text -> text.split(',').filter { it.isNotBlank() }.map { it.toDouble() } },
+)
+
+fun StagePlan.asEntity(routeId: String) = StagePlanEntity(
+    routeId = routeId,
+    reversed = reversed,
+    cuts = cuts?.joinToString(",") { "%.1f".format(java.util.Locale.ROOT, it) },
+)
+
+/** Profiles are stored as whole metres, comma-separated. */
+fun encodeProfile(elevations: List<Double>): String = elevations.joinToString(",") { Math.round(it).toString() }
+
+fun decodeProfile(text: String): List<Double> = if (text.isEmpty()) emptyList() else text.split(',').map { it.toDouble() }

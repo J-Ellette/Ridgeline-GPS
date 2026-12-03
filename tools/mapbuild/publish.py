@@ -3,7 +3,7 @@
     python tools/mapbuild/publish.py colorado                      # uploads work/outdoors-colorado.pmtiles
     python tools/mapbuild/publish.py co --product historic         # uploads work/historic-co.pmtiles
     python tools/mapbuild/publish.py colorado --dry-run            # shows what would happen
-    python tools/mapbuild/publish.py trails --product trails       # uploads new trail files, then trails/manifest.json
+    python tools/mapbuild/publish.py trails --product trails       # uploads new trail files (and the long-distance routes file), then trails/manifest.json
     python tools/mapbuild/publish.py us --prune                    # ... then deletes superseded versions (keeps one)
     python tools/mapbuild/publish.py cache --pull                  # build caches from R2 (monthly job), --push to save
 
@@ -75,7 +75,8 @@ def publish_trails(dry_run: bool) -> None:
     manifest = json.loads(manifest_path.read_text())
     s = None if dry_run else settings()
     r2 = None if dry_run else client(s)
-    for region in manifest["regions"]:
+    # The states' files, and the long-distance routes file (longdistance.py) if there is one.
+    for region in manifest["regions"] + ([manifest["long_distance"]] if "long_distance" in manifest else []):
         key = region["path"]
         local = out / region["version"] / Path(key).name
         if not dry_run:
@@ -172,7 +173,10 @@ def main() -> None:
         if args.prune and not args.dry_run:
             s = settings()
             manifest = json.loads((HERE / "work" / "trails" / "out" / "manifest.json").read_text())
-            prune(client(s), s["R2_BUCKET"], "trails", {r["version"] for r in manifest["regions"]})
+            current = {r["version"] for r in manifest["regions"]}
+            if "long_distance" in manifest:
+                current.add(manifest["long_distance"]["version"])
+            prune(client(s), s["R2_BUCKET"], "trails", current)
         return
 
     archive = HERE / "work" / f"{args.product}-{args.region}.pmtiles"

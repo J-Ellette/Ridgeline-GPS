@@ -12,6 +12,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
+import com.jamesellette.trailmaster.core.data.repository.LongDistanceRepository
+import com.jamesellette.trailmaster.core.model.LongDistanceSummary
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.TrailRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
@@ -54,6 +56,7 @@ sealed interface ProfileState {
 class TrailViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val trails: TrailRepository,
+    longDistance: LongDistanceRepository,
     private val offline: OfflineRegionRepository,
     preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
@@ -70,6 +73,10 @@ class TrailViewModel @Inject constructor(
 
     val savedLists: StateFlow<Set<SavedList>> = trails.observeSavedLists(trailId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    /** Long-distance routes this trail is a section of. */
+    val partOf: StateFlow<List<LongDistanceSummary>> = longDistance.observeRoutesWithSection(trailId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** The newest offline download made for this trail, if any. */
     val download: StateFlow<OfflineRegion?> = offline.observeRegions()

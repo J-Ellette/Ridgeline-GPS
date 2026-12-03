@@ -10,6 +10,8 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.jamesellette.trailmaster.core.database.entity.LongDistanceRouteEntity
+import com.jamesellette.trailmaster.core.database.entity.LongDistanceSectionEntity
 import com.jamesellette.trailmaster.core.database.entity.RecentSearchEntity
 import com.jamesellette.trailmaster.core.database.entity.SavedTrailEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
@@ -28,6 +30,8 @@ import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.RecordingStatus
 import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.SavedList
+import com.jamesellette.trailmaster.core.model.StagePlan
+import com.jamesellette.trailmaster.core.model.PolylineCodec
 import com.jamesellette.trailmaster.core.model.Stage
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
@@ -317,6 +321,40 @@ class DaoTest {
         assertNotNull(db.trailDao().observe("a").first())
         assertNotNull(db.trailDao().observe("b").first())
         assertNull(db.trailDao().observe("c").first())
+    }
+
+    // --- Long-distance routes ---
+
+    private fun ldRoute(id: String, name: String) =
+        LongDistanceRouteEntity(id, name, "$name National Scenic Trail", 2000.0, 100.0, 50.0, 35.0, -83.0, 35.1, -82.9, 100.0, 0.9)
+
+    private fun ldSection(routeId: String, idx: Int, trailId: String) = LongDistanceSectionEntity(
+        routeId, idx, trailId, "Section $idx", 1000.0, 50.0, 25.0, 0.0,
+        PolylineCodec.encode(listOf(GeoPoint(35.0 + idx * 0.01, -83.0), GeoPoint(35.01 + idx * 0.01, -83.0))),
+        encodeProfile(List(11) { 1000.0 + it }),
+    )
+
+    @Test
+    fun longDistance_installReplacesRoutesAndKeepsStagePlans() = runTest {
+        val dao = db.longDistanceDao()
+        dao.install(region("US-LD", "v1"), listOf(ldRoute("at", "Appalachian Trail"), ldRoute("pct", "Pacific Crest Trail")),
+            listOf(ldSection("at", 1, "r2"), ldSection("at", 0, "r1"), ldSection("pct", 0, "r9")))
+        val at = dao.observeRoute("at").first()!!.asModel()
+        assertEquals(listOf("r1", "r2"), at.sections.map { it.trailId })
+        assertEquals(1010.0, at.sections[0].profile.last(), 1e-9)
+        assertEquals(listOf("at"), dao.observeRoutesWithSection("r2").first().map { it.id })
+        assertEquals(listOf("pct"), dao.search(listOf("crest")).first().map { it.id })
+        assertEquals(listOf("pct"), dao.search(listOf("pacific", "scenic")).first().map { it.id })
+
+        dao.savePlan(StagePlan(reversed = true, cuts = listOf(500.0, 1500.0)).asEntity("at"))
+        dao.install(region("US-LD", "v2"), listOf(ldRoute("at", "Appalachian Trail")), listOf(ldSection("at", 0, "r1")))
+        assertNull(dao.observeRoute("pct").first())
+        assertEquals(1, dao.observeRoute("at").first()!!.sections.size)
+        assertEquals("v2", db.trailRegionDao().get("US-LD")!!.version)
+        // The user's plan survives updates and removal.
+        dao.remove("US-LD")
+        assertNull(db.trailRegionDao().get("US-LD"))
+        assertEquals(StagePlan(true, listOf(500.0, 1500.0)), dao.observePlan("at").first()!!.asModel())
     }
     // --- Routes ---
 

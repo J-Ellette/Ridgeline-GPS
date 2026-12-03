@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import com.jamesellette.trailmaster.core.model.Difficulty
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.Trail
+import com.jamesellette.trailmaster.core.model.LongDistanceSummary
 import com.jamesellette.trailmaster.core.model.TrailFilter
 import com.jamesellette.trailmaster.core.model.TrailForm
 import com.jamesellette.trailmaster.core.model.UnitFormatter
@@ -219,6 +220,8 @@ internal fun ExploreSearchScreen(
     onQueryChange: (String) -> Unit,
     trails: List<Trail>,
     places: List<Place>,
+    routes: List<LongDistanceSummary>,
+    onRoute: (LongDistanceSummary) -> Unit,
     recent: List<String>,
     origin: GeoPoint?,
     filterCount: Int,
@@ -286,6 +289,12 @@ internal fun ExploreSearchScreen(
                     if (!hasTrails) item { Hint(stringResource(R.string.explore_no_trails_installed)) }
                     return@LazyColumn
                 }
+                if (routes.isNotEmpty()) {
+                    item { SectionTitle(stringResource(R.string.explore_results_routes)) }
+                    items(routes, key = { "route:${it.id}" }) { route ->
+                        SearchRow(R.drawable.ic_hiking, route.name, TrailTheme.units.distance(route.lengthMeters).toString()) { onRoute(route) }
+                    }
+                }
                 if (trails.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.explore_results_trails)) }
                     items(trails, key = { "trail:${it.id}" }) { trail ->
@@ -298,7 +307,7 @@ internal fun ExploreSearchScreen(
                         SearchRow(R.drawable.ic_place, place.name, place.detail.ifBlank { null }) { onPlace(place) }
                     }
                 }
-                if (trails.isEmpty() && places.isEmpty()) {
+                if (trails.isEmpty() && places.isEmpty() && routes.isEmpty()) {
                     item {
                         Hint(
                             when {

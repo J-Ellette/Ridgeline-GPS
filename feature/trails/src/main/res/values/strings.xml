@@ -29,6 +29,7 @@
     <string name="trail_profile_loading">Measuring elevation along the trail…</string>
     <string name="trail_profile_unavailable">The elevation profile needs a signal, or a download of this trail with elevation.</string>
     <string name="trail_profile_retry">Try again</string>
+    <string name="trail_profile_range">Low %1$s, high %2$s.</string>
     <string name="trail_profile_summary">From the start: climbs %1$s, drops %2$s. Low %3$s, high %4$s.</string>
     <string name="trail_profile_at">%1$s from the start · %2$s</string>
     <string name="trail_profile_hint">Touch the profile to see a point on the map.</string>
@@ -72,4 +73,34 @@
     <string name="trail_wildlife_less">Show fewer</string>
     <string name="trail_wildlife_note">Research-grade iNaturalist observations within 100 m of the trail (CC0 and CC BY, via GBIF). Seen nearby, not a promise either way.</string>
     <string name="trail_wildlife_add">Seen something? Add it on iNaturalist</string>
+
+    <!-- Long-distance routes (Session 12B) -->
+    <string name="trail_part_of">Part of the %1$s</string>
+    <string name="route_missing">Download the long-distance routes in the Offline tab (Trails) to see this route.</string>
+    <string name="route_summary">%1$s · climbs %2$s</string>
+    <string name="route_agency">%1$d%% of it matches the agency\'s mapped trail (USGS National Digital Trails).</string>
+    <string name="route_northbound">Northbound</string>
+    <string name="route_southbound">Southbound</string>
+    <string name="route_reverse">Reverse</string>
+    <string name="route_whole">Whole route</string>
+    <string name="route_stages">Stages</string>
+    <plurals name="route_stage_count">
+        <item quantity="one">%1$d stage</item>
+        <item quantity="other">%1$d stages</item>
+    </plurals>
+    <string name="route_stages_hint">Stages start as the route\'s sections. Split them into days or resupply legs, or join them.</string>
+    <string name="route_stage_title">Stage %1$d</string>
+    <string name="route_stage_title_named">Stage %1$d: %2$s</string>
+    <string name="route_stage_range">Mile %1$s to %2$s</string>
+    <string name="route_stage_range_km">Km %1$s to %2$s</string>
+    <string name="route_stage_stats">%1$s · ▲ %2$s ▼ %3$s</string>
+    <string name="route_stage_split">Split in two</string>
+    <string name="route_stage_merge">Join with next</string>
+    <string name="route_stage_flyover">Fly over</string>
+    <string name="route_stage_open_section">Section page</string>
+    <string name="route_stage_download">Download</string>
+    <string name="route_stages_reset">Back to the sections</string>
+    <string name="route_profile_stage">Elevation: stage %1$d</string>
+    <string name="route_credit">Route © OpenStreetMap contributors, under the Open Database License. Sections from OpenStreetMap\'s route relations; elevation from USGS 3DEP via AWS Terrain Tiles.</string>
+    <string name="route_section_gap">%1$s gap before this section in the map data</string>
 </resources>

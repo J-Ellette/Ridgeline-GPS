@@ -161,6 +161,20 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version7To8_keepsSavedTrailsAndAddsLongDistanceRoutes() {
+        helper.createDatabase(7).use { db ->
+            db.execSQL("INSERT INTO saved_trails (trail_id, list, saved_at) VALUES ('r1', 'DONE', 0)")
+        }
+        helper.runMigrationsAndValidate(8).use { db ->
+            db.prepare("SELECT list FROM saved_trails").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("DONE", c.getText(0))
+            }
+            db.execSQL("INSERT INTO stage_plans (route_id, reversed, cuts) VALUES ('pct', 1, NULL)")
+        }
+    }
+
     private companion object {
         const val DB = "migration-test"
     }

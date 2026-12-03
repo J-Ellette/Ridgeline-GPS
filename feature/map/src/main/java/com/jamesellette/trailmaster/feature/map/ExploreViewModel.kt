@@ -12,6 +12,8 @@ import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
 import com.jamesellette.trailmaster.core.data.offline.TileNetwork
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
+import com.jamesellette.trailmaster.core.data.repository.LongDistanceRepository
+import com.jamesellette.trailmaster.core.model.LongDistanceSummary
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.TrailRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
@@ -52,6 +54,7 @@ data class CameraSnapshot(val lat: Double, val lon: Double, val zoom: Double, va
 class ExploreViewModel @Inject constructor(
     private val repository: TrailRepository,
     private val places: PlaceSearch,
+    longDistance: LongDistanceRepository,
     private val preferences: UserPreferencesRepository,
     private val offline: OfflineRegionRepository,
     entitlements: EntitlementRepository,
@@ -99,6 +102,11 @@ class ExploreViewModel @Inject constructor(
     /** Trails whose name or description matches, nearest first, passing the filters. Works offline. */
     val searchResults: StateFlow<List<Trail>> = combine(_query.debounce(150), _filter, searchOrigin) { q, f, o -> Triple(q, f, o) }
         .flatMapLatest { (q, f, o) -> if (q.isBlank()) flowOf(emptyList()) else repository.find(f, text = q, near = o, limit = SEARCH_LIMIT) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Long-distance routes whose name matches (from the routes file; offline). */
+    val routeResults: StateFlow<List<LongDistanceSummary>> = _query.debounce(150)
+        .flatMapLatest { q -> longDistance.search(q) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Towns, parks and peaks from the phone's geocoder (online only). */

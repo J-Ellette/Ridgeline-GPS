@@ -26,9 +26,12 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.jamesellette.trailmaster.core.data.BuildConfig
 import com.jamesellette.trailmaster.core.data.offline.TileNetwork
+import com.jamesellette.trailmaster.core.database.dao.LongDistanceDao
 import com.jamesellette.trailmaster.core.database.dao.TrailRegionDao
 import com.jamesellette.trailmaster.core.database.entity.TrailRegionEntity
+import com.jamesellette.trailmaster.core.model.LongDistanceFile
 import com.jamesellette.trailmaster.core.model.TrailManifest
+import com.jamesellette.trailmaster.core.model.isLongDistance
 import com.jamesellette.trailmaster.core.model.TrailRegion
 import com.jamesellette.trailmaster.core.model.TrailRegionFile
 import com.jamesellette.trailmaster.core.model.TrailRegionState
@@ -148,6 +151,7 @@ class TrailRegionWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val files: TrailFiles,
     private val dao: TrailRegionDao,
+    private val longDistance: LongDistanceDao,
     private val clock: Clock,
 ) : CoroutineWorker(context, params) {
 
@@ -161,6 +165,15 @@ class TrailRegionWorker @AssistedInject constructor(
             runCatching { setForeground(foregroundInfo(file.name)) }
             files.download(file, temp)
             TrailFileReader.verify(temp, file)
+            if (file.isLongDistance) {
+                val routes = withContext(Dispatchers.IO) { temp.inputStream().buffered().use { LongDistanceFileReader.read(it, file) } }
+                longDistance.install(
+                    TrailRegionEntity(file.code, file.name, file.version, routes.routes.size, file.bytes, clock.instant()),
+                    routes.routes,
+                    routes.sections,
+                )
+                return Result.success()
+            }
             val contents = withContext(Dispatchers.IO) {
                 temp.inputStream().buffered().use { TrailFileReader.read(it, file, clock.instant()) }
             }
@@ -215,6 +228,7 @@ class TrailRegionWorker @AssistedInject constructor(
 internal class DefaultTrailRegionRepository @Inject constructor(
     private val files: TrailFiles,
     private val dao: TrailRegionDao,
+    private val longDistance: LongDistanceDao,
     private val scheduler: TrailRegionScheduler,
 ) : TrailRegionRepository {
 
@@ -231,7 +245,7 @@ internal class DefaultTrailRegionRepository @Inject constructor(
 
     override suspend fun remove(code: String) {
         scheduler.stop(code)
-        dao.remove(code)
+        if (code == LongDistanceFile.CODE) longDistance.remove(code) else dao.remove(code)
     }
 
     companion object {
@@ -258,7 +272,7 @@ internal class DefaultTrailRegionRepository @Inject constructor(
                     state = state,
                     error = info?.takeIf { it.state == WorkInfo.State.FAILED }?.outputData?.getString(TrailRegionWorker.KEY_ERROR),
                 )
-            }.sortedBy { it.name }
+            }.sortedWith(compareBy({ !it.isLongDistance }, { it.name })) // the long-distance routes first
         }
     }
 }

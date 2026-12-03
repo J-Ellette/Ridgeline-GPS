@@ -37,6 +37,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 10B. Wildlife and monthly rebuild | ✅ Done (Dec 1, 2026), emulator-verified for Colorado | Species seen near each trail (iNaturalist research-grade, CC0 and CC BY only, via GBIF) in every state's trail file: 41,993 trails list species. Hiking routes drawn on the Outdoors map (`outdoors/us-2026-12.pmtiles`). Monthly rebuild on a rented Hetzner machine via GitHub Actions, pruning old versions on R2. Room v5. APK: `dist\session-10b-debug.apk`. |
 | 11. Explore and search | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | Search bar and filters on Explore (length, hiking time, gain, loop or line, difficulty, land manager, dogs, permits); trails in view as lines and cards; tap a trail to highlight it; offline trail search, places via the phone's geocoder, recent searches (Room v6). APK: `dist\session-11-debug.apk`. |
 | 12A. Trail pages | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | Trail page from Explore: map, hike stats, elevation profile measured on the phone (works offline where downloaded), facts and OSM link, wildlife by month and group; Wishlist and Done lists (Room v7); download a trail's corridor, directions, and a 3D flyover of its stored line. Long-distance routes and permits move to 12B. APK: `dist\session-12a-debug.apk`. |
+| 12B. Long-distance routes | ✅ Done (Dec 2, 2026), emulator-verified | AT, PCT, CDT, John Muir Trail and Long Trail in one 1.2 MB file (Offline tab), joined from OSM sections and checked against USGS (83–97% match); route pages with stages to split, join, reverse, fly over and download; pinch-to-zoom during flyovers. Permits deferred. Room v8. APK: `dist\session-12b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -823,18 +824,49 @@ Session 12 was split in two (Dec 2, 2026): 12A is the trail page, built from dat
 - **Branches in downloads:** a trail's download corridor follows its main line; branches farther than 1 km from it aren't covered.
 - **Lists screen:** saved trails are stored and shown on each page; a screen listing Wishlist and Done comes with the Plan or Profile tab work.
 
-### Session 12B: Long-distance routes and permits
+### Session 12B: Long-distance routes
 
-**Goal:** long-distance routes in sections and stages, and the rules for getting on a trail.
+**Goal:** long-distance routes in sections and stages, walked either way.
 
-- [ ] Long-distance routes (AT, PCT, CDT, Long Trail, John Muir Trail): sections and stages with merge, split and reverse
-- [ ] **Sources:** the National Park Service's **National Trails System** GIS data (official lines for the National Scenic and Historic Trails: Appalachian, Pacific Crest, Continental Divide and others; public domain) as the authoritative geometry and sections for long-distance routes
-- [ ] Permit, fee and season info from Recreation.gov (RIDB, fetched in the pipeline so no API key is in the app) and park pages; fills the trail files' permit field and switches on Session 11's permit filter
-- [ ] Reverse on a trail page flips the elevation profile and climb
-- [ ] Pinch to zoom during a flyover (requested Dec 2): zooming in for a closer look at the ground keeps the flyover going at the new distance, instead of stopping it and zooming back out when it restarts
+- [x] Long-distance routes (AT, PCT, CDT, Long Trail, John Muir Trail): sections and stages with merge, split and reverse
+- [x] **Sources:** decided Dec 2: OpenStreetMap's route relations give the geometry and the sections hikers use (PCT California Section A to Washington Section L, the AT and CDT by state), checked against the USGS National Digital Trails segments designated as each National Scenic Trail (public domain; the agencies' own lines). The NPS National Trails System data has the official lines but not in order or in sections, and USGS already carries them.
+- [x] Reversing a route flips its elevation profile and climb
+- [x] Pinch to zoom during a flyover (requested Dec 2): zooming in for a closer look at the ground keeps the flyover going at the new distance, instead of stopping it and zooming back out when it restarts
+- Permits, fees and seasons: **deferred** (decided Dec 2). Recreation.gov's RIDB lists permits by facility or area, each as a single point, not by trail, so matching them to trails would label the wrong trails. Trails keep "unknown: check local rules" until a better source (e.g. agency wilderness permit areas as polygons) is found.
 
-**Delivers:** long-distance route pages and permit information.
+**Delivers:** long-distance route pages with stages.
 **Done when:** a long-distance route shows its stages and reversing it flips the profile.
+
+**Status:** ✅ Done (Dec 2, 2026), emulator-verified. APK: `dist\session-12b-debug.apk`.
+
+**Implemented:**
+
+- **Pipeline** ([longdistance.py](tools/mapbuild/longdistance.py), in [the README](tools/mapbuild/README.md) and the monthly job): picks each route's relations from the trail extract, joins them south to north from the terminus, and for each section stores its trail ID, length, climb and descent in the route's direction (25 m samples, as `trails.py`), its line and a profile every 100 m. One national file, `trails/<version>/long-distance.ndjson.gz` (1.2 MB), listed as `long_distance` in the trail manifest; `publish.py` uploads it with the trail files and keeps it when pruning.
+- **Routes built (Dec 2):**
+
+  | Route | Sections | Length | Climb | On the USGS National Scenic Trail |
+  | --- | --- | --- | --- | --- |
+  | Appalachian Trail | 12 (by state) | 2,115 mi | 494,899 ft | 97% |
+  | Pacific Crest Trail | 29 | 2,619 mi | 502,458 ft | 89% |
+  | Continental Divide Trail | 4 (by state) | 3,001 mi | 470,740 ft | 83% |
+  | John Muir Trail | 1 | 209 mi | 48,982 ft | |
+  | Long Trail | 1 | 249 mi | 69,767 ft | |
+
+  No gaps over 500 m between sections.
+- **App:**
+  - the Offline tab lists "Long-distance routes" first among the trail files; it downloads, is checked and installs like a state (Room v8: `long_distance_routes`, `long_distance_sections`, `stage_plans`)
+  - **route page:** the route on a map, length, climb and agency match, Northbound/Southbound with Reverse, the whole walk's profile, and its stages. Tapping a stage frames it on the map with its profile; it can be split in two, joined with the next, flown over in 3D, downloaded as a corridor, or opened as its section's trail page (when that state is on the phone)
+  - **stages** start as the sections; the plan (cuts and direction) is the user's and survives updating or deleting the routes file. Whole-section stages use the file's climb figures; split stages measure theirs from the profile
+  - opened from Explore search ("Long-distance routes" results) and from a section's trail page ("Part of the Continental Divide Trail")
+  - **flyover pinch-to-zoom:** pinching sets how close the flyover flies (zoom 12.5 to 17.5) and it keeps going; a one-finger drag still pauses; replaying or resuming keeps the chosen distance
+- **Tests:** `LongDistanceTest` (stages from sections, reversing flips the profile and swaps climbs, split and join, splitting while reversed, lines and profiles); `LongDistanceFileReaderTest`; `DaoTest` (install replaces routes and keeps plans); `MigrationTest` 7→8. All 139 unit tests pass.
+
+**Build notes:**
+
+- **Emulator checks (Dec 2):** downloaded the routes; searched "pacific" → the PCT: 2,619.5 mi, 29 stages; stage 7 (California Section G) framed on the map with its profile; Reverse → Southbound, Washington Section L first, climbs swapped, the High Sierra now late in the profile; split stage 1 into two 32.6 mi stages and joined them back; CDT from "CDT - Colorado Section"'s trail page, its Colorado stage flown in 3D; pinching during the Royal Arch flyover zoomed in without stopping it (driven through the WebView's DevTools, as the emulator can't pinch from adb).
+- **Lengths are OSM's:** the AT comes to 2,115 mi (official 2,198) and its first section starts 8 km from Springer Mountain; the CDT starts 30 km from Crazy Cook. OSM's section names don't always match the official mileages (the PCT's sections fall at different miles than the PCTA's). Better ends and names can come from OSM edits or a later pass.
+- **Long stages fly fast:** the flyover lasts at most 2 minutes, so a 728-mile stage races by; split it to fly it slower.
+- **Not yet:** other long routes (the other National Scenic Trails, the National Historic Trails) and routes outside the US; adding one is a rule in `ROUTES`.
 
 ### Session 13: Hiker POIs
 

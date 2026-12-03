@@ -18,6 +18,8 @@ import androidx.room.Update
 import androidx.room.Upsert
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
+import com.jamesellette.trailmaster.core.database.entity.LongDistanceRouteEntity
+import com.jamesellette.trailmaster.core.database.entity.LongDistanceSectionEntity
 import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.RecentSearchEntity
@@ -25,9 +27,11 @@ import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
 import com.jamesellette.trailmaster.core.database.entity.RouteEntity
 import com.jamesellette.trailmaster.core.database.entity.SavedTrailEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
+import com.jamesellette.trailmaster.core.database.entity.StagePlanEntity
 import com.jamesellette.trailmaster.core.database.entity.StageEntity
 import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
+import com.jamesellette.trailmaster.core.database.entity.TrailRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
 import com.jamesellette.trailmaster.core.database.TrailOrder
 import com.jamesellette.trailmaster.core.database.TrailQuery
@@ -322,4 +326,99 @@ interface SavedTrailDao {
 
     @Query("DELETE FROM saved_trails WHERE trail_id = :trailId AND list = :list")
     suspend fun remove(trailId: String, list: SavedList)
+}
+
+/** A route with its sections in order. */
+data class LongDistanceRouteWithSections(
+    @Embedded val route: LongDistanceRouteEntity,
+    @Relation(parentColumn = "id", entityColumn = "route_id")
+    val sections: List<LongDistanceSectionEntity>,
+)
+
+/**
+ * The long-distance routes file. Installing replaces every route in one transaction, so an
+ * interrupted update leaves the previous routes. Stage plans are the user's and are never touched.
+ */
+@Dao
+abstract class LongDistanceDao {
+    @Query("SELECT * FROM long_distance_routes ORDER BY name")
+    abstract fun observeRoutes(): Flow<List<LongDistanceRouteEntity>>
+
+    @Transaction
+    @Query("SELECT * FROM long_distance_routes WHERE id = :id")
+    abstract fun observeRoute(id: String): Flow<LongDistanceRouteWithSections?>
+
+    /** Routes that [trailId] is a section of. */
+    @Query(
+        """
+        SELECT DISTINCT long_distance_routes.* FROM long_distance_routes
+        JOIN long_distance_sections ON long_distance_sections.route_id = long_distance_routes.id
+        WHERE long_distance_sections.trail_id = :trailId ORDER BY name
+        """,
+    )
+    abstract fun observeRoutesWithSection(trailId: String): Flow<List<LongDistanceRouteEntity>>
+
+    /** Routes whose name has every word of [words] (case-insensitive), e.g. "pacific crest". */
+    fun search(words: List<String>): Flow<List<LongDistanceRouteEntity>> {
+        val w = (words.map { "%$it%" } + List(MAX_WORDS) { "%" }).take(MAX_WORDS)
+        return searchRaw(w[0], w[1], w[2], w[3])
+    }
+
+    @Query(
+        """
+        SELECT * FROM long_distance_routes WHERE
+        (name LIKE :a OR official_name LIKE :a) AND (name LIKE :b OR official_name LIKE :b) AND
+        (name LIKE :c OR official_name LIKE :c) AND (name LIKE :d OR official_name LIKE :d) ORDER BY name
+        """,
+    )
+    protected abstract fun searchRaw(a: String, b: String, c: String, d: String): Flow<List<LongDistanceRouteEntity>>
+
+    @Transaction
+    open suspend fun install(region: TrailRegionEntity, routes: List<LongDistanceRouteEntity>, sections: List<LongDistanceSectionEntity>) {
+        clearSections()
+        clearRoutes()
+        insertRoutes(routes)
+        sections.chunked(CHUNK).forEach { insertSections(it) }
+        upsertRegion(region)
+    }
+
+    /** Removes the routes and their entry in the installed files; stage plans stay. */
+    @Transaction
+    open suspend fun remove(code: String) {
+        clearSections()
+        clearRoutes()
+        deleteRegion(code)
+    }
+
+    @Query("SELECT * FROM stage_plans WHERE route_id = :routeId")
+    abstract fun observePlan(routeId: String): Flow<StagePlanEntity?>
+
+    @Upsert
+    abstract suspend fun savePlan(plan: StagePlanEntity)
+
+    @Query("DELETE FROM stage_plans WHERE route_id = :routeId")
+    abstract suspend fun deletePlan(routeId: String)
+
+    @Insert
+    protected abstract suspend fun insertRoutes(routes: List<LongDistanceRouteEntity>)
+
+    @Insert
+    protected abstract suspend fun insertSections(sections: List<LongDistanceSectionEntity>)
+
+    @Upsert
+    protected abstract suspend fun upsertRegion(region: TrailRegionEntity)
+
+    @Query("DELETE FROM long_distance_sections")
+    protected abstract suspend fun clearSections()
+
+    @Query("DELETE FROM long_distance_routes")
+    protected abstract suspend fun clearRoutes()
+
+    @Query("DELETE FROM trail_regions WHERE code = :code")
+    protected abstract suspend fun deleteRegion(code: String)
+
+    private companion object {
+        const val MAX_WORDS = 4
+        const val CHUNK = 200
+    }
 }

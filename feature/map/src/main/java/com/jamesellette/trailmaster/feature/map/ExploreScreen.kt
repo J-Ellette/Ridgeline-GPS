@@ -111,6 +111,7 @@ fun ExploreScreen(
     onOpen3D: (CameraSnapshot) -> Unit,
     onDownloadArea: () -> Unit,
     onOpenTrail: (String) -> Unit,
+    onOpenRoute: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
@@ -370,6 +371,7 @@ fun ExploreScreen(
             val query by viewModel.query.collectAsStateWithLifecycle()
             val results by viewModel.searchResults.collectAsStateWithLifecycle()
             val places by viewModel.placeResults.collectAsStateWithLifecycle()
+            val routes by viewModel.routeResults.collectAsStateWithLifecycle()
             val recent by viewModel.recentSearches.collectAsStateWithLifecycle()
             val trailCount by viewModel.trailCount.collectAsStateWithLifecycle()
             ExploreSearchScreen(
@@ -377,6 +379,12 @@ fun ExploreScreen(
                 onQueryChange = viewModel::setQuery,
                 trails = results,
                 places = places,
+                routes = routes,
+                onRoute = { route ->
+                    viewModel.rememberSearch()
+                    showSearch = false
+                    onOpenRoute(route.id)
+                },
                 recent = recent,
                 origin = controller.userLocation(),
                 filterCount = filter.count,

@@ -64,6 +64,7 @@
     <string name="trails_pick_title">Download trails</string>
     <string name="trails_list_unavailable">The list of trail files isn’t available. Check your connection and try again.</string>
     <string name="trails_size">%1$s trails · %2$s</string>
+    <string name="trails_size_routes">%1$s routes, AT, PCT, CDT and more · %2$s</string>
     <string name="trails_state_installed">Ready offline</string>
     <string name="trails_state_update">Update available</string>
     <string name="trails_state_queued">Waiting to download</string>
@@ -74,6 +75,8 @@
     <string name="trails_update">Update</string>
     <string name="trails_retry">Try again</string>
     <string name="trails_delete_title">Delete %1$s trails?</string>
+    <string name="trails_delete_routes_title">Delete the long-distance routes?</string>
+    <string name="trails_delete_routes_body">Your stages for each route are kept, ready for when you download them again.</string>
     <string name="trails_delete_body">Trails used by your map downloads, or by a neighbouring state you’ve downloaded, are kept.</string>
     <string name="trails_close">Close</string>
     <string name="trails_licence">Trail data © OpenStreetMap contributors, available under the Open Database License (ODbL). Verified against USGS National Digital Trails; land managers from USGS PAD-US. Wildlife and plants seen nearby: iNaturalist contributors via GBIF.org (CC0 and CC BY 4.0 observations).</string>

@@ -15,6 +15,7 @@ import com.jamesellette.trailmaster.core.database.dao.OfflineRegionDao
 import com.jamesellette.trailmaster.core.database.dao.PoiDao
 import com.jamesellette.trailmaster.core.database.dao.RecentSearchDao
 import com.jamesellette.trailmaster.core.database.dao.SavedTrailDao
+import com.jamesellette.trailmaster.core.database.dao.LongDistanceDao
 import com.jamesellette.trailmaster.core.database.dao.RecordingDao
 import com.jamesellette.trailmaster.core.database.dao.RouteDao
 import com.jamesellette.trailmaster.core.database.dao.TrailDao
@@ -33,6 +34,9 @@ import com.jamesellette.trailmaster.core.database.entity.TrailRegionMemberEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailSpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.RecentSearchEntity
 import com.jamesellette.trailmaster.core.database.entity.SavedTrailEntity
+import com.jamesellette.trailmaster.core.database.entity.LongDistanceRouteEntity
+import com.jamesellette.trailmaster.core.database.entity.LongDistanceSectionEntity
+import com.jamesellette.trailmaster.core.database.entity.StagePlanEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
 
@@ -43,7 +47,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 7,
+    version = 8,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
@@ -56,6 +60,8 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         AutoMigration(from = 5, to = 6),
         // Session 12A: trails saved to Wishlist and Done.
         AutoMigration(from = 6, to = 7),
+        // Session 12B: long-distance routes, their sections, and the user's stage plans.
+        AutoMigration(from = 7, to = 8),
     ],
     entities = [
         TrailEntity::class,
@@ -66,6 +72,9 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         TrailSpeciesEntity::class,
         RecentSearchEntity::class,
         SavedTrailEntity::class,
+        LongDistanceRouteEntity::class,
+        LongDistanceSectionEntity::class,
+        StagePlanEntity::class,
         RouteEntity::class,
         WaypointEntity::class,
         StageEntity::class,
@@ -82,6 +91,7 @@ abstract class TrailMasterDatabase : RoomDatabase() {
     abstract fun trailRegionDao(): TrailRegionDao
     abstract fun recentSearchDao(): RecentSearchDao
     abstract fun savedTrailDao(): SavedTrailDao
+    abstract fun longDistanceDao(): LongDistanceDao
     abstract fun routeDao(): RouteDao
     abstract fun poiDao(): PoiDao
     abstract fun recordingDao(): RecordingDao

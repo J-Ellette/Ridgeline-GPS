@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.jamesellette.trailmaster.core.model.TrailRegion
 import com.jamesellette.trailmaster.core.model.TrailRegionState
+import com.jamesellette.trailmaster.core.model.isLongDistance
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import java.text.NumberFormat
 
@@ -113,7 +114,7 @@ private fun stateText(region: TrailRegion): String = when (region.state) {
 @Composable
 private fun sizeText(region: TrailRegion): String =
     stringResource(
-        R.string.trails_size,
+        if (region.isLongDistance) R.string.trails_size_routes else R.string.trails_size,
         NumberFormat.getIntegerInstance().format(region.trailCount),
         Formatter.formatShortFileSize(LocalContext.current, region.sizeBytes),
     )

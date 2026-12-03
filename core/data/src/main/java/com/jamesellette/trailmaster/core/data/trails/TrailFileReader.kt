@@ -12,6 +12,7 @@ import com.jamesellette.trailmaster.core.database.entity.TrailSpeciesEntity
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.Difficulty
 import com.jamesellette.trailmaster.core.model.LandManager
+import com.jamesellette.trailmaster.core.model.LongDistanceFile
 import com.jamesellette.trailmaster.core.model.PolylineCodec
 import com.jamesellette.trailmaster.core.model.SpeciesGroup
 import com.jamesellette.trailmaster.core.model.TrailManifest
@@ -72,7 +73,20 @@ object TrailFileReader {
                 bounds = r.array("bounds").doubles(4).let { BoundingBox(it[0], it[1], it[2], it[3]) },
             )
         }
-        return TrailManifest(version = root.string("version"), regions = regions)
+        // The long-distance routes file (longdistance.py) is listed alongside the states.
+        val longDistance = (root["long_distance"] as? JsonObject)?.let { r ->
+            TrailRegionFile(
+                code = LongDistanceFile.CODE,
+                name = LongDistanceFile.NAME,
+                version = r.string("version"),
+                path = r.string("path"),
+                bytes = r.long("bytes"),
+                sha256 = r.string("sha256"),
+                trailCount = r.int("count"),
+                bounds = LongDistanceFile.BOUNDS,
+            )
+        }
+        return TrailManifest(version = root.string("version"), regions = regions + listOfNotNull(longDistance))
     }
 
     /** Checks a downloaded file's size and SHA-256 against the manifest. */

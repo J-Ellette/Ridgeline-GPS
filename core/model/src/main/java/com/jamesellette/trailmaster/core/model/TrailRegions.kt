@@ -43,3 +43,15 @@ data class TrailRegion(
     val isInstalled: Boolean get() = installedVersion != null
     val updateAvailable: Boolean get() = installedVersion != null && latestVersion != null && latestVersion != installedVersion
 }
+
+/** The long-distance routes file, listed with the states as one more file to download. */
+object LongDistanceFile {
+    const val CODE = "US-LD"
+    const val NAME = "Long-distance routes"
+
+    /** The lower 48: what the routes cover. */
+    val BOUNDS = BoundingBox(24.5, -125.0, 49.5, -66.9)
+}
+
+val TrailRegionFile.isLongDistance: Boolean get() = code == LongDistanceFile.CODE
+val TrailRegion.isLongDistance: Boolean get() = code == LongDistanceFile.CODE

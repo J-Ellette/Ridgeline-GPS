@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jamesellette.trailmaster.core.model.isLongDistance
 import com.jamesellette.trailmaster.core.model.DownloadStatus
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.OfflineRegion
@@ -181,8 +182,8 @@ fun OfflineScreen(
     confirmTrailDelete?.let { region ->
         AlertDialog(
             onDismissRequest = { confirmTrailDelete = null },
-            title = { Text(stringResource(R.string.trails_delete_title, region.name)) },
-            text = { Text(stringResource(R.string.trails_delete_body)) },
+            title = { Text(if (region.isLongDistance) stringResource(R.string.trails_delete_routes_title) else stringResource(R.string.trails_delete_title, region.name)) },
+            text = { Text(stringResource(if (region.isLongDistance) R.string.trails_delete_routes_body else R.string.trails_delete_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteTrails(region.code)

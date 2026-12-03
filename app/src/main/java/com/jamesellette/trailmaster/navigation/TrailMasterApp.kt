@@ -36,6 +36,7 @@ import com.jamesellette.trailmaster.feature.offline.OfflineScreen
 import com.jamesellette.trailmaster.feature.planner.PlanScreen
 import com.jamesellette.trailmaster.feature.profile.ProfileScreen
 import com.jamesellette.trailmaster.feature.record.RecordScreen
+import com.jamesellette.trailmaster.feature.trails.LongDistanceScreen
 import com.jamesellette.trailmaster.feature.trails.TrailScreen
 
 const val BOTTOM_BAR_TAG = "bottomBar"
@@ -79,6 +80,7 @@ fun TrailMasterApp(navController: NavHostController = rememberNavController()) {
                     onOpen3D = { navController.navigate(Terrain3DRoute(it.lat, it.lon, it.zoom, it.bearing)) },
                     onDownloadArea = { navController.navigate(OfflineNewRoute) },
                     onOpenTrail = { navController.navigate(TrailRoute(it)) },
+                    onOpenRoute = { navController.navigate(RoutePageRoute(it)) },
                 )
             }
             composable<TrailRoute> {
@@ -90,6 +92,22 @@ fun TrailMasterApp(navController: NavHostController = rememberNavController()) {
                         val center = trail.bounds.center
                         navController.navigate(Terrain3DRoute(center.latitude, center.longitude, TRAIL_FLYOVER_ZOOM, 0.0, trail.id))
                     },
+                    onOpenRoute = { navController.navigate(RoutePageRoute(it)) },
+                )
+            }
+            composable<RoutePageRoute> {
+                LongDistanceScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTrail = { navController.navigate(TrailRoute(it)) },
+                    onFlyover = { stage ->
+                        navController.navigate(
+                            Terrain3DRoute(
+                                stage.focus.latitude, stage.focus.longitude, TRAIL_FLYOVER_ZOOM, 0.0,
+                                routeId = stage.routeId, fromMeters = stage.fromMeters, toMeters = stage.toMeters, reversed = stage.reversed,
+                            ),
+                        )
+                    },
+                    onDownload = { navController.navigate(OfflineNewRoute) },
                 )
             }
             composable<Terrain3DRoute> { entry ->

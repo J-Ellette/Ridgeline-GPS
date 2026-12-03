@@ -15,6 +15,7 @@ import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.TrailRepository
+import com.jamesellette.trailmaster.core.data.repository.LongDistanceRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.model.OfflineArea
 import com.jamesellette.trailmaster.feature.map.R
@@ -53,6 +54,7 @@ class Terrain3DViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val offline: OfflineRegionRepository,
     private val trails: TrailRepository,
+    private val longDistance: LongDistanceRepository,
     savedState: SavedStateHandle,
     entitlements: EntitlementRepository,
     @param:ApplicationContext private val context: Context,
@@ -77,6 +79,18 @@ class Terrain3DViewModel @Inject constructor(
     private var trailId: String? = savedState.get<String>(TRAIL_ID_KEY)
 
     init {
+        // Opened from a long-distance route's stage: fly that stretch of the route, the way it's walked.
+        savedState.get<String>(ROUTE_ID_KEY)?.let { routeId ->
+            val from = savedState.get<Double>(FROM_KEY) ?: 0.0
+            val to = savedState.get<Double>(TO_KEY) ?: Double.MAX_VALUE
+            val reversed = savedState.get<Boolean>(REVERSED_KEY) ?: false
+            _route.value = FlyoverRoute.Loading
+            viewModelScope.launch {
+                val route = longDistance.observeRoute(routeId).first()
+                val line = route?.lineBetween(from, minOf(to, route.lengthMeters)).orEmpty().let { if (reversed) it.asReversed() else it }
+                _route.value = if (route != null && line.size >= 2) FlyoverRoute.Loaded(GpxRoute(route.name, line)) else FlyoverRoute.Unreadable
+            }
+        }
         trailId?.let { id ->
             _route.value = FlyoverRoute.Loading
             viewModelScope.launch {
@@ -142,6 +156,10 @@ class Terrain3DViewModel @Inject constructor(
 
         /** The navigation argument naming the trail to fly (the 3D route's `trailId`). */
         const val TRAIL_ID_KEY = "trailId"
+        const val ROUTE_ID_KEY = "routeId"
+        const val FROM_KEY = "fromMeters"
+        const val TO_KEY = "toMeters"
+        const val REVERSED_KEY = "reversed"
         val SPEEDS = listOf(1, 2, 4)
     }
 }

@@ -148,6 +148,27 @@ into a `route` layer (name, ref, network, and `trail_id` matching the trail file
 translucent band under the trails, coloured by network, with route names from zoom 8 to 12. So
 `build.py` needs this folder's Python packages (`pip install -r tools/mapbuild/requirements.txt`).
 
+### Long-distance routes
+
+[longdistance.py](longdistance.py) builds one national file of long-distance routes (the AT, PCT, CDT,
+John Muir Trail and Long Trail) from the trail extract, after `trails.py`:
+
+```
+python tools/mapbuild/longdistance.py                       # all routes, version = today
+python tools/mapbuild/publish.py trails --product trails    # uploads it with the trail files
+```
+
+- **Sections** are the OSM route relations each route is mapped as (the PCT's "PCT - California
+  Section A" to "Washington Section L", the AT and CDT state by state), picked by the rules in
+  `ROUTES` and joined in order from the southern terminus (Happy Isles for the JMT). Each keeps its
+  trail ID, so the app can open its trail page.
+- **Each section** has its length, its climb and descent in the route's direction (as `trails.py`
+  measures them), its line, and an elevation profile every 100 m, so a whole route's profile works
+  offline. Gaps between sections are recorded, not bridged.
+- **Checked** against USGS National Digital Trails segments designated as the National Scenic Trail.
+- **File:** `trails/<version>/long-distance.ndjson.gz` (a header, then one route per line), listed as
+  `long_distance` in `trails/manifest.json`. About 1.2 MB.
+
 ## Monthly rebuild
 
 [monthly.sh](monthly.sh) rebuilds and publishes everything: the US Outdoors map (`<YYYY-MM>`), then

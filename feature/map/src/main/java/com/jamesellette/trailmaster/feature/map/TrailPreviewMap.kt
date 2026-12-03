@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayers
@@ -24,6 +25,9 @@ import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 
 /** The trail's start on its page's map. */
 private const val START_COLOR = "#2E7D32"
+
+/** A long-distance route's line: the flyover orange's darker cousin, apart from difficulty colours. */
+private const val ROUTE_LINE_COLOR = "#C2410C"
 
 /**
  * A still map of one trail for its page: the trail highlighted on the user's chosen layers, its
@@ -37,6 +41,51 @@ fun TrailPreviewMap(
     cursor: GeoPoint?,
     modifier: Modifier = Modifier,
 ) {
+    val trailColor = trail.difficulty.color.toHex()
+    PreviewMap(
+        linesJson = trailsGeoJson(listOf(trail)) { trailColor },
+        bounds = trail.bounds,
+        markers = listOfNotNull(trail.start to START_COLOR, cursor?.let { it to MapStyle.ROUTE_COLOR }),
+        layers = layers,
+        modifier = modifier,
+    )
+}
+
+/**
+ * A still map of a long-distance route, framed on [focus] (a stage, or the whole route), with that
+ * stage's start and end marked and [cursor] from the profile.
+ */
+@Composable
+fun RoutePreviewMap(
+    line: List<GeoPoint>,
+    focus: BoundingBox,
+    focusEnds: Pair<GeoPoint, GeoPoint>?,
+    cursor: GeoPoint?,
+    layers: LayerSelection?,
+    modifier: Modifier = Modifier,
+) {
+    val json = remember(line) { lineGeoJson(line, ROUTE_LINE_COLOR) }
+    PreviewMap(
+        linesJson = json,
+        bounds = focus,
+        markers = listOfNotNull(
+            focusEnds?.first?.let { it to START_COLOR },
+            focusEnds?.second?.let { it to ROUTE_LINE_COLOR },
+            cursor?.let { it to MapStyle.ROUTE_COLOR },
+        ),
+        layers = layers,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun PreviewMap(
+    linesJson: String,
+    bounds: BoundingBox,
+    markers: List<Pair<GeoPoint, String>>,
+    layers: LayerSelection?,
+    modifier: Modifier,
+) {
     val controller = rememberTrailMapController()
     val style = controller.style
     val density = LocalDensity.current
@@ -47,21 +96,21 @@ fun TrailPreviewMap(
         units = TrailTheme.units.unitSystem,
         palette = OutdoorsPalette.of(appearance.dark, appearance.highContrast),
     )
-    val initialCamera = remember(trail.id) { CameraSnapshot(trail.bounds.center.latitude, trail.bounds.center.longitude, 12.0) }
-    val trailColor = trail.difficulty.color.toHex()
+    val initialCamera = remember { CameraSnapshot(bounds.center.latitude, bounds.center.longitude, 12.0) }
 
     LaunchedEffect(layers, style) {
         val selection = layers ?: return@LaunchedEffect
         // The historic overlay needs its compare divider, which a still map hasn't got.
         if (style != null) controller.applyLayers(selection.copy(overlayIds = selection.overlayIds - MapLayers.HISTORIC.id))
     }
-    LaunchedEffect(trail, style, trailColor) {
-        if (style == null) return@LaunchedEffect
-        controller.setSelectedGeoJson(trailsGeoJson(listOf(trail)) { trailColor })
-        controller.showBounds(trail.bounds, with(density) { 32.dp.roundToPx() })
+    LaunchedEffect(linesJson, style) {
+        if (style != null) controller.setSelectedGeoJson(linesJson)
     }
-    LaunchedEffect(trail.start, cursor, style) {
-        if (style != null) controller.setMarkersGeoJson(markersGeoJson(listOfNotNull(trail.start to START_COLOR, cursor?.let { it to MapStyle.ROUTE_COLOR })))
+    LaunchedEffect(bounds, style) {
+        if (style != null) controller.showBounds(bounds, with(density) { 32.dp.roundToPx() })
+    }
+    LaunchedEffect(markers, style) {
+        if (style != null) controller.setMarkersGeoJson(markersGeoJson(markers))
     }
 
     TrailMap(
@@ -72,6 +121,16 @@ fun TrailPreviewMap(
         modifier = modifier,
         overlay = true,
     )
+}
+
+private fun lineGeoJson(line: List<GeoPoint>, color: String): String = buildString {
+    append("""{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"color":""").append(jsonString(color))
+    append("""},"geometry":{"type":"LineString","coordinates":[""")
+    line.forEachIndexed { i, p ->
+        if (i > 0) append(',')
+        append('[').append(p.longitude).append(',').append(p.latitude).append(']')
+    }
+    append("]}}]}")
 }
 
 private fun markersGeoJson(points: List<Pair<GeoPoint, String>>): String = buildString {

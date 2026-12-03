@@ -7,6 +7,8 @@ const send = (name, ...args) => { try { bridge?.[name]?.(...args); } catch (e) {
 
 const FLY_PITCH = 62;
 const FLY_ZOOM = 15.2;
+const FLY_MIN_ZOOM = 12.5;  // pinching during a flyover stays within these
+const FLY_MAX_ZOOM = 17.5;
 const LOOK_AHEAD_M = 250;     // the camera faces the trail this far ahead
 const TURN_RATE_MS = 700;     // bearing smoothing: about this long to swing round
 const MS_PER_METRE = 9;       // flyover pace at 1×
@@ -19,6 +21,8 @@ let route = null;   // { coords: [[lon, lat]], cumulative: [m], total: m }
 let fly = null;     // { elapsed, duration, speed, playing, bearing, lastFrame, lastReport }
 const EMPTY = { type: 'FeatureCollection', features: [] };
 let routeData = EMPTY; // what the route source shows; carried into every new style
+let flyZoom = FLY_ZOOM; // the flyover's zoom: the user can pinch it closer or farther, and it's kept
+const clampFlyZoom = z => Math.max(FLY_MIN_ZOOM, Math.min(FLY_MAX_ZOOM, z));
 
 // --- Geometry -------------------------------------------------------------------------------
 
@@ -80,7 +84,7 @@ function frame(now) {
   const progress = fly.duration > 0 ? fly.elapsed / fly.duration : 1;
   const { center, heading } = cameraAt(progress * route.total);
   fly.bearing = (fly.bearing + turn(fly.bearing, heading) * Math.min(1, (dt * fly.speed) / TURN_RATE_MS) + 360) % 360;
-  map.jumpTo({ center, bearing: fly.bearing, pitch: FLY_PITCH, zoom: FLY_ZOOM });
+  map.jumpTo({ center, bearing: fly.bearing, pitch: FLY_PITCH, zoom: flyZoom });
 
   if (progress >= 1) {
     fly.playing = false;
@@ -120,8 +124,13 @@ window.ridgeline = {
     });
     map.on('load', () => send('onMapLoaded'));
     map.on('error', e => send('onError', String(e?.error?.message ?? e?.error ?? 'map error')));
-    // Touching the map takes the camera back from the flyover.
-    map.on('dragstart', () => { if (fly?.playing) window.ridgeline.pause(); });
+    // Dragging with one finger takes the camera back from the flyover. Pinching doesn't: it moves
+    // the flyover closer to the ground or farther away, and the flyover keeps going.
+    map.on('dragstart', e => {
+      const fingers = e.originalEvent?.touches?.length ?? 1;
+      if (fly?.playing && fingers < 2) window.ridgeline.pause();
+    });
+    map.on('zoom', e => { if (fly?.playing && e.originalEvent) flyZoom = clampFlyZoom(map.getZoom()); });
   },
 
   /** Swaps layers without reloading: MapLibre diffs the new style against the old. */
@@ -166,11 +175,13 @@ window.ridgeline = {
         bearing: heading,
       };
       // Swoop down to the start before setting off.
-      map.easeTo({ center: route.coords[0], zoom: FLY_ZOOM, pitch: FLY_PITCH, bearing: heading, duration: 1500 });
+      map.easeTo({ center: route.coords[0], zoom: flyZoom, pitch: FLY_PITCH, bearing: heading, duration: 1500 });
       map.once('moveend', () => { if (fly && !fly.playing) startFrames(); });
       return;
     }
     fly.speed = speed;
+    // Zoomed in or out while paused: carry on at that distance from the ground.
+    flyZoom = clampFlyZoom(map.getZoom());
     startFrames();
   },
 

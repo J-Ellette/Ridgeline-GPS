@@ -4,6 +4,7 @@
 #
 #   1. the Ridgeline Outdoors map for the US, with hiking routes (build.py)
 #   2. every state's trail file, with wildlife from GBIF's latest snapshot (trails.py)
+#      and the long-distance routes file (longdistance.py)
 #   3. publish both to R2, then delete superseded versions (keeping the previous one)
 #
 # R2 credentials come from the environment (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY).
@@ -39,6 +40,8 @@ log "Building trail files ($VERSION)"
 trails_status=0
 $PY -u "$MAPBUILD/trails.py" --all --version "$VERSION" || trails_status=$?
 # trails.py exits 1 if some states failed; the others are still in the manifest.
+log "Building the long-distance routes ($VERSION)"
+$PY -u "$MAPBUILD/longdistance.py" --version "$VERSION" || trails_status=$?
 
 if [ "${SKIP_OUTDOORS:-}" != "1" ]; then
   log "Publishing the Outdoors map"

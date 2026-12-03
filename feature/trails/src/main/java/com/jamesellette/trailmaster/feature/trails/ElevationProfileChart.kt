@@ -66,7 +66,12 @@ internal fun ElevationProfileCard(state: ProfileState, onCursor: (ProfilePoint?)
 }
 
 @Composable
-private fun LoadedProfile(profile: ElevationProfile, onCursor: (ProfilePoint?) -> Unit) {
+internal fun LoadedProfile(
+    profile: ElevationProfile,
+    onCursor: (ProfilePoint?) -> Unit,
+    /** Climb, or [climb] (ascent, descent) when the caller has better figures; null shows only low and high. */
+    climb: Pair<Double, Double>? = profile.ascentMeters to profile.descentMeters,
+) {
     val units = TrailTheme.units
     var cursor by remember(profile) { mutableStateOf<ProfilePoint?>(null) }
     fun move(point: ProfilePoint?) {
@@ -78,13 +83,9 @@ private fun LoadedProfile(profile: ElevationProfile, onCursor: (ProfilePoint?) -
     val description = stringResource(R.string.trail_profile_description, units.distance(profile.lengthMeters).toString(), low, high)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Text(
-            stringResource(
-                R.string.trail_profile_summary,
-                units.elevation(profile.ascentMeters).toString(),
-                units.elevation(profile.descentMeters).toString(),
-                low,
-                high,
-            ),
+            climb?.let { (up, down) ->
+                stringResource(R.string.trail_profile_summary, units.elevation(up).toString(), units.elevation(down).toString(), low, high)
+            } ?: stringResource(R.string.trail_profile_range, low, high),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
@@ -132,7 +133,9 @@ private fun LoadedProfile(profile: ElevationProfile, onCursor: (ProfilePoint?) -
                 drawLine(grid, Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1.dp.toPx())
             }
             val path = Path().apply {
-                profile.points.forEachIndexed { i, p -> if (i == 0) moveTo(x(p.distanceMeters), y(p.elevationMeters)) else lineTo(x(p.distanceMeters), y(p.elevationMeters)) }
+                // A 2,650-mile route has tens of thousands of samples: draw about two per pixel (keeping each
+                // stretch's highest and lowest, so peaks survive).
+                drawn(profile, size.width.toInt() * 2).forEachIndexed { i, p -> if (i == 0) moveTo(x(p.distanceMeters), y(p.elevationMeters)) else lineTo(x(p.distanceMeters), y(p.elevationMeters)) }
             }
             val area = Path().apply {
                 addPath(path)
@@ -152,5 +155,17 @@ private fun LoadedProfile(profile: ElevationProfile, onCursor: (ProfilePoint?) -
             Text("0", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(units.distance(profile.lengthMeters).toString(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+/** At most about [max] points of [profile] to draw: each stretch's lowest and highest, in order. */
+internal fun drawn(profile: ElevationProfile, max: Int): List<ProfilePoint> {
+    val points = profile.points
+    if (points.size <= max || max < 4) return points
+    val per = (points.size + max / 2 - 1) / (max / 2)
+    return points.chunked(per).flatMap { chunk ->
+        val low = chunk.minBy { it.elevationMeters }
+        val high = chunk.maxBy { it.elevationMeters }
+        if (low === high) listOf(low) else listOf(low, high).sortedBy { it.distanceMeters }
     }
 }
