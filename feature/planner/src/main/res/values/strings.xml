@@ -87,4 +87,25 @@
     <string name="switch_google_earth">Google Earth and My Maps</string>
     <string name="switch_google_earth_steps">Google Earth: right-click a place or folder and Save Place As (KMZ). My Maps: ⋮ then Export to KML/KMZ.</string>
     <string name="switch_note">Steps change as the apps update; if one\'s menu has moved, look for Export, Download or Share.</string>
+    <!-- Route editor (Session 15) -->
+    <string name="editor_default_name">New route</string>
+    <string name="editor_new_route">New route</string>
+    <string name="editor_edit">Edit</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_mode_trails">Trails</string>
+    <string name="editor_mode_roads">Roads &amp; tracks</string>
+    <string name="editor_mode_straight">Straight line</string>
+    <string name="editor_hint">Tap the map to add your start, then each place to go through.</string>
+    <string name="editor_hint_short">Tap to add · drag a point to move it · long-press to delete</string>
+    <string name="editor_stats">%1$s · climbs %2$s</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_reverse">Reverse the route</string>
+    <string name="editor_downloading">Downloading routing data for this area (%1$s)…</string>
+    <string name="editor_missing">This part of the route needs routing data that isn\'t on your phone yet. It\'s drawn as a straight line for now.</string>
+    <string name="editor_missing_offline">No routing data for this area on your phone, and no signal to get it. It\'s drawn as a straight line; it will follow paths once you\'re online, or download this area for offline use first.</string>
+    <string name="editor_missing_failed">The routing data didn\'t download. Try again.</string>
+    <string name="editor_download">Download routing data</string>
+    <string name="editor_download_size">Download routing data (%1$s)</string>
+    <string name="editor_no_path">No path joins some of these points (a point may be far from any path), so they\'re joined with a straight line. Move the point closer to a path, or use Straight line.</string>
 </resources>

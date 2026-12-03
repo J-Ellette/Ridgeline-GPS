@@ -80,4 +80,17 @@
     <string name="trails_delete_body">Trails used by your map downloads, or by a neighbouring state you’ve downloaded, are kept.</string>
     <string name="trails_close">Close</string>
     <string name="trails_licence">Trail data © OpenStreetMap contributors, available under the Open Database License (ODbL). Verified against USGS National Digital Trails; land managers from USGS PAD-US. Wildlife and plants seen nearby: iNaturalist contributors via GBIF.org (CC0 and CC BY 4.0 observations).</string>
+    <!-- Routing data (Session 15) -->
+    <string name="routing_title">Routing data</string>
+    <string name="routing_intro">Lets the route planner follow paths with no signal. It comes with your map downloads, or when you plan a route somewhere new.</string>
+    <string name="routing_none">None on your phone yet</string>
+    <plurals name="routing_areas">
+        <item quantity="one">%1$d area · %2$s</item>
+        <item quantity="other">%1$d areas · %2$s</item>
+    </plurals>
+    <string name="routing_delete">Delete</string>
+    <string name="routing_delete_title">Delete routing data?</string>
+    <string name="routing_delete_body">Routes will draw as straight lines with no signal until the data is downloaded again. Your saved routes aren\'t affected.</string>
+    <string name="routing_delete_confirm">Delete</string>
+    <string name="routing_delete_cancel">Cancel</string>
 </resources>

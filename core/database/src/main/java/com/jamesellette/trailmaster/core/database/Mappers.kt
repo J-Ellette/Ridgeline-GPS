@@ -30,6 +30,8 @@ import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.Hazard
 import com.jamesellette.trailmaster.core.model.OfflineRegion
 import com.jamesellette.trailmaster.core.model.Poi
+import com.jamesellette.trailmaster.core.model.LegSource
+import com.jamesellette.trailmaster.core.model.PlannedLeg
 import com.jamesellette.trailmaster.core.model.PolylineCodec
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.Route
@@ -127,6 +129,11 @@ fun WaypointEntity.asModel() = Waypoint(
     point = GeoPoint(lat, lon, elevationMeters),
     name = name,
     poiId = poiId,
+    leg = if (legMode != null && legPolyline != null) {
+        PlannedLeg(legMode, PolylineCodec.decodeWithElevation(legPolyline), legSource ?: LegSource.ROUTED)
+    } else {
+        null
+    },
 )
 
 fun Waypoint.asEntity() = WaypointEntity(
@@ -138,6 +145,9 @@ fun Waypoint.asEntity() = WaypointEntity(
     elevationMeters = point.elevationMeters,
     name = name,
     poiId = poiId,
+    legMode = leg?.mode,
+    legSource = leg?.source,
+    legPolyline = leg?.let { PolylineCodec.encodeWithElevation(it.points) },
 )
 
 fun StageEntity.asModel() = Stage(id, routeId, order, name, startWaypoint, endWaypoint, overnightPoiId)

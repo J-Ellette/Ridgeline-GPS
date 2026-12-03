@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.navigation
 
+import com.jamesellette.trailmaster.feature.planner.RouteEditorScreen
 import com.jamesellette.trailmaster.feature.profile.ConnectedAppsScreen
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -148,6 +149,7 @@ fun TrailMasterApp(
                     onOpenRoute = { navController.navigate(LibraryItemRoute("ROUTE", it)) },
                     onOpenRecording = { navController.navigate(LibraryItemRoute("RECORDING", it)) },
                     onSwitchingGuide = { navController.navigate(SwitchingGuideRoute) },
+                    onNewRoute = { navController.navigate(RouteEditorRoute()) },
                 )
             }
             composable<ImportRoute> {
@@ -163,6 +165,17 @@ fun TrailMasterApp(
                 LibraryItemScreen(
                     onBack = { navController.popBackStack() },
                     onDownload = { navController.navigate(OfflineNewRoute) },
+                    onEdit = { navController.navigate(RouteEditorRoute(it)) },
+                )
+            }
+            composable<RouteEditorRoute> {
+                RouteEditorScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { id ->
+                        // Show the saved route's page in place of the editor.
+                        navController.popBackStack()
+                        navController.navigate(LibraryItemRoute("ROUTE", id)) { launchSingleTop = true }
+                    },
                 )
             }
             composable<SwitchingGuideRoute> { SwitchingGuideScreen(onBack = { navController.popBackStack() }) }

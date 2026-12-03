@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.map
 
+import android.view.MotionEvent
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PointF
@@ -220,6 +221,21 @@ class TrailMapController internal constructor() {
         style?.getSourceAs<GeoJsonSource>(MapStyle.SELECTED_SOURCE)?.setGeoJson(json)
     }
 
+    /** The route editor's legs and waypoints (Session 15). */
+    fun setEditorGeoJson(legs: String, points: String) {
+        style?.getSourceAs<GeoJsonSource>(MapStyle.EDIT_LEG_SOURCE)?.setGeoJson(legs)
+        style?.getSourceAs<GeoJsonSource>(MapStyle.EDIT_POINT_SOURCE)?.setGeoJson(points)
+    }
+
+    /** Where [point] is on screen, in pixels; null before the map is ready. */
+    fun screenPoint(point: GeoPoint): PointF? = map?.projection?.toScreenLocation(LatLng(point.latitude, point.longitude))
+
+    /** The place under screen pixel [at]; null before the map is ready. */
+    fun geoPoint(at: PointF): GeoPoint? = map?.projection?.fromScreenLocation(at)?.let { GeoPoint(it.latitude, it.longitude) }
+
+    /** Moves the camera to show [bounds] with [paddingPx] around it (public for other screens). */
+    fun fitBounds(bounds: BoundingBox, paddingPx: Int) = showBounds(bounds, paddingPx)
+
     internal fun setPoisGeoJson(json: String) {
         style?.getSourceAs<GeoJsonSource>(MapStyle.POI_SOURCE)?.setGeoJson(json)
     }
@@ -283,6 +299,10 @@ fun TrailMap(
     compassTopMarginPx: Int = 0,
     /** A tap on the map, in screen pixels; return true if it was used. */
     onTap: ((PointF) -> Boolean)? = null,
+    /** A long press on the map, in screen pixels; return true if it was used. */
+    onLongPress: ((PointF) -> Boolean)? = null,
+    /** Lets a screen drag things on the map (the route editor's waypoints) instead of panning. */
+    drag: MapDragHandler? = null,
     /**
      * Draw into a TextureView instead of a SurfaceView, with a see-through background: needed for a
      * map layered over another and clipped (the historic compare). Costs a little performance.
@@ -292,6 +312,8 @@ fun TrailMap(
     val context = LocalContext.current
     val density = LocalDensity.current
     val currentOnTap by rememberUpdatedState(onTap)
+    val currentOnLongPress by rememberUpdatedState(onLongPress)
+    val currentDrag by rememberUpdatedState(drag)
     val mapView = remember {
         MapLibre.getInstance(context)
         // Slope tiles and the shared tile cache come from our own HTTP client.
@@ -327,6 +349,7 @@ fun TrailMap(
                     .build()
                 map.addOnCameraMoveListener { controller.updateScale() }
                 map.addOnMapClickListener { latLng -> currentOnTap?.invoke(map.projection.toScreenLocation(latLng)) ?: false }
+                map.addOnMapLongClickListener { latLng -> currentOnLongPress?.invoke(map.projection.toScreenLocation(latLng)) ?: false }
                 map.addOnCameraIdleListener {
                     controller.updateScale()
                     onCameraIdle()
@@ -359,12 +382,53 @@ fun TrailMap(
         }
     }
 
+    // A drag that starts on something the screen wants to move (a waypoint) moves it; anything else pans.
+    DisposableEffect(mapView) {
+        var dragging = false
+        @Suppress("ClickableViewAccessibility")
+        mapView.setOnTouchListener { _, event ->
+            val handler = currentDrag ?: return@setOnTouchListener false
+            val p = PointF(event.x, event.y)
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    dragging = event.pointerCount == 1 && handler.start(p)
+                    dragging
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (dragging) handler.move(p)
+                    dragging
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (dragging) handler.end(p)
+                    dragging.also { dragging = false }
+                }
+                MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> {
+                    if (dragging) handler.cancel()
+                    dragging.also { dragging = false }
+                }
+                else -> dragging
+            }
+        }
+        onDispose { mapView.setOnTouchListener(null) }
+    }
+
     DisposableEffect(controller, mapView) {
         controller.view = mapView
         onDispose { if (controller.view === mapView) controller.view = null }
     }
 
     AndroidView(factory = { mapView }, modifier = modifier)
+}
+
+/**
+ * Moves something on the map with a finger. [start] gets the first touch and says whether to take the
+ * drag (true) or let the map pan (false); [move] and [end] follow, in screen pixels.
+ */
+interface MapDragHandler {
+    fun start(at: PointF): Boolean
+    fun move(to: PointF)
+    fun end(at: PointF)
+    fun cancel()
 }
 
 /** A tap on the POI layer. */

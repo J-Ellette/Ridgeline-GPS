@@ -71,6 +71,10 @@
     <string name="attribution_osm_link">openstreetmap.org/copyright</string>
     <string name="attribution_maplibre_title">Map display: MapLibre Native</string>
     <string name="attribution_maplibre_body">Open-source map rendering, BSD licence.</string>
+    <string name="attribution_brouter_title">Route planning: BRouter</string>
+    <string name="attribution_brouter_body">Routes are planned on your phone by BRouter (© BRouter contributors, MIT licence), from OpenStreetMap data (© OpenStreetMap contributors, ODbL).</string>
+    <string name="attribution_brouter_link">BRouter on GitHub</string>
+    <string name="route_editor_credit">© OpenStreetMap contributors · routes by BRouter</string>
 
     <string name="map_open_3d">3D view</string>
     <string name="terrain3d_back">Back to map</string>

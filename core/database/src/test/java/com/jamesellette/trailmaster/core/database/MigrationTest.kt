@@ -226,4 +226,20 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun version11To12_waypointsKeepTheirLegs() {
+        helper.createDatabase(11).use { db ->
+            db.execSQL("INSERT INTO routes (id, name, routing_mode, geometry_polyline, distance_m, ascent_m, descent_m, created_at, updated_at) VALUES (1, 'R', 'SNAP_TO_TRAILS', '', 0, 0, 0, 0, 0)")
+            db.execSQL("INSERT INTO waypoints (route_id, sort_order, lat, lon, elevation_m, name, poi_id) VALUES (1, 0, 40, -105, NULL, NULL, NULL)")
+        }
+        helper.runMigrationsAndValidate(12).use { db ->
+            db.prepare("SELECT leg_mode, leg_source, leg_polyline FROM waypoints").use { c ->
+                assertEquals(true, c.step())
+                assertEquals(true, c.isNull(0))
+                assertEquals(true, c.isNull(2))
+            }
+            db.execSQL("INSERT INTO waypoints (route_id, sort_order, lat, lon, elevation_m, name, poi_id, leg_mode, leg_source, leg_polyline) VALUES (1, 1, 40.01, -105, NULL, NULL, NULL, 'STRAIGHT_LINE', 'STRAIGHT', '_p~iF~ps|U')")
+        }
+    }
 }

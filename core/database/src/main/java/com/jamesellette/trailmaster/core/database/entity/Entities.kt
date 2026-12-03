@@ -16,6 +16,7 @@ import com.jamesellette.trailmaster.core.model.Difficulty
 import com.jamesellette.trailmaster.core.model.DownloadStatus
 import com.jamesellette.trailmaster.core.model.HazardType
 import com.jamesellette.trailmaster.core.model.LandManager
+import com.jamesellette.trailmaster.core.model.LegSource
 import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.RecordingStatus
 import com.jamesellette.trailmaster.core.model.RoutingMode
@@ -143,6 +144,11 @@ data class WaypointEntity(
     @ColumnInfo(name = "elevation_m") val elevationMeters: Double?,
     val name: String?,
     @ColumnInfo(name = "poi_id") val poiId: String?,
+    /** How the leg reaching this waypoint was drawn (Session 15); null for the first waypoint and older routes. */
+    @ColumnInfo(name = "leg_mode") val legMode: RoutingMode? = null,
+    @ColumnInfo(name = "leg_source") val legSource: LegSource? = null,
+    /** The leg's line, an encoded polyline, so editing a route offline keeps legs already routed. */
+    @ColumnInfo(name = "leg_polyline") val legPolyline: String? = null,
 )
 
 @Entity(

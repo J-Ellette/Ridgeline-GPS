@@ -639,6 +639,9 @@ private fun AttributionSheet(onDismiss: () -> Unit) {
                 }
             }
             AttributionEntry(stringResource(R.string.attribution_maplibre_title), stringResource(R.string.attribution_maplibre_body))
+            AttributionEntry(stringResource(R.string.attribution_brouter_title), stringResource(R.string.attribution_brouter_body)) {
+                TextButton(onClick = { uriHandler.openUri("https://github.com/abrensch/brouter") }) { Text(stringResource(R.string.attribution_brouter_link)) }
+            }
         }
     }
 }

@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.offline
 
+import com.jamesellette.trailmaster.core.data.routing.RoutingData
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -36,7 +37,13 @@ class OfflineViewModel @Inject constructor(
     private val repository: OfflineRegionRepository,
     private val trails: TrailRegionRepository,
     @param:ApplicationContext private val context: Context,
+    private val routing: RoutingData,
 ) : ViewModel() {
+    /** Routing tiles on the phone (Session 15): name to bytes. */
+    val routingTiles: StateFlow<Map<String, Long>> = routing.installed
+
+    fun deleteRoutingData() = routing.deleteAll()
+
     /** Null until the database has answered, so the empty state doesn't flash. */
     val regions: StateFlow<List<OfflineRegion>?> = repository.observeRegions()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

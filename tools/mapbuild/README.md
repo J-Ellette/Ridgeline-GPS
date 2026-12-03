@@ -189,6 +189,25 @@ python tools/mapbuild/publish.py trails --product trails    # uploads it with th
 - **File:** `trails/<version>/long-distance.ndjson.gz` (a header, then one route per line), listed as
   `long_distance` in `trails/manifest.json`. About 1.2 MB.
 
+## Routing data
+
+[routing.py](routing.py) mirrors the routing data the app's route planner (Session 15) uses with
+[BRouter](https://github.com/abrensch/brouter) on the phone: BRouter's 5×5° tiles (`.rd5`, rebuilt from
+OpenStreetMap every few days on brouter.de) that touch the 50 states and DC, with the `lookups.dat` and
+`hiking-mountain.brf` they were built for.
+
+```sh
+python tools/mapbuild/routing.py                              # 92 tiles, about 1.8 GB; unchanged tiles aren't fetched again
+python tools/mapbuild/routing.py --only W110_N40              # one tile, for testing
+python tools/mapbuild/publish.py routing --product routing    # new tiles to R2, then routing/manifest.json
+```
+
+- **Files:** `routing/<version>/<tile>.rd5` and `routing/manifest.json` (each file's path, size and
+  SHA-256). The version is the newest tile's date.
+- **On the phone:** tiles come with offline map downloads, or when a route needs one and there's a signal.
+- **Licence:** OpenStreetMap data, ODbL; credit "© OpenStreetMap contributors" and BRouter. The
+  `lookups.dat` in `third_party/brouter` must match the mirrored data; the app uses the mirrored one.
+
 ## Monthly rebuild
 
 [monthly.sh](monthly.sh) rebuilds and publishes everything: the US Outdoors map (`<YYYY-MM>`), then

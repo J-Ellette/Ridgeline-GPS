@@ -39,6 +39,54 @@ object PolylineCodec {
 
     private const val PART_SEPARATOR = ' '
 
+    /** Marks a line that carries elevations too (a character the encoding never uses). */
+    private const val WITH_ELEVATION = '!'
+    private const val ELEVATION_FACTOR = 10.0
+
+    /**
+     * Like [encode], but keeps elevations (to 0.1 m) when every point has one, so a routed leg's climb
+     * survives being saved (Session 15). Read with [decodeWithElevation], which also reads [encode]'s lines.
+     */
+    fun encodeWithElevation(points: List<GeoPoint>): String {
+        if (points.isEmpty() || points.any { it.elevationMeters == null }) return encode(points)
+        val out = StringBuilder(points.size * 11).append(WITH_ELEVATION)
+        var lastLat = 0L
+        var lastLon = 0L
+        var lastEle = 0L
+        for (p in points) {
+            val lat = (p.latitude * FACTOR).roundToLong()
+            val lon = (p.longitude * FACTOR).roundToLong()
+            val ele = (p.elevationMeters!! * ELEVATION_FACTOR).roundToLong()
+            encodeValue(lat - lastLat, out)
+            encodeValue(lon - lastLon, out)
+            encodeValue(ele - lastEle, out)
+            lastLat = lat
+            lastLon = lon
+            lastEle = ele
+        }
+        return out.toString()
+    }
+
+    fun decodeWithElevation(encoded: String): List<GeoPoint> {
+        if (!encoded.startsWith(WITH_ELEVATION)) return decode(encoded)
+        val points = ArrayList<GeoPoint>(encoded.length / 9)
+        var index = 1
+        var lat = 0L
+        var lon = 0L
+        var ele = 0L
+        while (index < encoded.length) {
+            val (dLat, a) = decodeValue(encoded, index)
+            val (dLon, b) = decodeValue(encoded, a)
+            val (dEle, c) = decodeValue(encoded, b)
+            index = c
+            lat += dLat
+            lon += dLon
+            ele += dEle
+            points += GeoPoint(lat / FACTOR, lon / FACTOR, ele / ELEVATION_FACTOR)
+        }
+        return points
+    }
+
     fun decode(encoded: String): List<GeoPoint> {
         val points = ArrayList<GeoPoint>(encoded.length / 6)
         var index = 0

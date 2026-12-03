@@ -1,0 +1,280 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.feature.planner
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
+import com.jamesellette.trailmaster.core.data.repository.RouteRepository
+import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.data.routing.LegOutcome
+import com.jamesellette.trailmaster.core.data.routing.RoutePlanner
+import com.jamesellette.trailmaster.core.data.routing.RoutingData
+import com.jamesellette.trailmaster.core.model.EditHistory
+import com.jamesellette.trailmaster.core.model.ElevationProfile
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.LegSource
+import com.jamesellette.trailmaster.core.model.Route
+import com.jamesellette.trailmaster.core.model.RouteDraft
+import com.jamesellette.trailmaster.core.model.RouteDrafts
+import com.jamesellette.trailmaster.core.model.RoutingMode
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
+import java.time.Instant
+import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Routing data the route needs that isn't on the phone. */
+data class MissingData(
+    val tiles: Set<String>,
+    /** Bytes to download, if known. */
+    val bytes: Long?,
+    /** Downloading now: bytes done so far. */
+    val progress: Long? = null,
+    /** There's no signal, so it can't be fetched now. */
+    val offline: Boolean = false,
+    val failed: Boolean = false,
+)
+
+data class RouteEditorState(
+    val name: String = "",
+    val draft: RouteDraft = RouteDraft(),
+    /** The mode new legs are drawn in. */
+    val mode: RoutingMode = RoutingMode.SNAP_TO_TRAILS,
+    val canUndo: Boolean = false,
+    val canRedo: Boolean = false,
+    /** Legs being routed now. */
+    val routing: Int = 0,
+    val missing: MissingData? = null,
+    /** Legs no path could join (e.g. a waypoint far from any path), drawn straight. */
+    val noPath: Int = 0,
+    val selected: Int? = null,
+    val loaded: Boolean = false,
+    val saved: Long? = null,
+) {
+    val lengthMeters: Double get() = draft.lengthMeters
+    val climb: Pair<Double, Double>
+        get() = draft.line.mapNotNull { it.elevationMeters }.let { if (it.size >= 2) ElevationProfile.climb(it) else 0.0 to 0.0 }
+}
+
+/**
+ * The route editor (Session 15): tap to add waypoints, drag to move them, long-press to delete, with
+ * undo and redo. Each leg is routed on the phone by BRouter in the leg's mode; if the routing data for
+ * the area isn't here and there's a signal, it's downloaded first, and with no signal the leg stays a
+ * straight placeholder and the screen says so.
+ */
+@HiltViewModel
+class RouteEditorViewModel @Inject constructor(
+    savedState: SavedStateHandle,
+    private val routes: RouteRepository,
+    private val planner: RoutePlanner,
+    private val routingData: RoutingData,
+    @param:ApplicationContext private val context: Context,
+    preferences: UserPreferencesRepository,
+    entitlements: EntitlementRepository,
+) : ViewModel() {
+    private val routeId: Long = savedState.get<Long>(ROUTE_ID_KEY) ?: 0L
+    private var createdAt: Instant? = null
+    private val history = EditHistory(RouteDraft())
+    /** Legs being routed, by their ends and mode (indexes shift as waypoints are added and deleted). */
+    private val inFlight = HashMap<Triple<GeoPoint, GeoPoint, RoutingMode>, Job>()
+    private var downloadJob: Job? = null
+
+    private val _state = MutableStateFlow(RouteEditorState(loaded = routeId == 0L))
+    val state: StateFlow<RouteEditorState> = _state.asStateFlow()
+
+    val layers: StateFlow<LayerSelection?> = combine(preferences.preferences, entitlements.tier) { prefs, tier ->
+        prefs.mapLayers.allowedFor(tier)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    init {
+        if (routeId != 0L) {
+            viewModelScope.launch {
+                val route = routes.observeRoute(routeId).first() ?: return@launch _state.update { it.copy(loaded = true) }
+                createdAt = route.createdAt
+                val draft = RouteDrafts.of(route)
+                history.replace(draft)
+                val lastMode = draft.legs.lastOrNull()?.mode ?: route.routingMode
+                _state.update { it.copy(name = route.name, draft = draft, mode = lastMode, loaded = true) }
+                routePlaceholders()
+            }
+        }
+    }
+
+    fun setMode(mode: RoutingMode) = _state.update { it.copy(mode = mode) }
+
+    fun setName(name: String) = _state.update { it.copy(name = name.take(MAX_NAME)) }
+
+    fun add(point: GeoPoint) = edit(history.current.append(point, _state.value.mode))
+
+    fun move(index: Int, point: GeoPoint) {
+        if (index in history.current.points.indices) edit(history.current.move(index, point))
+    }
+
+    fun delete(index: Int) {
+        if (index in history.current.points.indices) edit(history.current.delete(index))
+    }
+
+    fun reverse() = edit(history.current.reversed())
+
+    /** Draws every leg in the current mode, routed again. */
+    fun redrawAll() {
+        var d = history.current
+        d.legs.indices.forEach { d = d.withLegMode(it, _state.value.mode) }
+        edit(d)
+    }
+
+    fun clear() = edit(RouteDraft())
+
+    fun undo() = show(history.undo())
+
+    fun redo() = show(history.redo())
+
+    /** The waypoint being dragged, drawn highlighted (null when none). */
+    fun select(index: Int?) = _state.update { it.copy(selected = index) }
+
+    /** Downloads the routing data the route is missing, then routes the waiting legs. */
+    fun downloadMissing() {
+        val missing = _state.value.missing ?: return
+        if (downloadJob?.isActive == true) return
+        downloadJob = viewModelScope.launch {
+            _state.update { it.copy(missing = missing.copy(progress = 0, failed = false, offline = false)) }
+            try {
+                routingData.download(missing.tiles) { done, _ ->
+                    _state.update { s -> s.copy(missing = s.missing?.copy(progress = done)) }
+                }
+                _state.update { it.copy(missing = null) }
+                routePlaceholders()
+            } catch (e: IOException) {
+                _state.update { it.copy(missing = missing.copy(progress = null, failed = true, offline = !online())) }
+            }
+        }
+    }
+
+    fun save() {
+        val s = _state.value
+        val draft = history.current
+        if (draft.points.size < 2) return
+        viewModelScope.launch {
+            val (up, down) = s.climb
+            val now = Instant.now()
+            val id = routes.save(
+                Route(
+                    id = routeId,
+                    name = s.name.ifBlank { defaultName() },
+                    routingMode = draft.legs.lastOrNull()?.mode ?: s.mode,
+                    geometry = draft.line,
+                    distanceMeters = draft.lengthMeters,
+                    ascentMeters = up,
+                    descentMeters = down,
+                    waypoints = RouteDrafts.waypoints(draft),
+                    createdAt = createdAt ?: now,
+                    updatedAt = now,
+                ),
+            )
+            _state.update { it.copy(saved = id) }
+        }
+    }
+
+    private fun defaultName() = context.getString(R.string.editor_default_name)
+
+    private fun edit(next: RouteDraft) {
+        history.edit(next)
+        show(history.current)
+    }
+
+    private fun show(draft: RouteDraft) {
+        _state.update {
+            it.copy(
+                draft = draft,
+                canUndo = history.canUndo,
+                canRedo = history.canRedo,
+                noPath = 0,
+                selected = it.selected?.takeIf { s -> s in draft.points.indices },
+            )
+        }
+        if (draft.placeholders.isEmpty()) clearMissingIfHere()
+        routePlaceholders()
+    }
+
+    /** Routes every placeholder leg not already being routed. */
+    private fun routePlaceholders() {
+        val draft = history.current
+        inFlight.entries.removeAll { !it.value.isActive }
+        for (i in draft.placeholders) {
+            val from = draft.points[i]
+            val to = draft.points[i + 1]
+            val mode = draft.legs[i].mode
+            val key = Triple(from, to, mode)
+            if (inFlight[key]?.isActive == true) continue
+            inFlight[key] = viewModelScope.launch {
+                _state.update { it.copy(routing = it.routing + 1) }
+                try {
+                    when (val outcome = planner.route(from, to, mode)) {
+                        is LegOutcome.Routed -> {
+                            // The leg may have moved in the list since: find it by its ends.
+                            val now = history.current
+                            val at = now.legs.indices.firstOrNull { now.points[it] == from && now.points[it + 1] == to && now.legs[it].mode == mode }
+                            if (at != null) {
+                                history.replace(now.withRoutedLeg(at, from, to, outcome.leg))
+                                _state.update { it.copy(draft = history.current) }
+                            }
+                            clearMissingIfHere()
+                        }
+                        is LegOutcome.NeedsData -> needData(outcome.tiles)
+                        is LegOutcome.NoPath -> _state.update { it.copy(noPath = it.noPath + 1) }
+                    }
+                } finally {
+                    _state.update { it.copy(routing = (it.routing - 1).coerceAtLeast(0)) }
+                }
+            }
+        }
+    }
+
+    /** Drops the missing-data notice once the data is on the phone (downloaded, or brought by an offline map). */
+    private fun clearMissingIfHere() {
+        val missing = _state.value.missing ?: return
+        if (missing.progress == null && routingData.missing(missing.tiles).isEmpty()) _state.update { it.copy(missing = null) }
+    }
+
+    /** The route reaches an area whose routing data isn't here: fetch it if there's a signal, else say so. */
+    private suspend fun needData(tiles: Set<String>) {
+        val all = (_state.value.missing?.tiles.orEmpty() + tiles)
+        val bytes = runCatching { routingData.downloadSize(all) }.getOrNull()
+        val isOnline = online()
+        _state.update { it.copy(missing = MissingData(all, bytes, progress = it.missing?.progress, offline = !isOnline)) }
+        if (isOnline && downloadJob?.isActive != true) downloadMissing()
+    }
+
+    private fun online(): Boolean {
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        return cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+    }
+
+    companion object {
+        const val ROUTE_ID_KEY = "routeId"
+        private const val MAX_NAME = 80
+
+        /** Legs drawn straight while waiting for routing data or because no path joins them. */
+        fun RouteEditorState.waiting(): Int = draft.legs.count { it.source == LegSource.PLACEHOLDER }
+    }
+}

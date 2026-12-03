@@ -5,7 +5,8 @@
 #   1. the Ridgeline Outdoors map for the US, with hiking routes (build.py)
 #   2. every state's trail file, with wildlife from GBIF's latest snapshot (trails.py)
 #      and the long-distance routes file (longdistance.py)
-#   3. publish both to R2, then delete superseded versions (keeping the previous one)
+#   3. the route planner's routing data, mirrored from BRouter (routing.py)
+#   4. publish them to R2, then delete superseded versions (keeping the previous one)
 #
 # R2 credentials come from the environment (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY).
 # Run from the repository root. SKIP_OUTDOORS=1 rebuilds only the trail files.
@@ -42,6 +43,8 @@ $PY -u "$MAPBUILD/trails.py" --all --version "$VERSION" || trails_status=$?
 # trails.py exits 1 if some states failed; the others are still in the manifest.
 log "Building the long-distance routes ($VERSION)"
 $PY -u "$MAPBUILD/longdistance.py" --version "$VERSION" || trails_status=$?
+log "Mirroring BRouter's routing data for the US"
+$PY -u "$MAPBUILD/routing.py"
 
 if [ "${SKIP_OUTDOORS:-}" != "1" ]; then
   log "Publishing the Outdoors map"
@@ -49,6 +52,8 @@ if [ "${SKIP_OUTDOORS:-}" != "1" ]; then
 fi
 log "Publishing trail files"
 $PY "$MAPBUILD/publish.py" trails --product trails --prune
+log "Publishing routing data"
+$PY "$MAPBUILD/publish.py" routing --product routing --prune
 $PY "$MAPBUILD/publish.py" cache --push
 
 if [ "$trails_status" != "0" ]; then

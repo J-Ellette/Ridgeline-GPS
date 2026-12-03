@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.planner
 
+import androidx.compose.material3.Button
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -61,6 +62,8 @@ fun libraryRowTag(kind: String, id: Long) = "plan:$kind:$id"
  * The Plan tab: your routes, recordings and places, with importing files from other apps. (The route
  * editor arrives in Session 15.)
  */
+const val PLAN_NEW_ROUTE_TAG = "plan:new-route"
+
 @Composable
 fun PlanScreen(
     onImport: (Uri) -> Unit,
@@ -68,6 +71,7 @@ fun PlanScreen(
     onOpenRecording: (Long) -> Unit,
     onSwitchingGuide: () -> Unit,
     modifier: Modifier = Modifier,
+    onNewRoute: () -> Unit = {},
     viewModel: PlanViewModel = hiltViewModel(),
 ) {
     val routes by viewModel.routes.collectAsStateWithLifecycle()
@@ -85,6 +89,9 @@ fun PlanScreen(
     Column(modifier.fillMaxSize().testTag(PLAN_SCREEN_TAG).windowInsetsPadding(WindowInsets.statusBars)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(stringResource(R.string.plan_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            Button(onClick = onNewRoute, modifier = Modifier.testTag(PLAN_NEW_ROUTE_TAG)) {
+                Text(stringResource(R.string.editor_new_route))
+            }
             FilledTonalButton(onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.testTag(PLAN_IMPORT_TAG)) {
                 Text(stringResource(R.string.library_import))
             }

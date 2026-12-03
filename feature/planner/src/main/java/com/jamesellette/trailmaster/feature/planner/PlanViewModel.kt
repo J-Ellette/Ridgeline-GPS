@@ -95,6 +95,9 @@ class LibraryItemViewModel @Inject constructor(
     private val kind = LibraryKind.valueOf(checkNotNull(savedState.get<String>(KIND_KEY)))
     private val id = checkNotNull(savedState.get<Long>(ID_KEY))
 
+    /** The route's ID when this is a route (it can be edited); null for a recording. */
+    val editableRouteId: Long? = id.takeIf { kind == LibraryKind.ROUTE }
+
     private val _item = MutableStateFlow<LibraryItem?>(null)
     val item: StateFlow<LibraryItem?> = _item.asStateFlow()
     val missing = MutableStateFlow(false)

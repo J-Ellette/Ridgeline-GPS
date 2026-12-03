@@ -37,6 +37,13 @@ internal object MapStyle {
     const val POI_CLUSTER_COUNT_LAYER = "pois-cluster-count"
     /** Clusters break up into single POIs from here. */
     const val POI_CLUSTER_MAX_ZOOM = 13
+    /** The route editor (Session 15): legs and numbered waypoints. */
+    const val EDIT_LEG_SOURCE = "edit-legs"
+    const val EDIT_POINT_SOURCE = "edit-points"
+    const val EDIT_LEG_CASING_LAYER = "edit-legs-casing"
+    const val EDIT_LEG_LAYER = "edit-legs-line"
+    const val EDIT_POINT_LAYER = "edit-points-circle"
+    const val EDIT_POINT_LABEL_LAYER = "edit-points-label"
     const val DEM_SOURCE = "terrain-dem"
     const val ROUTE_SOURCE = "route"
     const val CONTOUR_SOURCE = "contours"
@@ -73,6 +80,8 @@ internal object MapStyle {
         palette: OutdoorsPalette = OutdoorsPalette.LIGHT,
         /** Add the POI source and layers; their images come from [PoiIcons] once the style loads. */
         pois: Boolean = false,
+        /** Add the route editor's legs and waypoints (Session 15). */
+        editor: Boolean = false,
     ): String {
         fun visibility(layer: MapLayer) =
             if (selection != null && (layer.id == selection.baseId || layer.id in selection.overlayIds)) "visible" else "none"
@@ -119,6 +128,10 @@ internal object MapStyle {
             if (terrain) {
                 add(""""$ROUTE_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             }
+            if (editor) {
+                add(""""$EDIT_LEG_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+                add(""""$EDIT_POINT_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+            }
         }
         // Vector base maps' labels go on top of everything, so overlays never hide them.
         val labelLayers = mutableListOf<String>()
@@ -146,6 +159,7 @@ internal object MapStyle {
             add(trailLayer(SELECTED_LAYER, SELECTED_SOURCE, """["get", "color"]""", "8, 3, 14, 6, 18, 10", "visible"))
             add(markerLayer())
             if (pois) addAll(poiLayers())
+            if (editor) addAll(editorLayers())
             addAll(labelLayers)
             if (terrain) {
                 add(trailLayer("route-casing", ROUTE_SOURCE, "\"#FFFFFF\"", "8, 4, 14, 9, 18, 14", "visible"))
@@ -194,6 +208,48 @@ internal object MapStyle {
             "text-offset": [0, 1.3], "text-anchor": "top", "text-optional": true, "text-max-width": 8
           },
           "paint": { "text-color": "#263238", "text-halo-color": "#FFFFFF", "text-halo-width": 1.4 }
+        }
+        """.trimIndent(),
+    )
+
+    /** Colours of the editor's legs: routed along paths, straight by choice, and straight while waiting for routing. */
+    const val EDIT_ROUTED_COLOR = "#FF6D00"
+    const val EDIT_STRAIGHT_COLOR = "#7B1FA2"
+    const val EDIT_PLACEHOLDER_COLOR = "#78909C"
+
+    /**
+     * The editor's legs (`source`: ROUTED solid; STRAIGHT and PLACEHOLDER dashed) and waypoints
+     * (`n`: the number shown; `end`: start or finish, drawn larger; `selected`: the one being dragged).
+     */
+    private fun editorLayers() = listOf(
+        trailLayer(EDIT_LEG_CASING_LAYER, EDIT_LEG_SOURCE, "\"#FFFFFF\"", "8, 4, 14, 9, 18, 14", "visible"),
+        """
+        {
+          "id": "$EDIT_LEG_LAYER", "type": "line", "source": "$EDIT_LEG_SOURCE",
+          "layout": { "line-join": "round", "line-cap": "round" },
+          "paint": {
+            "line-color": ["match", ["get", "source"], "ROUTED", "$EDIT_ROUTED_COLOR", "STRAIGHT", "$EDIT_STRAIGHT_COLOR", "$EDIT_PLACEHOLDER_COLOR"],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 14, 5, 18, 9]
+          }
+        }
+        """.trimIndent(),
+        """
+        {
+          "id": "$EDIT_POINT_LAYER", "type": "circle", "source": "$EDIT_POINT_SOURCE",
+          "paint": {
+            "circle-color": ["case", ["get", "selected"], "#FFD43B", ["get", "end"], "#2E7D32", "#FFFFFF"],
+            "circle-radius": ["case", ["get", "end"], 11, 9],
+            "circle-stroke-color": ["case", ["get", "end"], "#FFFFFF", "$EDIT_ROUTED_COLOR"],
+            "circle-stroke-width": 2.5
+          }
+        }
+        """.trimIndent(),
+        """
+        {
+          "id": "$EDIT_POINT_LABEL_LAYER", "type": "symbol", "source": "$EDIT_POINT_SOURCE",
+          "layout": { "text-field": ["get", "n"], "text-font": ["${OutdoorsStyle.FONT_BOLD}"], "text-size": 11,
+                      "text-allow-overlap": true, "text-ignore-placement": true },
+          "paint": { "text-color": ["case", ["get", "end"], "#FFFFFF", "#263238"] }
         }
         """.trimIndent(),
     )

@@ -60,6 +60,8 @@ data class Waypoint(
     val point: GeoPoint,
     val name: String? = null,
     val poiId: String? = null,
+    /** The leg that reaches this waypoint (Session 15); null for the first and for older routes. */
+    val leg: PlannedLeg? = null,
 )
 
 /** One day of a multi-day route, spanning waypoint indexes [startWaypoint]..[endWaypoint]. */

@@ -41,6 +41,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 13. Hiker POIs | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | 357,640 POIs from OSM in the state trail files (format 2): water, springs, campsites, shelters, lookouts, ranger stations, trailheads, viewpoints, peaks, towns, lodging, toilets and stream crossings; chip row, drawn symbols, clusters and a detail sheet with water and food storage notes; crossings show the nearest USGS gauge (cached offline); "Along this trail" on trail pages; map downloads bring their states' trails and POIs. Room v9. APK: `dist\session-13-debug.apk`. |
 | 14A. Import and export | ✅ Done (Dec 2, 2026), emulator-verified | `:core:interop` reads and writes GPX, KML, KMZ and GeoJSON, reads FIT and TCX, writes CSV stats, with a tested format matrix; import by Open with, Share or the Plan tab, with a map preview, duplicate warnings and all-or-nothing saving; the Plan tab lists routes, recordings and places; export from routes, recordings, trail pages and long-distance stages; switching guide; offline POI search. Integration framework, MBTiles and trail clean-up move to 14B. Room v10. APK: `dist\session-14a-debug.apk`. |
 | 14B. Integration framework, MBTiles and trail clean-up | ✅ Done (Dec 3, 2026), emulator-verified | MBTiles raster maps as layers (picker or Open with; offline; Your maps list); `:core:integration` with providers, consent records, Keystore-encrypted sign-ins, a WorkManager sync queue and duplicate detection, plus a debug test service; Profile → Connected apps; trail copies and split pieces merged in the pipeline with aliases for old IDs (all 51 states rebuilt and published, 12,382 merged); flyover position dot; POI banner moved off the Explore map. Room v11. Wanderer deferred. APK: `dist\session-14b-debug.apk`. |
+| 15. Waypoints and snap-to-trail | ✅ Done (Dec 3, 2026), emulator-verified | BRouter vendored (MIT) and routing on the phone; trails, roads-and-tracks and straight-line legs; route editor with tap, drag, long-press, undo/redo, reverse and Edit for saved routes; routing data mirrored for the US (92 tiles, 1.79 GB) and downloaded with offline maps or on demand; Offline tab routing section. Room v12. Finger drawing moved to 15B. APK: `dist\session-15-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1041,7 +1042,7 @@ Session 14 was split in two (Dec 2, 2026): 14A is files in and out; 14B is the i
 - **Deferred:** the Wanderer provider (optional) waits for the first real providers (Strava with Session 19's health features, or when a Wanderer server is available to test against). The framework is ready for it: a provider class, a `TermsCheck`, and binding it into the set.
 - **During testing:** the emulator showed "isn't responding" while the US trail rebuild was using the computer's CPU. The trace showed the app's main thread answering Android's own assist request, not stuck in app code.
 
-## Phase 4: Route planner (Sessions 15–17B)
+## Phase 4: Route planner (Sessions 15–17B, with 15B)
 
 By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratch, offline if needed, and move it to any GPS device as GPX.
 
@@ -1049,16 +1050,88 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 
 **Goal:** draw a route that follows real paths.
 
-- [ ] Tap to add, drag to move, long-press to delete waypoints; undo/redo
-- [ ] Routing modes: snap to trails (hiking profile), snap to roads/tracks, straight line (off-trail)
-- [ ] Embed BRouter with hiking profiles; download its routing data with offline regions
-- [ ] Online fallback to a server router when on-device data is missing
-- [ ] **Routing data pipeline:** build (or mirror) BRouter's routing segments (.rd5) monthly into R2 with the other map files, instead of depending on BRouter's own server; offline downloads include the routing data for their area
-- [ ] When a route leaves downloaded routing coverage, say so plainly and offer to download the missing area; never fail silently
-- [ ] **Draw a route with a finger** (idea, Dec 2): sketch the line on the map and it snaps to paths where they're close, staying freehand where they aren't; a Pro candidate
+- [x] Tap to add, drag to move, long-press to delete waypoints; undo/redo
+- [x] Routing modes: snap to trails (hiking profile), snap to roads/tracks, straight line (off-trail)
+- [x] Embed BRouter with hiking profiles; download its routing data with offline regions
+- [x] ~~Online fallback to a server router when on-device data is missing~~ **Changed Dec 3 (your decision):** no server. When a route needs routing data that isn't on the phone and there's a signal, the app downloads that area's routing tile from our R2 mirror and routes on the phone; with no signal it says so and draws a straight line. Our own BRouter server may come later.
+- [x] **Routing data pipeline:** build (or mirror) BRouter's routing segments (.rd5) monthly into R2 with the other map files, instead of depending on BRouter's own server; offline downloads include the routing data for their area
+- [x] When a route leaves downloaded routing coverage, say so plainly and offer to download the missing area; never fail silently
+- [ ] **Draw a route with a finger** (idea, Dec 2): moved to Session 15B
 
 **Delivers:** a working route editor in the Plan tab.
 **Done when:** in flight mode, a route snaps to paths inside a downloaded area.
+
+**Status:** ✅ Done (Dec 3, 2026), emulator-verified. APK: `dist\session-15-debug.apk`.
+
+**Implemented:**
+
+- **BRouter on the phone:** `third_party/brouter`, BRouter's routing engine (core, mapaccess, codec, expressions and util), vendored unchanged from v1.7.10 (MIT licence, commit `4d2639a`) as the `:brouter` Java library, with a README on how to update it. It runs in-process with no BRouter app and no server.
+- **Routing modes:**
+  - **Trails:** BRouter's `hiking-mountain` profile with `path_preference` 20, `hiking_routes_preference` 0.5 and SAC up to T5.
+  - **Roads & tracks:** the same profile as it ships (SAC up to T3).
+  - **Straight line:** needs no router.
+  - Each leg keeps its own mode, so one route can mix them.
+- **Routing data** (`tools/mapbuild/routing.py`):
+  - **source:** mirrors the 5×5° tiles from brouter.de that touch the 50 states and DC (92 tiles, 1.79 GB), with the `lookups.dat` and profile they were built for.
+  - **checks:** each file's size and SHA-256 are in `routing/manifest.json`.
+  - **updates:** tiles that haven't changed aren't fetched again.
+  - **publishing:** `publish.py routing --product routing` uploads new tiles, then the manifest.
+- **On the phone** (`core/data/routing`):
+  - **`RoutingData`:**
+    - keeps tiles in the app's files, each checked against the manifest
+    - if the data is rebuilt with a new `lookups.dat`, replaces old tiles, which the new file can't read
+    - works with the cached manifest offline
+  - **`RoutePlanner`:**
+    - routes one leg at a time on a single thread
+    - first works out which tiles a leg needs (a 0.05° margin, so a route near a tile edge has both tiles)
+    - answers `Routed` (with elevations), `NeedsData(tiles)` or `NoPath`
+  - **offline map downloads** queue their area's tiles (`RoutingDataWorker`, one WorkManager job per tile)
+  - **Offline tab:** a Routing data section shows how many areas and how much space, with Delete
+- **Route editor** (Plan → New route, or Edit on a route's page):
+  - **the map:** tap to add a waypoint, drag a waypoint to move it (it follows the finger, and the legs re-route on release), long-press one to delete it (with a haptic tick)
+  - **controls:** undo and redo, reverse, and the mode chips
+  - **legs:** routed legs are orange; straight-line legs are purple; legs waiting for data or with no path are grey
+  - **summary card:** distance and climb, plus a plain message when data is missing:
+    - with a signal, the data downloads by itself, with a size and a progress bar
+    - with no signal, the card says the leg is drawn straight and how to fix it
+    - when no path joins two points, it says so and suggests moving the point or using Straight line
+  - **credit line:** OpenStreetMap and BRouter, with BRouter also in the attribution sheet
+- **Saving:**
+  - **Room v12:** each waypoint keeps the leg that reaches it (mode, how it was drawn, and its line with elevations), so editing a route offline keeps legs already routed
+  - **older and imported routes** are cut at their waypoints and kept as drawn
+  - **`PolylineCodec.encodeWithElevation`** stores elevations to 0.1 m
+- **Map:** `TrailMap` gained a long-press hook and a drag hook (`MapDragHandler`) that takes touches starting on a waypoint and lets the rest pan. `MapStyle` has editor layers (legs by source, numbered waypoints S…F).
+- **Tests:**
+  - `RoutePlanningTest` (tile names and edges, append, move, delete, stale results, reverse, undo/redo and its limit, saving and loading legs, older routes, elevation encoding)
+  - `MapStyleTest` (editor layers, unique layer ids with the editor on)
+  - `MigrationTest` 11→12
+  - 201 unit tests pass
+  - also checked off the device: BRouter routed Mount Sanitas trailhead to summit on the mirrored tile in 0.1 s
+
+**Build notes:**
+
+- **Emulator checks (Dec 3), in flight mode with Boulder's two tiles on the phone:**
+  - **adding:** S at Chautauqua, then points up the trails; the legs followed the paths (2.5 mi)
+  - **dragging** waypoint 1 re-routed both legs (1.5 mi)
+  - **long-press** deleted it (1.7 mi); undo brought it back (2.5 mi); redo removed it again
+  - **straight line:** a leg to Green Mountain's summit drew purple
+  - **saving** opened the route's page (3.0 mi); Edit reopened it with every leg as drawn
+  - **missing data:** before the second tile was there, the route near 40° N said plainly that routing data was missing and drew straight; it routed once the tile arrived
+- **Climb on straight legs:** straight-line legs have no elevations yet, so their climb isn't counted. Session 16 samples elevation along every leg.
+- **Blank screen, seen once:** after a drag, the app stopped drawing until restarted. Three repeats of the same steps didn't reproduce it, and no not-responding report or crash was logged; to watch on a real phone.
+- **Routing data published** to R2 on Dec 3 (`routing/2026-12-03/`, 92 tiles, and `routing/manifest.json`). On-demand download checked on the emulator: with no routing data on the phone and a signal, the first leg showed "Downloading routing data for this area (58 MB)…". It fetched W110_N40 and W110_N35 in about 10 seconds with their sha256 checked, then routed the leg by itself.
+
+### Session 15B: Draw a route with a finger
+
+**Goal:** sketch a route on the map and have it follow the paths.
+
+Split from Session 15 (Dec 3, 2026).
+
+- [ ] **Draw a route with a finger** (idea, Dec 2): a draw mode where the finger sketches the line on the map; the sketch is simplified to waypoints a few hundred metres apart, and each stretch snaps to paths where they're close and stays freehand where they aren't; a Pro candidate
+- [ ] Undo removes the whole sketch; the result is an ordinary editable route (Session 15)
+
+**Delivers:** fast route sketching.
+**Done when:** a line drawn along a trail with a finger becomes a route that follows the trail, and a stretch drawn across open ground stays as drawn.
 
 ### Session 16: Elevation profile and stats
 
@@ -1166,6 +1239,9 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 **Goal:** stay on line without staring at the screen.
 
 - [ ] Follow mode: progress along a planned route, distance remaining, next waypoint, ETA
+- [ ] **Start hike button** (added Dec 3): on trail pages (Session 12A) and saved route pages, one tap starts recording (Session 18) and follow mode on that trail or route.
+  - If you're away from the trail's start, offer to start from the nearest point on it, or to get directions to the trailhead.
+  - Runs the offline readiness check first; a missing download is a warning, never a blocker.
 - [ ] Off-route alert when you are more than X m from the line for Y seconds (user-settable), with vibration and sound
 - [ ] "Back on route" alert and a bearing arrow back to the line
 - [ ] Return to start: guidance back along your own recorded track

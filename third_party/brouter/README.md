@@ -1,0 +1,14 @@
+# BRouter (vendored)
+
+The routing engine behind Ridgeline GPS's route planner (Session 15): [BRouter](https://github.com/abrensch/brouter)
+by Arndt Brenschede and contributors, MIT licence (`LICENSE`, which must ship with the app's open-source notices).
+
+- **Version:** v1.7.10, commit `4d2639af77ea5ed9c30d3e400764eb6f9e8522da`.
+- **What's here:** the main Java sources of `brouter-core`, `brouter-mapaccess`, `brouter-codec`,
+  `brouter-expressions` and `brouter-util`, unchanged, and from `misc/profiles2` the `hiking-mountain.brf`
+  profile and `lookups.dat` (in `src/main/resources/brouter/`).
+- **Not here:** the server, the map creator and the Android app.
+
+**To update:** clone the new tag, copy those five modules' `src/main/java` over `src/main/java` here (after
+deleting the old files), copy the two profile files, and update the version and commit above and in
+`build.gradle.kts`. `lookups.dat` must match the routing data (`.rd5`) that `tools/mapbuild/routing.py` mirrors.

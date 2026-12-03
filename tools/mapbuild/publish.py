@@ -4,6 +4,7 @@
     python tools/mapbuild/publish.py co --product historic         # uploads work/historic-co.pmtiles
     python tools/mapbuild/publish.py colorado --dry-run            # shows what would happen
     python tools/mapbuild/publish.py trails --product trails       # uploads new trail files (and the long-distance routes file), then trails/manifest.json
+    python tools/mapbuild/publish.py routing --product routing     # uploads new routing tiles (routing.py), then routing/manifest.json
     python tools/mapbuild/publish.py us --prune                    # ... then deletes superseded versions (keeps one)
     python tools/mapbuild/publish.py cache --pull                  # build caches from R2 (monthly job), --push to save
 
@@ -104,12 +105,48 @@ def publish_trails(dry_run: bool) -> None:
     print("Published.")
 
 
+def publish_routing(dry_run: bool) -> None:
+    """Uploads the routing tiles routing.py mirrored (new or changed ones), then routing/manifest.json."""
+    out = HERE / "work" / "routing" / "out"
+    manifest_path = out / "manifest.json"
+    if not manifest_path.exists():
+        sys.exit(f"{manifest_path} not found; run routing.py first")
+    manifest = json.loads(manifest_path.read_text())
+    s = None if dry_run else settings()
+    r2 = None if dry_run else client(s)
+    files = [manifest["lookups"], manifest["profile"]] + manifest["tiles"]
+    for f in files:
+        key = f["path"]
+        local = out / manifest["version"] / Path(key).name
+        if not dry_run:
+            try:
+                if r2.head_object(Bucket=s["R2_BUCKET"], Key=key)["ContentLength"] == f["bytes"]:
+                    continue
+            except r2.exceptions.ClientError:
+                pass
+        print(f"Upload {local.name} ({f['bytes'] / 1e6:.1f} MB) as {key}")
+        if dry_run:
+            continue
+        if not local.exists() or local.stat().st_size != f["bytes"]:
+            sys.exit(f"{local} is missing or doesn't match the manifest; the manifest was not changed")
+        r2.upload_file(str(local), s["R2_BUCKET"], key, ExtraArgs={
+            "ContentType": "application/octet-stream", "CacheControl": "public, max-age=31536000, immutable"})
+    print(f"Then routing/manifest.json ({len(manifest['tiles'])} tiles, version {manifest['version']})")
+    if dry_run:
+        return
+    r2.put_object(
+        Bucket=s["R2_BUCKET"], Key="routing/manifest.json", Body=manifest_path.read_bytes(),
+        ContentType="application/json", CacheControl="public, max-age=300",
+    )
+    print("Published.")
+
+
 def prune(r2, bucket: str, product: str, current: set[str], region: str = "") -> None:
     """Deletes superseded versions of a product on R2, keeping the current ones and the newest one
     before them (a phone may still be part-way through reading it)."""
-    if product == "trails":
-        # Versions are folders: trails/<version>/<STATE>.ndjson.gz
-        keys = [o["Key"] for page in r2.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix="trails/")
+    if product in ("trails", "routing"):
+        # Versions are folders: trails/<version>/<STATE>.ndjson.gz, routing/<version>/<tile>.rd5
+        keys = [o["Key"] for page in r2.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=f"{product}/")
                 for o in page.get("Contents", []) if o["Key"].count("/") == 2]
         version = lambda k: k.split("/")[1]
     else:
@@ -156,7 +193,7 @@ def sync_cache(push: bool) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("region")
-    parser.add_argument("--product", default="outdoors", choices=["outdoors", "historic", "trails"])
+    parser.add_argument("--product", default="outdoors", choices=["outdoors", "historic", "trails", "routing"])
     parser.add_argument("--version", default=datetime.date.today().strftime("%Y-%m"))
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--prune", action="store_true", help="then delete superseded versions, keeping one")
@@ -167,6 +204,13 @@ def main() -> None:
         if args.pull == args.push:
             parser.error("cache needs --pull or --push")
         sync_cache(push=args.push)
+        return
+    if args.product == "routing":
+        publish_routing(args.dry_run)
+        if args.prune and not args.dry_run:
+            s = settings()
+            version = json.loads((HERE / "work" / "routing" / "out" / "manifest.json").read_text())["version"]
+            prune(client(s), s["R2_BUCKET"], "routing", {version})
         return
     if args.product == "trails":
         publish_trails(args.dry_run)

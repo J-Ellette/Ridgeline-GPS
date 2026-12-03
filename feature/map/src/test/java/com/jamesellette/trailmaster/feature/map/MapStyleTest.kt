@@ -61,7 +61,11 @@ class MapStyleTest {
     @Test
     fun layerIdsAreUnique() {
         // MapLibre Native only warns about a repeated id; MapLibre GL JS (the 3D view) rejects the whole style.
-        listOf(MapStyle.json("#EEEEEE", "#FFFFFF"), MapStyle.json("#EEEEEE", "#FFFFFF", terrain = true)).forEach { style ->
+        listOf(
+            MapStyle.json("#EEEEEE", "#FFFFFF"),
+            MapStyle.json("#EEEEEE", "#FFFFFF", terrain = true),
+            MapStyle.json("#EEEEEE", "#FFFFFF", pois = true, editor = true),
+        ).forEach { style ->
             val ids = Regex("\"id\":\\s*\"([^\"]+)\"").findAll(style).map { it.groupValues[1] }.toList()
             assertEquals(ids.groupBy { it }.filterValues { it.size > 1 }.keys.toString(), ids.size, ids.toSet().size)
         }
@@ -125,5 +129,30 @@ class MapStyleTest {
         assertTrue(ids.any { it.endsWith("-route-name") })
         assertTrue(style.contains("\"source-layer\": \"route\""))
         assertTrue(style.contains(OutdoorsPalette.LIGHT.routeNational))
+    }
+
+    @Test
+    fun editorStyleHasLegsAndWaypointsAboveTheMap() {
+        val style = MapStyle.json("#EEEEEE", "#FFFFFF", editor = true)
+        listOf(MapStyle.EDIT_LEG_SOURCE, MapStyle.EDIT_POINT_SOURCE).forEach { assertTrue(style.contains("\"$it\": { \"type\": \"geojson\"")) }
+        val legs = style.indexOf("\"id\": \"${MapStyle.EDIT_LEG_LAYER}\"")
+        val points = style.indexOf("\"id\": \"${MapStyle.EDIT_POINT_LABEL_LAYER}\"")
+        assertTrue(legs > style.indexOf("\"id\": \"${MapStyle.TRAILS_LAYER}\"") && points > legs)
+        assertTrue(!MapStyle.json("#EEEEEE", "#FFFFFF").contains(MapStyle.EDIT_LEG_SOURCE))
+    }
+
+    @Test
+    fun editorGeoJsonLabelsStartAndFinish() {
+        val draft = com.jamesellette.trailmaster.core.model.RouteDraft()
+            .append(com.jamesellette.trailmaster.core.model.GeoPoint(40.0, -105.3), com.jamesellette.trailmaster.core.model.RoutingMode.SNAP_TO_TRAILS)
+            .append(com.jamesellette.trailmaster.core.model.GeoPoint(40.01, -105.3), com.jamesellette.trailmaster.core.model.RoutingMode.SNAP_TO_TRAILS)
+            .append(com.jamesellette.trailmaster.core.model.GeoPoint(40.02, -105.3), com.jamesellette.trailmaster.core.model.RoutingMode.STRAIGHT_LINE)
+        val points = pointsGeoJson(draft, selected = 1)
+        assertTrue(points.contains("\"n\":\"S\",\"end\":true"))
+        assertTrue(points.contains("\"n\":\"1\",\"end\":false,\"selected\":true"))
+        assertTrue(points.contains("\"n\":\"F\",\"end\":true"))
+        val legs = legsGeoJson(draft)
+        assertTrue(legs.contains("\"source\":\"PLACEHOLDER\""))
+        assertTrue(legs.contains("\"source\":\"STRAIGHT\""))
     }
 }

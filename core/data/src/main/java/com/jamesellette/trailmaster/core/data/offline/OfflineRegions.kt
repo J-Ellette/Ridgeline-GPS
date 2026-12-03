@@ -6,6 +6,9 @@
  */
 package com.jamesellette.trailmaster.core.data.offline
 
+import com.jamesellette.trailmaster.core.model.RoutingTiles
+import com.jamesellette.trailmaster.core.data.routing.RoutingDownloadScheduler
+import com.jamesellette.trailmaster.core.data.routing.RoutingData
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.trails.TrailFiles
 import com.jamesellette.trailmaster.core.data.trails.TrailRegionScheduler
@@ -45,6 +48,8 @@ internal class RoomOfflineRegionRepository @Inject constructor(
     private val trailFiles: TrailFiles,
     private val trailRegions: TrailRegionDao,
     private val trailScheduler: TrailRegionScheduler,
+    private val routingData: RoutingData,
+    private val routingScheduler: RoutingDownloadScheduler,
 ) : OfflineRegionRepository {
     override suspend fun latestMapVersion(): String? = withContext(Dispatchers.IO) { network.outdoorsMapVersion() }
 
@@ -89,6 +94,8 @@ internal class RoomOfflineRegionRepository @Inject constructor(
         )
         scheduler.start(id, wifiOnly)
         downloadTrailsFor(area, bounds, wifiOnly)
+        // And the routing data, so routes snap to paths there with no signal (Session 15).
+        routingScheduler.start(routingData.missing(RoutingTiles.forBounds(bounds)), wifiOnly)
         return id
     }
 

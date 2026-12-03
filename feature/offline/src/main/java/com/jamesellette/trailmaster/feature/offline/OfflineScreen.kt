@@ -81,6 +81,8 @@ fun OfflineScreen(
     val trailRegions by viewModel.trailRegions.collectAsStateWithLifecycle()
     var pickTrails by remember { mutableStateOf(false) }
     var confirmTrailDelete by remember { mutableStateOf<TrailRegion?>(null) }
+    var confirmRoutingDelete by remember { mutableStateOf(false) }
+    val routingTiles by viewModel.routingTiles.collectAsStateWithLifecycle()
     val openGpx = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.corridorFromGpx(uri, onNewFromDraft)
     }
@@ -137,6 +139,7 @@ fun OfflineScreen(
                 onDownload = viewModel::downloadTrails,
                 onDelete = { confirmTrailDelete = it },
             )
+            routingSection(routingTiles, onDelete = { confirmRoutingDelete = true })
         }
 
         Box(Modifier.align(Alignment.BottomEnd).padding(Spacing.l)) {
@@ -179,6 +182,20 @@ fun OfflineScreen(
         )
     }
 
+    if (confirmRoutingDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmRoutingDelete = false },
+            title = { Text(stringResource(R.string.routing_delete_title)) },
+            text = { Text(stringResource(R.string.routing_delete_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteRoutingData()
+                    confirmRoutingDelete = false
+                }) { Text(stringResource(R.string.routing_delete_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmRoutingDelete = false }) { Text(stringResource(R.string.routing_delete_cancel)) } },
+        )
+    }
     confirmTrailDelete?.let { region ->
         AlertDialog(
             onDismissRequest = { confirmTrailDelete = null },

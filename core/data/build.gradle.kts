@@ -48,6 +48,8 @@ dependencies {
     // Trail files and their manifest (Session 10).
     implementation(libs.kotlinx.serialization.json)
     api(project(":core:interop"))
+    // Route planning on the phone (Session 15).
+    implementation(project(":brouter"))
     // Map tiles: the shared HTTP client and offline downloads (Session 8).
     api(libs.okhttp)
     implementation(libs.androidx.work.runtime.ktx)

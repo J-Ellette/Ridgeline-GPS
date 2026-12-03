@@ -58,11 +58,14 @@ const val LIBRARY_EXPORT_TAG = "library:export"
 
 /** A saved route or recording: its line on a map, its numbers, and export, download and delete. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+const val LIBRARY_EDIT_TAG = "library:edit"
+
 @Composable
 fun LibraryItemScreen(
     onBack: () -> Unit,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
+    onEdit: (Long) -> Unit = {},
     viewModel: LibraryItemViewModel = hiltViewModel(),
 ) {
     val item by viewModel.item.collectAsStateWithLifecycle()
@@ -78,6 +81,11 @@ fun LibraryItemScreen(
                 title = { Text(item?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(painterResource(MapR.drawable.ic_arrow_back), contentDescription = stringResource(R.string.library_back)) }
+                },
+                actions = {
+                    viewModel.editableRouteId?.let { id ->
+                        TextButton(onClick = { onEdit(id) }, modifier = Modifier.testTag(LIBRARY_EDIT_TAG)) { Text(stringResource(R.string.editor_edit)) }
+                    }
                 },
             )
         },

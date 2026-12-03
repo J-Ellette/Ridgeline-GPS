@@ -25,6 +25,7 @@ include(
     ":core:ui",
     ":core:interop",
     ":core:integration",
+    ":brouter",
     ":feature:map",
     ":feature:trails",
     ":feature:planner",
@@ -34,3 +35,6 @@ include(
     ":feature:profile",
     ":wear",
 )
+
+// Vendored third-party code lives under third_party/.
+project(":brouter").projectDir = file("third_party/brouter")
