@@ -6,6 +6,10 @@
  */
 package com.jamesellette.trailmaster.feature.trails
 
+import java.io.File
+import com.jamesellette.trailmaster.core.interop.GeoFormat
+import com.jamesellette.trailmaster.core.data.library.LibraryFiles
+import com.jamesellette.trailmaster.core.data.library.Exports
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -58,6 +62,7 @@ class LongDistanceViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val routes: LongDistanceRepository,
     private val offline: OfflineRegionRepository,
+    private val exports: Exports,
     trails: TrailRepository,
     preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
@@ -106,6 +111,10 @@ class LongDistanceViewModel @Inject constructor(
         val total = plan.route.lengthMeters
         return if (plan.plan.reversed) (total - stage.toMeters) to (total - stage.fromMeters) else stage.fromMeters to stage.toMeters
     }
+
+    /** The stage's line as a file in [format], in walking order. */
+    suspend fun export(plan: RoutePlanState, stage: RouteStage, name: String, format: GeoFormat): File =
+        exports.write(LibraryFiles.lineFile(name, stageLine(plan, stage)), format, name)
 
     /** Hands the stage to the download screen as a corridor; false if there's no line. */
     fun prepareDownload(plan: RoutePlanState, stage: RouteStage, name: String): Boolean {

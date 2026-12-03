@@ -6,6 +6,10 @@
  */
 package com.jamesellette.trailmaster
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import androidx.core.content.IntentCompat
+import android.net.Uri
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -38,6 +42,9 @@ class MainActivityViewModel @Inject constructor(
     /** Null until the saved preferences have loaded (a few ms), so the theme never flickers. */
     val preferences: StateFlow<UserPreferences?> = preferencesRepository.preferences
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** A GPS file opened with or shared to the app, waiting to be shown in the importer. */
+    val incomingFile = MutableStateFlow<String?>(null)
 }
 
 @AndroidEntryPoint
@@ -47,6 +54,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) receive(intent)
         setContent {
             val preferences by viewModel.preferences.collectAsStateWithLifecycle()
             // Until preferences load, the day/night window background shows.
@@ -64,10 +72,26 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
+            val incoming by viewModel.incomingFile.collectAsStateWithLifecycle()
             TrailMasterTheme(prefs) {
-                TrailMasterApp()
+                TrailMasterApp(incomingFile = incoming, onIncomingFileHandled = { viewModel.incomingFile.value = null })
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receive(intent)
+    }
+
+    /** "Open with" (VIEW) or "Share" (SEND) of a GPS file: hand its address to the importer. */
+    private fun receive(intent: Intent) {
+        val uri: Uri? = when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            else -> null
+        }
+        if (uri != null) viewModel.incomingFile.value = uri.toString()
     }
 
     private companion object {

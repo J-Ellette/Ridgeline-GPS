@@ -193,4 +193,20 @@ class MigrationTest {
             db.execSQL("INSERT INTO gauge_readings (poi_id, site_id, site_name, distance_m, discharge_cfs, gauge_height_ft, observed_at, fetched_at) VALUES ('n1', 'USGS-1', 'Creek', 100, 2.4, NULL, 0, 0)")
         }
     }
+
+    @Test
+    fun version9To10_keepsTrackPointsAndAddsPlaces() {
+        helper.createDatabase(9).use { db ->
+            db.execSQL("INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m, route_id) VALUES (1, 'Hike', 'FINISHED', 0, 60000, 100, 60000, 5, 0, NULL)")
+            db.execSQL("INSERT INTO track_points (recording_id, timestamp, lat, lon, elevation_m, accuracy_m, speed_mps, bearing_deg) VALUES (1, 0, 40, -105, 1700, NULL, NULL, NULL)")
+        }
+        helper.runMigrationsAndValidate(10).use { db ->
+            db.prepare("SELECT segment, heart_rate FROM track_points").use { c ->
+                assertEquals(true, c.step())
+                assertEquals(0L, c.getLong(0))
+                assertEquals(true, c.isNull(1))
+            }
+            db.execSQL("INSERT INTO places (name, lat, lon, elevation_m, description, symbol, time, created_at) VALUES ('Spring', 40, -105, NULL, NULL, NULL, NULL, 0)")
+        }
+    }
 }

@@ -16,6 +16,8 @@ import com.jamesellette.trailmaster.core.database.dao.PoiDao
 import com.jamesellette.trailmaster.core.database.dao.RecentSearchDao
 import com.jamesellette.trailmaster.core.database.dao.SavedTrailDao
 import com.jamesellette.trailmaster.core.database.dao.LongDistanceDao
+import com.jamesellette.trailmaster.core.database.dao.PlaceDao
+import com.jamesellette.trailmaster.core.database.dao.ImportDao
 import com.jamesellette.trailmaster.core.database.dao.RecordingDao
 import com.jamesellette.trailmaster.core.database.dao.RouteDao
 import com.jamesellette.trailmaster.core.database.dao.TrailDao
@@ -24,6 +26,7 @@ import com.jamesellette.trailmaster.core.database.entity.HazardEntity
 import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.GaugeReadingEntity
+import com.jamesellette.trailmaster.core.database.entity.PlaceEntity
 import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
 import com.jamesellette.trailmaster.core.database.entity.RouteEntity
 import com.jamesellette.trailmaster.core.database.entity.StageEntity
@@ -48,7 +51,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 9,
+    version = 10,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
@@ -65,6 +68,8 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         AutoMigration(from = 7, to = 8),
         // Session 13: POIs from the trail files (region and details), and cached stream gauge readings.
         AutoMigration(from = 8, to = 9),
+        // Session 14A: imported places, and track points' segment, heart rate and cadence.
+        AutoMigration(from = 9, to = 10),
     ],
     entities = [
         TrailEntity::class,
@@ -83,6 +88,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         StageEntity::class,
         PoiEntity::class,
         GaugeReadingEntity::class,
+        PlaceEntity::class,
         RecordingEntity::class,
         TrackPointEntity::class,
         OfflineRegionEntity::class,
@@ -96,6 +102,8 @@ abstract class TrailMasterDatabase : RoomDatabase() {
     abstract fun recentSearchDao(): RecentSearchDao
     abstract fun savedTrailDao(): SavedTrailDao
     abstract fun longDistanceDao(): LongDistanceDao
+    abstract fun placeDao(): PlaceDao
+    abstract fun importDao(): ImportDao
     abstract fun routeDao(): RouteDao
     abstract fun poiDao(): PoiDao
     abstract fun recordingDao(): RecordingDao

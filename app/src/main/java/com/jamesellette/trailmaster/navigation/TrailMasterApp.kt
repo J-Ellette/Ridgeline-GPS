@@ -14,6 +14,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -33,7 +34,10 @@ import com.jamesellette.trailmaster.feature.map.ExploreScreen
 import com.jamesellette.trailmaster.feature.map.terrain.Terrain3DScreen
 import com.jamesellette.trailmaster.feature.offline.NewDownloadScreen
 import com.jamesellette.trailmaster.feature.offline.OfflineScreen
+import com.jamesellette.trailmaster.feature.planner.ImportScreen
+import com.jamesellette.trailmaster.feature.planner.LibraryItemScreen
 import com.jamesellette.trailmaster.feature.planner.PlanScreen
+import com.jamesellette.trailmaster.feature.planner.SwitchingGuideScreen
 import com.jamesellette.trailmaster.feature.profile.ProfileScreen
 import com.jamesellette.trailmaster.feature.record.RecordScreen
 import com.jamesellette.trailmaster.feature.trails.LongDistanceScreen
@@ -45,7 +49,17 @@ const val BOTTOM_BAR_TAG = "bottomBar"
 private const val TRAIL_FLYOVER_ZOOM = 12.5
 
 @Composable
-fun TrailMasterApp(navController: NavHostController = rememberNavController()) {
+fun TrailMasterApp(
+    navController: NavHostController = rememberNavController(),
+    /** A GPS file another app opened or shared with us; consumed once it's been shown. */
+    incomingFile: String? = null,
+    onIncomingFileHandled: () -> Unit = {},
+) {
+    LaunchedEffect(incomingFile) {
+        val uri = incomingFile ?: return@LaunchedEffect
+        navController.navigate(ImportRoute(uri))
+        onIncomingFileHandled()
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
@@ -127,7 +141,30 @@ fun TrailMasterApp(navController: NavHostController = rememberNavController()) {
                     onCancel = { navController.popBackStack() },
                 )
             }
-            composable<PlanRoute> { PlanScreen() }
+            composable<PlanRoute> {
+                PlanScreen(
+                    onImport = { navController.navigate(ImportRoute(it.toString())) },
+                    onOpenRoute = { navController.navigate(LibraryItemRoute("ROUTE", it)) },
+                    onOpenRecording = { navController.navigate(LibraryItemRoute("RECORDING", it)) },
+                    onSwitchingGuide = { navController.navigate(SwitchingGuideRoute) },
+                )
+            }
+            composable<ImportRoute> {
+                ImportScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = {
+                        navController.popBackStack()
+                        navController.navigateToTab(TopLevelDestination.entries.first { it.route == PlanRoute })
+                    },
+                )
+            }
+            composable<LibraryItemRoute> {
+                LibraryItemScreen(
+                    onBack = { navController.popBackStack() },
+                    onDownload = { navController.navigate(OfflineNewRoute) },
+                )
+            }
+            composable<SwitchingGuideRoute> { SwitchingGuideScreen(onBack = { navController.popBackStack() }) }
             composable<RecordRoute> { RecordScreen() }
             composable<OfflineRoute> {
                 OfflineScreen(

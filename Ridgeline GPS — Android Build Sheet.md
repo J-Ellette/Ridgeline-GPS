@@ -39,6 +39,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 12A. Trail pages | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | Trail page from Explore: map, hike stats, elevation profile measured on the phone (works offline where downloaded), facts and OSM link, wildlife by month and group; Wishlist and Done lists (Room v7); download a trail's corridor, directions, and a 3D flyover of its stored line. Long-distance routes and permits move to 12B. APK: `dist\session-12a-debug.apk`. |
 | 12B. Long-distance routes | ✅ Done (Dec 2, 2026), emulator-verified | AT, PCT, CDT, John Muir Trail and Long Trail in one 1.2 MB file (Offline tab), joined from OSM sections and checked against USGS (83–97% match); route pages with stages to split, join, reverse, fly over and download; pinch-to-zoom during flyovers. Permits deferred. Room v8. APK: `dist\session-12b-debug.apk`. |
 | 13. Hiker POIs | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | 357,640 POIs from OSM in the state trail files (format 2): water, springs, campsites, shelters, lookouts, ranger stations, trailheads, viewpoints, peaks, towns, lodging, toilets and stream crossings; chip row, drawn symbols, clusters and a detail sheet with water and food storage notes; crossings show the nearest USGS gauge (cached offline); "Along this trail" on trail pages; map downloads bring their states' trails and POIs. Room v9. APK: `dist\session-13-debug.apk`. |
+| 14A. Import and export | ✅ Done (Dec 2, 2026), emulator-verified | `:core:interop` reads and writes GPX, KML, KMZ and GeoJSON, reads FIT and TCX, writes CSV stats, with a tested format matrix; import by Open with, Share or the Plan tab, with a map preview, duplicate warnings and all-or-nothing saving; the Plan tab lists routes, recordings and places; export from routes, recordings, trail pages and long-distance stages; switching guide; offline POI search. Integration framework, MBTiles and trail clean-up move to 14B. Room v10. APK: `dist\session-14a-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -617,7 +618,7 @@ USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheet
 - **Sheet on tap:** the label shows the sheet at the divider; tapping the map to name any sheet is a small addition if wanted.
 - **FSTopo and MVUM** (listed above) are still candidates.
 
-## Phase 3: Trails, POIs and file import (Sessions 10–14)
+## Phase 3: Trails, POIs and file import (Sessions 10–14B)
 
 By the end of Phase 3 a beginner can find a sensible hike nearby, read about it, and download it before leaving the house. Someone switching from another hiking app can bring their trails with them.
 
@@ -903,17 +904,58 @@ Session 12 was split in two (Dec 2, 2026): 12A is the trail page, built from dat
 - **Data:** OSM has no water mapped along Royal Arch, so the done-when's water half was seen elsewhere (taps and springs around Boulder) rather than on that route. Many `amenity=shelter` without a type are picnic shelters in town parks; only those typed as bus, picnic, field and similar shelters are left out. Lodging within 2 km of urban trails is plentiful.
 - **Older app builds** (12B and before) can't read format 2: they keep the trails they have but can't update states until updated. Bear canister rules are only shown where OSM tags them; regional rules (e.g. the Sierra's canister areas) aren't in the data.
 
-### Session 14: Import/export engine and integration framework
+### Session 14A: Import and export
 
-**Goal:** bring your trails from any app, and build the base that every connected service plugs into.
+**Goal:** bring your trails from any app, and take them anywhere.
 
-- [ ] `:core:interop` import/export engine, one reader and writer per format, each with round-trip tests:
+Session 14 was split in two (Dec 2, 2026): 14A is files in and out; 14B is the integration framework, MBTiles maps and the trail clean-up.
+
+- [x] `:core:interop` import/export engine, one reader and writer per format, each with round-trip tests:
   - GPX (tracks, routes, waypoints), KML and KMZ, GeoJSON: import and export
   - FIT and TCX: import (export comes with health features in Session 19)
   - CSV: export of hike statistics
-- [ ] Import flow: Android "Open with", the share sheet and a file picker. Preview on the map, then save as a route, a recording or waypoints. Flag likely duplicates (same start time and geometry).
-- [ ] "Switching from another app" guide: how to export GPX or KML from AllTrails, Gaia GPS, Komoot, Wikiloc, onX Backcountry, CalTopo, OsmAnd and Outdooractive. These need no API or partnership.
-- [ ] Export any trail or route as GPX, KML/KMZ (opens in Google Earth) or GeoJSON from its page
+- [x] Import flow: Android "Open with", the share sheet and a file picker. Preview on the map, then save as a route, a recording or waypoints. Flag likely duplicates (same start time and geometry).
+- [x] "Switching from another app" guide: how to export GPX or KML from AllTrails, Gaia GPS, Komoot, Wikiloc, onX Backcountry, CalTopo, OsmAnd and Outdooractive (plus Strava, Garmin Connect and Google Earth). These need no API or partnership.
+- [x] Export any trail or route as GPX, KML/KMZ (opens in Google Earth) or GeoJSON from its page
+- [x] **Format matrix:** which fields survive import and export in each format (timestamps, segments, waypoints, heart rate); test those fields instead of "re-imports unchanged"
+- [x] A failed import leaves no partial route, recording or waypoints behind
+- [x] **Search POIs and places offline** (added Dec 2): Explore search also finds Session 13's POIs (named peaks, campsites, shelters, springs, trailheads) and towns from the trail files, so "Longs Peak" or "Twin Lakes" works with no signal; the phone's geocoder stays for addresses when online
+
+**Delivers:** file import and export for every common format.
+**Done when:** GPX, KML, KMZ and GeoJSON files exported from other apps import correctly, and each re-imports unchanged after export from Ridgeline GPS.
+
+**Status:** ✅ Done (Dec 2, 2026), emulator-verified. APK: `dist\session-14a-debug.apk`.
+
+**Implemented:**
+
+- **`:core:interop`** (plain Kotlin, unit-tested on the JVM): a `GeoFile` of tracks (segments of points with time, elevation, heart rate, cadence), planned lines and waypoints, and a reader and writer per format:
+  - **GPX** 1.0 and 1.1 in; GPX 1.1 out with Garmin's TrackPointExtension (heart rate, cadence), which AllTrails, Strava, Gaia GPS and Garmin read
+  - **KML/KMZ:** Placemarks with Points, LineStrings, MultiGeometry and `gx:Track`/`gx:MultiTrack` (so timed tracks keep their times), folders, and KMZ zips (`doc.kml` or the first `.kml`, with a size guard)
+  - **GeoJSON:** Points, LineStrings, MultiLineStrings; times in `coordTimes` (togeojson, Gaia and CalTopo's convention); a `type` property keeps tracks apart from routes
+  - **TCX** (activities and courses) and **FIT** in: FIT is decoded from Garmin's published protocol (no SDK), reading records (time, position, altitude, heart rate, cadence), compressed timestamps and developer fields, with a new segment at each timer stop
+  - **CSV:** hike statistics in metric and imperial
+  - files are recognised by their content first, then their name (shared files often arrive as "BIN" or without a name); XML parsing refuses DTDs (no XXE)
+  - **format matrix** (`FormatMatrix`): GPX keeps everything; KML/KMZ keep names, tracks, segments, times, elevation, routes, waypoints and descriptions (not heart rate, cadence or symbols); GeoJSON as KML plus symbols; TCX and FIT (import only) keep tracks, times, elevation, heart rate and cadence. The round-trip test checks exactly these.
+- **App:**
+  - Room v10 (auto-migration): `places` for imported waypoints, and track points gain segment, heart rate and cadence, so imported hikes lose nothing
+  - **import:** "Open with" and "Share" for GPS files (VIEW and SEND intent filters), and Import a file on the Plan tab; the preview shows the lines and waypoints on a map, what's inside, likely duplicates (a recording starting within a minute with a similar length, or a route of the same name and length), and for timed tracks whether to keep them as your hikes (recordings with times and heart rate) or as routes to follow; everything is saved in one transaction
+  - **the Plan tab** is now a library of routes, recordings and places, with a page for each route or recording (map, distance, climb, moving time, export, download for offline, delete), CSV export of hike statistics and export of all places
+  - **export** (GPX, KML, KMZ, GeoJSON) from routes, recordings, trail pages and long-distance stages, through Android's share sheet (a FileProvider for the app's `exports` cache)
+  - **"Switching from another app?"** guide in the Plan tab
+  - **offline POI search:** Explore's search lists matching POIs and towns from the trail files ("Peaks, camps, water and towns"), nearest first, with kind, elevation and distance; picking one opens its sheet on the map
+- **Tests:** `GeoFilesTest` (round trips against the matrix, and files as Strava, AllTrails/Gaia, CalTopo, Google Earth, togeojson and Garmin TCX write them, a FIT file built byte by byte, bad and XXE files, CSV); `DaoTest` (imports saved together, and a failing import leaves nothing); `MigrationTest` 9→10; `LibraryTest` (moving time, duplicates, trail files). 167 unit tests pass.
+
+**Build notes:**
+
+- **Emulator checks (Dec 2):** the picker shows the GPX as a "BIN file" and it still imports (content detection); Mount Sanitas imported as a route of 1.2 mi and 1,292 ft (the trail file says 1,291 ft); a CalTopo-style KML gave a route and two places; importing the GPX again warned it was already there; exporting the route as GPX opened the share sheet, and sharing that file back into Ridgeline GPS gave the same name and length, flagged as a duplicate; in flight mode, searching "bluebell shelter" found it (0.6 mi away) and opened its sheet.
+- **Heart rate and cadence** from imported FIT, TCX and GPX files are stored now, and shown with Session 19's health features.
+- **Imported lines are kept exactly as drawn** (straight-line mode); Session 15 can snap them to trails.
+- **Not tested on the emulator:** real FIT and TCX files from a watch (the unit tests build them field by field), and "Open with" from a file manager.
+
+### Session 14B: Integration framework, MBTiles and trail clean-up
+
+**Goal:** the base that every connected service plugs into, your own maps, and tidier trail data.
+
 - [ ] MBTiles import as a custom offline map layer, added to the Session 6 layer registry
 - [ ] `:core:integration` framework:
   - an `IntegrationProvider` interface (ID, capabilities, connect, disconnect, sync) and an Integration Manager
@@ -922,14 +964,11 @@ Session 12 was split in two (Dec 2, 2026): 12A is the trail page, built from dat
   - duplicate-activity detection
 - [ ] Profile → **Connected apps** screen: every provider is off by default and switched on separately
 - [ ] Optional, low priority: a Wanderer provider (open-source self-hosted trail catalogue) to sync trails and GPX with a user's own Wanderer server through its REST API. Talk to it only through the API: Wanderer is AGPL-3.0, so none of its code goes into the app.
-- [ ] **Format matrix:** which fields survive import and export in each format (timestamps, segments, waypoints, heart rate); test those fields instead of "re-imports unchanged"
-- [ ] A failed import leaves no partial route, recording or waypoints behind
 - [ ] Every provider (Strava, Wanderer and the rest) has a "check this provider's terms" box ticked before it ships, as Session 21 does for avalanche.org
-- [ ] **Search POIs and places offline** (added Dec 2): Explore search also finds Session 13's POIs (named peaks, campsites, shelters, springs, trailheads) and towns from the trail files, so "Longs Peak" or "Twin Lakes" works with no signal; the phone's geocoder stays for addresses when online
 - [ ] **Duplicate and split trails** (added Dec 2), from 10A's notes: in the pipeline, merge a trail mapped twice under near-identical names ("Precipice Trail" and "The Precipice Trail") and join pieces of one trail split by gaps or name changes (Angels Landing's two halves), keeping the old IDs pointing to the merged trail
 
-**Delivers:** file import/export for every common format, and a tested integration framework ready for its first providers.
-**Done when:** GPX, KML, KMZ and GeoJSON files exported from other apps import correctly, and each re-imports unchanged after export from Ridgeline GPS.
+**Delivers:** a tested integration framework ready for its first providers, MBTiles maps, and cleaner trail data.
+**Done when:** an MBTiles file shows as a layer offline; a test provider connects, syncs through the queue after a network outage, and disconnects cleanly; Precipice Trail and Angels Landing each appear once.
 
 ## Phase 4: Route planner (Sessions 15–17B)
 

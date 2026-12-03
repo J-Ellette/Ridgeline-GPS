@@ -126,6 +126,14 @@ internal class RoomPoiRepository @Inject constructor(
 
     override fun observePoiCount() = dao.observeCount()
 
+    override fun searchPois(text: String, near: GeoPoint?, limit: Int): Flow<List<Poi>> {
+        val words = text.trim().replace("%", "").replace("_", "")
+        if (words.length < 2) return flowOf(emptyList())
+        val lat = near?.latitude ?: 39.5
+        val lon = near?.longitude ?: -98.35
+        return dao.search("%$words%", lat, lon, kotlin.math.cos(Math.toRadians(lat)), limit).map { list -> list.map { it.asModel() } }
+    }
+
     override fun observeGauge(poiId: String) = dao.observeGauge(poiId).map { it?.asModel() }
 
     override suspend fun refreshGauge(poi: Poi): Boolean {

@@ -19,6 +19,7 @@ import androidx.room.Upsert
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.jamesellette.trailmaster.core.database.entity.GaugeReadingEntity
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
+import com.jamesellette.trailmaster.core.database.entity.PlaceEntity
 import com.jamesellette.trailmaster.core.database.entity.LongDistanceRouteEntity
 import com.jamesellette.trailmaster.core.database.entity.LongDistanceSectionEntity
 import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
@@ -40,6 +41,7 @@ import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.DownloadStatus
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.TrailFilter
+import com.jamesellette.trailmaster.core.model.ImportCounts
 import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.SavedList
 import kotlinx.coroutines.flow.Flow
@@ -195,6 +197,19 @@ interface PoiDao {
 
     @Query("SELECT COUNT(*) FROM pois")
     fun observeCount(): Flow<Int>
+
+    /**
+     * Named POIs whose name contains [pattern] (a LIKE pattern), nearest to (lat, lon) first, using a
+     * flat-earth distance scaled by [cosLat] (enough to order results).
+     */
+    @Query(
+        """
+        SELECT * FROM pois WHERE name LIKE :pattern AND name != ''
+        ORDER BY ((lat - :lat) * (lat - :lat) + ((lon - :lon) * :cosLat) * ((lon - :lon) * :cosLat))
+        LIMIT :limit
+        """,
+    )
+    fun search(pattern: String, lat: Double, lon: Double, cosLat: Double, limit: Int): Flow<List<PoiEntity>>
 
     @Query("SELECT * FROM gauge_readings WHERE poi_id = :poiId")
     fun observeGauge(poiId: String): Flow<GaugeReadingEntity?>
@@ -434,3 +449,58 @@ abstract class LongDistanceDao {
         const val CHUNK = 200
     }
 }
+
+@Dao
+interface PlaceDao {
+    @Query("SELECT * FROM places ORDER BY created_at DESC, name")
+    fun observeAll(): Flow<List<PlaceEntity>>
+
+    @Query("SELECT * FROM places WHERE id = :id")
+    fun observe(id: Long): Flow<PlaceEntity?>
+
+    @Query("DELETE FROM places WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+/** One imported route with its waypoints, or one recording with its points. */
+data class ImportedRoute(val route: RouteEntity, val waypoints: List<WaypointEntity>)
+data class ImportedRecording(val recording: RecordingEntity, val points: List<TrackPointEntity>)
+
+/**
+ * Saves everything from an imported file in one transaction: if any part fails, nothing is saved, so a
+ * failed import never leaves a partial route, recording or places behind.
+ */
+@Dao
+abstract class ImportDao {
+    @Transaction
+    open suspend fun save(routes: List<ImportedRoute>, recordings: List<ImportedRecording>, places: List<PlaceEntity>): ImportCounts {
+        routes.forEach { r ->
+            val id = insertRoute(r.route)
+            insertWaypoints(r.waypoints.map { it.copy(routeId = id) })
+        }
+        recordings.forEach { r ->
+            val id = insertRecording(r.recording)
+            r.points.chunked(CHUNK).forEach { chunk -> insertTrackPoints(chunk.map { it.copy(recordingId = id) }) }
+        }
+        if (places.isNotEmpty()) insertPlaces(places)
+        return ImportCounts(routes.size, recordings.size, places.size)
+    }
+
+    /** Recordings that started within [slackSeconds] of [start] (a likely duplicate of an imported track). */
+    @Query("SELECT * FROM recordings WHERE started_at BETWEEN :from AND :to")
+    abstract suspend fun recordingsStartedBetween(from: Instant, to: Instant): List<RecordingEntity>
+
+    @Query("SELECT * FROM routes WHERE name = :name")
+    abstract suspend fun routesNamed(name: String): List<RouteEntity>
+
+    @Insert protected abstract suspend fun insertRoute(route: RouteEntity): Long
+    @Insert protected abstract suspend fun insertWaypoints(waypoints: List<WaypointEntity>)
+    @Insert protected abstract suspend fun insertRecording(recording: RecordingEntity): Long
+    @Insert protected abstract suspend fun insertTrackPoints(points: List<TrackPointEntity>)
+    @Insert protected abstract suspend fun insertPlaces(places: List<PlaceEntity>)
+
+    private companion object {
+        const val CHUNK = 500
+    }
+}
+

@@ -15,6 +15,7 @@
     <string name="trail_directions">Directions</string>
     <string name="trail_directions_none">No maps app to open directions.</string>
     <string name="trail_flyover">Fly over</string>
+    <string name="trail_export">Export</string>
 
     <string name="trail_stat_length">Length</string>
     <string name="trail_stat_gain">Gain</string>

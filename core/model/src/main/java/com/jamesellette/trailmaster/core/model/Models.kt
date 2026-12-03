@@ -108,6 +108,10 @@ data class TrackPoint(
     val accuracyMeters: Float? = null,
     val speedMetersPerSecond: Float? = null,
     val bearingDegrees: Float? = null,
+    /** Pauses and signal loss start a new segment (0, 1, ...). */
+    val segment: Int = 0,
+    val heartRate: Int? = null,
+    val cadence: Int? = null,
 )
 
 data class OfflineRegion(
@@ -162,3 +166,18 @@ data class Hazard(
     /** False until the report has been uploaded to the backend. */
     val synced: Boolean = false,
 )
+
+/** A place the user saved or imported (a GPX or KML waypoint): a spring, a campsite, the car. */
+data class Place(
+    val id: Long = 0,
+    val name: String,
+    val point: GeoPoint,
+    val description: String? = null,
+    /** GPX's waypoint symbol, kept so it survives export. */
+    val symbol: String? = null,
+    val time: Instant? = null,
+    val createdAt: Instant,
+)
+
+/** What an import saved. */
+data class ImportCounts(val routes: Int, val recordings: Int, val places: Int)

@@ -109,6 +109,11 @@ class ExploreViewModel @Inject constructor(
         .flatMapLatest { (q, f, o) -> if (q.isBlank()) flowOf(emptyList()) else repository.find(f, text = q, near = o, limit = SEARCH_LIMIT) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Peaks, campsites, springs, trailheads and towns on the phone that match, nearest first (offline). */
+    val poiSearchResults: StateFlow<List<Poi>> = combine(_query.debounce(150), searchOrigin) { q, o -> q to o }
+        .flatMapLatest { (q, o) -> poiRepository.searchPois(q, o) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     /** Long-distance routes whose name matches (from the routes file; offline). */
     val routeResults: StateFlow<List<LongDistanceSummary>> = _query.debounce(150)
         .flatMapLatest { q -> longDistance.search(q) }

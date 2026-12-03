@@ -90,6 +90,7 @@
     <string name="explore_recent_clear">Clear</string>
     <string name="explore_results_trails">Trails</string>
     <string name="explore_results_routes">Long-distance routes</string>
+    <string name="explore_results_pois">Peaks, camps, water and towns</string>
     <string name="explore_results_places">Places</string>
     <string name="explore_no_results">No trails match. Places need a signal.</string>
     <string name="explore_no_results_filtered">No trails match with these filters.</string>
@@ -128,6 +129,18 @@
         <item quantity="other">Show %1$d trails</item>
     </plurals>
     <string name="filter_show_many">Show %1$d+ trails</string>
+
+    <!-- Export (Session 14A) -->
+    <string name="export_title">Export %1$s</string>
+    <string name="export_gpx">GPX</string>
+    <string name="export_gpx_hint">For most hiking apps and GPS units (Garmin, AllTrails, Gaia GPS, Strava)</string>
+    <string name="export_kml">KML</string>
+    <string name="export_kml_hint">Opens in Google Earth and Google My Maps</string>
+    <string name="export_kmz">KMZ</string>
+    <string name="export_kmz_hint">KML zipped, for Google Earth</string>
+    <string name="export_geojson">GeoJSON</string>
+    <string name="export_geojson_hint">For web maps and GIS (CalTopo, QGIS, geojson.io)</string>
+    <string name="export_failed">Couldn\'t export that.</string>
 
     <!-- Hiker POIs (Session 13) -->
     <string name="poi_group_water">Water</string>

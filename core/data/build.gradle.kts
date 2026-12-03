@@ -47,6 +47,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     // Trail files and their manifest (Session 10).
     implementation(libs.kotlinx.serialization.json)
+    api(project(":core:interop"))
     // Map tiles: the shared HTTP client and offline downloads (Session 8).
     api(libs.okhttp)
     implementation(libs.androidx.work.runtime.ktx)

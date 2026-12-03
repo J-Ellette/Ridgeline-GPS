@@ -84,6 +84,9 @@ interface PoiRepository {
     fun observePoi(id: String): Flow<Poi?>
     fun poisInArea(bounds: BoundingBox, categories: Set<PoiCategory> = PoiCategory.entries.toSet(), limit: Int = 5_000): Flow<List<Poi>>
 
+    /** POIs and towns on the phone whose name contains [text], nearest to [near] first. Works offline. */
+    fun searchPois(text: String, near: GeoPoint?, limit: Int = 20): Flow<List<Poi>>
+
     /** How many POIs are on the phone (they come with each state's trails). */
     fun observePoiCount(): Flow<Int>
 

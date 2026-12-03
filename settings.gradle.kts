@@ -23,6 +23,7 @@ include(
     ":core:database",
     ":core:location",
     ":core:ui",
+    ":core:interop",
     ":feature:map",
     ":feature:trails",
     ":feature:planner",

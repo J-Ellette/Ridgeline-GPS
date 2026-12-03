@@ -8,6 +8,10 @@
 
 package com.jamesellette.trailmaster.feature.trails
 
+import java.io.File
+import com.jamesellette.trailmaster.core.interop.GeoFormat
+import com.jamesellette.trailmaster.core.data.library.LibraryFiles
+import com.jamesellette.trailmaster.core.data.library.Exports
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -74,6 +78,7 @@ class TrailViewModel @Inject constructor(
     preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
     @param:ApplicationContext private val context: Context,
+    private val exports: Exports,
 ) : ViewModel() {
     val trailId: String = checkNotNull(savedState.get<String>(TRAIL_ID_KEY)) { "TrailViewModel needs a trailId" }
 
@@ -147,6 +152,9 @@ class TrailViewModel @Inject constructor(
         offline.setDraft(OfflineDraft(trail.name, OfflineArea.Corridor(trail.geometry), trail.id))
         return true
     }
+
+    /** The trail as a file in [format], for the share sheet. */
+    suspend fun export(trail: Trail, format: GeoFormat): File = exports.write(LibraryFiles.trailFile(trail), format, trail.name)
 
     companion object {
         /** The navigation argument (the trail route's `trailId`). */

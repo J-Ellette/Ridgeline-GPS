@@ -93,6 +93,8 @@ const val AREA_CONTINUE_TAG = "map:area:continue"
 
 /** How far in a picked place opens (a town and its trailheads). */
 private const val PLACE_ZOOM = 12.5
+/** Close enough that the POI shows (POIs appear from zoom 10) with its surroundings. */
+private const val POI_SEARCH_ZOOM = 14.0
 private const val FIRST_FIX_ATTEMPTS = 20
 private const val FIRST_FIX_POLL_MS = 500L
 
@@ -405,6 +407,7 @@ fun ExploreScreen(
             val results by viewModel.searchResults.collectAsStateWithLifecycle()
             val places by viewModel.placeResults.collectAsStateWithLifecycle()
             val routes by viewModel.routeResults.collectAsStateWithLifecycle()
+            val poiResults by viewModel.poiSearchResults.collectAsStateWithLifecycle()
             val recent by viewModel.recentSearches.collectAsStateWithLifecycle()
             val trailCount by viewModel.trailCount.collectAsStateWithLifecycle()
             ExploreSearchScreen(
@@ -413,6 +416,14 @@ fun ExploreScreen(
                 trails = results,
                 places = places,
                 routes = routes,
+                pois = poiResults,
+                onPoi = { poi ->
+                    viewModel.rememberSearch()
+                    showSearch = false
+                    viewModel.select(null)
+                    controller.showPoint(poi.point, POI_SEARCH_ZOOM)
+                    viewModel.selectPoi(poi.id)
+                },
                 onRoute = { route ->
                     viewModel.rememberSearch()
                     showSearch = false

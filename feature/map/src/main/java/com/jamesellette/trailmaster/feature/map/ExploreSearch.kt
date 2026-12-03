@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.map
 
+import com.jamesellette.trailmaster.core.model.Poi
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -84,6 +85,7 @@ import com.jamesellette.trailmaster.core.ui.component.TrailCard
 import com.jamesellette.trailmaster.core.ui.component.TrailMasterBottomSheet
 import com.jamesellette.trailmaster.core.ui.component.labelRes
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
+import com.jamesellette.trailmaster.core.ui.theme.TouchTarget
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 
 const val SEARCH_BAR_TAG = "explore:search"
@@ -222,6 +224,8 @@ internal fun ExploreSearchScreen(
     places: List<Place>,
     routes: List<LongDistanceSummary>,
     onRoute: (LongDistanceSummary) -> Unit,
+    pois: List<Poi>,
+    onPoi: (Poi) -> Unit,
     recent: List<String>,
     origin: GeoPoint?,
     filterCount: Int,
@@ -307,7 +311,13 @@ internal fun ExploreSearchScreen(
                         SearchRow(R.drawable.ic_place, place.name, place.detail.ifBlank { null }) { onPlace(place) }
                     }
                 }
-                if (trails.isEmpty() && places.isEmpty() && routes.isEmpty()) {
+                if (pois.isNotEmpty()) {
+                    item { SectionTitle(stringResource(R.string.explore_results_pois)) }
+                    items(pois, key = { "poi:${it.id}" }) { poi ->
+                        PoiSearchRow(poi, origin) { onPoi(poi) }
+                    }
+                }
+                if (trails.isEmpty() && places.isEmpty() && routes.isEmpty() && pois.isEmpty()) {
                     item {
                         Hint(
                             when {
@@ -516,5 +526,31 @@ private fun SwitchRow(title: String, note: String, checked: Boolean, onChange: (
             Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** A POI in search results: its symbol, name, kind, elevation and how far away. */
+@Composable
+private fun PoiSearchRow(poi: Poi, origin: GeoPoint?, onClick: () -> Unit) {
+    val units = TrailTheme.units
+    val detail = listOfNotNull(
+        stringResource(poi.category.label),
+        poi.point.elevationMeters?.let { units.elevation(it).toString() },
+        origin?.let { stringResource(R.string.explore_away, units.distance(distanceMeters(it, poi.point)).toString()) },
+    ).joinToString(" · ")
+    androidx.compose.foundation.layout.Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = TouchTarget.min)
+            .clickable(onClick = onClick)
+            .padding(vertical = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        PoiIcon(poi.category, size = 28.dp)
+        Column {
+            Text(poi.name, style = MaterialTheme.typography.bodyLarge)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }

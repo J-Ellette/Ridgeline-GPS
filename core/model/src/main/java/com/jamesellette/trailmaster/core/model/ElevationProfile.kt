@@ -48,7 +48,7 @@ data class ElevationProfile(val points: List<ProfilePoint>) {
         const val CLIMB_THRESHOLD_METERS = 3.0
 
         /** Ascent and descent, ignoring changes smaller than the threshold: the same rule as `climb` in trails.py. */
-        internal fun climb(elevations: List<Double>): Pair<Double, Double> {
+        fun climb(elevations: List<Double>): Pair<Double, Double> {
             if (elevations.size < 2) return 0.0 to 0.0
             var up = 0.0
             var down = 0.0

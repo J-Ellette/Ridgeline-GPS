@@ -33,6 +33,8 @@ object DatabaseModule {
     @Provides fun recentSearchDao(db: TrailMasterDatabase) = db.recentSearchDao()
     @Provides fun savedTrailDao(db: TrailMasterDatabase) = db.savedTrailDao()
     @Provides fun longDistanceDao(db: TrailMasterDatabase) = db.longDistanceDao()
+    @Provides fun placeDao(db: TrailMasterDatabase) = db.placeDao()
+    @Provides fun importDao(db: TrailMasterDatabase) = db.importDao()
     @Provides fun routeDao(db: TrailMasterDatabase) = db.routeDao()
     @Provides fun poiDao(db: TrailMasterDatabase) = db.poiDao()
     @Provides fun recordingDao(db: TrailMasterDatabase) = db.recordingDao()

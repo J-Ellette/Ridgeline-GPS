@@ -233,6 +233,9 @@ data class TrackPointEntity(
     @ColumnInfo(name = "accuracy_m") val accuracyMeters: Float?,
     @ColumnInfo(name = "speed_mps") val speedMetersPerSecond: Float?,
     @ColumnInfo(name = "bearing_deg") val bearingDegrees: Float?,
+    @ColumnInfo(defaultValue = "0") val segment: Int = 0,
+    @ColumnInfo(name = "heart_rate") val heartRate: Int? = null,
+    val cadence: Int? = null,
 )
 
 @Entity(tableName = "offline_regions")
@@ -299,4 +302,18 @@ data class SavedTrailEntity(
     @ColumnInfo(name = "trail_id") val trailId: String,
     val list: SavedList,
     @ColumnInfo(name = "saved_at") val savedAt: Instant,
+)
+
+/** A saved or imported place (a waypoint not tied to a route). */
+@Entity(tableName = "places", indices = [Index("lat", "lon")])
+data class PlaceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val lat: Double,
+    val lon: Double,
+    @ColumnInfo(name = "elevation_m") val elevationMeters: Double?,
+    val description: String?,
+    val symbol: String?,
+    val time: Instant?,
+    @ColumnInfo(name = "created_at") val createdAt: Instant,
 )

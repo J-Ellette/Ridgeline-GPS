@@ -14,6 +14,8 @@ import com.jamesellette.trailmaster.core.model.RouteSection
 import com.jamesellette.trailmaster.core.model.StagePlan
 import com.jamesellette.trailmaster.core.database.entity.GaugeReadingEntity
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
+import com.jamesellette.trailmaster.core.database.entity.PlaceEntity
+import com.jamesellette.trailmaster.core.model.Place
 import com.jamesellette.trailmaster.core.model.GaugeReading
 import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
@@ -215,6 +217,9 @@ fun TrackPointEntity.asModel() = TrackPoint(
     accuracyMeters = accuracyMeters,
     speedMetersPerSecond = speedMetersPerSecond,
     bearingDegrees = bearingDegrees,
+    segment = segment,
+    heartRate = heartRate,
+    cadence = cadence,
 )
 
 fun TrackPoint.asEntity() = TrackPointEntity(
@@ -227,7 +232,14 @@ fun TrackPoint.asEntity() = TrackPointEntity(
     accuracyMeters = accuracyMeters,
     speedMetersPerSecond = speedMetersPerSecond,
     bearingDegrees = bearingDegrees,
+    segment = segment,
+    heartRate = heartRate,
+    cadence = cadence,
 )
+
+fun PlaceEntity.asModel() = Place(id, name, GeoPoint(lat, lon, elevationMeters), description, symbol, time, createdAt)
+
+fun Place.asEntity() = PlaceEntity(id, name, point.latitude, point.longitude, point.elevationMeters, description, symbol, time, createdAt)
 
 fun OfflineRegionEntity.asModel() = OfflineRegion(
     id = id,

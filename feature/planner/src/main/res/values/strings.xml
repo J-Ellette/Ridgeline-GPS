@@ -4,4 +4,85 @@
         <item quantity="one">%d planned route</item>
         <item quantity="other">%d planned routes</item>
     </plurals>
+
+    <!-- Library (Session 14A) -->
+    <string name="library_routes">Routes</string>
+    <string name="library_recordings">Recordings</string>
+    <string name="library_places">Places</string>
+    <string name="library_import">Import a file</string>
+    <string name="library_switching">Switching from another app?</string>
+    <string name="library_empty_routes">No routes yet. Import a GPX, KML, KMZ or GeoJSON file from another app, or plan one (coming in Session 15).</string>
+    <string name="library_empty_recordings">No recordings yet. Import a GPX, FIT or TCX file of a hike you\'ve done, or record one (coming in Session 18).</string>
+    <string name="library_empty_places">No places yet. Waypoints from imported files appear here.</string>
+    <string name="library_route_row">%1$s · climbs %2$s</string>
+    <string name="library_recording_row">%1$s · %2$s · %3$s</string>
+    <string name="library_export_stats">Export statistics (CSV)</string>
+    <string name="library_export_places">Export places</string>
+    <string name="library_back">Back</string>
+    <string name="library_delete">Delete</string>
+    <string name="library_delete_title">Delete %1$s?</string>
+    <string name="library_delete_body">This can\'t be undone. Export it first if you want to keep a copy.</string>
+    <string name="library_cancel">Cancel</string>
+    <string name="library_export">Export</string>
+    <string name="library_download">Download for offline</string>
+    <string name="library_stat_distance">Distance</string>
+    <string name="library_stat_ascent">Climb</string>
+    <string name="library_stat_descent">Descent</string>
+    <string name="library_stat_moving">Moving time</string>
+    <string name="library_stat_date">Date</string>
+    <string name="library_waypoints">Waypoints</string>
+    <string name="library_missing">This was deleted.</string>
+
+    <!-- Import -->
+    <string name="import_title">Import</string>
+    <string name="import_reading">Reading the file…</string>
+    <string name="import_error">Couldn\'t import this file: %1$s</string>
+    <string name="import_not_gps">This doesn\'t look like a GPS file. Ridgeline GPS reads GPX, KML, KMZ, GeoJSON, FIT and TCX.</string>
+    <string name="import_unreadable">Couldn\'t open the file. Try saving it to your phone first, then import it from Plan.</string>
+    <plurals name="import_tracks">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <plurals name="import_routes">
+        <item quantity="one">%1$d route</item>
+        <item quantity="other">%1$d routes</item>
+    </plurals>
+    <plurals name="import_waypoints">
+        <item quantity="one">%1$d waypoint</item>
+        <item quantity="other">%1$d waypoints</item>
+    </plurals>
+    <string name="import_format">%1$s file</string>
+    <string name="import_tracks_as">Save tracks with times as</string>
+    <string name="import_as_recordings">My hikes (keep times and heart rate)</string>
+    <string name="import_as_routes">Routes to follow</string>
+    <string name="import_duplicate_time">Looks like you already have \"%1$s\" (it started at the same time).</string>
+    <string name="import_duplicate_route">You already have a route called \"%1$s\" of the same length.</string>
+    <string name="import_save">Save</string>
+    <string name="import_saved">Imported: %1$s</string>
+    <string name="import_line_length">%1$s</string>
+
+    <!-- Switching guide -->
+    <string name="switch_title">Bring your trails with you</string>
+    <string name="switch_intro">Every app below can export your routes and hikes as files. Export them, then open the file with Ridgeline GPS, share it to Ridgeline GPS, or use Import a file on the Plan tab. No account linking needed.</string>
+    <string name="switch_alltrails">AllTrails</string>
+    <string name="switch_alltrails_steps">On the website (alltrails.com), open a trail, a list or one of your recordings, choose More (⋯) then Download route, and pick GPX Track. Premium is needed for some downloads.</string>
+    <string name="switch_gaia">Gaia GPS</string>
+    <string name="switch_gaia_steps">In the app, open a track, route or waypoint, tap ⋯ then Export, and choose GPX or KML. To move everything at once, use gaiagps.com: Data, select items, Export.</string>
+    <string name="switch_komoot">Komoot</string>
+    <string name="switch_komoot_steps">On komoot.com, open a tour (planned or recorded), tap ⋯ then Download (GPX). Planned tours download as routes, recorded ones as tracks.</string>
+    <string name="switch_wikiloc">Wikiloc</string>
+    <string name="switch_wikiloc_steps">On a trail\'s page, tap Download and choose GPX or KML. Your own trails are under You, Trails.</string>
+    <string name="switch_onx">onX Backcountry</string>
+    <string name="switch_onx_steps">In the app, open a track, route or waypoint, tap Share, then Export as GPX or KML. On the web map, select items in My Content, then Export.</string>
+    <string name="switch_caltopo">CalTopo</string>
+    <string name="switch_caltopo_steps">Open your map, choose Export, and pick GPX (or KML, or GeoJSON). Every line and marker on the map comes along.</string>
+    <string name="switch_osmand">OsmAnd</string>
+    <string name="switch_osmand_steps">Open My Places, then Tracks (or Favorites), long-press an item and choose Share or Export, as GPX.</string>
+    <string name="switch_outdooractive">Outdooractive</string>
+    <string name="switch_outdooractive_steps">On a route\'s page, tap Download (⬇) and choose GPX or KML. Your own routes and tracks are under My Page.</string>
+    <string name="switch_strava">Strava and Garmin Connect</string>
+    <string name="switch_strava_steps">Strava: on an activity on strava.com, choose ⋯ then Export GPX (or Export Original for the FIT file). Garmin Connect: open an activity, ⚙ then Export to GPX, or Export Original for FIT.</string>
+    <string name="switch_google_earth">Google Earth and My Maps</string>
+    <string name="switch_google_earth_steps">Google Earth: right-click a place or folder and Save Place As (KMZ). My Maps: ⋮ then Export to KML/KMZ.</string>
+    <string name="switch_note">Steps change as the apps update; if one\'s menu has moved, look for Export, Download or Share.</string>
 </resources>

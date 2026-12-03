@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.trails
 
+import com.jamesellette.trailmaster.feature.map.ExportSheet
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -86,6 +87,7 @@ const val TRAIL_DOWNLOAD_TAG = "trail:download"
 const val TRAIL_DIRECTIONS_TAG = "trail:directions"
 const val TRAIL_FLYOVER_TAG = "trail:flyover"
 const val TRAIL_PROFILE_TAG = "trail:profile"
+const val TRAIL_EXPORT_TAG = "trail:export"
 const val TRAIL_PART_OF_TAG = "trail:partOf"
 
 /**
@@ -151,6 +153,10 @@ private fun TrailPage(
     val partOf by viewModel.partOf.collectAsStateWithLifecycle()
     val along by viewModel.alongTrail.collectAsStateWithLifecycle()
     var cursor by remember(trail.id) { mutableStateOf<GeoPoint?>(null) }
+    var exporting by remember { mutableStateOf(false) }
+    if (exporting) {
+        ExportSheet(title = trail.name, onDismiss = { exporting = false }) { format -> viewModel.export(trail, format) }
+    }
     val context = LocalContext.current
     LaunchedEffect(trail) { viewModel.loadProfile(trail) }
 
@@ -189,6 +195,7 @@ private fun TrailPage(
                 },
                 onDirections = { openDirections(context, trail) },
                 onFlyover = { onFlyover(trail) },
+                onExport = { exporting = true },
             )
         }
         item { HikeStats(trail, (profile as? ProfileState.Loaded)?.profile?.maxElevation) }
@@ -234,6 +241,7 @@ private fun Actions(
     onDownload: () -> Unit,
     onDirections: () -> Unit,
     onFlyover: () -> Unit,
+    onExport: () -> Unit,
 ) {
     FlowRow(
         Modifier
@@ -269,6 +277,7 @@ private fun Actions(
         ActionButton(downloadIcon, downloadLabel, selected = download?.status == DownloadStatus.COMPLETE, onClick = onDownload, tag = TRAIL_DOWNLOAD_TAG)
         ActionButton(R.drawable.ic_directions, stringResource(R.string.trail_directions), selected = false, onClick = onDirections, tag = TRAIL_DIRECTIONS_TAG)
         ActionButton(MapR.drawable.ic_terrain, stringResource(R.string.trail_flyover), selected = false, onClick = onFlyover, tag = TRAIL_FLYOVER_TAG)
+        ActionButton(R.drawable.ic_open_in_new, stringResource(R.string.trail_export), selected = false, onClick = onExport, tag = TRAIL_EXPORT_TAG)
     }
 }
 

@@ -39,6 +39,15 @@ import kotlinx.serialization.Serializable
 /** A trail's page. */
 @Serializable data class TrailRoute(val trailId: String)
 
+/** Importing a GPS file from another app ([uri] from "Open with", the share sheet or the file picker). */
+@Serializable data class ImportRoute(val uri: String)
+
+/** A saved route or recording in the Plan tab's library ([kind] is ROUTE or RECORDING). */
+@Serializable data class LibraryItemRoute(val kind: String, val id: Long)
+
+/** How to export from other hiking apps. */
+@Serializable data object SwitchingGuideRoute
+
 /** Choosing layers and zooms for an offline download; the area comes from the offline repository's draft. */
 @Serializable data object OfflineNewRoute
 

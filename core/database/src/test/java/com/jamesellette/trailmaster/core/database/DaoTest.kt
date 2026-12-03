@@ -6,6 +6,15 @@
  */
 package com.jamesellette.trailmaster.core.database
 
+import com.jamesellette.trailmaster.core.model.RoutingMode
+import com.jamesellette.trailmaster.core.model.ImportCounts
+import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
+import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
+import com.jamesellette.trailmaster.core.database.entity.RouteEntity
+import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
+import com.jamesellette.trailmaster.core.database.entity.PlaceEntity
+import com.jamesellette.trailmaster.core.database.dao.ImportedRoute
+import com.jamesellette.trailmaster.core.database.dao.ImportedRecording
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -564,5 +573,57 @@ class DaoTest {
         assertEquals(mapOf("fee" to "no"), spring.details)
         dao.remove("CO")
         assertEquals(0, db.poiDao().observeCount().first())
+    }
+
+    // --- Imports (Session 14A) ---
+
+    private fun importedRoute(name: String) = ImportedRoute(
+        RouteEntity(name = name, routingMode = RoutingMode.STRAIGHT_LINE, geometryPolyline = PolylineCodec.encode(listOf(GeoPoint(40.0, -105.0), GeoPoint(40.01, -105.0))),
+            distanceMeters = 1112.0, ascentMeters = 0.0, descentMeters = 0.0, createdAt = now, updatedAt = now),
+        listOf(WaypointEntity(0, 0, 0, 40.0, -105.0, null, "Start", null)),
+    )
+
+    private fun importedRecording(start: Instant) = ImportedRecording(
+        RecordingEntity(name = "Hike", status = RecordingStatus.FINISHED, startedAt = start, endedAt = start.plusSeconds(60), distanceMeters = 100.0,
+            movingTimeMillis = 60_000, ascentMeters = 5.0, descentMeters = 0.0, routeId = null),
+        listOf(
+            TrackPointEntity(recordingId = 0, timestamp = start, lat = 40.0, lon = -105.0, elevationMeters = 1700.0, accuracyMeters = null,
+                speedMetersPerSecond = null, bearingDegrees = null, segment = 0, heartRate = 98, cadence = 52),
+            TrackPointEntity(recordingId = 0, timestamp = start.plusSeconds(60), lat = 40.001, lon = -105.0, elevationMeters = 1705.0, accuracyMeters = null,
+                speedMetersPerSecond = null, bearingDegrees = null, segment = 1, heartRate = 120, cadence = null),
+        ),
+    )
+
+    @Test
+    fun import_savesRoutesRecordingsAndPlacesTogether() = runTest {
+        val dao = db.importDao()
+        val counts = dao.save(
+            listOf(importedRoute("Loop")), listOf(importedRecording(now)),
+            listOf(PlaceEntity(0, "Spring", 40.0, -105.0, 1800.0, "Reliable", "Drinking Water", null, now)),
+        )
+        assertEquals(ImportCounts(1, 1, 1), counts)
+        val route = db.routeDao().observeAll().first().single()
+        assertEquals("Start", db.routeDao().observe(route.id).first()!!.waypoints.single().name)
+        val recording = db.recordingDao().observeAll().first().single()
+        val points = db.recordingDao().observeTrackPoints(recording.id).first().map { it.asModel() }
+        assertEquals(listOf(0, 1), points.map { it.segment })
+        assertEquals(listOf(98, 120), points.map { it.heartRate })
+        assertEquals("Spring", db.placeDao().observeAll().first().single().name)
+        assertEquals(1, dao.recordingsStartedBetween(now.minusSeconds(60), now.plusSeconds(60)).size)
+        assertEquals(1, dao.routesNamed("Loop").size)
+    }
+
+    @Test
+    fun import_thatFailsLeavesNothingBehind() = runTest {
+        val dao = db.importDao()
+        dao.save(emptyList(), emptyList(), listOf(PlaceEntity(7, "Existing", 40.0, -105.0, null, null, null, null, now)))
+        // The same place ID again fails the insert, after the route and recording were written.
+        val result = runCatching {
+            dao.save(listOf(importedRoute("Loop")), listOf(importedRecording(now)), listOf(PlaceEntity(7, "Clash", 40.0, -105.0, null, null, null, null, now)))
+        }
+        assertTrue(result.isFailure)
+        assertTrue(db.routeDao().observeAll().first().isEmpty())
+        assertTrue(db.recordingDao().observeAll().first().isEmpty())
+        assertEquals(listOf("Existing"), db.placeDao().observeAll().first().map { it.name })
     }
 }

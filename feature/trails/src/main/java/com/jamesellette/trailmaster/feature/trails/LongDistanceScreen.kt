@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.trails
 
+import com.jamesellette.trailmaster.feature.map.ExportSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -124,6 +125,11 @@ private fun RoutePage(
     val selected by viewModel.selectedStage.collectAsStateWithLifecycle()
     val installed by viewModel.installedSectionTrails.collectAsStateWithLifecycle(emptySet())
     var cursor by remember(plan, selected) { mutableStateOf<GeoPoint?>(null) }
+    var exportStage by remember { mutableStateOf<RouteStage?>(null) }
+    exportStage?.let { s ->
+        val name = s.sectionName?.let { "${route.name}: $it" } ?: "${route.name}: stage ${s.number}"
+        ExportSheet(title = name, onDismiss = { exportStage = null }) { format -> viewModel.export(plan, s, name, format) }
+    }
     val stage = selected?.let { plan.stages.getOrNull(it - 1) }
     val line = remember(route) { route.sections.flatMap { it.geometry } }
     val stageLine = remember(plan, stage) { stage?.let { viewModel.stageLine(plan, it) } }
@@ -226,6 +232,7 @@ private fun RoutePage(
                     if (viewModel.prepareDownload(plan, s, name)) onDownload()
                 },
                 onOpenSection = { sectionTrail?.let(onOpenTrail) },
+                onExport = { exportStage = s },
             )
         }
         item {
@@ -254,6 +261,7 @@ private fun StageCard(
     onFlyover: () -> Unit,
     onDownload: () -> Unit,
     onOpenSection: () -> Unit,
+    onExport: () -> Unit,
 ) {
     val formatter = TrailTheme.units
     val perUnit = if (units == UnitSystem.IMPERIAL) 1609.344 else 1000.0
@@ -298,6 +306,7 @@ private fun StageCard(
                     if (!isLast) AssistChip(onClick = onMerge, label = { Text(stringResource(R.string.route_stage_merge)) })
                     AssistChip(onClick = onFlyover, label = { Text(stringResource(R.string.route_stage_flyover)) })
                     AssistChip(onClick = onDownload, label = { Text(stringResource(R.string.route_stage_download)) })
+                    AssistChip(onClick = onExport, label = { Text(stringResource(R.string.trail_export)) })
                     if (canOpenSection) AssistChip(onClick = onOpenSection, label = { Text(stringResource(R.string.route_stage_open_section)) })
                 }
             }
