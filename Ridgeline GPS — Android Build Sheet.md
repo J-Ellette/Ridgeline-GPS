@@ -1120,6 +1120,13 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 - **Climb on straight legs:** straight-line legs have no elevations yet, so their climb isn't counted. Session 16 samples elevation along every leg.
 - **Blank screen, seen once:** after a drag, the app stopped drawing until restarted. Three repeats of the same steps didn't reproduce it, and no not-responding report or crash was logged; to watch on a real phone.
 - **Routing data published** to R2 on Dec 3 (`routing/2026-12-03/`, 92 tiles, and `routing/manifest.json`). On-demand download checked on the emulator: with no routing data on the phone and a signal, the first leg showed "Downloading routing data for this area (58 MB)…". It fetched W110_N40 and W110_N35 in about 10 seconds with their sha256 checked, then routed the leg by itself.
+- **Automatic trail downloads** (added Dec 3, after the session): Explore used to say "No trails here" in any state not downloaded, even though the base map draws its trails.
+  - **What it does now:** when the map comes to rest at zoom 8 or closer with a signal, the trails of the state under the centre download by themselves (`TrailAutoDownload`). The area button says "Getting Kansas trails…" meanwhile.
+  - **Which state:** state boxes are rectangles, so near a border up to two states are fetched, smallest box first.
+  - **Deleting:** a state the user deletes isn't fetched again automatically until they download it themselves.
+  - **Switch:** "Download trails automatically" in the Offline tab, on by default.
+  - **Cost:** states are 0.1 to 6.4 MB (California).
+  - **Checked on the emulator:** searching for Wichita showed "Getting Kansas trails…", then "4 trails here" a few seconds later. Kansas (585 trails, 280 kB) then appeared in the Offline tab.
 
 ### Session 15B: Draw a route with a finger
 
@@ -1405,6 +1412,11 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Goal:** reliable on cheap phones in cold weather.
 
 - [ ] Profile startup, map rendering and recording; add Baseline Profiles
+- [ ] **Tab-switch lag** (reported Dec 3 on an S26 Ultra, debug build): a visible hitch moving between tabs. It's drawing on the phone, not something a server would fix. Likely causes, to measure first:
+  - debug builds run Compose much slower; compare against a minified release build
+  - the navigation library's default 0.7 s crossfade between tabs; make it instant or about 150 ms
+  - the Explore map is rebuilt (style and tiles reloaded) on every return; keep it alive between tabs
+  - Baseline Profiles (above) for the tab screens
 - [ ] Battery test of long recordings; tune GPS intervals
 - [ ] Storage limits and cleanup for offline packs
 - [ ] TalkBack labels, font scaling, colour-blind-safe difficulty and steepness colours

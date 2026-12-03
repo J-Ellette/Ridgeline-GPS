@@ -59,7 +59,9 @@
     <string name="offline_area_corridor">The route and %1$s either side of it</string>
     <!-- Trail data (Session 10) -->
     <string name="trails_title">Trails</string>
-    <string name="trails_intro">Download a state’s trails to search and view them with no signal. Each state also brings the water, campsites, shelters and other places shown by the chips on the Explore map.</string>
+    <string name="trails_intro">A state’s trails let you search, open and save them, with or without a signal. Each state also brings the water, campsites, shelters and other places shown by the chips on the Explore map.</string>
+    <string name="trails_auto">Download trails automatically</string>
+    <string name="trails_auto_body">When you browse a state with a signal, its trails download by themselves (most states are 1–3 MB). States you delete aren\'t downloaded again unless you choose to.</string>
     <string name="trails_add">Download trails for a state</string>
     <string name="trails_pick_title">Download trails</string>
     <string name="trails_list_unavailable">The list of trail files isn’t available. Check your connection and try again.</string>

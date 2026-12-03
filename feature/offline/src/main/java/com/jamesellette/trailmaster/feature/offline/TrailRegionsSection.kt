@@ -33,6 +33,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Switch
+import androidx.compose.ui.Alignment
 import com.jamesellette.trailmaster.core.model.TrailRegion
 import com.jamesellette.trailmaster.core.model.TrailRegionState
 import com.jamesellette.trailmaster.core.model.isLongDistance
@@ -40,6 +44,7 @@ import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import java.text.NumberFormat
 
 const val TRAILS_ADD_TAG = "offline:trails:add"
+const val TRAILS_AUTO_TAG = "offline:trails:auto"
 fun trailRegionTag(code: String) = "offline:trails:$code"
 fun trailRegionStateTag(code: String) = "offline:trails:$code:state"
 fun trailPickTag(code: String) = "offline:trails:pick:$code"
@@ -50,11 +55,22 @@ internal fun LazyListScope.trailRegionsSection(
     onAdd: () -> Unit,
     onDownload: (String) -> Unit,
     onDelete: (TrailRegion) -> Unit,
+    autoDownload: Boolean,
+    onAutoDownload: (Boolean) -> Unit,
 ) {
     item {
         Column(Modifier.padding(top = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(stringResource(R.string.trails_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             Text(stringResource(R.string.trails_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    item {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = Spacing.m)) {
+                Text(stringResource(R.string.trails_auto), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.trails_auto_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked = autoDownload, onCheckedChange = onAutoDownload, modifier = Modifier.testTag(TRAILS_AUTO_TAG))
         }
     }
     items(regions.filter { it.isInstalled || it.state != TrailRegionState.AVAILABLE }, key = { "trails-${it.code}" }) { region ->

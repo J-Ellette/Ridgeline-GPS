@@ -149,8 +149,9 @@ private fun FilterButton(count: Int, onClick: () -> Unit) {
 
 /** "37 trails here": opens the list of trails in view. */
 @Composable
-internal fun AreaListButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun AreaListButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier, fetching: List<String> = emptyList()) {
     val text = when {
+        count == 0 && fetching.isNotEmpty() -> stringResource(R.string.explore_area_fetching, fetching.joinToString(" & "))
         count == 0 -> stringResource(R.string.explore_area_none)
         count >= EXPLORE_AREA_LIMIT -> stringResource(R.string.explore_area_many, EXPLORE_AREA_LIMIT)
         else -> pluralStringResource(R.plurals.explore_area_count, count, count)

@@ -113,10 +113,11 @@
     <string name="explore_results_places">Places</string>
     <string name="explore_no_results">No trails match. Places need a signal.</string>
     <string name="explore_no_results_filtered">No trails match with these filters.</string>
-    <string name="explore_no_trails_installed">Download a state\'s trails in the Offline tab to search them with no signal.</string>
+    <string name="explore_no_trails_installed">Browse a state on the map with a signal, or download it in the Offline tab, to search its trails.</string>
     <string name="explore_away">%1$s away</string>
     <string name="explore_area_title">Trails here</string>
     <string name="explore_area_none">No trails here</string>
+    <string name="explore_area_fetching">Getting %1$s trails…</string>
     <string name="explore_area_many">%1$d+ trails here</string>
     <plurals name="explore_area_count">
         <item quantity="one">%1$d trail here</item>

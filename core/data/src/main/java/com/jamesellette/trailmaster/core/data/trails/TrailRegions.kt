@@ -232,6 +232,7 @@ internal class DefaultTrailRegionRepository @Inject constructor(
     private val dao: TrailRegionDao,
     private val longDistance: LongDistanceDao,
     private val scheduler: TrailRegionScheduler,
+    private val auto: TrailAutoDownload,
 ) : TrailRegionRepository {
 
     override fun observeRegions(): Flow<List<TrailRegion>> =
@@ -243,10 +244,14 @@ internal class DefaultTrailRegionRepository @Inject constructor(
         files.refresh()
     }
 
-    override fun download(code: String, wifiOnly: Boolean) = scheduler.start(code, wifiOnly)
+    override fun download(code: String, wifiOnly: Boolean) {
+        auto.accepted(code)
+        scheduler.start(code, wifiOnly)
+    }
 
     override suspend fun remove(code: String) {
         scheduler.stop(code)
+        auto.declined(code)
         if (code == LongDistanceFile.CODE) longDistance.remove(code) else dao.remove(code)
     }
 

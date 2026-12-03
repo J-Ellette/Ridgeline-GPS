@@ -79,6 +79,7 @@ fun OfflineScreen(
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<OfflineRegion?>(null) }
     val trailRegions by viewModel.trailRegions.collectAsStateWithLifecycle()
+    val autoTrails by viewModel.autoTrailsOn.collectAsStateWithLifecycle()
     var pickTrails by remember { mutableStateOf(false) }
     var confirmTrailDelete by remember { mutableStateOf<TrailRegion?>(null) }
     var confirmRoutingDelete by remember { mutableStateOf(false) }
@@ -138,6 +139,8 @@ fun OfflineScreen(
                 },
                 onDownload = viewModel::downloadTrails,
                 onDelete = { confirmTrailDelete = it },
+                autoDownload = autoTrails,
+                onAutoDownload = viewModel::setAutoTrails,
             )
             routingSection(routingTiles, onDelete = { confirmRoutingDelete = true })
         }

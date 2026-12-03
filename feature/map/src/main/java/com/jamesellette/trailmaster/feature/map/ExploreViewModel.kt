@@ -7,6 +7,10 @@
 package com.jamesellette.trailmaster.feature.map
 
 import com.jamesellette.trailmaster.core.model.MapLayers
+import com.jamesellette.trailmaster.core.data.trails.TrailAutoDownload
+import com.jamesellette.trailmaster.core.data.trails.TrailRegionRepository
+import com.jamesellette.trailmaster.core.model.TrailRegionState
+import com.jamesellette.trailmaster.core.model.isLongDistance
 import com.jamesellette.trailmaster.core.data.usermaps.UserMaps
 import com.jamesellette.trailmaster.core.data.usermaps.UserMapException
 import com.jamesellette.trailmaster.core.data.usermaps.UserMap
@@ -71,7 +75,17 @@ class ExploreViewModel @Inject constructor(
     private val tileNetwork: TileNetwork,
     private val savedState: SavedStateHandle,
     private val userMapStore: UserMaps,
+    private val autoTrails: TrailAutoDownload,
+    trailRegions: TrailRegionRepository,
 ) : ViewModel() {
+
+    /** States whose trails are downloading now (e.g. fetched by themselves for where the map is). */
+    val fetchingTrails: StateFlow<List<String>> = trailRegions.observeRegions()
+        .map { regions ->
+            regions.filter { !it.isLongDistance && (it.state == TrailRegionState.QUEUED || it.state == TrailRegionState.DOWNLOADING) }
+                .map { it.name }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val visibleBounds = MutableStateFlow<BoundingBox?>(null)
 
@@ -366,6 +380,8 @@ class ExploreViewModel @Inject constructor(
         savedState[KEY_BEARING] = snapshot.bearing
         if (bounds != null) visibleBounds.value = bounds
         zoom.value = snapshot.zoom
+        // Browsing somewhere new with a signal brings that state's trails (Session 15 follow-up).
+        viewModelScope.launch { autoTrails.onView(GeoPoint(snapshot.lat, snapshot.lon), snapshot.zoom) }
     }
 
     private companion object {

@@ -125,6 +125,7 @@ fun ExploreScreen(
     val activity = LocalActivity.current
     val controller = rememberTrailMapController()
     val trails by viewModel.trails.collectAsStateWithLifecycle()
+    val fetchingTrails by viewModel.fetchingTrails.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     var access by remember { mutableStateOf(context.locationAccess()) }
     var showAttribution by remember { mutableStateOf(false) }
@@ -352,7 +353,7 @@ fun ExploreScreen(
                     modifier = Modifier.weight(1f).padding(end = Spacing.l),
                     verticalArrangement = Arrangement.spacedBy(Spacing.s),
                 ) {
-                    if (selected == null) AreaListButton(count = trails.size, onClick = { showList = true })
+                    if (selected == null) AreaListButton(count = trails.size, onClick = { showList = true }, fetching = fetchingTrails)
                     ScaleBar(metersPerPixel = controller.metersPerPixel, unitSystem = TrailTheme.units.unitSystem)
                     layers?.let { selection ->
                         AttributionLine(

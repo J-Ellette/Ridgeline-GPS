@@ -38,7 +38,13 @@ class OfflineViewModel @Inject constructor(
     private val trails: TrailRegionRepository,
     @param:ApplicationContext private val context: Context,
     private val routing: RoutingData,
+    private val autoTrails: com.jamesellette.trailmaster.core.data.trails.TrailAutoDownload,
 ) : ViewModel() {
+    /** States' trails download by themselves where the user browses (on by default). */
+    val autoTrailsOn: StateFlow<Boolean> = autoTrails.enabled
+
+    fun setAutoTrails(on: Boolean) = autoTrails.setEnabled(on)
+
     /** Routing tiles on the phone (Session 15): name to bytes. */
     val routingTiles: StateFlow<Map<String, Long>> = routing.installed
 
