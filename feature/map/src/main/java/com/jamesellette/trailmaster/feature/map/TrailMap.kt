@@ -33,6 +33,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.feature.map.terrain.MapHttp
@@ -219,6 +220,38 @@ class TrailMapController internal constructor() {
         style?.getSourceAs<GeoJsonSource>(MapStyle.SELECTED_SOURCE)?.setGeoJson(json)
     }
 
+    internal fun setPoisGeoJson(json: String) {
+        style?.getSourceAs<GeoJsonSource>(MapStyle.POI_SOURCE)?.setGeoJson(json)
+    }
+
+    /** Adds the POI symbols to the style (once per style load). */
+    internal fun addPoiImages(sizePx: Int) {
+        val style = style ?: return
+        PoiCategory.entries.forEach { category ->
+            val name = PoiIcons.imageName(category)
+            if (style.getImage(name) == null) style.addImage(name, PoiIcons.bitmap(category, sizePx))
+        }
+    }
+
+    /** What's under a tap on the POI layer: a POI's ID, or a cluster to zoom into. */
+    internal fun poiAt(point: PointF, slopPx: Float): PoiTap? {
+        val map = map ?: return null
+        val box = RectF(point.x - slopPx, point.y - slopPx, point.x + slopPx, point.y + slopPx)
+        val feature = map.queryRenderedFeatures(box, MapStyle.POI_LAYER, MapStyle.POI_CLUSTER_LAYER).firstOrNull() ?: return null
+        val geometry = feature.geometry() as? org.maplibre.geojson.Point
+        return when {
+            feature.hasProperty("point_count") && geometry != null -> PoiTap.Cluster(GeoPoint(geometry.latitude(), geometry.longitude()))
+            feature.hasProperty("id") -> PoiTap.Poi(feature.getStringProperty("id"))
+            else -> null
+        }
+    }
+
+    /** Zooms in on [point] by [steps] levels (opening a cluster). */
+    internal fun zoomInAt(point: GeoPoint, steps: Double) {
+        val map = map ?: return
+        map.easeCamera(CameraUpdateFactory.newLatLngZoom(LatLng(point.latitude, point.longitude), map.cameraPosition.zoom + steps), 500)
+    }
+
     internal fun setMarkersGeoJson(json: String) {
         style?.getSourceAs<GeoJsonSource>(MapStyle.MARKER_SOURCE)?.setGeoJson(json)
     }
@@ -332,4 +365,10 @@ fun TrailMap(
     }
 
     AndroidView(factory = { mapView }, modifier = modifier)
+}
+
+/** A tap on the POI layer. */
+internal sealed interface PoiTap {
+    data class Poi(val id: String) : PoiTap
+    data class Cluster(val at: GeoPoint) : PoiTap
 }

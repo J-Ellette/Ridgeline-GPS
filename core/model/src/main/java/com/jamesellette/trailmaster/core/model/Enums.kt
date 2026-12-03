@@ -38,6 +38,7 @@ enum class PoiCategory {
     RESUPPLY_TOWN,
     LODGING,
     TOILET,
+    STREAM_CROSSING,
 }
 
 enum class RoutingMode { SNAP_TO_TRAILS, SNAP_TO_ROADS, STRAIGHT_LINE }

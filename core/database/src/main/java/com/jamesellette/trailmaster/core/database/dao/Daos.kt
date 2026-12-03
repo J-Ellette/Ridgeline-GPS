@@ -17,6 +17,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.jamesellette.trailmaster.core.database.entity.GaugeReadingEntity
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
 import com.jamesellette.trailmaster.core.database.entity.LongDistanceRouteEntity
 import com.jamesellette.trailmaster.core.database.entity.LongDistanceSectionEntity
@@ -180,6 +181,7 @@ interface PoiDao {
         SELECT * FROM pois
         WHERE lat BETWEEN :south AND :north AND lon BETWEEN :west AND :east
         AND category IN (:categories)
+        LIMIT :limit
         """,
     )
     fun inArea(
@@ -188,7 +190,17 @@ interface PoiDao {
         north: Double,
         east: Double,
         categories: Collection<PoiCategory>,
+        limit: Int = 5_000,
     ): Flow<List<PoiEntity>>
+
+    @Query("SELECT COUNT(*) FROM pois")
+    fun observeCount(): Flow<Int>
+
+    @Query("SELECT * FROM gauge_readings WHERE poi_id = :poiId")
+    fun observeGauge(poiId: String): Flow<GaugeReadingEntity?>
+
+    @Upsert
+    suspend fun saveGauge(reading: GaugeReadingEntity)
 }
 
 @Dao

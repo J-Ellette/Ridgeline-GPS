@@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.PoiGroup
 import com.jamesellette.trailmaster.core.model.ThemeMode
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import com.jamesellette.trailmaster.core.model.UserPreferences
@@ -33,6 +34,9 @@ interface UserPreferencesRepository {
 
     /** Changes the layer selection in one atomic read-modify-write, so quick taps all count. */
     suspend fun updateMapLayers(transform: (LayerSelection) -> LayerSelection)
+
+    /** Changes the POI chips in one atomic read-modify-write. */
+    suspend fun updatePoiGroups(transform: (Set<PoiGroup>) -> Set<PoiGroup>)
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -48,6 +52,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 themeMode = prefs[THEME_MODE].toEnum(defaults.themeMode),
                 highContrast = prefs[HIGH_CONTRAST] ?: defaults.highContrast,
                 mapLayers = prefs.mapLayers(),
+                poiGroups = prefs.poiGroups(),
             )
         }
         .distinctUntilChanged()
@@ -74,12 +79,21 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         }
     }
 
+    override suspend fun updatePoiGroups(transform: (Set<PoiGroup>) -> Set<PoiGroup>) {
+        dataStore.edit { it[POI_GROUPS] = transform(it.poiGroups()).mapTo(HashSet()) { g -> g.name } }
+    }
+
     private companion object {
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")
         val MAP_BASE_LAYER = stringPreferencesKey("map_base_layer")
         val MAP_OVERLAYS = stringSetPreferencesKey("map_overlays")
+        val POI_GROUPS = stringSetPreferencesKey("poi_groups")
+
+        /** Unknown names (from a future version) are dropped; never set means the defaults. */
+        fun Preferences.poiGroups(): Set<PoiGroup> =
+            this[POI_GROUPS]?.mapNotNullTo(HashSet()) { name -> PoiGroup.entries.firstOrNull { it.name == name } } ?: PoiGroup.DEFAULT
 
         val DEFAULT_LAYERS = UserPreferences().mapLayers
 

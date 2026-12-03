@@ -35,6 +35,9 @@
     <string name="trail_profile_hint">Touch the profile to see a point on the map.</string>
     <string name="trail_profile_description">Elevation profile, %1$s long, from %2$s to %3$s.</string>
 
+    <string name="trail_along">Along this trail</string>
+    <string name="trail_along_at">%1$s from the start · %2$s</string>
+    <string name="trail_along_more">And %1$d more on the map.</string>
     <string name="trail_about">About this trail</string>
     <string name="trail_fact_land">Land</string>
     <string name="trail_fact_verified">Checked</string>

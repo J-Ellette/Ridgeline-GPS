@@ -17,6 +17,7 @@ import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.SavedList
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.TrailFilter
+import com.jamesellette.trailmaster.core.model.GaugeReading
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.TrailSpecies
@@ -81,7 +82,16 @@ interface RouteRepository {
 
 interface PoiRepository {
     fun observePoi(id: String): Flow<Poi?>
-    fun poisInArea(bounds: BoundingBox, categories: Set<PoiCategory> = PoiCategory.entries.toSet()): Flow<List<Poi>>
+    fun poisInArea(bounds: BoundingBox, categories: Set<PoiCategory> = PoiCategory.entries.toSet(), limit: Int = 5_000): Flow<List<Poi>>
+
+    /** How many POIs are on the phone (they come with each state's trails). */
+    fun observePoiCount(): Flow<Int>
+
+    /** The cached reading from the gauge nearest a stream crossing, if one was fetched. */
+    fun observeGauge(poiId: String): Flow<GaugeReading?>
+
+    /** Fetches the nearest gauge's latest reading for [poi] and caches it; false if there's no gauge nearby. Throws IOException offline. */
+    suspend fun refreshGauge(poi: Poi): Boolean
     suspend fun upsert(pois: List<Poi>)
 }
 

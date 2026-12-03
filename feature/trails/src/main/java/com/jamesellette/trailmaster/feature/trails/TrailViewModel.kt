@@ -4,6 +4,8 @@
  * Proprietary and confidential. Unauthorized copying, modification, distribution,
  * or use of this file, via any medium, is strictly prohibited.
  */
+@file:OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+
 package com.jamesellette.trailmaster.feature.trails
 
 import android.content.Context
@@ -13,6 +15,16 @@ import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.LongDistanceRepository
+import com.jamesellette.trailmaster.core.data.repository.PoiRepository
+import com.jamesellette.trailmaster.core.model.AlongLine
+import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.Poi
+import com.jamesellette.trailmaster.core.model.PoiGroup
+import com.jamesellette.trailmaster.core.model.alongLine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import com.jamesellette.trailmaster.core.model.LongDistanceSummary
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
 import com.jamesellette.trailmaster.core.data.repository.TrailRepository
@@ -57,6 +69,7 @@ class TrailViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val trails: TrailRepository,
     longDistance: LongDistanceRepository,
+    pois: PoiRepository,
     private val offline: OfflineRegionRepository,
     preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
@@ -73,6 +86,24 @@ class TrailViewModel @Inject constructor(
 
     val savedLists: StateFlow<Set<SavedList>> = trails.observeSavedLists(trailId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    /** Water, campsites, shelters and crossings within 300 m of the trail, in order from its start. */
+    val alongTrail: StateFlow<List<Pair<Poi, AlongLine>>> = trails.observeTrail(trailId)
+        .flatMapLatest { trail ->
+            if (trail == null || trail.geometry.size < 2) return@flatMapLatest flowOf(emptyList())
+            val b = trail.bounds
+            val pad = 0.004 // about 400 m
+            val area = BoundingBox(b.south - pad, b.west - pad, b.north + pad, b.east + pad)
+            pois.poisInArea(area, PoiGroup.categories(ALONG_GROUPS)).map { list ->
+                list.mapNotNull { poi ->
+                    // The nearest of the main line and its branches.
+                    val near = (listOf(trail.geometry) + trail.branches).mapNotNull { alongLine(it, poi.point) }.minByOrNull { it.offMeters }
+                    near?.takeIf { it.offMeters <= ALONG_MAX_OFF_METERS }?.let { poi to it }
+                }.sortedBy { it.second.alongMeters }
+            }
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Long-distance routes this trail is a section of. */
     val partOf: StateFlow<List<LongDistanceSummary>> = longDistance.observeRoutesWithSection(trailId)
@@ -120,5 +151,7 @@ class TrailViewModel @Inject constructor(
     companion object {
         /** The navigation argument (the trail route's `trailId`). */
         const val TRAIL_ID_KEY = "trailId"
+        private const val ALONG_MAX_OFF_METERS = 300.0
+        private val ALONG_GROUPS = setOf(PoiGroup.WATER, PoiGroup.CAMPING, PoiGroup.SHELTERS, PoiGroup.CROSSINGS)
     }
 }

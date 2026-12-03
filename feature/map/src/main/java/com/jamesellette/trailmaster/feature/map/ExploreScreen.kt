@@ -203,7 +203,8 @@ fun ExploreScreen(
         }
     }
     // Room for the search bar above the compass.
-    val compassTop = WindowInsets.statusBars.getTop(density) + with(density) { (48.dp + Spacing.l).roundToPx() }
+    // Room for the search bar and the POI chips above the compass.
+    val compassTop = WindowInsets.statusBars.getTop(density) + with(density) { (48.dp + Spacing.s + 32.dp + Spacing.l).roundToPx() }
     val trailPadding = with(density) { 48.dp.roundToPx() }
     // Clear of the trail card at the bottom and the button column on the right.
     val trailBottom = with(density) { 300.dp.roundToPx() }
@@ -221,7 +222,17 @@ fun ExploreScreen(
         casingColor = "#FFFFFF",
         units = units,
         palette = OutdoorsPalette.of(appearance.dark, appearance.highContrast),
+        pois = true,
     )
+
+    // Hiker POIs: their symbols go into each new style, then the POIs in view.
+    val pois by viewModel.pois.collectAsStateWithLifecycle()
+    val poiGroups by viewModel.poiGroups.collectAsStateWithLifecycle()
+    val hasPois by viewModel.hasPois.collectAsStateWithLifecycle()
+    val selectedPoi by viewModel.selectedPoi.collectAsStateWithLifecycle()
+    val poiIconPx = with(density) { 26.dp.roundToPx() }
+    LaunchedEffect(style) { if (style != null) controller.addPoiImages(poiIconPx) }
+    LaunchedEffect(pois, style) { if (style != null) controller.setPoisGeoJson(poisGeoJson(pois)) }
 
     Box(modifier.fillMaxSize().testTag(EXPLORE_SCREEN_TAG)) {
         TrailMap(
@@ -233,6 +244,18 @@ fun ExploreScreen(
             },
             compassTopMarginPx = compassTop,
             onTap = { point ->
+                when (val hit = controller.poiAt(point, tapSlop)) {
+                    is PoiTap.Poi -> {
+                        viewModel.select(null)
+                        viewModel.selectPoi(hit.id)
+                        return@TrailMap true
+                    }
+                    is PoiTap.Cluster -> {
+                        controller.zoomInAt(hit.at, 2.0)
+                        return@TrailMap true
+                    }
+                    null -> Unit
+                }
                 val id = controller.trailAt(point, tapSlop)
                 when {
                     id != null -> viewModel.select(id)
@@ -260,6 +283,16 @@ fun ExploreScreen(
                     onOpenFilters = { showFilters = true },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                PoiChipRow(groups = poiGroups, onToggle = viewModel::togglePoiGroup)
+                if (!hasPois && poiGroups.isNotEmpty()) {
+                    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)) {
+                        Text(
+                            stringResource(R.string.poi_none_installed),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs),
+                        )
+                    }
+                }
                 if (access == LocationAccess.APPROXIMATE) {
                     PreciseLocationBanner(onEnable = { permissionLauncher.launch(LOCATION_PERMISSIONS) })
                 }
@@ -417,6 +450,18 @@ fun ExploreScreen(
             onDismiss = { showFilters = false },
         )
     }
+    selectedPoi?.let { poi ->
+        val gauge by viewModel.gauge.collectAsStateWithLifecycle()
+        val gaugeStatus by viewModel.gaugeStatus.collectAsStateWithLifecycle()
+        PoiSheet(
+            poi = poi,
+            gauge = gauge,
+            gaugeStatus = gaugeStatus,
+            onRefreshGauge = { viewModel.refreshGauge(poi) },
+            onDismiss = { viewModel.selectPoi(null) },
+        )
+    }
+
     if (showList) {
         TrailListSheet(
             trails = trails,

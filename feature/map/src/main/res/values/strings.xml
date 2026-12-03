@@ -128,4 +128,57 @@
         <item quantity="other">Show %1$d trails</item>
     </plurals>
     <string name="filter_show_many">Show %1$d+ trails</string>
+
+    <!-- Hiker POIs (Session 13) -->
+    <string name="poi_group_water">Water</string>
+    <string name="poi_group_camping">Camping</string>
+    <string name="poi_group_shelters">Shelters</string>
+    <string name="poi_group_crossings">Crossings</string>
+    <string name="poi_group_trailheads">Trailheads</string>
+    <string name="poi_group_views">Peaks and views</string>
+    <string name="poi_group_services">Rangers and toilets</string>
+    <string name="poi_group_towns">Towns and lodging</string>
+    <string name="poi_drinking_water">Drinking water</string>
+    <string name="poi_spring">Spring</string>
+    <string name="poi_campsite">Campsite</string>
+    <string name="poi_shelter">Shelter</string>
+    <string name="poi_fire_lookout">Fire lookout</string>
+    <string name="poi_ranger_station">Ranger station</string>
+    <string name="poi_trailhead">Trailhead parking</string>
+    <string name="poi_viewpoint">Viewpoint</string>
+    <string name="poi_peak">Peak</string>
+    <string name="poi_town">Resupply town</string>
+    <string name="poi_lodging">Lodging</string>
+    <string name="poi_toilet">Toilet</string>
+    <string name="poi_crossing">Stream crossing</string>
+    <string name="poi_zoom_in">Zoom in to see water, campsites and shelters.</string>
+    <string name="poi_none_installed">Download a state\'s trails in the Offline tab to see water, campsites and shelters.</string>
+    <string name="poi_note_unreliable">Water may be unreliable: springs and seasonal sources can run dry. Carry enough to reach the next one.</string>
+    <string name="poi_note_treat">Filter or treat this water before drinking it.</string>
+    <string name="poi_note_not_drinking">Marked as not drinking water.</string>
+    <string name="poi_note_bear_box">Bear box for food storage.</string>
+    <string name="poi_note_food_storage">Food storage: %1$s</string>
+    <string name="poi_note_seasonal">Seasonal: %1$s</string>
+    <string name="poi_note_hours">Open: %1$s</string>
+    <string name="poi_note_fee">A fee may be charged.</string>
+    <string name="poi_note_no_fee">No fee.</string>
+    <string name="poi_note_reservation">Reservation needed.</string>
+    <string name="poi_note_backcountry">Backcountry site.</string>
+    <string name="poi_note_capacity">Capacity: %1$s</string>
+    <string name="poi_credit">From OpenStreetMap contributors (ODbL). Check local rules, closures and food storage requirements before you go.</string>
+    <string name="poi_gauge_title">Nearest stream gauge</string>
+    <string name="poi_gauge_site">%1$s, %2$s away</string>
+    <string name="poi_gauge_flow">%1$s cubic ft/s</string>
+    <string name="poi_gauge_height">gauge height %1$s ft</string>
+    <string name="poi_gauge_when">Measured %1$s · fetched %2$s</string>
+    <string name="poi_gauge_caution">The gauge may be on a different stretch or stream. Judge the crossing yourself.</string>
+    <string name="poi_gauge_open">Open on USGS Water Data</string>
+    <string name="poi_gauge_loading">Getting the latest reading…</string>
+    <string name="poi_gauge_none">No USGS gauge with a recent reading within about 10 miles.</string>
+    <string name="poi_gauge_offline">No signal: no reading yet. Open this crossing with a signal to keep its latest reading for offline.</string>
+    <string name="poi_gauge_offline_cached">No signal: showing the reading kept from last time.</string>
+    <string name="poi_ago_now">just now</string>
+    <string name="poi_ago_minutes">%1$d min ago</string>
+    <string name="poi_ago_hours">%1$d h ago</string>
+    <string name="poi_ago_days">%1$d days ago</string>
 </resources>

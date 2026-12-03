@@ -12,6 +12,10 @@ import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.offline.OfflineDraft
 import com.jamesellette.trailmaster.core.data.offline.TileNetwork
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
+import com.jamesellette.trailmaster.core.data.repository.PoiRepository
+import com.jamesellette.trailmaster.core.model.GaugeReading
+import com.jamesellette.trailmaster.core.model.Poi
+import com.jamesellette.trailmaster.core.model.PoiGroup
 import com.jamesellette.trailmaster.core.data.repository.LongDistanceRepository
 import com.jamesellette.trailmaster.core.model.LongDistanceSummary
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
@@ -54,6 +58,7 @@ data class CameraSnapshot(val lat: Double, val lon: Double, val zoom: Double, va
 class ExploreViewModel @Inject constructor(
     private val repository: TrailRepository,
     private val places: PlaceSearch,
+    private val poiRepository: PoiRepository,
     longDistance: LongDistanceRepository,
     private val preferences: UserPreferencesRepository,
     private val offline: OfflineRegionRepository,
@@ -141,6 +146,63 @@ class ExploreViewModel @Inject constructor(
     fun select(trailId: String?) {
         selectedId.value = trailId
         savedState[KEY_SELECTED] = trailId
+        if (trailId != null) selectPoi(null)
+    }
+
+    // --- Hiker POIs (Session 13) ---
+
+    private val zoom = MutableStateFlow(savedState.get<Double>(KEY_ZOOM) ?: 0.0)
+
+    /** The POI chips switched on, kept between launches. */
+    val poiGroups: StateFlow<Set<PoiGroup>> = preferences.preferences.map { it.poiGroups }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PoiGroup.DEFAULT)
+
+    fun togglePoiGroup(group: PoiGroup) {
+        viewModelScope.launch { preferences.updatePoiGroups { if (group in it) it - group else it + group } }
+    }
+
+    /** Whether any POIs are on the phone (the chips explain how to get some when there are none). */
+    val hasPois: StateFlow<Boolean> = poiRepository.observePoiCount().map { it > 0 }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    /** POIs in and around the view for the chips that are on; none when zoomed out too far to be useful. */
+    val pois: StateFlow<List<Poi>> = combine(visibleBounds.filterNotNull().debounce(250), zoom, poiGroups) { b, z, g -> Triple(b, z, g) }
+        .flatMapLatest { (bounds, z, groups) ->
+            if (z < POI_MIN_ZOOM || groups.isEmpty()) flowOf(emptyList()) else poiRepository.poisInArea(bounds.grown(0.25), PoiGroup.categories(groups))
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val selectedPoiId = MutableStateFlow<String?>(savedState[KEY_SELECTED_POI])
+
+    /** The POI tapped on the map, shown in a sheet. */
+    val selectedPoi: StateFlow<Poi?> = selectedPoiId
+        .flatMapLatest { id -> if (id == null) flowOf(null) else poiRepository.observePoi(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun selectPoi(id: String?) {
+        selectedPoiId.value = id
+        savedState[KEY_SELECTED_POI] = id
+        gaugeStatus.value = GaugeStatus.Idle
+    }
+
+    /** The cached gauge reading for the selected stream crossing. */
+    val gauge: StateFlow<GaugeReading?> = selectedPoiId
+        .flatMapLatest { id -> if (id == null) flowOf(null) else poiRepository.observeGauge(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val gaugeStatus = MutableStateFlow<GaugeStatus>(GaugeStatus.Idle)
+
+    /** Fetches the nearest gauge's latest reading for a crossing (online); the cache stays when offline. */
+    fun refreshGauge(poi: Poi) {
+        if (gaugeStatus.value == GaugeStatus.Loading) return
+        gaugeStatus.value = GaugeStatus.Loading
+        viewModelScope.launch {
+            gaugeStatus.value = try {
+                if (poiRepository.refreshGauge(poi)) GaugeStatus.Idle else GaugeStatus.NoGauge
+            } catch (e: java.io.IOException) {
+                GaugeStatus.Offline
+            }
+        }
     }
 
     private val _historicSheets = MutableStateFlow<List<HistoricSheet>>(emptyList())
@@ -227,6 +289,7 @@ class ExploreViewModel @Inject constructor(
         savedState[KEY_ZOOM] = snapshot.zoom
         savedState[KEY_BEARING] = snapshot.bearing
         if (bounds != null) visibleBounds.value = bounds
+        zoom.value = snapshot.zoom
     }
 
     private companion object {
@@ -239,8 +302,28 @@ class ExploreViewModel @Inject constructor(
         const val KEY_DENIED = "location.denied"
         const val SHEETS_RETRY_MS = 30_000L
         const val KEY_SELECTED = "explore.selected"
+        const val KEY_SELECTED_POI = "explore.selectedPoi"
+        /** POIs show from here in (a valley's worth of map); zoomed out, there are too many to be useful. */
+        const val POI_MIN_ZOOM = 10.0
         const val SEARCH_LIMIT = 50
         const val PLACE_DEBOUNCE_MS = 500L
         const val MIN_PLACE_QUERY = 3
     }
+}
+
+/** Fetching a crossing's gauge reading. */
+sealed interface GaugeStatus {
+    data object Idle : GaugeStatus
+    data object Loading : GaugeStatus
+    /** No signal or USGS didn't answer: the cached reading (if any) stays. */
+    data object Offline : GaugeStatus
+    /** No gauge with a recent reading within about 15 km. */
+    data object NoGauge : GaugeStatus
+}
+
+/** The box grown by [fraction] of its size on every side (so POIs just off screen are ready to pan to). */
+internal fun BoundingBox.grown(fraction: Double): BoundingBox {
+    val dLat = (north - south) * fraction
+    val dLon = (east - west) * fraction
+    return BoundingBox((south - dLat).coerceAtLeast(-90.0), (west - dLon).coerceAtLeast(-180.0), (north + dLat).coerceAtMost(90.0), (east + dLon).coerceAtMost(180.0))
 }

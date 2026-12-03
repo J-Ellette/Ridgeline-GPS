@@ -7,6 +7,10 @@
 package com.jamesellette.trailmaster.core.data.offline
 
 import com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
+import com.jamesellette.trailmaster.core.data.trails.TrailFiles
+import com.jamesellette.trailmaster.core.data.trails.TrailRegionScheduler
+import com.jamesellette.trailmaster.core.database.dao.TrailRegionDao
+import com.jamesellette.trailmaster.core.model.isLongDistance
 import com.jamesellette.trailmaster.core.database.OfflineTileDao
 import com.jamesellette.trailmaster.core.database.asEntity
 import com.jamesellette.trailmaster.core.database.asModel
@@ -38,6 +42,9 @@ internal class RoomOfflineRegionRepository @Inject constructor(
     private val handoff: OfflineHandoff,
     private val network: TileNetwork,
     private val clock: Clock,
+    private val trailFiles: TrailFiles,
+    private val trailRegions: TrailRegionDao,
+    private val trailScheduler: TrailRegionScheduler,
 ) : OfflineRegionRepository {
     override suspend fun latestMapVersion(): String? = withContext(Dispatchers.IO) { network.outdoorsMapVersion() }
 
@@ -81,7 +88,23 @@ internal class RoomOfflineRegionRepository @Inject constructor(
             ).asEntity(),
         )
         scheduler.start(id, wifiOnly)
+        downloadTrailsFor(area, bounds, wifiOnly)
         return id
+    }
+
+    /**
+     * A map download comes with the trails and POIs (water, campsites, shelters) of the states it
+     * covers, so they work offline too: any of those states not on the phone yet is downloaded.
+     */
+    private suspend fun downloadTrailsFor(area: OfflineArea, bounds: BoundingBox, wifiOnly: Boolean) {
+        val manifest = runCatching { trailFiles.refresh() }.getOrNull() ?: return
+        val covered = manifest.regions.filter { file ->
+            !file.isLongDistance && when (area) {
+                is OfflineArea.Rectangle -> file.bounds.intersects(bounds)
+                is OfflineArea.Corridor -> area.points.any { it in file.bounds }
+            }
+        }
+        covered.filter { trailRegions.get(it.code) == null }.forEach { trailScheduler.start(it.code, wifiOnly) }
     }
 
     override suspend fun pause(id: Long) {

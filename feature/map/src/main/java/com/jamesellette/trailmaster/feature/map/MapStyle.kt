@@ -30,6 +30,13 @@ internal object MapStyle {
     /** Points on a trail page's map: the start, and where the finger is on the elevation profile. */
     const val MARKER_SOURCE = "page-markers"
     const val MARKER_LAYER = "page-markers"
+    /** Hiker POIs from the trail files, clustered (Explore only). */
+    const val POI_SOURCE = "pois"
+    const val POI_LAYER = "pois-symbol"
+    const val POI_CLUSTER_LAYER = "pois-cluster"
+    const val POI_CLUSTER_COUNT_LAYER = "pois-cluster-count"
+    /** Clusters break up into single POIs from here. */
+    const val POI_CLUSTER_MAX_ZOOM = 13
     const val DEM_SOURCE = "terrain-dem"
     const val ROUTE_SOURCE = "route"
     const val CONTOUR_SOURCE = "contours"
@@ -64,6 +71,8 @@ internal object MapStyle {
         terrain: Boolean = false,
         units: UnitSystem = UnitSystem.IMPERIAL,
         palette: OutdoorsPalette = OutdoorsPalette.LIGHT,
+        /** Add the POI source and layers; their images come from [PoiIcons] once the style loads. */
+        pois: Boolean = false,
     ): String {
         fun visibility(layer: MapLayer) =
             if (selection != null && (layer.id == selection.baseId || layer.id in selection.overlayIds)) "visible" else "none"
@@ -87,6 +96,12 @@ internal object MapStyle {
             add(""""$TRAILS_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             add(""""$SELECTED_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             add(""""$MARKER_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+            if (pois) {
+                add(
+                    """"$POI_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] }, """ +
+                        """"cluster": true, "clusterRadius": 42, "clusterMaxZoom": $POI_CLUSTER_MAX_ZOOM }""",
+                )
+            }
             // Elevation feeds 3D terrain and the Outdoors map's hillshade; contours are traced from it on the phone.
             val outdoors = layers.any { it.bands.firstOrNull()?.vector == true }
             if (terrain || outdoors) {
@@ -130,6 +145,7 @@ internal object MapStyle {
             add(trailLayer(SELECTED_HALO_LAYER, SELECTED_SOURCE, "\"$SELECTED_HALO_COLOR\"", "8, 8, 14, 16, 18, 24", "visible", opacity = 0.8))
             add(trailLayer(SELECTED_LAYER, SELECTED_SOURCE, """["get", "color"]""", "8, 3, 14, 6, 18, 10", "visible"))
             add(markerLayer())
+            if (pois) addAll(poiLayers())
             addAll(labelLayers)
             if (terrain) {
                 add(trailLayer("route-casing", ROUTE_SOURCE, "\"#FFFFFF\"", "8, 4, 14, 9, 18, 14", "visible"))
@@ -147,6 +163,40 @@ internal object MapStyle {
 
     /** The flyover route: a strong orange that stands apart from every layer's colours. */
     const val ROUTE_COLOR = "#FF6D00"
+
+    /** Clusters as counted circles; single POIs as their symbol, named from zoom 14. */
+    private fun poiLayers() = listOf(
+        """
+        {
+          "id": "$POI_CLUSTER_LAYER", "type": "circle", "source": "$POI_SOURCE", "filter": ["has", "point_count"],
+          "paint": {
+            "circle-color": "#37474F", "circle-opacity": 0.85,
+            "circle-radius": ["step", ["get", "point_count"], 13, 20, 16, 100, 20],
+            "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2
+          }
+        }
+        """.trimIndent(),
+        """
+        {
+          "id": "$POI_CLUSTER_COUNT_LAYER", "type": "symbol", "source": "$POI_SOURCE", "filter": ["has", "point_count"],
+          "layout": { "text-field": ["get", "point_count_abbreviated"], "text-font": ["${OutdoorsStyle.FONT_BOLD}"], "text-size": 12,
+                      "text-allow-overlap": true },
+          "paint": { "text-color": "#FFFFFF" }
+        }
+        """.trimIndent(),
+        """
+        {
+          "id": "$POI_LAYER", "type": "symbol", "source": "$POI_SOURCE", "filter": ["!", ["has", "point_count"]],
+          "layout": {
+            "icon-image": ["get", "icon"], "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.75, 15, 1.0],
+            "icon-allow-overlap": true,
+            "text-field": ["step", ["zoom"], "", 14, ["get", "name"]], "text-font": ["${OutdoorsStyle.FONT}"], "text-size": 11,
+            "text-offset": [0, 1.3], "text-anchor": "top", "text-optional": true, "text-max-width": 8
+          },
+          "paint": { "text-color": "#263238", "text-halo-color": "#FFFFFF", "text-halo-width": 1.4 }
+        }
+        """.trimIndent(),
+    )
 
     /** Circles for [MARKER_SOURCE]: each feature gives its own `color`. */
     private fun markerLayer() = """

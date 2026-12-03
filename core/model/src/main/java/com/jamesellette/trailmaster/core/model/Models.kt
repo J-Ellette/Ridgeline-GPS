@@ -81,6 +81,8 @@ data class Poi(
     val description: String = "",
     val seasonalNotes: String? = null,
     val updatedAt: Instant,
+    /** A few OSM tags kept for the detail sheet (seasonal, opening_hours, fee, bear_box, ...). */
+    val details: Map<String, String> = emptyMap(),
 )
 
 data class Recording(

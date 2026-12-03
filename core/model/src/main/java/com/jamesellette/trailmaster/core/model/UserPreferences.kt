@@ -17,4 +17,6 @@ data class UserPreferences(
     val highContrast: Boolean = false,
     /** The map's base layer and overlays, kept between launches. */
     val mapLayers: LayerSelection = MapLayers.DEFAULT_SELECTION,
+    /** The POI chips switched on on the map. */
+    val poiGroups: Set<PoiGroup> = PoiGroup.DEFAULT,
 )

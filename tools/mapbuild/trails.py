@@ -55,7 +55,7 @@ DEM_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.p
 DEM_ZOOM = 13
 USER_AGENT = "RidgelineGPS-build/1.0"
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2  # 2: hiker POIs after the trails (Session 13)
 # The 50 states and DC (Census codes); territories aren't in the US OSM extract.
 STATES = ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ "
           "NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY").split()
@@ -625,7 +625,7 @@ class LandManagers:
 # 4. Build a state's file
 
 def build_state(code: str, name: str, polygon, store: Path, version: str, dem: Dem, out_dir: Path,
-                observations: Path | None = None, names=None, snapshot: str | None = None) -> dict:
+                observations: Path | None = None, names=None, snapshot: str | None = None, pois=None) -> dict:
     import shapely
     from shapely.prepared import prep
 
@@ -737,9 +737,15 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
         stats[rec["difficulty"]] += 1
 
     records.sort(key=lambda r: r["id"])
+    poi_records = []
+    if pois is not None:
+        ld = {r["id"]: r["long_distance"] for r in records}
+        ends = np.array([p for t in trails for p in (t[3][0][0], t[3][0][-1])]) if trails else np.empty((0, 2))
+        poi_records = pois.for_state(polygon, proj, dem, [t[3] for t in trails], [ld[t[0]] for t in trails], ends)
+        stats.update(f"poi:{p['category']}" for p in poi_records)
     header = {
         "format": "ridgeline-trails", "format_version": FORMAT_VERSION, "region": code, "name": name,
-        "version": version, "count": len(records),
+        "version": version, "count": len(records), "poi_count": len(poi_records),
         "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
         "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails and PAD-US (public domain); elevation: USGS 3DEP via AWS Terrain Tiles",
     }
@@ -755,16 +761,21 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
         f.write(json.dumps(header, separators=(",", ":")) + "\n")
         for r in records:
             f.write(json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n")
+        # Then the POIs, one per line ({"poi": id, ...}).
+        for r in poi_records:
+            f.write(json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n")
     part.replace(path)
     data = path.read_bytes()
     entry = {
         "code": code, "name": name, "version": version, "path": f"trails/{version}/{path.name}",
         "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
-        "count": len(records), "bounds": [round(s, 4), round(w, 4), round(n, 4), round(e, 4)],
+        "count": len(records), "poi_count": len(poi_records),
+        "bounds": [round(s, 4), round(w, 4), round(n, 4), round(e, 4)],
     }
     log(f"{code}: wrote {path.name} ({len(data) / 1e6:.1f} MB, {len(records)} trails; "
         f"{stats['VERIFIED']} verified; easy {stats['EASY']}, moderate {stats['MODERATE']}, hard {stats['HARD']}, "
-        f"strenuous {stats['STRENUOUS']}; wildlife on {stats['wildlife']}) in {time.time() - t0:.0f} s")
+        f"strenuous {stats['STRENUOUS']}; wildlife on {stats['wildlife']}; {len(poi_records)} POIs: "
+        + ", ".join(f"{k[4:].lower()} {v}" for k, v in sorted(stats.items()) if k.startswith("poi:")) + f") in {time.time() - t0:.0f} s")
     return entry
 
 
@@ -800,6 +811,7 @@ def main():
     parser.add_argument("--pbf", default=str(HERE / "work" / "us-latest.osm.pbf"))
     parser.add_argument("--version", default=datetime.date.today().isoformat())
     parser.add_argument("--no-wildlife", action="store_true", help="leave out the species seen near each trail")
+    parser.add_argument("--no-pois", action="store_true", help="leave out the hiker POIs (water, campsites, ...)")
     parser.add_argument("--snapshot", help="GBIF snapshot date for wildlife (default: the latest)")
     args = parser.parse_args()
     codes = STATES if args.all else [c.upper() for c in args.states]
@@ -810,6 +822,10 @@ def main():
         parser.error(f"unknown state codes: {unknown}")
 
     store = extract(Path(args.pbf))
+    poi_source = None
+    if not args.no_pois:
+        import pois
+        poi_source = pois.Pois(pois.extract(Path(args.pbf)))
     states = state_names()
     dem = Dem()
     observations = names = snapshot = None
@@ -822,7 +838,7 @@ def main():
     for c in codes:
         try:
             entries.append(build_state(c, states[c][0], states[c][1], store, args.version, dem, out_dir,
-                                       observations, names, snapshot))
+                                       observations, names, snapshot, poi_source))
         except Exception as e:  # noqa: BLE001 - one state's source being down shouldn't stop the rest
             log(f"{c}: FAILED ({type(e).__name__}: {e}); run again with just {c} later")
             failed.append(c)

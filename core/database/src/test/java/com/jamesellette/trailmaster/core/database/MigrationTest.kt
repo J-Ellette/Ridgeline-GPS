@@ -178,4 +178,19 @@ class MigrationTest {
     private companion object {
         const val DB = "migration-test"
     }
+
+    @Test
+    fun version8To9_keepsPoisAndAddsRegionDetailsAndGauges() {
+        helper.createDatabase(8).use { db ->
+            db.execSQL("INSERT INTO pois (id, name, category, lat, lon, elevation_m, description, seasonal_notes, updated_at) VALUES ('n1', 'Spring', 'SPRING', 40, -105, NULL, '', NULL, 0)")
+        }
+        helper.runMigrationsAndValidate(9).use { db ->
+            db.prepare("SELECT region_code, details FROM pois").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("", c.getText(0))
+                assertEquals("", c.getText(1))
+            }
+            db.execSQL("INSERT INTO gauge_readings (poi_id, site_id, site_name, distance_m, discharge_cfs, gauge_height_ft, observed_at, fetched_at) VALUES ('n1', 'USGS-1', 'Creek', 100, 2.4, NULL, 0, 0)")
+        }
+    }
 }

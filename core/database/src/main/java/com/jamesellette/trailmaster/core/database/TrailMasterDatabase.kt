@@ -23,6 +23,7 @@ import com.jamesellette.trailmaster.core.database.dao.TrailRegionDao
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
 import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
+import com.jamesellette.trailmaster.core.database.entity.GaugeReadingEntity
 import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
 import com.jamesellette.trailmaster.core.database.entity.RouteEntity
 import com.jamesellette.trailmaster.core.database.entity.StageEntity
@@ -47,7 +48,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 8,
+    version = 9,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
@@ -62,6 +63,8 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         AutoMigration(from = 6, to = 7),
         // Session 12B: long-distance routes, their sections, and the user's stage plans.
         AutoMigration(from = 7, to = 8),
+        // Session 13: POIs from the trail files (region and details), and cached stream gauge readings.
+        AutoMigration(from = 8, to = 9),
     ],
     entities = [
         TrailEntity::class,
@@ -79,6 +82,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         WaypointEntity::class,
         StageEntity::class,
         PoiEntity::class,
+        GaugeReadingEntity::class,
         RecordingEntity::class,
         TrackPointEntity::class,
         OfflineRegionEntity::class,

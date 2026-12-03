@@ -89,7 +89,7 @@ class TrailFileReaderTest {
     fun rejectsTheWrongRegionACountMismatchAndANewerFormat() {
         assertThrows(TrailFileException::class.java) { read(header(region = "UT"), sanitas, future) }
         assertThrows(TrailFileException::class.java) { read(header(count = 3), sanitas, future) }
-        val newer = assertThrows(TrailFileException::class.java) { read(header(formatVersion = 2), sanitas, future) }
+        val newer = assertThrows(TrailFileException::class.java) { read(header(formatVersion = 3), sanitas, future) }
         assertTrue(newer.message!!.contains("newer version of the app"))
     }
 
@@ -167,5 +167,22 @@ class TrailFileReaderTest {
         assertFalse(regions.getValue("UT").isInstalled)
         assertEquals(TrailRegionState.INSTALLED, regions.getValue("WY").state)
         assertFalse(regions.getValue("WY").updateAvailable)
+    }
+
+    @Test
+    fun readsPoisAfterTheTrails() {
+        val spring = """{"poi":"n42","category":"SPRING","name":"Bear Spring","lat":40.01,"lon":-105.29,"ele_m":2100.5,"details":{"seasonal":"summer","fee":"no"}}"""
+        val future = """{"poi":"n43","category":"HOT_SPRING","name":"New kind","lat":40.0,"lon":-105.0,"ele_m":null,"details":{}}"""
+        val header2 = header(count = 1, formatVersion = 2).replace("\"count\":1", "\"count\":1,\"poi_count\":2")
+        val contents = contents(header2, sanitas, spring, future)
+        assertEquals(1, contents.trails.size)
+        // A category from a newer pipeline is skipped, not guessed.
+        val poi = contents.pois.single()
+        assertEquals("Bear Spring", poi.name)
+        assertEquals(com.jamesellette.trailmaster.core.model.PoiCategory.SPRING, poi.category)
+        assertEquals("CO", poi.regionCode)
+        assertEquals(2100.5, poi.elevationMeters!!, 1e-9)
+        assertEquals(mapOf("seasonal" to "summer", "fee" to "no"), com.jamesellette.trailmaster.core.database.decodeDetails(poi.details))
+        assertThrows(TrailFileException::class.java) { contents(header2, sanitas, spring) }
     }
 }

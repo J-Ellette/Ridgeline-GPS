@@ -1,0 +1,226 @@
+"""Hiker points of interest for the trail files: water, campsites, shelters, lookouts, ranger stations,
+trailheads, viewpoints, peaks, resupply towns, lodging, toilets and stream crossings, from OpenStreetMap.
+
+Used by trails.py: `extract(pbf)` reads the candidates out of the OSM file once (cached in
+work/trails/pois-<pbf name>.sqlite), and `Pois.for_state(...)` picks the ones in a state that matter on
+foot: most kinds only near a trail (water within 500 m, a toilet within 300 m, a town within 8 km of a
+long-distance trail), peaks and fire lookouts anywhere. Each POI keeps a few OSM tags that the app's
+detail sheet explains (seasonal, opening hours, fee, bear box, ...).
+"""
+import json
+import sqlite3
+import time
+from pathlib import Path
+
+import numpy as np
+
+import trails as T
+
+# The tags a POI keeps for the app's detail sheet.
+DETAIL_TAGS = (
+    "description", "opening_hours", "seasonal", "fee", "drinking_water", "intermittent", "backcountry",
+    "reservation", "capacity", "bear_box", "food_storage", "shelter_type", "operator", "access",
+    "toilets:disposal", "fireplace", "website", "wikipedia", "ele",
+)
+
+# How far from a trail each kind is kept, in metres (None: anywhere in the state).
+NEAR_TRAIL_M = {
+    "DRINKING_WATER": 500,
+    "SPRING": 1000,
+    "BACKCOUNTRY_CAMPSITE": 1000,
+    "SHELTER": 1000,
+    "FIRE_LOOKOUT": None,
+    "RANGER_STATION": 2000,
+    "TRAILHEAD_PARKING": 300,
+    "VIEWPOINT": 500,
+    "PEAK": None,
+    "RESUPPLY_TOWN": 8000,  # of a long-distance trail
+    "LODGING": 2000,
+    "TOILET": 300,
+    "STREAM_CROSSING": 30,
+}
+# Car parks count as trailhead parking only this close to a trail's start or end.
+PARKING_NEAR_END_M = 150
+
+# Shelters that aren't for hikers.
+NOT_HIKER_SHELTERS = {"public_transport", "picnic_shelter", "field_shelter", "parking", "changing_rooms"}
+
+
+def category(t: dict) -> str | None:
+    """The app's PoiCategory for a feature's OSM tags, or None. Car parks are "PARKING" until proven trailheads."""
+    amenity, tourism, natural = t.get("amenity"), t.get("tourism"), t.get("natural")
+    highway, man_made, place = t.get("highway"), t.get("man_made"), t.get("place")
+    if amenity in ("drinking_water", "water_point") or (man_made == "water_tap" and t.get("drinking_water") != "no") \
+            or (man_made == "water_well" and t.get("drinking_water") == "yes"):
+        return "DRINKING_WATER"
+    if natural == "spring":
+        return "SPRING"
+    if tourism == "camp_site":
+        return "BACKCOUNTRY_CAMPSITE"
+    if tourism in ("wilderness_hut", "alpine_hut") or (amenity == "shelter" and t.get("shelter_type") not in NOT_HIKER_SHELTERS):
+        return "SHELTER"
+    if (man_made == "tower" and t.get("tower:type") == "fire_lookout") or (man_made == "tower" and "lookout" in t.get("name", "").lower()):
+        return "FIRE_LOOKOUT"
+    if amenity == "ranger_station":
+        return "RANGER_STATION"
+    if highway == "trailhead":
+        return "TRAILHEAD_PARKING"
+    if amenity == "parking" and t.get("access") not in ("private", "no", "customers"):
+        return "PARKING"
+    if tourism == "viewpoint":
+        return "VIEWPOINT"
+    if natural in ("peak", "volcano") and t.get("name"):
+        return "PEAK"
+    if place in ("town", "village") and t.get("name"):
+        return "RESUPPLY_TOWN"
+    if tourism in ("hotel", "motel", "hostel", "guest_house", "chalet"):
+        return "LODGING"
+    if amenity == "toilets" and t.get("access") not in ("private", "no", "customers"):
+        return "TOILET"
+    if t.get("ford") in ("yes", "stepping_stones") or highway == "ford":
+        return "STREAM_CROSSING"
+    return None
+
+
+def store_path(pbf: Path) -> Path:
+    return T.WORK / f"pois-{pbf.name.removesuffix('.osm.pbf')}.sqlite"
+
+
+def extract(pbf: Path) -> Path:
+    """Reads POI candidates (nodes, and areas as their centre) into a small SQLite store."""
+    import duckdb
+    store = store_path(pbf)
+    if store.exists() and store.stat().st_mtime > pbf.stat().st_mtime:
+        T.log(f"Using {store.name}")
+        return store
+    t0 = time.time()
+    tmp = T.WORK / "duckdb-tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect()
+    con.execute(f"INSTALL spatial; LOAD spatial; SET memory_limit='6GB'; SET temp_directory='{tmp.as_posix()}'")
+    src = f"ST_ReadOSM('{pbf.as_posix()}')"
+    wanted = """(
+        tags['amenity'] IN ('drinking_water', 'water_point', 'shelter', 'ranger_station', 'parking', 'toilets')
+        OR tags['man_made'] IN ('water_tap', 'water_well', 'tower')
+        OR tags['natural'] IN ('spring', 'peak', 'volcano')
+        OR tags['tourism'] IN ('camp_site', 'wilderness_hut', 'alpine_hut', 'viewpoint', 'hotel', 'motel', 'hostel', 'guest_house', 'chalet')
+        OR tags['highway'] IN ('trailhead', 'ford')
+        OR tags['place'] IN ('town', 'village')
+        OR tags['ford'] IN ('yes', 'stepping_stones'))"""
+    T.log(f"Reading POIs from {pbf.name}")
+    con.execute(f"CREATE TABLE pn AS SELECT id, tags, lon, lat FROM {src} WHERE kind = 'node' AND {wanted}")
+    con.execute(f"CREATE TABLE pw AS SELECT id, tags, refs FROM {src} WHERE kind = 'way' AND {wanted}")
+    con.execute("CREATE TABLE pwn AS SELECT id AS way, unnest(refs) AS node FROM pw")
+    con.execute(f"CREATE TABLE wn AS SELECT id, lon, lat FROM {src} WHERE kind = 'node' AND id IN (SELECT node FROM pwn)")
+    T.log(f"  {con.execute('SELECT count(*) FROM pn').fetchone()[0]} nodes, {con.execute('SELECT count(*) FROM pw').fetchone()[0]} areas "
+          f"({time.time() - t0:.0f} s)")
+
+    part = store.with_suffix(".part")
+    part.unlink(missing_ok=True)
+    db = sqlite3.connect(part)
+    db.execute("CREATE TABLE pois (id TEXT PRIMARY KEY, category TEXT, name TEXT, lon REAL, lat REAL, tags TEXT)")
+    db.execute("CREATE INDEX pois_ll ON pois (lat, lon)")
+
+    def add(rows, prefix):
+        out = []
+        for oid, tags, lon, lat in rows:
+            t = dict(tags or {})
+            cat = category(t)
+            if cat is None or lon is None or lat is None:
+                continue
+            out.append((f"{prefix}{oid}", cat, t.get("name", ""), float(lon), float(lat), json.dumps(t, ensure_ascii=False)))
+        db.executemany("INSERT OR REPLACE INTO pois VALUES (?, ?, ?, ?, ?, ?)", out)
+        return len(out)
+
+    n = add(con.execute("SELECT id, tags, lon, lat FROM pn").fetchall(), "n")
+    w = add(con.execute("""
+        SELECT pw.id, pw.tags, avg(wn.lon), avg(wn.lat) FROM pw JOIN pwn ON pwn.way = pw.id JOIN wn ON wn.id = pwn.node
+        GROUP BY pw.id, pw.tags""").fetchall(), "w")
+    db.commit()
+    db.close()
+    part.replace(store)
+    T.log(f"  {n + w} POI candidates ({n} points, {w} areas) in {time.time() - t0:.0f} s")
+    return store
+
+
+class Pois:
+    """The POI store, queried a state at a time."""
+
+    def __init__(self, store: Path):
+        self.db = sqlite3.connect(store)
+
+    def for_state(self, polygon, proj, dem: "T.Dem", trail_parts: list[list[np.ndarray]], long_distance: list[bool],
+                  trail_ends: np.ndarray) -> list[dict]:
+        """The state's POIs that matter on foot, as trail-file records."""
+        import shapely
+        from shapely.prepared import prep
+        w, s, e, n = polygon.bounds
+        rows = self.db.execute("SELECT id, category, name, lon, lat, tags FROM pois WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?",
+                               (s, n, w, e)).fetchall()
+        if not rows:
+            return []
+        inside = prep(polygon)
+        pts = shapely.points(np.array([[r[3], r[4]] for r in rows]))
+        keep_in_state = [inside.contains(p) for p in pts]
+        rows = [r for r, k in zip(rows, keep_in_state) if k]
+        if not rows:
+            return []
+
+        lines = [shapely.LineString(p) for parts in trail_parts for p in parts if len(p) >= 2]
+        long_lines = [shapely.LineString(p) for parts, ld in zip(trail_parts, long_distance) if ld for p in parts if len(p) >= 2]
+        trails_tree = shapely.STRtree(proj.geoms(np.array(lines))) if lines else None
+        long_tree = shapely.STRtree(proj.geoms(np.array(long_lines))) if long_lines else None
+        ends_tree = shapely.STRtree(proj.geoms(shapely.points(trail_ends))) if len(trail_ends) else None
+        xy = proj.geoms(shapely.points(np.array([[r[3], r[4]] for r in rows])))
+
+        def near(tree, i, dist):
+            return tree is not None and len(tree.query(xy[i], predicate="dwithin", distance=dist)) > 0
+
+        kept = []
+        for i, (pid, cat, name, lon, lat, tags) in enumerate(rows):
+            if cat == "PARKING":
+                if not near(ends_tree, i, PARKING_NEAR_END_M):
+                    continue
+                cat = "TRAILHEAD_PARKING"
+            limit = NEAR_TRAIL_M[cat]
+            if limit is not None:
+                tree = long_tree if cat == "RESUPPLY_TOWN" else trails_tree
+                if not near(tree, i, limit):
+                    continue
+            kept.append((pid, cat, name, lon, lat, json.loads(tags)))
+
+        # Elevation: OSM's ele tag where there is one, else the elevation tiles (zoom 13, as for trails).
+        tagged = [_metres(k[5].get("ele")) for k in kept]
+        need = [i for i, v in enumerate(tagged) if v is None]
+        sampled = {}
+        if need:
+            coords = np.array([[kept[i][3], kept[i][4]] for i in need])
+            dem.fetch(dem.tiles_for(coords))
+            sampled = dict(zip(need, dem.sample(coords).tolist()))
+        out = []
+        for i, (pid, cat, name, lon, lat, t) in enumerate(kept):
+            ele = tagged[i] if tagged[i] is not None else sampled.get(i)
+            out.append({
+                "poi": pid,
+                "category": cat,
+                "name": name,
+                "lat": round(lat, 6),
+                "lon": round(lon, 6),
+                "ele_m": None if ele is None or np.isnan(ele) else round(float(ele), 1),
+                "details": {k: t[k] for k in DETAIL_TAGS if k in t and k != "ele"},
+            })
+        out.sort(key=lambda r: r["poi"])
+        return out
+
+
+def _metres(value) -> float | None:
+    """OSM's ele tag in metres (it's metres unless it says ft)."""
+    if value is None:
+        return None
+    v = str(value).strip().lower().replace(",", "")
+    try:
+        if v.endswith("ft") or v.endswith("'"):
+            return float(v.rstrip("ft'").strip()) * 0.3048
+        return float(v.removesuffix("m").strip())
+    except ValueError:
+        return None

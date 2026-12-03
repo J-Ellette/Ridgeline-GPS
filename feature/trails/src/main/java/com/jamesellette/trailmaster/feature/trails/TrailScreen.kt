@@ -71,7 +71,9 @@ import com.jamesellette.trailmaster.core.ui.component.StatTile
 import com.jamesellette.trailmaster.core.ui.component.labelRes
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
+import com.jamesellette.trailmaster.feature.map.PoiIcon
 import com.jamesellette.trailmaster.feature.map.TrailPreviewMap
+import com.jamesellette.trailmaster.feature.map.label
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -147,6 +149,7 @@ private fun TrailPage(
     val download by viewModel.download.collectAsStateWithLifecycle()
     val species by viewModel.species.collectAsStateWithLifecycle()
     val partOf by viewModel.partOf.collectAsStateWithLifecycle()
+    val along by viewModel.alongTrail.collectAsStateWithLifecycle()
     var cursor by remember(trail.id) { mutableStateOf<GeoPoint?>(null) }
     val context = LocalContext.current
     LaunchedEffect(trail) { viewModel.loadProfile(trail) }
@@ -197,6 +200,9 @@ private fun TrailPage(
                     onRetry = { viewModel.loadProfile(trail, force = true) },
                 )
             }
+        }
+        if (along.isNotEmpty()) {
+            item { Section(stringResource(R.string.trail_along)) { AlongTrail(along) } }
         }
         item { Section(stringResource(R.string.trail_about)) { About(trail) } }
         item { Section(stringResource(R.string.trail_wildlife)) { WildlifeSection(species) } }
@@ -407,3 +413,29 @@ private fun openDirections(context: Context, trail: Trail) {
         Toast.makeText(context, R.string.trail_directions_none, Toast.LENGTH_SHORT).show()
     }
 }
+
+/** Water, campsites, shelters and crossings near the trail, with how far along it each one is. */
+@Composable
+private fun AlongTrail(items: List<Pair<com.jamesellette.trailmaster.core.model.Poi, com.jamesellette.trailmaster.core.model.AlongLine>>) {
+    val units = TrailTheme.units
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        items.take(ALONG_SHOWN).forEach { (poi, at) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                PoiIcon(poi.category, size = 24.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(poi.name.ifBlank { stringResource(poi.category.label) }, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(R.string.trail_along_at, units.distance(at.alongMeters).toString(), stringResource(poi.category.label)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        if (items.size > ALONG_SHOWN) {
+            Text(stringResource(R.string.trail_along_more, items.size - ALONG_SHOWN), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+private const val ALONG_SHOWN = 12

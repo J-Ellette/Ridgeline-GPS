@@ -12,6 +12,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailRegionEntity
@@ -38,13 +39,14 @@ abstract class TrailRegionDao {
     @Query("SELECT trail_id FROM trail_region_members WHERE region_code = :code")
     abstract suspend fun memberIds(code: String): List<String>
 
-    /** Replaces the region's trails with [trails], and their species with [trailSpecies]. */
+    /** Replaces the region's trails with [trails], their species with [trailSpecies], and its POIs with [pois]. */
     @Transaction
     open suspend fun install(
         region: TrailRegionEntity,
         trails: List<TrailEntity>,
         species: List<SpeciesEntity> = emptyList(),
         trailSpecies: List<TrailSpeciesEntity> = emptyList(),
+        pois: List<PoiEntity> = emptyList(),
     ) {
         val previous = memberIds(region.code).toHashSet()
         trails.chunked(CHUNK).forEach { upsertTrails(it) }
@@ -56,6 +58,8 @@ abstract class TrailRegionDao {
         val kept = trails.mapTo(HashSet()) { it.id }
         (previous - kept).chunked(CHUNK).forEach { deleteUnused(it) }
         deleteOrphanSpecies()
+        deletePois(region.code)
+        pois.chunked(CHUNK).forEach { upsertPois(it) }
         upsertRegion(region)
     }
 
@@ -65,6 +69,7 @@ abstract class TrailRegionDao {
         clearMembers(code)
         previous.chunked(CHUNK).forEach { deleteUnused(it) }
         deleteOrphanSpecies()
+        deletePois(code)
         deleteRegion(code)
     }
 
@@ -73,6 +78,12 @@ abstract class TrailRegionDao {
         deleteSpeciesOfMissingTrails()
         deleteUnlistedSpecies()
     }
+
+    @Upsert
+    protected abstract suspend fun upsertPois(pois: List<PoiEntity>)
+
+    @Query("DELETE FROM pois WHERE region_code = :code")
+    protected abstract suspend fun deletePois(code: String)
 
     @Upsert
     protected abstract suspend fun upsertTrails(trails: List<TrailEntity>)

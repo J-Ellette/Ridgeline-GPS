@@ -551,4 +551,18 @@ class DaoTest {
         assertEquals(1, db.hazardDao().deleteExpired(now))
         assertEquals(listOf("live"), db.hazardDao().unsynced().map { it.id })
     }
+
+    @Test
+    fun pois_replacedWithTheirStateAndRemovedWithIt() = runTest {
+        val dao = db.trailRegionDao()
+        fun poi(id: String, cat: PoiCategory, lat: Double) =
+            Poi(id, id, cat, GeoPoint(lat, -105.0), updatedAt = now, details = mapOf("fee" to "no")).asEntity("CO")
+        dao.install(region("CO", "v1"), listOf(trail("a", "A").asEntity()), pois = listOf(poi("n1", PoiCategory.SPRING, 40.0), poi("n2", PoiCategory.SHELTER, 40.1)))
+        dao.install(region("CO", "v2"), listOf(trail("a", "A").asEntity()), pois = listOf(poi("n1", PoiCategory.SPRING, 40.0)))
+        assertEquals(1, db.poiDao().observeCount().first())
+        val spring = db.poiDao().observe("n1").first()!!.asModel()
+        assertEquals(mapOf("fee" to "no"), spring.details)
+        dao.remove("CO")
+        assertEquals(0, db.poiDao().observeCount().first())
+    }
 }

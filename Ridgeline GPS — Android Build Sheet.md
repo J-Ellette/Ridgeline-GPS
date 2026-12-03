@@ -38,6 +38,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 11. Explore and search | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | Search bar and filters on Explore (length, hiking time, gain, loop or line, difficulty, land manager, dogs, permits); trails in view as lines and cards; tap a trail to highlight it; offline trail search, places via the phone's geocoder, recent searches (Room v6). APK: `dist\session-11-debug.apk`. |
 | 12A. Trail pages | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | Trail page from Explore: map, hike stats, elevation profile measured on the phone (works offline where downloaded), facts and OSM link, wildlife by month and group; Wishlist and Done lists (Room v7); download a trail's corridor, directions, and a 3D flyover of its stored line. Long-distance routes and permits move to 12B. APK: `dist\session-12a-debug.apk`. |
 | 12B. Long-distance routes | ✅ Done (Dec 2, 2026), emulator-verified | AT, PCT, CDT, John Muir Trail and Long Trail in one 1.2 MB file (Offline tab), joined from OSM sections and checked against USGS (83–97% match); route pages with stages to split, join, reverse, fly over and download; pinch-to-zoom during flyovers. Permits deferred. Room v8. APK: `dist\session-12b-debug.apk`. |
+| 13. Hiker POIs | ✅ Done (Dec 2, 2026), emulator-verified for Colorado | 357,640 POIs from OSM in the state trail files (format 2): water, springs, campsites, shelters, lookouts, ranger stations, trailheads, viewpoints, peaks, towns, lodging, toilets and stream crossings; chip row, drawn symbols, clusters and a detail sheet with water and food storage notes; crossings show the nearest USGS gauge (cached offline); "Along this trail" on trail pages; map downloads bring their states' trails and POIs. Room v9. APK: `dist\session-13-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -872,14 +873,35 @@ Session 12 was split in two (Dec 2, 2026): 12A is the trail page, built from dat
 
 **Goal:** show the things that matter on foot.
 
-- [ ] POI import from OSM: drinking water, springs, backcountry campsites, shelters and lean-tos, fire lookouts, ranger stations, trailhead parking, viewpoints, peaks, resupply towns, lodging, toilets
-- [ ] Category icons, clustering, and a POI filter chip row
-- [ ] POI detail sheet (opening info, seasonal notes, "water may be unreliable" warnings, bear canister and food storage rules)
-- [ ] Stream and river crossings: the latest reading from the nearest USGS stream gauge when online, cached with its time for offline
-- [ ] POIs included in offline downloads
+- [x] POI import from OSM: drinking water, springs, backcountry campsites, shelters and lean-tos, fire lookouts, ranger stations, trailhead parking, viewpoints, peaks, resupply towns, lodging, toilets
+- [x] Category icons, clustering, and a POI filter chip row
+- [x] POI detail sheet (opening info, seasonal notes, "water may be unreliable" warnings, bear canister and food storage rules)
+- [x] Stream and river crossings: the latest reading from the nearest USGS stream gauge when online, cached with its time for offline
+- [x] POIs included in offline downloads
 
 **Delivers:** a POI layer that works offline.
 **Done when:** in flight mode, water sources and shelters show along a downloaded route.
+
+**Status:** ✅ Done (Dec 2, 2026), emulator-verified for Colorado. APK: `dist\session-13-debug.apk`.
+
+**Implemented:**
+
+- **Pipeline** ([pois.py](tools/mapbuild/pois.py), run by `trails.py`; in [the README](tools/mapbuild/README.md)): POIs read from the OSM file once (points, and areas as their centre), then each state keeps those that matter on foot (water within 500 m of a trail, campsites and shelters within 1 km, toilets 300 m, crossings 30 m, towns within 8 km of a long-distance trail, car parks only near a trail's end; peaks and lookouts anywhere), with elevation and the tags the app explains. They go into each state's trail file after its trails: **trail-file format 2**. US build (Dec 2): 357,640 POIs; the 51 files total 60.9 MB (was 51.7). Published.
+- **App:**
+  - Room v9: POIs keep their state and details and are replaced or removed with it; `gauge_readings` caches crossings' readings
+  - **map:** a chip row under the search bar (Water, Camping and Shelters on by default; Crossings, Trailheads, Peaks and views, Rangers and toilets, Towns and lodging), kept between launches; symbols drawn in code (a white glyph on a coloured circle), clustered into counted circles up to zoom 13, from zoom 10; tapping a cluster zooms in, tapping a POI opens its sheet
+  - **sheet:** kind, elevation, description, and notes: water may be unreliable (springs, seasonal or intermittent taps), treat water, not drinking water, bear box, food storage rules, seasonal, opening hours, fee, reservation, backcountry, capacity
+  - **crossings:** the nearest USGS gauge with a reading in the last two days (within about 15 km), its flow and gauge height, when it was measured and fetched, and a link to USGS; cached for offline, with a caution that the gauge may be on another stretch. From the new USGS Water Data API (`api.waterdata.usgs.gov`, no key): the old WaterServices API is retired by early 2027.
+  - **trail pages:** "Along this trail" lists water, campsites, shelters and crossings within 300 m, by distance from the start
+  - **offline:** POIs come with each state's trail file. Starting a map download now also downloads the trails and POIs of the states it covers that aren't on the phone.
+- **Tests:** `PoiNoteTest` (notes, groups, stale readings, along-the-line maths), `StreamGaugesTest` (parsing the USGS answer, site names), `TrailFileReaderTest` (POI lines, unknown kinds skipped), `DaoTest` (POIs replaced and removed with their state), `MigrationTest` 8→9. All unit tests pass.
+
+**Build notes:**
+
+- **Colorado:** 18,368 POIs (3,727 trailhead parking, 3,461 peaks, 2,810 crossings, 1,975 shelters, 1,866 toilets, 1,699 lodging, 1,455 campsites, 551 viewpoints, 528 drinking water, 138 towns, 114 springs, 37 ranger stations, 7 lookouts), about 0.4 MB more in its file.
+- **Emulator checks (Dec 2):** updated Colorado from the Offline tab; the chips, symbols and clusters around Boulder and Estes Park; Bluebell Shelter's sheet (6,089 ft); a crossing near Lumpy Ridge showed the Big Thompson gauge below Moraine Park, 4.7 mi away, 5.4 ft³/s and 3.95 ft, measured 12 minutes before; in flight mode, Royal Arch (downloaded in 12A) still shows Bluebell Shelter on the map and under "Along this trail", with its elevation profile.
+- **Data:** OSM has no water mapped along Royal Arch, so the done-when's water half was seen elsewhere (taps and springs around Boulder) rather than on that route. Many `amenity=shelter` without a type are picnic shelters in town parks; only those typed as bus, picnic, field and similar shelters are left out. Lodging within 2 km of urban trails is plentiful.
+- **Older app builds** (12B and before) can't read format 2: they keep the trails they have but can't update states until updated. Bear canister rules are only shown where OSM tags them; regional rules (e.g. the Sierra's canister areas) aren't in the data.
 
 ### Session 14: Import/export engine and integration framework
 
@@ -903,11 +925,13 @@ Session 12 was split in two (Dec 2, 2026): 12A is the trail page, built from dat
 - [ ] **Format matrix:** which fields survive import and export in each format (timestamps, segments, waypoints, heart rate); test those fields instead of "re-imports unchanged"
 - [ ] A failed import leaves no partial route, recording or waypoints behind
 - [ ] Every provider (Strava, Wanderer and the rest) has a "check this provider's terms" box ticked before it ships, as Session 21 does for avalanche.org
+- [ ] **Search POIs and places offline** (added Dec 2): Explore search also finds Session 13's POIs (named peaks, campsites, shelters, springs, trailheads) and towns from the trail files, so "Longs Peak" or "Twin Lakes" works with no signal; the phone's geocoder stays for addresses when online
+- [ ] **Duplicate and split trails** (added Dec 2), from 10A's notes: in the pipeline, merge a trail mapped twice under near-identical names ("Precipice Trail" and "The Precipice Trail") and join pieces of one trail split by gaps or name changes (Angels Landing's two halves), keeping the old IDs pointing to the merged trail
 
 **Delivers:** file import/export for every common format, and a tested integration framework ready for its first providers.
 **Done when:** GPX, KML, KMZ and GeoJSON files exported from other apps import correctly, and each re-imports unchanged after export from Ridgeline GPS.
 
-## Phase 4: Route planner (Sessions 15–17)
+## Phase 4: Route planner (Sessions 15–17B)
 
 By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratch, offline if needed, and move it to any GPS device as GPX.
 
@@ -921,6 +945,7 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 - [ ] Online fallback to a server router when on-device data is missing
 - [ ] **Routing data pipeline:** build (or mirror) BRouter's routing segments (.rd5) monthly into R2 with the other map files, instead of depending on BRouter's own server; offline downloads include the routing data for their area
 - [ ] When a route leaves downloaded routing coverage, say so plainly and offer to download the missing area; never fail silently
+- [ ] **Draw a route with a finger** (idea, Dec 2): sketch the line on the map and it snaps to paths where they're close, staying freehand where they aren't; a Pro candidate
 
 **Delivers:** a working route editor in the Plan tab.
 **Done when:** in flight mode, a route snaps to paths inside a downloaded area.
@@ -933,6 +958,7 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 - [ ] Distance, ascent, descent, max/min height, estimated moving time (adjustable pace)
 - [ ] Steepness colouring along the line
 - [ ] Save, rename, duplicate and reverse routes
+- [ ] **Difficult-section warnings** (idea, Dec 2): flag passages that may be beyond a hiker before they set off: scrambles and alpine paths (OSM `sac_scale` T3 and up), via ferratas, faint paths (`trail_visibility`), very steep grades and stream crossings; marked on the line and listed with distances, and repeated ahead of time during navigation (Session 20)
 
 **Delivers:** route stats you can trust.
 **Done when:** stats for a known route match its published figures within ~5%.
@@ -946,11 +972,28 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 - [ ] Alternate route segments (bad-weather or variant lines)
 - [ ] Stage-aware GPX and KML export with the Session 14 engine (one track per stage, overnight stops as waypoints), always free
 - [ ] Android share sheet for routes and stages
+- [ ] **Mile markers on long-distance routes** (added Dec 2): the route's own trail miles (PCT, AT, CDT) on the map, on stages and in search ("mile 702"), so hikers can use the same numbers as guidebooks and water reports
+- [ ] **Resupply and town info** (added Dec 2): for each road crossing on a long-distance route, the nearest post office, groceries, lodging and transport from the POIs, with distance off trail
 
 **Delivers:** multi-day planning with GPX in and out.
 **Done when:** a GPX exported from the app opens correctly in another app or GPS unit, and re-imports unchanged.
 
-## Phase 5: Tracking, health and safety (Sessions 18–23)
+### Session 17B: Generate a Hike
+
+**Goal:** a ready-made loop of the length you want, from where you are, in two taps. (Requested Dec 2; like Mapy.com's "Nearby trips".)
+
+- [ ] "Generate a Hike" from the Explore menu, a POI's sheet, a trail page and a long-press on the map: start from my location, a search result or a point picked on the map
+- [ ] A length slider (e.g. 1 to 25 mi, in the user's units) that rebuilds the loop as it moves, showing length and estimated time at each end of the slider and for the current loop
+- [ ] Loops built by the Session 15 router (BRouter round trips), preferring trails, paths and quiet roads near trails, and roads where there's nothing else; several different loops for the same length ("Try another")
+- [ ] Activity modes sharing the same tool: hiking first; walking, running and strollers (no steps, smooth surfaces) as profiles
+- [ ] The loop's elevation profile and stats (Session 16), and the POIs along it: the Session 13 hiker POIs plus everyday ones for town walks (parks, playgrounds and sports grounds, cafés and shops, bus stops, toilets), shown on the map and in a list by distance along the loop
+- [ ] Adjust it: drag the line to add a via point and the loop re-routes
+- [ ] Save it as a route (Plan tab), share it, download its corridor for offline (Session 8), or start following it (Session 20); works offline where the routing data is downloaded
+
+**Delivers:** one-tap loop hikes of a chosen length.
+**Done when:** from a point in a city and a point near trails, the slider gives loops within ~10% of the chosen length that follow trails where they exist, with POIs along them, including in flight mode inside a downloaded area.
+
+## Phase 5: Tracking, health and safety (Sessions 18–23B)
 
 By the end of Phase 5 you can record a full day on the hill with the phone in your pack, with your heart rate and the weather alongside your track, and the people at home can see where you are.
 
@@ -977,6 +1020,7 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [ ] **Compass tool** with magnetic declination from NOAA's World Magnetic Model (public domain, works offline), true or magnetic north selectable
 - [ ] **Recording recovery:** test process death and reboot separately; saved points survive, the app offers to resume the session, and any gap shows in the track
 - [ ] When the GPS fix becomes unreliable (poor accuracy, no fix), show it on the map and in the dashboard instead of drawing a confident position
+- [ ] **Home-screen widget and quick-settings tile** (added Dec 2): start, pause and stop recording, with live distance and time
 
 **Delivers:** the Record tab.
 **Done when:** a 3-hour walk with the screen off records a clean track and uses a reasonable amount of battery (aim under ~15%).
@@ -1024,7 +1068,12 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
   - Only for routes fully matched to the network; where matching is uncertain, fade the cue out rather than guess (a wrong cue is worse than none).
   - Filter trivial junctions (short spurs, viewpoints, social trails) so cues stay meaningful.
   - The wrist vibration comes in Session 24.
+- [ ] **Elevation profile while navigating** (idea, Dec 2): the profile of what's ahead, with your position on it, shown by default on foot
+- [ ] **Battery-saving screen** (idea, Dec 2): during navigation the screen turns off on straight stretches and wakes before a junction cue, a difficult section or an off-route alert
 - [ ] **Last known position:** a one-tap copy/share of your current or last known coordinates (in the chosen format) with its time, for emergencies, since SOS-style features are deferred
+- [ ] **Spoken cues** (added Dec 2): optional voice for junctions, off-route and back-on-route ("fork in 200 feet, keep left"), for when the phone is in a pocket; works offline with the phone's own text-to-speech
+- [ ] **Go to a point** (added Dec 2): a bearing and distance arrow to a waypoint, a POI or typed coordinates, for off-trail travel
+- [ ] **Grid overlays and coordinate entry** (added Dec 2): UTM/USNG (MGRS) grid lines on the map and coordinates in those formats, as search-and-rescue teams use; enter coordinates in any format to jump to them
 
 **Delivers:** guided hiking.
 **Done when:** walking 100 m off a test route triggers an alert within the set time, in flight mode.
@@ -1049,17 +1098,30 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
   - NOAA NOHRSC snow depth (SNODAS, daily, US) as a map layer, for spring and shoulder-season trips
   - NRCS SNOTEL stations (snow depth, snow water equivalent, temperature) near the route, from the free AWDB API
   - Avalanche danger by forecast zone from avalanche.org's public map layer, linking to the local avalanche centre's forecast (check its terms of use first); pairs with Session 7's slope-angle layer
-- [ ] Water: USGS real-time streamflow and gauge height (Water Services API, free) for gauges near river crossings on the route, with a "running high" flag against the gauge's normal range
+- [ ] Water: USGS real-time streamflow and gauge height for gauges near river crossings on the route, with a "running high" flag against the gauge's normal range. Session 13 already reads the latest values from the USGS Water Data API (`api.waterdata.usgs.gov`; the old Water Services API is retired by early 2027)
 - [ ] Precipitation radar from NOAA (MRMS via nowCOAST, free) as an animated map layer
 - [ ] Download the forecast and alerts with offline regions and before a hike; when offline, always show when they were fetched
 - [ ] Dashboard **Environment** panel, and a weather row on trail pages
 - [ ] **Backend decision** (before Session 22 starts costing money): pick the backend and accounts provider. Recommended: **Supabase** (Postgres with PostGIS like our trail pipeline, built-in auth, storage and row-level security, open source so it can be self-hosted later) over Firebase. Record the choice and costs here.
 - [ ] **Pro/Free decision** (before Session 22): settle which features are Pro, so the backend, billing and entitlements are built for the real split
 - [ ] **Freshness by feed:** define how long each feed (forecast, alerts, air quality, fire, radar, snow) stays valid offline and when it expires; distinguish **no active alerts** from **alerts unavailable** and always show when data was fetched
+- [ ] **Fire restrictions and campfire bans** (added Dec 2): current restrictions for the land the route crosses (national forests, BLM, parks, where published), shown with the fire layers and on trail pages
 
 **Delivers:** weather, air quality and alerts for your hike.
 **Done when:** a trail page shows its NWS forecast and any active alerts, and the saved forecast still shows (with its time) in flight mode.
 **Also done when:** with no signal, every safety feed shows its age, expired data is marked as such, and "alerts unavailable" never looks like "no alerts".
+
+### Session 21B: Winter map
+
+**Goal:** a map for snowshoeing, cross-country and backcountry skiing. (Idea, Dec 2.)
+
+- [ ] A Winter style of the Ridgeline Outdoors map (a base map choice, also in 3D), built from OSM winter data in the monthly build: downhill runs by difficulty with night lighting, lifts (`aerialway`), cross-country trails by type and grooming (classic, skating, backcountry), snowshoe and skitour routes, sled runs, snow parks, and winter parking and trailheads
+- [ ] Avalanche danger (Session 21) and the slope-angle layer (Session 7) shown together on it, with avalanche terrain warnings
+- [ ] Grooming reports where an open source exists for an area (most US areas have none, so none is shown rather than a guess)
+- [ ] Winter POI filters: warming huts, yurts, sno-parks
+
+**Delivers:** a winter base map.
+**Done when:** a known ski area and a groomed Nordic centre in Colorado show their runs, lifts and trails correctly, online and offline.
 
 ### Session 22: Live Locator
 
@@ -1075,7 +1137,7 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
   - shared through the phone's share sheet (text, email) with a plain-text summary in the message, so it goes out while there's signal and the essentials reach the contact even if our server is down
   - the planned route is also available as GPX from the plan page
 - [ ] Update the privacy policy and Play data safety answers: trip plans and contact instructions are stored on our server, kept only until the plan expires.
-- [ ] Follow-on (after the plan ships): return check-in. The contact is alerted if the hiker hasn't checked in by the deadline. It needs a reliable server-side timer, easy "I'm back" and "extend" options to avoid false alarms, and clear wording that it isn't a rescue service.
+- [ ] **Overdue alert** (added Dec 2), no longer a follow-on: return check-in. The contact is alerted if the hiker hasn't checked in by the deadline. It needs a reliable server-side timer, easy "I'm back" and "extend" options to avoid false alarms, and clear wording that it isn't a rescue service.
 - [ ] **Accounts move here** (from Session 23): sign-in on the Session 21 backend, because live sharing and trip plans need a user and authentication
 - [ ] On the shared page, show when the last fix was recorded, even when it uploads later; test the viewer through signal loss, reconnection, and link expiry or revocation
 
@@ -1090,15 +1152,35 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [ ] Show nearby hazards on the map and on trail pages; others can confirm or clear them. Overlay official wildfire perimeters (NIFC) and NPS closure alerts
 - [ ] Moderation basics: report abuse, auto-expire old reports
 - [ ] Recordings history: list, stats, map, export (GPX, FIT, TCX, KML, CSV), turn a recording into a route
+- [ ] **Search all your things** (idea, Dec 2): one search across saved routes, saved trails and lists, imported GPX files, places and recordings
 - [ ] Accounts and sync for routes, recordings and lists
 - [ ] Optional backup to a folder the user picks with Android's file picker, with scheduled automatic backups. Google Drive, Dropbox, OneDrive, Nextcloud or any app that offers an Android document provider works this way, with no separate integration. Off by default; the app never needs it.
 - [ ] **Account and data deletion** (Google Play requirement): delete the account and its data from inside the app and from a web page, with what's kept (if anything) and for how long stated in the privacy policy
 - [ ] **Backup contents:** list what a backup includes, and define what happens when it's restored twice or into an account that already has data
+- [ ] **Saved trails screen** (added Dec 2): Wishlist and Done (saved since 12A) listed on the Profile tab, with sorting and a map of them
+- [ ] **Community water reports** (added Dec 2): "flowing", "low" or "dry", with the date, on water sources and springs, shown in the POI sheet, "Along this trail" and on long-distance stages; reports age out
+- [ ] **Permit links** (added Dec 2) (12B deferred permit data): a "Check permits on Recreation.gov" link on trails on federal land, until a proper permit source is found
+- [ ] **Shareable trail and route links** (added Dec 2): a link that opens the trail or route in the app (Android App Links), or a simple web page with the map and stats for people without it
 
 **Delivers:** hazards and history, synced across devices, with optional cloud backup.
 **Done when:** a hazard posted on one phone appears on another; a recording exports as GPX; a backup to Google Drive restores on a fresh install.
 
-## Phase 6: Wear OS, polish and release (Sessions 24–27)
+### Session 23B: First aid
+
+**Goal:** help in an emergency, with or without a signal. (Idea, Dec 2.)
+
+- [ ] A First aid screen reachable in one tap from the map and the recording screen
+- [ ] Call emergency services: 911 in the US (and the right number when the app reaches other countries), using the phone's dialer
+- [ ] Your coordinates, large and in the chosen format, with one-tap share or copy (from Session 20's last known position)
+- [ ] The nearest help: hospitals, urgent care, ranger stations and search-and-rescue bases (POI kinds added to Session 13's pipeline), with distance, directions and "call"
+- [ ] Offline instructions for assessing someone and for common emergencies: bleeding, fractures and sprains, burns, hypothermia, heat illness, altitude sickness, allergic reactions, snake bites, choking, low blood sugar, seizures, and CPR
+  - the text must come from a licensed or public-domain source suitable for a commercial app, or be written for the app, and be reviewed by a qualified medical professional before release
+  - a clear notice that it's not a substitute for training or professional care
+
+**Delivers:** an offline first aid companion.
+**Done when:** in flight mode, the screen shows coordinates and every guide, and the nearest hospital and ranger station for a downloaded area.
+
+## Phase 6: Wear OS, polish and release (Sessions 24–27, with 24B)
 
 By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
 
@@ -1116,6 +1198,21 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Delivers:** a Wear OS app paired with the phone app.
 **Done when:** you can start a hike from a Galaxy Watch, see its heart rate on the phone, and get an off-route buzz on the watch with the phone screen off.
 
+### Session 24B: Horizons
+
+**Goal:** name the peaks you can see. (Idea, Dec 2; a Pro candidate.)
+
+- [ ] A camera view with peak names and elevations drawn where the peaks are: peaks from Session 13's POIs, and which ones are visible worked out from elevation (Terrain Tiles, as in Sessions 7 and 12) by line of sight, so hidden peaks aren't labelled
+- [ ] Aiming from GPS, the compass and the gyroscope (Android's rotation sensors); a horizon line the user drags, rotates and zooms to calibrate, kept for next time, with a reset
+- [ ] A compass strip along the bottom (N, NE, ...); works in portrait and landscape
+- [ ] Tap a label to switch every label between elevation and distance
+- [ ] Take a photo with the labels, adjust it, then save it to the gallery or share it
+- [ ] Works offline where the peaks and elevation are downloaded (unlike most such apps, which need a connection)
+- [ ] Checks the phone has a camera, compass, gyroscope and GPS, and explains what's missing; asks for camera and location permission when first opened
+
+**Delivers:** an augmented-reality peak finder.
+**Done when:** on a known viewpoint (or a recorded test from one), the labelled peaks line up with the real ones within a few degrees, and hidden peaks aren't labelled.
+
 ### Session 25: Performance, battery and accessibility
 
 **Goal:** reliable on cheap phones in cold weather.
@@ -1125,8 +1222,11 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Storage limits and cleanup for offline packs
 - [ ] TalkBack labels, font scaling, colour-blind-safe difficulty and steepness colours
 - [ ] **60 fps panning on a real phone** (carried from Session 5's "Done when"), plus large-screen, foldable and landscape layouts
-- [ ] **Offline storage tools** (deferred from Session 8): a storage overview, delete all, and a monthly "update your downloads" reminder
+- [ ] **Offline storage tools** (deferred from Session 8): a storage overview and delete all
+- [ ] **Offline maps update themselves** (idea, Dec 2): downloaded map areas, trail files and routing data refresh automatically when a new monthly build is out (on Wi-Fi and charging by default, with a setting), instead of a reminder
 - [ ] Proper POI icons for the Outdoors map (deferred from 9B), replacing the font shapes
+- [ ] **One-thumb zoom slider** (requested Dec 2): a tab on the right edge of the map; slide it up or down to zoom in and out without pinching
+- [ ] **Red-light night mode** (added Dec 2): a red-on-black theme and map style that keeps night vision for pre-dawn starts and camp
 
 **Delivers:** a tuned app.
 **Done when:** cold start under ~2 s on a mid-range phone; accessibility scanner shows no critical issues.
@@ -1162,6 +1262,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] **Safety disclaimer, terms and privacy policy:** a first-run disclaimer (not a rescue service, check conditions locally), terms of service, and the privacy policy hosted at a public URL on ridgelinegps.com
 - [ ] Account and data deletion web page linked from the Play listing (built in Session 23)
 - [ ] **Production map domain check:** the release build reads maps from `https://maps.ridgelinegps.com` (not r2.dev), with TLS 1.2+
+- [ ] **First-run onboarding** (added Dec 2): why location is needed (asked in context), download your state's trails and a map area, a short tour of Explore, Plan and Record, and the safety disclaimer
 
 **Delivers:** the app in closed testing on Google Play.
 **Done when:** testers install from the Play Store and the release passes review.
@@ -1189,6 +1290,16 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
   - self-hosted sync (Nextcloud over WebDAV), Proton Drive
 - **Field journal:** iNaturalist and eBird observations, and hand-off to Seek, Merlin Bird ID and PeakFinder
 - GeoPDF map import; OpenWeather or Windy forecasts outside the US (paid)
+
+**Languages (with the Canada and Mexico releases)** (added Dec 2): every string is already in resource files, so these are translations plus place names:
+
+- **Spanish:** for Mexico, and for Spanish speakers in the US (a large group, so worth offering in the US release too once it's ready)
+- **French (Canada):** required for Quebec, where the Charter of the French Language makes French mandatory for apps sold there; also New Brunswick and Acadian areas such as Chéticamp in Nova Scotia
+- **English** stays the default
+- **Place names:** show OpenStreetMap's own names in the local language where they exist (`name:fr`, `name:es`, `name:mic` for Mi'kmaw, `name:gd` for Scottish Gaelic, `name:iu` for Inuktitut, and others), with the user's language first and the local name alongside, rather than translating names ourselves
+- **Indigenous languages** (Mi'kmaw, recognised under Nova Scotia's Mi'kmaw Language Act since October 2022; Inuktitut; Cree; and others): place names on the map from the start; app translations only with the communities' involvement
+- **Later, by demand:** Mandarin, Punjabi, Arabic and Tagalog (the largest non-official languages in Canada), and Scottish Gaelic for Cape Breton
+- Units, dates and number formats follow the phone's locale; Canada and Mexico default to metric
 
 **Checklist for every session:**
 

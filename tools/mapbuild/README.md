@@ -117,6 +117,26 @@ python tools/mapbuild/publish.py trails --product trails  # new files to R2, the
   for the OSM extraction and 75 for the states. Alaska's PAD-US parcels are huge, so they're fetched a few at a
   time with simpler shapes when the service times out; a parcel that still fails is left out and logged.
 
+### Hiker POIs
+
+[pois.py](pois.py), run by `trails.py` (`--no-pois` leaves them out), adds the points of interest that
+matter on foot to each state's file, after its trails (format 2: one `{"poi": ...}` line each, counted
+in the header's `poi_count`):
+
+- **Kinds:** drinking water and taps, springs, campsites, shelters and huts (not bus or picnic
+  shelters), fire lookouts, ranger stations, trailheads (and car parks within 150 m of a trail's end),
+  viewpoints, named peaks, towns and villages within 8 km of a long-distance trail (resupply), lodging,
+  toilets, and stream crossings (OSM fords on paths).
+- **Near trails only:** water within 500 m of a trail, springs, campsites and shelters within 1 km,
+  toilets within 300 m, crossings within 30 m, and so on (`NEAR_TRAIL_M`); peaks and fire lookouts
+  anywhere in the state.
+- **Each POI** keeps its position, elevation (OSM's `ele`, else the elevation tiles) and the few tags
+  the app explains: seasonal, opening hours, fee, drinking water, intermittent, backcountry,
+  reservation, capacity, bear box, food storage, description.
+- **Extraction:** read from the OSM file once into `work/trails/pois-<pbf name>.sqlite` (points, and
+  areas as their centre).
+- **Colorado:** 18,368 POIs, adding about 0.2 MB to the state's file.
+
 ### Wildlife and plants near each trail
 
 [wildlife.py](wildlife.py) reads GBIF's monthly occurrence snapshot on AWS

@@ -12,7 +12,9 @@ import com.jamesellette.trailmaster.core.database.entity.StagePlanEntity
 import com.jamesellette.trailmaster.core.model.LongDistanceRoute
 import com.jamesellette.trailmaster.core.model.RouteSection
 import com.jamesellette.trailmaster.core.model.StagePlan
+import com.jamesellette.trailmaster.core.database.entity.GaugeReadingEntity
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
+import com.jamesellette.trailmaster.core.model.GaugeReading
 import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
@@ -148,9 +150,10 @@ fun PoiEntity.asModel() = Poi(
     description = description,
     seasonalNotes = seasonalNotes,
     updatedAt = updatedAt,
+    details = decodeDetails(details),
 )
 
-fun Poi.asEntity() = PoiEntity(
+fun Poi.asEntity(regionCode: String = "") = PoiEntity(
     id = id,
     name = name,
     category = category,
@@ -160,7 +163,23 @@ fun Poi.asEntity() = PoiEntity(
     description = description,
     seasonalNotes = seasonalNotes,
     updatedAt = updatedAt,
+    regionCode = regionCode,
+    details = encodeDetails(details),
 )
+
+// POI details as key/value pairs joined by ASCII unit and record separators, which OSM text never uses.
+private const val UNIT = '\u001F'
+private const val RECORD = '\u001E'
+
+fun encodeDetails(details: Map<String, String>): String =
+    details.entries.sortedBy { it.key }.joinToString(RECORD.toString()) { (k, v) -> "$k$UNIT${v.replace(UNIT, ' ').replace(RECORD, ' ')}" }
+
+fun decodeDetails(text: String): Map<String, String> =
+    if (text.isEmpty()) emptyMap() else text.split(RECORD).mapNotNull { it.split(UNIT, limit = 2).takeIf { kv -> kv.size == 2 }?.let { kv -> kv[0] to kv[1] } }.toMap()
+
+fun GaugeReadingEntity.asModel() = GaugeReading(siteId, siteName, distanceMeters, dischargeCfs, gaugeHeightFeet, observedAt, fetchedAt)
+
+fun GaugeReading.asEntity(poiId: String) = GaugeReadingEntity(poiId, siteId, siteName, distanceMeters, dischargeCfs, gaugeHeightFeet, observedAt, fetchedAt)
 
 fun RecordingEntity.asModel() = Recording(
     id = id,

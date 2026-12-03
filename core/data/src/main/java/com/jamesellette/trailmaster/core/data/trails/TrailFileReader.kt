@@ -6,6 +6,8 @@
  */
 package com.jamesellette.trailmaster.core.data.trails
 
+import com.jamesellette.trailmaster.core.database.encodeDetails
+import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailSpeciesEntity
@@ -13,6 +15,7 @@ import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.Difficulty
 import com.jamesellette.trailmaster.core.model.LandManager
 import com.jamesellette.trailmaster.core.model.LongDistanceFile
+import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.PolylineCodec
 import com.jamesellette.trailmaster.core.model.SpeciesGroup
 import com.jamesellette.trailmaster.core.model.TrailManifest
@@ -45,6 +48,8 @@ data class TrailFileContents(
     /** Species the trails list (older files have none). */
     val species: List<SpeciesEntity> = emptyList(),
     val trailSpecies: List<TrailSpeciesEntity> = emptyList(),
+    /** Hiker POIs in the region (format 2 on; older files have none). */
+    val pois: List<PoiEntity> = emptyList(),
 )
 
 /**
@@ -54,7 +59,7 @@ data class TrailFileContents(
  */
 object TrailFileReader {
     /** The newest file format this app understands. */
-    const val FORMAT_VERSION = 1
+    const val FORMAT_VERSION = 2
     private const val FORMAT = "ridgeline-trails"
 
     fun manifest(text: String): TrailManifest {
@@ -117,6 +122,9 @@ object TrailFileReader {
             throw TrailFileException("Wrong region: expected ${expected.code}, got ${header.string("region")}")
         }
         val count = header.int("count")
+        val poiCount = (header["poi_count"] as? JsonPrimitive)?.intOrNull ?: 0
+        val pois = ArrayList<PoiEntity>(poiCount)
+        var poiLines = 0
         val species = species(header)
         val trailSpecies = ArrayList<TrailSpeciesEntity>()
         val trails = ArrayList<TrailEntity>(count)
@@ -125,8 +133,17 @@ object TrailFileReader {
         for (line in lines) {
             lineNumber++
             if (line.isBlank()) continue
+            val o = parse(line)
+            if (o.containsKey("poi")) {
+                poiLines++
+                try {
+                    poi(o, expected.code, installedAt)?.let { pois += it }
+                } catch (e: TrailFileException) {
+                    throw TrailFileException("POI on line $lineNumber: ${e.message}")
+                }
+                continue
+            }
             val trail = try {
-                val o = parse(line)
                 trail(o, installedAt).also { trailSpecies += trailSpecies(o, it.id, species) }
             } catch (e: TrailFileException) {
                 throw TrailFileException("Trail on line $lineNumber: ${e.message}")
@@ -135,8 +152,9 @@ object TrailFileReader {
             trails += trail
         }
         if (trails.size != count) throw TrailFileException("Expected $count trails, found ${trails.size}")
+        if (poiLines != poiCount) throw TrailFileException("Expected $poiCount POIs, found $poiLines")
         val listed = trailSpecies.mapTo(HashSet()) { it.scientificName }
-        return TrailFileContents(trails, species.filter { it.scientificName in listed }, trailSpecies)
+        return TrailFileContents(trails, species.filter { it.scientificName in listed }, trailSpecies, pois)
     }
 
     /** The header's species list: [[scientific name, English name or null, group], ...]. */
@@ -169,6 +187,31 @@ object TrailFileReader {
             if (!seen.add(name)) throw TrailFileException("$id: species listed twice")
             TrailSpeciesEntity(id, name, observations, months)
         }
+    }
+
+    /** A POI line: {"poi": id, "category", "name", "lat", "lon", "ele_m", "details": {tag: value}}. */
+    private fun poi(o: JsonObject, region: String, installedAt: Instant): PoiEntity? {
+        val id = o.string("poi").ifBlank { throw TrailFileException("no ID") }
+        val lat = o.primitive("lat").doubleOrNull?.takeIf { it in -90.0..90.0 } ?: throw TrailFileException("$id: bad lat")
+        val lon = o.primitive("lon").doubleOrNull?.takeIf { it in -180.0..180.0 } ?: throw TrailFileException("$id: bad lon")
+        // A category from a newer pipeline is skipped, never guessed.
+        val category = enumValues<PoiCategory>().firstOrNull { it.name == o.optString("category") } ?: return null
+        val details = (o["details"] as? JsonObject)?.mapNotNull { (k, v) ->
+            (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { k to it }
+        }?.toMap().orEmpty()
+        return PoiEntity(
+            id = id,
+            name = o.optString("name").orEmpty(),
+            category = category,
+            lat = lat,
+            lon = lon,
+            elevationMeters = (o["ele_m"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.doubleOrNull,
+            description = details["description"].orEmpty(),
+            seasonalNotes = details["seasonal"],
+            updatedAt = installedAt,
+            regionCode = region,
+            details = encodeDetails(details),
+        )
     }
 
     private fun trail(o: JsonObject, installedAt: Instant): TrailEntity {

@@ -167,7 +167,7 @@ data class StageEntity(
     @ColumnInfo(name = "overnight_poi_id") val overnightPoiId: String?,
 )
 
-@Entity(tableName = "pois", indices = [Index("lat", "lon"), Index("category")])
+@Entity(tableName = "pois", indices = [Index("lat", "lon"), Index("category"), Index("region_code")])
 data class PoiEntity(
     @PrimaryKey val id: String,
     val name: String,
@@ -178,6 +178,23 @@ data class PoiEntity(
     val description: String,
     @ColumnInfo(name = "seasonal_notes") val seasonalNotes: String?,
     @ColumnInfo(name = "updated_at") val updatedAt: Instant,
+    /** The trail file (state) the POI came from; replaced or removed with it. */
+    @ColumnInfo(name = "region_code", defaultValue = "") val regionCode: String = "",
+    /** OSM tags kept for the detail sheet, encoded by [com.jamesellette.trailmaster.core.database.encodeDetails]. */
+    @ColumnInfo(defaultValue = "") val details: String = "",
+)
+
+/** The latest reading from the USGS gauge nearest a stream crossing, kept for when there's no signal. */
+@Entity(tableName = "gauge_readings")
+data class GaugeReadingEntity(
+    @PrimaryKey @ColumnInfo(name = "poi_id") val poiId: String,
+    @ColumnInfo(name = "site_id") val siteId: String,
+    @ColumnInfo(name = "site_name") val siteName: String,
+    @ColumnInfo(name = "distance_m") val distanceMeters: Double,
+    @ColumnInfo(name = "discharge_cfs") val dischargeCfs: Double?,
+    @ColumnInfo(name = "gauge_height_ft") val gaugeHeightFeet: Double?,
+    @ColumnInfo(name = "observed_at") val observedAt: Instant,
+    @ColumnInfo(name = "fetched_at") val fetchedAt: Instant,
 )
 
 @Entity(tableName = "recordings", indices = [Index("status")])

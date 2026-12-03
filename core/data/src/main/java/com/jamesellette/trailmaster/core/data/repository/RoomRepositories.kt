@@ -7,6 +7,7 @@
 package com.jamesellette.trailmaster.core.data.repository
 
 import com.jamesellette.trailmaster.core.data.FtsQuery
+import com.jamesellette.trailmaster.core.data.pois.StreamGauges
 import com.jamesellette.trailmaster.core.database.TrailOrder
 import com.jamesellette.trailmaster.core.database.asEntity
 import com.jamesellette.trailmaster.core.database.asModel
@@ -113,13 +114,24 @@ internal class RoomRouteRepository @Inject constructor(
 
 internal class RoomPoiRepository @Inject constructor(
     private val dao: PoiDao,
+    private val gauges: StreamGauges,
 ) : PoiRepository {
     override fun observePoi(id: String) = dao.observe(id).map { it?.asModel() }
 
-    override fun poisInArea(bounds: BoundingBox, categories: Set<PoiCategory>): Flow<List<Poi>> {
+    override fun poisInArea(bounds: BoundingBox, categories: Set<PoiCategory>, limit: Int): Flow<List<Poi>> {
         if (categories.isEmpty()) return flowOf(emptyList())
-        return dao.inArea(bounds.south, bounds.west, bounds.north, bounds.east, categories)
+        return dao.inArea(bounds.south, bounds.west, bounds.north, bounds.east, categories, limit)
             .map { list -> list.map { it.asModel() } }
+    }
+
+    override fun observePoiCount() = dao.observeCount()
+
+    override fun observeGauge(poiId: String) = dao.observeGauge(poiId).map { it?.asModel() }
+
+    override suspend fun refreshGauge(poi: Poi): Boolean {
+        val reading = gauges.nearest(poi.point) ?: return false
+        dao.saveGauge(reading.asEntity(poi.id))
+        return true
     }
 
     override suspend fun upsert(pois: List<Poi>) = dao.upsert(pois.map { it.asEntity() })

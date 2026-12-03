@@ -1,0 +1,208 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.feature.map
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.jamesellette.trailmaster.core.model.GaugeReading
+import com.jamesellette.trailmaster.core.model.Poi
+import com.jamesellette.trailmaster.core.model.PoiCategory
+import com.jamesellette.trailmaster.core.model.PoiGroup
+import com.jamesellette.trailmaster.core.model.PoiNote
+import com.jamesellette.trailmaster.core.ui.component.BottomSheetBody
+import com.jamesellette.trailmaster.core.ui.component.TrailMasterBottomSheet
+import com.jamesellette.trailmaster.core.ui.theme.Spacing
+import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
+import java.text.NumberFormat
+import java.time.Duration
+import java.time.Instant
+
+const val POI_CHIPS_TAG = "map:poi:chips"
+const val POI_SHEET_TAG = "map:poi:sheet"
+fun poiChipTag(group: PoiGroup) = "map:poi:chip:${group.name}"
+
+@get:StringRes
+internal val PoiGroup.label: Int
+    get() = when (this) {
+        PoiGroup.WATER -> R.string.poi_group_water
+        PoiGroup.CAMPING -> R.string.poi_group_camping
+        PoiGroup.SHELTERS -> R.string.poi_group_shelters
+        PoiGroup.CROSSINGS -> R.string.poi_group_crossings
+        PoiGroup.TRAILHEADS -> R.string.poi_group_trailheads
+        PoiGroup.VIEWS -> R.string.poi_group_views
+        PoiGroup.SERVICES -> R.string.poi_group_services
+        PoiGroup.TOWNS -> R.string.poi_group_towns
+    }
+
+@get:StringRes
+val PoiCategory.label: Int
+    get() = when (this) {
+        PoiCategory.DRINKING_WATER -> R.string.poi_drinking_water
+        PoiCategory.SPRING -> R.string.poi_spring
+        PoiCategory.BACKCOUNTRY_CAMPSITE -> R.string.poi_campsite
+        PoiCategory.SHELTER -> R.string.poi_shelter
+        PoiCategory.FIRE_LOOKOUT -> R.string.poi_fire_lookout
+        PoiCategory.RANGER_STATION -> R.string.poi_ranger_station
+        PoiCategory.TRAILHEAD_PARKING -> R.string.poi_trailhead
+        PoiCategory.VIEWPOINT -> R.string.poi_viewpoint
+        PoiCategory.PEAK -> R.string.poi_peak
+        PoiCategory.RESUPPLY_TOWN -> R.string.poi_town
+        PoiCategory.LODGING -> R.string.poi_lodging
+        PoiCategory.TOILET -> R.string.poi_toilet
+        PoiCategory.STREAM_CROSSING -> R.string.poi_crossing
+    }
+
+/** One chip per POI group, with its symbol, to show or hide that kind of POI on the map. */
+@Composable
+internal fun PoiChipRow(groups: Set<PoiGroup>, onToggle: (PoiGroup) -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.horizontalScroll(rememberScrollState()).testTag(POI_CHIPS_TAG),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        PoiGroup.entries.forEach { group ->
+            FilterChip(
+                selected = group in groups,
+                onClick = { onToggle(group) },
+                label = { Text(stringResource(group.label)) },
+                leadingIcon = { PoiIcon(group.categories.first(), size = 18.dp) },
+                colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier.testTag(poiChipTag(group)),
+            )
+        }
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** A POI's details: what it is, how high, the notes that matter (water, food storage, fees) and, for a crossing, the nearest gauge. */
+@Composable
+internal fun PoiSheet(
+    poi: Poi,
+    gauge: GaugeReading?,
+    gaugeStatus: GaugeStatus,
+    onRefreshGauge: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val units = TrailTheme.units
+    val uriHandler = LocalUriHandler.current
+    val crossing = poi.category == PoiCategory.STREAM_CROSSING
+    LaunchedEffect(poi.id) { if (crossing) onRefreshGauge() }
+    TrailMasterBottomSheet(onDismissRequest = onDismiss) {
+        BottomSheetBody(title = poi.name.ifBlank { stringResource(poi.category.label) }) {
+            Column(Modifier.testTag(POI_SHEET_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    PoiIcon(poi.category, size = 28.dp)
+                    Text(stringResource(poi.category.label), style = MaterialTheme.typography.titleSmall)
+                    poi.point.elevationMeters?.let {
+                        Text("· " + units.elevation(it).toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (poi.description.isNotBlank()) Text(poi.description, style = MaterialTheme.typography.bodyMedium)
+                PoiNote.of(poi).forEach { note -> Text("• " + noteText(note), style = MaterialTheme.typography.bodyMedium) }
+                if (crossing) GaugeSection(gauge, gaugeStatus, onRefreshGauge) { id -> uriHandler.openUri("https://waterdata.usgs.gov/monitoring-location/${id.removePrefix("USGS-")}/") }
+                Spacer(Modifier.size(Spacing.xs))
+                Text(
+                    stringResource(R.string.poi_credit),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun noteText(note: PoiNote): String = when (note) {
+    PoiNote.WaterMayBeUnreliable -> stringResource(R.string.poi_note_unreliable)
+    PoiNote.TreatWater -> stringResource(R.string.poi_note_treat)
+    PoiNote.NotDrinkingWater -> stringResource(R.string.poi_note_not_drinking)
+    PoiNote.BearBox -> stringResource(R.string.poi_note_bear_box)
+    is PoiNote.FoodStorage -> stringResource(R.string.poi_note_food_storage, note.text)
+    is PoiNote.Seasonal -> stringResource(R.string.poi_note_seasonal, note.text)
+    is PoiNote.OpeningHours -> stringResource(R.string.poi_note_hours, note.text)
+    PoiNote.Fee -> stringResource(R.string.poi_note_fee)
+    PoiNote.NoFee -> stringResource(R.string.poi_note_no_fee)
+    PoiNote.ReservationNeeded -> stringResource(R.string.poi_note_reservation)
+    PoiNote.Backcountry -> stringResource(R.string.poi_note_backcountry)
+    is PoiNote.Capacity -> stringResource(R.string.poi_note_capacity, note.text)
+}
+
+@Composable
+private fun GaugeSection(gauge: GaugeReading?, status: GaugeStatus, onRefresh: () -> Unit, onOpen: (String) -> Unit) {
+    val units = TrailTheme.units
+    val number = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(stringResource(R.string.poi_gauge_title), style = MaterialTheme.typography.titleSmall)
+        when {
+            gauge != null -> {
+                Text(stringResource(R.string.poi_gauge_site, gauge.siteName, units.distance(gauge.distanceMeters).toString()), style = MaterialTheme.typography.bodyMedium)
+                val parts = listOfNotNull(
+                    gauge.dischargeCfs?.let { stringResource(R.string.poi_gauge_flow, number.format(it)) },
+                    gauge.gaugeHeightFeet?.let { stringResource(R.string.poi_gauge_height, number.format(it)) },
+                )
+                Text(parts.joinToString(" · "), style = MaterialTheme.typography.titleMedium)
+                val now = Instant.now()
+                Text(
+                    stringResource(R.string.poi_gauge_when, ago(gauge.observedAt, now), ago(gauge.fetchedAt, now)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (gauge.isStale(now)) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(stringResource(R.string.poi_gauge_caution), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton(onClick = { onOpen(gauge.siteId) }) { Text(stringResource(R.string.poi_gauge_open)) }
+            }
+            status == GaugeStatus.Loading -> Text(stringResource(R.string.poi_gauge_loading), style = MaterialTheme.typography.bodyMedium)
+            status == GaugeStatus.NoGauge -> Text(stringResource(R.string.poi_gauge_none), style = MaterialTheme.typography.bodyMedium)
+            status == GaugeStatus.Offline -> Text(stringResource(R.string.poi_gauge_offline), style = MaterialTheme.typography.bodyMedium)
+            else -> Unit
+        }
+        if (status == GaugeStatus.Offline && gauge != null) {
+            Text(stringResource(R.string.poi_gauge_offline_cached), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun ago(then: Instant, now: Instant): String {
+    val minutes = Duration.between(then, now).toMinutes().coerceAtLeast(0)
+    return when {
+        minutes < 2 -> stringResource(R.string.poi_ago_now)
+        minutes < 120 -> stringResource(R.string.poi_ago_minutes, minutes)
+        minutes < 48 * 60 -> stringResource(R.string.poi_ago_hours, minutes / 60)
+        else -> stringResource(R.string.poi_ago_days, minutes / (24 * 60))
+    }
+}
+
+/** POIs as GeoJSON points for the clustered POI source. */
+internal fun poisGeoJson(pois: List<Poi>): String = buildString {
+    append("""{"type":"FeatureCollection","features":[""")
+    pois.forEachIndexed { i, p ->
+        if (i > 0) append(',')
+        append("""{"type":"Feature","properties":{"id":""").append(jsonString(p.id))
+        append(""","icon":""").append(jsonString(PoiIcons.imageName(p.category)))
+        append(""","name":""").append(jsonString(p.name))
+        append("""},"geometry":{"type":"Point","coordinates":[""").append(p.point.longitude).append(',').append(p.point.latitude).append("]}}")
+    }
+    append("]}")
+}

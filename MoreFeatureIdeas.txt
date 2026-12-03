@@ -1,0 +1,59 @@
+During navigation, the display turns off on straight stretches and lights up before a turn. This way, to save your battery.
+ 
+See elevation profiles not only when planning a route, but also during navigation. That way, you immediately know where climbs or descents await you. When walking and cycling, it displays automatically; when driving, you can easily turn it on.
+ 
+Downloaded offline maps update automatically. You will have new hiking trails and cycle paths at hand without having to check for updates
+ 
+With the new PRO feature, you can edit your planned route by drawing with your finger directly on the map.
+ 
+You can search across all your saved routes, places, gpx files, or activities. 
+  
+In the route planner and navigation for pedestrians and cyclists, you will now find warnings about difficult sections. So
+that you always know in advance whether there are passages along the way that could be beyond your abilities.
+  
+A Horizons feature that allows you to view peak names and their elevations directly in the field using augmented reality on your mobile device. With this feature, you can easily identify which peaks you see on the horizon around you. This function is available to premium users and can be used to explore surroundings all around the world.
+When you launch it for the first time, you’ll need to allow the app access to the camera and location (if not already enabled).
+An augmented reality viewer will open using your phone’s camera.
+Point the phone so the camera faces the horizon (as if you were photographing the distant landscape).
+The app will load data for your current position in the background.
+You’ll be asked to manually align a guide line with the horizon seen through your camera – you can move the line with one finger, rotate or zoom using two fingers.
+Your manual calibration is saved and will be used automatically next time.
+By pressing the curved arrow in the top right corner, you will reset the settings.
+Each identified peak will display its name and elevation. At the bottom of the screen, there’s a transparent bar with compass directions (e.g. N, NE, SW) to help you orient yourself. You can turn around or tilt your phone up and down to see peak names around you.
+works in both portrait and landscape mode – just rotate your phone.
+For each identified peak, you can see its name and, by default, its elevation in meters above sea level. By tapping on the peak label, you can switch the displayed value to the distance to the peak in kilometers. This change applies to all displayed peaks. Tapping again will switch the display back to elevation.
+You can also easily take a photo of the current horizon and save it to your gallery or share it. Tap the camera button located at the bottom of the screen. In the generated preview, you can further adjust the position and orientation of the horizon using gestures. Then choose “Save” to store the photo in your phone’s gallery, or select the share button and choose the app you want to use to share the generated image.
+Technical requirements:
+For the Horizons feature to work properly, the device must be equipped with the following:
+GPS (device location) – to determine the current position
+Read camera – to capture the surroundings
+Compass (magnetometer) – to determine direction
+Gyroscope – for precise tracking of device movement
+Accelerometer – to detect tilt and movement
+Internet connection – for proper data loading
+If the device does not meet any of these requirements, the feature may not work properly or may be unavailable.
+
+
+Map Type
+Winter Map: The Winter Map provides useful information for winter sports. It contains detailed descriptions of ski slopes (including difficulty and night lighting information), cross-country trails (distinguished by type), winter pole markings, and other supplementary content. The map can be displayed in 3D view.
+For cross-country skiers:
+Information about trail types (backbone trails, groomed tracks, tourist trails, racing tracks)
+Mountain pole markings and “silent marks” for orientation, depicting goals in the Krkonoše Mountains
+Track maintenance data: On selected tracks, information about the last grooming is displayed, with color differentiation according to the age of the grooming (data available since the beginning of the winter season)
+For skiers:
+Display of lifts
+Display of slopes differentiated by difficulty
+Information about night lighting
+Display of snowparks, bobsleigh tracks, and parking lots
+Avalanche slope alerts
+
+
+First Aid
+First aid in the mobile application serves as a practical source of information for emergency situations. This section provides useful advice and instructions on how to proceed in various types of injuries or illnesses so that you can provide basic help before the arrival of medical assistance or get to a medical facility as quickly as possible.
+What you will find in the First aid section
+
+A button for direct calling of the emergency number 911 (in the US), and the appropriate number for calling emergency services in other countries.
+Immediate information about your coordinates for quick sharing
+The nearest first aid location including a button for navigating directly to this location
+Help nearby: Displays health services in the immediate vicinity on the map (e.g., emergency services, mountain rescue services, and others)
+Instructions for assessing health status, treating injuries, and other acute conditions (burns, fractures, epileptic seizure, hypoglycemia, hypothermia, choking, resuscitation procedure, etc.)
