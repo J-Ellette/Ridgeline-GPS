@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.core.database
 
+import com.jamesellette.trailmaster.core.model.WayFlags
 import com.jamesellette.trailmaster.core.database.dao.RouteWithDetails
 import com.jamesellette.trailmaster.core.database.dao.LongDistanceRouteWithSections
 import com.jamesellette.trailmaster.core.database.entity.StagePlanEntity
@@ -130,7 +131,7 @@ fun WaypointEntity.asModel() = Waypoint(
     name = name,
     poiId = poiId,
     leg = if (legMode != null && legPolyline != null) {
-        PlannedLeg(legMode, PolylineCodec.decodeWithElevation(legPolyline), legSource ?: LegSource.ROUTED)
+        PlannedLeg(legMode, PolylineCodec.decodeWithElevation(legPolyline), legSource ?: LegSource.ROUTED, WayFlags.decode(legFlags))
     } else {
         null
     },
@@ -148,6 +149,7 @@ fun Waypoint.asEntity() = WaypointEntity(
     legMode = leg?.mode,
     legSource = leg?.source,
     legPolyline = leg?.let { PolylineCodec.encodeWithElevation(it.points) },
+    legFlags = leg?.let { WayFlags.encode(it.flags) },
 )
 
 fun StageEntity.asModel() = Stage(id, routeId, order, name, startWaypoint, endWaypoint, overnightPoiId)

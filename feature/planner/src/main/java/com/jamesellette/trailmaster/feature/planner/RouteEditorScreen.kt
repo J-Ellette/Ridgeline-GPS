@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledIconToggleButton
@@ -42,6 +44,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -102,6 +105,7 @@ fun RouteEditorScreen(
                 onSketch = viewModel::sketch,
                 steepness = (state.profile as? ProfileState.Loaded)?.takeIf { state.steepnessOn }?.let { RouteStats.steepness(it.profile) },
                 cursor = state.cursor,
+                warnings = state.warnings.orEmpty().map { it.at },
                 initialBounds = initialBounds,
                 topPaddingPx = with(density) { 160.dp.roundToPx() },
                 bottomPaddingPx = with(density) { 240.dp.roundToPx() },
@@ -245,12 +249,22 @@ private fun BottomPanel(
                     Icon(painterResource(R.drawable.ic_redo), contentDescription = stringResource(R.string.editor_redo))
                 }
             }
+            val warningCount = state.warnings?.size ?: 0
+            if (!expanded && warningCount > 0) {
+                Text(
+                    pluralStringResource(R.plurals.editor_warnings, warningCount, warningCount),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             if (state.draft.points.size >= 2) {
                 TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag(ROUTE_PROFILE_TOGGLE_TAG)) {
                     Text(stringResource(if (expanded) R.string.editor_profile_hide else R.string.editor_profile_show))
                 }
                 if (expanded) {
+                    // Capped and scrolling, so the map stays in view above it.
                     RouteStatsSection(
+                        modifier = Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState()),
                         lengthMeters = state.lengthMeters,
                         profile = state.profile ?: ProfileState.Loading,
                         pace = pace,
@@ -260,6 +274,8 @@ private fun BottomPanel(
                         onCursor = onCursor,
                         onRetry = onRetryProfile,
                         chartHeight = 96.dp,
+                        warnings = state.warnings,
+                        onWarning = { onCursor(ProfilePoint(it.fromMeters, it.at, 0.0)) },
                     )
                 }
             }

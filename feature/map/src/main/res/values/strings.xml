@@ -237,4 +237,19 @@
     <string name="steepness_moderate">10–20%</string>
     <string name="steepness_steep">20–30%</string>
     <string name="steepness_very_steep">Over 30%</string>
+    <!-- Difficult-section warnings (Session 16B) -->
+    <string name="warnings_title">Difficult sections</string>
+    <string name="warnings_none">None found on the map data.</string>
+    <string name="warnings_start">At the start</string>
+    <string name="warnings_start_long">From the start · %1$s long</string>
+    <string name="warnings_where">%1$s from the start</string>
+    <string name="warnings_where_long">%1$s from the start · %2$s long</string>
+    <string name="warnings_caveat">From OpenStreetMap and elevation data, which can be wrong or out of date. Check conditions before you go.</string>
+    <string name="warning_scramble">Demanding path, may need hands (SAC T%1$d)</string>
+    <string name="warning_alpine">Alpine route or scramble (SAC T%1$d)</string>
+    <string name="warning_via_ferrata">Via ferrata: needs a harness and lanyards</string>
+    <string name="warning_faint">Faint path, hard to follow</string>
+    <string name="warning_ford">Ford: wade across</string>
+    <string name="warning_steep">Very steep, up to %1$d%%</string>
+    <string name="warning_crossing">Stream crossing</string>
 </resources>

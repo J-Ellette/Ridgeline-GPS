@@ -44,6 +44,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 15. Waypoints and snap-to-trail | ✅ Done (Dec 3, 2026), emulator-verified | BRouter vendored (MIT) and routing on the phone; trails, roads-and-tracks and straight-line legs; route editor with tap, drag, long-press, undo/redo, reverse and Edit for saved routes; routing data mirrored for the US (92 tiles, 1.79 GB) and downloaded with offline maps or on demand; Offline tab routing section. Room v12. Finger drawing moved to 15B. APK: `dist\session-15-debug.apk`. |
 | 15B. Draw a route with a finger | ✅ Done (Dec 3, 2026), emulator-verified | A pencil button in the route editor turns on draw mode. A finger's line is cut into waypoints about 250 m apart; each stretch is routed and kept only where it follows the drawing (within 60 m), otherwise it stays as drawn. One undo removes a whole sketch. Also: states' trails download automatically where you browse. APK: `dist\session-15b-debug.apk`. |
 | 16A. Elevation profile and stats | ✅ Done (Dec 3, 2026), emulator-verified | Profile from the elevation tiles for every route (editor and route page) with scrubbing linked to the map; distance, climb, descent, high, low and moving time with Relaxed, Average or Brisk pace; steepness colouring on the maps and chart; rename, duplicate and reverse. Royal Arch: 3.65 mi and 1,521 ft out and back, within 5% of OnX but 9% above the common 1,400 ft. Warnings moved to 16B. APK: `dist\session-16a-debug.apk`. |
+| 16B. Difficult-section warnings | ✅ Done (Dec 3, 2026), emulator-verified | Scrambles (SAC T3+), via ferratas, faint paths and fords from BRouter's way tags (saved per leg, Room v13), very steep stretches from the profile and stream crossings from the POIs, listed with distances and marked on the map in the editor and on route pages. Bear Peak to South Boulder Peak lists the T3 section at 0.6 mi; the Boulder Creek Path lists none. APK: `dist\session-16b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1227,14 +1228,42 @@ Split from Session 16 (Dec 3, 2026); the difficult-section warnings are Session 
 
 **Goal:** know before you go if part of a route may be beyond you.
 
-Split from Session 16 (Dec 3, 2026).
+Split from Session 16 (Dec 3, 2026). **Status: ✅ Done (Dec 3, 2026), emulator-verified.**
 
-- [ ] **Difficult-section warnings** (idea, Dec 2): flag passages that may be beyond a hiker before they set off: scrambles and alpine paths (OSM `sac_scale` T3 and up), via ferratas, faint paths (`trail_visibility`), very steep grades and stream crossings; marked on the line and listed with distances, and repeated ahead of time during navigation (Session 20)
-- [ ] **Where the tags come from:** BRouter records each way's tags on the routed track (`MessageData.wayKeyValues`, in detail mode). Its lookup table has `sac_scale`, `highway=via_ferrata` and `ford`, but not `trail_visibility`, so faint paths need the trail files (Session 10) or a lookup change. Saving the tags per leg needs a Room change.
-- [ ] **Very steep grades** come from the Session 16A profile (over 30% for 100 m or more). **Stream crossings** come from the crossing POIs (Session 13) within about 25 m of the line.
+- [x] **Difficult-section warnings** (idea, Dec 2): flag passages that may be beyond a hiker before they set off: scrambles and alpine paths (OSM `sac_scale` T3 and up), via ferratas, faint paths (`trail_visibility`), very steep grades and stream crossings; marked on the line and listed with distances. Repeating them ahead of time during navigation is Session 20's.
+- [x] **Where the tags come from:** BRouter records each way's tags on the routed track (`MessageData.wayKeyValues`, in detail mode). Its lookup table has `sac_scale`, `highway=via_ferrata`, `ford` and `trail_visibility`, so all four come from the routed legs. They're saved per leg (Room v13).
+- [x] **Very steep grades** come from the Session 16A profile (over 30% for 50 m or more). **Stream crossings** come from the crossing POIs (Session 13) within 25 m of the line.
 
 **Delivers:** warnings you see while planning.
 **Done when:** a route over a known scramble (e.g. the Third Flatiron's descent paths or a T3+ summit route) lists it with its distance from the start, and a route along easy paths lists nothing.
+
+**Implementation notes:**
+
+- **Reading the tags:** BRouter keeps a way's tags in a package-private class, so `third_party/brouter/src/main/java/btools/router/WayTags.java`, our one addition to the BRouter copy and noted in its README, reads them per track node.
+- **Flagged runs:** `WayFlags.runs` turns the tags into runs on each leg (`LegFlag`: hazard, first and last leg point, SAC grade). It flags:
+  - `sac_scale` demanding_mountain_hiking (T3) and up
+  - `highway=via_ferrata`
+  - `trail_visibility` bad, horrible or no
+  - any `ford` but no
+- **Storage:** the runs are saved per leg in `waypoints.leg_flags`, as text like `SCRAMBLE:12:40:4`. This is Room v13, `AutoMigration(12, 13)`. Reversing a route flips them.
+- **Combining everything** (`RouteWarnings.find`): leg flags, steep runs from the profile and crossing POIs, each with its start and length along the whole route.
+  - A crossing within 50 m of a flagged ford isn't listed twice.
+  - Pieces of the same hazard within 30 m are joined, including across a waypoint.
+- **Where they show:**
+  - "Difficult sections" at the end of the stats section (editor and route page), with "N from the start · M long" or "At the start". Tapping one moves the marker there.
+  - A red mark on the map at each section's start.
+  - A one-line count in the editor's closed panel.
+  - A note that the data is OpenStreetMap's and the elevation model's, so check conditions.
+- **Older routes:** routes saved before 16B have no leg flags, so they show only the steep stretches and crossings until their legs are routed again.
+
+**Build notes:**
+
+- **Checked on the emulator:**
+  - **Hard route:** below Nebel Horn, over Bear Peak to South Boulder Peak (0.9 mi). It lists "Very steep, up to 49%" from the start (0.3 mi), "Demanding path, may need hands (SAC T3)" at 0.6 mi (0.3 mi long, the South Boulder Peak Trail) and "Very steep, up to 40%" at 0.8 mi.
+  - **After saving**, the route page lists the same sections and marks them on its map, so the flags survive the database.
+  - **Easy route:** 0.9 mi of the Boulder Creek Path lists "None found on the map data."
+- **Panel size:** the editor's open stats panel got taller with the list, so it's now capped at 340 dp and scrolls.
+- **Name clash:** `Hazard` was already the name of the user hazard reports (Session 23), so this one is `RouteHazard`.
 
 ### Session 17: Multi-day stages and GPX
 

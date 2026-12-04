@@ -149,6 +149,8 @@ data class WaypointEntity(
     @ColumnInfo(name = "leg_source") val legSource: LegSource? = null,
     /** The leg's line, an encoded polyline, so editing a route offline keeps legs already routed. */
     @ColumnInfo(name = "leg_polyline") val legPolyline: String? = null,
+    /** The leg's difficult stretches (Session 16B), as `WayFlags.encode` writes them. */
+    @ColumnInfo(name = "leg_flags") val legFlags: String? = null,
 )
 
 @Entity(

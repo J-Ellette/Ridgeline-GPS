@@ -44,6 +44,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.jamesellette.trailmaster.core.data.repository.PoiRepository
+import com.jamesellette.trailmaster.core.model.RouteWarning
+import com.jamesellette.trailmaster.core.model.RouteWarnings
+import com.jamesellette.trailmaster.feature.map.streamCrossingsNear
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import com.jamesellette.trailmaster.core.model.HikingPace
@@ -85,6 +89,8 @@ data class RouteEditorState(
     val steepnessOn: Boolean = false,
     /** A point picked on the profile, marked on the map. */
     val cursor: GeoPoint? = null,
+    /** Difficult sections (Session 16B), worked out with the profile; null until then. */
+    val warnings: List<RouteWarning>? = null,
 ) {
     val lengthMeters: Double get() = draft.lengthMeters
 
@@ -109,6 +115,7 @@ class RouteEditorViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
+    private val pois: PoiRepository,
 ) : ViewModel() {
     private var profileJob: Job? = null
 
@@ -135,7 +142,7 @@ class RouteEditorViewModel @Inject constructor(
         if (line.size < 2) {
             profileJob?.cancel()
             measuredLine = null
-            _state.update { it.copy(profile = null, cursor = null) }
+            _state.update { it.copy(profile = null, cursor = null, warnings = null) }
             return
         }
         if (!force && line == measuredLine) return
@@ -145,7 +152,10 @@ class RouteEditorViewModel @Inject constructor(
             delay(PROFILE_DELAY_MS)
             if (_state.value.profile == null || _state.value.profile == ProfileState.Unavailable) _state.update { it.copy(profile = ProfileState.Loading) }
             val measured = TrailElevation.profile(context, line)
-            _state.update { it.copy(profile = if (measured == null) ProfileState.Unavailable else ProfileState.Loaded(measured), cursor = null) }
+            val warnings = RouteWarnings.find(history.current, measured, streamCrossingsNear(pois, line))
+            _state.update {
+                it.copy(profile = if (measured == null) ProfileState.Unavailable else ProfileState.Loaded(measured), cursor = null, warnings = warnings)
+            }
         }
     }
 

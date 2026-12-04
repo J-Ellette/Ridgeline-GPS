@@ -85,6 +85,7 @@ fun LibraryItemScreen(
     val profile by viewModel.profile.collectAsStateWithLifecycle()
     val pace by viewModel.pace.collectAsStateWithLifecycle()
     val steepnessOn by viewModel.steepnessOn.collectAsStateWithLifecycle()
+    val warnings by viewModel.warnings.collectAsStateWithLifecycle()
     var cursor by remember { mutableStateOf<GeoPoint?>(null) }
     var menu by remember { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
@@ -141,6 +142,7 @@ fun LibraryItemScreen(
                         layers = layers,
                         cursor = cursor,
                         colored = runs?.map { r -> r.points to r.steepness.color },
+                        warnings = warnings.orEmpty().map { w -> w.at },
                         modifier = Modifier.fillMaxWidth().height(260.dp),
                     )
                     Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -158,6 +160,8 @@ fun LibraryItemScreen(
                                 onSteepness = { on -> viewModel.steepnessOn.value = on },
                                 onCursor = { p -> cursor = p?.point },
                                 onRetry = viewModel::measureProfile,
+                                warnings = warnings,
+                                onWarning = { w -> cursor = w.at },
                             )
                         } else FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                             StatTile(stringResource(R.string.library_stat_distance), units.distance(it.distanceMeters))

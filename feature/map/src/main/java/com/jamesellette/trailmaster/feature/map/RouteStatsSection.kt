@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import com.jamesellette.trailmaster.core.model.HikingPace
 import com.jamesellette.trailmaster.core.model.ProfilePoint
 import com.jamesellette.trailmaster.core.model.RouteStats
+import com.jamesellette.trailmaster.core.model.RouteWarning
 import com.jamesellette.trailmaster.core.model.Steepness
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
@@ -58,6 +59,9 @@ fun RouteStatsSection(
     modifier: Modifier = Modifier,
     showChart: Boolean = true,
     chartHeight: Dp = 150.dp,
+    /** Difficult sections (Session 16B); null while they're being worked out. */
+    warnings: List<RouteWarning>? = null,
+    onWarning: (RouteWarning) -> Unit = {},
 ) {
     val units = TrailTheme.units
     val loaded = (profile as? ProfileState.Loaded)?.profile
@@ -98,6 +102,7 @@ fun RouteStatsSection(
                 ElevationProfileCard(profile, onCursor, onRetry)
             }
         }
+        if (warnings != null) RouteWarningsList(warnings, onWarning)
     }
 }
 

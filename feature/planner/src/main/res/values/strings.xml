@@ -97,6 +97,10 @@
     <string name="editor_mode_straight">Straight line</string>
     <string name="editor_hint">Tap the map to add your start, then each place to go through.</string>
     <string name="editor_stats_time">%1$s · climbs %2$s · %3$s</string>
+    <plurals name="editor_warnings">
+        <item quantity="one">⚠ %1$d difficult section: see Elevation and stats</item>
+        <item quantity="other">⚠ %1$d difficult sections: see Elevation and stats</item>
+    </plurals>
     <string name="editor_profile_show">Elevation and stats</string>
     <string name="editor_profile_hide">Hide elevation</string>
     <string name="editor_draw">Draw</string>

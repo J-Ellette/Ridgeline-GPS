@@ -63,6 +63,8 @@ fun RouteEditorMap(
     steepness: List<SteepRun>? = null,
     /** A point picked on the elevation profile, marked on the line. */
     cursor: GeoPoint? = null,
+    /** Where the difficult sections start (Session 16B), marked in red. */
+    warnings: List<GeoPoint> = emptyList(),
     /** Bounds to show first (an existing route); null starts at the user's last known position. */
     initialBounds: BoundingBox? = null,
     /** Space at the top and bottom of the screen that overlays cover, so a fitted route isn't hidden. */
@@ -100,11 +102,11 @@ fun RouteEditorMap(
         val selection = layers ?: return@LaunchedEffect
         if (style != null) controller.applyLayers(selection.copy(overlayIds = selection.overlayIds - MapLayers.HISTORIC.id))
     }
-    LaunchedEffect(shown, selected, sketch, steepness, cursor, style) {
+    LaunchedEffect(shown, selected, sketch, steepness, cursor, warnings, style) {
         if (style != null) {
             // While a waypoint is dragged the steepness no longer fits the line: show the legs.
             val runs = steepness.takeIf { dragging == null && sketch.isEmpty() }
-            controller.setEditorGeoJson(legsGeoJson(shown, sketch, runs), pointsGeoJson(shown, selected, cursor))
+            controller.setEditorGeoJson(legsGeoJson(shown, sketch, runs), pointsGeoJson(shown, selected, cursor, warnings))
         }
     }
     LaunchedEffect(initialBounds, style) {
@@ -263,27 +265,29 @@ internal fun legsGeoJson(draft: RouteDraft, sketch: List<GeoPoint> = emptyList()
     append("]}")
 }
 
-/** The waypoints as GeoJSON points: `n` is the label (S for the start, its number otherwise), `end` marks start and finish. */
-internal fun pointsGeoJson(draft: RouteDraft, selected: Int?, cursor: GeoPoint? = null): String = buildString {
-    append("""{"type":"FeatureCollection","features":[""")
-    if (cursor != null) {
-        append("""{"type":"Feature","properties":{"n":"","end":false,"selected":true},"geometry":{"type":"Point","coordinates":[""")
-        append(cursor.longitude).append(',').append(cursor.latitude).append("]}}")
-        if (draft.points.isNotEmpty()) append(',')
-    }
-    draft.points.forEachIndexed { i, p ->
-        if (i > 0) append(',')
-        val end = i == 0 || (i == draft.points.lastIndex && draft.points.size > 1)
-        val label = when {
-            i == 0 -> "S"
-            i == draft.points.lastIndex -> "F"
-            else -> i.toString()
+/**
+ * The waypoints as GeoJSON points: `n` is the label (S for the start, its number otherwise), `end` marks
+ * start and finish, `selected` the one being dragged (or the profile cursor), `warn` a difficult section.
+ */
+internal fun pointsGeoJson(draft: RouteDraft, selected: Int?, cursor: GeoPoint? = null, warnings: List<GeoPoint> = emptyList()): String {
+    fun feature(p: GeoPoint, label: String, end: Boolean, isSelected: Boolean, warn: Boolean) =
+        """{"type":"Feature","properties":{"n":"$label","end":$end,"selected":$isSelected,"warn":$warn},""" +
+            """"geometry":{"type":"Point","coordinates":[${p.longitude},${p.latitude}]}}"""
+    val features = buildList {
+        // Warnings first, so the waypoints draw over them.
+        warnings.forEach { add(feature(it, "!", end = false, isSelected = false, warn = true)) }
+        cursor?.let { add(feature(it, "", end = false, isSelected = true, warn = false)) }
+        draft.points.forEachIndexed { i, p ->
+            val end = i == 0 || (i == draft.points.lastIndex && draft.points.size > 1)
+            val label = when {
+                i == 0 -> "S"
+                i == draft.points.lastIndex -> "F"
+                else -> i.toString()
+            }
+            add(feature(p, label, end, i == selected, warn = false))
         }
-        append("""{"type":"Feature","properties":{"n":"""").append(label)
-        append("""","end":""").append(end).append(""","selected":""").append(i == selected)
-        append("""},"geometry":{"type":"Point","coordinates":[""").append(p.longitude).append(',').append(p.latitude).append("]}}")
     }
-    append("]}")
+    return """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
 }
 
 @SuppressLint("MissingPermission")

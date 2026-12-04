@@ -91,6 +91,8 @@ fun LinesPreviewMap(
     cursor: GeoPoint? = null,
     /** Stretches drawn in their own colours in place of [lines] (the steepness view, Session 16). */
     colored: List<Pair<List<GeoPoint>, String>>? = null,
+    /** Where difficult sections start (Session 16B), marked in red. */
+    warnings: List<GeoPoint> = emptyList(),
 ) {
     val all = lines.flatten() + points
     val bounds = remember(lines, points) { BoundingBox.of(all) ?: BoundingBox(24.5, -125.0, 49.5, -66.9) }
@@ -100,7 +102,7 @@ fun LinesPreviewMap(
     PreviewMap(
         linesJson = json,
         bounds = bounds,
-        markers = points.map { it to START_COLOR } + listOfNotNull(cursor?.let { it to MapStyle.ROUTE_COLOR }),
+        markers = warnings.map { it to WARNING_COLOR } + points.map { it to START_COLOR } + listOfNotNull(cursor?.let { it to MapStyle.ROUTE_COLOR }),
         layers = layers,
         modifier = modifier,
     )

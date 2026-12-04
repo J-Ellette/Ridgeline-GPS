@@ -6,6 +6,8 @@
  */
 package com.jamesellette.trailmaster.core.data.routing
 
+import btools.router.WayTags
+import com.jamesellette.trailmaster.core.model.WayFlags
 import btools.router.OsmNodeNamed
 import btools.router.RoutingContext
 import btools.router.RoutingEngine
@@ -68,7 +70,9 @@ class RoutePlanner @Inject constructor(private val data: RoutingData) {
                 val points = track.nodes.map { n ->
                     GeoPoint(n.iLat / 1e6 - 90.0, n.iLon / 1e6 - 180.0, n.elev.takeIf { !it.isNaN() && it > -1000 })
                 }
-                LegOutcome.Routed(PlannedLeg(mode, points, LegSource.ROUTED))
+                // The ways' tags, for the difficult-section warnings (Session 16B).
+                val flags = runCatching { WayFlags.runs(WayTags.of(track).toList()) }.getOrDefault(emptyList())
+                LegOutcome.Routed(PlannedLeg(mode, points, LegSource.ROUTED, flags))
             }
         } catch (e: RuntimeException) {
             LegOutcome.NoPath(e.message ?: "Routing failed")

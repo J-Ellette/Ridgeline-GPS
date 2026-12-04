@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.map
 import com.jamesellette.trailmaster.core.model.HikingPace
 import com.jamesellette.trailmaster.core.model.RouteDrafts
 import com.jamesellette.trailmaster.feature.map.ProfileState
+import com.jamesellette.trailmaster.feature.map.streamCrossingsNear
 import com.jamesellette.trailmaster.feature.map.terrain.TrailElevation
 import kotlinx.coroutines.withContext
 
@@ -98,6 +99,7 @@ class LibraryItemViewModel @Inject constructor(
     entitlements: EntitlementRepository,
     private val routes: com.jamesellette.trailmaster.core.data.repository.RouteRepository,
     @param:ApplicationContext private val context: Context,
+    private val pois: com.jamesellette.trailmaster.core.data.repository.PoiRepository,
 ) : ViewModel() {
     private val kind = LibraryKind.valueOf(checkNotNull(savedState.get<String>(KIND_KEY)))
     private val id = checkNotNull(savedState.get<Long>(ID_KEY))
@@ -126,12 +128,23 @@ class LibraryItemViewModel @Inject constructor(
 
     val steepnessOn = MutableStateFlow(false)
 
+    /** A route's difficult sections (Session 16B); null for a recording or until worked out. */
+    private val _warnings = MutableStateFlow<List<com.jamesellette.trailmaster.core.model.RouteWarning>?>(null)
+    val warnings: StateFlow<List<com.jamesellette.trailmaster.core.model.RouteWarning>?> = _warnings.asStateFlow()
+
     fun measureProfile() {
         val line = _item.value?.lines?.maxByOrNull { it.size }?.takeIf { it.size >= 2 } ?: return run { _profile.value = ProfileState.Unavailable }
         _profile.value = ProfileState.Loading
         viewModelScope.launch {
             val measured = TrailElevation.profile(context, line)
             _profile.value = if (measured == null) ProfileState.Unavailable else ProfileState.Loaded(measured)
+            if (kind == LibraryKind.ROUTE) {
+                val route = routes.observeRoute(id).first()
+                _warnings.value = route?.let {
+                    val draft = RouteDrafts.of(it)
+                    com.jamesellette.trailmaster.core.model.RouteWarnings.find(draft, measured, streamCrossingsNear(pois, draft.line))
+                }
+            }
         }
     }
 

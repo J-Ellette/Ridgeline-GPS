@@ -241,9 +241,9 @@ internal object MapStyle {
         {
           "id": "$EDIT_POINT_LAYER", "type": "circle", "source": "$EDIT_POINT_SOURCE",
           "paint": {
-            "circle-color": ["case", ["get", "selected"], "#FFD43B", ["get", "end"], "#2E7D32", "#FFFFFF"],
-            "circle-radius": ["case", ["get", "end"], 11, 9],
-            "circle-stroke-color": ["case", ["get", "end"], "#FFFFFF", "$EDIT_ROUTED_COLOR"],
+            "circle-color": ["case", ["get", "warn"], "$WARNING_COLOR", ["get", "selected"], "#FFD43B", ["get", "end"], "#2E7D32", "#FFFFFF"],
+            "circle-radius": ["case", ["get", "warn"], 8, ["get", "end"], 11, 9],
+            "circle-stroke-color": ["case", ["get", "warn"], "#FFFFFF", ["get", "end"], "#FFFFFF", "$EDIT_ROUTED_COLOR"],
             "circle-stroke-width": 2.5
           }
         }
@@ -253,7 +253,7 @@ internal object MapStyle {
           "id": "$EDIT_POINT_LABEL_LAYER", "type": "symbol", "source": "$EDIT_POINT_SOURCE",
           "layout": { "text-field": ["get", "n"], "text-font": ["${OutdoorsStyle.FONT_BOLD}"], "text-size": 11,
                       "text-allow-overlap": true, "text-ignore-placement": true },
-          "paint": { "text-color": ["case", ["get", "end"], "#FFFFFF", "#263238"] }
+          "paint": { "text-color": ["case", ["get", "warn"], "#FFFFFF", ["get", "end"], "#FFFFFF", "#263238"] }
         }
         """.trimIndent(),
     )

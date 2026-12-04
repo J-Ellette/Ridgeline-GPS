@@ -154,5 +154,11 @@ class MapStyleTest {
         val legs = legsGeoJson(draft)
         assertTrue(legs.contains("\"source\":\"PLACEHOLDER\""))
         assertTrue(legs.contains("\"source\":\"STRAIGHT\""))
+        // Difficult sections (Session 16B) are marked "!", before the waypoints so those draw on top.
+        val warned = pointsGeoJson(draft, selected = null, warnings = listOf(com.jamesellette.trailmaster.core.model.GeoPoint(40.005, -105.3)))
+        assertTrue(warned.contains("\"n\":\"!\",\"end\":false,\"selected\":false,\"warn\":true"))
+        assertTrue(warned.indexOf("\"warn\":true") < warned.indexOf("\"n\":\"S\""))
+        // No trailing comma when there are no waypoints.
+        assertTrue(pointsGeoJson(com.jamesellette.trailmaster.core.model.RouteDraft(), null).endsWith("[]}"))
     }
 }

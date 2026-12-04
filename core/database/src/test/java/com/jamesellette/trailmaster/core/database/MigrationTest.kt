@@ -242,4 +242,20 @@ class MigrationTest {
             db.execSQL("INSERT INTO waypoints (route_id, sort_order, lat, lon, elevation_m, name, poi_id, leg_mode, leg_source, leg_polyline) VALUES (1, 1, 40.01, -105, NULL, NULL, NULL, 'STRAIGHT_LINE', 'STRAIGHT', '_p~iF~ps|U')")
         }
     }
+
+    @Test
+    fun version12To13_legsGainTheirFlags() {
+        helper.createDatabase(12).use { db ->
+            db.execSQL("INSERT INTO routes (id, name, routing_mode, geometry_polyline, distance_m, ascent_m, descent_m, created_at, updated_at) VALUES (1, 'R', 'SNAP_TO_TRAILS', '', 0, 0, 0, 0, 0)")
+            db.execSQL("INSERT INTO waypoints (route_id, sort_order, lat, lon, elevation_m, name, poi_id, leg_mode, leg_source, leg_polyline) VALUES (1, 1, 40.01, -105, NULL, NULL, NULL, 'SNAP_TO_TRAILS', 'ROUTED', '_p~iF~ps|U')")
+        }
+        helper.runMigrationsAndValidate(13).use { db ->
+            db.prepare("SELECT leg_polyline, leg_flags FROM waypoints").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("_p~iF~ps|U", c.getText(0))
+                assertEquals(true, c.isNull(1))
+            }
+            db.execSQL("UPDATE waypoints SET leg_flags = 'SCRAMBLE:0:1:4'")
+        }
+    }
 }

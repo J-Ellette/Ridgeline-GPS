@@ -68,6 +68,8 @@ data class PlannedLeg(
     val mode: RoutingMode,
     val points: List<GeoPoint>,
     val source: LegSource,
+    /** Difficult stretches of a routed leg, from its way tags (Session 16B). */
+    val flags: List<LegFlag> = emptyList(),
 ) {
     val lengthMeters: Double get() = points.zipWithNext { a, b -> distanceMeters(a, b) }.sum()
 
@@ -148,7 +150,10 @@ data class RouteDraft(
     }
 
     /** The route the other way round. */
-    fun reversed(): RouteDraft = RouteDraft(points.reversed(), legs.reversed().map { it.copy(points = it.points.reversed()) })
+    fun reversed(): RouteDraft = RouteDraft(
+        points.reversed(),
+        legs.reversed().map { it.copy(points = it.points.reversed(), flags = WayFlags.reversed(it.flags, it.points.size)) },
+    )
 }
 
 /** Undo and redo for the route editor: every edit pushes the draft it replaced. */
