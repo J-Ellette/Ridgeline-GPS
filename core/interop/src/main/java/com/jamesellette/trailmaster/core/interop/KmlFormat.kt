@@ -132,6 +132,7 @@ internal object KmlFormat {
         w.write("""<?xml version="1.0" encoding="UTF-8"?>""")
         w.write("\n<kml xmlns=\"http://www.opengis.net/kml/2.2\" xmlns:gx=\"http://www.google.com/kml/ext/2.2\"><Document>")
         w.element("name", file.name)
+        if (file.staged) w.write("<ExtendedData><Data name=\"${GpxFormat.STAGED_KEYWORD}\"><value>1</value></Data></ExtendedData>")
         // Line styles so Google Earth draws them clearly.
         w.write("<Style id=\"track\"><LineStyle><color>ff006dff</color><width>4</width></LineStyle></Style>")
         w.write("<Style id=\"route\"><LineStyle><color>ffcc4b2e</color><width>4</width></LineStyle></Style>\n")

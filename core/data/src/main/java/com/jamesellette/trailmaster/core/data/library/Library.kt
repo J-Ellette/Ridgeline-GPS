@@ -35,6 +35,8 @@ import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.RoutingMode
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.distanceMeters
+import com.jamesellette.trailmaster.core.model.DayPlanning
+import com.jamesellette.trailmaster.core.model.RouteDrafts
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -85,6 +87,7 @@ internal class RoomLibraryRepository @Inject constructor(
     private val places: PlaceDao,
     private val imports: ImportDao,
     private val clock: Clock,
+    private val pois: com.jamesellette.trailmaster.core.database.dao.PoiDao,
 ) : LibraryRepository {
     override fun observeRoutes() = routes.observeAll().map { list -> list.map { it.asModel() } }
     override fun observeRecordings() = recordings.observeAll().map { list -> list.map { it.asModel() } }
@@ -112,6 +115,14 @@ internal class RoomLibraryRepository @Inject constructor(
 
         val newRoutes = mutableListOf<ImportedRoute>()
         val newRecordings = mutableListOf<ImportedRecording>()
+        // Our own multi-day export (Session 17A): its day tracks are one route again, with its days.
+        if (file.staged && file.tracks.size >= 2 && file.tracks.none { it.hasTimes }) {
+            stagedRoute(baseName, file.tracks, now)?.let { route -> newRoutes += withNights(route, file.waypoints) }
+            val places = file.waypoints.map { w ->
+                PlaceEntity(0, w.name?.ifBlank { null } ?: "Waypoint", w.point.latitude, w.point.longitude, w.point.elevationMeters, w.description, w.symbol, w.time, now)
+            }
+            return imports.save(newRoutes, emptyList(), places)
+        }
         file.routes.forEachIndexed { i, r -> lineRoute(nameOf(r.name, i, file.routes.size), r.points, now)?.let { newRoutes += it } }
         file.tracks.forEachIndexed { i, t ->
             val name = nameOf(t.name, i, file.tracks.size)
@@ -122,6 +133,58 @@ internal class RoomLibraryRepository @Inject constructor(
             PlaceEntity(0, w.name?.ifBlank { null } ?: "Waypoint", w.point.latitude, w.point.longitude, w.point.elevationMeters, w.description, w.symbol, w.time, now)
         }
         return imports.save(newRoutes, newRecordings, newPlaces)
+    }
+
+    /**
+     * Each "Night N" waypoint of a multi-day export, matched to the downloaded campsite, shelter or lodging
+     * of the same name within 50 m, becomes day N's overnight stop again.
+     */
+    private suspend fun withNights(route: ImportedRoute, waypoints: List<FileWaypoint>): ImportedRoute {
+        val nights = waypoints.mapNotNull { w -> Regex("Night (\\d+)").matchEntire(w.description.orEmpty())?.groupValues?.get(1)?.toIntOrNull()?.let { it to w } }
+        if (nights.isEmpty()) return route
+        val pad = 0.0006
+        val stages = route.stages.map { stage ->
+            val w = nights.firstOrNull { it.first == stage.order + 1 }?.second ?: return@map stage
+            val poi = pois.inArea(
+                w.point.latitude - pad, w.point.longitude - pad, w.point.latitude + pad, w.point.longitude + pad,
+                DayPlanning.OVERNIGHT,
+            ).first().firstOrNull { it.name == w.name && distanceMeters(GeoPoint(it.lat, it.lon), w.point) <= 50.0 }
+            if (poi != null) stage.copy(overnightPoiId = poi.id) else stage
+        }
+        return route.copy(stages = stages)
+    }
+
+    /** One route from the day [tracks] of a multi-day export: a waypoint where each day ends, a leg and a stage per day. */
+    private fun stagedRoute(name: String, tracks: List<Track>, now: Instant): ImportedRoute? {
+        val lines = tracks.map { t -> t.points.map { it.point } }.filter { it.size >= 2 }
+        if (lines.size < 2) return null
+        val all = lines.flatMapIndexed { i, l -> if (i == 0) l else l.drop(1) }
+        val (up, down) = climb(all.mapNotNull { it.elevationMeters })
+        val entity = RouteEntity(
+            name = name,
+            routingMode = RoutingMode.SNAP_TO_TRAILS,
+            geometryPolyline = PolylineCodec.encode(all),
+            distanceMeters = length(all),
+            ascentMeters = up,
+            descentMeters = down,
+            createdAt = now,
+            updatedAt = now,
+        )
+        // Each day's line is kept as its leg, exactly as exported, so the route can be edited without a signal.
+        val waypoints = listOf(WaypointEntity(0, 0, 0, all.first().latitude, all.first().longitude, all.first().elevationMeters, null, null)) +
+            lines.mapIndexed { i, l ->
+                val end = l.last()
+                WaypointEntity(
+                    0, 0, i + 1, end.latitude, end.longitude, end.elevationMeters, null, null,
+                    legMode = RoutingMode.SNAP_TO_TRAILS,
+                    legSource = com.jamesellette.trailmaster.core.model.LegSource.ROUTED,
+                    legPolyline = PolylineCodec.encodeWithElevation(l),
+                )
+            }
+        val stages = tracks.filter { it.points.size >= 2 }.mapIndexed { i, t ->
+            com.jamesellette.trailmaster.core.database.entity.StageEntity(0, 0, i, t.name?.ifBlank { null } ?: "Day ${i + 1}", i, i + 1, null)
+        }
+        return ImportedRoute(entity, waypoints, stages)
     }
 
     private fun lineRoute(name: String, points: List<GeoPoint>, now: Instant): ImportedRoute? {
@@ -174,7 +237,26 @@ internal class RoomLibraryRepository @Inject constructor(
     override suspend fun routeFile(id: Long): GeoFile? {
         val route = routes.observe(id).first()?.asModel() ?: return null
         val waypoints = route.waypoints.filter { !it.name.isNullOrBlank() }.map { FileWaypoint(it.name, it.point) }
+        if (route.stages.size >= 2) {
+            // A multi-day route (Session 17A): a track per day, each night's stop as a waypoint.
+            val days = DayPlanning.days(RouteDrafts.of(route), route.stages)
+            if (days.size >= 2) {
+                val tracks = days.map { d -> Track(d.stage.name, listOf(d.line.map { com.jamesellette.trailmaster.core.interop.TrackPoint(it) })) }
+                val nights = days.mapNotNull { d ->
+                    val poi = d.stage.overnightPoiId?.let { pois.observe(it).first()?.asModel() } ?: return@mapNotNull null
+                    FileWaypoint(poi.name, poi.point, "Night ${d.number}", symbol = overnightSymbol(poi.category))
+                }
+                return GeoFile(route.name, tracks = tracks, waypoints = waypoints + nights, staged = true)
+            }
+        }
         return GeoFile(route.name, routes = listOf(PlannedLine(route.name, route.geometry)), waypoints = waypoints)
+    }
+
+    /** GPX symbols that Garmin, Gaia GPS and CalTopo draw for each kind of overnight stop. */
+    private fun overnightSymbol(category: com.jamesellette.trailmaster.core.model.PoiCategory): String = when (category) {
+        com.jamesellette.trailmaster.core.model.PoiCategory.SHELTER -> "Shelter"
+        com.jamesellette.trailmaster.core.model.PoiCategory.LODGING -> "Lodging"
+        else -> "Campground"
     }
 
     override suspend fun recordingFile(id: Long): GeoFile? {

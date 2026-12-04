@@ -124,4 +124,37 @@
     <string name="library_duplicate">Duplicate</string>
     <string name="library_reverse">Reverse</string>
     <string name="library_copy_name">%1$s (copy)</string>
+    <!-- Days of a multi-day route (Session 17A) -->
+    <string name="days_title">Days</string>
+    <string name="days_intro">Split the route into days to plan each night\'s stop and the water along the way.</string>
+    <plurals name="days_split">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="days_clear">One day</string>
+    <string name="day_heading">Day %1$d</string>
+    <string name="day_heading_named">Day %1$d · %2$s</string>
+    <string name="day_stats">%1$s · climbs %2$s · %3$s</string>
+    <string name="day_night">Night: %1$s (%2$s)</string>
+    <string name="day_night_none">Night: no campsite or shelter chosen. Pick one from the stops below.</string>
+    <string name="day_water_none">No water sources known on this day: carry enough.</string>
+    <plurals name="day_water">
+        <item quantity="one">Water: %1$d source, at %2$s</item>
+        <item quantity="other">Water: %1$d sources, at %2$s</item>
+    </plurals>
+    <string name="day_share">Share this day</string>
+    <string name="day_join">Join with next day</string>
+    <plurals name="days_stops_show">
+        <item quantity="one">Show %1$d stop near the route</item>
+        <item quantity="other">Show %1$d stops near the route</item>
+    </plurals>
+    <plurals name="days_stops_hide">
+        <item quantity="one">Hide the stop</item>
+        <item quantity="other">Hide the stops</item>
+    </plurals>
+    <string name="days_stop_where">%1$s · %2$s along · %3$s off the route. Tap to end a day here.</string>
+    <string name="days_no_stops">No campsites, shelters or lodging near the route in your downloaded trail data.</string>
+    <string name="stop_campsite">campsite</string>
+    <string name="stop_shelter">shelter</string>
+    <string name="stop_lodging">lodging</string>
 </resources>

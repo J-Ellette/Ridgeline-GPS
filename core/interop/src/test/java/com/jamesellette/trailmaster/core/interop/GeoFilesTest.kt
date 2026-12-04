@@ -242,4 +242,23 @@ class GeoFilesTest {
         assertEquals(2, lines.size)
         assertEquals("\"Sanitas, \"\"loop\"\"\",2026-11-28,15:00,5.00,3.11,1:30:00,1:40:00,400,1312,400,1312,3.33,2.07", lines[1])
     }
+
+    @Test
+    fun aMultiDayRouteKeepsItsDaysInGpx() {
+        fun day(n: Int) = Track("Day $n", listOf((0..3).map { k -> TrackPoint(com.jamesellette.trailmaster.core.model.GeoPoint((40_000 + n * 10 + k * 2) / 1000.0, -105.3, 2000.0 + k)) }))
+        val file = GeoFile(
+            "Lost Creek loop",
+            tracks = listOf(day(1), day(2)),
+            waypoints = listOf(FileWaypoint("Bear Lake camp", com.jamesellette.trailmaster.core.model.GeoPoint(40.016, -105.3), "Night 1", symbol = "Campground")),
+            staged = true,
+        )
+        val back = roundTrip(file, GeoFormat.GPX)
+        assertEquals(true, back.staged)
+        assertEquals("Lost Creek loop", back.name)
+        assertEquals(listOf("Day 1", "Day 2"), back.tracks.map { it.name })
+        assertEquals(file.tracks.map { t -> t.points.map { it.point } }, back.tracks.map { t -> t.points.map { it.point } })
+        assertEquals("Campground", back.waypoints.single().symbol)
+        // An ordinary file isn't taken for one.
+        assertEquals(false, roundTrip(file.copy(staged = false), GeoFormat.GPX).staged)
+    }
 }

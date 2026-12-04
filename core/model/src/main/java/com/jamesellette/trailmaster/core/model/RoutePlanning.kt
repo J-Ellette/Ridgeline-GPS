@@ -346,3 +346,62 @@ object Sketches {
         return kotlin.math.hypot(ax + t * dx, ay + t * dy)
     }
 }
+
+/** Distance along the route at each waypoint (Session 17A). */
+val RouteDraft.waypointMeters: DoubleArray
+    get() {
+        val out = DoubleArray(points.size)
+        for (i in 1 until points.size) out[i] = out[i - 1] + (legs.getOrNull(i - 1)?.lengthMeters ?: 0.0)
+        return out
+    }
+
+/** The line of the legs from waypoint [from] to waypoint [to] (a day of a multi-day route). */
+fun RouteDraft.lineBetween(from: Int, to: Int): List<GeoPoint> =
+    if (to <= from) listOfNotNull(points.getOrNull(from))
+    else legs.subList(from, to).flatMapIndexed { i, leg -> if (i == 0) leg.points else leg.points.drop(1) }
+
+/**
+ * Puts a waypoint [meters] along the route, splitting the leg there into two that keep its mode, shape
+ * and flags, and returns the new draft and the waypoint's index. Within [snapMeters] of an existing
+ * waypoint, that one is used instead (Session 17A: ending a day at a campsite or shelter on the line).
+ */
+fun RouteDraft.splitAt(meters: Double, snapMeters: Double = 30.0): Pair<RouteDraft, Int> {
+    val at = waypointMeters
+    if (points.isEmpty()) return this to -1
+    at.indices.minByOrNull { kotlin.math.abs(at[it] - meters) }?.let { nearest ->
+        if (kotlin.math.abs(at[nearest] - meters) <= snapMeters) return this to nearest
+    }
+    val legIndex = (0 until legs.size).firstOrNull { meters > at[it] && meters < at[it + 1] } ?: return this to points.lastIndex
+    val leg = legs[legIndex]
+    var run = at[legIndex]
+    var j = 0
+    while (j < leg.points.size - 2 && run + distanceMeters(leg.points[j], leg.points[j + 1]) < meters) {
+        run += distanceMeters(leg.points[j], leg.points[j + 1])
+        j++
+    }
+    val a = leg.points[j]
+    val b = leg.points[j + 1]
+    val seg = distanceMeters(a, b)
+    val t = if (seg > 0) ((meters - run) / seg).coerceIn(0.0, 1.0) else 0.0
+    val elevation = if (a.elevationMeters != null && b.elevationMeters != null) a.elevationMeters + (b.elevationMeters - a.elevationMeters) * t else null
+    val p = GeoPoint(a.latitude + (b.latitude - a.latitude) * t, a.longitude + (b.longitude - a.longitude) * t, elevation)
+    // First part: points 0..j then p (index j + 1). Second: p then points j + 1.. (old index m is m - j).
+    val first = leg.copy(points = leg.points.subList(0, j + 1) + p, flags = leg.flags.mapNotNull { f ->
+        when {
+            f.from > j -> null
+            else -> f.copy(to = minOf(f.to, j + 1))
+        }
+    })
+    val second = leg.copy(points = listOf(p) + leg.points.subList(j + 1, leg.points.size), flags = leg.flags.mapNotNull { f ->
+        when {
+            f.to <= j -> null
+            else -> f.copy(from = maxOf(f.from - j, 0), to = f.to - j)
+        }
+    })
+    val newPoints = points.toMutableList().also { it.add(legIndex + 1, p) }
+    val newLegs = legs.toMutableList().also {
+        it[legIndex] = first
+        it.add(legIndex + 1, second)
+    }
+    return RouteDraft(newPoints, newLegs) to legIndex + 1
+}

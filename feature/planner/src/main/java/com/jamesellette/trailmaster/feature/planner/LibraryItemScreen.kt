@@ -68,6 +68,10 @@ const val LIBRARY_EXPORT_TAG = "library:export"
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 const val LIBRARY_EDIT_TAG = "library:edit"
 const val LIBRARY_MORE_TAG = "library:more"
+
+/** The picked day on the route page's map, and the rest of the route under it. */
+private const val DAY_COLOR = "#FF6D00"
+private const val DAY_OTHER_COLOR = "#90A4AE"
 const val LIBRARY_RENAME_TAG = "library:rename"
 const val LIBRARY_DUPLICATE_TAG = "library:duplicate"
 const val LIBRARY_REVERSE_TAG = "library:reverse"
@@ -86,6 +90,8 @@ fun LibraryItemScreen(
     val pace by viewModel.pace.collectAsStateWithLifecycle()
     val steepnessOn by viewModel.steepnessOn.collectAsStateWithLifecycle()
     val warnings by viewModel.warnings.collectAsStateWithLifecycle()
+    val days by viewModel.days.collectAsStateWithLifecycle()
+    var sharingDay by rememberSaveable { mutableStateOf<Int?>(null) }
     var cursor by remember { mutableStateOf<GeoPoint?>(null) }
     var menu by remember { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
@@ -135,13 +141,17 @@ fun LibraryItemScreen(
                 missing -> Text(stringResource(R.string.library_missing), modifier = Modifier.align(Alignment.Center))
                 it == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    val runs = (profile as? ProfileState.Loaded)?.takeIf { steepnessOn }?.let { p -> RouteStats.steepness(p.profile) }
+                    // A picked day (Session 17A): its own profile, stats and line.
+                    val day = days?.selected?.let { i -> days?.days?.getOrNull(i) }
+                    val shownProfile: ProfileState = day?.let { d -> d.profile?.let { ProfileState.Loaded(it) } ?: ProfileState.Unavailable } ?: profile
+                    val runs = (shownProfile as? ProfileState.Loaded)?.takeIf { steepnessOn }?.let { p -> RouteStats.steepness(p.profile) }
                     LinesPreviewMap(
                         lines = it.lines,
                         points = it.waypoints.map { w -> w.second },
                         layers = layers,
                         cursor = cursor,
-                        colored = runs?.map { r -> r.points to r.steepness.color },
+                        colored = runs?.map { r -> r.points to r.steepness.color }
+                            ?: day?.let { d -> it.lines.map { l -> l to DAY_OTHER_COLOR } + listOf(d.day.line to DAY_COLOR) },
                         warnings = warnings.orEmpty().map { w -> w.at },
                         modifier = Modifier.fillMaxWidth().height(260.dp),
                     )
@@ -152,17 +162,29 @@ fun LibraryItemScreen(
                         }
                         if (it.kind == LibraryKind.ROUTE) {
                             RouteStatsSection(
-                                lengthMeters = it.distanceMeters,
-                                profile = profile,
+                                lengthMeters = day?.day?.lengthMeters ?: it.distanceMeters,
+                                profile = shownProfile,
                                 pace = pace,
                                 onPace = viewModel::setPace,
                                 steepnessOn = steepnessOn,
                                 onSteepness = { on -> viewModel.steepnessOn.value = on },
                                 onCursor = { p -> cursor = p?.point },
                                 onRetry = viewModel::measureProfile,
-                                warnings = warnings,
+                                warnings = warnings.takeIf { day == null },
                                 onWarning = { w -> cursor = w.at },
                             )
+                            days?.let { d ->
+                                RouteDaysSection(
+                                    state = d,
+                                    pace = pace,
+                                    onSplit = viewModel::splitEvenly,
+                                    onEndAt = viewModel::endDayAt,
+                                    onJoin = viewModel::joinWithNext,
+                                    onClear = viewModel::clearDays,
+                                    onSelect = { i -> cursor = null; viewModel.selectDay(i) },
+                                    onShareDay = { i -> sharingDay = i },
+                                )
+                            }
                         } else FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                             StatTile(stringResource(R.string.library_stat_distance), units.distance(it.distanceMeters))
                             StatTile(stringResource(R.string.library_stat_ascent), units.elevation(it.ascentMeters))
@@ -187,6 +209,9 @@ fun LibraryItemScreen(
     val current = item
     if (exporting && current != null) {
         ExportSheet(title = current.name, onDismiss = { exporting = false }) { format -> viewModel.export(format) }
+    }
+    sharingDay?.let { i ->
+        ExportSheet(title = stringResource(R.string.day_heading, i + 1), onDismiss = { sharingDay = null }) { format -> viewModel.exportDay(i, format) }
     }
     if (renaming && current != null) {
         var name by rememberSaveable { mutableStateOf(current.name) }

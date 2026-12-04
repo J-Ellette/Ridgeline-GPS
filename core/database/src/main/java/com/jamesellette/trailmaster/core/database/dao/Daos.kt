@@ -464,7 +464,7 @@ interface PlaceDao {
 }
 
 /** One imported route with its waypoints, or one recording with its points. */
-data class ImportedRoute(val route: RouteEntity, val waypoints: List<WaypointEntity>)
+data class ImportedRoute(val route: RouteEntity, val waypoints: List<WaypointEntity>, val stages: List<StageEntity> = emptyList())
 data class ImportedRecording(val recording: RecordingEntity, val points: List<TrackPointEntity>)
 
 /**
@@ -478,6 +478,7 @@ abstract class ImportDao {
         routes.forEach { r ->
             val id = insertRoute(r.route)
             insertWaypoints(r.waypoints.map { it.copy(routeId = id) })
+            if (r.stages.isNotEmpty()) insertStages(r.stages.map { it.copy(routeId = id) })
         }
         recordings.forEach { r ->
             val id = insertRecording(r.recording)
@@ -496,6 +497,7 @@ abstract class ImportDao {
 
     @Insert protected abstract suspend fun insertRoute(route: RouteEntity): Long
     @Insert protected abstract suspend fun insertWaypoints(waypoints: List<WaypointEntity>)
+    @Insert protected abstract suspend fun insertStages(stages: List<StageEntity>)
     @Insert protected abstract suspend fun insertRecording(recording: RecordingEntity): Long
     @Insert protected abstract suspend fun insertTrackPoints(points: List<TrackPointEntity>)
     @Insert protected abstract suspend fun insertPlaces(places: List<PlaceEntity>)

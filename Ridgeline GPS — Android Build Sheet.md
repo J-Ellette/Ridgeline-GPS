@@ -45,6 +45,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 15B. Draw a route with a finger | ✅ Done (Dec 3, 2026), emulator-verified | A pencil button in the route editor turns on draw mode. A finger's line is cut into waypoints about 250 m apart; each stretch is routed and kept only where it follows the drawing (within 60 m), otherwise it stays as drawn. One undo removes a whole sketch. Also: states' trails download automatically where you browse. APK: `dist\session-15b-debug.apk`. |
 | 16A. Elevation profile and stats | ✅ Done (Dec 3, 2026), emulator-verified | Profile from the elevation tiles for every route (editor and route page) with scrubbing linked to the map; distance, climb, descent, high, low and moving time with Relaxed, Average or Brisk pace; steepness colouring on the maps and chart; rename, duplicate and reverse. Royal Arch: 3.65 mi and 1,521 ft out and back, within 5% of OnX but 9% above the common 1,400 ft. Warnings moved to 16B. APK: `dist\session-16a-debug.apk`. |
 | 16B. Difficult-section warnings | ✅ Done (Dec 3, 2026), emulator-verified | Scrambles (SAC T3+), via ferratas, faint paths and fords from BRouter's way tags (saved per leg, Room v13), very steep stretches from the profile and stream crossings from the POIs, listed with distances and marked on the map in the editor and on route pages. Bear Peak to South Boulder Peak lists the T3 section at 0.6 mi; the Boulder Creek Path lists none. APK: `dist\session-16b-debug.apk`. |
+| 17A. Multi-day stages and GPX | ✅ Done (Dec 3, 2026), emulator-verified | Days on route pages: even splits by moving time that snap to nearby campsites and shelters, or end a day at a listed stop; each day's stats, profile, night stop and water; days kept through edits. GPX/KML export with a track per day and night stops as waypoints, valid against the GPX 1.1 schema; re-imports as the same route, days and night stops. Share a single day. Alternates, mile markers and resupply moved to 17C. APK: `dist\session-17a-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1052,7 +1053,7 @@ Session 14 was split in two (Dec 2, 2026): 14A is files in and out; 14B is the i
 - **Deferred:** the Wanderer provider (optional) waits for the first real providers (Strava with Session 19's health features, or when a Wanderer server is available to test against). The framework is ready for it: a provider class, a `TermsCheck`, and binding it into the set.
 - **During testing:** the emulator showed "isn't responding" while the US trail rebuild was using the computer's CPU. The trace showed the app's main thread answering Android's own assist request, not stuck in app code.
 
-## Phase 4: Route planner (Sessions 15–17B, with 15B and 16A/B)
+## Phase 4: Route planner (Sessions 15–17C, with 15B, 16A/B and 17A–C)
 
 By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratch, offline if needed, and move it to any GPS device as GPX.
 
@@ -1272,20 +1273,51 @@ Split from Session 16 (Dec 3, 2026). **Status: ✅ Done (Dec 3, 2026), emulator-
 - **Panel size:** the editor's open stats panel got taller with the list, so it's now capped at 340 dp and scrolls.
 - **Name clash:** `Hazard` was already the name of the user hazard reports (Session 23), so this one is `RouteHazard`.
 
-### Session 17: Multi-day stages and GPX
+### Session 17A: Multi-day stages and GPX
 
 **Goal:** break a trek into days and share it with any device.
 
-- [ ] Split a route into stages at waypoints, campsites or shelters; per-stage stats and profile
-- [ ] Attach overnight stops (campsite, shelter, lodging POI) and water refills per stage
-- [ ] Alternate route segments (bad-weather or variant lines)
-- [ ] Stage-aware GPX and KML export with the Session 14 engine (one track per stage, overnight stops as waypoints), always free
-- [ ] Android share sheet for routes and stages
-- [ ] **Mile markers on long-distance routes** (added Dec 2): the route's own trail miles (PCT, AT, CDT) on the map, on stages and in search ("mile 702"), so hikers can use the same numbers as guidebooks and water reports
-- [ ] **Resupply and town info** (added Dec 2): for each road crossing on a long-distance route, the nearest post office, groceries, lodging and transport from the POIs, with distance off trail
+Split from Session 17 (Dec 3, 2026); alternates, mile markers and resupply are Session 17C. **Status: ✅ Done (Dec 3, 2026), emulator-verified.**
+
+- [x] Split a route into stages at waypoints, campsites or shelters; per-stage stats and profile
+- [x] Attach overnight stops (campsite, shelter, lodging POI) and water refills per stage
+- [x] Stage-aware GPX and KML export with the Session 14 engine (one track per stage, overnight stops as waypoints), always free
+- [x] Android share sheet for routes and stages
 
 **Delivers:** multi-day planning with GPX in and out.
 **Done when:** a GPX exported from the app opens correctly in another app or GPS unit, and re-imports unchanged.
+
+**Implementation notes:**
+
+- **Days section** on a route's page (`RouteDaysSection`):
+  - "2 days" to "5 days" split the route by moving time at the user's pace, each cut moved to a campsite, shelter or lodging within 1.5 km.
+  - "Show N stops near the route" lists those within 300 m, in order along the route; tapping one ends a day there.
+  - Each day shows distance, climb, time, its night stop and the water within 150 m, with distances into the day. "No water sources known" is in red.
+  - "Join with next day" removes a day end, and "One day" removes them all.
+  - Tapping a day shows it alone: orange on the map over the grey route, with its own stats and profile.
+- **Splitting:** a day can end anywhere. `RouteDraft.splitAt` adds a waypoint on the line, splitting that leg into two that keep their shape and Session 16B flags (unit-tested). Waypoints within 30 m are reused.
+- **Model:** `DayPlanning` (stages from day-end waypoints, even splits, locating POIs along the route) and `ElevationProfile.slice`.
+  - Days keep their name and night stop where they still end at the same place.
+  - The route editor keeps a route's days through edits the same way: before, saving from the editor dropped them.
+- **Export** (`routeFile`): a route with days is written as one track per day ("Day 1", "Day 2"…), each night's stop as a waypoint (`desc` "Night N"; `sym` Shelter, Lodging or Campground), and `ridgeline-days` in the GPX metadata keywords. KML puts it in the Document's ExtendedData. Other apps see ordinary tracks and waypoints.
+- **Import:** a GPX with that keyword and untimed tracks comes back as one route.
+  - **Days:** a waypoint at each day end, each day's line as its leg, and a stage per track.
+  - **Night stops:** each "Night N" waypoint is matched by name within 50 m to the downloaded campsite, shelter or lodging, and set as that day's stop again. The waypoints are also kept as places.
+- **Sharing:** Export already opens the Android share sheet (Session 14A). Each day also has "Share this day", for just that day's track and night stop.
+- **Route page line:** the page now takes its line from the route itself, not the export file, which has a track per day.
+
+**Build notes:**
+
+- **Checked on the emulator, with Royal Arch:**
+  - "2 days" ended Day 1 at Bluebell Shelter. Day 1 was 0.9 mi, 475 ft, 30 min, with one water source; Day 2 was 0.9 mi, 887 ft, 44 min. Together they match the whole route.
+  - Tapping Day 1 showed it alone on the map and in the stats.
+- **The exported GPX:**
+  - It has no errors against the official GPX 1.1 schema (topografix.com).
+  - gpxpy (a widely used GPX library, standing in for another app) reads the two day tracks (0.89 and 0.93 mi) and the shelter waypoint.
+- **Re-importing it** through "Open with" gave one route with the same geometry (identical encoded line), the same distance, three waypoints, the same two days and Bluebell Shelter as Day 1's stop.
+- **Not tested here:** opening it on a Garmin unit or in a third-party phone app, which is for the field-testing session (26).
+- **Seen once:** an "Open with" sent to the app while it was starting from cold opened Explore, not the import screen. It worked with the app already running. Check it on a phone.
+- **Import screen:** it describes the file as "2 tracks", not "a route with 2 days". Worth rewording later.
 
 ### Session 17B: Generate a Hike
 
@@ -1302,6 +1334,19 @@ Split from Session 16 (Dec 3, 2026). **Status: ✅ Done (Dec 3, 2026), emulator-
 
 **Delivers:** one-tap loop hikes of a chosen length.
 **Done when:** from a point in a city and a point near trails, the slider gives loops within ~10% of the chosen length that follow trails where they exist (from a street a short walk from a trail, a long enough loop goes to the trail and along it), with POIs along them, including in flight mode inside a downloaded area.
+
+### Session 17C: Long-distance extras
+
+**Goal:** plan long trails with the numbers and stops hikers use.
+
+Split from Session 17 (Dec 3, 2026).
+
+- [ ] Alternate route segments (bad-weather or variant lines)
+- [ ] **Mile markers on long-distance routes** (added Dec 2): the route's own trail miles (PCT, AT, CDT) on the map, on stages and in search ("mile 702"), so hikers can use the same numbers as guidebooks and water reports
+- [ ] **Resupply and town info** (added Dec 2): for each road crossing on a long-distance route, the nearest post office, groceries, lodging and transport from the POIs, with distance off trail
+
+**Delivers:** guidebook-style long-distance planning.
+**Done when:** the PCT shows a mile marker that matches a published waypoint's mile within 0.5 mi, and a road crossing lists the nearest town's post office and groceries.
 
 ## Phase 5: Tracking, health and safety (Sessions 18–23B)
 

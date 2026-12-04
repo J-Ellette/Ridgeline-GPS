@@ -162,6 +162,10 @@ class RouteEditorViewModel @Inject constructor(
     private var measuredLine: List<GeoPoint>? = null
     private val routeId: Long = savedState.get<Long>(ROUTE_ID_KEY) ?: 0L
     private var createdAt: Instant? = null
+
+    /** The route's days when it was opened, with where each ended (Session 17A), kept through edits. */
+    private var loadedStages: List<com.jamesellette.trailmaster.core.model.Stage> = emptyList()
+    private var stageEnds: Map<com.jamesellette.trailmaster.core.model.Stage, GeoPoint> = emptyMap()
     private val history = EditHistory(RouteDraft())
     /** Legs being routed, by their ends and mode (indexes shift as waypoints are added and deleted). */
     private val inFlight = HashMap<Triple<GeoPoint, GeoPoint, RoutingMode>, Job>()
@@ -182,6 +186,8 @@ class RouteEditorViewModel @Inject constructor(
                 val route = routes.observeRoute(routeId).first() ?: return@launch _state.update { it.copy(loaded = true) }
                 createdAt = route.createdAt
                 val draft = RouteDrafts.of(route)
+                loadedStages = route.stages
+                stageEnds = route.stages.mapNotNull { s -> draft.points.getOrNull(s.endWaypoint)?.let { s to it } }.toMap()
                 history.replace(draft)
                 val lastMode = draft.legs.lastOrNull()?.mode ?: route.routingMode
                 _state.update { it.copy(name = route.name, draft = draft, mode = lastMode, loaded = true) }
@@ -293,6 +299,7 @@ class RouteEditorViewModel @Inject constructor(
                     ascentMeters = up,
                     descentMeters = down,
                     waypoints = RouteDrafts.waypoints(draft),
+                    stages = keptStages(draft),
                     createdAt = createdAt ?: now,
                     updatedAt = now,
                 ),
@@ -302,6 +309,13 @@ class RouteEditorViewModel @Inject constructor(
     }
 
     private fun defaultName() = context.getString(R.string.editor_default_name)
+
+    /** The days the route had, ending at the same places if those waypoints are still there; others are dropped. */
+    private fun keptStages(draft: RouteDraft): List<com.jamesellette.trailmaster.core.model.Stage> {
+        if (loadedStages.size < 2) return emptyList()
+        val ends = loadedStages.sortedBy { it.order }.dropLast(1).mapNotNull { s -> stageEnds[s]?.let { draft.points.indexOf(it) }?.takeIf { it > 0 } }
+        return com.jamesellette.trailmaster.core.model.DayPlanning.stages(draft, ends, loadedStages, stageEnds)
+    }
 
     private fun edit(next: RouteDraft) {
         history.edit(next)

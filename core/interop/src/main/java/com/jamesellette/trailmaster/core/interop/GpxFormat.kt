@@ -24,11 +24,12 @@ internal object GpxFormat {
     fun read(input: InputStream): GeoFile {
         val h = Handler()
         Xml.parse(input, h)
-        return GeoFile(h.fileName, h.tracks, h.routes, h.waypoints)
+        return GeoFile(h.fileName, h.tracks, h.routes, h.waypoints, staged = h.staged)
     }
 
     private class Handler : PathHandler() {
         var fileName: String? = null
+        var staged = false
         val tracks = mutableListOf<Track>()
         val routes = mutableListOf<PlannedLine>()
         val waypoints = mutableListOf<FileWaypoint>()
@@ -80,6 +81,7 @@ internal object GpxFormat {
                 tag == "name" && parent == "rte" -> routeName = text
                 tag == "desc" && parent == "rte" -> routeDesc = text
                 tag == "name" && (parent == "metadata" || parent == "gpx") -> if (fileName == null) fileName = text.ifBlank { null }
+                tag == "keywords" && parent == "metadata" -> if (text.split(',').any { it.trim() == STAGED_KEYWORD }) staged = true
                 tag == "trkseg" -> if (segment.isNotEmpty()) segments += segment.toList()
                 tag == "trk" -> if (segments.isNotEmpty()) tracks += Track(trackName?.ifBlank { null }, segments.toList())
                 tag == "rte" -> if (routePoints.isNotEmpty()) routes += PlannedLine(routeName?.ifBlank { null }, routePoints.toList(), routeDesc?.ifBlank { null })
@@ -98,7 +100,12 @@ internal object GpxFormat {
                 """xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">""",
         )
         w.write("\n")
-        file.name?.let { w.write("<metadata>"); w.element("name", it); w.write("</metadata>\n") }
+        if (file.name != null || file.staged) {
+            w.write("<metadata>")
+            w.element("name", file.name)
+            if (file.staged) w.element("keywords", STAGED_KEYWORD)
+            w.write("</metadata>\n")
+        }
         for (p in file.waypoints) {
             w.write("""<wpt lat="${num(p.point.latitude)}" lon="${num(p.point.longitude)}">""")
             p.point.elevationMeters?.let { w.write("<ele>${num(it, 1)}</ele>") }
@@ -145,6 +152,9 @@ internal object GpxFormat {
         w.write("</gpx>\n")
         w.flush()
     }
+
+    /** Marks a file whose tracks are the days of one route (GPX's own metadata keywords, which other apps ignore). */
+    const val STAGED_KEYWORD = "ridgeline-days"
 
     /** Seven decimals (~1 cm) for coordinates, without a locale's comma. */
     internal fun num(v: Double, decimals: Int = 7): String =

@@ -22,6 +22,11 @@ data class GeoFile(
     val tracks: List<Track> = emptyList(),
     val routes: List<PlannedLine> = emptyList(),
     val waypoints: List<FileWaypoint> = emptyList(),
+    /**
+     * The tracks are the days of one multi-day route, written by Ridgeline GPS (Session 17A): other apps see
+     * a track per day, and our import puts them back together as one route with its days.
+     */
+    val staged: Boolean = false,
 ) {
     val isEmpty: Boolean get() = tracks.none { t -> t.segments.any { it.size >= 2 } } && routes.none { it.points.size >= 2 } && waypoints.isEmpty()
 }

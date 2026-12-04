@@ -34,6 +34,10 @@ data class ElevationProfile(val points: List<ProfilePoint>) {
         return ElevationProfile(points.asReversed().map { it.copy(distanceMeters = length - it.distanceMeters) })
     }
 
+    /** The stretch from [fromMeters] to [toMeters], with distances from its own start (a day of a route; Session 17A). */
+    fun slice(fromMeters: Double, toMeters: Double): ElevationProfile =
+        ElevationProfile(points.filter { it.distanceMeters >= fromMeters - 1e-6 && it.distanceMeters <= toMeters + 1e-6 }.map { it.copy(distanceMeters = it.distanceMeters - fromMeters) })
+
     /** The sample nearest [distanceMeters] along the line. */
     fun at(distanceMeters: Double): ProfilePoint? {
         if (points.isEmpty()) return null

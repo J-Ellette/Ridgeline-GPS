@@ -52,6 +52,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.map
+import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.DayPlanning
+import com.jamesellette.trailmaster.core.model.ElevationProfile
+import com.jamesellette.trailmaster.core.model.Poi
+import com.jamesellette.trailmaster.core.model.RouteDay
+import com.jamesellette.trailmaster.core.model.RouteDraft
+import com.jamesellette.trailmaster.core.model.splitAt
 import com.jamesellette.trailmaster.core.model.HikingPace
 import com.jamesellette.trailmaster.core.model.RouteDrafts
 import com.jamesellette.trailmaster.feature.map.ProfileState
@@ -88,6 +95,14 @@ data class LibraryItem(
 )
 
 enum class LibraryKind { ROUTE, RECORDING }
+
+/** A day of a multi-day route with its own profile, overnight stop and water (with distances into the day). */
+data class DayInfo(val day: RouteDay, val profile: ElevationProfile?, val overnight: Poi?, val water: List<Pair<Poi, Double>>)
+
+/** A campsite, shelter or lodging near the route where a day could end. */
+data class StopCandidate(val poi: Poi, val alongMeters: Double, val offMeters: Double)
+
+data class DaysState(val days: List<DayInfo>, val candidates: List<StopCandidate>, val selected: Int? = null)
 
 @HiltViewModel
 class LibraryItemViewModel @Inject constructor(
@@ -144,7 +159,127 @@ class LibraryItemViewModel @Inject constructor(
                     val draft = RouteDrafts.of(it)
                     com.jamesellette.trailmaster.core.model.RouteWarnings.find(draft, measured, streamCrossingsNear(pois, draft.line))
                 }
+                measuredProfile = measured
+                refreshDays()
             }
+        }
+    }
+
+    // --- Days of a multi-day route (Session 17A) ---
+
+    private var measuredProfile: ElevationProfile? = null
+    private val _days = MutableStateFlow<DaysState?>(null)
+
+    /** The route's days and the overnight stops near it; null for a recording or until worked out. */
+    val days: StateFlow<DaysState?> = _days.asStateFlow()
+
+    /** Works out the days, their stops and water, and the stops along the route. */
+    private suspend fun refreshDays() {
+        val route = routes.observeRoute(id).first() ?: return
+        val draft = RouteDrafts.of(route)
+        val line = draft.line
+        if (line.size < 2) return
+        val along = DayPlanning.cumulative(line)
+        val box = BoundingBox.of(line) ?: return
+        val pad = 0.004
+        val nearby = runCatching {
+            pois.poisInArea(BoundingBox(box.south - pad, box.west - pad, box.north + pad, box.east + pad), DayPlanning.OVERNIGHT + DayPlanning.WATER).first()
+        }.getOrDefault(emptyList())
+        val located = nearby.mapNotNull { p -> DayPlanning.locate(line, along, p.point)?.let { p to it } }
+        val candidates = located.filter { (p, at) -> p.category in DayPlanning.OVERNIGHT && at.offMeters <= DayPlanning.STOP_METERS }
+            .map { (p, at) -> StopCandidate(p, at.alongMeters, at.offMeters) }
+            .sortedBy { it.alongMeters }
+        val water = located.filter { (p, at) -> p.category in DayPlanning.WATER && at.offMeters <= DayPlanning.WATER_METERS }
+        val stops = nearby.associateBy { it.id }
+        val profile = measuredProfile
+        val days = DayPlanning.days(draft, route.stages).map { d ->
+            DayInfo(
+                day = d,
+                profile = profile?.slice(d.fromMeters, d.toMeters)?.takeIf { it.points.size >= 2 },
+                overnight = d.stage.overnightPoiId?.let { stops[it] },
+                water = water.filter { (_, at) -> at.alongMeters >= d.fromMeters && at.alongMeters <= d.toMeters }
+                    .map { (p, at) -> p to at.alongMeters - d.fromMeters }
+                    .sortedBy { it.second },
+            )
+        }
+        _days.value = DaysState(days, candidates, _days.value?.selected?.takeIf { it in days.indices })
+    }
+
+    /** One day as a file to share: its line as a track, and its night stop as a waypoint. */
+    suspend fun exportDay(index: Int, format: GeoFormat): File? {
+        val info = _days.value?.days?.getOrNull(index) ?: return null
+        val name = (_item.value?.name ?: "Route") + " - Day " + info.day.number
+        val night = info.overnight?.let { listOf(com.jamesellette.trailmaster.core.interop.FileWaypoint(it.name, it.point, "Night ${info.day.number}")) }.orEmpty()
+        val file = GeoFile(
+            name,
+            tracks = listOf(com.jamesellette.trailmaster.core.interop.Track(name, listOf(info.day.line.map { com.jamesellette.trailmaster.core.interop.TrackPoint(it) }))),
+            waypoints = night,
+        )
+        return exports.write(file, format, name)
+    }
+
+    /** Shows one day on the map and in the stats (null: the whole route). */
+    fun selectDay(index: Int?) {
+        _days.value = _days.value?.copy(selected = index)
+    }
+
+    /** Splits the route into [count] days of about the same moving time, ending at a nearby stop where there is one. */
+    fun splitEvenly(count: Int) = editDays { route, draft ->
+        val stops = _days.value?.candidates.orEmpty()
+        val cuts = DayPlanning.evenSplits(draft.lengthMeters, measuredProfile, pace.value, count, stops.map { it.alongMeters })
+        var d = draft
+        val ends = mutableListOf<Int>()
+        val nights = HashMap<GeoPoint, String>()
+        for (cut in cuts) {
+            val (next, index) = d.splitAt(cut)
+            d = next
+            ends += index
+            stops.firstOrNull { kotlin.math.abs(it.alongMeters - cut) < 1.0 }?.let { nights[d.points[index]] = it.poi.id }
+        }
+        Triple(d, ends, nights)
+    }
+
+    /** Ends a day at [stop] (adding a waypoint there if needed), keeping the other day ends. */
+    fun endDayAt(stop: StopCandidate) = editDays { route, draft ->
+        val keep = route.stages.dropLast(1).mapNotNull { draft.points.getOrNull(it.endWaypoint) }
+        val (d, index) = draft.splitAt(stop.alongMeters)
+        val ends = keep.map { d.points.indexOf(it) }.filter { it >= 0 } + index
+        Triple(d, ends, mapOf(d.points[index] to stop.poi.id))
+    }
+
+    /** Joins day [index] with the next one. */
+    fun joinWithNext(index: Int) = editDays { route, draft ->
+        val stages = route.stages.sortedBy { it.order }
+        val ends = stages.dropLast(1).filterIndexed { i, _ -> i != index }.map { it.endWaypoint }
+        Triple(draft, ends, emptyMap())
+    }
+
+    /** Back to a single day. */
+    fun clearDays() = editDays { _, draft -> Triple(draft, emptyList(), emptyMap()) }
+
+    /**
+     * Applies a change to the days: [change] returns the (possibly split) draft, the waypoints where days
+     * end and overnight stops to set by end point. Days that still end where they did keep their name and stop.
+     */
+    private fun editDays(change: (Route, RouteDraft) -> Triple<RouteDraft, List<Int>, Map<GeoPoint, String>>) {
+        viewModelScope.launch {
+            val route = routes.observeRoute(id).first() ?: return@launch
+            val before = RouteDrafts.of(route)
+            val (draft, ends, nights) = change(route, before)
+            val endPoints = route.stages.mapNotNull { s -> before.points.getOrNull(s.endWaypoint)?.let { s to it } }.toMap()
+            val stages = DayPlanning.stages(draft, ends, route.stages, endPoints).map { s ->
+                nights[draft.points[s.endWaypoint]]?.let { s.copy(overnightPoiId = it) } ?: s
+            }
+            routes.save(
+                route.copy(
+                    geometry = draft.line,
+                    waypoints = RouteDrafts.waypoints(draft),
+                    stages = stages,
+                    updatedAt = Instant.now(),
+                ),
+            )
+            _days.value = _days.value?.copy(selected = null)
+            refreshDays()
         }
     }
 
@@ -220,7 +355,8 @@ class LibraryItemViewModel @Inject constructor(
                 kind = kind,
                 id = id,
                 name = file.name ?: "",
-                lines = file.routes.map { it.points } + file.tracks.flatMap { t -> t.segments.map { seg -> seg.map { it.point } } },
+                lines = route?.let { listOf(it.geometry) }
+                    ?: (file.routes.map { it.points } + file.tracks.flatMap { t -> t.segments.map { seg -> seg.map { it.point } } }),
                 waypoints = file.waypoints.map { it.name to it.point },
                 distanceMeters = route?.distanceMeters ?: recording?.distanceMeters ?: 0.0,
                 ascentMeters = route?.ascentMeters ?: recording?.ascentMeters ?: 0.0,

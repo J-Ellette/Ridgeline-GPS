@@ -219,4 +219,45 @@ class RoutePlanningTest {
         val moved = draft.move(1, c)
         assertSame(moved, moved.withFreehandLeg(0, a, b, listOf(a, bend, b)))
     }
+
+    /** Points every 100 m north, as one routed leg with a scramble over points 3..6. */
+    private fun longLeg() = PlannedLeg(
+        RoutingMode.SNAP_TO_TRAILS,
+        (0..10).map { GeoPoint(40.0 + it * 100.0 / 111_320.0, -105.3, 2000.0 + it) },
+        LegSource.ROUTED,
+        listOf(LegFlag(RouteHazard.SCRAMBLE, 3, 6, 3)),
+    )
+
+    @Test
+    fun splittingALegKeepsItsShapeAndFlags() {
+        val leg = longLeg()
+        val draft = RouteDraft(listOf(leg.points.first(), leg.points.last()), listOf(leg))
+        val (split, index) = draft.splitAt(450.0)
+        assertEquals(1, index)
+        assertEquals(3, split.points.size)
+        assertEquals(2, split.legs.size)
+        // The same line and length, with a waypoint 450 m along it.
+        assertEquals(draft.lengthMeters, split.lengthMeters, 0.01)
+        assertEquals(450.0, split.waypointMeters[1], 0.5)
+        assertEquals(2004.5, split.points[1].elevationMeters!!, 0.01)
+        assertEquals(listOf(LegSource.ROUTED, LegSource.ROUTED), split.legs.map { it.source })
+        // The scramble (points 3..6) is cut at the new waypoint: 3..5 (p) on the first leg, 0..2 on the second.
+        assertEquals(listOf(LegFlag(RouteHazard.SCRAMBLE, 3, 5, 3)), split.legs[0].flags)
+        assertEquals(listOf(LegFlag(RouteHazard.SCRAMBLE, 0, 2, 3)), split.legs[1].flags)
+        // The warnings find it in the same place as before.
+        val before = RouteWarnings.find(draft, null, emptyList()).single()
+        val after = RouteWarnings.find(split, null, emptyList()).single()
+        assertEquals(before.fromMeters, after.fromMeters, 0.5)
+        assertEquals(before.toMeters, after.toMeters, 0.5)
+    }
+
+    @Test
+    fun splittingNearAWaypointUsesIt() {
+        val leg = longLeg()
+        val (split, _) = RouteDraft(listOf(leg.points.first(), leg.points.last()), listOf(leg)).splitAt(500.0)
+        val (again, index) = split.splitAt(515.0)
+        assertSame(split, again)
+        assertEquals(1, index)
+        assertEquals(split.legs[0].points + split.legs[1].points.drop(1), split.lineBetween(0, 2))
+    }
 }
