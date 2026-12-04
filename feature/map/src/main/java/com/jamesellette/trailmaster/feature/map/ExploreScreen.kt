@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.map
 
+import com.jamesellette.trailmaster.core.model.GeoPoint
 import android.widget.Toast
 import android.provider.OpenableColumns
 import android.Manifest
@@ -112,6 +113,8 @@ internal fun Context.locationAccess(): LocationAccess = when {
 
 @Composable
 fun ExploreScreen(
+    /** Generate a Hike from a point (Session 17B): a long-press on the map, or a POI's sheet. */
+    onGenerateHike: (GeoPoint) -> Unit = {},
     onOpen3D: (CameraSnapshot) -> Unit,
     onDownloadArea: () -> Unit,
     onOpenTrail: (String) -> Unit,
@@ -294,6 +297,10 @@ fun ExploreScreen(
                     selected != null -> viewModel.select(null)
                 }
                 id != null
+            },
+            onLongPress = { p ->
+                controller.geoPoint(p)?.let(onGenerateHike)
+                true
             },
             modifier = Modifier.fillMaxSize(),
         )
@@ -492,6 +499,10 @@ fun ExploreScreen(
             gaugeStatus = gaugeStatus,
             onRefreshGauge = { viewModel.refreshGauge(poi) },
             onDismiss = { viewModel.selectPoi(null) },
+            onGenerateHike = {
+                viewModel.selectPoi(null)
+                onGenerateHike(poi.point)
+            },
         )
     }
 

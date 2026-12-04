@@ -92,6 +92,7 @@ const val TRAIL_DIRECTIONS_TAG = "trail:directions"
 const val TRAIL_FLYOVER_TAG = "trail:flyover"
 const val TRAIL_PROFILE_TAG = PROFILE_CHART_TAG
 const val TRAIL_EXPORT_TAG = "trail:export"
+const val TRAIL_LOOP_TAG = "trail:loop"
 const val TRAIL_PART_OF_TAG = "trail:partOf"
 
 /**
@@ -108,6 +109,8 @@ fun TrailScreen(
     onOpenOffline: () -> Unit,
     onFlyover: (Trail) -> Unit,
     onOpenRoute: (String) -> Unit = {},
+    /** Generate a Hike from the trail's start (Session 17B). */
+    onGenerateHike: (com.jamesellette.trailmaster.core.model.GeoPoint) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: TrailViewModel = hiltViewModel(),
 ) {
@@ -134,7 +137,7 @@ fun TrailScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.align(Alignment.Center).padding(Spacing.xl),
                 )
-                is TrailState.Loaded -> TrailPage(s.trail, viewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute)
+                is TrailState.Loaded -> TrailPage(s.trail, viewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute, onGenerateHike)
             }
         }
     }
@@ -148,6 +151,7 @@ private fun TrailPage(
     onOpenOffline: () -> Unit,
     onFlyover: (Trail) -> Unit,
     onOpenRoute: (String) -> Unit,
+    onGenerateHike: (com.jamesellette.trailmaster.core.model.GeoPoint) -> Unit,
 ) {
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     val profile by viewModel.profile.collectAsStateWithLifecycle()
@@ -200,6 +204,7 @@ private fun TrailPage(
                 onDirections = { openDirections(context, trail) },
                 onFlyover = { onFlyover(trail) },
                 onExport = { exporting = true },
+                onLoop = { onGenerateHike(trail.start) },
             )
         }
         item { HikeStats(trail, (profile as? ProfileState.Loaded)?.profile?.maxElevation) }
@@ -246,6 +251,7 @@ private fun Actions(
     onDirections: () -> Unit,
     onFlyover: () -> Unit,
     onExport: () -> Unit,
+    onLoop: () -> Unit,
 ) {
     FlowRow(
         Modifier
@@ -282,6 +288,7 @@ private fun Actions(
         ActionButton(R.drawable.ic_directions, stringResource(R.string.trail_directions), selected = false, onClick = onDirections, tag = TRAIL_DIRECTIONS_TAG)
         ActionButton(MapR.drawable.ic_terrain, stringResource(R.string.trail_flyover), selected = false, onClick = onFlyover, tag = TRAIL_FLYOVER_TAG)
         ActionButton(R.drawable.ic_open_in_new, stringResource(R.string.trail_export), selected = false, onClick = onExport, tag = TRAIL_EXPORT_TAG)
+        ActionButton(MapR.drawable.ic_replay, stringResource(R.string.trail_loop), selected = false, onClick = onLoop, tag = TRAIL_LOOP_TAG)
     }
 }
 

@@ -45,14 +45,21 @@ object DayPlanning {
             val d = Sketches.distanceToLine(p, listOf(line[i], line[i + 1]))
             if (d < best) {
                 best = d
-                val seg = along[i + 1] - along[i]
-                // Along the segment by the share of the way from its start (good enough at these scales).
-                val fromStart = distanceMeters(line[i], p)
-                val fromEnd = distanceMeters(line[i + 1], p)
-                bestAlong = along[i] + if (fromStart + fromEnd > 0) seg * fromStart / (fromStart + fromEnd) else 0.0
+                bestAlong = along[i] + (along[i + 1] - along[i]) * projection(p, line[i], line[i + 1])
             }
         }
         return OnRoute(best, bestAlong)
+    }
+
+    /** How far along the segment [a]-[b] the point nearest [p] is, 0 to 1, on a local flat projection. */
+    private fun projection(p: GeoPoint, a: GeoPoint, b: GeoPoint): Double {
+        val k = kotlin.math.cos(Math.toRadians(p.latitude))
+        val ax = (a.longitude - p.longitude) * k
+        val ay = a.latitude - p.latitude
+        val dx = (b.longitude - a.longitude) * k
+        val dy = b.latitude - a.latitude
+        val len2 = dx * dx + dy * dy
+        return if (len2 == 0.0) 0.0 else (-(ax * dx + ay * dy) / len2).coerceIn(0.0, 1.0)
     }
 
     /** Cumulative distances along [line]. */

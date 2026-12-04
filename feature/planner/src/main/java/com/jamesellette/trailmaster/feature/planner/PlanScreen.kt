@@ -62,6 +62,7 @@ fun libraryRowTag(kind: String, id: Long) = "plan:$kind:$id"
  * The Plan tab: your routes, recordings and places, with importing files from other apps. (The route
  * editor arrives in Session 15.)
  */
+const val PLAN_GENERATE_TAG = "plan:generate"
 const val PLAN_NEW_ROUTE_TAG = "plan:new-route"
 
 @Composable
@@ -72,6 +73,7 @@ fun PlanScreen(
     onSwitchingGuide: () -> Unit,
     modifier: Modifier = Modifier,
     onNewRoute: () -> Unit = {},
+    onGenerateHike: () -> Unit = {},
     viewModel: PlanViewModel = hiltViewModel(),
 ) {
     val routes by viewModel.routes.collectAsStateWithLifecycle()
@@ -95,6 +97,12 @@ fun PlanScreen(
             FilledTonalButton(onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.testTag(PLAN_IMPORT_TAG)) {
                 Text(stringResource(R.string.library_import))
             }
+        }
+        FilledTonalButton(
+            onClick = onGenerateHike,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l).testTag(PLAN_GENERATE_TAG),
+        ) {
+            Text(stringResource(R.string.generate_open))
         }
         TextButton(onClick = onSwitchingGuide, modifier = Modifier.padding(horizontal = Spacing.s)) { Text(stringResource(R.string.library_switching)) }
         PrimaryTabRow(selectedTabIndex = tab) {

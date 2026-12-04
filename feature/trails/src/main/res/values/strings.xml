@@ -99,4 +99,5 @@
     <string name="route_profile_stage">Elevation: stage %1$d</string>
     <string name="route_credit">Route © OpenStreetMap contributors, under the Open Database License. Sections from OpenStreetMap\'s route relations; elevation from USGS 3DEP via AWS Terrain Tiles.</string>
     <string name="route_section_gap">%1$s gap before this section in the map data</string>
+    <string name="trail_loop">Loop</string>
 </resources>

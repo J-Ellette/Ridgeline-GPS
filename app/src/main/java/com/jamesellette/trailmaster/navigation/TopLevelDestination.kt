@@ -42,6 +42,9 @@ import kotlinx.serialization.Serializable
 /** Importing a GPS file from another app ([uri] from "Open with", the share sheet or the file picker). */
 @Serializable data class ImportRoute(val uri: String)
 
+/** Generate a Hike (Session 17B) from a point; without one (the defaults, out of range) from the user's location. */
+@Serializable data class GenerateHikeRoute(val lat: Double = 999.0, val lon: Double = 999.0)
+
 /** A saved route or recording in the Plan tab's library ([kind] is ROUTE or RECORDING). */
 @Serializable data class LibraryItemRoute(val kind: String, val id: Long)
 

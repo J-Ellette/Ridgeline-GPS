@@ -46,6 +46,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 16A. Elevation profile and stats | ✅ Done (Dec 3, 2026), emulator-verified | Profile from the elevation tiles for every route (editor and route page) with scrubbing linked to the map; distance, climb, descent, high, low and moving time with Relaxed, Average or Brisk pace; steepness colouring on the maps and chart; rename, duplicate and reverse. Royal Arch: 3.65 mi and 1,521 ft out and back, within 5% of OnX but 9% above the common 1,400 ft. Warnings moved to 16B. APK: `dist\session-16a-debug.apk`. |
 | 16B. Difficult-section warnings | ✅ Done (Dec 3, 2026), emulator-verified | Scrambles (SAC T3+), via ferratas, faint paths and fords from BRouter's way tags (saved per leg, Room v13), very steep stretches from the profile and stream crossings from the POIs, listed with distances and marked on the map in the editor and on route pages. Bear Peak to South Boulder Peak lists the T3 section at 0.6 mi; the Boulder Creek Path lists none. APK: `dist\session-16b-debug.apk`. |
 | 17A. Multi-day stages and GPX | ✅ Done (Dec 3, 2026), emulator-verified | Days on route pages: even splits by moving time that snap to nearby campsites and shelters, or end a day at a listed stop; each day's stats, profile, night stop and water; days kept through edits. GPX/KML export with a track per day and night stops as waypoints, valid against the GPX 1.1 schema; re-imports as the same route, days and night stops. Share a single day. Alternates, mile markers and resupply moved to 17C. APK: `dist\session-17a-debug.apk`. |
+| 17B. Generate a Hike | ✅ Done (Dec 3, 2026), emulator-verified | Loops of a chosen length (slider, 1–25 mi) from my location, a long-press, a POI or a trail page, from our own loop builder on the Session 15 router: a trail in reach is walked to and followed, otherwise a neighbourhood loop, within 10%. Try another, hiking or walking, profile, stats and POIs along; saves as a route. Works offline in downloaded areas. Running and stroller profiles and town POIs deferred. APK: `dist\session-17b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1321,19 +1322,65 @@ Split from Session 17 (Dec 3, 2026); alternates, mile markers and resupply are S
 
 ### Session 17B: Generate a Hike
 
-**Goal:** a ready-made loop of the length you want, from where you are, in two taps. (Requested Dec 2; like Mapy.com's "Nearby trips".)
+**Goal:** a ready-made loop of the length you want, from where you are, in two taps. (Requested Dec 2; like Mapy.com's "Nearby trips".) **Status: ✅ Done (Dec 3, 2026), emulator-verified; running and stroller profiles and everyday town POIs are deferred (see below).**
 
-- [ ] "Generate a Hike" from the Explore menu, a POI's sheet, a trail page and a long-press on the map: start from my location, a search result or a point picked on the map
-- [ ] A length slider (e.g. 1 to 25 mi, in the user's units) that rebuilds the loop as it moves, showing length and estimated time at each end of the slider and for the current loop
-- [ ] Loops built by the Session 15 router (BRouter round trips), preferring trails, paths and quiet roads near trails, and roads where there's nothing else; several different loops for the same length ("Try another")
-- [ ] **Reach a trail when one is in walking distance** (added Dec 3): whenever a trail is within reach for the chosen length, the loop always tries to walk there, follow the trail, and come back (e.g. a 4 mi loop from home with a trail 0.8 mi away: 0.8 mi there, a stretch of the trail, and back); the trail section counts toward the length, and the loop's card says which trail it uses. Only when no trail fits the length does it make a normal neighbourhood walk.
-- [ ] Activity modes sharing the same tool: hiking first; walking, running and strollers (no steps, smooth surfaces) as profiles
-- [ ] The loop's elevation profile and stats (Session 16), and the POIs along it: the Session 13 hiker POIs plus everyday ones for town walks (parks, playgrounds and sports grounds, cafés and shops, bus stops, toilets), shown on the map and in a list by distance along the loop
-- [ ] Adjust it: drag the line to add a via point and the loop re-routes
-- [ ] Save it as a route (Plan tab), share it, download its corridor for offline (Session 8), or start following it (Session 20); works offline where the routing data is downloaded
+- [x] "Generate a Hike" from the Plan tab, a long-press on the Explore map, a POI's sheet ("Loop from here") and a trail page ("Loop"): start from my location, or the point pressed. A search result works through its map position (search, then long-press).
+- [x] A length slider (1 to 25 mi, or 2 to 40 km), showing length and estimated time at each end and the current loop's stats. The loop is rebuilt when the slider is let go, not while it moves, since each loop is several routed legs.
+- [x] Loops built by the Session 15 router, preferring trails, paths and quiet roads, and roads where there's nothing else; several different loops for the same length ("Try another")
+- [x] **Reach a trail when one is in walking distance** (added Dec 3): whenever a trail is within reach for the chosen length, the loop always tries to walk there, follow the trail, and come back. The trail section counts toward the length, and the screen says which trail it uses ("Walks to the Flagstaff Trail and follows it for 3.4 mi"). Only when no trail loop fits the length does it make a neighbourhood walk.
+- [x] Activity modes sharing the same tool: hiking (trails) and walking (roads and tracks). **Deferred:** running and strollers (no steps, smooth surfaces) need their own BRouter profiles; add them with the Session 25 profile work or on request.
+- [x] The loop's elevation profile and stats (Session 16) and the Session 13 hiker POIs along it, in a list by distance along the loop. **Deferred:** everyday POIs for town walks (parks, playgrounds, cafés, shops, bus stops) aren't in our POI files; that's a trail-pipeline addition (Session 13's `pois.py`).
+- [x] Adjust it: saved as a route, it opens in the editor (Session 15), where the line can be dragged and re-routed
+- [x] Save it as a route (Plan tab), share it, download its corridor for offline (Session 8), all from the route page it opens on; works offline where the routing data is downloaded. Starting to follow it is Session 20.
 
 **Delivers:** one-tap loop hikes of a chosen length.
 **Done when:** from a point in a city and a point near trails, the slider gives loops within ~10% of the chosen length that follow trails where they exist (from a street a short walk from a trail, a long enough loop goes to the trail and along it), with POIs along them, including in flight mode inside a downloaded area.
+
+**Implementation notes:**
+
+- **Always a loop** (reworked Dec 3 after the first try): every hike starts and ends at the same point and comes home a different way.
+  - **First version:** it ran out to a trail's end and back along the same path, so a longer slider setting only added more back-and-forth along the same trail. The distance changed but the line on the map didn't.
+  - **Now:** the loop follows the trail one way only, never turning back along it, and returns through a via point pushed out to one side.
+  - **Closing:** the line is joined to the exact start, so it visibly closes there.
+- **Our own loop builder** (`LoopGenerator` in `:core:data`), not BRouter's round-trip mode. That mode only puts points on a circle, with no length control and no way to aim for a trail. Ours routes each leg with the same `RoutePlanner` as the editor.
+- **Trail loops:**
+  - Downloaded trails whose nearest point is within 30% of the loop's length are candidates, nearest first.
+  - The loop goes start, the nearest point of the trail, along the trail one way (a point every 500 m, stopping at its end), a via point to one side of the way home, then the start.
+  - It lengthens with more trail first, then a wider way home, and shortens the other way round, up to 6 tries.
+  - Each trail is tried each way along it and with the way home on each side; "Try another" steps through these.
+- **Loops on the paths around:** four points on a circle through the start, its centre on a different bearing per attempt (the golden angle). The circle is resized by narrowing in between the last size that came out too short and the last too long (up to 8 tries), because the routed length jumps as the circle crosses onto other paths.
+- **Retracing:** each loop is scored by `LoopPlanning.retraced`, the share of its length that runs back over itself (an out-and-back scores about 1, a clean ring 0). A loop retracing more than 25% is passed over; the screen notes it if over 5%.
+- **Dead ends:** `LoopPlanning.trimSpurs` removes the dead-end spurs where a waypoint landed at the end of a path, so the route went in and straight back out. Both legs are cut back to where they part.
+- **Choosing:** the first loop within 10% of the length that retraces no more than 25% is shown. Trails are tried first, then up to three circles; if none qualifies, the best by length error plus retracing.
+- **Pure geometry** in `LoopPlanning` (`:core:model`, unit-tested): destination, bearing, circle, trails within reach, one-way walks along a trail, the way-home via point, retracing, spur trimming and closing at the start. `DayPlanning.locate` now projects onto the segment properly, which also makes 17A's stop and water distances exact.
+- **The screen** says "Building a loop of about 8 mi…" while it works, greying the last loop's summary, so it's clear the map will change.
+- **Routing data:** missing data downloads by itself with a signal, as in the editor. Without one, the screen says to download the area in the Offline tab.
+- **Saving:** names the route "Flagstaff Trail loop (4.0 mi)" or "Loop (4.0 mi)" and opens its page.
+
+**Build notes:**
+
+- **Checked on the emulator after the rework**, each loop closing at its start:
+
+  | Start | Asked | Got | The loop |
+  |---|---|---|---|
+  | Chautauqua | 2 mi | 2.1 mi | A ring on the paths around |
+  | Chautauqua | 4 mi | 3.8 mi | Out along the Flagstaff Trail for 1.5 mi, home another way |
+  | Chautauqua | 6 mi | 6.1 mi | The Flagstaff Trail, a wider way home |
+  | Chautauqua | 8 mi | 7.5 mi | Over Green Mountain, with no retracing |
+  | Chautauqua | 12 mi | 11.6 mi | Round Green Mountain and Table Mountain |
+  | Chautauqua | 16 mi | 17.0 mi | Up past Mount Sanitas and through town |
+  | Downtown Wichita | 4 mi | 3.9 mi | The Wichita Bike Path, home by streets |
+  | Downtown Wichita | 8 mi | 7.6 mi | The Wichita Bike Path, home by streets |
+
+  Each length gave a visibly different loop.
+- **Before the rework:**
+  - **Flight mode:** in Wichita, "Try another" made a loop from the downloaded routing data.
+  - **POIs:** the Boulder loop listed its trailheads and Stone Shelter by distance along it.
+  - **Saving** opened "Flagstaff Trail loop (4.0 mi)" as a route.
+  - The rework changed only how loops are shaped, not those paths.
+- **Tuning along the way:**
+  - A trail loop was first accepted up to 25% off (4.7 mi for 4 mi); it now needs 10%.
+  - A 12 mi loop first came out 13.6 mi until the circle's resizing narrowed in properly.
 
 ### Session 17C: Long-distance extras
 

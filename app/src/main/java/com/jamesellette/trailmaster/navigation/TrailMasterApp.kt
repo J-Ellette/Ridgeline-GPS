@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.navigation
 
+import com.jamesellette.trailmaster.feature.planner.GenerateHikeScreen
 import com.jamesellette.trailmaster.feature.planner.RouteEditorScreen
 import com.jamesellette.trailmaster.feature.profile.ConnectedAppsScreen
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -93,14 +94,25 @@ fun TrailMasterApp(
         ) {
             composable<ExploreRoute> {
                 ExploreScreen(
+                    onGenerateHike = { navController.navigate(GenerateHikeRoute(it.latitude, it.longitude)) },
                     onOpen3D = { navController.navigate(Terrain3DRoute(it.lat, it.lon, it.zoom, it.bearing)) },
                     onDownloadArea = { navController.navigate(OfflineNewRoute) },
                     onOpenTrail = { navController.navigate(TrailRoute(it)) },
                     onOpenRoute = { navController.navigate(RoutePageRoute(it)) },
                 )
             }
+            composable<GenerateHikeRoute> {
+                GenerateHikeScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { id ->
+                        navController.popBackStack()
+                        navController.navigate(LibraryItemRoute("ROUTE", id)) { launchSingleTop = true }
+                    },
+                )
+            }
             composable<TrailRoute> {
                 TrailScreen(
+                    onGenerateHike = { navController.navigate(GenerateHikeRoute(it.latitude, it.longitude)) },
                     onBack = { navController.popBackStack() },
                     onDownload = { navController.navigate(OfflineNewRoute) },
                     onOpenOffline = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == OfflineRoute }) },
@@ -150,6 +162,7 @@ fun TrailMasterApp(
                     onOpenRecording = { navController.navigate(LibraryItemRoute("RECORDING", it)) },
                     onSwitchingGuide = { navController.navigate(SwitchingGuideRoute) },
                     onNewRoute = { navController.navigate(RouteEditorRoute()) },
+                    onGenerateHike = { navController.navigate(GenerateHikeRoute()) },
                 )
             }
             composable<ImportRoute> {

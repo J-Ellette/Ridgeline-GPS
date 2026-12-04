@@ -252,4 +252,5 @@
     <string name="warning_ford">Ford: wade across</string>
     <string name="warning_steep">Very steep, up to %1$d%%</string>
     <string name="warning_crossing">Stream crossing</string>
+    <string name="poi_generate_hike">Loop from here</string>
 </resources>

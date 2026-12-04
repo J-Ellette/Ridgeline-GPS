@@ -157,4 +157,27 @@
     <string name="stop_campsite">campsite</string>
     <string name="stop_shelter">shelter</string>
     <string name="stop_lodging">lodging</string>
+    <!-- Generate a Hike (Session 17B) -->
+    <string name="generate_title">Generate a hike</string>
+    <string name="generate_open">Generate a hike</string>
+    <string name="generate_no_start">Your location isn\'t known yet. Long-press a point on the Explore map, or open a trail or place, and choose Generate a hike from there.</string>
+    <string name="generate_hiking">Hiking</string>
+    <string name="generate_walking">Walking</string>
+    <string name="generate_length">A loop of about %1$s</string>
+    <string name="generate_end">%1$s · %2$s</string>
+    <string name="generate_downloading">Getting the routing data for this area…</string>
+    <string name="generate_missing_offline">The routing data for this area isn\'t on your phone, and there\'s no signal to get it. Download the area in the Offline tab to make loops here with no signal.</string>
+    <string name="generate_failed">Couldn\'t make a loop of this length from here. Try another length, or another start.</string>
+    <string name="generate_retry">Try again</string>
+    <string name="generate_uses_trail">Walks to the %1$s, follows it for %2$s, and comes back another way.</string>
+    <string name="generate_building">Building a loop of about %1$s…</string>
+    <string name="generate_retraced">About %1$d%% of the way comes back along the same paths.</string>
+    <string name="generate_neighbourhood">A loop on the paths around here (no single trail fits this length).</string>
+    <string name="generate_another">Try another</string>
+    <string name="generate_save">Save as a route</string>
+    <string name="generate_save_hint">Saved, it opens as a route: edit it (drag the line to change it), share it, or download it for offline.</string>
+    <string name="generate_name_trail">%1$s loop (%2$s)</string>
+    <string name="generate_name">Loop (%1$s)</string>
+    <string name="generate_pois">Along the loop</string>
+    <string name="generate_pois_none">No water, views or other stops known along this loop.</string>
 </resources>

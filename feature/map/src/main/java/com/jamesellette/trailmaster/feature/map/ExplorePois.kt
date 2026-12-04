@@ -104,6 +104,7 @@ internal fun PoiSheet(
     gaugeStatus: GaugeStatus,
     onRefreshGauge: () -> Unit,
     onDismiss: () -> Unit,
+    onGenerateHike: () -> Unit = {},
 ) {
     val units = TrailTheme.units
     val uriHandler = LocalUriHandler.current
@@ -122,6 +123,7 @@ internal fun PoiSheet(
                 if (poi.description.isNotBlank()) Text(poi.description, style = MaterialTheme.typography.bodyMedium)
                 PoiNote.of(poi).forEach { note -> Text("• " + noteText(note), style = MaterialTheme.typography.bodyMedium) }
                 if (crossing) GaugeSection(gauge, gaugeStatus, onRefreshGauge) { id -> uriHandler.openUri("https://waterdata.usgs.gov/monitoring-location/${id.removePrefix("USGS-")}/") }
+                androidx.compose.material3.OutlinedButton(onClick = onGenerateHike) { Text(stringResource(R.string.poi_generate_hike)) }
                 Spacer(Modifier.size(Spacing.xs))
                 Text(
                     stringResource(R.string.poi_credit),
