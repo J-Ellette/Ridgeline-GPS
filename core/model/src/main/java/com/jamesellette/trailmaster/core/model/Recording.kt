@@ -263,3 +263,28 @@ enum class FixQuality {
     }
 }
 
+
+/** The one-tap labels for a field marker (Session 18B); [NOTE] is free text. */
+enum class MarkerKind(
+    /** The GPX `sym` that Garmin, Gaia GPS and CalTopo draw for it. */
+    val gpxSymbol: String,
+) {
+    WATER_DRY("Drinking Water"),
+    CAR_PARKED("Parking Area"),
+    CHECK_ON_RETURN("Flag, Red"),
+    NOTE("Pin, Blue"),
+}
+
+/**
+ * A private, timestamped pin dropped while recording (Session 18B). Saved straight to the
+ * database, shown on the track and exported as a GPX waypoint. Never shared on its own.
+ */
+data class FieldMarker(
+    val id: Long = 0,
+    val recordingId: Long,
+    val time: Instant,
+    val point: GeoPoint,
+    val kind: MarkerKind,
+    /** What it says: the preset's label as shown when dropped, or the user's text. */
+    val label: String,
+)

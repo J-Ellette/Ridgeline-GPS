@@ -11,10 +11,12 @@ import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.model.AltitudeBlender
+import com.jamesellette.trailmaster.core.model.FieldMarker
 import com.jamesellette.trailmaster.core.model.Fix
 import com.jamesellette.trailmaster.core.model.FixDecision
 import com.jamesellette.trailmaster.core.model.FixQuality
 import com.jamesellette.trailmaster.core.model.LiveStats
+import com.jamesellette.trailmaster.core.model.MarkerKind
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.RecordingMode
 import com.jamesellette.trailmaster.core.model.RecordingStatus
@@ -92,6 +94,25 @@ class Recorder @Inject constructor(
     fun resume() = command(RecordingService.ACTION_RESUME)
 
     fun stop() = command(RecordingService.ACTION_STOP)
+
+    /**
+     * Drops a field marker at the latest position (Session 18B), saved straight to the database.
+     * Returns false when there's no recording or no position yet.
+     */
+    suspend fun dropMarker(kind: MarkerKind, label: String): Boolean {
+        val active = _state.value as? RecorderState.Active ?: return false
+        val at = active.stats.position ?: return false
+        recordings.addMarker(
+            FieldMarker(
+                recordingId = active.recordingId,
+                time = clock.instant(),
+                point = at.copy(elevationMeters = active.stats.altitudeMeters ?: at.elevationMeters),
+                kind = kind,
+                label = label.trim().take(MAX_LABEL),
+            ),
+        )
+        return true
+    }
 
     private fun command(action: String, extras: Intent.() -> Unit = {}) {
         val intent = Intent(context, RecordingService::class.java).setAction(action).apply(extras)
@@ -253,5 +274,6 @@ class Recorder @Inject constructor(
     companion object {
         /** The recording's stats are saved with every this many kept points (and on pause and stop). */
         const val SAVE_EVERY = 15
+        const val MAX_LABEL = 120
     }
 }

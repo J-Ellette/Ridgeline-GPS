@@ -1,3 +1,16 @@
 <resources>
     <string name="recording_starting">Starting the recording…</string>
+    <!-- Session 18B: the notification, the home-screen widget and the quick-settings tile -->
+    <string name="recording_recording">Recording</string>
+    <string name="recording_paused">Paused</string>
+    <string name="recording_pause">Pause</string>
+    <string name="recording_resume">Resume</string>
+    <string name="recording_stop">Stop</string>
+    <string name="recording_summary">%1$s · %2$s · %3$s moving</string>
+    <string name="widget_title">Ridgeline GPS</string>
+    <string name="widget_idle">Not recording</string>
+    <string name="widget_start">Start recording</string>
+    <string name="widget_description">Start, pause and stop a recording, with its distance and time</string>
+    <string name="tile_label">Record hike</string>
+    <string name="tile_idle">Tap to start</string>
 </resources>

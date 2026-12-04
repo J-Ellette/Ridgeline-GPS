@@ -17,6 +17,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.jamesellette.trailmaster.core.database.entity.FieldMarkerEntity
 import com.jamesellette.trailmaster.core.database.entity.GaugeReadingEntity
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
 import com.jamesellette.trailmaster.core.database.entity.PlaceEntity
@@ -246,9 +247,18 @@ interface RecordingDao {
     @Query("SELECT COUNT(*) FROM track_points WHERE recording_id = :recordingId")
     suspend fun trackPointCount(recordingId: Long): Int
 
-    /** Track points are removed by ON DELETE CASCADE. */
+    /** Track points and markers are removed by ON DELETE CASCADE. */
     @Query("DELETE FROM recordings WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Insert
+    suspend fun insertMarker(marker: FieldMarkerEntity): Long
+
+    @Query("SELECT * FROM field_markers WHERE recording_id = :recordingId ORDER BY time, id")
+    fun observeMarkers(recordingId: Long): Flow<List<FieldMarkerEntity>>
+
+    @Query("DELETE FROM field_markers WHERE id = :id")
+    suspend fun deleteMarker(id: Long)
 }
 
 @Dao

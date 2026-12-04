@@ -52,6 +52,9 @@ class MainActivityViewModel @Inject constructor(
     /** The recording notification was tapped: show the Record tab (Session 18A). */
     val openRecord = MutableStateFlow(false)
 
+    /** Start was tapped on the widget or the quick-settings tile: start recording on the Record tab (Session 18B). */
+    val startRecord = MutableStateFlow(false)
+
     fun finishOnboarding() {
         viewModelScope.launch { repository.setOnboardingDone() }
     }
@@ -84,6 +87,7 @@ class MainActivity : ComponentActivity() {
             }
             val incoming by viewModel.incomingFile.collectAsStateWithLifecycle()
             val openRecord by viewModel.openRecord.collectAsStateWithLifecycle()
+            val startRecord by viewModel.startRecord.collectAsStateWithLifecycle()
             TrailMasterTheme(prefs) {
                 if (!prefs.onboardingDone) {
                     // First run (Session 18A): a welcome before anything else; permissions are asked later, where they're needed.
@@ -94,6 +98,8 @@ class MainActivity : ComponentActivity() {
                         onIncomingFileHandled = { viewModel.incomingFile.value = null },
                         openRecord = openRecord,
                         onOpenRecordHandled = { viewModel.openRecord.value = false },
+                        startRecord = startRecord,
+                        onStartRecordHandled = { viewModel.startRecord.value = false },
                     )
                 }
             }
@@ -114,6 +120,10 @@ class MainActivity : ComponentActivity() {
         }
         if (uri != null) viewModel.incomingFile.value = uri.toString()
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingService.EXTRA_OPEN_RECORD, false)) viewModel.openRecord.value = true
+        if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingControls.EXTRA_START_RECORDING, false)) {
+            viewModel.openRecord.value = true
+            viewModel.startRecord.value = true
+        }
     }
 
     private companion object {

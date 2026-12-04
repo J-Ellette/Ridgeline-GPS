@@ -50,6 +50,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 17C. Long-distance extras | ✅ Done (Dec 3, 2026), emulator-verified (miles hidden) | Resupply towns on long-distance routes with their post office, grocery, lodging and bus stop (AT 118, PCT 25, CDT 12), and the CDT's 11 alternates on the map, from an extended US POI store. Trail miles built but hidden until calibrated to landmark miles (OSM's PCT runs ~31 mi short in southern California). Routes file republished. Room v14. Everyday places for ordinary trails moved to 17D. APK: `dist\session-17c-debug.apk`. |
 | 17D. Everyday places on ordinary trails | ✅ Done (Dec 4, 2026), emulator-verified | Bus stops, convenience stores, restaurants and cafés and parks near trails in the state files, on the new "Around town" chip, trail pages and generated loops; lodging and towns now only on long-distance routes. 51 state files republished (63.8 MB, +8%). APK: `dist\session-17d-debug.apk`. |
 | 18A. GPS recorder | ✅ Done (Dec 4, 2026), emulator-verified (battery test needs a phone) | Record tab: a foreground location service that saves every point as it arrives, with Pause, Resume and Stop in the notification; GPS noise filter, auto-pause, barometer blended with GPS for climb; live distance, moving time, pace, climb and a Navigation panel; High accuracy or Battery saver; weak or lost GPS shown on the map; first-run welcome and staged permissions with a battery-optimisation prompt; survives an app kill and a reboot (offers to resume, shows the gap). Field markers, coordinate formats, compass, widget and tile move to 18B. APK: `dist\session-18a-debug.apk`. |
+| 18B. Field tools | ✅ Done (Dec 4, 2026), emulator-verified (compass direction needs a phone) | Field markers while recording (Water dry, Car parked, Check on return or a note), saved at once, shown on the live map and the recording's page, exported as GPX waypoints (Room v15); coordinates in decimal, DMS, UTM or MGRS everywhere they show, tap to copy (checked against PROJ and GeoTrans); a compass with true or magnetic north from the World Magnetic Model; a home-screen widget and a quick-settings tile to start, pause and stop. APK: `dist\session-18b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1514,18 +1515,49 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 
 ### Session 18B: Field tools
 
-**Goal:** the small tools used on the trail while recording.
+**Goal:** the small tools used on the trail while recording. **Status: ✅ Done (Dec 4, 2026), emulator-verified; check the compass's direction on a real phone.**
 
-- [ ] Quick field markers: while recording, drop a private, timestamped pin in one tap with a preset label (Water dry, Car parked, Check on return) or free text.
-  - Saved to Room immediately, so it works offline and survives a crash.
-  - Shown on the track, and exported as GPX waypoints (Sessions 14 and 17).
+- [x] Quick field markers: while recording, drop a private, timestamped pin in one tap with a preset label (Water dry, Car parked, Check on return) or free text.
+  - Saved to Room immediately (Room v15, `field_markers`), so it works offline and survives a crash.
+  - Shown on the live map and the recording's page, with their labels, and exported as GPX waypoints with their time and a symbol.
   - Private by default: turning one into a public hazard report (Session 23) is a separate, deliberate step, never automatic.
-- [ ] **Coordinate formats:** a setting for decimal degrees, degrees-minutes-seconds, UTM and MGRS, used everywhere coordinates are shown or copied
-- [ ] **Compass tool** with magnetic declination from NOAA's World Magnetic Model (public domain, works offline), true or magnetic north selectable
-- [ ] **Home-screen widget and quick-settings tile** (added Dec 2): start, pause and stop recording, with live distance and time
+- [x] **Coordinate formats:** a Profile setting for decimal degrees, degrees-minutes-seconds, UTM and MGRS, used where coordinates are shown (Record tab, compass, markers, POI sheet, places); tap to copy
+- [x] **Compass tool** with magnetic declination from NOAA's World Magnetic Model (built into Android, works offline), true or magnetic north selectable; the Record tab's heading follows the same setting
+- [x] **Home-screen widget and quick-settings tile** (added Dec 2): start, pause and stop recording, with live distance and time
 
 **Delivers:** markers, coordinates and a compass on the Record tab, and recording from the home screen.
 **Done when:** a marker dropped mid-recording shows on the track and exports as a GPX waypoint, coordinates copy in all four formats, the compass agrees with a known declination, and the tile starts and stops a recording.
+
+**Build notes:**
+
+- **Markers** are dropped from a sheet on the Record tab:
+  - the three presets save with one tap
+  - a typed note saves with Drop or the keyboard's Done
+  - the sheet opens fully, so the note field stays above the keyboard
+- **On the recording's page** the markers are purple pins with their labels, and are listed with their coordinates.
+  - The page and the export both come from the recording's file, so what you see is what's exported.
+- **GPX symbols:** Drinking Water, Parking Area, "Flag, Red" and "Pin, Blue", which Garmin, Gaia GPS and CalTopo draw.
+- **Coordinates:** our own UTM (Krüger series) and MGRS, with Norway's and Svalbard's zone exceptions.
+  - Ten test points, including the equator, Svalbard and Bergen, match pyproj and NGA's GeoTrans (the `mgrs` package) to the metre.
+  - Outside UTM's 80° S to 84° N, UTM and MGRS fall back to degrees, minutes and seconds.
+- **Compass:**
+  - Android's `GeomagneticField` is NOAA's World Magnetic Model, so there's no data file to ship.
+  - The heading comes from the rotation-vector sensor, remapped when the screen turns, and smoothed the short way round through north.
+  - It warns when the sensor needs calibrating, and shows magnetic north until there's a position.
+  - On the emulator, Boulder's declination shows as 7.6° E (as expected for 2026), and 0° magnetic reads as 7–8° true.
+  - **Still to check on a real phone:** the emulator mixes its own virtual pose into the rotation sensor, so whether the compass points the right way needs a phone.
+- **Widget and tile:**
+  - **Starting** always goes through the Record tab, so permissions are asked for in the open and "while in use" location applies. Android 14 and later restrict starting location services from the background.
+  - **Pause, Resume and Stop** go straight to the running service.
+  - **The tile** taps to start, then to pause or resume. Stop is left off it, so a stray swipe can't end a hike.
+  - **Updates:** the notification, the widget and the tile now redraw only when what they show changes. Before, the notification was redrawn on every fix. They're also in the user's units: the notification always said miles before.
+- **Checked on the emulator:**
+  - Profile shows the four formats with examples.
+  - The Record tab's position is shown in UTM, and the heading reads "27°M NE" for a 34° true course.
+  - Two markers on the live map, the recording's page and the GPX.
+  - The tile paused and resumed.
+  - The widget paused, stopped and started a recording; starting again after a widget Stop opens the Record tab, not the last hike's page.
+- **Tests:** coordinate, compass, marker DAO and 14→15 migration tests. `UnitsSettingTest` and `NavigationTest` still pass.
 
 ### Session 19: Health and fitness
 

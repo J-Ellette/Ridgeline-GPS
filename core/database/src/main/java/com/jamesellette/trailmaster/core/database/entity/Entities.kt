@@ -246,6 +246,30 @@ data class TrackPointEntity(
     val cadence: Int? = null,
 )
 
+/** A field marker dropped while recording (Session 18B). */
+@Entity(
+    tableName = "field_markers",
+    foreignKeys = [
+        ForeignKey(
+            entity = RecordingEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["recording_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("recording_id")],
+)
+data class FieldMarkerEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "recording_id") val recordingId: Long,
+    val time: Instant,
+    val lat: Double,
+    val lon: Double,
+    @ColumnInfo(name = "elevation_m") val elevationMeters: Double?,
+    val kind: String,
+    val label: String,
+)
+
 @Entity(tableName = "offline_regions")
 data class OfflineRegionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

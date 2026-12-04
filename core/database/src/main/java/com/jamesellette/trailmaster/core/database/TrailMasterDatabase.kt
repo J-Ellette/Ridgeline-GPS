@@ -30,6 +30,7 @@ import com.jamesellette.trailmaster.core.database.dao.TrailRegionDao
 import com.jamesellette.trailmaster.core.database.entity.HazardEntity
 import com.jamesellette.trailmaster.core.database.entity.OfflineRegionEntity
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
+import com.jamesellette.trailmaster.core.database.entity.FieldMarkerEntity
 import com.jamesellette.trailmaster.core.database.entity.GaugeReadingEntity
 import com.jamesellette.trailmaster.core.database.entity.PlaceEntity
 import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
@@ -56,7 +57,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 14,
+    version = 15,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
@@ -81,6 +82,8 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14),
+        // Session 18B: field markers dropped while recording.
+        AutoMigration(from = 14, to = 15),
     ],
     entities = [
         TrailEntity::class,
@@ -102,6 +105,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         PlaceEntity::class,
         RecordingEntity::class,
         TrackPointEntity::class,
+        FieldMarkerEntity::class,
         OfflineRegionEntity::class,
         HazardEntity::class,
         TrailAliasEntity::class,

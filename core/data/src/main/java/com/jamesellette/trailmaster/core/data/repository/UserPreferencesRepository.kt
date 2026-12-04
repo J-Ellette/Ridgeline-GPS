@@ -24,7 +24,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import com.jamesellette.trailmaster.core.model.CoordinateFormat
 import com.jamesellette.trailmaster.core.model.HikingPace
+import com.jamesellette.trailmaster.core.model.NorthReference
 import com.jamesellette.trailmaster.core.model.RecordingMode
 
 interface UserPreferencesRepository {
@@ -44,6 +46,8 @@ interface UserPreferencesRepository {
     suspend fun setRecordingMode(mode: RecordingMode)
     suspend fun setOnboardingDone()
     suspend fun setBatteryPromptShown()
+    suspend fun setCoordinateFormat(format: CoordinateFormat)
+    suspend fun setNorthReference(north: NorthReference)
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -64,6 +68,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 recordingMode = prefs[RECORDING_MODE].toEnum(defaults.recordingMode),
                 onboardingDone = prefs[ONBOARDING_DONE] ?: false,
                 batteryPromptShown = prefs[BATTERY_PROMPT] ?: false,
+                coordinateFormat = prefs[COORDINATE_FORMAT].toEnum(defaults.coordinateFormat),
+                northReference = prefs[NORTH_REFERENCE].toEnum(defaults.northReference),
             )
         }
         .distinctUntilChanged()
@@ -110,7 +116,17 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         dataStore.edit { it[BATTERY_PROMPT] = true }
     }
 
+    override suspend fun setCoordinateFormat(format: CoordinateFormat) {
+        dataStore.edit { it[COORDINATE_FORMAT] = format.name }
+    }
+
+    override suspend fun setNorthReference(north: NorthReference) {
+        dataStore.edit { it[NORTH_REFERENCE] = north.name }
+    }
+
     private companion object {
+        val COORDINATE_FORMAT = stringPreferencesKey("coordinate_format")
+        val NORTH_REFERENCE = stringPreferencesKey("north_reference")
         val HIKING_PACE = stringPreferencesKey("hiking_pace")
         val RECORDING_MODE = stringPreferencesKey("recording_mode")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")

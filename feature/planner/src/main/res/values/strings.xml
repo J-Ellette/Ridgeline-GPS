@@ -180,4 +180,5 @@
     <string name="generate_name">Loop (%1$s)</string>
     <string name="generate_pois">Along the loop</string>
     <string name="generate_pois_none">No water, views, shops, bus stops or other places known along this loop.</string>
+    <string name="library_markers">Markers</string>
 </resources>

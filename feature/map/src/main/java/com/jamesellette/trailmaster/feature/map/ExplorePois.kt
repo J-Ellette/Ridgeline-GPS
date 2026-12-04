@@ -129,6 +129,11 @@ internal fun PoiSheet(
                         Text("· " + units.elevation(it).toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+                // Session 18B: in the chosen format; tap to copy.
+                com.jamesellette.trailmaster.core.ui.component.CoordinateText(
+                    poi.point,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+                )
                 if (poi.description.isNotBlank()) Text(poi.description, style = MaterialTheme.typography.bodyMedium)
                 PoiNote.of(poi).forEach { note -> Text("• " + noteText(note), style = MaterialTheme.typography.bodyMedium) }
                 if (crossing) GaugeSection(gauge, gaugeStatus, onRefreshGauge) { id -> uriHandler.openUri("https://waterdata.usgs.gov/monitoring-location/${id.removePrefix("USGS-")}/") }

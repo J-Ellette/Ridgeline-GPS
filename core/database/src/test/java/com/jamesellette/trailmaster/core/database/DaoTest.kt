@@ -457,6 +457,33 @@ class DaoTest {
     }
 
     @Test
+    fun recording_markersKeptInOrderAndDeletedWithTheRecording() = runTest {
+        val dao = db.recordingDao()
+        val id = dao.insert(recording(RecordingStatus.RECORDING).asEntity())
+        dao.insertMarker(
+            com.jamesellette.trailmaster.core.model.FieldMarker(
+                recordingId = id, time = now.plusSeconds(60), point = GeoPoint(35.001, -83.0, 1010.0),
+                kind = com.jamesellette.trailmaster.core.model.MarkerKind.NOTE, label = "Spring is dry",
+            ).asEntity(),
+        )
+        val carId = dao.insertMarker(
+            com.jamesellette.trailmaster.core.model.FieldMarker(
+                recordingId = id, time = now, point = GeoPoint(35.0, -83.0),
+                kind = com.jamesellette.trailmaster.core.model.MarkerKind.CAR_PARKED, label = "Car parked",
+            ).asEntity(),
+        )
+        val markers = dao.observeMarkers(id).first().map { it.asModel() }
+        assertEquals(listOf("Car parked", "Spring is dry"), markers.map { it.label })
+        assertEquals(com.jamesellette.trailmaster.core.model.MarkerKind.CAR_PARKED, markers.first().kind)
+        assertEquals(1010.0, markers.last().point.elevationMeters)
+
+        dao.deleteMarker(carId)
+        assertEquals(1, dao.observeMarkers(id).first().size)
+        dao.delete(id)
+        assertEquals(0, dao.observeMarkers(id).first().size)
+    }
+
+    @Test
     fun recording_findUnfinished_returnsLatestActiveOrPaused() = runTest {
         assertNull(db.recordingDao().findUnfinished())
         db.recordingDao().insert(recording(RecordingStatus.FINISHED, now.plusSeconds(100)).asEntity())

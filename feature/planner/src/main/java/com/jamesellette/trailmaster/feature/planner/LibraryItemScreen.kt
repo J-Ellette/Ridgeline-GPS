@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.planner
 
+import com.jamesellette.trailmaster.core.ui.component.CoordinateText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -147,7 +148,9 @@ fun LibraryItemScreen(
                     val runs = (shownProfile as? ProfileState.Loaded)?.takeIf { steepnessOn }?.let { p -> RouteStats.steepness(p.profile) }
                     LinesPreviewMap(
                         lines = it.lines,
-                        points = it.waypoints.map { w -> w.second },
+                        points = if (it.kind == LibraryKind.RECORDING) emptyList() else it.waypoints.map { w -> w.second },
+                        // A recording's waypoints are its field markers (Session 18B): labelled pins.
+                        labelled = if (it.kind == LibraryKind.RECORDING) it.waypoints.map { w -> w.second to w.first.orEmpty() } else emptyList(),
                         layers = layers,
                         cursor = cursor,
                         colored = runs?.map { r -> r.points to r.steepness.color }
@@ -198,8 +201,16 @@ fun LibraryItemScreen(
                         }
                         val named = it.waypoints.filter { w -> !w.first.isNullOrBlank() }
                         if (named.isNotEmpty()) {
-                            Text(stringResource(R.string.library_waypoints), style = MaterialTheme.typography.titleMedium)
-                            named.forEach { w -> Text(w.first.orEmpty(), style = MaterialTheme.typography.bodyMedium) }
+                            Text(
+                                stringResource(if (it.kind == LibraryKind.RECORDING) R.string.library_markers else R.string.library_waypoints),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            named.forEach { w ->
+                                Column {
+                                    Text(w.first.orEmpty(), style = MaterialTheme.typography.bodyLarge)
+                                    CoordinateText(w.second, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
                         }
                     }
                 }

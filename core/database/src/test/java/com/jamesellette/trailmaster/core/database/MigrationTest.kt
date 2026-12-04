@@ -258,4 +258,19 @@ class MigrationTest {
             db.execSQL("UPDATE waypoints SET leg_flags = 'SCRAMBLE:0:1:4'")
         }
     }
+
+    @Test
+    fun version14To15_recordingsGainFieldMarkers() {
+        helper.createDatabase(14).use { db ->
+            db.execSQL("INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m, route_id) VALUES (1, 'Hike', 'RECORDING', 0, NULL, 120, 60000, 5, 0, NULL)")
+        }
+        helper.runMigrationsAndValidate(15).use { db ->
+            db.execSQL("INSERT INTO field_markers (recording_id, time, lat, lon, elevation_m, kind, label) VALUES (1, 1000, 40.0, -105.0, 1650.0, 'WATER_DRY', 'Water dry')")
+            db.prepare("SELECT r.name, m.label FROM recordings r JOIN field_markers m ON m.recording_id = r.id").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("Hike", c.getText(0))
+                assertEquals("Water dry", c.getText(1))
+            }
+        }
+    }
 }

@@ -6,6 +6,9 @@
  */
 package com.jamesellette.trailmaster.core.data.recording
 
+import com.jamesellette.trailmaster.core.data.R
+import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.model.UnitSystem
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -41,6 +44,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -53,6 +58,10 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class RecordingService : Service() {
     @Inject lateinit var recorder: Recorder
+    @Inject lateinit var preferences: UserPreferencesRepository
+
+    /** The user's units for the notification, the widget and the tile (Session 18B). */
+    @Volatile private var units = UnitSystem.IMPERIAL
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mode = RecordingMode.HIGH_ACCURACY
@@ -106,6 +115,7 @@ class RecordingService : Service() {
             ACTION_STOP -> scope.launch {
                 stopListening()
                 recorder.finish()
+                RecordingControls.refresh(this@RecordingService, RecorderState.Idle, units)
                 ServiceCompat.stopForeground(this@RecordingService, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
@@ -157,11 +167,19 @@ class RecordingService : Service() {
     /** Keeps the notification's numbers fresh and notices a lost fix. */
     private suspend fun watch() {
         scope.launch {
-            recorder.state.collectLatest { state ->
-                val active = state as? RecorderState.Active ?: return@collectLatest
-                getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(summary(active), active.paused))
-                delay(NOTIFY_EVERY_MS) // at most this often, however fast fixes come
-            }
+            preferences.preferences.collectLatest { units = it.unitSystem }
+        }
+        scope.launch {
+            // Redrawn only when what they show changes (the distance to a tenth, the minute, pause),
+            // not on every fix. The widget and the tile follow along (Session 18B), Idle included.
+            recorder.state
+                .map { state -> state to ((state as? RecorderState.Active)?.let { "${summary(it)}|${it.paused}" } ?: "idle") }
+                .distinctUntilChangedBy { it.second }
+                .collect { (state, _) ->
+                    RecordingControls.refresh(this@RecordingService, state, units)
+                    val active = state as? RecorderState.Active ?: return@collect
+                    getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(summary(active), active.paused))
+                }
         }
         while (scope.isActive) {
             delay(TICK_MS)
@@ -169,13 +187,8 @@ class RecordingService : Service() {
         }
     }
 
-    private fun summary(active: RecorderState.Active): String {
-        val miles = active.stats.distanceMeters / 1609.344
-        val minutes = (active.stats.movingMillis / 60_000).toInt()
-        val time = "%d:%02d".format(minutes / 60, minutes % 60)
-        val state = if (active.paused) "Paused" else "Recording"
-        return "$state · ${"%.2f".format(miles)} mi · $time moving" + (active.stats.accuracyMeters?.let { " · ±${it.roundToInt()} m" } ?: "")
-    }
+    private fun summary(active: RecorderState.Active): String =
+        RecordingControls.summary(this, active, units) + (active.stats.accuracyMeters?.let { " · ±${it.roundToInt()} m" } ?: "")
 
     private fun goForeground(notification: Notification) {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
@@ -191,8 +204,7 @@ class RecordingService : Service() {
         }
         val open = packageManager.getLaunchIntentForPackage(packageName)?.apply { putExtra(EXTRA_OPEN_RECORD, true) }
         val openPending = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        fun action(action: String, code: Int) =
-            PendingIntent.getService(this, code, Intent(this, RecordingService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
+        fun action(action: String, code: Int) = RecordingControls.serviceAction(this, action, code)
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentTitle("Ridgeline GPS")
@@ -201,8 +213,8 @@ class RecordingService : Service() {
             .setOnlyAlertOnce(true)
             .setContentIntent(openPending)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, if (paused) "Resume" else "Pause", action(if (paused) ACTION_RESUME else ACTION_PAUSE, 1))
-            .addAction(0, "Stop", action(ACTION_STOP, 2))
+            .addAction(0, getString(if (paused) R.string.recording_resume else R.string.recording_pause), action(if (paused) ACTION_RESUME else ACTION_PAUSE, 1))
+            .addAction(0, getString(R.string.recording_stop), action(ACTION_STOP, 2))
             .build()
     }
 
@@ -225,7 +237,6 @@ class RecordingService : Service() {
         const val CHANNEL = "recording"
         const val NOTIFICATION_ID = 4200
         private const val TICK_MS = 5_000L
-        private const val NOTIFY_EVERY_MS = 5_000L
         private val R_STARTING = com.jamesellette.trailmaster.core.data.R.string.recording_starting
     }
 }

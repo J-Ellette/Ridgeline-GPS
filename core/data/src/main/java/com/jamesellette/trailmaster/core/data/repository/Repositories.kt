@@ -18,6 +18,7 @@ import com.jamesellette.trailmaster.core.model.SavedList
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.TrailFilter
 import com.jamesellette.trailmaster.core.model.GaugeReading
+import com.jamesellette.trailmaster.core.model.FieldMarker
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.TrailSpecies
@@ -111,6 +112,11 @@ interface RecordingRepository {
     /** A recording left RECORDING or PAUSED, e.g. after a crash, for resuming. */
     suspend fun findUnfinished(): Recording?
     suspend fun delete(id: Long)
+
+    /** Field markers dropped on a recording (Session 18B), oldest first. */
+    fun observeMarkers(recordingId: Long): Flow<List<FieldMarker>>
+    suspend fun addMarker(marker: FieldMarker): Long
+    suspend fun deleteMarker(id: Long)
 }
 
 interface OfflineRegionRepository {

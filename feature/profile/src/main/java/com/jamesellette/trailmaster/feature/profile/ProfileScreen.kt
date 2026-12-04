@@ -37,7 +37,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jamesellette.trailmaster.core.model.Measurement
 import com.jamesellette.trailmaster.core.model.ThemeMode
+import com.jamesellette.trailmaster.core.model.CoordinateFormat
+import com.jamesellette.trailmaster.core.model.Coordinates
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.NorthReference
 import com.jamesellette.trailmaster.core.model.UnitSystem
+import com.jamesellette.trailmaster.core.ui.component.labelRes
 import com.jamesellette.trailmaster.core.ui.component.StatTile
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TouchTarget
@@ -57,6 +62,8 @@ fun ProfileScreen(
         onUnitSystem = viewModel::setUnitSystem,
         onThemeMode = viewModel::setThemeMode,
         onHighContrast = viewModel::setHighContrast,
+        onCoordinateFormat = viewModel::setCoordinateFormat,
+        onNorthReference = viewModel::setNorthReference,
         onConnectedApps = onConnectedApps,
         modifier = modifier,
     )
@@ -69,6 +76,8 @@ internal fun ProfileContent(
     onThemeMode: (ThemeMode) -> Unit,
     onHighContrast: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onCoordinateFormat: (CoordinateFormat) -> Unit = {},
+    onNorthReference: (NorthReference) -> Unit = {},
     onConnectedApps: () -> Unit = {},
 ) {
     val units = TrailTheme.units
@@ -108,6 +117,33 @@ internal fun ProfileContent(
             OptionRow(stringResource(R.string.settings_units_metric), state.preferences.unitSystem == UnitSystem.METRIC) {
                 onUnitSystem(UnitSystem.METRIC)
             }
+        }
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
+
+        // Session 18B: how coordinates are shown and copied, with an example of each.
+        SectionHeader(stringResource(R.string.settings_coordinates))
+        Column(Modifier.selectableGroup()) {
+            CoordinateFormat.entries.forEach { format ->
+                OptionRow(
+                    stringResource(format.labelRes),
+                    state.preferences.coordinateFormat == format,
+                    detail = Coordinates.format(COORDINATE_EXAMPLE, format),
+                    tag = "$COORDINATE_FORMAT_TAG:${format.name}",
+                ) { onCoordinateFormat(format) }
+            }
+        }
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
+
+        SectionHeader(stringResource(R.string.settings_north))
+        Column(Modifier.selectableGroup()) {
+            OptionRow(stringResource(R.string.settings_north_true), state.preferences.northReference == NorthReference.TRUE) {
+                onNorthReference(NorthReference.TRUE)
+            }
+            OptionRow(
+                stringResource(R.string.settings_north_magnetic),
+                state.preferences.northReference == NorthReference.MAGNETIC,
+                detail = stringResource(R.string.settings_north_magnetic_detail),
+            ) { onNorthReference(NorthReference.MAGNETIC) }
         }
         HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
 
@@ -183,17 +219,26 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun OptionRow(label: String, selected: Boolean, detail: String? = null, tag: String? = null, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = TouchTarget.min)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
             .padding(horizontal = Spacing.l),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(label, style = MaterialTheme.typography.bodyLarge)
+        Column {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
     }
 }
+
+const val COORDINATE_FORMAT_TAG = "profile:coordinates"
+
+/** Boulder's Chautauqua trailhead, to show what each format looks like. */
+private val COORDINATE_EXAMPLE = GeoPoint(39.99862, -105.28156)

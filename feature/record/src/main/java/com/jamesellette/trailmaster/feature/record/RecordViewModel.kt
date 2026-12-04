@@ -13,8 +13,11 @@ import com.jamesellette.trailmaster.core.data.recording.RecorderState
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.model.FieldMarker
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.MarkerKind
+import com.jamesellette.trailmaster.core.model.NorthReference
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.RecordingMode
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -65,6 +68,22 @@ class RecordViewModel @Inject constructor(
             else recordings.observeTrackPoints(id).map { points -> points.groupBy { it.segment }.toSortedMap().values.map { seg -> seg.map { it.point } } }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Field markers on the recording (Session 18B). */
+    val markers: StateFlow<List<FieldMarker>> = state
+        .map { (it as? RecorderState.Active)?.recordingId }
+        .distinctUntilChanged()
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else recordings.observeMarkers(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** True or magnetic north, for the heading. */
+    val north: StateFlow<NorthReference> = preferences.preferences.map { it.northReference }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NorthReference.TRUE)
+
+    /** Drops a marker where you are; [onDone] gets whether there was a position to drop it at. */
+    fun dropMarker(kind: MarkerKind, label: String, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch { onDone(recorder.dropMarker(kind, label)) }
+    }
 
     private val _unfinished = MutableStateFlow<Recording?>(null)
 

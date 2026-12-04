@@ -34,4 +34,10 @@
     <string name="connected_apps_waiting">Waiting for a connection to sync</string>
     <string name="connected_apps_sign_in_again">Signed out: turn it off and on again to reconnect</string>
     <string name="connected_apps_connect_failed">Couldn\'t connect. Try again when you have a signal.</string>
+    <!-- Session 18B -->
+    <string name="settings_coordinates">Coordinates</string>
+    <string name="settings_north">Compass north</string>
+    <string name="settings_north_true">True north</string>
+    <string name="settings_north_magnetic">Magnetic north</string>
+    <string name="settings_north_magnetic_detail">What a hand-held compass shows, without setting its declination</string>
 </resources>

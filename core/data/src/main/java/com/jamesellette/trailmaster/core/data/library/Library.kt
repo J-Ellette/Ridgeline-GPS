@@ -266,7 +266,11 @@ internal class RoomLibraryRepository @Inject constructor(
         val segments = points.groupBy { it.segment }.toSortedMap().values.map { seg ->
             seg.map { com.jamesellette.trailmaster.core.interop.TrackPoint(it.point, it.timestamp, it.heartRate, it.cadence) }
         }
-        return GeoFile(recording.name, tracks = listOf(Track(recording.name, segments)))
+        // Field markers (Session 18B) go out as waypoints, with their time and a symbol other apps draw.
+        val markers = recordings.observeMarkers(id).first().map { it.asModel() }.map { m ->
+            FileWaypoint(m.label, m.point, time = m.time, symbol = m.kind.gpxSymbol)
+        }
+        return GeoFile(recording.name, tracks = listOf(Track(recording.name, segments)), waypoints = markers)
     }
 
     override suspend fun placesFile(): GeoFile = GeoFile(

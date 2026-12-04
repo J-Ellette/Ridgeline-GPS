@@ -57,4 +57,12 @@ class ProfileViewModel @Inject constructor(
     fun setHighContrast(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setHighContrast(enabled) }
     }
+
+    fun setCoordinateFormat(format: com.jamesellette.trailmaster.core.model.CoordinateFormat) {
+        viewModelScope.launch { preferencesRepository.setCoordinateFormat(format) }
+    }
+
+    fun setNorthReference(north: com.jamesellette.trailmaster.core.model.NorthReference) {
+        viewModelScope.launch { preferencesRepository.setNorthReference(north) }
+    }
 }

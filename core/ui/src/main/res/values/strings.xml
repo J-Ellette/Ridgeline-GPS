@@ -54,4 +54,12 @@
     <string name="stat_ascent">Ascent</string>
     <string name="stat_elevation">Elevation</string>
     <string name="stat_total_distance">Total distance</string>
+    <!-- Coordinates (Session 18B) -->
+    <string name="coordinates_decimal">Decimal degrees</string>
+    <string name="coordinates_dms">Degrees, minutes, seconds</string>
+    <string name="coordinates_utm">UTM</string>
+    <string name="coordinates_mgrs">MGRS</string>
+    <string name="coordinates_copy">Copy coordinates</string>
+    <string name="coordinates_clip_label">Coordinates</string>
+    <string name="coordinates_copied">Copied %1$s</string>
 </resources>

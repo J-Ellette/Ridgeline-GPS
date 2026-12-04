@@ -15,6 +15,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
+import com.jamesellette.trailmaster.core.model.CoordinateFormat
+import com.jamesellette.trailmaster.core.model.Coordinates
+import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.ThemeMode
 import com.jamesellette.trailmaster.core.model.UnitFormatter
 import com.jamesellette.trailmaster.core.model.UnitSystem
@@ -23,6 +26,9 @@ import com.jamesellette.trailmaster.core.model.UserPreferences
 val LocalTrailColors = staticCompositionLocalOf { LightTrailColors }
 val LocalStatTypography = staticCompositionLocalOf { TrailStatTypography }
 val LocalUnitFormatter = staticCompositionLocalOf { UnitFormatter() }
+
+/** The coordinate format chosen on Profile (Session 18B). */
+val LocalCoordinateFormat = staticCompositionLocalOf { CoordinateFormat.DECIMAL }
 
 /** Which theme is showing, for things that draw their own colours (the map style). */
 data class ThemeAppearance(val dark: Boolean, val highContrast: Boolean)
@@ -38,6 +44,7 @@ fun TrailMasterTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     highContrast: Boolean = false,
     unitSystem: UnitSystem = UnitSystem.IMPERIAL,
+    coordinateFormat: CoordinateFormat = CoordinateFormat.DECIMAL,
     content: @Composable () -> Unit,
 ) {
     val colorScheme: ColorScheme
@@ -55,6 +62,7 @@ fun TrailMasterTheme(
         LocalTrailColors provides trailColors,
         LocalStatTypography provides TrailStatTypography,
         LocalUnitFormatter provides formatter,
+        LocalCoordinateFormat provides coordinateFormat,
         LocalThemeAppearance provides ThemeAppearance(darkTheme, highContrast),
     ) {
         MaterialTheme(colorScheme = colorScheme, typography = TrailTypography, content = content)
@@ -69,7 +77,7 @@ fun TrailMasterTheme(preferences: UserPreferences, content: @Composable () -> Un
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    TrailMasterTheme(dark, preferences.highContrast, preferences.unitSystem, content)
+    TrailMasterTheme(dark, preferences.highContrast, preferences.unitSystem, preferences.coordinateFormat, content)
 }
 
 /** Shortcuts: `TrailTheme.colors.recording`, `TrailTheme.stats.valueLarge`, `TrailTheme.units`. */
@@ -82,4 +90,8 @@ object TrailTheme {
         @Composable @ReadOnlyComposable get() = LocalUnitFormatter.current
     val appearance: ThemeAppearance
         @Composable @ReadOnlyComposable get() = LocalThemeAppearance.current
+
+    /** A point in the chosen coordinate format: `TrailTheme.coordinates(point)`. */
+    @Composable @ReadOnlyComposable
+    fun coordinates(point: GeoPoint): String = Coordinates.format(point, LocalCoordinateFormat.current)
 }

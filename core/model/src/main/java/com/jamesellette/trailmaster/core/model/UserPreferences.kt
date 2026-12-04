@@ -27,4 +27,8 @@ data class UserPreferences(
     val onboardingDone: Boolean = false,
     /** The battery-optimisation explanation has been shown once (Session 18A). */
     val batteryPromptShown: Boolean = false,
+    /** How coordinates are shown and copied (Session 18B). */
+    val coordinateFormat: CoordinateFormat = CoordinateFormat.DECIMAL,
+    /** True or magnetic north for the compass (Session 18B). */
+    val northReference: NorthReference = NorthReference.TRUE,
 )

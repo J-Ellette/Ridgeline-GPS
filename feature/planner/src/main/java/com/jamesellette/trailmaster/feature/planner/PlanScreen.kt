@@ -6,9 +6,9 @@
  */
 package com.jamesellette.trailmaster.feature.planner
 
+import com.jamesellette.trailmaster.core.ui.component.copyCoordinates
 import androidx.compose.material3.Button
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -139,11 +139,13 @@ fun PlanScreen(
                         TextButton(onClick = { exportPlaces = true }, modifier = Modifier.padding(horizontal = Spacing.s)) { Text(stringResource(R.string.library_export_places)) }
                     }
                     items(places, key = { it.id }) { p ->
+                        // Tapping a place copies its coordinates in the chosen format (Session 18B).
+                        val coordinates = TrailTheme.coordinates(p.point)
                         LibraryRow(
-                            listOfNotNull(p.point.elevationMeters?.let { units.elevation(it).toString() }, p.description).joinToString(" · "),
+                            listOfNotNull(coordinates, p.point.elevationMeters?.let { units.elevation(it).toString() }, p.description).joinToString(" · "),
                             p.name, libraryRowTag("place", p.id),
                         ) {
-                            Toast.makeText(context, "${p.point.latitude}, ${p.point.longitude}", Toast.LENGTH_SHORT).show()
+                            copyCoordinates(context, coordinates)
                         }
                     }
                 }

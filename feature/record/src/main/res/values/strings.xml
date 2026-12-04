@@ -45,4 +45,27 @@
     <string name="record_stat_heading">Heading</string>
     <string name="record_stat_accuracy">GPS accuracy</string>
     <string name="record_stat_position">Position</string>
+    <!-- Session 18B -->
+    <string name="record_marker">Drop marker</string>
+    <string name="record_compass">Compass</string>
+    <string name="record_heading_true">T</string>
+    <string name="record_heading_magnetic">M</string>
+    <string name="marker_title">Drop a marker here</string>
+    <string name="marker_hint">Private to you: saved with this recording and exported as a waypoint.</string>
+    <string name="marker_water_dry">Water dry</string>
+    <string name="marker_car_parked">Car parked</string>
+    <string name="marker_check_on_return">Check on return</string>
+    <string name="marker_note">Note</string>
+    <string name="marker_drop">Drop</string>
+    <string name="marker_dropped">Marker dropped: %1$s</string>
+    <string name="compass_title">Compass</string>
+    <string name="compass_back">Back</string>
+    <string name="compass_true">True north</string>
+    <string name="compass_magnetic">Magnetic north</string>
+    <string name="compass_dial">Compass dial, heading %1$s</string>
+    <string name="compass_declination">Declination here: %1$s (World Magnetic Model)</string>
+    <string name="compass_no_position">Waiting for your position: until then the compass shows magnetic north.</string>
+    <string name="compass_no_sensor">This phone has no compass sensor.</string>
+    <string name="compass_calibrate">The compass needs calibrating: move the phone in a figure of eight, away from metal and magnets.</string>
+    <string name="compass_hint">Hold the phone flat, with its top pointing the way you face.</string>
 </resources>

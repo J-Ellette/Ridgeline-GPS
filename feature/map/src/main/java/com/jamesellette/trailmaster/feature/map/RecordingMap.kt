@@ -33,6 +33,8 @@ fun RecordingMap(
     layers: LayerSelection?,
     follow: Boolean,
     modifier: Modifier = Modifier,
+    /** Field markers dropped so far (Session 18B), as labelled pins. */
+    markers: List<Pair<GeoPoint, String>> = emptyList(),
 ) {
     val controller = rememberTrailMapController()
     val style = controller.style
@@ -54,14 +56,14 @@ fun RecordingMap(
     LaunchedEffect(segments, style) {
         if (style != null) controller.setSelectedGeoJson(trackGeoJson(segments))
     }
-    LaunchedEffect(position, quality, style) {
+    LaunchedEffect(position, quality, markers, style) {
         if (style == null) return@LaunchedEffect
         val color = when (quality) {
             FixQuality.GOOD -> GOOD_COLOR
             FixQuality.POOR -> POOR_COLOR
             FixQuality.NONE -> NONE_COLOR
         }
-        controller.setMarkersGeoJson(position?.let { pointGeoJson(it, color) } ?: EMPTY)
+        controller.setMarkersGeoJson(recordingMarkersGeoJson(markers, position, color))
         if (follow && position != null) controller.showPoint(position, controller.snapshot()?.zoom?.coerceAtLeast(13.0) ?: 15.0)
     }
 
@@ -73,7 +75,6 @@ private const val GAP_COLOR = "#9E9E9E"
 private const val GOOD_COLOR = "#1565C0"
 private const val POOR_COLOR = "#F9A825"
 private const val NONE_COLOR = "#9E9E9E"
-private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
 
 /** The segments in the track colour, and a grey line across each gap between them. */
 internal fun trackGeoJson(segments: List<List<GeoPoint>>): String {
@@ -87,5 +88,14 @@ internal fun trackGeoJson(segments: List<List<GeoPoint>>): String {
     return """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
 }
 
-private fun pointGeoJson(p: GeoPoint, color: String) =
-    """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"color":"$color"},"geometry":{"type":"Point","coordinates":[${p.longitude},${p.latitude}]}}]}"""
+/** Field markers in purple with their labels, then the position on top. */
+internal fun recordingMarkersGeoJson(markers: List<Pair<GeoPoint, String>>, position: GeoPoint?, positionColor: String): String {
+    fun point(p: GeoPoint, properties: String) =
+        """{"type":"Feature","properties":{$properties},"geometry":{"type":"Point","coordinates":[${p.longitude},${p.latitude}]}}"""
+    val features = markers.map { (p, label) -> point(p, """"color":"$FIELD_MARKER_COLOR","label":${jsonString(label)}""") } +
+        listOfNotNull(position?.let { point(it, """"color":"$positionColor"""") })
+    return """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
+}
+
+/** Field markers' colour (Session 18B), apart from the track and the position. */
+const val FIELD_MARKER_COLOR = "#6A1B9A"

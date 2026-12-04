@@ -54,6 +54,9 @@ import kotlinx.serialization.Serializable
 /** The route editor (Session 15): a new route when [routeId] is 0. */
 @Serializable data class RouteEditorRoute(val routeId: Long = 0)
 
+/** The compass tool (Session 18B), from the Record tab. */
+@Serializable data object CompassRoute
+
 /** Profile → Connected apps (Session 14B). */
 @Serializable data object ConnectedAppsRoute
 

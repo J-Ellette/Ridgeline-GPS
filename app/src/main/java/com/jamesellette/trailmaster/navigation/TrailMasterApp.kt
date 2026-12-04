@@ -42,6 +42,7 @@ import com.jamesellette.trailmaster.feature.planner.LibraryItemScreen
 import com.jamesellette.trailmaster.feature.planner.PlanScreen
 import com.jamesellette.trailmaster.feature.planner.SwitchingGuideScreen
 import com.jamesellette.trailmaster.feature.profile.ProfileScreen
+import com.jamesellette.trailmaster.feature.record.CompassScreen
 import com.jamesellette.trailmaster.feature.record.RecordScreen
 import com.jamesellette.trailmaster.feature.trails.LongDistanceScreen
 import com.jamesellette.trailmaster.feature.trails.TrailScreen
@@ -60,6 +61,9 @@ fun TrailMasterApp(
     /** The recording notification was tapped (Session 18A). */
     openRecord: Boolean = false,
     onOpenRecordHandled: () -> Unit = {},
+    /** Start was tapped on the widget or the tile (Session 18B): the Record tab starts recording. */
+    startRecord: Boolean = false,
+    onStartRecordHandled: () -> Unit = {},
 ) {
     LaunchedEffect(openRecord) {
         if (!openRecord) return@LaunchedEffect
@@ -203,8 +207,14 @@ fun TrailMasterApp(
             }
             composable<SwitchingGuideRoute> { SwitchingGuideScreen(onBack = { navController.popBackStack() }) }
             composable<RecordRoute> {
-                RecordScreen(onOpenRecording = { id -> navController.navigate(LibraryItemRoute("RECORDING", id)) })
+                RecordScreen(
+                    onOpenRecording = { id -> navController.navigate(LibraryItemRoute("RECORDING", id)) },
+                    onOpenCompass = { navController.navigate(CompassRoute) },
+                    startRequested = startRecord,
+                    onStartHandled = onStartRecordHandled,
+                )
             }
+            composable<CompassRoute> { CompassScreen(onBack = { navController.popBackStack() }) }
             composable<OfflineRoute> {
                 OfflineScreen(
                     onPickArea = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },

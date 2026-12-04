@@ -159,6 +159,7 @@ internal object MapStyle {
             add(trailLayer(SELECTED_HALO_LAYER, SELECTED_SOURCE, "[\"coalesce\", [\"get\", \"halo\"], \"$SELECTED_HALO_COLOR\"]", "8, 8, 14, 16, 18, 24", "visible", opacity = 0.8))
             add(trailLayer(SELECTED_LAYER, SELECTED_SOURCE, """["get", "color"]""", "8, 3, 14, 6, 18, 10", "visible"))
             add(markerLayer())
+            add(markerLabelLayer())
             if (pois) addAll(poiLayers())
             if (editor) addAll(editorLayers())
             addAll(labelLayers)
@@ -266,6 +267,16 @@ internal object MapStyle {
             "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 5, 16, 8],
             "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2.5
           }
+        }
+    """.trimIndent()
+
+    /** A marker's `label`, if it has one (field markers, Session 18B), beside its circle. */
+    private fun markerLabelLayer() = """
+        {
+          "id": "$MARKER_LAYER-label", "type": "symbol", "source": "$MARKER_SOURCE", "filter": ["has", "label"],
+          "layout": { "text-field": ["get", "label"], "text-font": ["${OutdoorsStyle.FONT_BOLD}"], "text-size": 12,
+                      "text-anchor": "left", "text-offset": [0.9, 0], "text-max-width": 10, "text-optional": true },
+          "paint": { "text-color": "#4A148C", "text-halo-color": "#FFFFFF", "text-halo-width": 1.8 }
         }
     """.trimIndent()
 

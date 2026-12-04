@@ -23,6 +23,7 @@ import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.RecordingEntity
 import com.jamesellette.trailmaster.core.database.entity.RouteEntity
 import com.jamesellette.trailmaster.core.database.entity.StageEntity
+import com.jamesellette.trailmaster.core.database.entity.FieldMarkerEntity
 import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailEntity
 import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
@@ -37,6 +38,8 @@ import com.jamesellette.trailmaster.core.model.PolylineCodec
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.Stage
+import com.jamesellette.trailmaster.core.model.FieldMarker
+import com.jamesellette.trailmaster.core.model.MarkerKind
 import com.jamesellette.trailmaster.core.model.TrackPoint
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.Waypoint
@@ -380,3 +383,14 @@ fun StagePlan.asEntity(routeId: String) = StagePlanEntity(
 fun encodeProfile(elevations: List<Double>): String = elevations.joinToString(",") { Math.round(it).toString() }
 
 fun decodeProfile(text: String): List<Double> = if (text.isEmpty()) emptyList() else text.split(',').map { it.toDouble() }
+
+fun FieldMarkerEntity.asModel() = FieldMarker(
+    id = id,
+    recordingId = recordingId,
+    time = time,
+    point = GeoPoint(lat, lon, elevationMeters),
+    kind = MarkerKind.entries.firstOrNull { it.name == kind } ?: MarkerKind.NOTE,
+    label = label,
+)
+
+fun FieldMarker.asEntity() = FieldMarkerEntity(id, recordingId, time, point.latitude, point.longitude, point.elevationMeters, kind.name, label)

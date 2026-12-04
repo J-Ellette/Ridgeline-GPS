@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.core.data.repository
 
+import com.jamesellette.trailmaster.core.model.FieldMarker
 import com.jamesellette.trailmaster.core.data.FtsQuery
 import com.jamesellette.trailmaster.core.data.pois.StreamGauges
 import com.jamesellette.trailmaster.core.database.TrailOrder
@@ -175,6 +176,12 @@ internal class RoomRecordingRepository @Inject constructor(
 
     override suspend fun findUnfinished() = dao.findUnfinished()?.asModel()
     override suspend fun delete(id: Long) = dao.delete(id)
+
+    override fun observeMarkers(recordingId: Long) =
+        dao.observeMarkers(recordingId).map { list -> list.map { it.asModel() } }
+
+    override suspend fun addMarker(marker: FieldMarker) = dao.insertMarker(marker.asEntity())
+    override suspend fun deleteMarker(id: Long) = dao.deleteMarker(id)
 }
 
 internal class RoomHazardRepository @Inject constructor(

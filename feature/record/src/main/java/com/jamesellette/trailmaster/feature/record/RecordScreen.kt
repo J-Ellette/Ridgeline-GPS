@@ -43,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,10 +56,14 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jamesellette.trailmaster.core.data.recording.RecorderState
+import com.jamesellette.trailmaster.core.model.Compass
 import com.jamesellette.trailmaster.core.model.FixQuality
 import com.jamesellette.trailmaster.core.model.LiveStats
+import com.jamesellette.trailmaster.core.model.MarkerKind
+import com.jamesellette.trailmaster.core.model.NorthReference
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.RecordingMode
+import com.jamesellette.trailmaster.core.ui.component.CoordinateText
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 import com.jamesellette.trailmaster.feature.map.RecordingMap
@@ -73,6 +78,10 @@ const val RECORD_PAUSE_TAG = "record:pause"
 const val RECORD_STOP_TAG = "record:stop"
 const val RECORD_RESUME_UNFINISHED_TAG = "record:resume-unfinished"
 const val RECORD_STATS_TAG = "record:stats"
+const val RECORD_MARKER_TAG = "record:marker"
+const val RECORD_COMPASS_TAG = "record:compass"
+const val RECORD_POSITION_TAG = "record:position"
+fun markerKindTag(kind: MarkerKind) = "record:marker:${kind.name}"
 fun recordModeTag(mode: RecordingMode) = "record:mode:${mode.name}"
 
 /** The Record tab (Session 18A). */
@@ -80,6 +89,10 @@ fun recordModeTag(mode: RecordingMode) = "record:mode:${mode.name}"
 fun RecordScreen(
     onOpenRecording: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenCompass: () -> Unit = {},
+    /** Start was tapped on the home-screen widget or the quick-settings tile (Session 18B). */
+    startRequested: Boolean = false,
+    onStartHandled: () -> Unit = {},
     viewModel: RecordViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -87,19 +100,24 @@ fun RecordScreen(
     LaunchedEffect(finished) {
         finished?.let {
             viewModel.consumeFinished()
-            onOpenRecording(it)
+            // Stopped from the widget or the notification and started again from the widget: carry on
+            // to the new recording rather than showing the last one's page.
+            if (!startRequested && state !is RecorderState.Active) onOpenRecording(it)
         }
     }
     Box(modifier.fillMaxSize().testTag(RECORD_SCREEN_TAG)) {
         when (val s = state) {
-            RecorderState.Idle -> IdlePanel(viewModel)
-            is RecorderState.Active -> ActivePanel(s, viewModel)
+            RecorderState.Idle -> IdlePanel(viewModel, onOpenCompass, startRequested, onStartHandled)
+            is RecorderState.Active -> {
+                if (startRequested) LaunchedEffect(Unit) { onStartHandled() }
+                ActivePanel(s, viewModel, onOpenCompass)
+            }
         }
     }
 }
 
 @Composable
-private fun IdlePanel(viewModel: RecordViewModel) {
+private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, startRequested: Boolean, onStartHandled: () -> Unit) {
     val context = LocalContext.current
     val mode by viewModel.mode.collectAsStateWithLifecycle()
     val unfinished by viewModel.unfinished.collectAsStateWithLifecycle()
@@ -149,6 +167,14 @@ private fun IdlePanel(viewModel: RecordViewModel) {
         else location.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
 
+    // From the widget or the tile: the same as pressing Start, permissions and all.
+    LaunchedEffect(startRequested) {
+        if (startRequested) {
+            onStartHandled()
+            begin(0L)
+        }
+    }
+
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
@@ -180,6 +206,7 @@ private fun IdlePanel(viewModel: RecordViewModel) {
         }
         if (denied) Text(stringResource(R.string.record_location_needed), color = MaterialTheme.colorScheme.error)
         Text(stringResource(R.string.record_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick = onOpenCompass, modifier = Modifier.testTag(RECORD_COMPASS_TAG)) { Text(stringResource(R.string.record_compass)) }
     }
 
     if (batteryPrompt) {
@@ -226,10 +253,13 @@ private fun UnfinishedCard(rec: Recording, onResume: () -> Unit, onFinish: () ->
 }
 
 @Composable
-private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel) {
+private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onOpenCompass: () -> Unit) {
     val segments by viewModel.segments.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
+    val markers by viewModel.markers.collectAsStateWithLifecycle()
+    val north by viewModel.north.collectAsStateWithLifecycle()
     var confirmStop by rememberSaveable { mutableStateOf(false) }
+    var markerSheet by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         RecordingMap(
             segments = segments,
@@ -238,6 +268,7 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel) {
             layers = layers,
             follow = true,
             modifier = Modifier.fillMaxWidth().weight(0.42f),
+            markers = markers.map { it.point to it.label },
         )
         Surface(Modifier.fillMaxWidth().weight(0.58f), tonalElevation = 2.dp) {
             Column(
@@ -246,7 +277,15 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel) {
             ) {
                 StatusLine(s)
                 Stats(s.stats)
-                Navigation(s.stats)
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    FilledTonalButton(
+                        onClick = { markerSheet = true },
+                        enabled = s.stats.position != null,
+                        modifier = Modifier.weight(1f).testTag(RECORD_MARKER_TAG),
+                    ) { Text(stringResource(R.string.record_marker)) }
+                    OutlinedButton(onClick = onOpenCompass, modifier = Modifier.weight(1f).testTag(RECORD_COMPASS_TAG)) { Text(stringResource(R.string.record_compass)) }
+                }
+                Navigation(s.stats, north)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     FilledTonalButton(
                         onClick = { if (s.paused) viewModel.resume() else viewModel.pause() },
@@ -260,6 +299,12 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel) {
                 }
             }
         }
+    }
+    if (markerSheet) {
+        MarkerSheet(
+            onDrop = { kind, label -> viewModel.dropMarker(kind, label) },
+            onDismiss = { markerSheet = false },
+        )
     }
     if (confirmStop) {
         AlertDialog(
@@ -309,21 +354,30 @@ private fun Stats(stats: LiveStats) {
 /** The Navigation panel: where you are and which way you're going. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Navigation(stats: LiveStats) {
+private fun Navigation(stats: LiveStats, north: NorthReference) {
     val units = TrailTheme.units
+    // GPS headings are true; magnetic needs the declination where you are (World Magnetic Model).
+    val declination = remember(stats.position?.latitude?.roundToInt(), stats.position?.longitude?.roundToInt()) { stats.position?.let { declinationAt(it) } }
+    val northMark = stringResource(if (north == NorthReference.MAGNETIC && declination != null) R.string.record_heading_magnetic else R.string.record_heading_true)
     Text(stringResource(R.string.record_navigation), style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Stat(stringResource(R.string.record_stat_altitude), stats.altitudeMeters?.let { units.elevation(it).toString() } ?: "--")
         Stat(stringResource(R.string.record_stat_grade), stats.gradePercent?.let { "${if (it > 0) "+" else ""}${it.roundToInt()}%" } ?: "--")
-        Stat(stringResource(R.string.record_stat_heading), stats.headingDegrees?.let { "${it.roundToInt()}° ${compassPoint(it)}" } ?: "--")
+        Stat(
+            stringResource(R.string.record_stat_heading),
+            stats.headingDegrees?.let { Compass.shown(it, north, declination) }?.let { "${it.roundToInt() % 360}°$northMark ${Compass.point(it)}" } ?: "--",
+        )
         Stat(stringResource(R.string.record_stat_accuracy), stats.accuracyMeters?.let { "±${units.distance(it.toDouble())}" } ?: "--")
-        Stat(stringResource(R.string.record_stat_position), stats.position?.let { "%.5f, %.5f".format(it.latitude, it.longitude) } ?: "--", wide = true)
+        Column(Modifier.width(260.dp).testTag(RECORD_POSITION_TAG)) {
+            Text(stringResource(R.string.record_stat_position), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            stats.position?.let { CoordinateText(it, style = MaterialTheme.typography.titleMedium) } ?: Text("--", style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 
 @Composable
-private fun Stat(label: String, value: String, wide: Boolean = false) {
-    Column(Modifier.width(if (wide) 220.dp else 96.dp)) {
+private fun Stat(label: String, value: String) {
+    Column(Modifier.width(96.dp)) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleMedium)
     }
@@ -334,7 +388,6 @@ private fun clock(millis: Long): String {
     return "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60)
 }
 
-private fun compassPoint(deg: Double): String = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[(((deg % 360) + 22.5) / 45).toInt() % 8]
 
 private fun hasLocation(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||

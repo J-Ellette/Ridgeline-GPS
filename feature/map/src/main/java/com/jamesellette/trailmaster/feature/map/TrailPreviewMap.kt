@@ -45,7 +45,7 @@ fun TrailPreviewMap(
     PreviewMap(
         linesJson = trailsGeoJson(listOf(trail)) { trailColor },
         bounds = trail.bounds,
-        markers = listOfNotNull(trail.start to START_COLOR, cursor?.let { it to MapStyle.ROUTE_COLOR }),
+        markers = listOfNotNull(trail.start to START_COLOR, cursor?.let { it to MapStyle.ROUTE_COLOR }).map { (p, c) -> PreviewMarker(p, c) },
         layers = layers,
         modifier = modifier,
     )
@@ -74,11 +74,11 @@ fun RoutePreviewMap(
     PreviewMap(
         linesJson = json,
         bounds = focus,
-        markers = extraMarkers + listOfNotNull(
+        markers = (extraMarkers + listOfNotNull(
             focusEnds?.first?.let { it to START_COLOR },
             focusEnds?.second?.let { it to ROUTE_LINE_COLOR },
             cursor?.let { it to MapStyle.ROUTE_COLOR },
-        ),
+        )).map { (p, c) -> PreviewMarker(p, c) },
         layers = layers,
         modifier = modifier,
     )
@@ -99,6 +99,8 @@ fun LinesPreviewMap(
     colored: List<Pair<List<GeoPoint>, String>>? = null,
     /** Where difficult sections start (Session 16B), marked in red. */
     warnings: List<GeoPoint> = emptyList(),
+    /** Labelled pins (a recording's field markers, Session 18B), in purple with their text. */
+    labelled: List<Pair<GeoPoint, String>> = emptyList(),
 ) {
     val all = lines.flatten() + points
     val bounds = remember(lines, points) { BoundingBox.of(all) ?: BoundingBox(24.5, -125.0, 49.5, -66.9) }
@@ -108,7 +110,9 @@ fun LinesPreviewMap(
     PreviewMap(
         linesJson = json,
         bounds = bounds,
-        markers = warnings.map { it to WARNING_COLOR } + points.map { it to START_COLOR } + listOfNotNull(cursor?.let { it to MapStyle.ROUTE_COLOR }),
+        markers = warnings.map { PreviewMarker(it, WARNING_COLOR) } + points.map { PreviewMarker(it, START_COLOR) } +
+            labelled.map { (p, label) -> PreviewMarker(p, FIELD_MARKER_COLOR, label) } +
+            listOfNotNull(cursor?.let { PreviewMarker(it, MapStyle.ROUTE_COLOR) }),
         layers = layers,
         modifier = modifier,
     )
@@ -148,7 +152,7 @@ private fun multiLineGeoJson(lines: List<List<GeoPoint>>, color: String): String
 private fun PreviewMap(
     linesJson: String,
     bounds: BoundingBox,
-    markers: List<Pair<GeoPoint, String>>,
+    markers: List<PreviewMarker>,
     layers: LayerSelection?,
     modifier: Modifier,
 ) {
@@ -199,11 +203,14 @@ private fun lineGeoJson(line: List<GeoPoint>, color: String): String = buildStri
     append("]}}]}")
 }
 
-private fun markersGeoJson(points: List<Pair<GeoPoint, String>>): String = buildString {
+private data class PreviewMarker(val point: GeoPoint, val color: String, val label: String? = null)
+
+private fun markersGeoJson(points: List<PreviewMarker>): String = buildString {
     append("""{"type":"FeatureCollection","features":[""")
-    points.forEachIndexed { i, (p, color) ->
+    points.forEachIndexed { i, (p, color, label) ->
         if (i > 0) append(',')
         append("""{"type":"Feature","properties":{"color":""").append(jsonString(color))
+        label?.let { append(""","label":""").append(jsonString(it)) }
         append("""},"geometry":{"type":"Point","coordinates":[""").append(p.longitude).append(',').append(p.latitude).append("]}}")
     }
     append("]}")
