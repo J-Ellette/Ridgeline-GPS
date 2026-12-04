@@ -160,6 +160,10 @@
     <string name="export_kmz_hint">KML zipped, for Google Earth</string>
     <string name="export_geojson">GeoJSON</string>
     <string name="export_geojson_hint">For web maps and GIS (CalTopo, QGIS, geojson.io)</string>
+    <string name="export_fit">FIT</string>
+    <string name="export_fit_hint">An activity file for Garmin Connect, Strava, COROS, Suunto and training apps, with heart rate</string>
+    <string name="export_tcx">TCX</string>
+    <string name="export_tcx_hint">An older activity file many training sites still take, with heart rate</string>
     <string name="export_failed">Couldn\'t export that.</string>
 
     <!-- Hiker POIs (Session 13) -->

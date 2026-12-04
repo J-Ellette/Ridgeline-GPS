@@ -43,6 +43,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jamesellette.trailmaster.core.integration.IntegrationManager
 import com.jamesellette.trailmaster.core.integration.IntegrationStatus
+import com.jamesellette.trailmaster.core.integration.health.HealthConnect
+import com.jamesellette.trailmaster.core.integration.health.HealthConnectAvailability
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 
 const val CONNECTED_APPS_SCREEN_TAG = "screen:connected-apps"
@@ -63,6 +65,24 @@ fun ConnectedAppsScreen(
     val context = LocalContext.current
     var consentFor by remember { mutableStateOf<IntegrationStatus?>(null) }
     var disconnectFor by remember { mutableStateOf<IntegrationStatus?>(null) }
+    var installHealth by remember { mutableStateOf(false) }
+    val healthRoutes by viewModel.healthRoutes.collectAsStateWithLifecycle()
+    // Health Connect (Session 19A): after the consent dialog, Android asks for each kind of data.
+    val healthPermissions = rememberHealthPermissions { granted ->
+        if (granted.containsAll(HealthConnect.REQUIRED)) viewModel.connect(HealthConnect.PROVIDER_ID)
+        else Toast.makeText(context, R.string.health_denied, Toast.LENGTH_LONG).show()
+    }
+    fun startConnect(status: IntegrationStatus) {
+        if (status.provider.id != HealthConnect.PROVIDER_ID) {
+            consentFor = status
+            return
+        }
+        when (viewModel.health.availability()) {
+            HealthConnectAvailability.AVAILABLE -> consentFor = status
+            HealthConnectAvailability.NEEDS_INSTALL -> installHealth = true
+            HealthConnectAvailability.UNAVAILABLE -> Toast.makeText(context, R.string.health_unavailable, Toast.LENGTH_LONG).show()
+        }
+    }
 
     LaunchedEffect(failed) {
         if (failed != null) {
@@ -106,8 +126,22 @@ fun ConnectedAppsScreen(
                     status = status,
                     busy = status.provider.id in busy,
                     online = online,
-                    onToggle = { on -> if (on) consentFor = status else disconnectFor = status },
+                    onToggle = { on -> if (on) startConnect(status) else disconnectFor = status },
                     onSyncNow = { viewModel.syncNow(status.provider.id) },
+                    extra = if (status.provider.id == HealthConnect.PROVIDER_ID) {
+                        {
+                            if (status.connected) {
+                                HealthConnectExtras(
+                                    shareRoutes = healthRoutes,
+                                    onShareRoutes = viewModel::setHealthRoutes,
+                                    onManage = { runCatching { context.startActivity(viewModel.health.manageIntent()) } },
+                                )
+                            }
+                            HealthCompatibilityTable()
+                        }
+                    } else {
+                        null
+                    },
                 )
             }
         }
@@ -120,16 +154,34 @@ fun ConnectedAppsScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     Text(stringResource(status.provider.consentText))
-                    Text(stringResource(R.string.connected_apps_consent_footer), style = MaterialTheme.typography.bodySmall)
+                    // Health Connect has no sign-in to keep.
+                    if (status.provider.id != HealthConnect.PROVIDER_ID) {
+                        Text(stringResource(R.string.connected_apps_consent_footer), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.connect(status.provider.id)
+                    if (status.provider.id == HealthConnect.PROVIDER_ID) healthPermissions.launch(HealthConnect.PERMISSIONS)
+                    else viewModel.connect(status.provider.id)
                     consentFor = null
                 }) { Text(stringResource(R.string.connected_apps_connect)) }
             },
             dismissButton = { TextButton(onClick = { consentFor = null }) { Text(stringResource(R.string.connected_apps_cancel)) } },
+        )
+    }
+    if (installHealth) {
+        AlertDialog(
+            onDismissRequest = { installHealth = false },
+            title = { Text(stringResource(R.string.health_install_title)) },
+            text = { Text(stringResource(R.string.health_install_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    installHealth = false
+                    runCatching { context.startActivity(viewModel.health.installIntent()) }
+                }) { Text(stringResource(R.string.health_install)) }
+            },
+            dismissButton = { TextButton(onClick = { installHealth = false }) { Text(stringResource(R.string.connected_apps_cancel)) } },
         )
     }
     disconnectFor?.let { status ->
@@ -149,7 +201,14 @@ fun ConnectedAppsScreen(
 }
 
 @Composable
-private fun ProviderCard(status: IntegrationStatus, busy: Boolean, online: Boolean, onToggle: (Boolean) -> Unit, onSyncNow: () -> Unit) {
+private fun ProviderCard(
+    status: IntegrationStatus,
+    busy: Boolean,
+    online: Boolean,
+    onToggle: (Boolean) -> Unit,
+    onSyncNow: () -> Unit,
+    extra: (@Composable () -> Unit)? = null,
+) {
     OutlinedCard(Modifier.fillMaxWidth().testTag(connectedAppTag(status.provider.id))) {
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -169,6 +228,7 @@ private fun ProviderCard(status: IntegrationStatus, busy: Boolean, online: Boole
                     Text(stringResource(R.string.connected_apps_sync_now))
                 }
             }
+            extra?.invoke()
         }
     }
 }

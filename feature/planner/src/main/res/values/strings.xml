@@ -181,4 +181,8 @@
     <string name="generate_pois">Along the loop</string>
     <string name="generate_pois_none">No water, views, shops, bus stops or other places known along this loop.</string>
     <string name="library_markers">Markers</string>
+    <string name="library_stat_heart">Avg heart rate</string>
+    <string name="library_stat_heart_max">Max heart rate</string>
+    <string name="library_stat_steps">Steps</string>
+    <string name="library_stat_calories">Calories (est.)</string>
 </resources>

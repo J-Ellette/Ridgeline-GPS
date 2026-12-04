@@ -13,4 +13,14 @@
     <string name="welcome_point_record">Record your hikes with the screen off: nothing is lost if the phone restarts.</string>
     <string name="welcome_permissions">We\'ll ask for your location and notifications only when a feature needs them, and say why each time.</string>
     <string name="welcome_start">Get started</string>
+    <!-- Health Connect permissions rationale (Session 19A) -->
+    <string name="health_rationale_title">Ridgeline GPS and your health data</string>
+    <string name="health_rationale_what">What we use</string>
+    <string name="health_rationale_what_body">Ridgeline GPS writes each hike you record to Health Connect as a hiking workout: when it started and ended, its distance, the height climbed, an estimate of calories, and, only if you choose to share routes, its GPS track. It reads the heart rate and steps another app (such as your watch\'s) recorded during your hikes, and the walks, hikes and runs other apps saved, so you can bring them in as recordings.</string>
+    <string name="health_rationale_why">Why</string>
+    <string name="health_rationale_why_body">So your hikes count in Samsung Health, Fitbit and other fitness apps, and so your hike shows your heart rate. Nothing else.</string>
+    <string name="health_rationale_where">Where it goes</string>
+    <string name="health_rationale_where_body">It stays on your phone. We never sell it, use it for advertising, or send it to anyone, and it is never included in crash reports. Ridgeline GPS is not a medical device: its figures are estimates for your own interest.</string>
+    <string name="health_rationale_manage">You can change these permissions, or see and delete what\'s stored, in Health Connect at any time. Switching Health Connect off in Ridgeline GPS (Profile → Connected apps) hands back every permission.</string>
+    <string name="health_rationale_close">Close</string>
 </resources>

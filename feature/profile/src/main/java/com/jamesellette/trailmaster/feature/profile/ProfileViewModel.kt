@@ -62,6 +62,10 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setCoordinateFormat(format) }
     }
 
+    fun setBodyWeight(kg: Double?) {
+        viewModelScope.launch { preferencesRepository.setBodyWeight(kg) }
+    }
+
     fun setNorthReference(north: com.jamesellette.trailmaster.core.model.NorthReference) {
         viewModelScope.launch { preferencesRepository.setNorthReference(north) }
     }

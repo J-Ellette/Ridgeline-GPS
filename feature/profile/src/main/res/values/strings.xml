@@ -40,4 +40,34 @@
     <string name="settings_north_true">True north</string>
     <string name="settings_north_magnetic">Magnetic north</string>
     <string name="settings_north_magnetic_detail">What a hand-held compass shows, without setting its declination</string>
+    <!-- Session 19A: Health Connect -->
+    <string name="health_routes">Share routes</string>
+    <string name="health_routes_detail">Also send each hike\'s GPS track, and bring in other apps\' routes</string>
+    <string name="health_routes_denied">Health Connect didn\'t allow routes, so hikes go in without them.</string>
+    <string name="health_not_medical">Not a medical device: heart rate and calories are estimates.</string>
+    <string name="health_manage">See or delete data in Health Connect</string>
+    <string name="health_table_show">Which apps share what</string>
+    <string name="health_table_hide">Hide the list</string>
+    <string name="health_table_intro">What each app shares through Health Connect, from what its maker has published (checked %1$s). Apps change this often.</string>
+    <string name="health_table_key">✓ yes · ✗ no · ? not confirmed</string>
+    <string name="health_col_workouts">Workouts</string>
+    <string name="health_col_heart">Heart rate</string>
+    <string name="health_col_steps">Steps</string>
+    <string name="health_col_routes">Routes</string>
+    <string name="health_col_reads">Shows our hikes</string>
+    <string name="health_yes">yes</string>
+    <string name="health_no">no</string>
+    <string name="health_unknown">not confirmed</string>
+    <string name="health_install_title">Health Connect is needed</string>
+    <string name="health_install_body">On this version of Android, Health Connect is an app from Google Play. Install or update it, then switch this on again.</string>
+    <string name="health_install">Open Play</string>
+    <string name="health_unavailable">Health Connect isn\'t available on this phone.</string>
+    <string name="health_denied">Health Connect didn\'t allow writing workouts, so it stays off. You can allow it in Health Connect.</string>
+    <string name="settings_weight">Body weight</string>
+    <string name="settings_weight_none">Not set: for calorie estimates</string>
+    <string name="settings_weight_lb">%1$d lb · for calorie estimates</string>
+    <string name="settings_weight_kg">%1$d kg · for calorie estimates</string>
+    <string name="settings_weight_why">Used only to estimate the calories a hike burns. It stays on this phone. Leave it blank to have no estimates.</string>
+    <string name="settings_weight_save">Save</string>
+    <string name="settings_weight_cancel">Cancel</string>
 </resources>

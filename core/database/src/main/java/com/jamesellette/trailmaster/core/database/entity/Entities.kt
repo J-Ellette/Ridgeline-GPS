@@ -217,6 +217,11 @@ data class RecordingEntity(
     @ColumnInfo(name = "ascent_m") val ascentMeters: Double,
     @ColumnInfo(name = "descent_m") val descentMeters: Double,
     @ColumnInfo(name = "route_id") val routeId: Long?,
+    // Session 19A: health figures, when a source provides them.
+    val steps: Long? = null,
+    @ColumnInfo(name = "calories_kcal") val caloriesKcal: Double? = null,
+    @ColumnInfo(name = "avg_heart_rate") val averageHeartRate: Int? = null,
+    @ColumnInfo(name = "max_heart_rate") val maxHeartRate: Int? = null,
 )
 
 @Entity(

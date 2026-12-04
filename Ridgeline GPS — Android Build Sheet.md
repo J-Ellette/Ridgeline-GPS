@@ -51,6 +51,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 17D. Everyday places on ordinary trails | ✅ Done (Dec 4, 2026), emulator-verified | Bus stops, convenience stores, restaurants and cafés and parks near trails in the state files, on the new "Around town" chip, trail pages and generated loops; lodging and towns now only on long-distance routes. 51 state files republished (63.8 MB, +8%). APK: `dist\session-17d-debug.apk`. |
 | 18A. GPS recorder | ✅ Done (Dec 4, 2026), emulator-verified (battery test needs a phone) | Record tab: a foreground location service that saves every point as it arrives, with Pause, Resume and Stop in the notification; GPS noise filter, auto-pause, barometer blended with GPS for climb; live distance, moving time, pace, climb and a Navigation panel; High accuracy or Battery saver; weak or lost GPS shown on the map; first-run welcome and staged permissions with a battery-optimisation prompt; survives an app kill and a reboot (offers to resume, shows the gap). Field markers, coordinate formats, compass, widget and tile move to 18B. APK: `dist\session-18a-debug.apk`. |
 | 18B. Field tools | ✅ Done (Dec 4, 2026), emulator-verified (compass direction needs a phone) | Field markers while recording (Water dry, Car parked, Check on return or a note), saved at once, shown on the live map and the recording's page, exported as GPX waypoints (Room v15); coordinates in decimal, DMS, UTM or MGRS everywhere they show, tap to copy (checked against PROJ and GeoTrans); a compass with true or magnetic north from the World Magnetic Model; a home-screen widget and a quick-settings tile to start, pause and stop. APK: `dist\session-18b-debug.apk`. |
+| 19A. Health Connect and activity files | ✅ Done (Dec 4, 2026), emulator-verified (watch data needs a phone) | Hikes go to Health Connect as hiking workouts with distance, climb, estimated calories and (opt-in) the route; a watch's heart rate and steps come back onto the hike; other apps' walks, hikes and runs import as recordings; permissions asked only when switched on, with a rationale screen; a which-apps-share-what table; FIT and TCX export of recordings (checked with fitdecode and Garmin's schema); body weight for calories; privacy policy and Play data safety notes. Room v16. Bluetooth heart-rate straps, the Physical panel and Strava move to 19B. APK: `dist\session-19a-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1559,29 +1560,81 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
   - The widget paused, stopped and started a recording; starting again after a widget Stop opens the Record tab, not the last hike's page.
 - **Tests:** coordinate, compass, marker DAO and 14→15 migration tests. `UnitsSettingTest` and `NavigationTest` still pass.
 
-### Session 19: Health and fitness
+### Session 19A: Health Connect and activity files
 
-**Goal:** your hike counts wherever your health data lives.
+**Goal:** your hike counts wherever your health data lives. **Status: ✅ Done (Dec 4, 2026), emulator-verified; a watch's heart rate and other apps' workouts need a real phone to check.**
 
-- [ ] Android Health Connect:
-  - write each finished hike as a hiking exercise session with distance, elevation gained, calories and its GPS route
-  - read the heart rate, steps and calories a watch recorded during the hike
-  - Health Connect is the default route to every fitness app that syncs with it: Samsung Health, Fitbit, Garmin Connect, COROS, Suunto, Polar Flow, Zepp (Amazfit), WHOOP and MyFitnessPal. Their watches' heart rate and workouts reach us this way, and our hikes reach them, with no separate integration or partner approval.
-  - Each app shares different data types, in one or both directions, and this changes over time. Build a compatibility table in this session (which app reads and writes what) and show it in Connected apps.
+- [x] Android Health Connect:
+  - write each finished hike as a hiking exercise session with distance, elevation gained, calories and its GPS route (the route is a separate opt-in)
+  - read the heart rate and steps a watch recorded during the hike
+  - Health Connect is the default route to every fitness app that syncs with it. Their watches' heart rate and workouts reach us this way, and our hikes reach them, with no separate integration or partner approval.
+  - A compatibility table (which app shares what), shown in Connected apps
   - Import a workout another app wrote to Health Connect (with its route, if the user allows) as a recording, with duplicate protection
-- [ ] Health Connect permissions: ask for each one only when the user switches the integration on, and explain why. Sharing the exercise route is a separate opt-in.
-- [ ] Bluetooth LE heart rate monitors (the standard Heart Rate Service): pair from Connected apps, show live heart rate and zones while recording
-- [ ] Strava: connect with OAuth and upload finished hikes (FIT or GPX) through the sync queue. Strava's app review is needed before release to the public.
-- [ ] FIT and TCX export of recordings
-- [ ] Dashboard **Physical** panel: heart rate and zones, max heart rate, calories, steps and cadence (when a source provides them), moving vs resting time, an exertion estimate
-- [ ] Privacy: health data leaves the device only when the user sends it to Health Connect or Strava, and never in crash reports. Update the privacy policy and the Play data safety answers.
+- [x] Health Connect permissions: asked for only when the user switches the integration on, after an explanation. Sharing the exercise route is a separate opt-in.
+- [x] FIT and TCX export of recordings
+- [x] Privacy: health data leaves the device only when the user sends it to Health Connect, and never in crash reports. Privacy policy updated; Play data safety answers written (`docs/play-data-safety.md`).
 
-**Delivers:** hikes in Health Connect, Samsung Health and Strava; live heart rate.
+**Delivers:** hikes in Health Connect, and from there Samsung Health, Fitbit and other apps; FIT and TCX files for Garmin Connect, Strava and training sites.
+**Done when:** a recorded hike appears in Health Connect with its route, and shows in Samsung Health. *Health Connect: passed on the emulator. Samsung Health: needs the S26 Ultra.*
+
+**Build notes:**
+
+- **How it fits the Session 14B framework:** Health Connect is a provider (`health-connect`) in Connected apps, so imports use the existing consent records, sync queue and duplicate checks.
+  - Its syncs don't wait for a network (`needsNetwork = false`).
+  - Writing hikes hangs off a new `RecordingFinishedListener` hook in the recorder, which starts a WorkManager job (`HealthExportWorker`).
+- **No duplicates:** each hike is written with stable client record IDs (`ridgeline-hike-<id>-session/-distance/-elevation/-calories`), so sending it again replaces it.
+  - Imports skip our own records, and anything that starts within a minute of a hike already on the phone.
+- **No background reads.** Play's policy asks for a separate prominent disclosure and closer review for background reads.
+  - A watch's heart rate and steps are read when the hike's page is opened, which also gives a watch time to sync.
+  - Imports run when switched on or on Sync now.
+  - Heart rate is matched to each track point within a minute; the page shows average and maximum heart rate, steps and calories.
+- **Routes:**
+  - Writing routes needs `WRITE_EXERCISE_ROUTE`, asked for when "Share routes" is switched on.
+  - On Android 15 and later we also ask for `READ_EXERCISE_ROUTES` (all routes), but the emulator's Health Connect didn't offer it.
+  - Without it, another app's route needs approval workout by workout, so those workouts are skipped on import for now.
+- **Calories:** the ACSM walking equation (uphill grade counts; downhill counts as flat), over moving stretches only, from a body weight set on Profile.
+  - Weight is stored on the phone only. With no weight, there are no calories.
+  - A 5 km/h, 70 kg flat hour is about 248 kcal, which the tests check.
+- **Disclosures:**
+  - the consent dialog in Connected apps
+  - Health Connect's own permission screen, linking to our rationale screen (`HealthPermissionsActivity`, with the Android 14+ alias)
+  - "not a medical device" in the rationale, Connected apps and the privacy policy
+  - a button to see or delete the data in Health Connect
+  - switching Health Connect off hands back every permission
+- **Compatibility table:**
+  - **✓ only where the app's maker published it:**
+    - Samsung's developer FAQ (two-way; exercise, heart rate and steps)
+    - Google's Fitbit help (routes as well)
+  - **Garmin** (writes only) comes from news and support reports.
+  - **COROS, Suunto, Polar, Zepp, WHOOP and MyFitnessPal** are "not confirmed" until their makers publish lists.
+  - The table shows "checked Dec 4, 2026"; recheck it before release.
+- **FIT:** our own writer, following the published FIT protocol.
+  - It writes `file_id`, a timer start and stop around each segment, a `record` per point (position, altitude, distance, heart rate, cadence), then a lap, a session (sport hiking, with the app's 3 m climb rule) and the activity.
+  - `fitdecode` reads every message and checks the CRC.
+- **TCX:** an activity with a lap per segment, which validates against Garmin's TrainingCenterDatabase v2 schema.
+  - Both formats are offered only for recordings: routes have no times.
+  - The format table now lists only what a TCX round trip keeps.
+- **Fixed along the way:** "Finish it" on an interrupted hike set its end time to the moment of tapping; it now uses the last saved point.
+- **Checked on the emulator:**
+  - Connected apps, then consent, then Health Connect's permission screen, then connected.
+  - A hike shows in Health Connect as "Hiking · Morning hike, Dec 4" with its route, 0.065 mi (the app says 346 ft), elevation and calories.
+  - The FIT export decodes, at 105 m.
+- **Before release:** fill in Play Console's health apps declaration (see `docs/play-data-safety.md`), and publish the privacy policy at a public URL.
+
+### Session 19B: Heart-rate straps, the Physical panel and Strava
+
+**Goal:** live heart rate on the trail, and hikes on Strava.
+
+- [ ] Bluetooth LE heart rate monitors (the standard Heart Rate Service): pair from Connected apps, show live heart rate and zones while recording
+- [ ] Dashboard **Physical** panel: heart rate and zones, max heart rate, calories, steps and cadence (when a source provides them), moving vs resting time, an exertion estimate
+- [ ] Strava: connect with OAuth and upload finished hikes (FIT) through the sync queue. Strava's app review is needed before release to the public.
+  - Strava's token exchange needs the app's client secret, which must not ship in the app. *Decided Dec 4, 2026:* a small sign-in (token exchange) service on our Cloudflare account, next to the map files, holds the secret. Deploying it needs approval, and the Strava API app is created under the owner's own Strava account.
+
+**Delivers:** live heart rate; hikes on Strava.
 **Done when:**
 
-- a recorded hike appears in Health Connect with its route, and shows in Samsung Health
-- it uploads to Strava once, and a second sync creates no duplicate
 - a Bluetooth chest strap shows live heart rate
+- a hike uploads to Strava once, and a second sync creates no duplicate
 
 ### Session 20: Follow a route and off-route alerts
 

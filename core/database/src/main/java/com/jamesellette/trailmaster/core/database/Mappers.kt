@@ -209,6 +209,10 @@ fun RecordingEntity.asModel() = Recording(
     ascentMeters = ascentMeters,
     descentMeters = descentMeters,
     routeId = routeId,
+    steps = steps,
+    caloriesKcal = caloriesKcal,
+    averageHeartRate = averageHeartRate,
+    maxHeartRate = maxHeartRate,
 )
 
 fun Recording.asEntity() = RecordingEntity(
@@ -222,6 +226,10 @@ fun Recording.asEntity() = RecordingEntity(
     ascentMeters = ascentMeters,
     descentMeters = descentMeters,
     routeId = routeId,
+    steps = steps,
+    caloriesKcal = caloriesKcal,
+    averageHeartRate = averageHeartRate,
+    maxHeartRate = maxHeartRate,
 )
 
 fun TrackPointEntity.asModel() = TrackPoint(

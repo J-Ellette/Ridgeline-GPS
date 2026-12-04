@@ -45,6 +45,8 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
     implementation(libs.okhttp)
+    // Session 19A: Health Connect (Samsung Health, Fitbit, Garmin Connect and others sync through it).
+    api(libs.androidx.health.connect)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

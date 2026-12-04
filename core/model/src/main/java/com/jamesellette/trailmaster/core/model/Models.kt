@@ -99,6 +99,12 @@ data class Recording(
     val descentMeters: Double = 0.0,
     /** The planned route being followed, if any. */
     val routeId: Long? = null,
+    /** From Health Connect or a sensor (Session 19A), when there is one. */
+    val steps: Long? = null,
+    /** Estimated from body weight and the track, or a watch's figure (Session 19A). */
+    val caloriesKcal: Double? = null,
+    val averageHeartRate: Int? = null,
+    val maxHeartRate: Int? = null,
 )
 
 /** One GPS fix. Stored one row per fix as it arrives, so nothing is lost on a crash. */

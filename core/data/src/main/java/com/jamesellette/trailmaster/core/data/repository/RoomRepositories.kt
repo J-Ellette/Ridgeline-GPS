@@ -182,6 +182,10 @@ internal class RoomRecordingRepository @Inject constructor(
 
     override suspend fun addMarker(marker: FieldMarker) = dao.insertMarker(marker.asEntity())
     override suspend fun deleteMarker(id: Long) = dao.deleteMarker(id)
+
+    override suspend fun setHeartRates(byPointId: Map<Long, Int>) {
+        byPointId.forEach { (id, bpm) -> dao.setHeartRate(id, bpm) }
+    }
 }
 
 internal class RoomHazardRepository @Inject constructor(

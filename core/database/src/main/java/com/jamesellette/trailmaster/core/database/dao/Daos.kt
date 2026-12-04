@@ -251,6 +251,10 @@ interface RecordingDao {
     @Query("DELETE FROM recordings WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /** Heart rate from a watch, matched to a point afterwards (Health Connect, Session 19A). */
+    @Query("UPDATE track_points SET heart_rate = :heartRate WHERE id = :pointId")
+    suspend fun setHeartRate(pointId: Long, heartRate: Int)
+
     @Insert
     suspend fun insertMarker(marker: FieldMarkerEntity): Long
 

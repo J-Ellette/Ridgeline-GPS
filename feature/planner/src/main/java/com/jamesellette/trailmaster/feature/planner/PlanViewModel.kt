@@ -92,6 +92,11 @@ data class LibraryItem(
     val descentMeters: Double,
     val start: Instant? = null,
     val moving: Duration? = null,
+    /** A recording's heart rate, steps and calories (Session 19A), when there are any. */
+    val averageHeartRate: Int? = null,
+    val maxHeartRate: Int? = null,
+    val steps: Long? = null,
+    val caloriesKcal: Double? = null,
 )
 
 enum class LibraryKind { ROUTE, RECORDING }
@@ -115,6 +120,8 @@ class LibraryItemViewModel @Inject constructor(
     private val routes: com.jamesellette.trailmaster.core.data.repository.RouteRepository,
     @param:ApplicationContext private val context: Context,
     private val pois: com.jamesellette.trailmaster.core.data.repository.PoiRepository,
+    private val healthHikes: com.jamesellette.trailmaster.core.integration.health.HealthConnectHikes,
+    private val recordingRepo: com.jamesellette.trailmaster.core.data.repository.RecordingRepository,
 ) : ViewModel() {
     private val kind = LibraryKind.valueOf(checkNotNull(savedState.get<String>(KIND_KEY)))
     private val id = checkNotNull(savedState.get<Long>(ID_KEY))
@@ -339,6 +346,8 @@ class LibraryItemViewModel @Inject constructor(
         viewModelScope.launch {
             load()
             measureProfile()
+            // Session 19A: a watch's heart rate and steps, from Health Connect, read while the page is open.
+            if (kind == LibraryKind.RECORDING && runCatching { healthHikes.enrich(id) }.getOrNull() != null) load()
         }
     }
 
@@ -363,8 +372,18 @@ class LibraryItemViewModel @Inject constructor(
                 descentMeters = route?.descentMeters ?: recording?.descentMeters ?: 0.0,
                 start = recording?.startedAt,
                 moving = recording?.let { Duration.ofMillis(it.movingTimeMillis) },
+                averageHeartRate = recording?.averageHeartRate,
+                maxHeartRate = recording?.maxHeartRate,
+                steps = recording?.steps,
+                caloriesKcal = recording?.let { r -> r.caloriesKcal ?: estimateCalories(r.id) },
             )
         }
+    }
+
+    /** From body weight, if the user entered it (Profile), when a watch hasn't given a figure. */
+    private suspend fun estimateCalories(recordingId: Long): Double? {
+        val weight = preferences.preferences.first().bodyWeightKg ?: return null
+        return com.jamesellette.trailmaster.core.model.Calories.hiking(recordingRepo.observeTrackPoints(recordingId).first(), weight).takeIf { it > 0 }
     }
 
     private suspend fun file(): GeoFile? = when (kind) {

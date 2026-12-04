@@ -49,7 +49,8 @@ private val GeoFormat.label: Int
         GeoFormat.KML -> R.string.export_kml
         GeoFormat.KMZ -> R.string.export_kmz
         GeoFormat.GEOJSON -> R.string.export_geojson
-        GeoFormat.FIT, GeoFormat.TCX -> R.string.export_gpx
+        GeoFormat.FIT -> R.string.export_fit
+        GeoFormat.TCX -> R.string.export_tcx
     }
 
 @get:StringRes
@@ -59,7 +60,8 @@ private val GeoFormat.hint: Int
         GeoFormat.KML -> R.string.export_kml_hint
         GeoFormat.KMZ -> R.string.export_kmz_hint
         GeoFormat.GEOJSON -> R.string.export_geojson_hint
-        GeoFormat.FIT, GeoFormat.TCX -> R.string.export_gpx_hint
+        GeoFormat.FIT -> R.string.export_fit_hint
+        GeoFormat.TCX -> R.string.export_tcx_hint
     }
 
 /**
@@ -68,14 +70,20 @@ private val GeoFormat.hint: Int
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExportSheet(title: String, onDismiss: () -> Unit, write: suspend (GeoFormat) -> File?) {
+fun ExportSheet(
+    title: String,
+    onDismiss: () -> Unit,
+    /** FIT and TCX too: for a recording (Session 19A). Routes, trails and places have no times for them. */
+    activity: Boolean = false,
+    write: suspend (GeoFormat) -> File?,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     TrailMasterBottomSheet(onDismissRequest = onDismiss) {
         BottomSheetBody(title = stringResource(R.string.export_title, title)) {
             Column(Modifier.testTag(EXPORT_SHEET_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                GeoFormat.EXPORTABLE.forEach { format ->
+                (if (activity) GeoFormat.EXPORTABLE else GeoFormat.FOR_ROUTES).forEach { format ->
                     Column(
                         Modifier
                             .fillMaxWidth()

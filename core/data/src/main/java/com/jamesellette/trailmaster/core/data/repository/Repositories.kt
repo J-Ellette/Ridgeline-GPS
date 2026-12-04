@@ -117,6 +117,9 @@ interface RecordingRepository {
     fun observeMarkers(recordingId: Long): Flow<List<FieldMarker>>
     suspend fun addMarker(marker: FieldMarker): Long
     suspend fun deleteMarker(id: Long)
+
+    /** Heart rates by track point ID, from a watch afterwards (Session 19A). */
+    suspend fun setHeartRates(byPointId: Map<Long, Int>)
 }
 
 interface OfflineRegionRepository {

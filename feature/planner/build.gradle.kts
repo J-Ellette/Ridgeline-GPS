@@ -31,6 +31,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core:data"))
+    implementation(project(":core:integration"))
     implementation(project(":core:model"))
     implementation(project(":core:ui"))
     // Map previews and the export sheet.

@@ -3,4 +3,11 @@
     <string name="integration_test_name">Test service</string>
     <string name="integration_test_description">A pretend service for trying connected apps (debug builds only). Each sync brings in a sample hike.</string>
     <string name="integration_test_consent">Ridgeline GPS will bring today\'s sample hike from the test service into your recordings. Nothing leaves your phone.</string>
+    <!-- Health Connect (Session 19A) -->
+    <string name="health_connect_name">Health Connect</string>
+    <string name="health_connect_description">Your hikes in Samsung Health, Fitbit and other fitness apps, and your watch\'s heart rate and steps on your hikes</string>
+    <string name="health_connect_consent">Ridgeline GPS will write each hike you record to Health Connect as a hiking workout, with its distance, climb and an estimate of calories, and read the heart rate and steps another app (your watch\'s) recorded during it. It will also read walks, hikes and runs other apps saved, so you can bring them in as recordings. Your hike\'s GPS route is shared only if you also switch that on. Everything stays on your phone, and nothing is used for advertising. Next, Health Connect asks you to allow each kind of data.</string>
+    <string name="health_connect_type_hike">Hike</string>
+    <string name="health_connect_type_walk">Walk</string>
+    <string name="health_connect_type_run">Run</string>
 </resources>

@@ -86,6 +86,15 @@ class GeoFilesTest {
         }
     }
 
+    /** Leaves FIT and TCX samples in build/ so outside tools can check them (fitdecode, Garmin's TCX schema). */
+    @Test
+    fun activityFilesForOutsideChecks() {
+        val dir = java.io.File("build/activity-samples").apply { mkdirs() }
+        for (format in GeoFormat.ACTIVITY_ONLY) {
+            java.io.File(dir, "sample.${format.extension}").outputStream().use { GeoFiles.write(sample, format, it) }
+        }
+    }
+
     // --- Files as other apps write them ---
 
     private fun read(text: String, format: GeoFormat) = GeoFiles.read(ByteArrayInputStream(text.toByteArray()), format)

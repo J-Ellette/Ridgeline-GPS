@@ -193,6 +193,11 @@ fun LibraryItemScreen(
                             StatTile(stringResource(R.string.library_stat_ascent), units.elevation(it.ascentMeters))
                             StatTile(stringResource(R.string.library_stat_descent), units.elevation(it.descentMeters))
                             it.moving?.let { m -> StatTile(stringResource(R.string.library_stat_moving), com.jamesellette.trailmaster.core.model.Measurement(units.duration(m.seconds), "")) }
+                            // Session 19A: from a watch through Health Connect, or estimated from body weight.
+                            it.averageHeartRate?.let { hr -> StatTile(stringResource(R.string.library_stat_heart), com.jamesellette.trailmaster.core.model.Measurement("$hr", "bpm")) }
+                            it.maxHeartRate?.let { hr -> StatTile(stringResource(R.string.library_stat_heart_max), com.jamesellette.trailmaster.core.model.Measurement("$hr", "bpm")) }
+                            it.steps?.let { s -> StatTile(stringResource(R.string.library_stat_steps), com.jamesellette.trailmaster.core.model.Measurement(java.text.NumberFormat.getIntegerInstance().format(s), "")) }
+                            it.caloriesKcal?.let { k -> StatTile(stringResource(R.string.library_stat_calories), com.jamesellette.trailmaster.core.model.Measurement(java.text.NumberFormat.getIntegerInstance().format(Math.round(k)), "kcal")) }
                         }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                             FilledTonalButton(onClick = { exporting = true }, modifier = Modifier.testTag(LIBRARY_EXPORT_TAG)) { Text(stringResource(R.string.library_export)) }
@@ -219,7 +224,7 @@ fun LibraryItemScreen(
     }
     val current = item
     if (exporting && current != null) {
-        ExportSheet(title = current.name, onDismiss = { exporting = false }) { format -> viewModel.export(format) }
+        ExportSheet(title = current.name, onDismiss = { exporting = false }, activity = current.kind == LibraryKind.RECORDING) { format -> viewModel.export(format) }
     }
     sharingDay?.let { i ->
         ExportSheet(title = stringResource(R.string.day_heading, i + 1), onDismiss = { sharingDay = null }) { format -> viewModel.exportDay(i, format) }

@@ -79,6 +79,9 @@ interface IntegrationProvider {
     /** For development only (the test service): never in a release build. */
     val debugOnly: Boolean get() = false
 
+    /** Syncs wait for a connection; on-phone providers (Health Connect) don't. */
+    val needsNetwork: Boolean get() = true
+
     /** Signs in (later providers open the provider's own sign-in page) and returns what to keep. */
     suspend fun connect(): Credentials
 

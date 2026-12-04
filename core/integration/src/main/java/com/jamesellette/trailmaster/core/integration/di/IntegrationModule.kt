@@ -34,6 +34,17 @@ abstract class IntegrationModule {
     @IntoSet
     abstract fun testService(provider: TestServiceProvider): IntegrationProvider
 
+    // Session 19A: Health Connect imports, and sending each finished hike there.
+    @Binds
+    @IntoSet
+    abstract fun healthConnect(provider: com.jamesellette.trailmaster.core.integration.health.HealthConnectProvider): IntegrationProvider
+
+    @Binds
+    @IntoSet
+    abstract fun healthConnectOnFinish(
+        listener: com.jamesellette.trailmaster.core.integration.health.HealthConnectOnFinish,
+    ): com.jamesellette.trailmaster.core.data.recording.RecordingFinishedListener
+
     @Binds
     abstract fun scheduler(scheduler: WorkManagerSyncScheduler): SyncScheduler
 

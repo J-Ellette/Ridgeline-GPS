@@ -48,8 +48,8 @@ object FormatMatrix {
             GeoField.NAMES, GeoField.TRACKS, GeoField.SEGMENTS, GeoField.TIMES, GeoField.ELEVATION,
             GeoField.ROUTES, GeoField.WAYPOINTS, GeoField.WAYPOINT_DESCRIPTIONS, GeoField.WAYPOINT_SYMBOLS,
         ),
-        // Import only.
-        GeoFormat.TCX to setOf(GeoField.NAMES, GeoField.TRACKS, GeoField.SEGMENTS, GeoField.TIMES, GeoField.ELEVATION, GeoField.HEART_RATE, GeoField.CADENCE, GeoField.WAYPOINTS),
+        // Activities only (recordings). Reading a TCX course also brings its name and course points.
+        GeoFormat.TCX to setOf(GeoField.TRACKS, GeoField.SEGMENTS, GeoField.TIMES, GeoField.ELEVATION, GeoField.HEART_RATE, GeoField.CADENCE),
         GeoFormat.FIT to setOf(GeoField.TRACKS, GeoField.SEGMENTS, GeoField.TIMES, GeoField.ELEVATION, GeoField.HEART_RATE, GeoField.CADENCE),
     )
 

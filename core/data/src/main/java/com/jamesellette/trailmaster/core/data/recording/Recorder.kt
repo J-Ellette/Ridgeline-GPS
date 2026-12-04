@@ -64,6 +64,7 @@ class Recorder @Inject constructor(
     @ApplicationContext private val context: Context,
     private val recordings: RecordingRepository,
     private val clock: Clock,
+    private val finishedListeners: Set<@JvmSuppressWildcards RecordingFinishedListener>,
 ) {
     private val _state = MutableStateFlow<RecorderState>(RecorderState.Idle)
     val state: StateFlow<RecorderState> = _state.asStateFlow()
@@ -130,8 +131,12 @@ class Recorder @Inject constructor(
     /** Marks an interrupted recording finished as it is, with stats from its saved points. */
     suspend fun finishUnfinished(id: Long) {
         val rec = recordings.observeRecording(id).first() ?: return
-        val s = StatsAccumulator.of(recordings.observeTrackPoints(id).first())
-        recordings.update(rec.withStats(s).copy(status = RecordingStatus.FINISHED, endedAt = rec.endedAt ?: clock.instant()))
+        val points = recordings.observeTrackPoints(id).first()
+        val s = StatsAccumulator.of(points)
+        // It ended at its last saved point, not when "Finish it" was tapped.
+        val ended = rec.endedAt ?: points.maxOfOrNull { it.timestamp } ?: clock.instant()
+        recordings.update(rec.withStats(s).copy(status = RecordingStatus.FINISHED, endedAt = ended))
+        finishedListeners.forEach { runCatching { it.onRecordingFinished(id) } }
     }
 
     // --- The service's side. ---
@@ -240,6 +245,7 @@ class Recorder @Inject constructor(
         save(active.recordingId, RecordingStatus.FINISHED, ended = clock.instant())
         _state.value = RecorderState.Idle
         _finished.value = active.recordingId
+        finishedListeners.forEach { runCatching { it.onRecordingFinished(active.recordingId) } }
         active.recordingId
     }
 

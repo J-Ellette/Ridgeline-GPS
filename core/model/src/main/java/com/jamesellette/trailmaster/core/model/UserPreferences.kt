@@ -31,4 +31,8 @@ data class UserPreferences(
     val coordinateFormat: CoordinateFormat = CoordinateFormat.DECIMAL,
     /** True or magnetic north for the compass (Session 18B). */
     val northReference: NorthReference = NorthReference.TRUE,
+    /** For calorie estimates (Session 19A); null until the user enters it. Kept on the phone. */
+    val bodyWeightKg: Double? = null,
+    /** Send hikes' GPS routes to Health Connect too: a separate opt-in (Session 19A). */
+    val healthConnectRoutes: Boolean = false,
 )

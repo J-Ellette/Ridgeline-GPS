@@ -273,4 +273,19 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun version15To16_recordingsGainHealthFigures() {
+        helper.createDatabase(15).use { db ->
+            db.execSQL("INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m, route_id) VALUES (1, 'Hike', 'FINISHED', 0, 1000, 120, 60000, 5, 0, NULL)")
+        }
+        helper.runMigrationsAndValidate(16).use { db ->
+            db.prepare("SELECT name, steps, calories_kcal, avg_heart_rate, max_heart_rate FROM recordings").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("Hike", c.getText(0))
+                assertEquals(true, c.isNull(1))
+                assertEquals(true, c.isNull(4))
+            }
+        }
+    }
 }

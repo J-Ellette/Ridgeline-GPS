@@ -6,7 +6,9 @@
  */
 package com.jamesellette.trailmaster.core.interop
 
+import com.jamesellette.trailmaster.core.model.distanceMeters
 import java.io.InputStream
+import java.io.OutputStream
 import java.time.Instant
 import org.xml.sax.Attributes
 
@@ -20,6 +22,54 @@ internal object TcxFormat {
         val h = Handler()
         Xml.parse(input, h)
         return GeoFile(h.courseName, h.tracks, emptyList(), h.waypoints)
+    }
+
+    /**
+     * Writes the file's tracks as one activity (Session 19A), a lap per segment so pauses stay apart, with
+     * distance, altitude, heart rate and cadence on each point. TCX has no hiking sport: "Other" is what
+     * Garmin Connect and Strava take for a hike. Points without a time are left out (TCX needs one).
+     */
+    fun write(file: GeoFile, output: OutputStream) {
+        val segments = file.tracks.flatMap { it.segments }.map { seg -> seg.filter { it.time != null } }.filter { it.isNotEmpty() }
+        require(segments.isNotEmpty()) { "TCX needs a track with times" }
+        val w = output.bufferedWriter(Charsets.UTF_8)
+        w.write("""<?xml version="1.0" encoding="UTF-8"?>""")
+        w.write("\n")
+        w.write("""<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" """)
+        w.write("""xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" """)
+        w.write("""xsi:schemaLocation="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2 http://www.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd">""")
+        w.write("\n<Activities><Activity Sport=\"Other\">")
+        w.write("<Id>${Xml.time(segments.first().first().time!!)}</Id>\n")
+        var distance = 0.0
+        for (seg in segments) {
+            val lapStart = distance
+            val lines = StringBuilder()
+            var previous: TrackPoint? = null
+            for (p in seg) {
+                previous?.let { distance += distanceMeters(it.point, p.point) }
+                lines.append("<Trackpoint><Time>").append(Xml.time(p.time!!)).append("</Time>")
+                lines.append("<Position><LatitudeDegrees>").append(p.point.latitude).append("</LatitudeDegrees>")
+                lines.append("<LongitudeDegrees>").append(p.point.longitude).append("</LongitudeDegrees></Position>")
+                p.point.elevationMeters?.let { lines.append("<AltitudeMeters>").append(it).append("</AltitudeMeters>") }
+                lines.append("<DistanceMeters>").append(GpxFormat.num(distance, 2)).append("</DistanceMeters>")
+                p.heartRate?.let { lines.append("<HeartRateBpm><Value>").append(it).append("</Value></HeartRateBpm>") }
+                p.cadence?.let { lines.append("<Cadence>").append(it.coerceAtMost(254)).append("</Cadence>") }
+                lines.append("</Trackpoint>\n")
+                previous = p
+            }
+            val seconds = java.time.Duration.between(seg.first().time, seg.last().time).toMillis() / 1000.0
+            w.write("<Lap StartTime=\"${Xml.time(seg.first().time!!)}\">")
+            w.write("<TotalTimeSeconds>${GpxFormat.num(seconds, 3)}</TotalTimeSeconds>")
+            w.write("<DistanceMeters>${GpxFormat.num(distance - lapStart, 2)}</DistanceMeters>")
+            w.write("<Calories>0</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod>\n<Track>\n")
+            w.write(lines.toString())
+            w.write("</Track></Lap>\n")
+        }
+        file.tracks.firstNotNullOfOrNull { it.name ?: file.name }?.let { w.write("<Notes>${Xml.escape(it)}</Notes>") }
+        w.write("<Creator xsi:type=\"Device_t\"><Name>Ridgeline GPS</Name><UnitId>0</UnitId><ProductID>0</ProductID>")
+        w.write("<Version><VersionMajor>1</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator>")
+        w.write("</Activity></Activities>\n</TrainingCenterDatabase>\n")
+        w.flush()
     }
 
     private class Handler : PathHandler() {

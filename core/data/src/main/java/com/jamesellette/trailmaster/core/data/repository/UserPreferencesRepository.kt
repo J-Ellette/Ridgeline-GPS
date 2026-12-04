@@ -10,6 +10,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.IOException
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -48,6 +49,8 @@ interface UserPreferencesRepository {
     suspend fun setBatteryPromptShown()
     suspend fun setCoordinateFormat(format: CoordinateFormat)
     suspend fun setNorthReference(north: NorthReference)
+    suspend fun setBodyWeight(kg: Double?)
+    suspend fun setHealthConnectRoutes(enabled: Boolean)
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -70,6 +73,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 batteryPromptShown = prefs[BATTERY_PROMPT] ?: false,
                 coordinateFormat = prefs[COORDINATE_FORMAT].toEnum(defaults.coordinateFormat),
                 northReference = prefs[NORTH_REFERENCE].toEnum(defaults.northReference),
+                bodyWeightKg = prefs[BODY_WEIGHT]?.takeIf { it > 0 },
+                healthConnectRoutes = prefs[HEALTH_CONNECT_ROUTES] ?: false,
             )
         }
         .distinctUntilChanged()
@@ -124,7 +129,17 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         dataStore.edit { it[NORTH_REFERENCE] = north.name }
     }
 
+    override suspend fun setBodyWeight(kg: Double?) {
+        dataStore.edit { if (kg == null || kg <= 0) it.remove(BODY_WEIGHT) else it[BODY_WEIGHT] = kg }
+    }
+
+    override suspend fun setHealthConnectRoutes(enabled: Boolean) {
+        dataStore.edit { it[HEALTH_CONNECT_ROUTES] = enabled }
+    }
+
     private companion object {
+        val BODY_WEIGHT = doublePreferencesKey("body_weight_kg")
+        val HEALTH_CONNECT_ROUTES = booleanPreferencesKey("health_connect_routes")
         val COORDINATE_FORMAT = stringPreferencesKey("coordinate_format")
         val NORTH_REFERENCE = stringPreferencesKey("north_reference")
         val HIKING_PACE = stringPreferencesKey("hiking_pace")

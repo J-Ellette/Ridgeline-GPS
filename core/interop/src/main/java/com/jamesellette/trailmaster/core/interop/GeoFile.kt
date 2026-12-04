@@ -68,13 +68,19 @@ enum class GeoFormat(val extension: String, val mimeType: String, val canRead: B
     KML("kml", "application/vnd.google-earth.kml+xml", canRead = true, canWrite = true),
     KMZ("kmz", "application/vnd.google-earth.kmz", canRead = true, canWrite = true),
     GEOJSON("geojson", "application/geo+json", canRead = true, canWrite = true),
-    FIT("fit", "application/vnd.ant.fit", canRead = true, canWrite = false),
-    TCX("tcx", "application/vnd.garmin.tcx+xml", canRead = true, canWrite = false),
+    FIT("fit", "application/vnd.ant.fit", canRead = true, canWrite = true),
+    TCX("tcx", "application/vnd.garmin.tcx+xml", canRead = true, canWrite = true),
     ;
 
     companion object {
-        /** The formats a route or trail can be exported in. */
+        /** The formats anything can be exported in. */
         val EXPORTABLE = entries.filter { it.canWrite }
+
+        /** Activity formats (Session 19A): only for recordings, which have times. */
+        val ACTIVITY_ONLY = setOf(FIT, TCX)
+
+        /** The formats a route or trail (no times) can be exported in. */
+        val FOR_ROUTES = EXPORTABLE.filter { it !in ACTIVITY_ONLY }
 
         /**
          * The format of a file from its first bytes, falling back to its name (content first: shared
@@ -124,7 +130,8 @@ object GeoFiles {
             GeoFormat.KML -> KmlFormat.write(file, output)
             GeoFormat.KMZ -> KmlFormat.writeKmz(file, output)
             GeoFormat.GEOJSON -> GeoJsonFormat.write(file, output)
-            GeoFormat.FIT, GeoFormat.TCX -> throw UnsupportedOperationException("$format export comes with Session 19")
+            GeoFormat.FIT -> FitFormat.write(file, output)
+            GeoFormat.TCX -> TcxFormat.write(file, output)
         }
     }
 }

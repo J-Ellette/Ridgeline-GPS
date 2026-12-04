@@ -49,10 +49,10 @@ class IntegrationSyncWorker @AssistedInject constructor(
 /** The sync queue on WorkManager: one unique job per provider, waiting for a network, backing off on failure. */
 @Singleton
 class WorkManagerSyncScheduler @Inject constructor(@ApplicationContext private val context: Context) : SyncScheduler {
-    override fun schedule(providerId: String) {
+    override fun schedule(providerId: String, needsNetwork: Boolean) {
         val request = OneTimeWorkRequestBuilder<IntegrationSyncWorker>()
             .setInputData(workDataOf(IntegrationSyncWorker.KEY_PROVIDER to providerId))
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(if (needsNetwork) NetworkType.CONNECTED else NetworkType.NOT_REQUIRED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .addTag(TAG)
             .build()

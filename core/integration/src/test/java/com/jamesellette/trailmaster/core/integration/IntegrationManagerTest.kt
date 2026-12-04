@@ -198,7 +198,7 @@ class IntegrationManagerTest {
     private class FakeScheduler : SyncScheduler {
         val scheduled = mutableListOf<String>()
         val cancelled = mutableListOf<String>()
-        override fun schedule(providerId: String) {
+        override fun schedule(providerId: String, needsNetwork: Boolean) {
             scheduled += providerId
         }
         override fun cancel(providerId: String) {

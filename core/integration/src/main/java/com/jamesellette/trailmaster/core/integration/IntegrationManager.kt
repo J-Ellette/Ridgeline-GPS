@@ -49,8 +49,8 @@ enum class SyncOutcome {
 
 /** Runs queued syncs; WorkManager in the app ([WorkManagerSyncScheduler]). */
 interface SyncScheduler {
-    /** Makes sure the provider's queue runs when there's a connection. */
-    fun schedule(providerId: String)
+    /** Makes sure the provider's queue runs (when there's a connection, if it needs one). */
+    fun schedule(providerId: String, needsNetwork: Boolean = true)
 
     fun cancel(providerId: String)
 }
@@ -121,7 +121,7 @@ class IntegrationManager @Inject constructor(
         val consent = dao.consent(providerId)
         if (consent == null || consent.revokedAt != null) return
         if (dao.jobs(providerId).isEmpty()) dao.insertJob(SyncJobEntity(providerId = providerId, createdAt = clock.instant()))
-        scheduler.schedule(providerId)
+        scheduler.schedule(providerId, provider(providerId)?.needsNetwork ?: true)
     }
 
     /** Runs the provider's queued syncs (called by the sync worker). */

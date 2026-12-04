@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -30,7 +31,17 @@ import kotlinx.coroutines.launch
 class ConnectedAppsViewModel @Inject constructor(
     private val manager: IntegrationManager,
     @ApplicationContext context: Context,
+    val health: com.jamesellette.trailmaster.core.integration.health.HealthConnect,
+    private val preferences: com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository,
 ) : ViewModel() {
+    /** Health Connect's route sharing (Session 19A), a separate opt-in. */
+    val healthRoutes: StateFlow<Boolean> = preferences.preferences.map { it.healthConnectRoutes }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setHealthRoutes(on: Boolean) {
+        viewModelScope.launch { preferences.setHealthConnectRoutes(on) }
+    }
+
     /** Whether the phone has a connection: queued syncs wait for one. */
     val online: StateFlow<Boolean> = callbackFlow {
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
@@ -69,6 +80,7 @@ class ConnectedAppsViewModel @Inject constructor(
         try {
             manager.connect(id)
         } catch (e: Exception) {
+            android.util.Log.w("ConnectedApps", "Couldn't connect $id: ${e.javaClass.simpleName}: ${e.message}")
             _failed.value = id
         }
     }

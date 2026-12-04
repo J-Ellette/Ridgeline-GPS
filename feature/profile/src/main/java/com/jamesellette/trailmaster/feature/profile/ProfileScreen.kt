@@ -25,6 +25,9 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +67,7 @@ fun ProfileScreen(
         onHighContrast = viewModel::setHighContrast,
         onCoordinateFormat = viewModel::setCoordinateFormat,
         onNorthReference = viewModel::setNorthReference,
+        onBodyWeight = viewModel::setBodyWeight,
         onConnectedApps = onConnectedApps,
         modifier = modifier,
     )
@@ -78,8 +82,10 @@ internal fun ProfileContent(
     modifier: Modifier = Modifier,
     onCoordinateFormat: (CoordinateFormat) -> Unit = {},
     onNorthReference: (NorthReference) -> Unit = {},
+    onBodyWeight: (Double?) -> Unit = {},
     onConnectedApps: () -> Unit = {},
 ) {
+    var editingWeight by rememberSaveable { mutableStateOf(false) }
     val units = TrailTheme.units
     Column(
         modifier = modifier
@@ -147,6 +153,27 @@ internal fun ProfileContent(
         }
         HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
 
+        // Session 19A: for calorie estimates; never leaves the phone.
+        val imperial = state.preferences.unitSystem == UnitSystem.IMPERIAL
+        val weightText = state.preferences.bodyWeightKg?.let { kg ->
+            if (imperial) stringResource(R.string.settings_weight_lb, Math.round(kg / KG_PER_LB).toInt()) else stringResource(R.string.settings_weight_kg, Math.round(kg).toInt())
+        } ?: stringResource(R.string.settings_weight_none)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = TouchTarget.large)
+                .clickable { editingWeight = true }
+                .testTag(BODY_WEIGHT_TAG)
+                .padding(horizontal = Spacing.l),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_weight), style = MaterialTheme.typography.bodyLarge)
+                Text(weightText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
+
         SectionHeader(stringResource(R.string.settings_theme))
         Column(Modifier.selectableGroup()) {
             OptionRow(stringResource(R.string.settings_theme_system), state.preferences.themeMode == ThemeMode.SYSTEM) {
@@ -201,6 +228,14 @@ internal fun ProfileContent(
             }
         }
     }
+    if (editingWeight) {
+        WeightDialog(
+            kg = state.preferences.bodyWeightKg,
+            imperial = state.preferences.unitSystem == UnitSystem.IMPERIAL,
+            onSave = onBodyWeight,
+            onDismiss = { editingWeight = false },
+        )
+    }
 }
 
 const val CONNECTED_APPS_ROW_TAG = "profile:connected-apps"
@@ -239,6 +274,40 @@ private fun OptionRow(label: String, selected: Boolean, detail: String? = null, 
 }
 
 const val COORDINATE_FORMAT_TAG = "profile:coordinates"
+const val BODY_WEIGHT_TAG = "profile:weight"
+private const val KG_PER_LB = 0.45359237
+
+/** Body weight in the user's units; blank clears it. */
+@Composable
+private fun WeightDialog(kg: Double?, imperial: Boolean, onSave: (Double?) -> Unit, onDismiss: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf(kg?.let { (if (imperial) Math.round(it / KG_PER_LB) else Math.round(it)).toString() }.orEmpty()) }
+    val value = text.trim().replace(',', '.').toDoubleOrNull()
+    val valid = text.isBlank() || (value != null && value in (if (imperial) 50.0..700.0 else 20.0..320.0))
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_weight)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text(stringResource(R.string.settings_weight_why), style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it.take(6) },
+                    singleLine = true,
+                    suffix = { Text(if (imperial) "lb" else "kg") },
+                    isError = !valid,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                )
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(enabled = valid, onClick = {
+                onSave(value?.let { if (imperial) it * KG_PER_LB else it })
+                onDismiss()
+            }) { Text(stringResource(R.string.settings_weight_save)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_weight_cancel)) } },
+    )
+}
 
 /** Boulder's Chautauqua trailhead, to show what each format looks like. */
 private val COORDINATE_EXAMPLE = GeoPoint(39.99862, -105.28156)
