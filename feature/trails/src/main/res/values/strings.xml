@@ -27,14 +27,6 @@
     <string name="trail_time_note">Moving time at 3 mph plus an hour per 2,000 ft of climb, without breaks.</string>
 
     <string name="trail_profile">Elevation</string>
-    <string name="trail_profile_loading">Measuring elevation along the trail…</string>
-    <string name="trail_profile_unavailable">The elevation profile needs a signal, or a download of this trail with elevation.</string>
-    <string name="trail_profile_retry">Try again</string>
-    <string name="trail_profile_range">Low %1$s, high %2$s.</string>
-    <string name="trail_profile_summary">From the start: climbs %1$s, drops %2$s. Low %3$s, high %4$s.</string>
-    <string name="trail_profile_at">%1$s from the start · %2$s</string>
-    <string name="trail_profile_hint">Touch the profile to see a point on the map.</string>
-    <string name="trail_profile_description">Elevation profile, %1$s long, from %2$s to %3$s.</string>
 
     <string name="trail_along">Along this trail</string>
     <string name="trail_along_at">%1$s from the start · %2$s</string>

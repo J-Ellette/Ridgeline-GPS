@@ -19,4 +19,6 @@ data class UserPreferences(
     val mapLayers: LayerSelection = MapLayers.DEFAULT_SELECTION,
     /** The POI chips switched on on the map. */
     val poiGroups: Set<PoiGroup> = PoiGroup.DEFAULT,
+    /** How fast the user hikes, for time estimates (Session 16). */
+    val hikingPace: HikingPace = HikingPace.AVERAGE,
 )

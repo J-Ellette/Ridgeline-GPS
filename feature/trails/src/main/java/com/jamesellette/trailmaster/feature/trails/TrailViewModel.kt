@@ -8,6 +8,7 @@
 
 package com.jamesellette.trailmaster.feature.trails
 
+import com.jamesellette.trailmaster.feature.map.ProfileState
 import java.io.File
 import com.jamesellette.trailmaster.core.interop.GeoFormat
 import com.jamesellette.trailmaster.core.data.library.LibraryFiles
@@ -62,11 +63,6 @@ sealed interface TrailState {
 }
 
 /** The elevation profile, measured on the phone after the page opens. */
-sealed interface ProfileState {
-    data object Loading : ProfileState
-    data object Unavailable : ProfileState
-    data class Loaded(val profile: ElevationProfile) : ProfileState
-}
 
 @HiltViewModel
 class TrailViewModel @Inject constructor(

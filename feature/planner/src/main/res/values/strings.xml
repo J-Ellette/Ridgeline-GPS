@@ -96,6 +96,9 @@
     <string name="editor_mode_roads">Roads &amp; tracks</string>
     <string name="editor_mode_straight">Straight line</string>
     <string name="editor_hint">Tap the map to add your start, then each place to go through.</string>
+    <string name="editor_stats_time">%1$s · climbs %2$s · %3$s</string>
+    <string name="editor_profile_show">Elevation and stats</string>
+    <string name="editor_profile_hide">Hide elevation</string>
     <string name="editor_draw">Draw</string>
     <string name="editor_hint_draw">Draw the route with one finger: it follows paths where your line is near one. Turn Draw off to move the map.</string>
     <string name="editor_hint_short">Tap to add · drag a point to move it · long-press to delete</string>
@@ -110,4 +113,11 @@
     <string name="editor_download">Download routing data</string>
     <string name="editor_download_size">Download routing data (%1$s)</string>
     <string name="editor_no_path">No path joins some of these points (a point may be far from any path), so they\'re joined with a straight line. Move the point closer to a path, or use Straight line.</string>
+    <!-- Route page actions (Session 16) -->
+    <string name="library_more">More</string>
+    <string name="library_rename">Rename</string>
+    <string name="library_rename_save">Save</string>
+    <string name="library_duplicate">Duplicate</string>
+    <string name="library_reverse">Reverse</string>
+    <string name="library_copy_name">%1$s (copy)</string>
 </resources>

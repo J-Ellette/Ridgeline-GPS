@@ -6,6 +6,10 @@
  */
 package com.jamesellette.trailmaster.feature.trails
 
+import com.jamesellette.trailmaster.feature.map.ElevationProfileCard
+import com.jamesellette.trailmaster.feature.map.LoadedProfile
+import com.jamesellette.trailmaster.feature.map.ProfileState
+import com.jamesellette.trailmaster.feature.map.PROFILE_CHART_TAG
 import com.jamesellette.trailmaster.feature.map.ExportSheet
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -86,7 +90,7 @@ const val TRAIL_DONE_TAG = "trail:done"
 const val TRAIL_DOWNLOAD_TAG = "trail:download"
 const val TRAIL_DIRECTIONS_TAG = "trail:directions"
 const val TRAIL_FLYOVER_TAG = "trail:flyover"
-const val TRAIL_PROFILE_TAG = "trail:profile"
+const val TRAIL_PROFILE_TAG = PROFILE_CHART_TAG
 const val TRAIL_EXPORT_TAG = "trail:export"
 const val TRAIL_PART_OF_TAG = "trail:partOf"
 

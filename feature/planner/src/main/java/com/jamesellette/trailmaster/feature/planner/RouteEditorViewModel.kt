@@ -44,6 +44,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.map
+import com.jamesellette.trailmaster.core.model.HikingPace
+import com.jamesellette.trailmaster.feature.map.ProfileState
+import com.jamesellette.trailmaster.feature.map.terrain.TrailElevation
 
 /** Routing data the route needs that isn't on the phone. */
 data class MissingData(
@@ -74,10 +79,19 @@ data class RouteEditorState(
     val drawing: Boolean = false,
     val loaded: Boolean = false,
     val saved: Long? = null,
+    /** The route's elevation, measured from the elevation tiles once the line settles (Session 16); null with under two points. */
+    val profile: ProfileState? = null,
+    /** The line coloured by steepness instead of by how each leg was drawn. */
+    val steepnessOn: Boolean = false,
+    /** A point picked on the profile, marked on the map. */
+    val cursor: GeoPoint? = null,
 ) {
     val lengthMeters: Double get() = draft.lengthMeters
+
+    /** Climb and descent: from the measured profile when there is one, else from the routed legs' own heights. */
     val climb: Pair<Double, Double>
-        get() = draft.line.mapNotNull { it.elevationMeters }.let { if (it.size >= 2) ElevationProfile.climb(it) else 0.0 to 0.0 }
+        get() = (profile as? ProfileState.Loaded)?.profile?.let { it.ascentMeters to it.descentMeters }
+            ?: draft.line.mapNotNull { it.elevationMeters }.let { if (it.size >= 2) ElevationProfile.climb(it) else 0.0 to 0.0 }
 }
 
 /**
@@ -93,9 +107,49 @@ class RouteEditorViewModel @Inject constructor(
     private val planner: RoutePlanner,
     private val routingData: RoutingData,
     @param:ApplicationContext private val context: Context,
-    preferences: UserPreferencesRepository,
+    private val preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
 ) : ViewModel() {
+    private var profileJob: Job? = null
+
+    /** The user's hiking pace, for the time estimate. */
+    val pace: StateFlow<HikingPace> = preferences.preferences.map { it.hikingPace }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HikingPace.AVERAGE)
+
+    fun setPace(pace: HikingPace) {
+        viewModelScope.launch { preferences.setHikingPace(pace) }
+    }
+
+    fun setSteepness(on: Boolean) = _state.update { it.copy(steepnessOn = on) }
+
+    fun setCursor(point: GeoPoint?) = _state.update { it.copy(cursor = point) }
+
+    fun retryProfile() = measure(force = true)
+
+    /**
+     * Measures the line's elevation a moment after it stops changing (so dragging and routing don't
+     * fetch tiles for every step). The last profile stays on show until the new one is ready.
+     */
+    private fun measure(force: Boolean = false) {
+        val line = history.current.line
+        if (line.size < 2) {
+            profileJob?.cancel()
+            measuredLine = null
+            _state.update { it.copy(profile = null, cursor = null) }
+            return
+        }
+        if (!force && line == measuredLine) return
+        measuredLine = line
+        profileJob?.cancel()
+        profileJob = viewModelScope.launch {
+            delay(PROFILE_DELAY_MS)
+            if (_state.value.profile == null || _state.value.profile == ProfileState.Unavailable) _state.update { it.copy(profile = ProfileState.Loading) }
+            val measured = TrailElevation.profile(context, line)
+            _state.update { it.copy(profile = if (measured == null) ProfileState.Unavailable else ProfileState.Loaded(measured), cursor = null) }
+        }
+    }
+
+    private var measuredLine: List<GeoPoint>? = null
     private val routeId: Long = savedState.get<Long>(ROUTE_ID_KEY) ?: 0L
     private var createdAt: Instant? = null
     private val history = EditHistory(RouteDraft())
@@ -122,6 +176,7 @@ class RouteEditorViewModel @Inject constructor(
                 val lastMode = draft.legs.lastOrNull()?.mode ?: route.routingMode
                 _state.update { it.copy(name = route.name, draft = draft, mode = lastMode, loaded = true) }
                 routePlaceholders()
+                measure()
             }
         }
     }
@@ -213,7 +268,10 @@ class RouteEditorViewModel @Inject constructor(
         val draft = history.current
         if (draft.points.size < 2) return
         viewModelScope.launch {
-            val (up, down) = s.climb
+            // The measured climb, if it's for this line (it's measured a moment after edits); else measure it now.
+            val profile = (s.profile as? ProfileState.Loaded)?.profile?.takeIf { measuredLine == draft.line }
+                ?: TrailElevation.profile(context, draft.line)
+            val (up, down) = profile?.let { it.ascentMeters to it.descentMeters } ?: s.copy(profile = null).climb
             val now = Instant.now()
             val id = routes.save(
                 Route(
@@ -252,6 +310,7 @@ class RouteEditorViewModel @Inject constructor(
         }
         if (draft.placeholders.isEmpty()) clearMissingIfHere()
         routePlaceholders()
+        measure()
     }
 
     /** Routes every placeholder leg not already being routed. */
@@ -281,6 +340,7 @@ class RouteEditorViewModel @Inject constructor(
                                 }
                                 history.replace(next)
                                 _state.update { it.copy(draft = history.current) }
+                                measure()
                             }
                             clearMissingIfHere()
                         }
@@ -293,6 +353,7 @@ class RouteEditorViewModel @Inject constructor(
                             if (drawn != null && at != null) {
                                 history.replace(now.withFreehandLeg(at, from, to, drawn))
                                 _state.update { it.copy(draft = history.current) }
+                                measure()
                             } else {
                                 _state.update { it.copy(noPath = it.noPath + 1) }
                             }
@@ -330,6 +391,7 @@ class RouteEditorViewModel @Inject constructor(
 
     companion object {
         const val ROUTE_ID_KEY = "routeId"
+        private const val PROFILE_DELAY_MS = 700L
         private const val MAX_NAME = 80
 
         /** Legs drawn straight while waiting for routing data or because no path joins them. */

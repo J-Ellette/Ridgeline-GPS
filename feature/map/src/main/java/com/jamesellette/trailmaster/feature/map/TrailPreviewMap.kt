@@ -89,10 +89,14 @@ fun LinesPreviewMap(
     layers: LayerSelection?,
     modifier: Modifier = Modifier,
     cursor: GeoPoint? = null,
+    /** Stretches drawn in their own colours in place of [lines] (the steepness view, Session 16). */
+    colored: List<Pair<List<GeoPoint>, String>>? = null,
 ) {
     val all = lines.flatten() + points
     val bounds = remember(lines, points) { BoundingBox.of(all) ?: BoundingBox(24.5, -125.0, 49.5, -66.9) }
-    val json = remember(lines) { multiLineGeoJson(lines.filter { it.size >= 2 }, ROUTE_LINE_COLOR) }
+    val json = remember(lines, colored) {
+        colored?.let { coloredLinesGeoJson(it.filter { (l, _) -> l.size >= 2 }) } ?: multiLineGeoJson(lines.filter { it.size >= 2 }, ROUTE_LINE_COLOR)
+    }
     PreviewMap(
         linesJson = json,
         bounds = bounds,
@@ -100,6 +104,21 @@ fun LinesPreviewMap(
         layers = layers,
         modifier = modifier,
     )
+}
+
+private fun coloredLinesGeoJson(lines: List<Pair<List<GeoPoint>, String>>): String = buildString {
+    append("""{"type":"FeatureCollection","features":[""")
+    lines.forEachIndexed { i, (line, color) ->
+        if (i > 0) append(',')
+        append("""{"type":"Feature","properties":{"halo":"#FFFFFF","color":""").append(jsonString(color))
+        append("""},"geometry":{"type":"LineString","coordinates":[""")
+        line.forEachIndexed { j, p ->
+            if (j > 0) append(',')
+            append('[').append(p.longitude).append(',').append(p.latitude).append(']')
+        }
+        append("]}}")
+    }
+    append("]}")
 }
 
 private fun multiLineGeoJson(lines: List<List<GeoPoint>>, color: String): String = buildString {

@@ -166,6 +166,7 @@ fun TrailMasterApp(
                     onBack = { navController.popBackStack() },
                     onDownload = { navController.navigate(OfflineNewRoute) },
                     onEdit = { navController.navigate(RouteEditorRoute(it)) },
+                    onOpenRoute = { navController.navigate(LibraryItemRoute("ROUTE", it)) },
                 )
             }
             composable<RouteEditorRoute> {

@@ -6,6 +6,10 @@
  */
 package com.jamesellette.trailmaster.feature.trails
 
+import com.jamesellette.trailmaster.feature.map.ElevationProfileCard
+import com.jamesellette.trailmaster.feature.map.LoadedProfile
+import com.jamesellette.trailmaster.feature.map.ProfileState
+import com.jamesellette.trailmaster.feature.map.PROFILE_CHART_TAG
 import com.jamesellette.trailmaster.feature.map.ExportSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

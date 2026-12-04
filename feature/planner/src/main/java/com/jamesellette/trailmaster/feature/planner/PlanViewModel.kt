@@ -51,6 +51,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
+import com.jamesellette.trailmaster.core.model.HikingPace
+import com.jamesellette.trailmaster.core.model.RouteDrafts
+import com.jamesellette.trailmaster.feature.map.ProfileState
+import com.jamesellette.trailmaster.feature.map.terrain.TrailElevation
 import kotlinx.coroutines.withContext
 
 /** The Plan tab's library: routes, recordings and places, and exports of them. */
@@ -89,8 +94,10 @@ class LibraryItemViewModel @Inject constructor(
     private val library: LibraryRepository,
     private val exports: Exports,
     private val offline: OfflineRegionRepository,
-    preferences: UserPreferencesRepository,
+    private val preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
+    private val routes: com.jamesellette.trailmaster.core.data.repository.RouteRepository,
+    @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
     private val kind = LibraryKind.valueOf(checkNotNull(savedState.get<String>(KIND_KEY)))
     private val id = checkNotNull(savedState.get<Long>(ID_KEY))
@@ -106,12 +113,93 @@ class LibraryItemViewModel @Inject constructor(
         prefs.mapLayers.allowedFor(tier)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** The line's elevation (Session 16), measured once the item has loaded. */
+    private val _profile = MutableStateFlow<ProfileState>(ProfileState.Loading)
+    val profile: StateFlow<ProfileState> = _profile.asStateFlow()
+
+    val pace: StateFlow<HikingPace> = preferences.preferences.map { it.hikingPace }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HikingPace.AVERAGE)
+
+    fun setPace(pace: HikingPace) {
+        viewModelScope.launch { preferences.setHikingPace(pace) }
+    }
+
+    val steepnessOn = MutableStateFlow(false)
+
+    fun measureProfile() {
+        val line = _item.value?.lines?.maxByOrNull { it.size }?.takeIf { it.size >= 2 } ?: return run { _profile.value = ProfileState.Unavailable }
+        _profile.value = ProfileState.Loading
+        viewModelScope.launch {
+            val measured = TrailElevation.profile(context, line)
+            _profile.value = if (measured == null) ProfileState.Unavailable else ProfileState.Loaded(measured)
+        }
+    }
+
+    /** Renames the route. */
+    fun rename(name: String) {
+        val trimmed = name.trim().take(80).ifEmpty { return }
+        viewModelScope.launch {
+            val route = routes.observeRoute(id).first() ?: return@launch
+            routes.save(route.copy(name = trimmed, updatedAt = Instant.now()))
+            load()
+        }
+    }
+
+    /** Saves a copy of the route under a new name and hands back its ID. */
+    fun duplicate(copyName: String, onDone: (Long) -> Unit) {
+        viewModelScope.launch {
+            val route = routes.observeRoute(id).first() ?: return@launch
+            val now = Instant.now()
+            val copyId = routes.save(
+                route.copy(
+                    id = 0,
+                    name = copyName,
+                    waypoints = route.waypoints.map { it.copy(id = 0, routeId = 0) },
+                    stages = route.stages.map { it.copy(id = 0, routeId = 0) },
+                    createdAt = now,
+                    updatedAt = now,
+                ),
+            )
+            onDone(copyId)
+        }
+    }
+
+    /** Turns the route round: it starts where it finished, each leg kept as it was drawn. */
+    fun reverse() {
+        viewModelScope.launch {
+            val route = routes.observeRoute(id).first() ?: return@launch
+            val draft = RouteDrafts.of(route).reversed()
+            routes.save(
+                route.copy(
+                    geometry = draft.line,
+                    waypoints = RouteDrafts.waypoints(draft),
+                    // Stages run the other way too: their waypoint numbers count from the new start.
+                    stages = route.stages.sortedByDescending { it.order }.mapIndexed { i, st ->
+                        st.copy(order = i, startWaypoint = draft.points.lastIndex - st.endWaypoint, endWaypoint = draft.points.lastIndex - st.startWaypoint)
+                    },
+                    ascentMeters = route.descentMeters,
+                    descentMeters = route.ascentMeters,
+                    updatedAt = Instant.now(),
+                ),
+            )
+            load()
+            measureProfile()
+        }
+    }
+
     init {
         viewModelScope.launch {
+            load()
+            measureProfile()
+        }
+    }
+
+    private suspend fun load() {
+        run {
             val file = file()
             if (file == null) {
                 missing.value = true
-                return@launch
+                return
             }
             val recording = if (kind == LibraryKind.RECORDING) library.observeRecordings().first().firstOrNull { it.id == id } else null
             val route = if (kind == LibraryKind.ROUTE) library.observeRoutes().first().firstOrNull { it.id == id } else null

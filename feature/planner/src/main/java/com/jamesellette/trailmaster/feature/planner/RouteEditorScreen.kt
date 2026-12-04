@@ -51,6 +51,14 @@ import com.jamesellette.trailmaster.core.model.RoutingMode
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 import com.jamesellette.trailmaster.feature.map.RouteEditorMap
+import com.jamesellette.trailmaster.feature.map.RouteStatsSection
+import com.jamesellette.trailmaster.feature.map.ProfileState
+import com.jamesellette.trailmaster.core.model.HikingPace
+import com.jamesellette.trailmaster.core.model.ProfilePoint
+import com.jamesellette.trailmaster.core.model.RouteStats
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.jamesellette.trailmaster.feature.planner.RouteEditorViewModel.Companion.waiting
 import com.jamesellette.trailmaster.feature.map.R as MapR
 
@@ -61,6 +69,7 @@ const val ROUTE_UNDO_TAG = "route-editor:undo"
 const val ROUTE_REDO_TAG = "route-editor:redo"
 const val ROUTE_DOWNLOAD_TAG = "route-editor:download"
 const val ROUTE_DRAW_TAG = "route-editor:draw"
+const val ROUTE_PROFILE_TOGGLE_TAG = "route-editor:profile"
 
 /** Plan → New route, or Edit on a route's page (Session 15). */
 @Composable
@@ -72,6 +81,7 @@ fun RouteEditorScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
+    val pace by viewModel.pace.collectAsStateWithLifecycle()
     val density = LocalDensity.current
 
     LaunchedEffect(state.saved) { state.saved?.let(onSaved) }
@@ -90,6 +100,8 @@ fun RouteEditorScreen(
                 onSelect = viewModel::select,
                 drawing = state.drawing,
                 onSketch = viewModel::sketch,
+                steepness = (state.profile as? ProfileState.Loaded)?.takeIf { state.steepnessOn }?.let { RouteStats.steepness(it.profile) },
+                cursor = state.cursor,
                 initialBounds = initialBounds,
                 topPaddingPx = with(density) { 160.dp.roundToPx() },
                 bottomPaddingPx = with(density) { 240.dp.roundToPx() },
@@ -110,6 +122,11 @@ fun RouteEditorScreen(
         )
         BottomPanel(
             state = state,
+            pace = pace,
+            onPace = viewModel::setPace,
+            onSteepness = viewModel::setSteepness,
+            onCursor = { viewModel.setCursor(it?.point) },
+            onRetryProfile = viewModel::retryProfile,
             onUndo = viewModel::undo,
             onRedo = viewModel::redo,
             onReverse = viewModel::reverse,
@@ -173,6 +190,11 @@ private fun TopPanel(
 @Composable
 private fun BottomPanel(
     state: RouteEditorState,
+    pace: HikingPace,
+    onPace: (HikingPace) -> Unit,
+    onSteepness: (Boolean) -> Unit,
+    onCursor: (ProfilePoint?) -> Unit,
+    onRetryProfile: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onReverse: () -> Unit,
@@ -181,6 +203,9 @@ private fun BottomPanel(
 ) {
     val units = TrailTheme.units
     val context = LocalContext.current
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val profile = (state.profile as? ProfileState.Loaded)?.profile
+    val time = profile?.let { RouteStats.movingTime(it, pace) } ?: RouteStats.movingTime(state.lengthMeters, pace)
     Surface(modifier.fillMaxWidth().padding(Spacing.s), shape = MaterialTheme.shapes.large, tonalElevation = 3.dp, shadowElevation = 3.dp) {
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -188,7 +213,7 @@ private fun BottomPanel(
                     if (state.drawing) {
                         if (state.draft.points.size >= 2) {
                             Text(
-                                stringResource(R.string.editor_stats, units.distance(state.lengthMeters).toString(), units.elevation(state.climb.first).toString()),
+                                stringResource(R.string.editor_stats_time, units.distance(state.lengthMeters).toString(), units.elevation(state.climb.first).toString(), units.duration(time.seconds)),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                         }
@@ -198,10 +223,10 @@ private fun BottomPanel(
                     } else {
                         val (up, _) = state.climb
                         Text(
-                            stringResource(R.string.editor_stats, units.distance(state.lengthMeters).toString(), units.elevation(up).toString()),
+                            stringResource(R.string.editor_stats_time, units.distance(state.lengthMeters).toString(), units.elevation(up).toString(), units.duration(time.seconds)),
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        Text(
+                        if (!expanded) Text(
                             stringResource(R.string.editor_hint_short),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -218,6 +243,24 @@ private fun BottomPanel(
                 }
                 IconButton(onClick = onRedo, enabled = state.canRedo, modifier = Modifier.testTag(ROUTE_REDO_TAG)) {
                     Icon(painterResource(R.drawable.ic_redo), contentDescription = stringResource(R.string.editor_redo))
+                }
+            }
+            if (state.draft.points.size >= 2) {
+                TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag(ROUTE_PROFILE_TOGGLE_TAG)) {
+                    Text(stringResource(if (expanded) R.string.editor_profile_hide else R.string.editor_profile_show))
+                }
+                if (expanded) {
+                    RouteStatsSection(
+                        lengthMeters = state.lengthMeters,
+                        profile = state.profile ?: ProfileState.Loading,
+                        pace = pace,
+                        onPace = onPace,
+                        steepnessOn = state.steepnessOn,
+                        onSteepness = onSteepness,
+                        onCursor = onCursor,
+                        onRetry = onRetryProfile,
+                        chartHeight = 96.dp,
+                    )
                 }
             }
             if (state.routing > 0) LinearProgressIndicator(Modifier.fillMaxWidth())

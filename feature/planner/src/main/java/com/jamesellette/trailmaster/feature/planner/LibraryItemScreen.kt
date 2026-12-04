@@ -21,6 +21,14 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.remember
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.RouteStats
+import com.jamesellette.trailmaster.feature.map.ProfileState
+import com.jamesellette.trailmaster.feature.map.RouteStatsSection
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +67,10 @@ const val LIBRARY_EXPORT_TAG = "library:export"
 /** A saved route or recording: its line on a map, its numbers, and export, download and delete. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 const val LIBRARY_EDIT_TAG = "library:edit"
+const val LIBRARY_MORE_TAG = "library:more"
+const val LIBRARY_RENAME_TAG = "library:rename"
+const val LIBRARY_DUPLICATE_TAG = "library:duplicate"
+const val LIBRARY_REVERSE_TAG = "library:reverse"
 
 @Composable
 fun LibraryItemScreen(
@@ -66,8 +78,17 @@ fun LibraryItemScreen(
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
     onEdit: (Long) -> Unit = {},
+    /** Opens another route's page (a duplicate just made). */
+    onOpenRoute: (Long) -> Unit = {},
     viewModel: LibraryItemViewModel = hiltViewModel(),
 ) {
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val pace by viewModel.pace.collectAsStateWithLifecycle()
+    val steepnessOn by viewModel.steepnessOn.collectAsStateWithLifecycle()
+    var cursor by remember { mutableStateOf<GeoPoint?>(null) }
+    var menu by remember { mutableStateOf(false) }
+    var renaming by rememberSaveable { mutableStateOf(false) }
+    val copySuffix = stringResource(R.string.library_copy_name)
     val item by viewModel.item.collectAsStateWithLifecycle()
     val missing by viewModel.missing.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
@@ -85,6 +106,23 @@ fun LibraryItemScreen(
                 actions = {
                     viewModel.editableRouteId?.let { id ->
                         TextButton(onClick = { onEdit(id) }, modifier = Modifier.testTag(LIBRARY_EDIT_TAG)) { Text(stringResource(R.string.editor_edit)) }
+                        Box {
+                            IconButton(onClick = { menu = true }, modifier = Modifier.testTag(LIBRARY_MORE_TAG)) {
+                                Icon(painterResource(R.drawable.ic_more), contentDescription = stringResource(R.string.library_more))
+                            }
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.library_rename)) }, onClick = { menu = false; renaming = true }, modifier = Modifier.testTag(LIBRARY_RENAME_TAG))
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.library_duplicate)) },
+                                    onClick = {
+                                        menu = false
+                                        viewModel.duplicate(String.format(copySuffix, item?.name.orEmpty()), onOpenRoute)
+                                    },
+                                    modifier = Modifier.testTag(LIBRARY_DUPLICATE_TAG),
+                                )
+                                DropdownMenuItem(text = { Text(stringResource(R.string.library_reverse)) }, onClick = { menu = false; viewModel.reverse() }, modifier = Modifier.testTag(LIBRARY_REVERSE_TAG))
+                            }
+                        }
                     }
                 },
             )
@@ -96,13 +134,32 @@ fun LibraryItemScreen(
                 missing -> Text(stringResource(R.string.library_missing), modifier = Modifier.align(Alignment.Center))
                 it == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    LinesPreviewMap(lines = it.lines, points = it.waypoints.map { w -> w.second }, layers = layers, modifier = Modifier.fillMaxWidth().height(260.dp))
+                    val runs = (profile as? ProfileState.Loaded)?.takeIf { steepnessOn }?.let { p -> RouteStats.steepness(p.profile) }
+                    LinesPreviewMap(
+                        lines = it.lines,
+                        points = it.waypoints.map { w -> w.second },
+                        layers = layers,
+                        cursor = cursor,
+                        colored = runs?.map { r -> r.points to r.steepness.color },
+                        modifier = Modifier.fillMaxWidth().height(260.dp),
+                    )
                     Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                         Text(it.name, style = MaterialTheme.typography.headlineSmall)
                         it.start?.let { start ->
                             Text(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withZone(ZoneId.systemDefault()).format(start), style = MaterialTheme.typography.bodyMedium)
                         }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        if (it.kind == LibraryKind.ROUTE) {
+                            RouteStatsSection(
+                                lengthMeters = it.distanceMeters,
+                                profile = profile,
+                                pace = pace,
+                                onPace = viewModel::setPace,
+                                steepnessOn = steepnessOn,
+                                onSteepness = { on -> viewModel.steepnessOn.value = on },
+                                onCursor = { p -> cursor = p?.point },
+                                onRetry = viewModel::measureProfile,
+                            )
+                        } else FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                             StatTile(stringResource(R.string.library_stat_distance), units.distance(it.distanceMeters))
                             StatTile(stringResource(R.string.library_stat_ascent), units.elevation(it.ascentMeters))
                             StatTile(stringResource(R.string.library_stat_descent), units.elevation(it.descentMeters))
@@ -126,6 +183,16 @@ fun LibraryItemScreen(
     val current = item
     if (exporting && current != null) {
         ExportSheet(title = current.name, onDismiss = { exporting = false }) { format -> viewModel.export(format) }
+    }
+    if (renaming && current != null) {
+        var name by rememberSaveable { mutableStateOf(current.name) }
+        AlertDialog(
+            onDismissRequest = { renaming = false },
+            title = { Text(stringResource(R.string.library_rename)) },
+            text = { OutlinedTextField(value = name, onValueChange = { v -> name = v.take(80) }, singleLine = true) },
+            confirmButton = { TextButton(onClick = { renaming = false; viewModel.rename(name) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.library_rename_save)) } },
+            dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.library_cancel)) } },
+        )
     }
     if (confirmDelete && current != null) {
         AlertDialog(

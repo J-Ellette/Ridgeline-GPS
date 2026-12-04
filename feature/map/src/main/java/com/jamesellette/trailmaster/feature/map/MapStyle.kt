@@ -155,7 +155,8 @@ internal object MapStyle {
                     }
                 }
             }
-            add(trailLayer(SELECTED_HALO_LAYER, SELECTED_SOURCE, "\"$SELECTED_HALO_COLOR\"", "8, 8, 14, 16, 18, 24", "visible", opacity = 0.8))
+            // A feature may give its own halo (white under steepness colours, so yellow doesn't read as a band).
+            add(trailLayer(SELECTED_HALO_LAYER, SELECTED_SOURCE, "[\"coalesce\", [\"get\", \"halo\"], \"$SELECTED_HALO_COLOR\"]", "8, 8, 14, 16, 18, 24", "visible", opacity = 0.8))
             add(trailLayer(SELECTED_LAYER, SELECTED_SOURCE, """["get", "color"]""", "8, 3, 14, 6, 18, 10", "visible"))
             add(markerLayer())
             if (pois) addAll(poiLayers())
@@ -230,7 +231,8 @@ internal object MapStyle {
           "id": "$EDIT_LEG_LAYER", "type": "line", "source": "$EDIT_LEG_SOURCE",
           "layout": { "line-join": "round", "line-cap": "round" },
           "paint": {
-            "line-color": ["match", ["get", "source"], "ROUTED", "$EDIT_ROUTED_COLOR", "STRAIGHT", "$EDIT_STRAIGHT_COLOR", "SKETCH", "$EDIT_SKETCH_COLOR", "$EDIT_PLACEHOLDER_COLOR"],
+            "line-color": ["case", ["has", "color"], ["get", "color"],
+              ["match", ["get", "source"], "ROUTED", "$EDIT_ROUTED_COLOR", "STRAIGHT", "$EDIT_STRAIGHT_COLOR", "SKETCH", "$EDIT_SKETCH_COLOR", "$EDIT_PLACEHOLDER_COLOR"]],
             "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 14, 5, 18, 9]
           }
         }

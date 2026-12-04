@@ -4,7 +4,7 @@
  * Proprietary and confidential. Unauthorized copying, modification, distribution,
  * or use of this file, via any medium, is strictly prohibited.
  */
-package com.jamesellette.trailmaster.feature.trails
+package com.jamesellette.trailmaster.feature.map
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -36,18 +36,29 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.jamesellette.trailmaster.core.model.ElevationProfile
 import com.jamesellette.trailmaster.core.model.ProfilePoint
+import com.jamesellette.trailmaster.core.model.SteepRun
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 import kotlin.math.abs
 import kotlin.math.max
 
+const val PROFILE_CHART_TAG = "trail:profile"
+
+/** Measuring a line's elevation: on its way, unavailable (no signal and not downloaded), or done. */
+sealed interface ProfileState {
+    data object Loading : ProfileState
+    data object Unavailable : ProfileState
+    data class Loaded(val profile: ElevationProfile) : ProfileState
+}
+
 /** The smallest height range drawn, so a flat trail doesn't look like a mountain. */
 private const val MIN_SPAN_METERS = 60.0
 
 @Composable
-internal fun ElevationProfileCard(state: ProfileState, onCursor: (ProfilePoint?) -> Unit, onRetry: () -> Unit) {
+fun ElevationProfileCard(state: ProfileState, onCursor: (ProfilePoint?) -> Unit, onRetry: () -> Unit) {
     when (state) {
         ProfileState.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -66,11 +77,16 @@ internal fun ElevationProfileCard(state: ProfileState, onCursor: (ProfilePoint?)
 }
 
 @Composable
-internal fun LoadedProfile(
+fun LoadedProfile(
     profile: ElevationProfile,
     onCursor: (ProfilePoint?) -> Unit,
     /** Climb, or [climb] (ascent, descent) when the caller has better figures; null shows only low and high. */
     climb: Pair<Double, Double>? = profile.ascentMeters to profile.descentMeters,
+    /** Colours the line by steepness band (Session 16); null draws it in one colour. */
+    steepness: List<SteepRun>? = null,
+    /** False leaves out the climb and low/high line (the caller shows them itself). */
+    showSummary: Boolean = true,
+    chartHeight: Dp = 150.dp,
 ) {
     val units = TrailTheme.units
     var cursor by remember(profile) { mutableStateOf<ProfilePoint?>(null) }
@@ -82,7 +98,7 @@ internal fun LoadedProfile(
     val high = units.elevation(profile.maxElevation).toString()
     val description = stringResource(R.string.trail_profile_description, units.distance(profile.lengthMeters).toString(), low, high)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        Text(
+        if (showSummary) Text(
             climb?.let { (up, down) ->
                 stringResource(R.string.trail_profile_summary, units.elevation(up).toString(), units.elevation(down).toString(), low, high)
             } ?: stringResource(R.string.trail_profile_range, low, high),
@@ -104,8 +120,8 @@ internal fun LoadedProfile(
         Canvas(
             Modifier
                 .fillMaxWidth()
-                .height(150.dp)
-                .testTag(TRAIL_PROFILE_TAG)
+                .height(chartHeight)
+                .testTag(PROFILE_CHART_TAG)
                 .semantics { contentDescription = description }
                 .pointerInput(profile) {
                     fun at(x: Float) = profile.at((x / size.width).coerceIn(0f, 1f) * profile.lengthMeters)
@@ -144,7 +160,19 @@ internal fun LoadedProfile(
                 close()
             }
             drawPath(area, fill)
-            drawPath(path, line, style = Stroke(width = 2.dp.toPx()))
+            if (steepness == null) {
+                drawPath(path, line, style = Stroke(width = 2.dp.toPx()))
+            } else {
+                // Each band's stretch of the profile in its colour.
+                steepness.forEach { run ->
+                    val stretch = profile.points.filter { it.distanceMeters >= run.fromMeters && it.distanceMeters <= run.toMeters }
+                    if (stretch.size < 2) return@forEach
+                    val part = Path().apply {
+                        stretch.forEachIndexed { i, p -> if (i == 0) moveTo(x(p.distanceMeters), y(p.elevationMeters)) else lineTo(x(p.distanceMeters), y(p.elevationMeters)) }
+                    }
+                    drawPath(part, run.steepness.composeColor, style = Stroke(width = 3.dp.toPx()))
+                }
+            }
             cursor?.let { c ->
                 val cx = x(c.distanceMeters)
                 drawLine(marker, Offset(cx, 0f), Offset(cx, size.height), strokeWidth = 1.5.dp.toPx())

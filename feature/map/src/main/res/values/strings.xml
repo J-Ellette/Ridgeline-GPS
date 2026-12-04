@@ -213,4 +213,28 @@
     <string name="poi_ago_minutes">%1$d min ago</string>
     <string name="poi_ago_hours">%1$d h ago</string>
     <string name="poi_ago_days">%1$d days ago</string>
+    <!-- Elevation profile chart (moved from trails in Session 16) -->
+    <string name="trail_profile_loading">Measuring elevation…</string>
+    <string name="trail_profile_unavailable">The elevation profile needs a signal, or a map download of this area with elevation.</string>
+    <string name="trail_profile_retry">Try again</string>
+    <string name="trail_profile_range">Low %1$s, high %2$s.</string>
+    <string name="trail_profile_summary">From the start: climbs %1$s, drops %2$s. Low %3$s, high %4$s.</string>
+    <string name="trail_profile_at">%1$s from the start · %2$s</string>
+    <string name="trail_profile_hint">Touch the profile to see a point on the map.</string>
+    <string name="trail_profile_description">Elevation profile, %1$s long, from %2$s to %3$s.</string>
+    <!-- Route stats (Session 16) -->
+    <string name="route_stat_distance">Distance</string>
+    <string name="route_stat_time">Moving time</string>
+    <string name="route_stat_climb">Climb</string>
+    <string name="route_stat_descent">Descent</string>
+    <string name="route_stat_high">Highest</string>
+    <string name="route_stat_low">Lowest</string>
+    <string name="route_pace_relaxed">Relaxed pace</string>
+    <string name="route_pace_average">Average pace</string>
+    <string name="route_pace_brisk">Brisk pace</string>
+    <string name="route_steepness">Steepness</string>
+    <string name="steepness_gentle">Under 10%</string>
+    <string name="steepness_moderate">10–20%</string>
+    <string name="steepness_steep">20–30%</string>
+    <string name="steepness_very_steep">Over 30%</string>
 </resources>

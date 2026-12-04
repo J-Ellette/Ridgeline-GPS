@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import com.jamesellette.trailmaster.core.model.HikingPace
 
 interface UserPreferencesRepository {
     val preferences: Flow<UserPreferences>
@@ -37,6 +38,8 @@ interface UserPreferencesRepository {
 
     /** Changes the POI chips in one atomic read-modify-write. */
     suspend fun updatePoiGroups(transform: (Set<PoiGroup>) -> Set<PoiGroup>)
+
+    suspend fun setHikingPace(pace: HikingPace)
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -53,6 +56,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 highContrast = prefs[HIGH_CONTRAST] ?: defaults.highContrast,
                 mapLayers = prefs.mapLayers(),
                 poiGroups = prefs.poiGroups(),
+                hikingPace = prefs[HIKING_PACE].toEnum(defaults.hikingPace),
             )
         }
         .distinctUntilChanged()
@@ -83,7 +87,12 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         dataStore.edit { it[POI_GROUPS] = transform(it.poiGroups()).mapTo(HashSet()) { g -> g.name } }
     }
 
+    override suspend fun setHikingPace(pace: HikingPace) {
+        dataStore.edit { it[HIKING_PACE] = pace.name }
+    }
+
     private companion object {
+        val HIKING_PACE = stringPreferencesKey("hiking_pace")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")

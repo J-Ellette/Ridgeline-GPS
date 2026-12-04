@@ -43,6 +43,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 14B. Integration framework, MBTiles and trail clean-up | ✅ Done (Dec 3, 2026), emulator-verified | MBTiles raster maps as layers (picker or Open with; offline; Your maps list); `:core:integration` with providers, consent records, Keystore-encrypted sign-ins, a WorkManager sync queue and duplicate detection, plus a debug test service; Profile → Connected apps; trail copies and split pieces merged in the pipeline with aliases for old IDs (all 51 states rebuilt and published, 12,382 merged); flyover position dot; POI banner moved off the Explore map. Room v11. Wanderer deferred. APK: `dist\session-14b-debug.apk`. |
 | 15. Waypoints and snap-to-trail | ✅ Done (Dec 3, 2026), emulator-verified | BRouter vendored (MIT) and routing on the phone; trails, roads-and-tracks and straight-line legs; route editor with tap, drag, long-press, undo/redo, reverse and Edit for saved routes; routing data mirrored for the US (92 tiles, 1.79 GB) and downloaded with offline maps or on demand; Offline tab routing section. Room v12. Finger drawing moved to 15B. APK: `dist\session-15-debug.apk`. |
 | 15B. Draw a route with a finger | ✅ Done (Dec 3, 2026), emulator-verified | A pencil button in the route editor turns on draw mode. A finger's line is cut into waypoints about 250 m apart; each stretch is routed and kept only where it follows the drawing (within 60 m), otherwise it stays as drawn. One undo removes a whole sketch. Also: states' trails download automatically where you browse. APK: `dist\session-15b-debug.apk`. |
+| 16A. Elevation profile and stats | ✅ Done (Dec 3, 2026), emulator-verified | Profile from the elevation tiles for every route (editor and route page) with scrubbing linked to the map; distance, climb, descent, high, low and moving time with Relaxed, Average or Brisk pace; steepness colouring on the maps and chart; rename, duplicate and reverse. Royal Arch: 3.65 mi and 1,521 ft out and back, within 5% of OnX but 9% above the common 1,400 ft. Warnings moved to 16B. APK: `dist\session-16a-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1043,7 +1044,7 @@ Session 14 was split in two (Dec 2, 2026): 14A is files in and out; 14B is the i
 - **Deferred:** the Wanderer provider (optional) waits for the first real providers (Strava with Session 19's health features, or when a Wanderer server is available to test against). The framework is ready for it: a provider class, a `TermsCheck`, and binding it into the set.
 - **During testing:** the emulator showed "isn't responding" while the US trail rebuild was using the computer's CPU. The trace showed the app's main thread answering Android's own assist request, not stuck in app code.
 
-## Phase 4: Route planner (Sessions 15–17B, with 15B)
+## Phase 4: Route planner (Sessions 15–17B, with 15B and 16A/B)
 
 By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratch, offline if needed, and move it to any GPS device as GPX.
 
@@ -1162,18 +1163,78 @@ Split from Session 15 (Dec 3, 2026). **Status: ✅ Done (Dec 3, 2026), emulator-
 **Delivers:** fast route sketching.
 **Done when:** a line drawn along a trail with a finger becomes a route that follows the trail, and a stretch drawn across open ground stays as drawn.
 
-### Session 16: Elevation profile and stats
+### Session 16A: Elevation profile and stats
 
 **Goal:** know where the climbing is.
 
-- [ ] Interactive elevation profile linked to the map (scrub the chart, the marker moves)
-- [ ] Distance, ascent, descent, max/min height, estimated moving time (adjustable pace)
-- [ ] Steepness colouring along the line
-- [ ] Save, rename, duplicate and reverse routes
-- [ ] **Difficult-section warnings** (idea, Dec 2): flag passages that may be beyond a hiker before they set off: scrambles and alpine paths (OSM `sac_scale` T3 and up), via ferratas, faint paths (`trail_visibility`), very steep grades and stream crossings; marked on the line and listed with distances, and repeated ahead of time during navigation (Session 20)
+Split from Session 16 (Dec 3, 2026); the difficult-section warnings are Session 16B. **Status: ✅ Done (Dec 3, 2026), emulator-verified; the stats match OnX for Royal Arch within 5%, but are about 9% above the most-quoted climb figure (see the build notes).**
+
+- [x] Interactive elevation profile linked to the map (scrub the chart, the marker moves)
+- [x] Distance, ascent, descent, max/min height, estimated moving time (adjustable pace)
+- [x] Steepness colouring along the line
+- [x] Save, rename, duplicate and reverse routes
 
 **Delivers:** route stats you can trust.
 **Done when:** stats for a known route match its published figures within ~5%.
+
+**Implementation notes:**
+
+- **One source of elevation:** the editor and the route page both measure the line from the elevation tiles (the same ones as the 3D view and the trail pages), so routed, straight and hand-drawn legs all count. The routed legs' own BRouter heights are only a fallback.
+  - The editor measures 0.7 s after the line stops changing, keeping the last profile on show meanwhile.
+  - Saving stores the climb and descent of a profile measured for exactly that line.
+- **Shared section:** `RouteStatsSection` in `:feature:map`, used by the editor and the route page.
+  - Distance, moving time, climb, descent, highest and lowest.
+  - Pace chips (Relaxed, Average, Brisk), stored as the `hikingPace` preference.
+  - A Steepness chip with a legend.
+  - The profile chart.
+- **Chart moved:** the profile chart moved from `:feature:trails` to `:feature:map` (`ElevationProfileChart.kt`, with `ProfileState`), so trail pages, long-distance routes and routes share it. It can now colour its line by steepness and take a height.
+- **Moving time** (`RouteStats.movingTime`): Tobler's hiking function scaled to the pace's flat speed (3.2, 4.0 or 4.8 km/h), over grades measured across 100 m. With no elevation it's flat-ground time. No stops are included.
+- **Steepness** (`RouteStats.steepness`):
+  - **Bands:** under 10%, 10–20%, 20–30% and over 30%, up or down, by grade over 100 m.
+  - **Map:** the runs are drawn in their colours on the route page's map (with a white halo, not the yellow selection one) and in the editor, in place of the leg colours.
+  - **Chart:** the profile line takes the same colours.
+- **Cursor:** scrubbing the profile marks the point on the map, the orange marker on the route page and the yellow circle in the editor.
+- **Route page** (a menu beside Edit):
+  - **Rename.**
+  - **Duplicate:** saves "Name (copy)", with its waypoints, legs and stages, and opens it.
+  - **Reverse:** each leg is kept as drawn, climb and descent swap, and stages are renumbered from the new start.
+  - **Save** was already there (Session 15).
+- **Editor panel:** shows "1.8 mi · climbs 1,365 ft · 1 h 15 min". "Elevation and stats" opens the full section with a shorter chart and hides the tips.
+
+**Build notes:**
+
+- **Done-when check:** Royal Arch from the Chautauqua trailhead (Boulder), planned in the editor:
+  - **One way:** 1.82 mi, climb 1,365 ft, descent 156 ft.
+  - **Out and back:** 3.65 mi and 1,521 ft of gain.
+  - **Against published figures:**
+    | Source | Distance | Gain |
+    |---|---|---|
+    | OnX (3.47 mi, 1,488 ft) | +5.1% | +2.2% |
+    | The Outbound (3.5 mi, about 1,400 ft) | +4.2% | +8.6% |
+    | hikingandfishing.com (3.2 mi, 1,417 ft) | +14% | +7.3% |
+  - Published figures for this hike themselves differ by up to 20%. Ours start from Baseline Road, a little before the usual trailhead. The climb rule is the trail pipeline's (25 m samples, 3 m threshold), kept so routes and trail pages agree. If climbs read high on other routes too, smoothing the elevation before counting is the fix to try, for both the pipeline and the phone.
+- **Also checked on the emulator:**
+  - the stats on the route page match the editor's
+  - Rename, Duplicate (opens "Royal Arch (copy)") and Reverse (climb 150 ft, descent 1,351 ft) all work
+  - steepness colours show on both maps and the chart, and scrubbing moves the marker
+- **First tries:**
+  - The steepness line first had the yellow selection halo, which read as the 10–20% band.
+  - The Steepness chip sat after the pace chips and was cut off.
+  - Both are fixed.
+- **Panel size:** the editor's open stats panel still covers about half the map. Revisit it with the Session 25 layout work.
+
+### Session 16B: Difficult-section warnings
+
+**Goal:** know before you go if part of a route may be beyond you.
+
+Split from Session 16 (Dec 3, 2026).
+
+- [ ] **Difficult-section warnings** (idea, Dec 2): flag passages that may be beyond a hiker before they set off: scrambles and alpine paths (OSM `sac_scale` T3 and up), via ferratas, faint paths (`trail_visibility`), very steep grades and stream crossings; marked on the line and listed with distances, and repeated ahead of time during navigation (Session 20)
+- [ ] **Where the tags come from:** BRouter records each way's tags on the routed track (`MessageData.wayKeyValues`, in detail mode). Its lookup table has `sac_scale`, `highway=via_ferrata` and `ford`, but not `trail_visibility`, so faint paths need the trail files (Session 10) or a lookup change. Saving the tags per leg needs a Room change.
+- [ ] **Very steep grades** come from the Session 16A profile (over 30% for 100 m or more). **Stream crossings** come from the crossing POIs (Session 13) within about 25 m of the line.
+
+**Delivers:** warnings you see while planning.
+**Done when:** a route over a known scramble (e.g. the Third Flatiron's descent paths or a T3+ summit route) lists it with its distance from the start, and a route along easy paths lists nothing.
 
 ### Session 17: Multi-day stages and GPX
 

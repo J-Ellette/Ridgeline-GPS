@@ -38,6 +38,7 @@ import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.RouteDraft
+import com.jamesellette.trailmaster.core.model.SteepRun
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 import kotlin.math.hypot
 
@@ -58,6 +59,10 @@ fun RouteEditorMap(
     /** Draw mode (Session 15B): one finger sketches a line, handed to [onSketch] when it lifts. */
     drawing: Boolean = false,
     onSketch: (List<GeoPoint>) -> Unit = {},
+    /** The route coloured by steepness in place of its legs (Session 16); null shows the legs. */
+    steepness: List<SteepRun>? = null,
+    /** A point picked on the elevation profile, marked on the line. */
+    cursor: GeoPoint? = null,
     /** Bounds to show first (an existing route); null starts at the user's last known position. */
     initialBounds: BoundingBox? = null,
     /** Space at the top and bottom of the screen that overlays cover, so a fitted route isn't hidden. */
@@ -95,8 +100,12 @@ fun RouteEditorMap(
         val selection = layers ?: return@LaunchedEffect
         if (style != null) controller.applyLayers(selection.copy(overlayIds = selection.overlayIds - MapLayers.HISTORIC.id))
     }
-    LaunchedEffect(shown, selected, sketch, style) {
-        if (style != null) controller.setEditorGeoJson(legsGeoJson(shown, sketch), pointsGeoJson(shown, selected))
+    LaunchedEffect(shown, selected, sketch, steepness, cursor, style) {
+        if (style != null) {
+            // While a waypoint is dragged the steepness no longer fits the line: show the legs.
+            val runs = steepness.takeIf { dragging == null && sketch.isEmpty() }
+            controller.setEditorGeoJson(legsGeoJson(shown, sketch, runs), pointsGeoJson(shown, selected, cursor))
+        }
     }
     LaunchedEffect(initialBounds, style) {
         if (style != null && initialBounds != null) {
@@ -216,8 +225,22 @@ fun RouteEditorMap(
 }
 
 /** The legs as GeoJSON lines, each with its `source` (ROUTED, STRAIGHT or PLACEHOLDER), and any line being drawn (SKETCH). */
-internal fun legsGeoJson(draft: RouteDraft, sketch: List<GeoPoint> = emptyList()): String = buildString {
+internal fun legsGeoJson(draft: RouteDraft, sketch: List<GeoPoint> = emptyList(), steepness: List<SteepRun>? = null): String = buildString {
     append("""{"type":"FeatureCollection","features":[""")
+    if (steepness != null) {
+        steepness.filter { it.points.size >= 2 }.forEachIndexed { i, run ->
+            if (i > 0) append(',')
+            append("""{"type":"Feature","properties":{"source":"STEEP","color":"""").append(run.steepness.color)
+            append("""","leg":-1},"geometry":{"type":"LineString","coordinates":[""")
+            run.points.forEachIndexed { j, p ->
+                if (j > 0) append(',')
+                append('[').append(p.longitude).append(',').append(p.latitude).append(']')
+            }
+            append("]}}")
+        }
+        append("]}")
+        return@buildString
+    }
     if (sketch.size >= 2) {
         append("""{"type":"Feature","properties":{"source":"SKETCH","leg":-1},"geometry":{"type":"LineString","coordinates":[""")
         sketch.forEachIndexed { j, p ->
@@ -241,8 +264,13 @@ internal fun legsGeoJson(draft: RouteDraft, sketch: List<GeoPoint> = emptyList()
 }
 
 /** The waypoints as GeoJSON points: `n` is the label (S for the start, its number otherwise), `end` marks start and finish. */
-internal fun pointsGeoJson(draft: RouteDraft, selected: Int?): String = buildString {
+internal fun pointsGeoJson(draft: RouteDraft, selected: Int?, cursor: GeoPoint? = null): String = buildString {
     append("""{"type":"FeatureCollection","features":[""")
+    if (cursor != null) {
+        append("""{"type":"Feature","properties":{"n":"","end":false,"selected":true},"geometry":{"type":"Point","coordinates":[""")
+        append(cursor.longitude).append(',').append(cursor.latitude).append("]}}")
+        if (draft.points.isNotEmpty()) append(',')
+    }
     draft.points.forEachIndexed { i, p ->
         if (i > 0) append(',')
         val end = i == 0 || (i == draft.points.lastIndex && draft.points.size > 1)
