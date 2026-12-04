@@ -15,6 +15,18 @@ simplified), and an elevation profile every PROFILE_SPACING_M, so the app can dr
 profile with no elevation tiles. Gaps between sections (where OSM's relations don't meet) are
 recorded rather than bridged.
 
+Session 17C adds, as extra fields that older apps ignore (so the format stays 1):
+
+- "miles": trail-mile anchors [[metres along our line, official mile], ...]. With no openly licensed
+  landmark miles to calibrate to yet, they stretch our line evenly to the route's published length, so
+  the app labels them approximate ("≈ mile 702"). Landmark anchors can be added to LANDMARK_MILES later.
+- "alternates": OSM's alternate routes for the route (the CDT's, tagged CDT-ALT or named "... Alternate"),
+  each with its line and where its ends meet the main route.
+- "towns": resupply towns (OSM place=town/village) within TOWN_RADIUS_M of the route that have a post office,
+  grocery or convenience store within SERVICE_RADIUS_M, each at its nearest point along the route with its
+  distance off trail and its nearest services (from pois.py's store); in a cluster closer than
+  TOWN_SPACING_M along the trail, the one with the most services, then nearest the trail.
+
 National Scenic Trails are checked against the USGS National Digital Trails segments that carry the
 trail's designation (agency data, public domain): the share of the route within 25 m of one.
 
@@ -37,7 +49,22 @@ import numpy as np
 
 import trails as T
 
+ARGS = None
+
 PROFILE_SPACING_M = 100.0
+TOWN_RADIUS_M = 8_000.0    # about 5 miles off trail
+TOWN_SPACING_M = 5_000.0   # towns closer than this along the trail: keep the best
+RESUPPLY = {"POST_OFFICE", "GROCERY", "CONVENIENCE_STORE"}  # a town needs one of these
+SERVICE_RADIUS_M = 3_000.0  # around the town centre
+SERVICES = ("POST_OFFICE", "GROCERY", "CONVENIENCE_STORE", "LODGING", "BUS_STOP", "RESTAURANT")
+
+# Published total lengths in miles (Wikipedia, Dec 2026: AT "2,197.4 mi in 2024", PCT 2,653 mi, CDT 3,028 mi
+# as measured by the CDTC, JMT 211 mi, Long Trail 272 mi), used to stretch our line to official-looking miles.
+OFFICIAL_MILES = {"at": 2197.4, "pct": 2653.0, "cdt": 3028.0, "jmt": 211.0, "lt": 272.0}
+
+# Landmark miles to calibrate to, per route: (name, lon, lat, mile). Empty until an openly licensed
+# source is found (see the build sheet, Session 17C).
+LANDMARK_MILES: dict[str, list[tuple[str, float, float, float]]] = {}
 FILE_NAME = "long-distance.ndjson.gz"
 FORMAT = "ridgeline-long-distance"
 FORMAT_VERSION = 1
@@ -73,6 +100,8 @@ ROUTES = [
         "start": (-108.5300, 31.4986),  # Crazy Cook Monument, New Mexico
         "nst": "Continental Divide",
         "states": "NM CO WY ID MT",
+        "alternate": lambda tid, name, t: (_tags(t, "ref") == "CDT-ALT" or ("CDT" in name and ("Alternate" in name or name.endswith(" Route"))))
+        and "Old Route" not in name and "Misc" not in name,
     },
     {
         "id": "jmt", "name": "John Muir Trail", "official": None,
@@ -217,11 +246,126 @@ def build_route(spec: dict, db: sqlite3.Connection, dem: "T.Dem", names: dict) -
         "sources": ["osm"] + (["usgs-ndt"] if agency else []),
         "sections": out_sections,
     }
+    route_line, along = walk_line(lines)
+    rec["miles"] = mile_anchors(spec, route_line, along, total)
+    rec["alternates"] = alternates(spec, db, route_line, along)
+    rec["towns"] = towns(route_line, along)
+    T.log(f"{spec['id']}: {len(rec['alternates'])} alternates, {len(rec['towns'])} resupply towns")
     gaps = [s["gap_before_m"] for s in out_sections if s["gap_before_m"] > 500]
     T.log(f"{spec['id']}: {len(out_sections)} sections, {total / 1609.344:,.0f} mi, "
           f"climbs {rec['ascent_m'] * 3.28084:,.0f} ft; start {sections[0]['start_offset_m']:,.0f} m from the terminus; "
           f"{len(gaps)} gaps over 500 m" + (f" (largest {max(gaps) / 1000:.1f} km)" if gaps else ""))
     return rec
+
+
+def walk_line(lines: list[np.ndarray], step_m: float = 1_000.0) -> tuple[np.ndarray, np.ndarray]:
+    """The route as points every [step_m] with their walking distance (gaps between sections not counted),
+    as the app measures it (LongDistanceRoute.sectionStarts)."""
+    pts, along, offset = [], [], 0.0
+    for line in lines:
+        dense = T.densify(line, step_m)
+        seg = [0.0] + [float(T.haversine(a[0], a[1], b[0], b[1])) for a, b in zip(dense[:-1], dense[1:])]
+        cum = np.cumsum(seg)
+        pts.append(dense)
+        along.append(cum + offset)
+        offset += T.line_length(line)
+    return np.concatenate(pts), np.concatenate(along)
+
+
+def nearest_along(route: np.ndarray, along: np.ndarray, lon: float, lat: float) -> tuple[float, float]:
+    """(metres along, metres off) for the route point nearest lon/lat."""
+    d = T.haversine(route[:, 0], route[:, 1], lon, lat)
+    i = int(np.argmin(d))
+    return float(along[i]), float(d[i])
+
+
+def mile_anchors(spec: dict, route: np.ndarray, along: np.ndarray, total_m: float) -> dict:
+    official = OFFICIAL_MILES.get(spec["id"])
+    anchors = [[0.0, 0.0]]
+    for name, lon, lat, mile in LANDMARK_MILES.get(spec["id"], []):
+        at, off = nearest_along(route, along, lon, lat)
+        if off < 1_000:
+            anchors.append([round(at, 1), mile])
+    if official:
+        anchors.append([round(total_m, 1), official])
+    anchors.sort()
+    return {"anchors": anchors, "approximate": len(anchors) <= 2, "official_length_mi": official}
+
+
+def alternates(spec: dict, db: sqlite3.Connection, route: np.ndarray, along: np.ndarray) -> list[dict]:
+    import shapely
+    rule = spec.get("alternate")
+    if rule is None:
+        return []
+    out = []
+    for tid, name, tags, parts in db.execute("SELECT id, name, tags, parts FROM trails WHERE id LIKE 'r%'"):
+        t = json.loads(tags)
+        if not rule(tid, name, t) or spec["pick"](tid, name, t):
+            continue
+        line = np.asarray(json.loads(parts)[0])
+        length = T.line_length(line)
+        if length < 1_000:
+            continue
+        a0, off0 = nearest_along(route, along, line[0][0], line[0][1])
+        a1, off1 = nearest_along(route, along, line[-1][0], line[-1][1])
+        if min(off0, off1) > 5_000:
+            continue  # not near this route at all
+        if a0 > a1:
+            line, a0, a1, off0, off1 = line[::-1], a1, a0, off1, off0
+        simplified = shapely.simplify(shapely.LineString(line), T.SIMPLIFY_M / 111_320.0)
+        out.append({
+            "trail_id": tid, "name": name, "length_m": round(length, 1),
+            "from_m": round(a0, 1), "to_m": round(a1, 1),
+            "geometry": T.encode_polyline(np.asarray(simplified.coords)),
+        })
+    out.sort(key=lambda a: a["from_m"])
+    return out
+
+
+def towns(route: np.ndarray, along: np.ndarray) -> list[dict]:
+    """Resupply towns near the route, from pois.py's store, with their nearest services."""
+    import pois
+    store = pois.store_path(Path(ARGS.pbf))
+    if not store.exists():
+        T.log("No POI store: run pois.py first; no towns")
+        return []
+    p = sqlite3.connect(store)
+    pad = 0.2
+    w, s = route[:, 0].min() - pad, route[:, 1].min() - pad
+    e, n = route[:, 0].max() + pad, route[:, 1].max() + pad
+    rows = p.execute("SELECT id, name, lon, lat FROM pois WHERE category = 'RESUPPLY_TOWN' AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?",
+                     (s, n, w, e)).fetchall()
+    out = []
+    for pid, name, lon, lat in rows:
+        at, off = nearest_along(route, along, lon, lat)
+        if off > TOWN_RADIUS_M:
+            continue
+        dlat = SERVICE_RADIUS_M / 111_320.0
+        dlon = dlat / max(0.2, np.cos(np.radians(lat)))
+        near = p.execute(f"SELECT category, name, lon, lat FROM pois WHERE category IN ({','.join('?' * len(SERVICES))}) "
+                         "AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?",
+                         (*SERVICES, lat - dlat, lat + dlat, lon - dlon, lon + dlon)).fetchall()
+        services = {}
+        for cat, sname, slon, slat in near:
+            d = float(T.haversine(lon, lat, slon, slat))
+            if d <= SERVICE_RADIUS_M and (cat not in services or d < services[cat]["m"]):
+                services[cat] = {"name": sname, "lat": round(slat, 6), "lon": round(slon, 6), "m": round(d)}
+        if not RESUPPLY & services.keys():
+            continue  # nowhere to buy food or collect a box
+        out.append({"poi": pid, "name": name, "lat": round(lat, 6), "lon": round(lon, 6),
+                    "along_m": round(at, 1), "off_m": round(off), "services": services})
+    out.sort(key=lambda t: t["along_m"])
+    # Where towns crowd together (the AT through the east), keep the best of each cluster: the most
+    # services, then the nearest the trail.
+    thinned = []
+    for t in out:
+        if thinned and t["along_m"] - thinned[-1]["along_m"] < TOWN_SPACING_M:
+            prev = thinned[-1]
+            if (len(t["services"]), -t["off_m"]) > (len(prev["services"]), -prev["off_m"]):
+                thinned[-1] = t
+            continue
+        thinned.append(t)
+    return thinned
 
 
 def main():
@@ -230,6 +374,8 @@ def main():
     parser.add_argument("--version", default=datetime.date.today().isoformat())
     parser.add_argument("routes", nargs="*", help="route IDs (default: all)")
     args = parser.parse_args()
+    global ARGS
+    ARGS = args
 
     t0 = time.time()
     store = T.extract(Path(args.pbf))

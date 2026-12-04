@@ -184,6 +184,12 @@
     <string name="poi_lodging">Lodging</string>
     <string name="poi_toilet">Toilet</string>
     <string name="poi_crossing">Stream crossing</string>
+    <string name="poi_post_office">Post office</string>
+    <string name="poi_grocery">Grocery</string>
+    <string name="poi_convenience">Convenience store</string>
+    <string name="poi_restaurant">Restaurant or café</string>
+    <string name="poi_bus_stop">Bus stop</string>
+    <string name="poi_park">Park</string>
     <string name="poi_zoom_in">Zoom in to see water, campsites and shelters.</string>
     <string name="poi_note_unreliable">Water may be unreliable: springs and seasonal sources can run dry. Carry enough to reach the next one.</string>
     <string name="poi_note_treat">Filter or treat this water before drinking it.</string>
@@ -253,4 +259,6 @@
     <string name="warning_steep">Very steep, up to %1$d%%</string>
     <string name="warning_crossing">Stream crossing</string>
     <string name="poi_generate_hike">Loop from here</string>
+    <string name="explore_route_at_mile">Mile %1$s</string>
+    <string name="poi_group_around_town">Around town</string>
 </resources>

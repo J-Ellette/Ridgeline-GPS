@@ -34,7 +34,7 @@ import kotlinx.serialization.Serializable
 )
 
 /** A long-distance route's page. */
-@Serializable data class RoutePageRoute(val routeId: String)
+@Serializable data class RoutePageRoute(val routeId: String, val mile: Double = -1.0)
 
 /** A trail's page. */
 @Serializable data class TrailRoute(val trailId: String)

@@ -69,6 +69,9 @@ class LongDistanceViewModel @Inject constructor(
 ) : ViewModel() {
     val routeId: String = checkNotNull(savedState.get<String>(ROUTE_ID_KEY)) { "LongDistanceViewModel needs a routeId" }
 
+    /** A trail mile to show first (from a "mile 702" search; Session 17C), or null. */
+    val startMile: Double? = savedState.get<Double>("mile")?.takeIf { it >= 0 }
+
     val state: StateFlow<LongDistanceState> = combine(routes.observeRoute(routeId), routes.observePlan(routeId)) { route, plan ->
         if (route == null) {
             LongDistanceState.Missing

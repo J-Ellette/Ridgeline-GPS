@@ -39,6 +39,14 @@ enum class PoiCategory {
     LODGING,
     TOILET,
     STREAM_CROSSING,
+
+    // Town services (Session 17C, resupply towns on long-distance routes) and everyday places (17D).
+    POST_OFFICE,
+    GROCERY,
+    CONVENIENCE_STORE,
+    RESTAURANT,
+    BUS_STOP,
+    PARK,
 }
 
 enum class RoutingMode { SNAP_TO_TRAILS, SNAP_TO_ROADS, STRAIGHT_LINE }

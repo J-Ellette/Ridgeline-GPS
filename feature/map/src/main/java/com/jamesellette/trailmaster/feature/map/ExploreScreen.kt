@@ -119,6 +119,8 @@ fun ExploreScreen(
     onDownloadArea: () -> Unit,
     onOpenTrail: (String) -> Unit,
     onOpenRoute: (String) -> Unit,
+    /** A "mile 702" search result: the route's page at that trail mile (Session 17C). */
+    onOpenRouteAtMile: (String, Double) -> Unit = { id, _ -> onOpenRoute(id) },
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
@@ -456,7 +458,7 @@ fun ExploreScreen(
                 onRoute = { route ->
                     viewModel.rememberSearch()
                     showSearch = false
-                    onOpenRoute(route.id)
+                    route.atMile?.let { onOpenRouteAtMile(route.id, it) } ?: onOpenRoute(route.id)
                 },
                 recent = recent,
                 origin = controller.userLocation(),

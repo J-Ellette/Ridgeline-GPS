@@ -47,6 +47,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 16B. Difficult-section warnings | ✅ Done (Dec 3, 2026), emulator-verified | Scrambles (SAC T3+), via ferratas, faint paths and fords from BRouter's way tags (saved per leg, Room v13), very steep stretches from the profile and stream crossings from the POIs, listed with distances and marked on the map in the editor and on route pages. Bear Peak to South Boulder Peak lists the T3 section at 0.6 mi; the Boulder Creek Path lists none. APK: `dist\session-16b-debug.apk`. |
 | 17A. Multi-day stages and GPX | ✅ Done (Dec 3, 2026), emulator-verified | Days on route pages: even splits by moving time that snap to nearby campsites and shelters, or end a day at a listed stop; each day's stats, profile, night stop and water; days kept through edits. GPX/KML export with a track per day and night stops as waypoints, valid against the GPX 1.1 schema; re-imports as the same route, days and night stops. Share a single day. Alternates, mile markers and resupply moved to 17C. APK: `dist\session-17a-debug.apk`. |
 | 17B. Generate a Hike | ✅ Done (Dec 3, 2026), emulator-verified | Loops of a chosen length (slider, 1–25 mi) from my location, a long-press, a POI or a trail page, from our own loop builder on the Session 15 router: a trail in reach is walked to and followed, otherwise a neighbourhood loop, within 10%. Try another, hiking or walking, profile, stats and POIs along; saves as a route. Works offline in downloaded areas. Running and stroller profiles and town POIs deferred. APK: `dist\session-17b-debug.apk`. |
+| 17C. Long-distance extras | ✅ Done (Dec 3, 2026), emulator-verified (miles hidden) | Resupply towns on long-distance routes with their post office, grocery, lodging and bus stop (AT 118, PCT 25, CDT 12), and the CDT's 11 alternates on the map, from an extended US POI store. Trail miles built but hidden until calibrated to landmark miles (OSM's PCT runs ~31 mi short in southern California). Routes file republished. Room v14. Everyday places for ordinary trails moved to 17D. APK: `dist\session-17c-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1054,7 +1055,7 @@ Session 14 was split in two (Dec 2, 2026): 14A is files in and out; 14B is the i
 - **Deferred:** the Wanderer provider (optional) waits for the first real providers (Strava with Session 19's health features, or when a Wanderer server is available to test against). The framework is ready for it: a provider class, a `TermsCheck`, and binding it into the set.
 - **During testing:** the emulator showed "isn't responding" while the US trail rebuild was using the computer's CPU. The trace showed the app's main thread answering Android's own assist request, not stuck in app code.
 
-## Phase 4: Route planner (Sessions 15–17C, with 15B, 16A/B and 17A–C)
+## Phase 4: Route planner (Sessions 15–17D, with 15B, 16A/B and 17A–D)
 
 By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratch, offline if needed, and move it to any GPS device as GPX.
 
@@ -1386,14 +1387,65 @@ Split from Session 17 (Dec 3, 2026); alternates, mile markers and resupply are S
 
 **Goal:** plan long trails with the numbers and stops hikers use.
 
-Split from Session 17 (Dec 3, 2026).
+Split from Session 17 (Dec 3, 2026). **Status: ✅ Done (Dec 3, 2026), emulator-verified for resupply towns and alternates. Trail miles are built but hidden until they can be calibrated (see below), so the mile part of the done-when isn't met yet.**
 
-- [ ] Alternate route segments (bad-weather or variant lines)
-- [ ] **Mile markers on long-distance routes** (added Dec 2): the route's own trail miles (PCT, AT, CDT) on the map, on stages and in search ("mile 702"), so hikers can use the same numbers as guidebooks and water reports
-- [ ] **Resupply and town info** (added Dec 2): for each road crossing on a long-distance route, the nearest post office, groceries, lodging and transport from the POIs, with distance off trail
+- [x] Alternate route segments (bad-weather or variant lines): the CDT's 11, from OSM. OSM doesn't tag the PCT's or AT's alternates (e.g. Eagle Creek), so those have none yet.
+- [ ] **Mile markers on long-distance routes** (added Dec 2): the route's own trail miles (PCT, AT, CDT) on the map, on stages and in search ("mile 702"), so hikers can use the same numbers as guidebooks and water reports. **Built, hidden:** see the notes.
+- [x] **Resupply and town info** (added Dec 2): the nearest post office, groceries, lodging and transport, with distance off trail. Listed by town, not by road crossing (see the notes).
 
 **Delivers:** guidebook-style long-distance planning.
 **Done when:** the PCT shows a mile marker that matches a published waypoint's mile within 0.5 mi, and a road crossing lists the nearest town's post office and groceries.
+
+**Implementation notes:**
+
+- **New fields in the long-distance routes file** (`longdistance.py`): `miles`, `alternates` and `towns` on each route.
+  - Older apps ignore them, so the format stays 1.
+  - The app stores them as one JSON column, `long_distance_routes.extras` (Room v14, `AutoMigration(13, 14)`), read by `LongDistanceExtras` in `:core:database`.
+- **Trail miles:**
+  - **Stored as anchors:** pairs of (metres along our line, official mile).
+  - **Calibration:** with no openly licensed landmark miles found, the anchors are just the two ends, stretching our line evenly to the published length. PCT 2,653, AT 2,197.4, CDT 3,028, JMT 211 and LT 272 mi (Wikipedia).
+  - **Why they're hidden:** our OSM PCT line measures about 31 mi short of official mileage between Warner Springs and Cajon Pass. Even stretching leaves miles up to ~30 mi off guidebook numbers there.
+  - **The decision (Dec 3):** you chose to hide them rather than show "≈" miles that far off. The app shows trail miles, "Go to mile" and "mile 702" search only when a route's miles are calibrated (`approximate: false`). Until then stages show distance walked.
+  - **Ready for later:** the code is all built. Adding landmark miles to `LANDMARK_MILES` in `longdistance.py` and republishing the routes file turns them on with no app change.
+- **Where the landmark miles could come from:**
+  - **PCTA:** PCT mile-marker data, rebuilt each January. Its licence isn't stated, so it needs permission.
+  - **ATC:** the AT Data Book and the NPS/ATC centerline, marked © 2023.
+  - **CDTC:** map sets with mile markers.
+  - **Your own:** landmark miles from your guidebook (facts) also work.
+- **Resupply towns:** OSM towns and villages within 8 km (~5 mi) of the route that have a post office, grocery or convenience store within 3 km of the town centre.
+  - **Each town shows:** its distance along the walk, its straight-line distance off trail, and the nearest post office, grocery, convenience store, lodging, bus stop and restaurant.
+  - **Clusters:** towns closer than 5 km along the trail are thinned to the one with the most services, then the nearest the trail.
+  - **Counts:** AT 118, PCT 25 (Campo, Warner Springs, Idyllwild, Big Bear, Wrightwood, Sierra City, Seiad Valley, Cascade Locks …), CDT 12, LT 21, JMT 1.
+  - **By town, not road crossing:** finding every road crossing a 2,000-mile trail would mean extracting the US road network, and hikers plan by town anyway.
+- **POI store:** extended with post offices, groceries, convenience stores, restaurants and cafés, bus stops and parks. A one-off 50-minute US re-extract gave 2.9 million candidates, including 30,181 post offices and 41,670 groceries.
+  - **App:** six new `PoiCategory` values, with letter icons for now.
+  - **State files:** the new kinds are kept out of them until 17D (`NOT_IN_STATE_FILES` in `pois.py`). The "Around town" chip is hidden on Explore until then.
+- **Alternates:** OSM relations tagged `CDT-ALT` or named "… CDT Alternate" / "… Route" (not old routes). Each has its line and where its ends meet the route.
+  - **On the route page:** a list with length and where each leaves and rejoins.
+  - **On the map:** purple lines; the picked one is orange and the map zooms to it.
+- **Route page:** towns and alternates follow the picked stage. Towns show as blue dots on the map, and tapping one marks it.
+
+**Build notes:**
+
+- **Published (with approval):** `trails/2026-12-03b/long-distance.ndjson.gz` (1.2 MB) and the manifest. The state files were unchanged and skipped.
+- **Checked on the emulator:** "Update" in the Offline tab installed the new file.
+  - **PCT page:** listed its towns with services, e.g. Cascade Locks: lodging 0.3 mi, post office 0.4 mi, grocery 0.3 mi, bus stop 0.3 mi.
+  - **CDT page:** listed its 11 alternates. Picking "Sheridan - Two Ocean - Togwotee CDT Alternate" (20.7 mi) zoomed the map to it.
+- **Blank screen, reproduced:** after very fast repeated scrolling up and down the CDT page, the app stopped drawing until restarted (as seen once in Session 15). The view tree was intact, the main thread and RenderThread idle (no deadlock, no crash), and the map uses MapLibre's Vulkan TextureView renderer. Noted for Session 25.
+
+### Session 17D: Everyday places on ordinary trails
+
+**Goal:** the places a town walk needs, kept apart from long-distance resupply.
+
+Requested Dec 3, 2026.
+
+- [ ] Bus stops, convenience stores, restaurants and cafés, and parks near ordinary trails and in generated loops (Session 17B), from the POI store 17C extended. Each kind is kept within its own distance of a trail, e.g. a bus stop 400 m, a park 200 m.
+- [ ] The "Around town" chip on Explore, and these places in a loop's "Along the loop" list
+- [ ] Lodging, post offices and groceries (and resupply towns) only on long-distance routes: take `LODGING` and `RESUPPLY_TOWN` out of the state files, where Session 13 added them near trails
+- [ ] Republish the 51 state files (with approval); check the size growth (restaurants and bus stops are numerous in cities)
+
+**Delivers:** town walks and short trails that show where to catch a bus, buy a drink or find a park.
+**Done when:** a generated loop in a city lists bus stops, shops or cafés along it, a mountain trail page shows none of the long-distance lodging or post offices, and the PCT still lists its resupply towns.
 
 ## Phase 5: Tracking, health and safety (Sessions 18–23B)
 
@@ -1623,6 +1675,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Goal:** reliable on cheap phones in cold weather.
 
 - [ ] Profile startup, map rendering and recording; add Baseline Profiles
+- [ ] **Blank screen after fast scrolling** (seen in Sessions 15 and 17C on the emulator): the whole app stops drawing until restarted, with its threads idle and no crash. The maps use MapLibre's Vulkan TextureView renderer; try the OpenGL build of MapLibre, and test on real phones first to see whether it's emulator-only.
 - [ ] **Tab-switch lag** (reported Dec 3 on an S26 Ultra, debug build): a visible hitch moving between tabs. It's drawing on the phone, not something a server would fix. Likely causes, to measure first:
   - debug builds run Compose much slower; compare against a minified release build
   - the navigation library's default 0.7 s crossfade between tabs; make it instant or about 150 ms

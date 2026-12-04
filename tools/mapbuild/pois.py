@@ -39,6 +39,10 @@ NEAR_TRAIL_M = {
     "TOILET": 300,
     "STREAM_CROSSING": 30,
 }
+
+# Town services (Session 17C): used for the long-distance routes' resupply towns, not the state files.
+# Everyday places for town walks (bus stops, shops, cafés, parks) wait for Session 17D's rules.
+NOT_IN_STATE_FILES = {"POST_OFFICE", "GROCERY", "CONVENIENCE_STORE", "RESTAURANT", "BUS_STOP", "PARK"}
 # Car parks count as trailhead parking only this close to a trail's start or end.
 PARKING_NEAR_END_M = 150
 
@@ -79,6 +83,20 @@ def category(t: dict) -> str | None:
         return "TOILET"
     if t.get("ford") in ("yes", "stepping_stones") or highway == "ford":
         return "STREAM_CROSSING"
+    # Town services (Session 17C) and everyday places for town walks (17D).
+    shop, leisure = t.get("shop"), t.get("leisure")
+    if amenity == "post_office":
+        return "POST_OFFICE"
+    if shop in ("supermarket", "grocery", "greengrocer"):
+        return "GROCERY"
+    if shop in ("convenience", "general"):
+        return "CONVENIENCE_STORE"
+    if amenity in ("restaurant", "cafe", "fast_food"):
+        return "RESTAURANT"
+    if highway == "bus_stop" or amenity == "bus_station" or (t.get("public_transport") == "platform" and t.get("bus") == "yes"):
+        return "BUS_STOP"
+    if leisure == "park" and t.get("name"):
+        return "PARK"
     return None
 
 
@@ -106,7 +124,12 @@ def extract(pbf: Path) -> Path:
         OR tags['tourism'] IN ('camp_site', 'wilderness_hut', 'alpine_hut', 'viewpoint', 'hotel', 'motel', 'hostel', 'guest_house', 'chalet')
         OR tags['highway'] IN ('trailhead', 'ford')
         OR tags['place'] IN ('town', 'village')
-        OR tags['ford'] IN ('yes', 'stepping_stones'))"""
+        OR tags['ford'] IN ('yes', 'stepping_stones')
+        OR tags['amenity'] IN ('post_office', 'restaurant', 'cafe', 'fast_food', 'bus_station')
+        OR tags['shop'] IN ('supermarket', 'grocery', 'greengrocer', 'convenience', 'general')
+        OR tags['highway'] = 'bus_stop'
+        OR (tags['public_transport'] = 'platform' AND tags['bus'] = 'yes')
+        OR tags['leisure'] = 'park')"""
     T.log(f"Reading POIs from {pbf.name}")
     con.execute(f"CREATE TABLE pn AS SELECT id, tags, lon, lat FROM {src} WHERE kind = 'node' AND {wanted}")
     con.execute(f"CREATE TABLE pw AS SELECT id, tags, refs FROM {src} WHERE kind = 'way' AND {wanted}")
@@ -178,6 +201,8 @@ class Pois:
 
         kept = []
         for i, (pid, cat, name, lon, lat, tags) in enumerate(rows):
+            if cat in NOT_IN_STATE_FILES:
+                continue
             if cat == "PARKING":
                 if not near(ends_tree, i, PARKING_NEAR_END_M):
                     continue

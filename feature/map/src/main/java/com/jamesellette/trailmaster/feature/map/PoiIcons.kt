@@ -40,6 +40,7 @@ object PoiIcons {
         PoiGroup.VIEWS -> 0xFF6A1B9A.toInt()
         PoiGroup.SERVICES -> 0xFFE65100.toInt()
         PoiGroup.TOWNS -> 0xFFAD1457.toInt()
+        PoiGroup.AROUND_TOWN -> 0xFF5D4037.toInt()
     }
 
     fun group(category: PoiCategory): PoiGroup = PoiGroup.entries.first { category in it.categories }
@@ -110,6 +111,13 @@ object PoiIcons {
                 c.drawPath(wave(6f, 12.5f, 12f), line)
                 c.drawPath(wave(6f, 16f, 12f), line)
             }
+            // Town services and everyday places (Sessions 17C and 17D): letters for now, like WC.
+            PoiCategory.POST_OFFICE -> letters(c, "PO", 8.5f)
+            PoiCategory.GROCERY -> letters(c, "G", 11f)
+            PoiCategory.CONVENIENCE_STORE -> letters(c, "S", 11f)
+            PoiCategory.RESTAURANT -> letters(c, "R", 11f)
+            PoiCategory.BUS_STOP -> letters(c, "B", 11f)
+            PoiCategory.PARK -> letters(c, "P", 11f)
         }
     }
 

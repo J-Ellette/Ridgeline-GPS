@@ -347,6 +347,9 @@ fun LongDistanceRouteWithSections.asModel() = LongDistanceRoute(
     bounds = BoundingBox(route.south, route.west, route.north, route.east),
     profileSpacingMeters = route.profileSpacingMeters,
     agencyMatch = route.agencyMatch,
+    miles = LongDistanceExtras.miles(route.extras),
+    alternates = LongDistanceExtras.alternates(route.extras),
+    towns = LongDistanceExtras.towns(route.extras),
     sections = sections.sortedBy { it.idx }.map { s ->
         RouteSection(
             index = s.idx,

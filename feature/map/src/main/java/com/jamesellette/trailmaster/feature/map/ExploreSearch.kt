@@ -297,7 +297,9 @@ internal fun ExploreSearchScreen(
                 if (routes.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.explore_results_routes)) }
                     items(routes, key = { "route:${it.id}" }) { route ->
-                        SearchRow(R.drawable.ic_hiking, route.name, TrailTheme.units.distance(route.lengthMeters).toString()) { onRoute(route) }
+                        val detail = route.atMile?.let { stringResource(R.string.explore_route_at_mile, mileText(it)) }
+                            ?: TrailTheme.units.distance(route.lengthMeters).toString()
+                        SearchRow(R.drawable.ic_hiking, route.name, detail) { onRoute(route) }
                     }
                 }
                 if (trails.isNotEmpty()) {
@@ -555,3 +557,6 @@ private fun PoiSearchRow(poi: Poi, origin: GeoPoint?, onClick: () -> Unit) {
         }
     }
 }
+
+/** A trail mile as hikers write it: "702" or "702.5". */
+fun mileText(mile: Double): String = java.text.NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }.format(mile)

@@ -55,6 +55,8 @@ internal class RoomLongDistanceRepository @Inject constructor(private val dao: L
 
     override suspend fun savePlan(routeId: String, plan: StagePlan) = dao.savePlan(plan.asEntity(routeId))
 
-    private fun LongDistanceRouteEntity.summary() =
-        LongDistanceSummary(id, name, officialName, lengthMeters, BoundingBox(south, west, north, east))
+    private fun LongDistanceRouteEntity.summary() = LongDistanceSummary(
+        id, name, officialName, lengthMeters, BoundingBox(south, west, north, east),
+        hasTrailMiles = com.jamesellette.trailmaster.core.database.LongDistanceExtras.miles(extras)?.approximate == false,
+    )
 }

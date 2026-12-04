@@ -99,6 +99,7 @@ fun TrailMasterApp(
                     onDownloadArea = { navController.navigate(OfflineNewRoute) },
                     onOpenTrail = { navController.navigate(TrailRoute(it)) },
                     onOpenRoute = { navController.navigate(RoutePageRoute(it)) },
+                    onOpenRouteAtMile = { id, mile -> navController.navigate(RoutePageRoute(id, mile)) },
                 )
             }
             composable<GenerateHikeRoute> {

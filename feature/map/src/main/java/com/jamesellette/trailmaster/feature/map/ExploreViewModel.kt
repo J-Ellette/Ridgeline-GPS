@@ -136,7 +136,19 @@ class ExploreViewModel @Inject constructor(
 
     /** Long-distance routes whose name matches (from the routes file; offline). */
     val routeResults: StateFlow<List<LongDistanceSummary>> = _query.debounce(150)
-        .flatMapLatest { q -> longDistance.search(q) }
+        .flatMapLatest { q ->
+            // "mile 702" or "pct mile 702": each matching route, opened at that trail mile (Session 17C).
+            val mile = MILE_QUERY.matchEntire(q.trim())
+            if (mile == null) {
+                longDistance.search(q)
+            } else {
+                val words = mile.groupValues[1].trim()
+                val at = mile.groupValues[2].toDouble()
+                longDistance.observeRoutes().map { all ->
+                    all.filter { r -> r.hasTrailMiles && (words.isEmpty() || r.matches(words)) }.map { it.copy(atMile = at) }
+                }
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Towns, parks and peaks from the phone's geocoder (online only). */
@@ -400,6 +412,14 @@ class ExploreViewModel @Inject constructor(
         const val SEARCH_LIMIT = 50
         const val PLACE_DEBOUNCE_MS = 500L
         const val MIN_PLACE_QUERY = 3
+        private val MILE_QUERY = Regex("""(?i)(.*?)\s*\b(?:mile|mi)\s*(\d{1,4}(?:\.\d+)?)""")
+
+        /** "pct", "AT", "pacific crest", "continental divide": the route's ID, its initials or words of its name. */
+        private fun LongDistanceSummary.matches(words: String): Boolean {
+            val w = words.lowercase()
+            val initials = name.split(' ').filter { it.isNotBlank() }.joinToString("") { it.first().lowercase() }
+            return w == id.lowercase() || w == initials || name.lowercase().contains(w) || officialName?.lowercase()?.contains(w) == true
+        }
     }
 }
 

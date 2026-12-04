@@ -18,7 +18,10 @@ enum class PoiGroup(val categories: Set<PoiCategory>) {
     TRAILHEADS(setOf(PoiCategory.TRAILHEAD_PARKING)),
     VIEWS(setOf(PoiCategory.VIEWPOINT, PoiCategory.PEAK, PoiCategory.FIRE_LOOKOUT)),
     SERVICES(setOf(PoiCategory.RANGER_STATION, PoiCategory.TOILET)),
-    TOWNS(setOf(PoiCategory.RESUPPLY_TOWN, PoiCategory.LODGING)),
+    TOWNS(setOf(PoiCategory.RESUPPLY_TOWN, PoiCategory.LODGING, PoiCategory.POST_OFFICE, PoiCategory.GROCERY)),
+
+    /** Everyday places for town walks and generated loops (Session 17D). */
+    AROUND_TOWN(setOf(PoiCategory.CONVENIENCE_STORE, PoiCategory.RESTAURANT, PoiCategory.BUS_STOP, PoiCategory.PARK)),
     ;
 
     companion object {

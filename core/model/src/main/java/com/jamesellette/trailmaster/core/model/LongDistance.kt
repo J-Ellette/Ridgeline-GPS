@@ -40,6 +40,12 @@ data class LongDistanceRoute(
     /** Share of the route on agency-mapped segments of the National Scenic Trail, if it is one. */
     val agencyMatch: Double?,
     val sections: List<RouteSection>,
+    /** The route's own trail miles (Session 17C); null for a routes file from before them. */
+    val miles: TrailMiles? = null,
+    /** Variant lines (bad-weather or scenic alternates), in order along the route. */
+    val alternates: List<RouteAlternate> = emptyList(),
+    /** Towns within reach for resupply, in order along the route. */
+    val towns: List<ResupplyTown> = emptyList(),
 ) {
     /** Where each section starts along the route (its walking distance, gaps not counted). */
     val sectionStarts: List<Double> by lazy {
@@ -74,6 +80,51 @@ data class LongDistanceRoute(
         return out
     }
 }
+
+/**
+ * A route's trail miles, the numbers guidebooks and water reports use (Session 17C), from anchors of
+ * (metres along our line, mile). Between anchors they're interpolated; with only the two ends, they're
+ * our line stretched to the published length, so [approximate] is true and the app shows "≈ mile".
+ */
+data class TrailMiles(val anchors: List<Pair<Double, Double>>, val approximate: Boolean) {
+    /** The trail mile [meters] along the route (in its own direction, gaps not counted). */
+    fun mileAt(meters: Double): Double = interpolate(anchors, meters)
+
+    /** Metres along the route at trail mile [mile]. */
+    fun metersAt(mile: Double): Double = interpolate(anchors.map { it.second to it.first }, mile)
+
+    private fun interpolate(points: List<Pair<Double, Double>>, x: Double): Double {
+        if (points.isEmpty()) return x / 1609.344
+        if (points.size == 1) return points[0].second
+        val i = points.indexOfFirst { it.first >= x }.let { if (it <= 0) 1 else it }.coerceAtMost(points.lastIndex)
+        val (x0, y0) = points[i - 1]
+        val (x1, y1) = points[i]
+        return if (x1 == x0) y0 else y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    }
+}
+
+/** An alternate line of a long-distance route, leaving it [fromMeters] along and rejoining at [toMeters]. */
+data class RouteAlternate(
+    val trailId: String,
+    val name: String,
+    val lengthMeters: Double,
+    val fromMeters: Double,
+    val toMeters: Double,
+    val geometry: List<GeoPoint>,
+)
+
+/** A service in a resupply town: the nearest of its kind to the town centre. */
+data class TownService(val category: PoiCategory, val name: String, val point: GeoPoint, val metersFromTown: Double)
+
+/** A town near a long-distance route, at its nearest point along the route, [offMeters] off trail (straight line). */
+data class ResupplyTown(
+    val id: String,
+    val name: String,
+    val point: GeoPoint,
+    val alongMeters: Double,
+    val offMeters: Double,
+    val services: List<TownService>,
+)
 
 /** Positions along a simplified line, by the walking distance its section's length gives. */
 private class Along(private val line: List<GeoPoint>, lengthMeters: Double) {
@@ -192,4 +243,14 @@ fun ElevationProfile.slice(fromMeters: Double, toMeters: Double): ElevationProfi
 }
 
 /** A long-distance route in a list or search result. */
-data class LongDistanceSummary(val id: String, val name: String, val officialName: String?, val lengthMeters: Double, val bounds: BoundingBox)
+data class LongDistanceSummary(
+    val id: String,
+    val name: String,
+    val officialName: String?,
+    val lengthMeters: Double,
+    val bounds: BoundingBox,
+    /** A search for "pct mile 702" (Session 17C): open the route at this trail mile. */
+    val atMile: Double? = null,
+    /** The route has calibrated trail miles (not just stretched to its length), so mile searches can find it. */
+    val hasTrailMiles: Boolean = false,
+)

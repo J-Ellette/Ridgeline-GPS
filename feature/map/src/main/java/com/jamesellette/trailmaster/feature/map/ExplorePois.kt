@@ -55,6 +55,7 @@ internal val PoiGroup.label: Int
         PoiGroup.VIEWS -> R.string.poi_group_views
         PoiGroup.SERVICES -> R.string.poi_group_services
         PoiGroup.TOWNS -> R.string.poi_group_towns
+        PoiGroup.AROUND_TOWN -> R.string.poi_group_around_town
     }
 
 @get:StringRes
@@ -73,6 +74,12 @@ val PoiCategory.label: Int
         PoiCategory.LODGING -> R.string.poi_lodging
         PoiCategory.TOILET -> R.string.poi_toilet
         PoiCategory.STREAM_CROSSING -> R.string.poi_crossing
+        PoiCategory.POST_OFFICE -> R.string.poi_post_office
+        PoiCategory.GROCERY -> R.string.poi_grocery
+        PoiCategory.CONVENIENCE_STORE -> R.string.poi_convenience
+        PoiCategory.RESTAURANT -> R.string.poi_restaurant
+        PoiCategory.BUS_STOP -> R.string.poi_bus_stop
+        PoiCategory.PARK -> R.string.poi_park
     }
 
 /** One chip per POI group, with its symbol, to show or hide that kind of POI on the map. */
@@ -82,7 +89,8 @@ internal fun PoiChipRow(groups: Set<PoiGroup>, onToggle: (PoiGroup) -> Unit, mod
         modifier.horizontalScroll(rememberScrollState()).testTag(POI_CHIPS_TAG),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        PoiGroup.entries.forEach { group ->
+        // The everyday places for town walks aren't in the trail files until Session 17D: no chip yet.
+        PoiGroup.entries.filter { it != PoiGroup.AROUND_TOWN }.forEach { group ->
             FilterChip(
                 selected = group in groups,
                 onClick = { onToggle(group) },

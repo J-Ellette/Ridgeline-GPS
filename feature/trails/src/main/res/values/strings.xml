@@ -100,4 +100,19 @@
     <string name="route_credit">Route © OpenStreetMap contributors, under the Open Database License. Sections from OpenStreetMap\'s route relations; elevation from USGS 3DEP via AWS Terrain Tiles.</string>
     <string name="route_section_gap">%1$s gap before this section in the map data</string>
     <string name="trail_loop">Loop</string>
+    <!-- Trail miles, resupply towns and alternates (Session 17C) -->
+    <string name="route_stage_trail_miles">Mile %1$s to %2$s</string>
+    <string name="route_stage_trail_miles_approx">≈ Mile %1$s to %2$s</string>
+    <string name="route_go_to_mile">Go to mile</string>
+    <string name="route_go">Go</string>
+    <string name="route_miles_approx">Trail miles are approximate: our line is stretched to the route\'s published length, so they can differ from your guidebook by a few miles.</string>
+    <string name="route_towns">Resupply towns</string>
+    <string name="route_towns_stage">Resupply towns on stage %1$d</string>
+    <string name="route_towns_hint">Towns within 5 mi of the trail with a post office, grocery or store, and the nearest services to the town centre. Distances off trail are straight lines; check hours and road access before you go.</string>
+    <string name="route_town_title">Mile %1$s · %2$s</string>
+    <string name="route_town_title_approx">≈ Mile %1$s · %2$s</string>
+    <string name="route_town_title_walked">%1$s along · %2$s</string>
+    <string name="route_town_off">%1$s off trail</string>
+    <string name="route_alternates">Alternates</string>
+    <string name="route_alternate_where">%1$s · leaves at mile %2$s, rejoins at mile %3$s</string>
 </resources>

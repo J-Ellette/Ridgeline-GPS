@@ -26,6 +26,8 @@ data class LongDistanceRouteEntity(
     val east: Double,
     @ColumnInfo(name = "profile_spacing_m") val profileSpacingMeters: Double,
     @ColumnInfo(name = "agency_match") val agencyMatch: Double?,
+    /** The route's trail miles, alternates and resupply towns as the routes file has them (JSON; Session 17C). */
+    val extras: String? = null,
 )
 
 /**

@@ -32,6 +32,9 @@ data class LongDistanceContents(val routes: List<LongDistanceRouteEntity>, val s
  */
 object LongDistanceFileReader {
     const val FORMAT_VERSION = 1
+
+    /** The routes' trail miles, alternates and towns (Session 17C): fields older apps ignore. */
+    private val EXTRAS = setOf("miles", "alternates", "towns")
     private const val FORMAT = "ridgeline-long-distance"
 
     fun read(gzipped: InputStream, expected: TrailRegionFile): LongDistanceContents {
@@ -63,6 +66,8 @@ object LongDistanceFileReader {
                 south = bounds[0], west = bounds[1], north = bounds[2], east = bounds[3],
                 profileSpacingMeters = o.nonNegative("profile_spacing_m", id).takeIf { it > 0 } ?: throw TrailFileException("$id: bad spacing"),
                 agencyMatch = (o["agency_match"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.doubleOrNull,
+                // Session 17C: kept as JSON for the app to read; older files simply haven't got them.
+                extras = JsonObject(o.filterKeys { it in EXTRAS }).takeIf { it.isNotEmpty() }?.toString(),
             )
             val list = o["sections"] as? JsonArray ?: throw TrailFileException("$id: no sections")
             if (list.isEmpty()) throw TrailFileException("$id: no sections")

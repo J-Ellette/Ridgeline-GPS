@@ -63,12 +63,18 @@ fun RoutePreviewMap(
     cursor: GeoPoint?,
     layers: LayerSelection?,
     modifier: Modifier = Modifier,
+    /** Alternates and other lines drawn over the route in their own colours (Session 17C). */
+    extraLines: List<Pair<List<GeoPoint>, String>> = emptyList(),
+    /** Points in their own colours (resupply towns). */
+    extraMarkers: List<Pair<GeoPoint, String>> = emptyList(),
 ) {
-    val json = remember(line) { lineGeoJson(line, ROUTE_LINE_COLOR) }
+    val json = remember(line, extraLines) {
+        if (extraLines.isEmpty()) lineGeoJson(line, ROUTE_LINE_COLOR) else coloredLinesGeoJson(listOf(line to ROUTE_LINE_COLOR) + extraLines.filter { it.first.size >= 2 })
+    }
     PreviewMap(
         linesJson = json,
         bounds = focus,
-        markers = listOfNotNull(
+        markers = extraMarkers + listOfNotNull(
             focusEnds?.first?.let { it to START_COLOR },
             focusEnds?.second?.let { it to ROUTE_LINE_COLOR },
             cursor?.let { it to MapStyle.ROUTE_COLOR },

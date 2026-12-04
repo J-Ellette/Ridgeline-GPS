@@ -6,6 +6,19 @@
  */
 package com.jamesellette.trailmaster.feature.trails
 
+import androidx.compose.foundation.lazy.items
+import com.jamesellette.trailmaster.feature.map.mileText
+import com.jamesellette.trailmaster.feature.map.label
+import com.jamesellette.trailmaster.core.model.TrailMiles
+import com.jamesellette.trailmaster.core.model.RouteAlternate
+import com.jamesellette.trailmaster.core.model.ResupplyTown
+import com.jamesellette.trailmaster.core.model.PoiCategory
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.clickable
 import com.jamesellette.trailmaster.feature.map.ElevationProfileCard
 import com.jamesellette.trailmaster.feature.map.LoadedProfile
 import com.jamesellette.trailmaster.feature.map.ProfileState
@@ -140,16 +153,38 @@ private fun RoutePage(
     val focus = stageLine?.let { BoundingBox.of(it) } ?: route.bounds
     val walkLine = if (plan.plan.reversed) line.asReversed() else line
     val northbound = (walkLine.lastOrNull()?.latitude ?: 0.0) >= (walkLine.firstOrNull()?.latitude ?: 0.0)
+    // Trail miles show only once calibrated to landmark miles: evenly stretched ones can be ~30 mi off
+    // guidebook miles (Session 17C), so until then stages show distance walked.
+    val miles = route.miles?.takeIf { !it.approximate }
+    var shownAlternate by remember(route) { mutableStateOf<Int?>(null) }
+    // Along the route (its own direction) for a distance along the walk, and back.
+    fun forwardOf(walked: Double) = if (plan.plan.reversed) route.lengthMeters - walked else walked
+    // Shows trail mile [mile] on the map and picks the stage it's in.
+    fun goToMile(mile: Double) {
+        val m = miles ?: return
+        val forward = m.metersAt(mile).coerceIn(0.0, route.lengthMeters)
+        cursor = route.profile.at(forward)?.point
+        val walked = forwardOf(forward)
+        plan.stages.firstOrNull { walked >= it.fromMeters && walked <= it.toMeters }?.let { viewModel.select(it.number) }
+    }
+    LaunchedEffect(route.id) { viewModel.startMile?.let { goToMile(it) } }
+    // Towns and alternates within the picked stage, or all of them.
+    val (rangeFrom, rangeTo) = stage?.let { s -> listOf(forwardOf(s.fromMeters), forwardOf(s.toMeters)).sorted().let { it[0] to it[1] } } ?: (0.0 to route.lengthMeters)
+    val towns = route.towns.filter { it.alongMeters in rangeFrom..rangeTo }.let { if (plan.plan.reversed) it.asReversed() else it }
+    val alternates = route.alternates.filter { it.toMeters >= rangeFrom && it.fromMeters <= rangeTo }
 
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             RoutePreviewMap(
                 line = line,
-                focus = focus,
+                // A picked alternate (Session 17C) takes the map's focus, with a little of the route either side.
+                focus = shownAlternate?.let { i -> route.alternates.getOrNull(i) }?.let { alt -> BoundingBox.of(alt.geometry) } ?: focus,
                 focusEnds = (stageLine ?: walkLine).takeIf { it.size >= 2 }?.let { it.first() to it.last() },
                 cursor = cursor,
                 layers = layers,
                 modifier = Modifier.fillMaxWidth().height(240.dp),
+                extraLines = route.alternates.mapIndexed { i, a -> a.geometry to if (i == shownAlternate) SHOWN_ALTERNATE_COLOR else ALTERNATE_COLOR },
+                extraMarkers = towns.map { it.point to TOWN_COLOR },
             )
         }
         item {
@@ -178,6 +213,7 @@ private fun RoutePage(
                         Text(stringResource(R.string.route_reverse))
                     }
                 }
+                if (miles != null) GoToMile(approximate = miles.approximate, onGo = ::goToMile)
             }
         }
         item {
@@ -218,6 +254,8 @@ private fun RoutePage(
         itemsIndexed(plan.stages, key = { _, s -> "${plan.plan.reversed}:${s.fromMeters}" }) { i, s ->
             val sectionTrail = s.sectionName?.let { name -> route.sections.firstOrNull { it.name == name }?.trailId }
             StageCard(
+                trailMiles = miles?.let { m -> m.mileAt(forwardOf(s.fromMeters)) to m.mileAt(forwardOf(s.toMeters)) },
+                approximateMiles = miles?.approximate ?: true,
                 stage = s,
                 selected = selected == s.number,
                 isLast = i == plan.stages.lastIndex,
@@ -239,6 +277,26 @@ private fun RoutePage(
                 onExport = { exportStage = s },
             )
         }
+        if (route.towns.isNotEmpty()) {
+            item {
+                Section(stage?.let { stringResource(R.string.route_towns_stage, it.number) } ?: stringResource(R.string.route_towns)) {
+                    Text(stringResource(R.string.route_towns_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            items(towns, key = { "town:${it.id}" }) { town ->
+                TownRow(town, miles, walkedMeters = forwardOf(town.alongMeters), onClick = { cursor = town.point })
+            }
+        }
+        if (alternates.isNotEmpty()) {
+            item { Section(stringResource(R.string.route_alternates)) {} }
+            itemsIndexed(alternates, key = { _, a -> "alt:${a.trailId}" }) { _, alt ->
+                val index = route.alternates.indexOf(alt)
+                AlternateRow(alt, miles, shown = shownAlternate == index, onClick = {
+                    shownAlternate = if (shownAlternate == index) null else index
+                    cursor = alt.geometry.getOrNull(alt.geometry.size / 2)
+                })
+            }
+        }
         item {
             Text(
                 stringResource(R.string.route_credit),
@@ -254,6 +312,8 @@ private fun RoutePage(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StageCard(
+    trailMiles: Pair<Double, Double>?,
+    approximateMiles: Boolean,
     stage: RouteStage,
     selected: Boolean,
     isLast: Boolean,
@@ -286,8 +346,11 @@ private fun StageCard(
                     ?: stringResource(R.string.route_stage_title, stage.number),
                 style = MaterialTheme.typography.titleMedium,
             )
+            // The route's own trail miles when the routes file has them (Session 17C), else distance walked.
             Text(
-                stringResource(
+                trailMiles?.let { (a, b) ->
+                    stringResource(if (approximateMiles) R.string.route_stage_trail_miles_approx else R.string.route_stage_trail_miles, number.format(a), number.format(b))
+                } ?: stringResource(
                     if (units == UnitSystem.IMPERIAL) R.string.route_stage_range else R.string.route_stage_range_km,
                     number.format(stage.fromMeters / perUnit),
                     number.format(stage.toMeters / perUnit),
@@ -315,5 +378,79 @@ private fun StageCard(
                 }
             }
         }
+    }
+}
+
+/** Alternates on the route's map, and the one picked from the list (Session 17C). */
+private const val ALTERNATE_COLOR = "#7B1FA2"
+private const val SHOWN_ALTERNATE_COLOR = "#FF6D00"
+private const val TOWN_COLOR = "#1565C0"
+const val GO_TO_MILE_TAG = "route:go-to-mile"
+
+/** "Go to mile": a trail mile from a guidebook or water report, shown on the map. */
+@Composable
+private fun GoToMile(approximate: Boolean, onGo: (Double) -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { v -> text = v.filter { it.isDigit() || it == '.' }.take(7) },
+            label = { Text(stringResource(R.string.route_go_to_mile)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.weight(1f).testTag(GO_TO_MILE_TAG),
+        )
+        TextButton(onClick = { text.toDoubleOrNull()?.let(onGo) }, enabled = text.toDoubleOrNull() != null) { Text(stringResource(R.string.route_go)) }
+    }
+    if (approximate) {
+        Text(stringResource(R.string.route_miles_approx), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** A resupply town: its trail mile, how far off trail, and the services there. */
+@Composable
+private fun TownRow(town: ResupplyTown, miles: TrailMiles?, walkedMeters: Double, onClick: () -> Unit) {
+    val units = TrailTheme.units
+    Column(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Spacing.l, vertical = Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        val mile = miles?.let { mileText(it.mileAt(town.alongMeters)) }
+        Text(
+            mile?.let { stringResource(if (miles.approximate) R.string.route_town_title_approx else R.string.route_town_title, it, town.name) }
+                ?: stringResource(R.string.route_town_title_walked, units.distance(walkedMeters).toString(), town.name),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            stringResource(R.string.route_town_off, units.distance(town.offMeters).toString()),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val labels = town.services.map { serviceLabel(it.category) }
+        Text(
+            town.services.mapIndexed { i, s -> labels[i] + " " + units.distance(s.metersFromTown).toString() }.joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+@Composable
+private fun serviceLabel(category: PoiCategory): String = stringResource(category.label)
+
+/** An alternate line: its name, length and where it leaves and rejoins the route. */
+@Composable
+private fun AlternateRow(alt: RouteAlternate, miles: TrailMiles?, shown: Boolean, onClick: () -> Unit) {
+    val units = TrailTheme.units
+    Column(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Spacing.l, vertical = Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        Text(alt.name, style = MaterialTheme.typography.titleSmall, color = if (shown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+        Text(
+            miles?.let { m -> stringResource(R.string.route_alternate_where, units.distance(alt.lengthMeters).toString(), mileText(m.mileAt(alt.fromMeters)), mileText(m.mileAt(alt.toMeters))) }
+                ?: units.distance(alt.lengthMeters).toString(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
