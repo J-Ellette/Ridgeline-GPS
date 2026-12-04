@@ -88,7 +88,7 @@ class TrailViewModel @Inject constructor(
     val savedLists: StateFlow<Set<SavedList>> = trails.observeSavedLists(trailId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    /** Water, campsites, shelters and crossings within 300 m of the trail, in order from its start. */
+    /** Water, campsites, shelters, crossings and (Session 17D) bus stops, shops, cafés and parks within 300 m of the trail, in order from its start. */
     val alongTrail: StateFlow<List<Pair<Poi, AlongLine>>> = trails.observeTrail(trailId)
         .flatMapLatest { trail ->
             if (trail == null || trail.geometry.size < 2) return@flatMapLatest flowOf(emptyList())
@@ -156,6 +156,6 @@ class TrailViewModel @Inject constructor(
         /** The navigation argument (the trail route's `trailId`). */
         const val TRAIL_ID_KEY = "trailId"
         private const val ALONG_MAX_OFF_METERS = 300.0
-        private val ALONG_GROUPS = setOf(PoiGroup.WATER, PoiGroup.CAMPING, PoiGroup.SHELTERS, PoiGroup.CROSSINGS)
+        private val ALONG_GROUPS = setOf(PoiGroup.WATER, PoiGroup.CAMPING, PoiGroup.SHELTERS, PoiGroup.CROSSINGS, PoiGroup.AROUND_TOWN)
     }
 }

@@ -48,6 +48,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 17A. Multi-day stages and GPX | ✅ Done (Dec 3, 2026), emulator-verified | Days on route pages: even splits by moving time that snap to nearby campsites and shelters, or end a day at a listed stop; each day's stats, profile, night stop and water; days kept through edits. GPX/KML export with a track per day and night stops as waypoints, valid against the GPX 1.1 schema; re-imports as the same route, days and night stops. Share a single day. Alternates, mile markers and resupply moved to 17C. APK: `dist\session-17a-debug.apk`. |
 | 17B. Generate a Hike | ✅ Done (Dec 3, 2026), emulator-verified | Loops of a chosen length (slider, 1–25 mi) from my location, a long-press, a POI or a trail page, from our own loop builder on the Session 15 router: a trail in reach is walked to and followed, otherwise a neighbourhood loop, within 10%. Try another, hiking or walking, profile, stats and POIs along; saves as a route. Works offline in downloaded areas. Running and stroller profiles and town POIs deferred. APK: `dist\session-17b-debug.apk`. |
 | 17C. Long-distance extras | ✅ Done (Dec 3, 2026), emulator-verified (miles hidden) | Resupply towns on long-distance routes with their post office, grocery, lodging and bus stop (AT 118, PCT 25, CDT 12), and the CDT's 11 alternates on the map, from an extended US POI store. Trail miles built but hidden until calibrated to landmark miles (OSM's PCT runs ~31 mi short in southern California). Routes file republished. Room v14. Everyday places for ordinary trails moved to 17D. APK: `dist\session-17c-debug.apk`. |
+| 17D. Everyday places on ordinary trails | ✅ Done (Dec 4, 2026), emulator-verified | Bus stops, convenience stores, restaurants and cafés and parks near trails in the state files, on the new "Around town" chip, trail pages and generated loops; lodging and towns now only on long-distance routes. 51 state files republished (63.8 MB, +8%). APK: `dist\session-17d-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1437,15 +1438,26 @@ Split from Session 17 (Dec 3, 2026). **Status: ✅ Done (Dec 3, 2026), emulator-
 
 **Goal:** the places a town walk needs, kept apart from long-distance resupply.
 
-Requested Dec 3, 2026.
+Requested Dec 3, 2026. **Status: ✅ Done (Dec 4, 2026), emulator-verified.**
 
-- [ ] Bus stops, convenience stores, restaurants and cafés, and parks near ordinary trails and in generated loops (Session 17B), from the POI store 17C extended. Each kind is kept within its own distance of a trail, e.g. a bus stop 400 m, a park 200 m.
-- [ ] The "Around town" chip on Explore, and these places in a loop's "Along the loop" list
-- [ ] Lodging, post offices and groceries (and resupply towns) only on long-distance routes: take `LODGING` and `RESUPPLY_TOWN` out of the state files, where Session 13 added them near trails
-- [ ] Republish the 51 state files (with approval); check the size growth (restaurants and bus stops are numerous in cities)
+- [x] Bus stops, convenience stores, restaurants and cafés, and parks near ordinary trails and in generated loops (Session 17B), from the POI store 17C extended. Within 400 m of a trail for bus stops and convenience stores, 300 m for restaurants and cafés, and 200 m for parks.
+- [x] The "Around town" chip on Explore, these places in a trail page's "Along this trail" and in a loop's "Along the loop" list
+- [x] Lodging, post offices and groceries (and resupply towns) only on long-distance routes: `LODGING` and `RESUPPLY_TOWN` taken out of the state files (`NOT_IN_STATE_FILES` in `pois.py`); the "Towns" chip is gone from Explore
+- [x] Republish the 51 state files (with approval); check the size growth
 
 **Delivers:** town walks and short trails that show where to catch a bus, buy a drink or find a park.
 **Done when:** a generated loop in a city lists bus stops, shops or cafés along it, a mountain trail page shows none of the long-distance lodging or post offices, and the PCT still lists its resupply towns.
+
+**Build notes:**
+
+- **Size:** the 51 state files went from 59.1 MB to 63.8 MB (+8%). California grew most, by 0.7 MB.
+  - **Colorado** (3.58 → 3.83 MB) has 3,775 bus stops, 3,413 restaurants and cafés, 1,002 parks and 577 convenience stores near its trails.
+- **Published (with approval):** `trails/2026-12-04/` for all 51 states, and the manifest. The long-distance routes file is still 17C's.
+- **Checked on the emulator:** Colorado updated, and Explore shows "Around town" but not "Towns".
+  - **Mountain area:** the chip shows a restaurant by Flagstaff Road and little else.
+  - **A 17 mi generated loop through north Boulder** lists bus stops (Iris Ave & Folsom Ave …), cafés and restaurants (Red Rock Coffeehouse, Five Spice, Mojo Taqueria …) in order along it.
+  - **The other two checks hold by construction:** lodging and towns are no longer in any state file, and the PCT's towns are in the routes file, which this publish didn't change.
+- **Icons:** letters for now (B, S, R, P), like WC; proper icons are on Session 25's list.
 
 ## Phase 5: Tracking, health and safety (Sessions 18–23B)
 

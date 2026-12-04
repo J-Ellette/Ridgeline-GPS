@@ -1,5 +1,7 @@
-"""Hiker points of interest for the trail files: water, campsites, shelters, lookouts, ranger stations,
-trailheads, viewpoints, peaks, resupply towns, lodging, toilets and stream crossings, from OpenStreetMap.
+"""Points of interest for the trail files: water, campsites, shelters, lookouts, ranger stations,
+trailheads, viewpoints, peaks, toilets and stream crossings, and (Session 17D) bus stops, convenience
+stores, restaurants and cafés and parks near trails, from OpenStreetMap. Resupply towns, lodging, post
+offices and groceries are kept for the long-distance routes file (longdistance.py), not the state files.
 
 Used by trails.py: `extract(pbf)` reads the candidates out of the OSM file once (cached in
 work/trails/pois-<pbf name>.sqlite), and `Pois.for_state(...)` picks the ones in a state that matter on
@@ -38,11 +40,16 @@ NEAR_TRAIL_M = {
     "LODGING": 2000,
     "TOILET": 300,
     "STREAM_CROSSING": 30,
+    # Everyday places for town walks and generated loops (Session 17D).
+    "BUS_STOP": 400,
+    "CONVENIENCE_STORE": 400,
+    "RESTAURANT": 300,
+    "PARK": 200,
 }
 
-# Town services (Session 17C): used for the long-distance routes' resupply towns, not the state files.
-# Everyday places for town walks (bus stops, shops, cafés, parks) wait for Session 17D's rules.
-NOT_IN_STATE_FILES = {"POST_OFFICE", "GROCERY", "CONVENIENCE_STORE", "RESTAURANT", "BUS_STOP", "PARK"}
+# Long-distance resupply (Sessions 17C and 17D): towns, lodging, post offices and groceries belong to the
+# long-distance routes file's resupply towns, not to ordinary trails in the state files.
+NOT_IN_STATE_FILES = {"POST_OFFICE", "GROCERY", "LODGING", "RESUPPLY_TOWN"}
 # Car parks count as trailhead parking only this close to a trail's start or end.
 PARKING_NEAR_END_M = 150
 

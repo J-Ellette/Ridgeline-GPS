@@ -89,8 +89,9 @@ internal fun PoiChipRow(groups: Set<PoiGroup>, onToggle: (PoiGroup) -> Unit, mod
         modifier.horizontalScroll(rememberScrollState()).testTag(POI_CHIPS_TAG),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        // The everyday places for town walks aren't in the trail files until Session 17D: no chip yet.
-        PoiGroup.entries.filter { it != PoiGroup.AROUND_TOWN }.forEach { group ->
+        // Towns, lodging, post offices and groceries are long-distance resupply (Session 17D): they're on
+        // the routes' pages, not in the state files, so they get no chip on the map.
+        PoiGroup.entries.filter { it != PoiGroup.TOWNS }.forEach { group ->
             FilterChip(
                 selected = group in groups,
                 onClick = { onToggle(group) },

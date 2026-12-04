@@ -238,6 +238,8 @@ class GenerateHikeViewModel @Inject constructor(
         val LOOP_POIS = setOf(
             PoiCategory.DRINKING_WATER, PoiCategory.SPRING, PoiCategory.VIEWPOINT, PoiCategory.PEAK, PoiCategory.SHELTER,
             PoiCategory.TOILET, PoiCategory.TRAILHEAD_PARKING, PoiCategory.STREAM_CROSSING, PoiCategory.BACKCOUNTRY_CAMPSITE,
+            // Everyday places for town walks (Session 17D).
+            PoiCategory.BUS_STOP, PoiCategory.CONVENIENCE_STORE, PoiCategory.RESTAURANT, PoiCategory.PARK,
         )
     }
 }
