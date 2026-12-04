@@ -50,6 +50,9 @@ class ExploreMapTest {
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @org.junit.Before
+    fun pastTheWelcome() = compose.skipWelcome()
+
     @Test
     fun mapShowsLocationControlsAndScale() {
         compose.onNodeWithTag(EXPLORE_SCREEN_TAG).assertIsDisplayed()

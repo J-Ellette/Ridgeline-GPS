@@ -39,6 +39,9 @@ class UnitsSettingTest {
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @org.junit.Before
+    fun pastTheWelcome() = compose.skipWelcome()
+
     private fun totalDistanceIn(vararg units: String) = SemanticsMatcher("Total distance in ${units.toList()}") { node ->
         val description = node.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull().orEmpty()
         description.startsWith("Total distance:") && units.any { description.endsWith(" $it") }

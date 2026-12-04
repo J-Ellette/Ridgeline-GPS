@@ -1,0 +1,272 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.core.data.recording
+
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Build
+import android.os.IBinder
+import android.os.Looper
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import com.jamesellette.trailmaster.core.model.Fix
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.RecordingMode
+import dagger.hilt.android.AndroidEntryPoint
+import java.time.Instant
+import javax.inject.Inject
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/**
+ * The recording's foreground service (type location; Session 18A): GPS and barometer listeners, a
+ * notification with live distance and time and Pause/Resume/Stop, and the fix-quality watchdog. It keeps
+ * the process alive with the screen off. If Android restarts it after killing it (START_STICKY), it picks
+ * the unfinished recording up again, with a gap.
+ */
+@AndroidEntryPoint
+class RecordingService : Service() {
+    @Inject lateinit var recorder: Recorder
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var mode = RecordingMode.HIGH_ACCURACY
+    private var listening = false
+    private var watchdog: Job? = null
+    private val locationManager by lazy { getSystemService(LocationManager::class.java) }
+    private val sensorManager by lazy { getSystemService(SensorManager::class.java) }
+
+    private val locationListener = LocationListener { location -> onLocation(location) }
+
+    private val pressureListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            recorder.onPressure(SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, event.values[0]).toDouble())
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // A foreground service must be in the foreground at once, before anything else. Started by
+        // Android rather than the user (after the process was killed), "while in use" location may not
+        // count: then say the recording was interrupted, with a tap to resume, and stop.
+        try {
+            goForeground(notification(getString(R_STARTING)))
+        } catch (e: RuntimeException) {
+            scope.launch {
+                recorder.unfinished()?.let { RecordingBootReceiver.notifyInterrupted(this@RecordingService, it.name) }
+                stopSelf()
+            }
+            return START_NOT_STICKY
+        }
+        when (intent?.action) {
+            ACTION_START -> {
+                mode = intent.getStringExtra(EXTRA_MODE)?.let { m -> RecordingMode.entries.firstOrNull { it.name == m } } ?: RecordingMode.HIGH_ACCURACY
+                val resumeId = intent.getLongExtra(EXTRA_RESUME_ID, 0L).takeIf { it != 0L }
+                scope.launch {
+                    recorder.begin(mode, resumeId)
+                    startListening()
+                }
+            }
+            ACTION_PAUSE -> scope.launch {
+                recorder.pauseRecording()
+                stopListening()
+            }
+            ACTION_RESUME -> scope.launch {
+                recorder.resumeRecording()
+                startListening()
+            }
+            ACTION_STOP -> scope.launch {
+                stopListening()
+                recorder.finish()
+                ServiceCompat.stopForeground(this@RecordingService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
+            null -> scope.launch {
+                // Restarted by Android after the process was killed: carry on with the unfinished recording.
+                val unfinished = recorder.unfinished()
+                if (unfinished == null) {
+                    stopSelf()
+                } else {
+                    recorder.begin(mode, unfinished.id)
+                    startListening()
+                }
+            }
+        }
+        if (watchdog == null) watchdog = scope.launch { watch() }
+        return START_STICKY
+    }
+
+    @SuppressLint("MissingPermission") // started only once location is granted (RecordScreen)
+    private fun startListening() {
+        if (listening) return
+        val lm = locationManager ?: return
+        runCatching {
+            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, mode.intervalMillis, mode.minDistanceMeters, locationListener, Looper.getMainLooper())
+        }
+        sensorManager?.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let { sensorManager?.registerListener(pressureListener, it, SensorManager.SENSOR_DELAY_NORMAL) }
+        listening = true
+    }
+
+    private fun stopListening() {
+        if (!listening) return
+        runCatching { locationManager?.removeUpdates(locationListener) }
+        sensorManager?.unregisterListener(pressureListener)
+        listening = false
+    }
+
+    private fun onLocation(location: Location) {
+        val fix = Fix(
+            time = Instant.ofEpochMilli(location.time),
+            point = GeoPoint(location.latitude, location.longitude, if (location.hasAltitude()) location.altitude else null),
+            accuracyMeters = if (location.hasAccuracy()) location.accuracy else null,
+            speedMetersPerSecond = if (location.hasSpeed()) location.speed else null,
+            bearingDegrees = if (location.hasBearing()) location.bearing else null,
+        )
+        val vertical = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && location.hasVerticalAccuracy()) location.verticalAccuracyMeters else null
+        scope.launch { recorder.onFix(fix, vertical) }
+    }
+
+    /** Keeps the notification's numbers fresh and notices a lost fix. */
+    private suspend fun watch() {
+        scope.launch {
+            recorder.state.collectLatest { state ->
+                val active = state as? RecorderState.Active ?: return@collectLatest
+                getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(summary(active), active.paused))
+                delay(NOTIFY_EVERY_MS) // at most this often, however fast fixes come
+            }
+        }
+        while (scope.isActive) {
+            delay(TICK_MS)
+            recorder.tick()
+        }
+    }
+
+    private fun summary(active: RecorderState.Active): String {
+        val miles = active.stats.distanceMeters / 1609.344
+        val minutes = (active.stats.movingMillis / 60_000).toInt()
+        val time = "%d:%02d".format(minutes / 60, minutes % 60)
+        val state = if (active.paused) "Paused" else "Recording"
+        return "$state · ${"%.2f".format(miles)} mi · $time moving" + (active.stats.accuracyMeters?.let { " · ±${it.roundToInt()} m" } ?: "")
+    }
+
+    private fun goForeground(notification: Notification) {
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, type)
+    }
+
+    private fun notification(text: String, paused: Boolean = false): Notification {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (nm?.getNotificationChannel(CHANNEL) == null) {
+            nm?.createNotificationChannel(NotificationChannel(CHANNEL, "Recording", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Shows while a hike is being recorded"
+            })
+        }
+        val open = packageManager.getLaunchIntentForPackage(packageName)?.apply { putExtra(EXTRA_OPEN_RECORD, true) }
+        val openPending = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        fun action(action: String, code: Int) =
+            PendingIntent.getService(this, code, Intent(this, RecordingService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
+        return NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+            .setContentTitle("Ridgeline GPS")
+            .setContentText(text)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openPending)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .addAction(0, if (paused) "Resume" else "Pause", action(if (paused) ACTION_RESUME else ACTION_PAUSE, 1))
+            .addAction(0, "Stop", action(ACTION_STOP, 2))
+            .build()
+    }
+
+    override fun onDestroy() {
+        stopListening()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    companion object {
+        const val ACTION_START = "com.jamesellette.trailmaster.record.START"
+        const val ACTION_PAUSE = "com.jamesellette.trailmaster.record.PAUSE"
+        const val ACTION_RESUME = "com.jamesellette.trailmaster.record.RESUME"
+        const val ACTION_STOP = "com.jamesellette.trailmaster.record.STOP"
+        const val EXTRA_MODE = "mode"
+        const val EXTRA_RESUME_ID = "resumeId"
+
+        /** On the launch intent from the notification: open the Record tab. */
+        const val EXTRA_OPEN_RECORD = "openRecord"
+        const val CHANNEL = "recording"
+        const val NOTIFICATION_ID = 4200
+        private const val TICK_MS = 5_000L
+        private const val NOTIFY_EVERY_MS = 5_000L
+        private val R_STARTING = com.jamesellette.trailmaster.core.data.R.string.recording_starting
+    }
+}
+
+/** Android restarted: if a recording was running, say so and offer to resume it (Session 18A). */
+@AndroidEntryPoint
+class RecordingBootReceiver : android.content.BroadcastReceiver() {
+    @Inject lateinit var recorder: Recorder
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val unfinished = recorder.unfinished() ?: return@launch
+                notifyInterrupted(context, unfinished.name)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    companion object {
+        /** "Recording interrupted: tap to resume", opening the Record tab, which offers to resume or finish it. */
+        fun notifyInterrupted(context: Context, name: String) {
+            val nm = context.getSystemService(NotificationManager::class.java) ?: return
+            if (nm.getNotificationChannel(RecordingService.CHANNEL) == null) {
+                nm.createNotificationChannel(NotificationChannel(RecordingService.CHANNEL, "Recording", NotificationManager.IMPORTANCE_LOW))
+            }
+            val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply { putExtra(RecordingService.EXTRA_OPEN_RECORD, true) }
+            val tap = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            nm.notify(
+                RecordingService.NOTIFICATION_ID + 1,
+                NotificationCompat.Builder(context, RecordingService.CHANNEL)
+                    .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+                    .setContentTitle("Recording interrupted")
+                    .setContentText("\"$name\" stopped. Tap to resume it or finish it.")
+                    .setContentIntent(tap)
+                    .setAutoCancel(true)
+                    .build(),
+            )
+        }
+    }
+}

@@ -41,6 +41,9 @@ class FlyoverTest {
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @org.junit.Before
+    fun pastTheWelcome() = compose.skipWelcome()
+
     @Test
     fun sampleRouteFlyoverPlaysToTheEnd() {
         compose.onNodeWithTag(OPEN_3D_BUTTON_TAG).performClick()

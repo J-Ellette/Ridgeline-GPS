@@ -6,27 +6,340 @@
  */
 package com.jamesellette.trailmaster.feature.record
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jamesellette.trailmaster.core.ui.PlaceholderScreen
+import com.jamesellette.trailmaster.core.data.recording.RecorderState
+import com.jamesellette.trailmaster.core.model.FixQuality
+import com.jamesellette.trailmaster.core.model.LiveStats
+import com.jamesellette.trailmaster.core.model.Recording
+import com.jamesellette.trailmaster.core.model.RecordingMode
+import com.jamesellette.trailmaster.core.ui.theme.Spacing
+import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
+import com.jamesellette.trailmaster.feature.map.RecordingMap
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import kotlin.math.roundToInt
 
 const val RECORD_SCREEN_TAG = "screen:record"
+const val RECORD_START_TAG = "record:start"
+const val RECORD_PAUSE_TAG = "record:pause"
+const val RECORD_STOP_TAG = "record:stop"
+const val RECORD_RESUME_UNFINISHED_TAG = "record:resume-unfinished"
+const val RECORD_STATS_TAG = "record:stats"
+fun recordModeTag(mode: RecordingMode) = "record:mode:${mode.name}"
 
+/** The Record tab (Session 18A). */
 @Composable
 fun RecordScreen(
+    onOpenRecording: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecordViewModel = hiltViewModel(),
 ) {
-    val count by viewModel.count.collectAsStateWithLifecycle()
-    PlaceholderScreen(
-        title = stringResource(R.string.record_title),
-        body = pluralStringResource(R.plurals.record_recording_count, count, count),
-        testTag = RECORD_SCREEN_TAG,
-        modifier = modifier,
-    )
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val finished by viewModel.finished.collectAsStateWithLifecycle()
+    LaunchedEffect(finished) {
+        finished?.let {
+            viewModel.consumeFinished()
+            onOpenRecording(it)
+        }
+    }
+    Box(modifier.fillMaxSize().testTag(RECORD_SCREEN_TAG)) {
+        when (val s = state) {
+            RecorderState.Idle -> IdlePanel(viewModel)
+            is RecorderState.Active -> ActivePanel(s, viewModel)
+        }
+    }
 }
+
+@Composable
+private fun IdlePanel(viewModel: RecordViewModel) {
+    val context = LocalContext.current
+    val mode by viewModel.mode.collectAsStateWithLifecycle()
+    val unfinished by viewModel.unfinished.collectAsStateWithLifecycle()
+    val batteryPromptShown by viewModel.batteryPromptShown.collectAsStateWithLifecycle()
+    var denied by rememberSaveable { mutableStateOf(false) }
+    var batteryPrompt by rememberSaveable { mutableStateOf(false) }
+    // Shown this time: the saved flag takes a moment to come back, so don't ask twice.
+    var batteryAsked by rememberSaveable { mutableStateOf(false) }
+    // What to do once the permissions are settled: start, or resume an interrupted recording.
+    var pending by rememberSaveable { mutableStateOf<Long?>(null) } // 0: a new recording; else the ID to resume
+
+    fun go() {
+        val id = pending ?: return
+        pending = null
+        if (id == 0L) viewModel.start() else unfinished?.let(viewModel::resumeUnfinished)
+    }
+
+    // Notifications (Android 13+) are asked for after location; recording works without them, but the
+    // notification with Pause and Stop wouldn't show.
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { go() }
+    fun afterLocation() {
+        if (!batteryPromptShown && !batteryAsked && !ignoresBatteryOptimisation(context)) {
+            batteryAsked = true
+            batteryPrompt = true
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            go()
+        }
+    }
+    val location = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result[Manifest.permission.ACCESS_FINE_LOCATION] == true || result[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
+            denied = false
+            afterLocation()
+        } else {
+            denied = true
+            pending = null
+        }
+    }
+    fun begin(id: Long) {
+        pending = id
+        if (hasLocation(context)) afterLocation()
+        else location.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l),
+        verticalArrangement = Arrangement.spacedBy(Spacing.l),
+    ) {
+        Text(stringResource(R.string.record_title), style = MaterialTheme.typography.headlineSmall)
+        unfinished?.let { rec -> UnfinishedCard(rec, onResume = { begin(rec.id) }, onFinish = { viewModel.finishUnfinished(rec) }) }
+        Text(stringResource(R.string.record_mode_title), style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            FilterChip(
+                selected = mode == RecordingMode.HIGH_ACCURACY,
+                onClick = { viewModel.setMode(RecordingMode.HIGH_ACCURACY) },
+                label = { Text(stringResource(R.string.record_mode_accurate)) },
+                modifier = Modifier.testTag(recordModeTag(RecordingMode.HIGH_ACCURACY)),
+            )
+            FilterChip(
+                selected = mode == RecordingMode.BATTERY_SAVER,
+                onClick = { viewModel.setMode(RecordingMode.BATTERY_SAVER) },
+                label = { Text(stringResource(R.string.record_mode_saver)) },
+                modifier = Modifier.testTag(recordModeTag(RecordingMode.BATTERY_SAVER)),
+            )
+        }
+        Text(
+            stringResource(if (mode == RecordingMode.HIGH_ACCURACY) R.string.record_mode_accurate_hint else R.string.record_mode_saver_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(onClick = { begin(0L) }, modifier = Modifier.fillMaxWidth().height(64.dp).testTag(RECORD_START_TAG)) {
+            Text(stringResource(R.string.record_start), style = MaterialTheme.typography.titleMedium)
+        }
+        if (denied) Text(stringResource(R.string.record_location_needed), color = MaterialTheme.colorScheme.error)
+        Text(stringResource(R.string.record_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+
+    if (batteryPrompt) {
+        AlertDialog(
+            onDismissRequest = { batteryPrompt = false; viewModel.batteryPromptDone(); afterLocation() },
+            title = { Text(stringResource(R.string.record_battery_title)) },
+            text = { Text(stringResource(R.string.record_battery_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    batteryPrompt = false
+                    viewModel.batteryPromptDone()
+                    runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                    pending = null // they come back and press Start again
+                }) { Text(stringResource(R.string.record_battery_settings)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { batteryPrompt = false; viewModel.batteryPromptDone(); afterLocation() }) { Text(stringResource(R.string.record_battery_later)) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun UnfinishedCard(rec: Recording, onResume: () -> Unit, onFinish: () -> Unit) {
+    val units = TrailTheme.units
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Text(stringResource(R.string.record_unfinished_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(
+                    R.string.record_unfinished_body,
+                    rec.name,
+                    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault()).format(rec.startedAt),
+                    units.distance(rec.distanceMeters).toString(),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Button(onClick = onResume, modifier = Modifier.testTag(RECORD_RESUME_UNFINISHED_TAG)) { Text(stringResource(R.string.record_unfinished_resume)) }
+                OutlinedButton(onClick = onFinish) { Text(stringResource(R.string.record_unfinished_finish)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel) {
+    val segments by viewModel.segments.collectAsStateWithLifecycle()
+    val layers by viewModel.layers.collectAsStateWithLifecycle()
+    var confirmStop by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        RecordingMap(
+            segments = segments,
+            position = s.stats.position,
+            quality = s.quality,
+            layers = layers,
+            follow = true,
+            modifier = Modifier.fillMaxWidth().weight(0.42f),
+        )
+        Surface(Modifier.fillMaxWidth().weight(0.58f), tonalElevation = 2.dp) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l),
+                verticalArrangement = Arrangement.spacedBy(Spacing.m),
+            ) {
+                StatusLine(s)
+                Stats(s.stats)
+                Navigation(s.stats)
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    FilledTonalButton(
+                        onClick = { if (s.paused) viewModel.resume() else viewModel.pause() },
+                        modifier = Modifier.weight(1f).height(56.dp).testTag(RECORD_PAUSE_TAG),
+                    ) { Text(stringResource(if (s.paused) R.string.record_resume else R.string.record_pause)) }
+                    Button(
+                        onClick = { confirmStop = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.weight(1f).height(56.dp).testTag(RECORD_STOP_TAG),
+                    ) { Text(stringResource(R.string.record_stop)) }
+                }
+            }
+        }
+    }
+    if (confirmStop) {
+        AlertDialog(
+            onDismissRequest = { confirmStop = false },
+            title = { Text(stringResource(R.string.record_stop_title)) },
+            text = { Text(stringResource(R.string.record_stop_body)) },
+            confirmButton = { TextButton(onClick = { confirmStop = false; viewModel.stop() }) { Text(stringResource(R.string.record_stop_confirm)) } },
+            dismissButton = { TextButton(onClick = { confirmStop = false }) { Text(stringResource(R.string.record_stop_keep)) } },
+        )
+    }
+}
+
+/** Recording / paused / auto-paused, and a plain warning when the GPS is poor or gone. */
+@Composable
+private fun StatusLine(s: RecorderState.Active) {
+    val text = when {
+        s.paused -> stringResource(R.string.record_status_paused)
+        s.stats.autoPaused -> stringResource(R.string.record_status_still)
+        else -> stringResource(R.string.record_status_recording)
+    }
+    Text(text, style = MaterialTheme.typography.titleMedium, color = if (s.paused) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary)
+    when (s.quality) {
+        FixQuality.GOOD -> Unit
+        FixQuality.POOR -> Text(
+            stringResource(R.string.record_gps_poor, (s.stats.accuracyMeters ?: 0f).roundToInt()),
+            color = MaterialTheme.colorScheme.tertiary,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        FixQuality.NONE -> if (!s.paused) Text(stringResource(R.string.record_gps_none), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Stats(stats: LiveStats) {
+    val units = TrailTheme.units
+    FlowRow(Modifier.testTag(RECORD_STATS_TAG), horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Stat(stringResource(R.string.record_stat_distance), units.distance(stats.distanceMeters).toString())
+        Stat(stringResource(R.string.record_stat_moving), clock(stats.movingMillis))
+        Stat(stringResource(R.string.record_stat_elapsed), clock(stats.elapsedMillis))
+        Stat(stringResource(R.string.record_stat_pace), stats.paceSecondsPerKm?.let { units.pace(1000.0 / it).toString() } ?: "--")
+        Stat(stringResource(R.string.record_stat_climb), units.elevation(stats.ascentMeters).toString())
+        Stat(stringResource(R.string.record_stat_descent), units.elevation(stats.descentMeters).toString())
+    }
+}
+
+/** The Navigation panel: where you are and which way you're going. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Navigation(stats: LiveStats) {
+    val units = TrailTheme.units
+    Text(stringResource(R.string.record_navigation), style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Stat(stringResource(R.string.record_stat_altitude), stats.altitudeMeters?.let { units.elevation(it).toString() } ?: "--")
+        Stat(stringResource(R.string.record_stat_grade), stats.gradePercent?.let { "${if (it > 0) "+" else ""}${it.roundToInt()}%" } ?: "--")
+        Stat(stringResource(R.string.record_stat_heading), stats.headingDegrees?.let { "${it.roundToInt()}° ${compassPoint(it)}" } ?: "--")
+        Stat(stringResource(R.string.record_stat_accuracy), stats.accuracyMeters?.let { "±${units.distance(it.toDouble())}" } ?: "--")
+        Stat(stringResource(R.string.record_stat_position), stats.position?.let { "%.5f, %.5f".format(it.latitude, it.longitude) } ?: "--", wide = true)
+    }
+}
+
+@Composable
+private fun Stat(label: String, value: String, wide: Boolean = false) {
+    Column(Modifier.width(if (wide) 220.dp else 96.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+private fun clock(millis: Long): String {
+    val s = millis / 1000
+    return "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60)
+}
+
+private fun compassPoint(deg: Double): String = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[(((deg % 360) + 22.5) / 45).toInt() % 8]
+
+private fun hasLocation(context: Context) =
+    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+private fun ignoresBatteryOptimisation(context: Context): Boolean =
+    context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
+

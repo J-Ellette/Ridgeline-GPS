@@ -1,0 +1,91 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.feature.map
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jamesellette.trailmaster.core.model.FixQuality
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.MapLayers
+import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
+
+/**
+ * The Record tab's map (Session 18A): the track so far, segment by segment, with a grey line across
+ * each gap (a pause, lost signal, a restart), and the position coloured by how good the fix is: blue,
+ * amber when it's poor, grey when it's gone, so a lost fix never looks like a confident position.
+ */
+@Composable
+fun RecordingMap(
+    segments: List<List<GeoPoint>>,
+    position: GeoPoint?,
+    quality: FixQuality,
+    layers: LayerSelection?,
+    follow: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val controller = rememberTrailMapController()
+    val style = controller.style
+    val appearance = TrailTheme.appearance
+    val registeredUserMaps by MapLayers.userMaps.collectAsStateWithLifecycle()
+    val styleJson = MapStyle.json(
+        backgroundColor = "#%06X".format(0xFFFFFF and MaterialTheme.colorScheme.surfaceContainer.toArgb()),
+        casingColor = "#FFFFFF",
+        layers = remember(registeredUserMaps) { MapLayers.all },
+        units = TrailTheme.units.unitSystem,
+        palette = OutdoorsPalette.of(appearance.dark, appearance.highContrast),
+    )
+    val initialCamera = remember { position?.let { CameraSnapshot(it.latitude, it.longitude, 15.0) } }
+
+    LaunchedEffect(layers, style) {
+        val selection = layers ?: return@LaunchedEffect
+        if (style != null) controller.applyLayers(selection.copy(overlayIds = selection.overlayIds - MapLayers.HISTORIC.id))
+    }
+    LaunchedEffect(segments, style) {
+        if (style != null) controller.setSelectedGeoJson(trackGeoJson(segments))
+    }
+    LaunchedEffect(position, quality, style) {
+        if (style == null) return@LaunchedEffect
+        val color = when (quality) {
+            FixQuality.GOOD -> GOOD_COLOR
+            FixQuality.POOR -> POOR_COLOR
+            FixQuality.NONE -> NONE_COLOR
+        }
+        controller.setMarkersGeoJson(position?.let { pointGeoJson(it, color) } ?: EMPTY)
+        if (follow && position != null) controller.showPoint(position, controller.snapshot()?.zoom?.coerceAtLeast(13.0) ?: 15.0)
+    }
+
+    TrailMap(controller = controller, styleJson = styleJson, initialCamera = initialCamera, onCameraIdle = {}, modifier = modifier)
+}
+
+private const val TRACK_COLOR = "#E65100"
+private const val GAP_COLOR = "#9E9E9E"
+private const val GOOD_COLOR = "#1565C0"
+private const val POOR_COLOR = "#F9A825"
+private const val NONE_COLOR = "#9E9E9E"
+private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
+
+/** The segments in the track colour, and a grey line across each gap between them. */
+internal fun trackGeoJson(segments: List<List<GeoPoint>>): String {
+    fun line(points: List<GeoPoint>, color: String) =
+        """{"type":"Feature","properties":{"color":"$color","halo":"#FFFFFF"},"geometry":{"type":"LineString","coordinates":[""" +
+            points.joinToString(",") { "[${it.longitude},${it.latitude}]" } + "]}}"
+    val features = buildList {
+        segments.filter { it.isNotEmpty() }.zipWithNext { a, b -> add(line(listOf(a.last(), b.first()), GAP_COLOR)) }
+        segments.filter { it.size >= 2 }.forEach { add(line(it, TRACK_COLOR)) }
+    }
+    return """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
+}
+
+private fun pointGeoJson(p: GeoPoint, color: String) =
+    """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"color":"$color"},"geometry":{"type":"Point","coordinates":[${p.longitude},${p.latitude}]}}]}"""

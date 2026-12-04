@@ -58,6 +58,9 @@ class OfflineDownloadTest {
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @org.junit.Before
+    fun pastTheWelcome() = compose.skipWelcome()
+
     private val entryPoint by lazy {
         EntryPointAccessors.fromApplication(compose.activity.applicationContext, TileNetworkEntryPoint::class.java)
     }

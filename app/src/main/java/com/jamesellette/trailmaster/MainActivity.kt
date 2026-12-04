@@ -6,6 +6,8 @@
  */
 package com.jamesellette.trailmaster
 
+import com.jamesellette.trailmaster.navigation.WelcomeScreen
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.core.content.IntentCompat
 import android.net.Uri
@@ -37,14 +39,22 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
-    preferencesRepository: UserPreferencesRepository,
+    private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
+    private val repository get() = preferencesRepository
     /** Null until the saved preferences have loaded (a few ms), so the theme never flickers. */
     val preferences: StateFlow<UserPreferences?> = preferencesRepository.preferences
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** A GPS file opened with or shared to the app, waiting to be shown in the importer. */
     val incomingFile = MutableStateFlow<String?>(null)
+
+    /** The recording notification was tapped: show the Record tab (Session 18A). */
+    val openRecord = MutableStateFlow(false)
+
+    fun finishOnboarding() {
+        viewModelScope.launch { repository.setOnboardingDone() }
+    }
 }
 
 @AndroidEntryPoint
@@ -73,8 +83,19 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             val incoming by viewModel.incomingFile.collectAsStateWithLifecycle()
+            val openRecord by viewModel.openRecord.collectAsStateWithLifecycle()
             TrailMasterTheme(prefs) {
-                TrailMasterApp(incomingFile = incoming, onIncomingFileHandled = { viewModel.incomingFile.value = null })
+                if (!prefs.onboardingDone) {
+                    // First run (Session 18A): a welcome before anything else; permissions are asked later, where they're needed.
+                    WelcomeScreen(onStart = viewModel::finishOnboarding)
+                } else {
+                    TrailMasterApp(
+                        incomingFile = incoming,
+                        onIncomingFileHandled = { viewModel.incomingFile.value = null },
+                        openRecord = openRecord,
+                        onOpenRecordHandled = { viewModel.openRecord.value = false },
+                    )
+                }
             }
         }
     }
@@ -92,6 +113,7 @@ class MainActivity : ComponentActivity() {
             else -> null
         }
         if (uri != null) viewModel.incomingFile.value = uri.toString()
+        if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingService.EXTRA_OPEN_RECORD, false)) viewModel.openRecord.value = true
     }
 
     private companion object {

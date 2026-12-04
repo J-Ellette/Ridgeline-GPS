@@ -21,4 +21,10 @@ data class UserPreferences(
     val poiGroups: Set<PoiGroup> = PoiGroup.DEFAULT,
     /** How fast the user hikes, for time estimates (Session 16). */
     val hikingPace: HikingPace = HikingPace.AVERAGE,
+    /** GPS recording: every second, or less often to save battery (Session 18A). */
+    val recordingMode: RecordingMode = RecordingMode.HIGH_ACCURACY,
+    /** The first-run welcome has been seen. */
+    val onboardingDone: Boolean = false,
+    /** The battery-optimisation explanation has been shown once (Session 18A). */
+    val batteryPromptShown: Boolean = false,
 )

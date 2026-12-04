@@ -57,7 +57,15 @@ fun TrailMasterApp(
     /** A GPS file another app opened or shared with us; consumed once it's been shown. */
     incomingFile: String? = null,
     onIncomingFileHandled: () -> Unit = {},
+    /** The recording notification was tapped (Session 18A). */
+    openRecord: Boolean = false,
+    onOpenRecordHandled: () -> Unit = {},
 ) {
+    LaunchedEffect(openRecord) {
+        if (!openRecord) return@LaunchedEffect
+        navController.navigateToTab(TopLevelDestination.entries.first { it.route == RecordRoute })
+        onOpenRecordHandled()
+    }
     LaunchedEffect(incomingFile) {
         val uri = incomingFile ?: return@LaunchedEffect
         navController.navigate(ImportRoute(uri))
@@ -194,7 +202,9 @@ fun TrailMasterApp(
                 )
             }
             composable<SwitchingGuideRoute> { SwitchingGuideScreen(onBack = { navController.popBackStack() }) }
-            composable<RecordRoute> { RecordScreen() }
+            composable<RecordRoute> {
+                RecordScreen(onOpenRecording = { id -> navController.navigate(LibraryItemRoute("RECORDING", id)) })
+            }
             composable<OfflineRoute> {
                 OfflineScreen(
                     onPickArea = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },

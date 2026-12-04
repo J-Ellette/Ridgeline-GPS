@@ -4,4 +4,45 @@
         <item quantity="one">%d recorded hike</item>
         <item quantity="other">%d recorded hikes</item>
     </plurals>
+    <!-- Session 18A -->
+    <string name="record_mode_title">GPS</string>
+    <string name="record_mode_accurate">High accuracy</string>
+    <string name="record_mode_saver">Battery saver</string>
+    <string name="record_mode_accurate_hint">A fix every second: the most accurate track. Uses more battery.</string>
+    <string name="record_mode_saver_hint">A fix every 10 seconds: a slightly rougher track, for long days.</string>
+    <string name="record_start">Start recording</string>
+    <string name="record_hint">Keeps recording with the screen off. Every point is saved as it comes in, so nothing is lost if the phone restarts.</string>
+    <string name="record_location_needed">Recording needs your location. Allow it when asked, or in the app\'s settings.</string>
+    <string name="record_battery_title">Keep recording with the screen off</string>
+    <string name="record_battery_body">Some phones stop apps in the background to save battery, which can cut a recording short. To prevent it, set Ridgeline GPS to “Not optimised” (or “Unrestricted”) in the battery settings. It only uses the battery while it\'s recording.</string>
+    <string name="record_battery_settings">Open settings</string>
+    <string name="record_battery_later">Not now</string>
+    <string name="record_unfinished_title">A recording was interrupted</string>
+    <string name="record_unfinished_body">“%1$s”, started %2$s, stopped at %3$s when the app or phone was shut down. Its points are saved.</string>
+    <string name="record_unfinished_resume">Resume it</string>
+    <string name="record_unfinished_finish">Finish it</string>
+    <string name="record_status_recording">Recording</string>
+    <string name="record_status_paused">Paused</string>
+    <string name="record_status_still">Not moving: moving time is paused</string>
+    <string name="record_gps_poor">Weak GPS (±%1$d m): the track may wander here.</string>
+    <string name="record_gps_none">No GPS fix: the last known position is shown in grey. The recording carries on when the signal returns.</string>
+    <string name="record_pause">Pause</string>
+    <string name="record_resume">Resume</string>
+    <string name="record_stop">Stop</string>
+    <string name="record_stop_title">Stop recording?</string>
+    <string name="record_stop_body">The hike is saved to the Plan tab\'s recordings, where you can rename, export or share it.</string>
+    <string name="record_stop_confirm">Stop and save</string>
+    <string name="record_stop_keep">Keep recording</string>
+    <string name="record_stat_distance">Distance</string>
+    <string name="record_stat_moving">Moving time</string>
+    <string name="record_stat_elapsed">Elapsed</string>
+    <string name="record_stat_pace">Pace</string>
+    <string name="record_stat_climb">Climb</string>
+    <string name="record_stat_descent">Descent</string>
+    <string name="record_navigation">Navigation</string>
+    <string name="record_stat_altitude">Altitude</string>
+    <string name="record_stat_grade">Grade</string>
+    <string name="record_stat_heading">Heading</string>
+    <string name="record_stat_accuracy">GPS accuracy</string>
+    <string name="record_stat_position">Position</string>
 </resources>

@@ -5,4 +5,12 @@
     <string name="tab_record">Record</string>
     <string name="tab_offline">Offline</string>
     <string name="tab_profile">Profile</string>
+    <!-- First-run welcome (Session 18A) -->
+    <string name="welcome_title">Welcome to Ridgeline GPS</string>
+    <string name="welcome_intro">Maps and trails that work with no signal, for planning hikes and recording them.</string>
+    <string name="welcome_point_maps">Explore trails on topo, aerial and historic maps, and download them for offline use.</string>
+    <string name="welcome_point_plan">Plan routes that follow the trails, split them into days, and generate loops of any length.</string>
+    <string name="welcome_point_record">Record your hikes with the screen off: nothing is lost if the phone restarts.</string>
+    <string name="welcome_permissions">We\'ll ask for your location and notifications only when a feature needs them, and say why each time.</string>
+    <string name="welcome_start">Get started</string>
 </resources>

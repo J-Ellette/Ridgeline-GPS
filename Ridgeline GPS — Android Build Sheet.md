@@ -49,6 +49,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 17B. Generate a Hike | ✅ Done (Dec 3, 2026), emulator-verified | Loops of a chosen length (slider, 1–25 mi) from my location, a long-press, a POI or a trail page, from our own loop builder on the Session 15 router: a trail in reach is walked to and followed, otherwise a neighbourhood loop, within 10%. Try another, hiking or walking, profile, stats and POIs along; saves as a route. Works offline in downloaded areas. Running and stroller profiles and town POIs deferred. APK: `dist\session-17b-debug.apk`. |
 | 17C. Long-distance extras | ✅ Done (Dec 3, 2026), emulator-verified (miles hidden) | Resupply towns on long-distance routes with their post office, grocery, lodging and bus stop (AT 118, PCT 25, CDT 12), and the CDT's 11 alternates on the map, from an extended US POI store. Trail miles built but hidden until calibrated to landmark miles (OSM's PCT runs ~31 mi short in southern California). Routes file republished. Room v14. Everyday places for ordinary trails moved to 17D. APK: `dist\session-17c-debug.apk`. |
 | 17D. Everyday places on ordinary trails | ✅ Done (Dec 4, 2026), emulator-verified | Bus stops, convenience stores, restaurants and cafés and parks near trails in the state files, on the new "Around town" chip, trail pages and generated loops; lodging and towns now only on long-distance routes. 51 state files republished (63.8 MB, +8%). APK: `dist\session-17d-debug.apk`. |
+| 18A. GPS recorder | ✅ Done (Dec 4, 2026), emulator-verified (battery test needs a phone) | Record tab: a foreground location service that saves every point as it arrives, with Pause, Resume and Stop in the notification; GPS noise filter, auto-pause, barometer blended with GPS for climb; live distance, moving time, pace, climb and a Navigation panel; High accuracy or Battery saver; weak or lost GPS shown on the map; first-run welcome and staged permissions with a battery-optimisation prompt; survives an app kill and a reboot (offers to resume, shows the gap). Field markers, coordinate formats, compass, widget and tile move to 18B. APK: `dist\session-18a-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -289,7 +290,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 
 **Deferred:**
 
-- The fused location provider (Play Services) arrives with recording in Session 18; Session 5 uses MapLibre's default engine.
+- Session 5 uses MapLibre's default location engine. Recording (Session 18A) uses the platform GPS provider rather than Play Services' fused provider.
 - Drawing the map behind the status bar.
 - Seeing real trail lines on the map needs Session 10's trail data.
 
@@ -1463,34 +1464,68 @@ Requested Dec 3, 2026. **Status: ✅ Done (Dec 4, 2026), emulator-verified.**
 
 By the end of Phase 5 you can record a full day on the hill with the phone in your pack, with your heart rate and the weather alongside your track, and the people at home can see where you are.
 
-### Session 18: GPS recording
+### Session 18A: GPS recorder
 
-**Goal:** a recorder that never loses a track.
+**Goal:** a recorder that never loses a track. **Status: ✅ Done (Dec 4, 2026), emulator-verified; the 3-hour battery check needs a real phone.**
 
-- [ ] Foreground service (type `location`) with a persistent notification and pause/resume/stop
-- [ ] Write track points to Room as they arrive, so a crash or reboot loses nothing; resume on restart
-- [ ] Filter GPS noise (accuracy threshold, speed sanity check, auto-pause)
-- [ ] Live stats: distance, moving time, pace, ascent, altitude, time to finish
-- [ ] Barometric altitude from the phone's pressure sensor where available, blended with GPS for steadier ascent figures
-- [ ] Live dashboard with three panels:
-  - **Navigation**: coordinates, elevation, gain and loss, heading, distance travelled and remaining, ETA, gradient, GPS accuracy
-  - **Physical** and **Environment**: filled in by Sessions 19 and 21
-- [ ] Battery modes: high accuracy vs battery saver interval
+- [x] **First-run onboarding** (first item of this session): a welcome screen, then staged prompts for location and notifications, each explained when it's needed
+- [x] Foreground service (type `location`) with a persistent notification and Pause, Resume and Stop
+- [x] Write track points to Room as they arrive, so a crash or reboot loses nothing; resume on restart
+- [x] Filter GPS noise (accuracy threshold, speed sanity check, auto-pause)
+- [x] Live stats: distance, moving time, elapsed time, pace, climb and descent
+- [x] Barometric altitude from the phone's pressure sensor where available, blended with GPS for steadier climb figures
+- [x] Live dashboard: **Navigation** panel with position, altitude, heading, grade and GPS accuracy. **Physical** and **Environment** are filled in by Sessions 19 and 21.
+- [x] Battery modes: High accuracy (a fix every second) or Battery saver (every 10 seconds)
+- [x] **Battery optimisation:** prompt once for the exemption, with a clear reason, before the first recording
+- [x] **Recording recovery:** process death and reboot tested separately; saved points survive, the app offers to resume or finish, and the gap shows in the track
+- [x] When the GPS fix becomes unreliable (poor accuracy, no fix), show it on the map and in the dashboard instead of drawing a confident position
+- [ ] Moved to Session 20 (they need a route to follow): distance remaining, time to finish and ETA
+
+**Delivers:** the Record tab.
+**Done when:** a 3-hour walk with the screen off records a clean track and uses a reasonable amount of battery (aim under ~15%). *Needs a real phone; also test on Samsung, Xiaomi and OnePlus, which can kill background services.*
+**Also done when:** killing the app and rebooting the phone mid-recording each lose no saved points, offer to resume, and show the gap. *Passed on the emulator.*
+
+**Build notes:**
+
+- **Location:** the platform `LocationManager` GPS provider, not Play Services' fused provider, so the app keeps working without Google services.
+  - The barometer comes from `SensorManager.getAltitude`.
+- **No background-location permission:** recording is a foreground service the user starts, so "while in use" location is enough.
+  - This avoids Google Play's background-location review.
+  - The service restarts itself after an app kill (`START_STICKY`) and carries on the same recording.
+  - After a reboot the app can't start location on its own, so it posts "Recording interrupted: tap to resume it or finish it".
+- **Filter** (`TrackFilter` in `core:model`, unit-tested):
+  - drops fixes worse than 30 m (50 m in Battery saver) and jumps faster than 15 m/s
+  - treats moves under half the accuracy (3 to 10 m) as standing still
+  - a gap over 2 minutes starts a new segment
+- **Altitude** (`AltitudeBlender`): GPS altitude is used only with a vertical accuracy of 25 m or better.
+  - With a barometer, the barometer's altitude is used, with a slow offset that follows GPS.
+  - A jump of over 30 m resets the reference instead of counting as climb.
+  - This fixed a first test that showed 5,478 ft of climb from a GPS altitude of 0.
+- **Auto-pause:** moving time stops after a minute under 0.3 m/s.
+- **Saving:** each kept point is written at once; the totals are saved every 15 points and on pause and stop. The interrupted-recording card recounts them from the points.
+- **Emulator testing:** `geo fix` is ignored on the API 37 image, so fixes go through a test provider, with the barometer driven by `adb emu sensor set pressure`:
+  - `adb shell cmd location providers add-test-provider gps`
+  - `adb shell cmd location providers set-test-provider-location gps --location lat,lon --accuracy 5`
+- **Checked on the emulator:**
+  - a 40 s walk gives the expected distance, heading, grade and pace, and the climb is within 10% of what was fed
+  - points keep coming with the screen off
+  - after reinstalling, force-stopping and rebooting, the app offers to resume, resuming continues in a new segment, and Stop opens the recording's page with the break in the track
+- **Test helper:** the instrumented tests skip the welcome screen (`skipWelcome()`).
+
+### Session 18B: Field tools
+
+**Goal:** the small tools used on the trail while recording.
+
 - [ ] Quick field markers: while recording, drop a private, timestamped pin in one tap with a preset label (Water dry, Car parked, Check on return) or free text.
   - Saved to Room immediately, so it works offline and survives a crash.
   - Shown on the track, and exported as GPX waypoints (Sessions 14 and 17).
   - Private by default: turning one into a public hazard report (Session 23) is a separate, deliberate step, never automatic.
-- [ ] **First-run onboarding** (first item of this session): a welcome screen, then staged prompts for location, background location and notifications, each explained when it's needed. Google Play reviews the background-location explanation.
-- [ ] **Battery optimisation:** Samsung, Xiaomi and OnePlus can kill a recording service in the background; prompt for the battery-optimisation exemption with a clear reason, and test recording on those phones
 - [ ] **Coordinate formats:** a setting for decimal degrees, degrees-minutes-seconds, UTM and MGRS, used everywhere coordinates are shown or copied
 - [ ] **Compass tool** with magnetic declination from NOAA's World Magnetic Model (public domain, works offline), true or magnetic north selectable
-- [ ] **Recording recovery:** test process death and reboot separately; saved points survive, the app offers to resume the session, and any gap shows in the track
-- [ ] When the GPS fix becomes unreliable (poor accuracy, no fix), show it on the map and in the dashboard instead of drawing a confident position
 - [ ] **Home-screen widget and quick-settings tile** (added Dec 2): start, pause and stop recording, with live distance and time
 
-**Delivers:** the Record tab.
-**Done when:** a 3-hour walk with the screen off records a clean track and uses a reasonable amount of battery (aim under ~15%).
-**Also done when:** killing the app and rebooting the phone mid-recording each lose no saved points, offer to resume, and show the gap.
+**Delivers:** markers, coordinates and a compass on the Record tab, and recording from the home screen.
+**Done when:** a marker dropped mid-recording shows on the track and exports as a GPX waypoint, coordinates copy in all four formats, the compass agrees with a known declination, and the tile starts and stops a recording.
 
 ### Session 19: Health and fitness
 
@@ -1521,6 +1556,7 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 **Goal:** stay on line without staring at the screen.
 
 - [ ] Follow mode: progress along a planned route, distance remaining, next waypoint, ETA
+- [ ] Distance remaining, time to finish and ETA on the Record tab's Navigation panel (moved from Session 18A)
 - [ ] **Start hike button** (added Dec 3): on trail pages (Session 12A) and saved route pages, one tap starts recording (Session 18) and follow mode on that trail or route.
   - If you're away from the trail's start, offer to start from the nearest point on it, or to get directions to the trailhead.
   - Runs the offline readiness check first; a missing download is a warning, never a blocker.

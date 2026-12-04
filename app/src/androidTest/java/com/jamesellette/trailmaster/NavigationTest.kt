@@ -38,6 +38,9 @@ class NavigationTest {
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @org.junit.Before
+    fun pastTheWelcome() = compose.skipWelcome()
+
     private fun tab(label: String) =
         compose.onNode(hasText(label) and hasAnyAncestor(hasTestTag(BOTTOM_BAR_TAG)), useUnmergedTree = true)
 

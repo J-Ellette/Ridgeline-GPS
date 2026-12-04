@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import com.jamesellette.trailmaster.core.model.HikingPace
+import com.jamesellette.trailmaster.core.model.RecordingMode
 
 interface UserPreferencesRepository {
     val preferences: Flow<UserPreferences>
@@ -40,6 +41,9 @@ interface UserPreferencesRepository {
     suspend fun updatePoiGroups(transform: (Set<PoiGroup>) -> Set<PoiGroup>)
 
     suspend fun setHikingPace(pace: HikingPace)
+    suspend fun setRecordingMode(mode: RecordingMode)
+    suspend fun setOnboardingDone()
+    suspend fun setBatteryPromptShown()
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -57,6 +61,9 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 mapLayers = prefs.mapLayers(),
                 poiGroups = prefs.poiGroups(),
                 hikingPace = prefs[HIKING_PACE].toEnum(defaults.hikingPace),
+                recordingMode = prefs[RECORDING_MODE].toEnum(defaults.recordingMode),
+                onboardingDone = prefs[ONBOARDING_DONE] ?: false,
+                batteryPromptShown = prefs[BATTERY_PROMPT] ?: false,
             )
         }
         .distinctUntilChanged()
@@ -91,8 +98,23 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         dataStore.edit { it[HIKING_PACE] = pace.name }
     }
 
+    override suspend fun setRecordingMode(mode: RecordingMode) {
+        dataStore.edit { it[RECORDING_MODE] = mode.name }
+    }
+
+    override suspend fun setOnboardingDone() {
+        dataStore.edit { it[ONBOARDING_DONE] = true }
+    }
+
+    override suspend fun setBatteryPromptShown() {
+        dataStore.edit { it[BATTERY_PROMPT] = true }
+    }
+
     private companion object {
         val HIKING_PACE = stringPreferencesKey("hiking_pace")
+        val RECORDING_MODE = stringPreferencesKey("recording_mode")
+        val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
+        val BATTERY_PROMPT = booleanPreferencesKey("battery_prompt_shown")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")
