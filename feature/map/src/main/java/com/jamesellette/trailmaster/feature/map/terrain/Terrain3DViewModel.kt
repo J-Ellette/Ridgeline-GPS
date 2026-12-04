@@ -72,8 +72,8 @@ class Terrain3DViewModel @Inject constructor(
     private val _route = MutableStateFlow<FlyoverRoute>(FlyoverRoute.None)
     val route: StateFlow<FlyoverRoute> = _route.asStateFlow()
 
-    private val _speed = MutableStateFlow(SPEEDS.first())
-    val speed: StateFlow<Int> = _speed.asStateFlow()
+    private val _speed = MutableStateFlow(1f)
+    val speed: StateFlow<Float> = _speed.asStateFlow()
 
     /** Opened from a trail's page: fly its stored line, no GPX file involved. */
     private var trailId: String? = savedState.get<String>(TRAIL_ID_KEY)
@@ -128,9 +128,9 @@ class Terrain3DViewModel @Inject constructor(
         _route.value = FlyoverRoute.None
     }
 
-    /** 1× → 2× → 4× → 1×. */
-    fun cycleSpeed() {
-        _speed.value = SPEEDS[(SPEEDS.indexOf(_speed.value) + 1) % SPEEDS.size]
+    /** One of [SPEEDS], picked from the speed menu. */
+    fun setSpeed(speed: Float) {
+        if (speed in SPEEDS) _speed.value = speed
     }
 
     private fun load(open: () -> InputStream) {
@@ -160,6 +160,7 @@ class Terrain3DViewModel @Inject constructor(
         const val FROM_KEY = "fromMeters"
         const val TO_KEY = "toMeters"
         const val REVERSED_KEY = "reversed"
-        val SPEEDS = listOf(1, 2, 4)
+        /** Times the normal pace (about 110 m of trail a second at 1×). */
+        val SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 2f, 3f, 4f)
     }
 }

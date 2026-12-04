@@ -391,6 +391,13 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 - **3DEP 1 m lidar hillshade:** still not usable live (slow server). Better done by shading our own elevation tiles, like slope, once offline storage exists.
 - **Flyover entry points:** a "Fly over" button on trail pages (Session 12, from the trail's stored geometry) and on planned routes.
 
+**Later change (Dec 3, after Session 16B):**
+
+- **Flyover speed:** long trails and long-distance stages flew far too fast. Flyovers were capped at 2 minutes however long the line, so a long stage could race past at many times the normal pace and look like a glitch.
+  - **Pace:** the cap is gone. Every flyover now moves at the same pace, about 110 m of trail a second at 1×, with 20 seconds as the shortest.
+  - **Speed menu:** the speed chip opens a menu of 0.25×, 0.5×, 0.75×, 1×, 2×, 3× and 4×, in place of cycling 1×, 2× and 4×.
+  - **Checked on the emulator:** 0.25× on the Flagstaff Trail played 10% in 10 seconds, as expected.
+
 ### Session 8: Offline downloads
 
 **Goal:** download maps and use them with no signal, for free.

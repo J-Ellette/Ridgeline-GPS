@@ -93,14 +93,17 @@ class Terrain3DController internal constructor() {
         call("clearRoute()")
     }
 
-    fun play(speed: Int) {
+    fun play(speed: Float) {
         isFlyoverFinished = false
-        call("play($speed)")
+        call("play(${js(speed)})")
     }
 
     fun pause() = call("pause()")
 
-    fun setSpeed(speed: Int) = call("setSpeed($speed)")
+    fun setSpeed(speed: Float) = call("setSpeed(${js(speed)})")
+
+    /** A number as JavaScript reads it (never "0,25", whatever the phone's language). */
+    private fun js(value: Float) = java.lang.String.format(java.util.Locale.US, "%.2f", value)
 
     private fun call(js: String) {
         webView?.evaluateJavascript("window.ridgeline && window.ridgeline.$js", null)

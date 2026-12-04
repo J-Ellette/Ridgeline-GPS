@@ -21,6 +21,7 @@ import com.jamesellette.trailmaster.feature.map.OPEN_3D_BUTTON_TAG
 import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_PLAY_TAG
 import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_SAMPLE_TAG
 import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_SPEED_TAG
+import com.jamesellette.trailmaster.feature.map.terrain.flyoverSpeedTag
 import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_STATUS_TAG
 import com.jamesellette.trailmaster.feature.map.terrain.TERRAIN3D_SCREEN_TAG
 import com.jamesellette.trailmaster.navigation.BOTTOM_BAR_TAG
@@ -54,7 +55,7 @@ class FlyoverTest {
         }
         // 4× speed keeps the test short.
         compose.onNodeWithTag(FLYOVER_SPEED_TAG).performClick()
-        compose.onNodeWithTag(FLYOVER_SPEED_TAG).performClick()
+        compose.onNodeWithTag(flyoverSpeedTag(4f)).performClick()
         compose.onNodeWithTag(FLYOVER_PLAY_TAG).performClick()
 
         compose.waitUntil(90_000) {

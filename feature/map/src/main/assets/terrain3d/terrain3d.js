@@ -13,7 +13,8 @@ const LOOK_AHEAD_M = 250;     // the camera faces the trail this far ahead
 const TURN_RATE_MS = 700;     // bearing smoothing: about this long to swing round
 const MS_PER_METRE = 9;       // flyover pace at 1×
 const MIN_DURATION_MS = 20000;
-const MAX_DURATION_MS = 120000;
+// No upper limit: a long-distance trail flies at the same pace as a short one (Dec 3), so it doesn't
+// race past looking like a glitch. The speed menu (0.25× to 4×) is for going faster.
 const PROGRESS_EVERY_MS = 200;
 
 let map = null;
@@ -186,7 +187,7 @@ window.ridgeline = {
       const heading = bearing(route.coords[0], pointAt(Math.min(route.total, LOOK_AHEAD_M)));
       fly = {
         elapsed: 0,
-        duration: Math.max(MIN_DURATION_MS, Math.min(MAX_DURATION_MS, route.total * MS_PER_METRE)),
+        duration: Math.max(MIN_DURATION_MS, route.total * MS_PER_METRE),
         speed,
         playing: false,
         bearing: heading,

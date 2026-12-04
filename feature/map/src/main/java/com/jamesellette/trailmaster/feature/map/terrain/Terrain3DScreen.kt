@@ -6,10 +6,16 @@
  */
 package com.jamesellette.trailmaster.feature.map.terrain
 
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,10 +40,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -64,6 +66,11 @@ const val TERRAIN3D_SCREEN_TAG = "screen:terrain3d"
 const val FLYOVER_SAMPLE_TAG = "flyover:sample"
 const val FLYOVER_PLAY_TAG = "flyover:play"
 const val FLYOVER_SPEED_TAG = "flyover:speed"
+fun flyoverSpeedTag(speed: Float) = "flyover:speed:${speedText(speed)}"
+
+/** 0.25, 0.5, 1, 2… for the speed chip and menu. */
+internal fun speedText(speed: Float): String =
+    if (speed == speed.toInt().toFloat()) speed.toInt().toString() else speed.toString().trimEnd('0')
 const val FLYOVER_STATUS_TAG = "flyover:status"
 const val TERRAIN3D_LAYERS_TAG = "terrain3d:layers"
 const val FLYOVER_DOWNLOAD_TAG = "flyover:download"
@@ -149,7 +156,7 @@ fun Terrain3DScreen(
             onSample = viewModel::loadSample,
             onOpenGpx = { openGpx.launch(GPX_TYPES) },
             onClose = viewModel::clearRoute,
-            onCycleSpeed = viewModel::cycleSpeed,
+            onSpeed = viewModel::setSpeed,
             onDownload = { if (viewModel.downloadRoute()) onDownloadRoute() },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -175,12 +182,12 @@ fun Terrain3DScreen(
 private fun FlyoverPanel(
     route: FlyoverRoute,
     controller: Terrain3DController,
-    speed: Int,
+    speed: Float,
     credits: List<String>,
     onSample: () -> Unit,
     onOpenGpx: () -> Unit,
     onClose: () -> Unit,
-    onCycleSpeed: () -> Unit,
+    onSpeed: (Float) -> Unit,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -191,7 +198,7 @@ private fun FlyoverPanel(
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             when (route) {
                 is FlyoverRoute.Loaded -> {
-                    LoadedRoute(route.route, controller, speed, onClose, onCycleSpeed)
+                    LoadedRoute(route.route, controller, speed, onClose, onSpeed)
                     TextButton(onClick = onDownload, modifier = Modifier.testTag(FLYOVER_DOWNLOAD_TAG)) {
                         Text(stringResource(R.string.flyover_download))
                     }
@@ -227,9 +234,9 @@ private fun FlyoverPanel(
 private fun LoadedRoute(
     route: GpxRoute,
     controller: Terrain3DController,
-    speed: Int,
+    speed: Float,
     onClose: () -> Unit,
-    onCycleSpeed: () -> Unit,
+    onSpeed: (Float) -> Unit,
 ) {
     val units = TrailTheme.units
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -266,14 +273,29 @@ private fun LoadedRoute(
         ) {
             Icon(painterResource(icon), contentDescription = stringResource(label))
         }
-        val speedDescription = stringResource(R.string.flyover_speed, speed)
-        AssistChip(
-            onClick = onCycleSpeed,
-            label = { Text(stringResource(R.string.flyover_speed_label, speed)) },
-            modifier = Modifier
-                .testTag(FLYOVER_SPEED_TAG)
-                .semantics { contentDescription = speedDescription },
-        )
+        val speedDescription = stringResource(R.string.flyover_speed, speedText(speed))
+        var speedMenu by remember { mutableStateOf(false) }
+        Box {
+            AssistChip(
+                onClick = { speedMenu = true },
+                label = { Text(stringResource(R.string.flyover_speed_label, speedText(speed))) },
+                modifier = Modifier
+                    .testTag(FLYOVER_SPEED_TAG)
+                    .semantics { contentDescription = speedDescription },
+            )
+            DropdownMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
+                Terrain3DViewModel.SPEEDS.forEach { s ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.flyover_speed_label, speedText(s))) },
+                        onClick = {
+                            speedMenu = false
+                            onSpeed(s)
+                        },
+                        modifier = Modifier.testTag(flyoverSpeedTag(s)),
+                    )
+                }
+            }
+        }
         Text(
             if (controller.isFlyoverFinished) stringResource(R.string.flyover_finished) else stringResource(R.string.flyover_progress, percent),
             style = MaterialTheme.typography.bodyMedium,

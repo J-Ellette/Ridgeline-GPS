@@ -88,8 +88,8 @@
     <string name="flyover_play">Play flyover</string>
     <string name="flyover_pause">Pause flyover</string>
     <string name="flyover_replay">Play flyover again</string>
-    <string name="flyover_speed">Flyover speed %1$d×</string>
-    <string name="flyover_speed_label">%1$d×</string>
+    <string name="flyover_speed">Flyover speed %1$s×</string>
+    <string name="flyover_speed_label">%1$s×</string>
     <string name="flyover_close">Close route</string>
     <string name="flyover_finished">Finished</string>
     <string name="flyover_progress">Flyover %1$d%% done</string>
