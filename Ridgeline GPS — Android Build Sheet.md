@@ -1914,8 +1914,14 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - [ ] Water: USGS real-time streamflow and gauge height for gauges near river crossings on the route, with a "running high" flag against the gauge's normal range. Session 13 already reads the latest values from the USGS Water Data API (`api.waterdata.usgs.gov`; the old Water Services API is retired by early 2027)
 - [ ] Precipitation radar from NOAA (MRMS via nowCOAST, free) as an animated map layer
 - [ ] Each feed gets its freshness rule from Session 21A, and its age shown offline
+- [ ] **Unnamed trails you can select** (added Dec 5, from Two Rivers Trail at Keystone State Park, OK: on the Outdoors map but not tappable, because it's unnamed in OSM and the pipeline keeps only named paths and hiking routes):
+  - the trail pipeline also keeps unnamed paths of about 1 km or more that are tagged for hiking (`hiking`, `sac_scale`, `trail_visibility`) or unpaved, and lie mostly on public land (PAD-US); not sidewalks, crossings, private or closed ways
+  - each becomes a trail record named "Unnamed trail · <land>" (e.g. "Unnamed trail · Keystone State Park"), unverified, with length, climb, difficulty, a trail page, weather, readiness and Start hike, like any other trail
+  - joined into one trail where unnamed ways connect, with a stable ID (`u<lowest way ID>`) so a later name (Session 23) can attach to it
+  - until a state's file is rebuilt, a tap on a path drawn only on the Outdoors map opens a small sheet ("Path (OpenStreetMap), not in the trail list yet") with "Plan a route along it" and "Go to this point", so it can be hiked meanwhile
+  - a full trail rebuild (the US OSM file is downloaded again) and a check that the Keystone path appears and is selectable
 
-**Delivers:** fire, snow, water and radar on the map and along the route.
+**Delivers:** fire, snow, water and radar on the map and along the route; unnamed trails you can select and hike.
 **Done when:** with a fire, a snowpack or a high river near a test route, the route page and the map show it with its age, and offline the saved values show as such.
 
 ### Session 21C: Winter map
@@ -1979,6 +1985,12 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - [ ] **Saved trails screen** (added Dec 2): Wishlist and Done (saved since 12A) listed on the Profile tab, with sorting and a map of them
 - [ ] **Community water reports** (added Dec 2): "flowing", "low" or "dry", with the date, on water sources and springs, shown in the POI sheet, "Along this trail" and on long-distance stages; reports age out
 - [ ] **Permit links** (added Dec 2) (12B deferred permit data): a "Check permits on Recreation.gov" link on trails on federal land, until a proper permit source is found
+- [ ] **Name this trail** (added Dec 5; builds on 21B's unnamed trails): on an unnamed trail's page, a hiker suggests a name
+  - suggestions go to a queue on the Supabase backend (Session 22's accounts)
+  - a name is accepted when it matches an open or official source (USGS National Digital Trails, PAD-US, or the land manager's own map, website or signage, checked by a server-side search plus review; the owner approves the first ones), or when two or more hikers suggest the same name independently
+  - **not** from Google Maps or AllTrails: their terms forbid copying their data, and our trail files are ODbL (OSM-derived), which can't take names from Google; they can only hint that a name exists
+  - accepted names go into our own corrections table, which the pipeline applies on every rebuild, so they ship with the next trail update and survive OSM refreshes
+  - the page also offers "Add this name to OpenStreetMap", opening the OSM editor at the path, so the fix goes upstream
 - [ ] **Shareable trail and route links** (added Dec 2): a link that opens the trail or route in the app (Android App Links), or a simple web page with the map and stats for people without it
 
 **Delivers:** hazards and history, synced across devices, with optional cloud backup.
