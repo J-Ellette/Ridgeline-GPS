@@ -58,3 +58,22 @@ data class SyncedActivityEntity(
     val duplicate: Boolean,
     @ColumnInfo(name = "synced_at") val syncedAt: Instant,
 )
+
+/**
+ * A hike being sent to a connected app (Session 19B: Strava), or sent already. One row per hike and
+ * app, so a hike goes once: [externalId] is set when the app has it, and it's never sent again.
+ */
+@Entity(tableName = "exports", primaryKeys = ["provider_id", "recording_id"], indices = [Index("recording_id")])
+data class ExportEntity(
+    @ColumnInfo(name = "provider_id") val providerId: String,
+    @ColumnInfo(name = "recording_id") val recordingId: Long,
+    /** QUEUED, PROCESSING (the app has the file and is still reading it), DONE or FAILED. */
+    val state: String,
+    /** The app's reference for a file it's still processing (Strava's upload ID). */
+    val ref: String? = null,
+    /** The app's ID for the hike once it's there (Strava's activity ID), for "View on Strava". */
+    @ColumnInfo(name = "external_id") val externalId: String? = null,
+    /** Why it couldn't go (the app turned the file down); not retried. */
+    val error: String? = null,
+    @ColumnInfo(name = "updated_at") val updatedAt: Instant,
+)

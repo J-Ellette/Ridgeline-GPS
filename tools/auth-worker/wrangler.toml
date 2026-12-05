@@ -1,0 +1,19 @@
+# Ridgeline GPS sign-in service (Session 19B). Deploying needs the owner's approval.
+# The client secret is never in this file: set it with `npx wrangler secret put STRAVA_CLIENT_SECRET`.
+name = "ridgeline-auth"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Served at auth.ridgelinegps.com (a Worker custom domain on the same Cloudflare account as maps.ridgelinegps.com).
+routes = [
+  { pattern = "auth.ridgelinegps.com", custom_domain = true }
+]
+
+[vars]
+# Strava's client ID is public (it's in every sign-in link). Fill in from strava.com/settings/api.
+STRAVA_CLIENT_ID = ""
+
+[observability]
+# Request logs carry no bodies; the Worker never logs tokens or codes.
+enabled = false

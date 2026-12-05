@@ -98,6 +98,7 @@ fun LibraryItemScreen(
     var renaming by rememberSaveable { mutableStateOf(false) }
     val copySuffix = stringResource(R.string.library_copy_name)
     val item by viewModel.item.collectAsStateWithLifecycle()
+    val sends by viewModel.sends.collectAsStateWithLifecycle()
     val missing by viewModel.missing.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     var exporting by rememberSaveable { mutableStateOf(false) }
@@ -199,6 +200,8 @@ fun LibraryItemScreen(
                             it.steps?.let { s -> StatTile(stringResource(R.string.library_stat_steps), com.jamesellette.trailmaster.core.model.Measurement(java.text.NumberFormat.getIntegerInstance().format(s), "")) }
                             it.caloriesKcal?.let { k -> StatTile(stringResource(R.string.library_stat_calories), com.jamesellette.trailmaster.core.model.Measurement(java.text.NumberFormat.getIntegerInstance().format(Math.round(k)), "kcal")) }
                         }
+                        // Session 19B: Strava (and any other app hikes are sent to).
+                        sends.forEach { send -> HikeSendRow(send, onSend = { viewModel.sendTo(send.provider.id) }) }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                             FilledTonalButton(onClick = { exporting = true }, modifier = Modifier.testTag(LIBRARY_EXPORT_TAG)) { Text(stringResource(R.string.library_export)) }
                             OutlinedButton(onClick = { if (viewModel.prepareDownload()) onDownload() }) { Text(stringResource(R.string.library_download)) }

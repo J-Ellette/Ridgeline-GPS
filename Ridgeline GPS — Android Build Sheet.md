@@ -52,6 +52,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 18A. GPS recorder | ✅ Done (Dec 4, 2026), emulator-verified (battery test needs a phone) | Record tab: a foreground location service that saves every point as it arrives, with Pause, Resume and Stop in the notification; GPS noise filter, auto-pause, barometer blended with GPS for climb; live distance, moving time, pace, climb and a Navigation panel; High accuracy or Battery saver; weak or lost GPS shown on the map; first-run welcome and staged permissions with a battery-optimisation prompt; survives an app kill and a reboot (offers to resume, shows the gap). Field markers, coordinate formats, compass, widget and tile move to 18B. APK: `dist\session-18a-debug.apk`. |
 | 18B. Field tools | ✅ Done (Dec 4, 2026), emulator-verified (compass direction needs a phone) | Field markers while recording (Water dry, Car parked, Check on return or a note), saved at once, shown on the live map and the recording's page, exported as GPX waypoints (Room v15); coordinates in decimal, DMS, UTM or MGRS everywhere they show, tap to copy (checked against PROJ and GeoTrans); a compass with true or magnetic north from the World Magnetic Model; a home-screen widget and a quick-settings tile to start, pause and stop. APK: `dist\session-18b-debug.apk`. |
 | 19A. Health Connect and activity files | ✅ Done (Dec 4, 2026), emulator-verified (watch data needs a phone) | Hikes go to Health Connect as hiking workouts with distance, climb, estimated calories and (opt-in) the route; a watch's heart rate and steps come back onto the hike; other apps' walks, hikes and runs import as recordings; permissions asked only when switched on, with a rationale screen; a which-apps-share-what table; FIT and TCX export of recordings (checked with fitdecode and Garmin's schema); body weight for calories; privacy policy and Play data safety notes. Room v16. Bluetooth heart-rate straps, the Physical panel and Strava move to 19B. APK: `dist\session-19a-debug.apk`. |
+| 19B. Heart-rate straps, the Physical panel and Strava | ✅ Done (Dec 4, 2026), emulator-verified with a pretend strap and a local Strava fake; a real strap, the deployed sign-in service and real Strava need the owner's setup and phone | Bluetooth heart-rate straps (standard Heart Rate Service) paired in Connected apps, live on the Record tab and saved on each point; a Physical panel (heart rate, zone, average and max, calories, steps, cadence, resting time, effort); max heart rate on Profile; the phone's step counter; Strava: sign in through our sign-in service (Cloudflare Worker, not yet deployed), each finished hike uploaded once as FIT through the sync queue, "Send to Strava" and "View on Strava" on the hike page, everything from Strava deleted on disconnect. Room v17. APK: `dist\session-19b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1623,18 +1624,88 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 
 ### Session 19B: Heart-rate straps, the Physical panel and Strava
 
-**Goal:** live heart rate on the trail, and hikes on Strava.
+**Goal:** live heart rate on the trail, and hikes on Strava. **Status: ✅ Done (Dec 4, 2026), emulator-verified. A real strap, the deployed sign-in service and real Strava need the owner's setup (below) and phone.**
 
-- [ ] Bluetooth LE heart rate monitors (the standard Heart Rate Service): pair from Connected apps, show live heart rate and zones while recording
-- [ ] Dashboard **Physical** panel: heart rate and zones, max heart rate, calories, steps and cadence (when a source provides them), moving vs resting time, an exertion estimate
-- [ ] Strava: connect with OAuth and upload finished hikes (FIT) through the sync queue. Strava's app review is needed before release to the public.
-  - Strava's token exchange needs the app's client secret, which must not ship in the app. *Decided Dec 4, 2026:* a small sign-in (token exchange) service on our Cloudflare account, next to the map files, holds the secret. Deploying it needs approval, and the Strava API app is created under the owner's own Strava account.
+- [x] Bluetooth LE heart rate monitors (the standard Heart Rate Service): pair from Connected apps, show live heart rate and zones while recording
+- [x] Dashboard **Physical** panel: heart rate and zones, max heart rate, calories, steps and cadence (when a source provides them), moving vs resting time, an exertion estimate
+- [x] Strava: connect with OAuth and upload finished hikes (FIT) through the sync queue. Strava's app review is needed before release to the public.
+  - *Decided Dec 4, 2026:* a small sign-in (token exchange) service on our Cloudflare account, next to the map files, holds the secret (`tools/auth-worker`). Deploying it needs approval, and the Strava API app is created under the owner's own Strava account.
 
 **Delivers:** live heart rate; hikes on Strava.
 **Done when:**
 
-- a Bluetooth chest strap shows live heart rate
-- a hike uploads to Strava once, and a second sync creates no duplicate
+- a Bluetooth chest strap shows live heart rate. *Pairing, live readings, zones and saving: passed on the emulator with a pretend strap (debug builds only). A real strap: needs the S26 Ultra.*
+- a hike uploads to Strava once, and a second sync creates no duplicate. *Passed against a local fake of Strava. Real Strava: after the owner's setup.*
+
+**Build notes:**
+
+- **Straps (`HeartRateStrap`, core/data):**
+  - Scans for the Heart Rate Service (0x180D) and connects with auto-connect, so Android reconnects when the strap comes back in range.
+  - Turns on Heart Rate Measurement (0x2A37) notifications and reads the battery level.
+  - Readings without skin contact are shown as a hint and not recorded.
+  - It's connected while something holds it: the recording, or the Connected apps card showing a live reading.
+  - **Permissions:** "Nearby devices" (BLUETOOTH_SCAN with neverForLocation, and BLUETOOTH_CONNECT) on Android 12+. Older versions use location, which recording asks for anyway.
+  - **Parsing:** `HeartRateMeasurement` handles 8- and 16-bit rates, contact, energy and RR intervals, tested against Polar-style packets.
+- **The pretend strap (debug builds only):** the emulator has no Bluetooth peripherals, and two emulators didn't fit in memory. `DebugStrapReceiver` (app/src/debug) makes a "Debug strap" appear when scanning and sends readings from adb. The commands are in its comment.
+- **Recording:**
+  - The recorder puts the latest reading (if under 5 s old) on each kept point, and the phone's step cadence as FIT strides per minute.
+  - `PhysicalAccumulator` keeps the hike's average and max heart rate, calories (the ACSM equation, as in 19A, added point by point), steps and a one-minute cadence and METs.
+  - Paused time doesn't count, steps taken during a pause aren't counted, and a phone restart's counter reset is handled.
+  - The totals are saved with the hike, so its page, FIT/TCX export, Health Connect and Strava all get them.
+- **Physical panel (Record tab):**
+  - live heart rate, zone (with a five-block bar), average and max, calories, steps, cadence, resting time, and effort
+  - **Effort:** from heart rate as a share of max in the ACSM bands; without a strap, from METs over the last minute
+  - One plain hint says what would fill the blanks: pair a strap, set max heart rate, set body weight, or wet the strap's pads.
+  - A "Count steps" button asks for Physical activity mid-hike; the service picks it up at once.
+- **Profile:** max heart rate (100–230, or blank), with "220 minus your age" as a rough guide. Zones are 50/60/70/80/90 % of max.
+- **Strava sign-in:**
+  - Strava's mobile OAuth page opens in the browser, or the Strava app if installed.
+  - It comes back through the sign-in service's `/strava/callback` to `ridgelinegps://strava-auth`, handled by `SignInRedirectActivity` and `SignInBroker`. A random state value ties the answer to the request.
+  - Coming back without an answer cancels the sign-in after 2 s.
+  - The app asks for `read,activity:write`, and refuses to connect if the user unticks uploads.
+  - The code-for-tokens swap, refreshes (six-hour tokens, refreshed ten minutes early or on a 401) and revocation go through the service, which holds the secret.
+- **Sign-in service (`tools/auth-worker`):** a Cloudflare Worker, with 8 tests (`node --test`).
+  - It stores and logs nothing, and returns only tokens, expiry and scope.
+  - Bad input is turned away before Strava is called.
+  - **Not deployed:** the README lists the owner's steps (Strava API app, client ID, `wrangler secret put`, deploy).
+- **Uploads, through the 14B sync queue:**
+  - **Queueing:** a new `exports` table (Room v17) holds one row per hike and provider. `SendOnFinish` queues each finished hike for connected providers that take hikes.
+  - **Sending:** the queue sends a FIT file named `ridgeline-hike-<id>`, as `sport_type` Hike, then polls the upload once every 1.5 s.
+  - **Results:**
+    - still processing: checked again on the next run, never re-sent
+    - "duplicate of activity N": counts as sent, to N
+    - a file Strava can't read: marked failed and not retried, with "Try Strava again" on the hike page
+  - **Network:** no connection, 429 or 5xx retries later; a refused sign-in stops and says sign in again.
+  - Hikes recorded before connecting go only from their page ("Send to Strava").
+  - **The hike page:** "View on Strava" (bold, underlined, Strava orange, as the brand guidelines ask) once the hike is there; "Sending to Strava…" while it goes.
+- **Strava's terms (checked Dec 4, 2026):**
+  - API Agreement and Policy effective June 1, 2026; brand guidelines of Sept 29, 2025.
+  - Strava is in the free version: Policy 5.8 forbids charging for it.
+  - Data from Strava is only the tokens and activity IDs, shown only to their owner.
+  - Disconnecting revokes access and deletes it all at once (7.4 allows 30 days).
+  - No AI, analytics or sharing.
+  - The provider is offered only in builds with a Strava client ID (`RIDGELINE_STRAVA_CLIENT_ID`).
+- **Checked on the emulator:**
+  - **Strap:** pairing the pretend strap; live bpm, the no-contact message, zone 5 at 169/185, average 135 and max 169 on the hike page, 12 of 14 points with heart rate.
+  - **Strava, against a local fake of Strava and the service:**
+    - the consent dialog and the real Strava login page opening from the app's link
+    - the sign-in answer coming back and connecting
+    - a finished hike uploading once (polled until ready) and showing "View on Strava"
+    - Sync now uploading nothing
+    - disconnecting revoking access and forgetting the activity IDs
+    - after reconnecting, "Send to Strava" on the same hike getting Strava's duplicate answer and the same activity, so no second copy
+  - **Tests:** all unit tests pass.
+- **Owner's setup before Strava works for real:**
+  - create the Strava API app (callback domain `auth.ridgelinegps.com`)
+  - put the client ID in `wrangler.toml` and `gradle.properties`
+  - set the secret with `wrangler secret put`
+  - approve deploying the Worker
+  - then check on the S26 Ultra with a real strap
+- **Before release:**
+  - Strava's own "Connect with Strava" button artwork and the "Compatible with Strava" mark
+  - Strava's Developer Program review (to pass 10 athletes)
+  - the Play data safety answers (`docs/play-data-safety.md`)
+  - If debug and release builds are on one phone, both handle `ridgelinegps://` links, and Android asks which.
 
 ### Session 20: Follow a route and off-route alerts
 

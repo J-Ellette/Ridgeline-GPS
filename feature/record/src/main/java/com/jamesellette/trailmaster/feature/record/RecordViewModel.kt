@@ -13,6 +13,7 @@ import com.jamesellette.trailmaster.core.data.recording.RecorderState
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.data.sensors.HeartRateStrap
 import com.jamesellette.trailmaster.core.model.FieldMarker
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.LayerSelection
@@ -43,6 +44,7 @@ class RecordViewModel @Inject constructor(
     recordings: RecordingRepository,
     private val preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
+    strap: HeartRateStrap,
 ) : ViewModel() {
     val state: StateFlow<RecorderState> = recorder.state
 
@@ -75,6 +77,14 @@ class RecordViewModel @Inject constructor(
         .distinctUntilChanged()
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else recordings.observeMarkers(id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** The strap and the settings behind the Physical panel (Session 19B). */
+    val physicalSetup: StateFlow<PhysicalSetup> = combine(strap.state, preferences.preferences) { strapState, prefs ->
+        PhysicalSetup(strap = strapState, strapPaired = prefs.heartRateStrap != null, maxHeartRate = prefs.maxHeartRate, weightSet = prefs.bodyWeightKg != null)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PhysicalSetup())
+
+    /** Physical activity was allowed mid-hike: start counting steps. */
+    fun stepsAllowed() = recorder.refreshSensors()
 
     /** True or magnetic north, for the heading. */
     val north: StateFlow<NorthReference> = preferences.preferences.map { it.northReference }

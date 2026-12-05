@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
+import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.model.AltitudeBlender
 import com.jamesellette.trailmaster.core.model.FieldMarker
 import com.jamesellette.trailmaster.core.model.Fix
@@ -17,6 +18,8 @@ import com.jamesellette.trailmaster.core.model.FixDecision
 import com.jamesellette.trailmaster.core.model.FixQuality
 import com.jamesellette.trailmaster.core.model.LiveStats
 import com.jamesellette.trailmaster.core.model.MarkerKind
+import com.jamesellette.trailmaster.core.model.PhysicalAccumulator
+import com.jamesellette.trailmaster.core.model.PhysicalStats
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.RecordingMode
 import com.jamesellette.trailmaster.core.model.RecordingStatus
@@ -50,6 +53,8 @@ sealed interface RecorderState {
         val quality: FixQuality,
         /** The segment points are going to now. */
         val segment: Int,
+        /** Heart rate, calories, steps (Session 19B). */
+        val physical: PhysicalStats = PhysicalStats(),
     ) : RecorderState
 }
 
@@ -65,6 +70,7 @@ class Recorder @Inject constructor(
     private val recordings: RecordingRepository,
     private val clock: Clock,
     private val finishedListeners: Set<@JvmSuppressWildcards RecordingFinishedListener>,
+    private val preferences: UserPreferencesRepository,
 ) {
     private val _state = MutableStateFlow<RecorderState>(RecorderState.Idle)
     val state: StateFlow<RecorderState> = _state.asStateFlow()
@@ -82,6 +88,11 @@ class Recorder @Inject constructor(
     /** The next kept point starts a new segment (after a pause). */
     private var segmentPending = false
 
+    private var physical = PhysicalAccumulator(null)
+
+    /** The strap's latest reading and when it came: it goes on the next point if it's fresh. */
+    private var lastHeartRate: Pair<Int, Instant>? = null
+
     // --- The UI's side: these start or command the service. ---
 
     /** Starts recording (or resumes [resumeId], an interrupted recording). */
@@ -95,6 +106,11 @@ class Recorder @Inject constructor(
     fun resume() = command(RecordingService.ACTION_RESUME)
 
     fun stop() = command(RecordingService.ACTION_STOP)
+
+    /** A sensor permission was just granted (steps, Session 19B): the service starts using it. */
+    fun refreshSensors() {
+        if (_state.value is RecorderState.Active) command(RecordingService.ACTION_SENSORS)
+    }
 
     /**
      * Drops a field marker at the latest position (Session 18B), saved straight to the database.
@@ -148,6 +164,8 @@ class Recorder @Inject constructor(
         firstSinceBegin = true
         segmentPending = false
         keptSinceSave = 0
+        lastHeartRate = null
+        physical = PhysicalAccumulator(preferences.preferences.first().bodyWeightKg)
         val existing = resumeId?.let { recordings.observeRecording(it).first() }
         val id: Long
         val name: String
@@ -165,6 +183,7 @@ class Recorder @Inject constructor(
                 seg = p.segment
             }
             segment = (points.maxOfOrNull { it.segment } ?: -1) + 1
+            physical.restore(existing.averageHeartRate, existing.maxHeartRate, points.count { it.heartRate != null }, existing.caloriesKcal, existing.steps)
             recordings.update(existing.copy(status = RecordingStatus.RECORDING, endedAt = null))
         } else {
             startedAt = clock.instant()
@@ -190,17 +209,20 @@ class Recorder @Inject constructor(
             firstSinceBegin = false
             segmentPending = false
             val point = fix.point.copy(elevationMeters = alt)
-            recordings.addTrackPoint(
-                TrackPoint(
-                    recordingId = active.recordingId,
-                    timestamp = fix.time,
-                    point = point,
-                    accuracyMeters = fix.accuracyMeters,
-                    speedMetersPerSecond = fix.speedMetersPerSecond,
-                    bearingDegrees = fix.bearingDegrees,
-                    segment = segment,
-                ),
+            val kept = TrackPoint(
+                recordingId = active.recordingId,
+                timestamp = fix.time,
+                point = point,
+                accuracyMeters = fix.accuracyMeters,
+                speedMetersPerSecond = fix.speedMetersPerSecond,
+                bearingDegrees = fix.bearingDegrees,
+                segment = segment,
+                heartRate = lastHeartRate?.takeIf { Duration.between(it.second, clock.instant()) <= HEART_RATE_FRESH }?.first,
+                // FIT's cadence for walking and running counts strides (each foot once), half the steps.
+                cadence = physical.stats.cadence?.let { (it + 1) / 2 },
             )
+            recordings.addTrackPoint(kept)
+            physical.point(kept)
             stats.add(fix.time, point, alt, fix.accuracyMeters, newSegment)
             if (++keptSinceSave >= SAVE_EVERY) {
                 keptSinceSave = 0
@@ -209,7 +231,25 @@ class Recorder @Inject constructor(
         } else {
             stats.seen(fix.point, fix.accuracyMeters)
         }
-        _state.value = active.copy(stats = stats.stats, quality = FixQuality.of(fix.accuracyMeters, 0), segment = segment)
+        _state.value = active.copy(stats = stats.stats, quality = FixQuality.of(fix.accuracyMeters, 0), segment = segment, physical = physical.stats)
+    }
+
+    /** A heart-rate strap's reading (Session 19B). Counted while recording, not while paused. */
+    internal suspend fun onHeartRate(bpm: Int) = lock.withLock {
+        val active = _state.value as? RecorderState.Active ?: return@withLock
+        if (active.paused) return@withLock
+        val now = clock.instant()
+        lastHeartRate = bpm to now
+        physical.heartRate(bpm, now.toEpochMilli())
+        _state.value = active.copy(physical = physical.stats)
+    }
+
+    /** The phone's step counter, a total since it booted (Session 19B). */
+    internal suspend fun onSteps(total: Long) = lock.withLock {
+        val active = _state.value as? RecorderState.Active ?: return@withLock
+        if (active.paused) return@withLock
+        physical.stepCounter(total, clock.instant().toEpochMilli())
+        _state.value = active.copy(physical = physical.stats)
     }
 
     /** The barometer's altitude, metres (from the pressure sensor). */
@@ -228,6 +268,8 @@ class Recorder @Inject constructor(
     internal suspend fun pauseRecording() = lock.withLock {
         val active = _state.value as? RecorderState.Active ?: return@withLock
         save(active.recordingId, RecordingStatus.PAUSED)
+        physical.breakStretch()
+        lastHeartRate = null
         _state.value = active.copy(paused = true)
     }
 
@@ -260,7 +302,17 @@ class Recorder @Inject constructor(
 
     private suspend fun save(id: Long, status: RecordingStatus, ended: Instant? = null) {
         val rec = recordings.observeRecording(id).first() ?: return
-        recordings.update(rec.withStats(stats.stats).copy(status = status, endedAt = ended ?: rec.endedAt))
+        val p = physical.stats
+        recordings.update(
+            rec.withStats(stats.stats).copy(
+                status = status,
+                endedAt = ended ?: rec.endedAt,
+                averageHeartRate = p.averageHeartRate ?: rec.averageHeartRate,
+                maxHeartRate = p.maxHeartRate ?: rec.maxHeartRate,
+                steps = p.steps ?: rec.steps,
+                caloriesKcal = p.caloriesKcal ?: rec.caloriesKcal,
+            ),
+        )
     }
 
     private fun Recording.withStats(s: LiveStats) =
@@ -281,5 +333,8 @@ class Recorder @Inject constructor(
         /** The recording's stats are saved with every this many kept points (and on pause and stop). */
         const val SAVE_EVERY = 15
         const val MAX_LABEL = 120
+
+        /** A strap reading older than this isn't put on a point (the strap dropped out). */
+        val HEART_RATE_FRESH: Duration = Duration.ofSeconds(5)
     }
 }

@@ -122,9 +122,19 @@ class LibraryItemViewModel @Inject constructor(
     private val pois: com.jamesellette.trailmaster.core.data.repository.PoiRepository,
     private val healthHikes: com.jamesellette.trailmaster.core.integration.health.HealthConnectHikes,
     private val recordingRepo: com.jamesellette.trailmaster.core.data.repository.RecordingRepository,
+    private val integrations: com.jamesellette.trailmaster.core.integration.IntegrationManager,
 ) : ViewModel() {
     private val kind = LibraryKind.valueOf(checkNotNull(savedState.get<String>(KIND_KEY)))
     private val id = checkNotNull(savedState.get<Long>(ID_KEY))
+
+    /** A recording with the apps hikes are sent to (Session 19B: Strava): sent, sending, or not yet. */
+    val sends: StateFlow<List<com.jamesellette.trailmaster.core.integration.HikeSend>> =
+        (if (kind == LibraryKind.RECORDING) integrations.observeHikeSends(id) else kotlinx.coroutines.flow.flowOf(emptyList()))
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun sendTo(providerId: String) {
+        viewModelScope.launch { integrations.sendHike(providerId, id) }
+    }
 
     /** The route's ID when this is a route (it can be edited); null for a recording. */
     val editableRouteId: Long? = id.takeIf { kind == LibraryKind.ROUTE }

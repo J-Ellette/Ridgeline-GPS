@@ -18,7 +18,7 @@
     <string name="connected_apps_title">Connected apps</string>
     <string name="connected_apps_summary">Bring hikes in from other apps and services</string>
     <string name="connected_apps_back">Back</string>
-    <string name="connected_apps_intro">Connect other apps to bring your hikes into Ridgeline GPS. Each one is off until you turn it on, and you can disconnect at any time.</string>
+    <string name="connected_apps_intro">Connect other apps to bring hikes into Ridgeline GPS or send yours out. Each one is off until you turn it on, and you can disconnect at any time.</string>
     <string name="connected_apps_none">No apps to connect yet. Strava, Garmin and others are coming.</string>
     <string name="connected_apps_consent_title">Connect %1$s?</string>
     <string name="connected_apps_consent_footer">Your sign-in is kept encrypted on this phone. Disconnecting deletes it.</string>
@@ -70,4 +70,33 @@
     <string name="settings_weight_why">Used only to estimate the calories a hike burns. It stays on this phone. Leave it blank to have no estimates.</string>
     <string name="settings_weight_save">Save</string>
     <string name="settings_weight_cancel">Cancel</string>
+    <string name="settings_max_hr">Max heart rate</string>
+    <string name="settings_max_hr_none">Not set: for heart-rate zones</string>
+    <string name="settings_max_hr_value">%1$d bpm · for heart-rate zones</string>
+    <string name="settings_max_hr_unit">bpm</string>
+    <string name="settings_max_hr_why">Used to work out your heart-rate zones while you hike with a strap or a watch. It stays on this phone. If you don\'t know yours, 220 minus your age is a rough guide (180 at 40). Leave it blank to have no zones.</string>
+    <string name="strap_title">Heart-rate strap</string>
+    <string name="strap_description">A Bluetooth chest strap or arm band (Polar, Garmin, Wahoo, COROS and most others) shows your heart rate live while you record, and keeps it with the hike.</string>
+    <string name="strap_unsupported">This phone doesn\'t have Bluetooth Low Energy.</string>
+    <string name="strap_find">Find a strap</string>
+    <string name="strap_find_again">Search again</string>
+    <string name="strap_searching">Searching. Put the strap on and wet its pads so it wakes up.</string>
+    <string name="strap_none_found">No strap found. Check it\'s on (wet pads, against your skin), close by, and not connected to a watch or another app.</string>
+    <string name="strap_pair">Pair</string>
+    <string name="strap_forget">Forget this strap</string>
+    <string name="strap_connecting">Connecting. Put the strap on and wet its pads.</string>
+    <string name="strap_connected">Connected. Waiting for a reading.</string>
+    <string name="strap_live">Connected · %1$d bpm</string>
+    <string name="strap_battery">battery %1$d%%</string>
+    <string name="strap_lost">Not in range. It reconnects by itself when it\'s back.</string>
+    <string name="strap_no_contact">Connected, but not touching skin. Wet the pads and tighten the strap.</string>
+    <string name="strava_connect">Connect with Strava</string>
+    <plurals name="connected_apps_sends_waiting">
+        <item quantity="one">%1$d hike waiting for a connection to send</item>
+        <item quantity="other">%1$d hikes waiting for a connection to send</item>
+    </plurals>
+    <plurals name="connected_apps_sending">
+        <item quantity="one">Sending %1$d hike…</item>
+        <item quantity="other">Sending %1$d hikes…</item>
+    </plurals>
 </resources>

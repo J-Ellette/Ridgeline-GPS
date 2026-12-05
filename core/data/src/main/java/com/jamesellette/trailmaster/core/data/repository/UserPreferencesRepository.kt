@@ -13,9 +13,11 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.PairedSensor
 import com.jamesellette.trailmaster.core.model.PoiGroup
 import com.jamesellette.trailmaster.core.model.ThemeMode
 import com.jamesellette.trailmaster.core.model.UnitSystem
@@ -51,6 +53,11 @@ interface UserPreferencesRepository {
     suspend fun setNorthReference(north: NorthReference)
     suspend fun setBodyWeight(kg: Double?)
     suspend fun setHealthConnectRoutes(enabled: Boolean)
+
+    /** Pairs (or, with null, forgets) the heart-rate strap. */
+    suspend fun setHeartRateStrap(sensor: PairedSensor?)
+
+    suspend fun setMaxHeartRate(bpm: Int?)
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -75,6 +82,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 northReference = prefs[NORTH_REFERENCE].toEnum(defaults.northReference),
                 bodyWeightKg = prefs[BODY_WEIGHT]?.takeIf { it > 0 },
                 healthConnectRoutes = prefs[HEALTH_CONNECT_ROUTES] ?: false,
+                heartRateStrap = prefs[HR_STRAP_ADDRESS]?.let { PairedSensor(it, prefs[HR_STRAP_NAME].orEmpty()) },
+                maxHeartRate = prefs[MAX_HEART_RATE]?.takeIf { it > 0 },
             )
         }
         .distinctUntilChanged()
@@ -137,7 +146,26 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         dataStore.edit { it[HEALTH_CONNECT_ROUTES] = enabled }
     }
 
+    override suspend fun setHeartRateStrap(sensor: PairedSensor?) {
+        dataStore.edit {
+            if (sensor == null) {
+                it.remove(HR_STRAP_ADDRESS)
+                it.remove(HR_STRAP_NAME)
+            } else {
+                it[HR_STRAP_ADDRESS] = sensor.address
+                it[HR_STRAP_NAME] = sensor.name
+            }
+        }
+    }
+
+    override suspend fun setMaxHeartRate(bpm: Int?) {
+        dataStore.edit { if (bpm == null || bpm <= 0) it.remove(MAX_HEART_RATE) else it[MAX_HEART_RATE] = bpm }
+    }
+
     private companion object {
+        val HR_STRAP_ADDRESS = stringPreferencesKey("hr_strap_address")
+        val HR_STRAP_NAME = stringPreferencesKey("hr_strap_name")
+        val MAX_HEART_RATE = intPreferencesKey("max_heart_rate")
         val BODY_WEIGHT = doublePreferencesKey("body_weight_kg")
         val HEALTH_CONNECT_ROUTES = booleanPreferencesKey("health_connect_routes")
         val COORDINATE_FORMAT = stringPreferencesKey("coordinate_format")

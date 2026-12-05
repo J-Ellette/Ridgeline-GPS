@@ -119,6 +119,7 @@ data class TrackPoint(
     /** Pauses and signal loss start a new segment (0, 1, ...). */
     val segment: Int = 0,
     val heartRate: Int? = null,
+    /** As FIT counts it for walking and running: strides (one foot) a minute, half the steps. */
     val cadence: Int? = null,
 )
 

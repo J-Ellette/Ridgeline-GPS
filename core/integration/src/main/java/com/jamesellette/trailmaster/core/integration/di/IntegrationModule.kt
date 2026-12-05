@@ -45,6 +45,17 @@ abstract class IntegrationModule {
         listener: com.jamesellette.trailmaster.core.integration.health.HealthConnectOnFinish,
     ): com.jamesellette.trailmaster.core.data.recording.RecordingFinishedListener
 
+    // Session 19B: Strava (offered only in builds with a Strava client ID), and queueing each finished hike for it.
+    @Binds
+    @IntoSet
+    abstract fun strava(provider: com.jamesellette.trailmaster.core.integration.strava.StravaProvider): IntegrationProvider
+
+    @Binds
+    @IntoSet
+    abstract fun sendOnFinish(
+        listener: com.jamesellette.trailmaster.core.integration.SendOnFinish,
+    ): com.jamesellette.trailmaster.core.data.recording.RecordingFinishedListener
+
     @Binds
     abstract fun scheduler(scheduler: WorkManagerSyncScheduler): SyncScheduler
 

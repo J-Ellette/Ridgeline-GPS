@@ -6,6 +6,8 @@
  */
 package com.jamesellette.trailmaster.feature.profile
 
+import android.content.Intent
+import android.net.Uri
 import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -32,12 +34,23 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.jamesellette.trailmaster.core.integration.strava.StravaProvider
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -84,6 +97,24 @@ fun ConnectedAppsScreen(
         }
     }
 
+    // Session 19B: a provider's sign-in page (Strava's, or the Strava app's own screen). Its answer comes
+    // back through SignInRedirectActivity; coming back without one means they backed out.
+    val signIn by viewModel.signIn.collectAsStateWithLifecycle()
+    var openedSignIn by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(signIn) {
+        val request = signIn ?: return@LaunchedEffect
+        if (openedSignIn == request.state) return@LaunchedEffect
+        openedSignIn = request.state
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url))) }.onFailure { viewModel.cancelSignIn() }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (viewModel.signInWaiting) scope.launch {
+            delay(SIGN_IN_GRACE_MS)
+            if (viewModel.signInWaiting) viewModel.cancelSignIn()
+        }
+    }
+
     LaunchedEffect(failed) {
         if (failed != null) {
             Toast.makeText(context, R.string.connected_apps_connect_failed, Toast.LENGTH_LONG).show()
@@ -121,6 +152,8 @@ fun ConnectedAppsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            // Session 19B: a Bluetooth heart-rate strap, before the apps.
+            StrapCard()
             list.orEmpty().forEach { status ->
                 ProviderCard(
                     status = status,
@@ -161,11 +194,23 @@ fun ConnectedAppsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    if (status.provider.id == HealthConnect.PROVIDER_ID) healthPermissions.launch(HealthConnect.PERMISSIONS)
-                    else viewModel.connect(status.provider.id)
-                    consentFor = null
-                }) { Text(stringResource(R.string.connected_apps_connect)) }
+                if (status.provider.id == StravaProvider.ID) {
+                    // Strava's brand guidelines: the button says "Connect with Strava", in Strava orange.
+                    // TODO(before release): swap in Strava's own button artwork (developers.strava.com/guidelines).
+                    Button(
+                        onClick = {
+                            viewModel.connect(status.provider.id)
+                            consentFor = null
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = STRAVA_ORANGE, contentColor = Color.White),
+                    ) { Text(stringResource(R.string.strava_connect), fontWeight = FontWeight.Bold) }
+                } else {
+                    TextButton(onClick = {
+                        if (status.provider.id == HealthConnect.PROVIDER_ID) healthPermissions.launch(HealthConnect.PERMISSIONS)
+                        else viewModel.connect(status.provider.id)
+                        consentFor = null
+                    }) { Text(stringResource(R.string.connected_apps_connect)) }
+                }
             },
             dismissButton = { TextButton(onClick = { consentFor = null }) { Text(stringResource(R.string.connected_apps_cancel)) } },
         )
@@ -233,6 +278,10 @@ private fun ProviderCard(
     }
 }
 
+/** Strava's orange (brand guidelines). */
+internal val STRAVA_ORANGE = Color(0xFFFC5200)
+private const val SIGN_IN_GRACE_MS = 2_000L
+
 @Composable
 private fun statusLine(status: IntegrationStatus, online: Boolean): String {
     val synced = status.lastSyncedAt?.let {
@@ -241,6 +290,8 @@ private fun statusLine(status: IntegrationStatus, online: Boolean): String {
     return when {
         status.lastError == IntegrationManager.SIGN_IN_AGAIN -> stringResource(R.string.connected_apps_sign_in_again)
         status.pendingSyncs > 0 && (!online || status.lastError == IntegrationManager.NO_CONNECTION) -> stringResource(R.string.connected_apps_waiting)
+        status.pendingSends > 0 && !online -> pluralStringResource(R.plurals.connected_apps_sends_waiting, status.pendingSends, status.pendingSends)
+        status.pendingSyncs > 0 && status.pendingSends > 0 -> pluralStringResource(R.plurals.connected_apps_sending, status.pendingSends, status.pendingSends)
         status.pendingSyncs > 0 -> stringResource(R.string.connected_apps_syncing)
         synced != null -> stringResource(R.string.connected_apps_synced, synced)
         else -> stringResource(R.string.connected_apps_connected)

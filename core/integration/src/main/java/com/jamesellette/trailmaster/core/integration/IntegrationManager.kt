@@ -10,10 +10,14 @@ import com.jamesellette.trailmaster.core.data.library.LibraryRepository
 import com.jamesellette.trailmaster.core.data.library.LikelyDuplicate
 import com.jamesellette.trailmaster.core.data.library.TracksAs
 import com.jamesellette.trailmaster.core.database.dao.IntegrationDao
+import com.jamesellette.trailmaster.core.database.entity.ExportEntity
 import com.jamesellette.trailmaster.core.database.entity.IntegrationConsentEntity
 import com.jamesellette.trailmaster.core.database.entity.SyncJobEntity
 import com.jamesellette.trailmaster.core.database.entity.SyncedActivityEntity
 import com.jamesellette.trailmaster.core.interop.GeoFile
+import com.jamesellette.trailmaster.core.interop.GeoFiles
+import com.jamesellette.trailmaster.core.interop.GeoFormat
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.time.Clock
 import java.time.Instant
@@ -21,6 +25,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 
 /** How a connected app stands, for the Connected apps screen. */
 data class IntegrationStatus(
@@ -33,7 +38,21 @@ data class IntegrationStatus(
     val pendingSyncs: Int,
     /** The user agreed to an older wording of what's shared: ask again before the next sync. */
     val needsNewConsent: Boolean,
+    /** Hikes waiting to go to the provider (Session 19B). */
+    val pendingSends: Int = 0,
 )
+
+/** Where a hike stands with a provider that hikes are sent to (Session 19B), for the hike's page. */
+data class HikeSend(
+    val provider: IntegrationProvider,
+    val state: State,
+    /** The hike on the provider's site, once it's there. */
+    val link: String? = null,
+    /** Why the provider turned it down. */
+    val error: String? = null,
+) {
+    enum class State { NOT_SENT, SENDING, SENT, FAILED }
+}
 
 /** What a queued sync run came to, for the worker. */
 enum class SyncOutcome {
@@ -74,9 +93,10 @@ class IntegrationManager @Inject constructor(
 
     fun provider(id: String): IntegrationProvider? = providers.firstOrNull { it.id == id }
 
-    fun observe(): Flow<List<IntegrationStatus>> = combine(dao.observeConsents(), dao.observeJobs()) { consents, jobs ->
+    fun observe(): Flow<List<IntegrationStatus>> = combine(dao.observeConsents(), dao.observeJobs(), dao.observePendingExports()) { consents, jobs, sends ->
         val byId = consents.associateBy { it.providerId }
         val pending = jobs.groupingBy { it.providerId }.eachCount()
+        val sending = sends.groupingBy { it.providerId }.eachCount()
         providers.map { p ->
             val c = byId[p.id]?.takeIf { it.revokedAt == null }
             IntegrationStatus(
@@ -87,6 +107,7 @@ class IntegrationManager @Inject constructor(
                 lastError = c?.lastError,
                 pendingSyncs = pending[p.id] ?: 0,
                 needsNewConsent = c != null && c.consentVersion < p.consentVersion,
+                pendingSends = if (c != null) sending[p.id] ?: 0 else 0,
             )
         }
     }
@@ -124,6 +145,42 @@ class IntegrationManager @Inject constructor(
         scheduler.schedule(providerId, provider(providerId)?.needsNetwork ?: true)
     }
 
+    /**
+     * A hike was finished (Session 19B): queue it for every connected provider hikes are sent to. Each
+     * hike goes to each provider once, however often this is called.
+     */
+    suspend fun hikeFinished(recordingId: Long) {
+        for (p in providers.filter { it.sendsHikes }) {
+            val consent = dao.consent(p.id)
+            if (consent == null || consent.revokedAt != null) continue
+            dao.queueExport(ExportEntity(p.id, recordingId, QUEUED, updatedAt = clock.instant()))
+            requestSync(p.id)
+        }
+    }
+
+    /** Sends a hike to [providerId] from its page: an older hike, or one the provider turned down before. */
+    suspend fun sendHike(providerId: String, recordingId: Long) {
+        val existing = dao.observeExports(recordingId).first().firstOrNull { it.providerId == providerId }
+        if (existing?.state == DONE || existing?.state == QUEUED || existing?.state == PROCESSING) return
+        if (existing != null) dao.deleteExport(providerId, recordingId)
+        dao.queueExport(ExportEntity(providerId, recordingId, QUEUED, updatedAt = clock.instant()))
+        requestSync(providerId)
+    }
+
+    /** The hike with each connected provider hikes are sent to. */
+    fun observeHikeSends(recordingId: Long): Flow<List<HikeSend>> = combine(dao.observeConsents(), dao.observeExports(recordingId)) { consents, exports ->
+        val connected = consents.filter { it.revokedAt == null }.map { it.providerId }.toSet()
+        providers.filter { it.sendsHikes && it.id in connected }.map { p ->
+            val e = exports.firstOrNull { it.providerId == p.id }
+            when (e?.state) {
+                null -> HikeSend(p, HikeSend.State.NOT_SENT)
+                DONE -> HikeSend(p, HikeSend.State.SENT, link = e.externalId?.let(p::linkTo))
+                FAILED -> HikeSend(p, HikeSend.State.FAILED, error = e.error)
+                else -> HikeSend(p, HikeSend.State.SENDING)
+            }
+        }
+    }
+
     /** Runs the provider's queued syncs (called by the sync worker). */
     suspend fun runQueued(providerId: String): SyncOutcome {
         val jobs = dao.jobs(providerId)
@@ -140,9 +197,19 @@ class IntegrationManager @Inject constructor(
             return SyncOutcome.STOPPED
         }
         return try {
-            val result = provider.sync(signIn, consent.lastSyncedAt)
-            result.credentials?.let { credentials.save(providerId, it) }
-            bringIn(providerId, provider, result.activities)
+            var current: Credentials = signIn
+            if (Capability.IMPORT_ACTIVITIES in provider.capabilities || !provider.sendsHikes) {
+                val result = provider.sync(current, consent.lastSyncedAt)
+                result.credentials?.let { credentials.save(providerId, it); current = it }
+                bringIn(providerId, provider, result.activities)
+            }
+            val stillProcessing = provider.sendsHikes && sendQueued(providerId, provider, current)
+            if (stillProcessing) {
+                // The provider is still reading a file: look again on the next run (WorkManager's backoff).
+                jobs.forEach { dao.failJob(it.id, "processing") }
+                dao.markSynced(providerId, clock.instant())
+                return SyncOutcome.RETRY
+            }
             jobs.forEach { dao.deleteJob(it.id) }
             dao.markSynced(providerId, clock.instant())
             SyncOutcome.DONE
@@ -155,6 +222,42 @@ class IntegrationManager @Inject constructor(
             dao.markError(providerId, SIGN_IN_AGAIN)
             SyncOutcome.STOPPED
         }
+    }
+
+    /**
+     * Sends the provider's queued hikes, each as a FIT file; true if one is still being processed there.
+     * A hike deleted from the phone meanwhile is dropped from the queue.
+     */
+    private suspend fun sendQueued(providerId: String, provider: IntegrationProvider, signIn: Credentials): Boolean {
+        var current = signIn
+        var processing = false
+        for (export in dao.pendingExports(providerId)) {
+            val file = library.recordingFile(export.recordingId)
+            if (file == null || file.tracks.all { t -> t.segments.all { it.isEmpty() } }) {
+                dao.deleteExport(providerId, export.recordingId)
+                continue
+            }
+            val result = try {
+                val fit = ByteArrayOutputStream().also { GeoFiles.write(file, GeoFormat.FIT, it) }.toByteArray()
+                provider.send(current, OutgoingHike(export.recordingId, file.name ?: file.tracks.firstOrNull()?.name ?: "Hike", fit), export.ref)
+            } catch (e: IOException) {
+                throw e
+            } catch (e: ProviderAuthException) {
+                throw e
+            } catch (e: Exception) {
+                SendResult.Rejected(e.message ?: e.javaClass.simpleName)
+            }
+            result.credentials?.let { credentials.save(providerId, it); current = it }
+            val now = clock.instant()
+            dao.upsertExport(
+                when (result) {
+                    is SendResult.Sent -> export.copy(state = DONE, externalId = result.externalId, ref = null, error = null, updatedAt = now)
+                    is SendResult.Processing -> export.copy(state = PROCESSING, ref = result.ref, updatedAt = now).also { processing = true }
+                    is SendResult.Rejected -> export.copy(state = FAILED, ref = null, error = result.reason, updatedAt = now)
+                },
+            )
+        }
+        return processing
     }
 
     /** Adds activities not seen before; one matching a hike already on the phone is noted, not added. */
@@ -175,5 +278,11 @@ class IntegrationManager @Inject constructor(
         /** Shown on the Connected apps screen (stored as the provider's last error). */
         const val NO_CONNECTION = "no-connection"
         const val SIGN_IN_AGAIN = "sign-in-again"
+
+        // Export states (ExportEntity.state).
+        private const val QUEUED = "QUEUED"
+        private const val PROCESSING = "PROCESSING"
+        private const val DONE = "DONE"
+        private const val FAILED = "FAILED"
     }
 }

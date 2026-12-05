@@ -68,6 +68,7 @@ fun ProfileScreen(
         onCoordinateFormat = viewModel::setCoordinateFormat,
         onNorthReference = viewModel::setNorthReference,
         onBodyWeight = viewModel::setBodyWeight,
+        onMaxHeartRate = viewModel::setMaxHeartRate,
         onConnectedApps = onConnectedApps,
         modifier = modifier,
     )
@@ -83,9 +84,11 @@ internal fun ProfileContent(
     onCoordinateFormat: (CoordinateFormat) -> Unit = {},
     onNorthReference: (NorthReference) -> Unit = {},
     onBodyWeight: (Double?) -> Unit = {},
+    onMaxHeartRate: (Int?) -> Unit = {},
     onConnectedApps: () -> Unit = {},
 ) {
     var editingWeight by rememberSaveable { mutableStateOf(false) }
+    var editingMaxHr by rememberSaveable { mutableStateOf(false) }
     val units = TrailTheme.units
     Column(
         modifier = modifier
@@ -172,6 +175,25 @@ internal fun ProfileContent(
                 Text(weightText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        // Session 19B: for heart-rate zones; never leaves the phone.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = TouchTarget.large)
+                .clickable { editingMaxHr = true }
+                .testTag(MAX_HEART_RATE_TAG)
+                .padding(horizontal = Spacing.l),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_max_hr), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    state.preferences.maxHeartRate?.let { stringResource(R.string.settings_max_hr_value, it) } ?: stringResource(R.string.settings_max_hr_none),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
 
         SectionHeader(stringResource(R.string.settings_theme))
@@ -236,6 +258,9 @@ internal fun ProfileContent(
             onDismiss = { editingWeight = false },
         )
     }
+    if (editingMaxHr) {
+        MaxHeartRateDialog(bpm = state.preferences.maxHeartRate, onSave = onMaxHeartRate, onDismiss = { editingMaxHr = false })
+    }
 }
 
 const val CONNECTED_APPS_ROW_TAG = "profile:connected-apps"
@@ -275,6 +300,7 @@ private fun OptionRow(label: String, selected: Boolean, detail: String? = null, 
 
 const val COORDINATE_FORMAT_TAG = "profile:coordinates"
 const val BODY_WEIGHT_TAG = "profile:weight"
+const val MAX_HEART_RATE_TAG = "profile:max-hr"
 private const val KG_PER_LB = 0.45359237
 
 /** Body weight in the user's units; blank clears it. */
@@ -302,6 +328,38 @@ private fun WeightDialog(kg: Double?, imperial: Boolean, onSave: (Double?) -> Un
         confirmButton = {
             androidx.compose.material3.TextButton(enabled = valid, onClick = {
                 onSave(value?.let { if (imperial) it * KG_PER_LB else it })
+                onDismiss()
+            }) { Text(stringResource(R.string.settings_weight_save)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_weight_cancel)) } },
+    )
+}
+
+/** Maximum heart rate, for zones; blank clears it. */
+@Composable
+private fun MaxHeartRateDialog(bpm: Int?, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf(bpm?.toString().orEmpty()) }
+    val value = text.trim().toIntOrNull()
+    val valid = text.isBlank() || (value != null && value in 100..230)
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_max_hr)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text(stringResource(R.string.settings_max_hr_why), style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it.filter(Char::isDigit).take(3) },
+                    singleLine = true,
+                    suffix = { Text(stringResource(R.string.settings_max_hr_unit)) },
+                    isError = !valid,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                )
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(enabled = valid, onClick = {
+                onSave(value)
                 onDismiss()
             }) { Text(stringResource(R.string.settings_weight_save)) }
         },

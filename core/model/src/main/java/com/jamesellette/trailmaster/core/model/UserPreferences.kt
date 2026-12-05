@@ -35,4 +35,11 @@ data class UserPreferences(
     val bodyWeightKg: Double? = null,
     /** Send hikes' GPS routes to Health Connect too: a separate opt-in (Session 19A). */
     val healthConnectRoutes: Boolean = false,
+    /** The Bluetooth heart-rate strap paired in Connected apps (Session 19B); null when none. */
+    val heartRateStrap: PairedSensor? = null,
+    /** For heart-rate zones (Session 19B); null until the user enters it. Kept on the phone. */
+    val maxHeartRate: Int? = null,
 )
+
+/** A Bluetooth sensor the user paired: its address and the name it advertised. */
+data class PairedSensor(val address: String, val name: String)

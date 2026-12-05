@@ -12,6 +12,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.jamesellette.trailmaster.core.database.entity.ExportEntity
 import com.jamesellette.trailmaster.core.database.entity.IntegrationConsentEntity
 import com.jamesellette.trailmaster.core.database.entity.SyncJobEntity
 import com.jamesellette.trailmaster.core.database.entity.SyncedActivityEntity
@@ -60,6 +61,28 @@ abstract class IntegrationDao {
     @Query("SELECT COUNT(*) FROM synced_activities WHERE provider_id = :providerId AND duplicate = 0")
     abstract fun observeImportedCount(providerId: String): Flow<Int>
 
+    /** Queues a hike to send; does nothing if it's queued or sent already. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun queueExport(export: ExportEntity): Long
+
+    @Upsert
+    abstract suspend fun upsertExport(export: ExportEntity)
+
+    @Query("SELECT * FROM exports WHERE provider_id = :providerId AND state IN ('QUEUED', 'PROCESSING') ORDER BY updated_at")
+    abstract suspend fun pendingExports(providerId: String): List<ExportEntity>
+
+    @Query("SELECT * FROM exports WHERE recording_id = :recordingId")
+    abstract fun observeExports(recordingId: Long): Flow<List<ExportEntity>>
+
+    @Query("SELECT * FROM exports WHERE state IN ('QUEUED', 'PROCESSING')")
+    abstract fun observePendingExports(): Flow<List<ExportEntity>>
+
+    @Query("DELETE FROM exports WHERE provider_id = :providerId AND recording_id = :recordingId")
+    abstract suspend fun deleteExport(providerId: String, recordingId: Long)
+
+    @Query("DELETE FROM exports WHERE provider_id = :providerId")
+    protected abstract suspend fun deleteExports(providerId: String)
+
     @Query("DELETE FROM sync_jobs WHERE provider_id = :providerId")
     protected abstract suspend fun deleteJobs(providerId: String)
 
@@ -70,13 +93,15 @@ abstract class IntegrationDao {
     protected abstract suspend fun revoke(providerId: String, at: Instant)
 
     /**
-     * Forgets a provider after disconnecting: consent withdrawn, queued syncs and the list of what was
-     * synced dropped. Hikes it brought in stay (they're the user's own).
+     * Forgets a provider after disconnecting: consent withdrawn, queued syncs, the list of what was
+     * synced and what was sent (the app's IDs for the user's hikes) dropped. Hikes it brought in stay
+     * (they're the user's own).
      */
     @Transaction
     open suspend fun disconnect(providerId: String, at: Instant) {
         revoke(providerId, at)
         deleteJobs(providerId)
         deleteSynced(providerId)
+        deleteExports(providerId)
     }
 }

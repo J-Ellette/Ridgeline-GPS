@@ -49,6 +49,29 @@ data class ExternalActivity(val externalId: String, val name: String?, val track
 /** What a sync brought back, and the sign-in to keep if the provider refreshed it. */
 data class SyncResult(val activities: List<ExternalActivity>, val credentials: Credentials? = null)
 
+/** A finished hike to send out (Session 19B), as a FIT activity file. */
+class OutgoingHike(val recordingId: Long, val name: String, val fit: ByteArray) {
+    override fun toString() = "OutgoingHike($recordingId, ${fit.size} bytes)"
+}
+
+/** How sending a hike went. */
+sealed interface SendResult {
+    /** A refreshed sign-in to keep, if the provider refreshed it on the way. */
+    val credentials: Credentials?
+
+    /** The provider has it: [externalId] is its ID there (for a link to it). */
+    data class Sent(val externalId: String, override val credentials: Credentials? = null) : SendResult
+
+    /** The provider has the file and is still reading it: ask again later with [ref]. */
+    data class Processing(val ref: String, override val credentials: Credentials? = null) : SendResult
+
+    /** The provider turned it down (a bad file, deleted there): sending it again won't help. */
+    data class Rejected(val reason: String, override val credentials: Credentials? = null) : SendResult
+}
+
+/** The user said no, or backed out, at the provider's sign-in page. */
+class SignInDeclinedException(message: String) : Exception(message)
+
 /** The provider no longer accepts the sign-in (revoked, expired): the user must connect again. Not retried. */
 class ProviderAuthException(message: String) : Exception(message)
 
@@ -82,6 +105,25 @@ interface IntegrationProvider {
     /** Syncs wait for a connection; on-phone providers (Health Connect) don't. */
     val needsNetwork: Boolean get() = true
 
+    /** False when this build lacks what the provider needs (Strava's client ID): then it isn't offered. */
+    val configured: Boolean get() = true
+
+    /**
+     * Finished hikes go to this provider through the sync queue ([send]), each once (Session 19B:
+     * Strava). Health Connect sends its own way.
+     */
+    val sendsHikes: Boolean get() = false
+
+    /**
+     * Sends one hike. [ref] is what an earlier call returned in [SendResult.Processing]: then check on
+     * that instead of sending the file again. Network failures are [IOException] (retried later).
+     */
+    @Throws(IOException::class, ProviderAuthException::class)
+    suspend fun send(credentials: Credentials, hike: OutgoingHike, ref: String?): SendResult = throw UnsupportedOperationException("$id doesn't send hikes")
+
+    /** A web link to a hike the provider has (Strava's "View on Strava"), from its [SendResult.Sent] ID. */
+    fun linkTo(externalId: String): String? = null
+
     /** Signs in (later providers open the provider's own sign-in page) and returns what to keep. */
     suspend fun connect(): Credentials
 
@@ -100,5 +142,5 @@ object Providers {
      * debug-only ones (the test service).
      */
     fun shippable(all: Collection<IntegrationProvider>, debugBuild: Boolean): List<IntegrationProvider> =
-        all.filter { if (it.debugOnly) debugBuild else it.termsCheck != null }.sortedBy { it.id }
+        all.filter { it.configured && if (it.debugOnly) debugBuild else it.termsCheck != null }.sortedBy { it.id }
 }

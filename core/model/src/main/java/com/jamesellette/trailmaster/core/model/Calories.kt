@@ -29,25 +29,28 @@ object Calories {
         if (weightKg <= 0) return 0.0
         var kcal = 0.0
         points.groupBy { it.segment }.values.forEach { seg ->
-            seg.sortedBy { it.timestamp }.zipWithNext { a, b ->
-                val dt = Duration.between(a.timestamp, b.timestamp)
-                if (dt.isNegative || dt.isZero || dt > MAX_GAP) return@zipWithNext
-                val minutes = dt.toMillis() / 60_000.0
-                val meters = distanceMeters(a.point, b.point)
-                val speedMps = meters / (minutes * 60)
-                if (speedMps < MIN_SPEED_MPS || speedMps > MAX_SPEED_MPS) return@zipWithNext
-                val from = a.point.elevationMeters
-                val to = b.point.elevationMeters
-                // No altitude: counted as flat.
-                val grade = if (from != null && to != null && meters > 0) ((to - from) / meters).coerceIn(0.0, 0.45) else 0.0
-                kcal += perMinute(speedMps * 60, grade, weightKg, minutes)
-            }
+            seg.sortedBy { it.timestamp }.zipWithNext { a, b -> stretch(a, b)?.let { kcal += it.kcalPerKg * weightKg } }
         }
         return kcal
     }
 
-    private fun perMinute(speedMPerMin: Double, grade: Double, weightKg: Double, minutes: Double): Double {
-        val vo2 = 0.1 * speedMPerMin + 1.8 * speedMPerMin * grade + 3.5
-        return vo2 * weightKg / 1000.0 * 5.0 * minutes
+    /** The walking between two points in a row: energy per kg of body weight, and its METs. */
+    data class Stretch(val kcalPerKg: Double, val mets: Double)
+
+    /** Null when it isn't walking: standing, a gap, or too fast. */
+    fun stretch(a: TrackPoint, b: TrackPoint): Stretch? {
+        val dt = Duration.between(a.timestamp, b.timestamp)
+        if (dt.isNegative || dt.isZero || dt > MAX_GAP) return null
+        val minutes = dt.toMillis() / 60_000.0
+        val meters = distanceMeters(a.point, b.point)
+        val speedMps = meters / (minutes * 60)
+        if (speedMps < MIN_SPEED_MPS || speedMps > MAX_SPEED_MPS) return null
+        val from = a.point.elevationMeters
+        val to = b.point.elevationMeters
+        // No altitude: counted as flat.
+        val grade = if (from != null && to != null && meters > 0) ((to - from) / meters).coerceIn(0.0, 0.45) else 0.0
+        val speed = speedMps * 60
+        val vo2 = 0.1 * speed + 1.8 * speed * grade + 3.5
+        return Stretch(kcalPerKg = vo2 / 1000.0 * 5.0 * minutes, mets = vo2 / 3.5)
     }
 }

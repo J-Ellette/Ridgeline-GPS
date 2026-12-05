@@ -8,6 +8,11 @@ package com.jamesellette.trailmaster.core.data.recording
 
 import com.jamesellette.trailmaster.core.data.R
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.data.sensors.HeartRateStrap
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.flow.first
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -59,6 +64,7 @@ import kotlinx.coroutines.launch
 class RecordingService : Service() {
     @Inject lateinit var recorder: Recorder
     @Inject lateinit var preferences: UserPreferencesRepository
+    @Inject lateinit var strap: HeartRateStrap
 
     /** The user's units for the notification, the widget and the tile (Session 18B). */
     @Volatile private var units = UnitSystem.IMPERIAL
@@ -75,6 +81,16 @@ class RecordingService : Service() {
     private val pressureListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
             recorder.onPressure(SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, event.values[0]).toDouble())
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
+
+    /** The phone's step counter (Session 19B), when the user allowed physical activity. */
+    private val stepListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            val total = event.values[0].toLong()
+            scope.launch { recorder.onSteps(total) }
         }
 
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -114,10 +130,16 @@ class RecordingService : Service() {
             }
             ACTION_STOP -> scope.launch {
                 stopListening()
+                strap.release(STRAP_HOLDER)
                 recorder.finish()
                 RecordingControls.refresh(this@RecordingService, RecorderState.Idle, units)
                 ServiceCompat.stopForeground(this@RecordingService, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 stopSelf()
+            }
+            ACTION_SENSORS -> if (listening && mayCountSteps()) {
+                // Physical activity was just allowed: count steps from now on.
+                sensorManager?.unregisterListener(stepListener)
+                sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)?.let { sensorManager?.registerListener(stepListener, it, SensorManager.SENSOR_DELAY_NORMAL) }
             }
             null -> scope.launch {
                 // Restarted by Android after the process was killed: carry on with the unfinished recording.
@@ -142,13 +164,22 @@ class RecordingService : Service() {
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, mode.intervalMillis, mode.minDistanceMeters, locationListener, Looper.getMainLooper())
         }
         sensorManager?.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let { sensorManager?.registerListener(pressureListener, it, SensorManager.SENSOR_DELAY_NORMAL) }
+        if (mayCountSteps()) {
+            sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)?.let { sensorManager?.registerListener(stepListener, it, SensorManager.SENSOR_DELAY_NORMAL) }
+        }
+        // The paired heart-rate strap (Session 19B), connected for as long as the recording runs.
+        scope.launch { preferences.preferences.first().heartRateStrap?.let { strap.hold(STRAP_HOLDER, it) } }
         listening = true
     }
+
+    private fun mayCountSteps() = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
 
     private fun stopListening() {
         if (!listening) return
         runCatching { locationManager?.removeUpdates(locationListener) }
         sensorManager?.unregisterListener(pressureListener)
+        sensorManager?.unregisterListener(stepListener)
         listening = false
     }
 
@@ -169,6 +200,7 @@ class RecordingService : Service() {
         scope.launch {
             preferences.preferences.collectLatest { units = it.unitSystem }
         }
+        scope.launch { strap.readings.collect { recorder.onHeartRate(it.bpm) } }
         scope.launch {
             // Redrawn only when what they show changes (the distance to a tenth, the minute, pause),
             // not on every fix. The widget and the tile follow along (Session 18B), Idle included.
@@ -220,6 +252,7 @@ class RecordingService : Service() {
 
     override fun onDestroy() {
         stopListening()
+        strap.release(STRAP_HOLDER)
         scope.cancel()
         super.onDestroy()
     }
@@ -229,6 +262,7 @@ class RecordingService : Service() {
         const val ACTION_PAUSE = "com.jamesellette.trailmaster.record.PAUSE"
         const val ACTION_RESUME = "com.jamesellette.trailmaster.record.RESUME"
         const val ACTION_STOP = "com.jamesellette.trailmaster.record.STOP"
+        const val ACTION_SENSORS = "com.jamesellette.trailmaster.record.SENSORS"
         const val EXTRA_MODE = "mode"
         const val EXTRA_RESUME_ID = "resumeId"
 
@@ -237,6 +271,7 @@ class RecordingService : Service() {
         const val CHANNEL = "recording"
         const val NOTIFICATION_ID = 4200
         private const val TICK_MS = 5_000L
+        private const val STRAP_HOLDER = "recording"
         private val R_STARTING = com.jamesellette.trailmaster.core.data.R.string.recording_starting
     }
 }

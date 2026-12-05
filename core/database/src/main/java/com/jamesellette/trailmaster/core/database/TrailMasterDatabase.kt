@@ -15,6 +15,7 @@ import com.jamesellette.trailmaster.core.database.dao.IntegrationDao
 import com.jamesellette.trailmaster.core.database.entity.IntegrationConsentEntity
 import com.jamesellette.trailmaster.core.database.entity.SyncJobEntity
 import com.jamesellette.trailmaster.core.database.entity.SyncedActivityEntity
+import com.jamesellette.trailmaster.core.database.entity.ExportEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailAliasEntity
 import com.jamesellette.trailmaster.core.database.dao.OfflineRegionDao
 import com.jamesellette.trailmaster.core.database.dao.PoiDao
@@ -57,7 +58,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 16,
+    version = 17,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
@@ -86,6 +87,8 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         AutoMigration(from = 14, to = 15),
         // Session 19A: recordings' steps, calories and heart rate.
         AutoMigration(from = 15, to = 16),
+        // Session 19B: hikes sent to connected apps (Strava).
+        AutoMigration(from = 16, to = 17),
     ],
     entities = [
         TrailEntity::class,
@@ -114,6 +117,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         IntegrationConsentEntity::class,
         SyncJobEntity::class,
         SyncedActivityEntity::class,
+        ExportEntity::class,
     ],
 )
 @TypeConverters(Converters::class)

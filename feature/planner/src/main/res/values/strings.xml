@@ -185,4 +185,9 @@
     <string name="library_stat_heart_max">Max heart rate</string>
     <string name="library_stat_steps">Steps</string>
     <string name="library_stat_calories">Calories (est.)</string>
+    <string name="library_view_on">View on %1$s</string>
+    <string name="library_sending_to">Sending to %1$s…</string>
+    <string name="library_send_to">Send to %1$s</string>
+    <string name="library_send_again">Try %1$s again</string>
+    <string name="library_send_failed">%1$s didn\'t take this hike: %2$s</string>
 </resources>

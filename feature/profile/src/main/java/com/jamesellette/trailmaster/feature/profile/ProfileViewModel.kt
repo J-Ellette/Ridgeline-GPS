@@ -66,6 +66,10 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setBodyWeight(kg) }
     }
 
+    fun setMaxHeartRate(bpm: Int?) {
+        viewModelScope.launch { preferencesRepository.setMaxHeartRate(bpm) }
+    }
+
     fun setNorthReference(north: com.jamesellette.trailmaster.core.model.NorthReference) {
         viewModelScope.launch { preferencesRepository.setNorthReference(north) }
     }

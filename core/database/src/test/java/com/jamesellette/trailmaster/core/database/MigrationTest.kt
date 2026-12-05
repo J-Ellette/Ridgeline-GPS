@@ -288,4 +288,21 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun version16To17_hikesSentToApps() {
+        helper.createDatabase(16).use { db ->
+            db.execSQL("INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m, route_id) VALUES (1, 'Hike', 'FINISHED', 0, 1000, 120, 60000, 5, 0, NULL)")
+        }
+        helper.runMigrationsAndValidate(17).use { db ->
+            db.execSQL("INSERT INTO exports (provider_id, recording_id, state, ref, external_id, error, updated_at) VALUES ('strava', 1, 'DONE', NULL, '123', NULL, 1000)")
+            // A hike goes to an app once: a second row for the same pair is refused.
+            db.execSQL("INSERT OR IGNORE INTO exports (provider_id, recording_id, state, updated_at) VALUES ('strava', 1, 'QUEUED', 2000)")
+            db.prepare("SELECT COUNT(*), MAX(external_id) FROM exports").use { c ->
+                assertEquals(true, c.step())
+                assertEquals(1L, c.getLong(0))
+                assertEquals("123", c.getText(1))
+            }
+        }
+    }
 }

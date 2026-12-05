@@ -10,4 +10,8 @@
     <string name="health_connect_type_hike">Hike</string>
     <string name="health_connect_type_walk">Walk</string>
     <string name="health_connect_type_run">Run</string>
+    <!-- Strava (Session 19B) -->
+    <string name="strava_name">Strava</string>
+    <string name="strava_description">Each hike you finish, sent to your Strava account</string>
+    <string name="strava_consent">Ridgeline GPS will send each hike you finish from now on to your Strava account, once, as an activity file: its name, GPS track, times and elevation, and heart rate and cadence if they were recorded. Older hikes go only if you send them from their page. It reads nothing from Strava except whether each upload worked and its ID there, for a \"View on Strava\" link. Your Strava sign-in is kept encrypted on this phone; signing in goes through the Ridgeline GPS sign-in service (auth.ridgelinegps.com), which keeps nothing. Switch it off at any time: Strava\'s access is revoked and Ridgeline GPS deletes everything it holds from Strava. Hikes already on Strava stay there. Next, Strava asks you to sign in and allow uploads.</string>
 </resources>

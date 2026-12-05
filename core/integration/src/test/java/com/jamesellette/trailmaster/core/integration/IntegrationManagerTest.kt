@@ -187,7 +187,101 @@ class IntegrationManagerTest {
         assertNull(credentials.load("strava"))
     }
 
+    @Test
+    fun aFinishedHikeIsSentOnceAndDisconnectingForgetsWhatWasSent() = runTest {
+        val sender = FakeSender()
+        val m = IntegrationManager(setOf(provider, sender), db.integrationDao(), credentials, library, scheduler, clock)
+        library.recordings[7] = GeoFile(
+            "Evening hike",
+            tracks = listOf(Track("Evening hike", listOf((0..5).map { TrackPoint(GeoPoint(40.0 + it * 0.001, -105.3, 1700.0), Instant.parse("2026-12-03T17:00:00Z").plusSeconds(it * 60L)) }))),
+        )
+        // Not connected: nothing is queued.
+        m.hikeFinished(7)
+        assertTrue(m.observeHikeSends(7).first().isEmpty())
+
+        m.connect(sender.id)
+        assertEquals(HikeSend.State.NOT_SENT, m.observeHikeSends(7).first().single().state)
+        m.hikeFinished(7)
+        m.hikeFinished(7) // twice: still one
+        assertEquals(1, m.observe().first().first { it.provider.id == sender.id }.pendingSends)
+        assertEquals(HikeSend.State.SENDING, m.observeHikeSends(7).first().single().state)
+
+        // No signal: it waits, and is sent once the signal is back.
+        sender.online = false
+        assertEquals(SyncOutcome.RETRY, m.runQueued(sender.id))
+        sender.online = true
+        // The provider is still reading the file: checked again later, not sent again.
+        sender.processFirst = true
+        assertEquals(SyncOutcome.RETRY, m.runQueued(sender.id))
+        assertEquals(SyncOutcome.DONE, m.runQueued(sender.id))
+        assertEquals(listOf(7L), sender.uploads.map { it.recordingId })
+        assertEquals(listOf<String?>(null, "upload-1"), sender.refs)
+        assertTrue(sender.uploads.single().fit.size > 100) // a real FIT file
+        assertEquals("Evening hike", sender.uploads.single().name)
+        val sent = m.observeHikeSends(7).first().single()
+        assertEquals(HikeSend.State.SENT, sent.state)
+        assertEquals("https://example.com/activities/501", sent.link)
+        assertEquals("t2", credentials.load(sender.id)?.get("token")) // the refreshed sign-in is kept
+
+        // Finished again (or sent from its page): never a second copy.
+        m.hikeFinished(7)
+        m.sendHike(sender.id, 7)
+        m.requestSync(sender.id)
+        assertEquals(SyncOutcome.DONE, m.runQueued(sender.id))
+        assertEquals(1, sender.uploads.size)
+
+        // A hike the provider turned down can be sent again from its page.
+        library.recordings[8] = library.recordings.getValue(7)
+        sender.reject = true
+        m.sendHike(sender.id, 8)
+        m.runQueued(sender.id)
+        assertEquals(HikeSend.State.FAILED, m.observeHikeSends(8).first().single().state)
+        assertEquals("Bad file", m.observeHikeSends(8).first().single().error)
+        sender.reject = false
+        m.sendHike(sender.id, 8)
+        m.runQueued(sender.id)
+        assertEquals(HikeSend.State.SENT, m.observeHikeSends(8).first().single().state)
+
+        // Disconnecting drops what came from the provider (its IDs for the hikes).
+        m.disconnect(sender.id)
+        m.connect(sender.id)
+        assertEquals(HikeSend.State.NOT_SENT, m.observeHikeSends(7).first().single().state)
+    }
+
     // --- Fakes ---
+
+    /** A provider hikes are sent to, like Strava. */
+    private class FakeSender : IntegrationProvider {
+        override val id = "sender"
+        override val termsCheck = TermsCheck("https://example.com/terms", LocalDate.of(2026, 12, 4), "Test")
+        override val name = 0
+        override val description = 0
+        override val consentText = 0
+        override val consentVersion = 1
+        override val capabilities = setOf(Capability.EXPORT_ACTIVITIES)
+        override val sendsHikes = true
+        var online = true
+        var processFirst = false
+        var reject = false
+        val uploads = mutableListOf<OutgoingHike>()
+        val refs = mutableListOf<String?>()
+
+        override suspend fun connect() = Credentials(mapOf("token" to "t1"))
+        override suspend fun disconnect(credentials: Credentials) = Unit
+        override suspend fun sync(credentials: Credentials, since: Instant?) = throw AssertionError("Nothing to import")
+        override suspend fun send(credentials: Credentials, hike: OutgoingHike, ref: String?): SendResult {
+            if (!online) throw IOException("offline")
+            if (reject) return SendResult.Rejected("Bad file")
+            refs += ref
+            if (ref == null) uploads += hike
+            if (processFirst) {
+                processFirst = false
+                return SendResult.Processing("upload-1", Credentials(mapOf("token" to "t2")))
+            }
+            return SendResult.Sent("${500 + uploads.size}")
+        }
+        override fun linkTo(externalId: String) = "https://example.com/activities/$externalId"
+    }
 
     /** Stands in for the Keystore (not available under Robolectric): reversible, not readable. */
     private class XorBox : SecretBox {
@@ -255,7 +349,8 @@ class IntegrationManagerTest {
         override fun observeRecordings() = throw NotImplementedError()
         override fun observePlaces() = throw NotImplementedError()
         override suspend fun routeFile(id: Long) = throw NotImplementedError()
-        override suspend fun recordingFile(id: Long) = throw NotImplementedError()
+        val recordings = mutableMapOf<Long, GeoFile>()
+        override suspend fun recordingFile(id: Long): GeoFile? = recordings[id]
         override suspend fun placesFile() = throw NotImplementedError()
         override suspend fun recordingStats() = throw NotImplementedError()
         override suspend fun deleteRoute(id: Long) = throw NotImplementedError()

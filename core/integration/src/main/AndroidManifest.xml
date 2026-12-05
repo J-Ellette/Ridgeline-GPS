@@ -15,5 +15,30 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- Strava's sign-in page opens in the Strava app if it's installed (Session 19B). -->
+        <package android:name="com.strava" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
     </queries>
+
+    <application>
+        <!-- A provider's sign-in comes back here (Session 19B): ridgelinegps://strava-auth?code=...&state=... -->
+        <activity
+            android:name=".SignInRedirectActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ridgelinegps" android:host="strava-auth" />
+            </intent-filter>
+        </activity>
+    </application>
 </manifest>

@@ -18,6 +18,20 @@
     <!-- The compass tool (Session 18B) uses it where there is one. -->
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
 
+    <!-- Session 19B: Bluetooth heart-rate straps. Scanning is only for straps, never to work out where the phone is.
+         Android 11 and older use location for scanning instead, which recording asks for anyway. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <!-- Session 19B: steps and cadence from the phone's step counter, if the user allows physical activity. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
+
     <application>
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

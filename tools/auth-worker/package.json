@@ -1,0 +1,9 @@
+{
+  "name": "ridgeline-auth-worker",
+  "private": true,
+  "type": "module",
+  "description": "Ridgeline GPS sign-in service (Strava token exchange) on Cloudflare Workers",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

@@ -258,6 +258,7 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     val markers by viewModel.markers.collectAsStateWithLifecycle()
     val north by viewModel.north.collectAsStateWithLifecycle()
+    val physicalSetup by viewModel.physicalSetup.collectAsStateWithLifecycle()
     var confirmStop by rememberSaveable { mutableStateOf(false) }
     var markerSheet by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
@@ -286,6 +287,7 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
                     OutlinedButton(onClick = onOpenCompass, modifier = Modifier.weight(1f).testTag(RECORD_COMPASS_TAG)) { Text(stringResource(R.string.record_compass)) }
                 }
                 Navigation(s.stats, north)
+                Physical(s.stats, s.physical, physicalSetup, onStepsAllowed = viewModel::stepsAllowed)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     FilledTonalButton(
                         onClick = { if (s.paused) viewModel.resume() else viewModel.pause() },

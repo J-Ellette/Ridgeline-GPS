@@ -33,7 +33,16 @@ class ConnectedAppsViewModel @Inject constructor(
     @ApplicationContext context: Context,
     val health: com.jamesellette.trailmaster.core.integration.health.HealthConnect,
     private val preferences: com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository,
+    private val broker: com.jamesellette.trailmaster.core.integration.SignInBroker,
 ) : ViewModel() {
+    /** A provider's sign-in page to open (Session 19B: Strava). */
+    val signIn: StateFlow<com.jamesellette.trailmaster.core.integration.SignInRequest?> = broker.request
+
+    val signInWaiting: Boolean get() = broker.waiting
+
+    /** The user came back from the sign-in page without finishing. */
+    fun cancelSignIn() = broker.cancel()
+
     /** Health Connect's route sharing (Session 19A), a separate opt-in. */
     val healthRoutes: StateFlow<Boolean> = preferences.preferences.map { it.healthConnectRoutes }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
@@ -79,6 +88,8 @@ class ConnectedAppsViewModel @Inject constructor(
     fun connect(id: String) = work(id) {
         try {
             manager.connect(id)
+        } catch (e: com.jamesellette.trailmaster.core.integration.SignInDeclinedException) {
+            // They backed out at the provider's page: nothing to say.
         } catch (e: Exception) {
             android.util.Log.w("ConnectedApps", "Couldn't connect $id: ${e.javaClass.simpleName}: ${e.message}")
             _failed.value = id

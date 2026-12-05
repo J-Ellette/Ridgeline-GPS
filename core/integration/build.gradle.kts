@@ -14,6 +14,20 @@ android {
 
     defaultConfig {
         minSdk = 26
+        // Session 19B: Strava. The client ID is public (it's in every sign-in link); the secret never comes
+        // near the app: the sign-in service holds it (tools/auth-worker). No client ID, no Strava in the build.
+        val stravaClientId = providers.environmentVariable("RIDGELINE_STRAVA_CLIENT_ID")
+            .orElse(providers.gradleProperty("RIDGELINE_STRAVA_CLIENT_ID"))
+            .orNull.orEmpty().filter { it.isDigit() }
+        buildConfigField("String", "STRAVA_CLIENT_ID", "\"$stravaClientId\"")
+        val authBaseUrl = providers.environmentVariable("RIDGELINE_AUTH_BASE_URL")
+            .orElse(providers.gradleProperty("RIDGELINE_AUTH_BASE_URL"))
+            .orElse("https://auth.ridgelinegps.com")
+            .get().trimEnd('/')
+        buildConfigField("String", "AUTH_BASE_URL", "\"$authBaseUrl\"")
+        // Strava's API; overridable only to point a debug build at a local fake for testing.
+        val stravaApiBase = providers.gradleProperty("RIDGELINE_STRAVA_API_BASE").orElse("https://www.strava.com/api/v3").get().trimEnd('/')
+        buildConfigField("String", "STRAVA_API_BASE", "\"$stravaApiBase\"")
     }
 
     buildFeatures {
@@ -55,4 +69,5 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.room.runtime)
     testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.okhttp.mockwebserver)
 }
