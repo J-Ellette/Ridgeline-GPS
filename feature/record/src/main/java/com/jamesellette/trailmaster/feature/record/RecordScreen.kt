@@ -58,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jamesellette.trailmaster.core.data.recording.RecorderState
 import com.jamesellette.trailmaster.core.model.Compass
 import com.jamesellette.trailmaster.core.model.FixQuality
+import com.jamesellette.trailmaster.core.model.FollowKind
 import com.jamesellette.trailmaster.core.model.LiveStats
 import com.jamesellette.trailmaster.core.model.MarkerKind
 import com.jamesellette.trailmaster.core.model.NorthReference
@@ -81,6 +82,7 @@ const val RECORD_STATS_TAG = "record:stats"
 const val RECORD_MARKER_TAG = "record:marker"
 const val RECORD_COMPASS_TAG = "record:compass"
 const val RECORD_POSITION_TAG = "record:position"
+const val FOLLOW_READY_TAG = "record:follow-ready"
 fun markerKindTag(kind: MarkerKind) = "record:marker:${kind.name}"
 fun recordModeTag(mode: RecordingMode) = "record:mode:${mode.name}"
 
@@ -122,6 +124,7 @@ private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, sta
     val mode by viewModel.mode.collectAsStateWithLifecycle()
     val unfinished by viewModel.unfinished.collectAsStateWithLifecycle()
     val batteryPromptShown by viewModel.batteryPromptShown.collectAsStateWithLifecycle()
+    val following by viewModel.following.collectAsStateWithLifecycle()
     var denied by rememberSaveable { mutableStateOf(false) }
     var batteryPrompt by rememberSaveable { mutableStateOf(false) }
     // Shown this time: the saved flag takes a moment to come back, so don't ask twice.
@@ -181,6 +184,16 @@ private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, sta
     ) {
         Text(stringResource(R.string.record_title), style = MaterialTheme.typography.headlineSmall)
         unfinished?.let { rec -> UnfinishedCard(rec, onResume = { begin(rec.id) }, onFinish = { viewModel.finishUnfinished(rec) }) }
+        // "Start hike" from a trail or route page (Session 20A), waiting for the recording to start.
+        following?.let { t ->
+            Card(Modifier.fillMaxWidth().testTag(FOLLOW_READY_TAG)) {
+                Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Text(stringResource(R.string.follow_ready, t.name), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.follow_ready_body), style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = viewModel::stopFollowing) { Text(stringResource(R.string.follow_ready_clear)) }
+                }
+            }
+        }
         Text(stringResource(R.string.record_mode_title), style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             FilterChip(
@@ -206,7 +219,10 @@ private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, sta
         }
         if (denied) Text(stringResource(R.string.record_location_needed), color = MaterialTheme.colorScheme.error)
         Text(stringResource(R.string.record_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedButton(onClick = onOpenCompass, modifier = Modifier.testTag(RECORD_COMPASS_TAG)) { Text(stringResource(R.string.record_compass)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            OutlinedButton(onClick = onOpenCompass, modifier = Modifier.testTag(RECORD_COMPASS_TAG)) { Text(stringResource(R.string.record_compass)) }
+            SharePositionButton(viewModel)
+        }
     }
 
     if (batteryPrompt) {
@@ -259,6 +275,8 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
     val markers by viewModel.markers.collectAsStateWithLifecycle()
     val north by viewModel.north.collectAsStateWithLifecycle()
     val physicalSetup by viewModel.physicalSetup.collectAsStateWithLifecycle()
+    val followLine by viewModel.followLine.collectAsStateWithLifecycle()
+    val guidance by viewModel.guidance.collectAsStateWithLifecycle()
     var confirmStop by rememberSaveable { mutableStateOf(false) }
     var markerSheet by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
@@ -270,6 +288,10 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
             follow = true,
             modifier = Modifier.fillMaxWidth().weight(0.42f),
             markers = markers.map { it.point to it.label },
+            followLine = followLine?.points.orEmpty(),
+            // Off route: a dashed line back to the nearest point; heading for a point: straight to it.
+            wayTo = guidance?.let { g -> if (g.offRoute || g.target.kind == FollowKind.POINT) g.nearest else null },
+            target = followLine?.takeIf { it.target.kind == FollowKind.POINT }?.target?.let { t -> t.point?.let { it to t.name } },
         )
         Surface(Modifier.fillMaxWidth().weight(0.58f), tonalElevation = 2.dp) {
             Column(
@@ -286,7 +308,8 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
                     ) { Text(stringResource(R.string.record_marker)) }
                     OutlinedButton(onClick = onOpenCompass, modifier = Modifier.weight(1f).testTag(RECORD_COMPASS_TAG)) { Text(stringResource(R.string.record_compass)) }
                 }
-                Navigation(s.stats, north)
+                Navigation(s.stats, north) { FollowSection(s, viewModel, north) }
+                SharePositionButton(viewModel)
                 Physical(s.stats, s.physical, physicalSetup, onStepsAllowed = viewModel::stepsAllowed)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     FilledTonalButton(
@@ -356,12 +379,13 @@ private fun Stats(stats: LiveStats) {
 /** The Navigation panel: where you are and which way you're going. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Navigation(stats: LiveStats, north: NorthReference) {
+private fun Navigation(stats: LiveStats, north: NorthReference, follow: @Composable () -> Unit = {}) {
     val units = TrailTheme.units
     // GPS headings are true; magnetic needs the declination where you are (World Magnetic Model).
     val declination = remember(stats.position?.latitude?.roundToInt(), stats.position?.longitude?.roundToInt()) { stats.position?.let { declinationAt(it) } }
     val northMark = stringResource(if (north == NorthReference.MAGNETIC && declination != null) R.string.record_heading_magnetic else R.string.record_heading_true)
     Text(stringResource(R.string.record_navigation), style = MaterialTheme.typography.titleSmall)
+    follow()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Stat(stringResource(R.string.record_stat_altitude), stats.altitudeMeters?.let { units.elevation(it).toString() } ?: "--")
         Stat(stringResource(R.string.record_stat_grade), stats.gradePercent?.let { "${if (it > 0) "+" else ""}${it.roundToInt()}%" } ?: "--")

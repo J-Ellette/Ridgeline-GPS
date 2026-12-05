@@ -111,6 +111,8 @@ fun TrailScreen(
     onOpenRoute: (String) -> Unit = {},
     /** Generate a Hike from the trail's start (Session 17B). */
     onGenerateHike: (com.jamesellette.trailmaster.core.model.GeoPoint) -> Unit = {},
+    /** Start hike (Session 20A): the trail is being followed; open the Record tab to start recording. */
+    onStartHike: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: TrailViewModel = hiltViewModel(),
 ) {
@@ -137,7 +139,7 @@ fun TrailScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.align(Alignment.Center).padding(Spacing.xl),
                 )
-                is TrailState.Loaded -> TrailPage(s.trail, viewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute, onGenerateHike)
+                is TrailState.Loaded -> TrailPage(s.trail, viewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute, onGenerateHike, onStartHike)
             }
         }
     }
@@ -152,6 +154,7 @@ private fun TrailPage(
     onFlyover: (Trail) -> Unit,
     onOpenRoute: (String) -> Unit,
     onGenerateHike: (com.jamesellette.trailmaster.core.model.GeoPoint) -> Unit,
+    onStartHike: () -> Unit,
 ) {
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     val profile by viewModel.profile.collectAsStateWithLifecycle()
@@ -178,6 +181,16 @@ private fun TrailPage(
             )
         }
         item { Header(trail) }
+        item {
+            com.jamesellette.trailmaster.feature.map.StartHikeButton(
+                target = com.jamesellette.trailmaster.core.model.FollowTarget(com.jamesellette.trailmaster.core.model.FollowKind.TRAIL, trail.id, trail.name),
+                line = trail.geometry,
+                where = viewModel.startHike::where,
+                begin = viewModel.startHike::begin,
+                onStarted = onStartHike,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+            )
+        }
         if (partOf.isNotEmpty()) {
             item {
                 Column(Modifier.padding(horizontal = Spacing.l)) {

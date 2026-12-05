@@ -11,6 +11,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -90,19 +94,26 @@ internal fun HealthCompatibilityTable(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(Modifier.fillMaxWidth()) {
-            Text("", Modifier.weight(1f))
-            listOf(R.string.health_col_workouts, R.string.health_col_heart, R.string.health_col_steps, R.string.health_col_routes, R.string.health_col_reads).forEach {
-                Text(stringResource(it), Modifier.width(COLUMN).padding(horizontal = 2.dp), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+        // Side by side only when there's room for the names beside the five columns; on a phone each
+        // app's name gets its own line, with its marks under the column headings.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val wide = maxWidth >= NAME_COLUMN + COLUMN * 5
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Row(Modifier.fillMaxWidth()) {
+                    if (wide) Spacer(Modifier.weight(1f))
+                    listOf(R.string.health_col_workouts, R.string.health_col_heart, R.string.health_col_steps, R.string.health_col_routes, R.string.health_col_reads).forEach {
+                        Text(stringResource(it), markModifier(wide).padding(horizontal = 2.dp), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                    }
+                }
+                HealthCompatibility.APPS.forEach { app -> AppRow(app, wide) }
             }
         }
-        HealthCompatibility.APPS.forEach { app -> AppRow(app) }
         Text(stringResource(R.string.health_table_key), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun AppRow(app: HealthApp) {
+private fun AppRow(app: HealthApp, wide: Boolean) {
     val yes = stringResource(R.string.health_yes)
     val no = stringResource(R.string.health_no)
     val unknown = stringResource(R.string.health_unknown)
@@ -111,13 +122,29 @@ private fun AppRow(app: HealthApp) {
     val values = listOf(app.workouts, app.heartRate, app.steps, app.routes, app.readsOurHikes)
     // Read out as "Samsung Health: workouts yes, heart rate yes, ..." rather than symbols.
     val spoken = app.name + ": " + columns.zip(values).joinToString(", ") { (c, v) -> "$c " + when (v) { Support.YES -> yes; Support.NO -> no; Support.NOT_CONFIRMED -> unknown } }
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = spoken }, verticalAlignment = Alignment.CenterVertically) {
-        Text(app.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        values.forEach { s -> Text(mark(s), Modifier.width(COLUMN), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
+    val marks: @Composable RowScope.() -> Unit = {
+        values.forEach { s -> Text(mark(s), markModifier(wide), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
+    }
+    if (wide) {
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = spoken }, verticalAlignment = Alignment.CenterVertically) {
+            Text(app.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            marks()
+        }
+    } else {
+        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = spoken }.padding(top = Spacing.xs)) {
+            Text(app.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth(), content = marks)
+        }
     }
 }
 
+/** A mark column: a fixed width beside the names, or an even share of a phone's width under them. */
+private fun RowScope.markModifier(wide: Boolean): Modifier = if (wide) Modifier.width(COLUMN) else Modifier.weight(1f)
+
 private val COLUMN = 56.dp
+
+/** The narrowest the app names get when they sit beside the columns. */
+private val NAME_COLUMN = 140.dp
 
 private fun mark(s: Support) = when (s) {
     Support.YES -> "✓"

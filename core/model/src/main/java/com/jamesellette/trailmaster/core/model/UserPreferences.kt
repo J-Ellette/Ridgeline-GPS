@@ -39,6 +39,10 @@ data class UserPreferences(
     val heartRateStrap: PairedSensor? = null,
     /** For heart-rate zones (Session 19B); null until the user enters it. Kept on the phone. */
     val maxHeartRate: Int? = null,
+    /** What's being followed (Session 20A); null when nothing is. Kept so it survives a restart. */
+    val following: FollowTarget? = null,
+    /** Off-route alerts (Session 20A). */
+    val offRoute: OffRouteSettings = OffRouteSettings(),
 )
 
 /** A Bluetooth sensor the user paired: its address and the name it advertised. */

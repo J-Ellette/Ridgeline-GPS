@@ -268,6 +268,11 @@ class TrailMapController internal constructor() {
         map.easeCamera(CameraUpdateFactory.newLatLngZoom(LatLng(point.latitude, point.longitude), map.cameraPosition.zoom + steps), 500)
     }
 
+    /** Follow mode's line and the dashed way back to it (Session 20A). */
+    internal fun setFollowGeoJson(json: String) {
+        style?.getSourceAs<GeoJsonSource>(MapStyle.FOLLOW_SOURCE)?.setGeoJson(json)
+    }
+
     internal fun setMarkersGeoJson(json: String) {
         style?.getSourceAs<GeoJsonSource>(MapStyle.MARKER_SOURCE)?.setGeoJson(json)
     }

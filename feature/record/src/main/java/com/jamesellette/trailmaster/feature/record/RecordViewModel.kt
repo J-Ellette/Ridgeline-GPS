@@ -6,6 +6,27 @@
  */
 package com.jamesellette.trailmaster.feature.record
 
+import android.content.Context
+import com.jamesellette.trailmaster.core.data.library.LibraryRepository
+import com.jamesellette.trailmaster.core.data.navigation.FollowLine
+import com.jamesellette.trailmaster.core.data.navigation.LastPosition
+import com.jamesellette.trailmaster.core.data.navigation.RouteFollower
+import com.jamesellette.trailmaster.core.data.navigation.TimedPosition
+import com.jamesellette.trailmaster.core.data.repository.PoiRepository
+import com.jamesellette.trailmaster.core.data.repository.RouteRepository
+import com.jamesellette.trailmaster.core.data.repository.TrailRepository
+import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.FollowKind
+import com.jamesellette.trailmaster.core.model.FollowTarget
+import com.jamesellette.trailmaster.core.model.Guidance
+import com.jamesellette.trailmaster.core.model.NamedPoint
+import com.jamesellette.trailmaster.core.model.PoiCategory
+import com.jamesellette.trailmaster.core.model.SavedList
+import com.jamesellette.trailmaster.core.model.distanceMeters
+import com.jamesellette.trailmaster.feature.map.terrain.TrailElevation
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.recording.Recorder
@@ -41,11 +62,96 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class RecordViewModel @Inject constructor(
     private val recorder: Recorder,
-    recordings: RecordingRepository,
+    private val recordings: RecordingRepository,
     private val preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
     strap: HeartRateStrap,
+    private val follower: RouteFollower,
+    private val lastPosition: LastPosition,
+    routes: RouteRepository,
+    trails: TrailRepository,
+    library: LibraryRepository,
+    private val pois: PoiRepository,
+    @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
+    // --- Follow mode (Session 20A) ---
+
+    /** What's being followed, if anything (also before the recording starts: "Start hike"). */
+    val following: StateFlow<FollowTarget?> = follower.target
+
+    /** The followed line, for the map. */
+    val followLine: StateFlow<FollowLine?> = follower.line
+
+    val guidance: StateFlow<Guidance?> = follower.guidance
+
+    /** Saved routes and trails, to pick one to follow. */
+    val followChoices: StateFlow<List<FollowTarget>> = combine(
+        routes.observeRoutes(),
+        trails.observeSavedTrails(SavedList.WISHLIST),
+        trails.observeSavedTrails(SavedList.DONE),
+    ) { r, wish, done ->
+        r.sortedByDescending { it.updatedAt }.map { FollowTarget(FollowKind.ROUTE, it.id.toString(), it.name) } +
+            (wish + done).distinctBy { it.id }.map { FollowTarget(FollowKind.TRAIL, it.id, it.name) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Places to head for: this hike's markers, saved places, the followed line's waypoints. */
+    val pointChoices: StateFlow<List<NamedPoint>> = combine(
+        recorder.state.map { (it as? RecorderState.Active)?.recordingId }.distinctUntilChanged()
+            .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else recordings.observeMarkers(id) },
+        library.observePlaces(),
+        follower.line,
+    ) { markers, places, line ->
+        markers.map { NamedPoint(it.label, it.point) } +
+            line?.waypoints.orEmpty() +
+            places.sortedByDescending { it.createdAt }.map { NamedPoint(it.name, it.point) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val _nearby = MutableStateFlow<List<Pair<NamedPoint, Double>>>(emptyList())
+
+    /** Water, camps, shelters and trailheads near where you are, nearest first, for "Go to a point". */
+    val nearbyPoints: StateFlow<List<Pair<NamedPoint, Double>>> = _nearby.asStateFlow()
+
+    fun loadNearby() {
+        viewModelScope.launch {
+            val here = lastPosition.latest()?.point ?: return@launch
+            val d = NEARBY_DEGREES
+            val area = BoundingBox((here.latitude - d).coerceAtLeast(-90.0), (here.longitude - d).coerceAtLeast(-180.0), (here.latitude + d).coerceAtMost(90.0), (here.longitude + d).coerceAtMost(180.0))
+            _nearby.value = runCatching { pois.poisInArea(area, NEARBY_CATEGORIES, limit = 300).first() }.getOrDefault(emptyList())
+                .map { poi -> NamedPoint(poi.name.ifBlank { context.getString(categoryName(poi.category)) }, poi.point) to distanceMeters(here, poi.point) }
+                .sortedBy { it.second }
+                .take(NEARBY_LIMIT)
+        }
+    }
+
+    fun follow(target: FollowTarget) {
+        viewModelScope.launch { follower.follow(target) }
+    }
+
+    fun stopFollowing() {
+        viewModelScope.launch { follower.stop() }
+    }
+
+    fun returnToStart(name: String) {
+        val active = recorder.state.value as? RecorderState.Active ?: return
+        viewModelScope.launch { follower.returnToStart(active.recordingId, name) }
+    }
+
+    fun goTo(point: NamedPoint) = follow(FollowTarget(FollowKind.POINT, "", point.name, point = point.point))
+
+    /** The best position the phone has, for "Share my position". */
+    suspend fun lastPosition(): TimedPosition? = lastPosition.latest()
+
+    init {
+        // The line's elevation, measured on the phone, makes the time to finish allow for the climbs.
+        viewModelScope.launch {
+            follower.line.collectLatest { line ->
+                if (line == null || line.points.size < 2) return@collectLatest
+                val profile = runCatching { TrailElevation.profile(context, line.points) }.getOrNull()
+                follower.setProfile(line, profile)
+            }
+        }
+    }
+
     val state: StateFlow<RecorderState> = recorder.state
 
     /** The recording just stopped, to open its page. */
@@ -141,5 +247,27 @@ class RecordViewModel @Inject constructor(
 
     fun batteryPromptDone() {
         viewModelScope.launch { preferences.setBatteryPromptShown() }
+    }
+
+    private companion object {
+        /** About 3 km around. */
+        const val NEARBY_DEGREES = 0.03
+        const val NEARBY_LIMIT = 12
+        val NEARBY_CATEGORIES = setOf(
+            PoiCategory.DRINKING_WATER, PoiCategory.SPRING, PoiCategory.BACKCOUNTRY_CAMPSITE, PoiCategory.SHELTER,
+            PoiCategory.TRAILHEAD_PARKING, PoiCategory.RANGER_STATION, PoiCategory.FIRE_LOOKOUT, PoiCategory.PEAK,
+        )
+
+        fun categoryName(c: PoiCategory): Int = when (c) {
+            PoiCategory.DRINKING_WATER -> R.string.follow_poi_water
+            PoiCategory.SPRING -> R.string.follow_poi_spring
+            PoiCategory.BACKCOUNTRY_CAMPSITE -> R.string.follow_poi_campsite
+            PoiCategory.SHELTER -> R.string.follow_poi_shelter
+            PoiCategory.TRAILHEAD_PARKING -> R.string.follow_poi_trailhead
+            PoiCategory.RANGER_STATION -> R.string.follow_poi_ranger
+            PoiCategory.FIRE_LOOKOUT -> R.string.follow_poi_lookout
+            PoiCategory.PEAK -> R.string.follow_poi_peak
+            else -> R.string.follow_poi_place
+        }
     }
 }

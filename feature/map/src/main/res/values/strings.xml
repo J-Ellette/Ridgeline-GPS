@@ -265,4 +265,15 @@
     <string name="poi_generate_hike">Loop from here</string>
     <string name="explore_route_at_mile">Mile %1$s</string>
     <string name="poi_group_around_town">Around town</string>
+    <!-- Session 20A: Start hike on trail and route pages -->
+    <string name="start_hike">Start hike</string>
+    <string name="start_hike_away_title">You\'re not at the start</string>
+    <string name="start_hike_on_line">You\'re %1$s from the start, beside the line %2$s along it.</string>
+    <string name="start_hike_away">You\'re %1$s from the start.</string>
+    <string name="start_hike_here">Start from here</string>
+    <string name="start_hike_reversed">Walk it from this end</string>
+    <string name="start_hike_directions">Directions to the start</string>
+    <string name="start_hike_anyway">Start anyway</string>
+    <string name="start_hike_cancel">Cancel</string>
+    <string name="start_hike_no_maps">No maps app to give directions</string>
 </resources>

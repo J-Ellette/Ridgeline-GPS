@@ -238,11 +238,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLabel(
     }
 }
 
-private class CompassReading(val magneticHeading: Double?, val needsCalibration: Boolean, val available: Boolean)
+internal class CompassReading(val magneticHeading: Double?, val needsCalibration: Boolean, val available: Boolean)
 
 /** The phone's magnetic heading, smoothed, from the rotation-vector sensor (falling back to the geomagnetic one). */
 @Composable
-private fun rememberCompassReading(context: Context): CompassReading {
+internal fun rememberCompassReading(context: Context): CompassReading {
     var heading by remember { mutableStateOf<Double?>(null) }
     var lowAccuracy by remember { mutableStateOf(false) }
     val manager = remember { context.getSystemService(SensorManager::class.java) }

@@ -85,6 +85,8 @@ fun LibraryItemScreen(
     onEdit: (Long) -> Unit = {},
     /** Opens another route's page (a duplicate just made). */
     onOpenRoute: (Long) -> Unit = {},
+    /** Start hike (Session 20A): this is being followed; open the Record tab to start recording. */
+    onStartHike: () -> Unit = {},
     viewModel: LibraryItemViewModel = hiltViewModel(),
 ) {
     val profile by viewModel.profile.collectAsStateWithLifecycle()
@@ -161,6 +163,13 @@ fun LibraryItemScreen(
                     )
                     Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                         Text(it.name, style = MaterialTheme.typography.headlineSmall)
+                        com.jamesellette.trailmaster.feature.map.StartHikeButton(
+                            target = viewModel.followTarget(it.name),
+                            line = it.lines.flatten(),
+                            where = viewModel.startHike::where,
+                            begin = viewModel.startHike::begin,
+                            onStarted = onStartHike,
+                        )
                         it.start?.let { start ->
                             Text(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withZone(ZoneId.systemDefault()).format(start), style = MaterialTheme.typography.bodyMedium)
                         }

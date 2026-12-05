@@ -13,4 +13,14 @@
     <string name="widget_description">Start, pause and stop a recording, with its distance and time</string>
     <string name="tile_label">Record hike</string>
     <string name="tile_idle">Tap to start</string>
+    <!-- Session 20A: follow mode's alerts -->
+    <string name="nav_channel">Off-route alerts</string>
+    <string name="nav_channel_description">When you leave the route you\'re following, and when you\'re back on it</string>
+    <string name="nav_off_route_title">Off route</string>
+    <string name="nav_off_route_body">%1$s from %2$s. The line is %3$s.</string>
+    <string name="nav_off_route_body_plain">%1$s from %2$s.</string>
+    <string name="nav_back_on_route_title">Back on route</string>
+    <string name="nav_back_on_route_body">Following %1$s again.</string>
+    <string name="nav_summary_left">%1$s left</string>
+    <string name="nav_summary_off">%1$s off route</string>
 </resources>

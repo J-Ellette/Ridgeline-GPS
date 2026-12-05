@@ -39,7 +39,12 @@ Our Sentry project is set not to store IP addresses. Sentry deletes reports afte
 
 ## Location
 
-The app uses your location only on your device: to show where you are on the map and to record hikes you choose to record. Your location is not sent to us, to Sentry or to anyone else.
+The app uses your location only on your device: to show where you are on the map, to record hikes you choose to record, and to guide you along a route you choose to follow (including off-route alerts). Your location is not sent to us, to Sentry or to anyone else.
+
+Two features hand your location or a place to another app, and only when you tap them:
+
+- **Share my position** opens Android's share sheet with your current or last known coordinates, the time and a map link. You choose which app, and who, gets it.
+- **Directions to the start** opens your maps app (such as Google Maps) with the trail or route's starting point, so it can give you directions there. That app's own privacy policy then applies.
 
 ## Health Connect
 

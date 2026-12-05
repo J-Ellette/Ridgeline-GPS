@@ -44,6 +44,10 @@ internal object MapStyle {
     const val EDIT_LEG_LAYER = "edit-legs-line"
     const val EDIT_POINT_LAYER = "edit-points-circle"
     const val EDIT_POINT_LABEL_LAYER = "edit-points-label"
+    /** Follow mode (Session 20A): the line being followed, under the recorded track, and a dashed line back to it. */
+    const val FOLLOW_SOURCE = "follow"
+    const val FOLLOW_LAYER = "follow-line"
+    const val FOLLOW_COLOR = "#1E88E5"
     const val DEM_SOURCE = "terrain-dem"
     const val ROUTE_SOURCE = "route"
     const val CONTOUR_SOURCE = "contours"
@@ -82,6 +86,8 @@ internal object MapStyle {
         pois: Boolean = false,
         /** Add the route editor's legs and waypoints (Session 15). */
         editor: Boolean = false,
+        /** Add follow mode's line (Session 20A). */
+        follow: Boolean = false,
     ): String {
         fun visibility(layer: MapLayer) =
             if (selection != null && (layer.id == selection.baseId || layer.id in selection.overlayIds)) "visible" else "none"
@@ -128,6 +134,7 @@ internal object MapStyle {
             if (terrain) {
                 add(""""$ROUTE_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             }
+            if (follow) add(""""$FOLLOW_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             if (editor) {
                 add(""""$EDIT_LEG_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
                 add(""""$EDIT_POINT_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
@@ -155,6 +162,7 @@ internal object MapStyle {
                     }
                 }
             }
+            if (follow) addAll(followLayers())
             // A feature may give its own halo (white under steepness colours, so yellow doesn't read as a band).
             add(trailLayer(SELECTED_HALO_LAYER, SELECTED_SOURCE, "[\"coalesce\", [\"get\", \"halo\"], \"$SELECTED_HALO_COLOR\"]", "8, 8, 14, 16, 18, 24", "visible", opacity = 0.8))
             add(trailLayer(SELECTED_LAYER, SELECTED_SOURCE, """["get", "color"]""", "8, 3, 14, 6, 18, 10", "visible"))
@@ -255,6 +263,31 @@ internal object MapStyle {
           "layout": { "text-field": ["get", "n"], "text-font": ["${OutdoorsStyle.FONT_BOLD}"], "text-size": 11,
                       "text-allow-overlap": true, "text-ignore-placement": true },
           "paint": { "text-color": ["case", ["get", "warn"], "#FFFFFF", ["get", "end"], "#FFFFFF", "#263238"] }
+        }
+        """.trimIndent(),
+    )
+
+    /** The followed line with a white casing; a feature with `dash` (the way back to the line) is dashed and thin. */
+    private fun followLayers() = listOf(
+        """
+        {
+          "id": "$FOLLOW_LAYER-casing", "type": "line", "source": "$FOLLOW_SOURCE", "filter": ["!", ["has", "dash"]],
+          "layout": { "line-join": "round", "line-cap": "round" },
+          "paint": { "line-color": "#FFFFFF", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4, 14, 9, 18, 14] }
+        }
+        """.trimIndent(),
+        """
+        {
+          "id": "$FOLLOW_LAYER", "type": "line", "source": "$FOLLOW_SOURCE", "filter": ["!", ["has", "dash"]],
+          "layout": { "line-join": "round", "line-cap": "round" },
+          "paint": { "line-color": "$FOLLOW_COLOR", "line-opacity": 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 14, 5, 18, 9] }
+        }
+        """.trimIndent(),
+        """
+        {
+          "id": "$FOLLOW_LAYER-dash", "type": "line", "source": "$FOLLOW_SOURCE", "filter": ["has", "dash"],
+          "layout": { "line-cap": "butt" },
+          "paint": { "line-color": "#C62828", "line-width": 3, "line-dasharray": [2, 1.5] }
         }
         """.trimIndent(),
     )

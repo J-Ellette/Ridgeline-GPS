@@ -66,6 +66,10 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setBodyWeight(kg) }
     }
 
+    fun setOffRoute(settings: com.jamesellette.trailmaster.core.model.OffRouteSettings) {
+        viewModelScope.launch { preferencesRepository.setOffRouteSettings(settings) }
+    }
+
     fun setMaxHeartRate(bpm: Int?) {
         viewModelScope.launch { preferencesRepository.setMaxHeartRate(bpm) }
     }

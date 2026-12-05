@@ -123,9 +123,18 @@ class LibraryItemViewModel @Inject constructor(
     private val healthHikes: com.jamesellette.trailmaster.core.integration.health.HealthConnectHikes,
     private val recordingRepo: com.jamesellette.trailmaster.core.data.repository.RecordingRepository,
     private val integrations: com.jamesellette.trailmaster.core.integration.IntegrationManager,
+    /** "Start hike" (Session 20A). */
+    val startHike: com.jamesellette.trailmaster.core.data.navigation.StartHike,
 ) : ViewModel() {
     private val kind = LibraryKind.valueOf(checkNotNull(savedState.get<String>(KIND_KEY)))
     private val id = checkNotNull(savedState.get<Long>(ID_KEY))
+
+    /** What "Start hike" follows: this route, or this recording's track (an imported GPX, a past hike). */
+    fun followTarget(name: String) = com.jamesellette.trailmaster.core.model.FollowTarget(
+        if (kind == LibraryKind.ROUTE) com.jamesellette.trailmaster.core.model.FollowKind.ROUTE else com.jamesellette.trailmaster.core.model.FollowKind.RECORDING,
+        id.toString(),
+        name,
+    )
 
     /** A recording with the apps hikes are sent to (Session 19B: Strava): sent, sending, or not yet. */
     val sends: StateFlow<List<com.jamesellette.trailmaster.core.integration.HikeSend>> =

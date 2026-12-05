@@ -18,6 +18,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.PairedSensor
+import com.jamesellette.trailmaster.core.model.FollowKind
+import com.jamesellette.trailmaster.core.model.FollowTarget
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.OffRouteSettings
 import com.jamesellette.trailmaster.core.model.PoiGroup
 import com.jamesellette.trailmaster.core.model.ThemeMode
 import com.jamesellette.trailmaster.core.model.UnitSystem
@@ -58,6 +62,11 @@ interface UserPreferencesRepository {
     suspend fun setHeartRateStrap(sensor: PairedSensor?)
 
     suspend fun setMaxHeartRate(bpm: Int?)
+
+    /** Starts following [target] (Session 20A), or with null stops. */
+    suspend fun setFollowing(target: FollowTarget?)
+
+    suspend fun setOffRouteSettings(settings: OffRouteSettings)
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -84,6 +93,14 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 healthConnectRoutes = prefs[HEALTH_CONNECT_ROUTES] ?: false,
                 heartRateStrap = prefs[HR_STRAP_ADDRESS]?.let { PairedSensor(it, prefs[HR_STRAP_NAME].orEmpty()) },
                 maxHeartRate = prefs[MAX_HEART_RATE]?.takeIf { it > 0 },
+                following = prefs.following(),
+                offRoute = OffRouteSettings(
+                    enabled = prefs[OFF_ROUTE_ON] ?: true,
+                    distanceMeters = prefs[OFF_ROUTE_DISTANCE]?.takeIf { it > 0 } ?: OffRouteSettings.DEFAULT_DISTANCE,
+                    delaySeconds = prefs[OFF_ROUTE_DELAY]?.takeIf { it > 0 } ?: OffRouteSettings.DEFAULT_DELAY,
+                    sound = prefs[OFF_ROUTE_SOUND] ?: true,
+                    vibrate = prefs[OFF_ROUTE_VIBRATE] ?: true,
+                ),
             )
         }
         .distinctUntilChanged()
@@ -162,7 +179,55 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         dataStore.edit { if (bpm == null || bpm <= 0) it.remove(MAX_HEART_RATE) else it[MAX_HEART_RATE] = bpm }
     }
 
+    override suspend fun setFollowing(target: FollowTarget?) {
+        dataStore.edit {
+            listOf(FOLLOW_KIND, FOLLOW_ID, FOLLOW_NAME).forEach { k -> it.remove(k) }
+            listOf(FOLLOW_LAT, FOLLOW_LON).forEach { k -> it.remove(k) }
+            it.remove(FOLLOW_REVERSED)
+            if (target != null) {
+                it[FOLLOW_KIND] = target.kind.name
+                it[FOLLOW_ID] = target.id
+                it[FOLLOW_NAME] = target.name
+                it[FOLLOW_REVERSED] = target.reversed
+                target.point?.let { p ->
+                    it[FOLLOW_LAT] = p.latitude
+                    it[FOLLOW_LON] = p.longitude
+                }
+            }
+        }
+    }
+
+    override suspend fun setOffRouteSettings(settings: OffRouteSettings) {
+        dataStore.edit {
+            it[OFF_ROUTE_ON] = settings.enabled
+            it[OFF_ROUTE_DISTANCE] = settings.distanceMeters
+            it[OFF_ROUTE_DELAY] = settings.delaySeconds
+            it[OFF_ROUTE_SOUND] = settings.sound
+            it[OFF_ROUTE_VIBRATE] = settings.vibrate
+        }
+    }
+
     private companion object {
+        val FOLLOW_KIND = stringPreferencesKey("follow_kind")
+        val FOLLOW_ID = stringPreferencesKey("follow_id")
+        val FOLLOW_NAME = stringPreferencesKey("follow_name")
+        val FOLLOW_REVERSED = booleanPreferencesKey("follow_reversed")
+        val FOLLOW_LAT = doublePreferencesKey("follow_lat")
+        val FOLLOW_LON = doublePreferencesKey("follow_lon")
+        val OFF_ROUTE_ON = booleanPreferencesKey("off_route_on")
+        val OFF_ROUTE_DISTANCE = intPreferencesKey("off_route_distance_m")
+        val OFF_ROUTE_DELAY = intPreferencesKey("off_route_delay_s")
+        val OFF_ROUTE_SOUND = booleanPreferencesKey("off_route_sound")
+        val OFF_ROUTE_VIBRATE = booleanPreferencesKey("off_route_vibrate")
+
+        /** The followed target; an unknown kind (from a future version) or a broken point means none. */
+        fun Preferences.following(): FollowTarget? {
+            val kind = this[FOLLOW_KIND]?.let { k -> FollowKind.entries.firstOrNull { it.name == k } } ?: return null
+            val point = this[FOLLOW_LAT]?.let { lat -> this[FOLLOW_LON]?.let { lon -> runCatching { GeoPoint(lat, lon) }.getOrNull() } }
+            if (kind == FollowKind.POINT && point == null) return null
+            return FollowTarget(kind, this[FOLLOW_ID].orEmpty(), this[FOLLOW_NAME].orEmpty(), this[FOLLOW_REVERSED] ?: false, point)
+        }
+
         val HR_STRAP_ADDRESS = stringPreferencesKey("hr_strap_address")
         val HR_STRAP_NAME = stringPreferencesKey("hr_strap_name")
         val MAX_HEART_RATE = intPreferencesKey("max_heart_rate")

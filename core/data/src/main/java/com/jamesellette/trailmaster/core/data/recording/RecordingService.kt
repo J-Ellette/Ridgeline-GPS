@@ -9,6 +9,8 @@ package com.jamesellette.trailmaster.core.data.recording
 import com.jamesellette.trailmaster.core.data.R
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.data.sensors.HeartRateStrap
+import com.jamesellette.trailmaster.core.data.navigation.RouteFollower
+import com.jamesellette.trailmaster.core.model.UnitFormatter
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
@@ -65,6 +67,7 @@ class RecordingService : Service() {
     @Inject lateinit var recorder: Recorder
     @Inject lateinit var preferences: UserPreferencesRepository
     @Inject lateinit var strap: HeartRateStrap
+    @Inject lateinit var follower: RouteFollower
 
     /** The user's units for the notification, the widget and the tile (Session 18B). */
     @Volatile private var units = UnitSystem.IMPERIAL
@@ -201,6 +204,8 @@ class RecordingService : Service() {
             preferences.preferences.collectLatest { units = it.unitSystem }
         }
         scope.launch { strap.readings.collect { recorder.onHeartRate(it.bpm) } }
+        // Follow mode (Session 20A): each position checks progress and off-route, with the screen off too.
+        scope.launch { recorder.state.collect { state -> (state as? RecorderState.Active)?.let { follower.onRecorder(it) } } }
         scope.launch {
             // Redrawn only when what they show changes (the distance to a tenth, the minute, pause),
             // not on every fix. The widget and the tile follow along (Session 18B), Idle included.
@@ -216,11 +221,21 @@ class RecordingService : Service() {
         while (scope.isActive) {
             delay(TICK_MS)
             recorder.tick()
+            // Standing still off route sends no new state, but the off-route delay still runs out.
+            (recorder.state.value as? RecorderState.Active)?.let { follower.onRecorder(it) }
         }
     }
 
     private fun summary(active: RecorderState.Active): String =
-        RecordingControls.summary(this, active, units) + (active.stats.accuracyMeters?.let { " · ±${it.roundToInt()} m" } ?: "")
+        RecordingControls.summary(this, active, units) + (active.stats.accuracyMeters?.let { " · ±${it.roundToInt()} m" } ?: "") + guidanceLine()
+
+    /** Following a route (Session 20A): what's left, or how far off it, to a tenth. */
+    private fun guidanceLine(): String {
+        val g = follower.guidance.value ?: return ""
+        val formatter = UnitFormatter(units)
+        return "\n" + if (g.offRoute) getString(R.string.nav_summary_off, formatter.distance(g.offMeters).toString())
+        else getString(R.string.nav_summary_left, formatter.distance(g.remainingMeters).toString())
+    }
 
     private fun goForeground(notification: Notification) {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
@@ -241,6 +256,7 @@ class RecordingService : Service() {
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentTitle("Ridgeline GPS")
             .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openPending)

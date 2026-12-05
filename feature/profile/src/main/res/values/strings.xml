@@ -99,4 +99,18 @@
         <item quantity="one">Sending %1$d hike…</item>
         <item quantity="other">Sending %1$d hikes…</item>
     </plurals>
+    <!-- Session 20A: off-route alerts -->
+    <string name="settings_off_route">Off-route alerts</string>
+    <string name="settings_off_route_off">Off</string>
+    <string name="settings_off_route_summary">More than %1$s off the route for %2$d s</string>
+    <string name="settings_off_route_on">Alert when I leave the route</string>
+    <string name="settings_off_route_distance">How far off</string>
+    <string name="settings_off_route_delay">For how long</string>
+    <string name="settings_seconds">%1$d s</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_off_route_sound">Sound</string>
+    <string name="settings_off_route_vibrate">Vibrate</string>
+    <string name="settings_off_route_hint">A wider distance and a longer time mean fewer false alarms where the GPS wanders, under trees or in canyons. Alerts are silent in Do Not Disturb.</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_cancel">Cancel</string>
 </resources>

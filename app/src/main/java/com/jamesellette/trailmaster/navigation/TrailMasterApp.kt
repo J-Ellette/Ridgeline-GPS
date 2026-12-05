@@ -6,6 +6,9 @@
  */
 package com.jamesellette.trailmaster.navigation
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.jamesellette.trailmaster.feature.planner.GenerateHikeScreen
 import com.jamesellette.trailmaster.feature.planner.RouteEditorScreen
 import com.jamesellette.trailmaster.feature.profile.ConnectedAppsScreen
@@ -75,6 +78,12 @@ fun TrailMasterApp(
         navController.navigate(ImportRoute(uri))
         onIncomingFileHandled()
     }
+    // Start hike on a trail or route page (Session 20A): the Record tab starts the recording, as from the widget.
+    var startHike by rememberSaveable { mutableStateOf(false) }
+    val onStartHike = {
+        startHike = true
+        navController.navigateToTab(TopLevelDestination.entries.first { it.route == RecordRoute })
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
@@ -134,6 +143,7 @@ fun TrailMasterApp(
                         navController.navigate(Terrain3DRoute(center.latitude, center.longitude, TRAIL_FLYOVER_ZOOM, 0.0, trail.id))
                     },
                     onOpenRoute = { navController.navigate(RoutePageRoute(it)) },
+                    onStartHike = onStartHike,
                 )
             }
             composable<RoutePageRoute> {
@@ -193,6 +203,7 @@ fun TrailMasterApp(
                     onDownload = { navController.navigate(OfflineNewRoute) },
                     onEdit = { navController.navigate(RouteEditorRoute(it)) },
                     onOpenRoute = { navController.navigate(LibraryItemRoute("ROUTE", it)) },
+                    onStartHike = onStartHike,
                 )
             }
             composable<RouteEditorRoute> {
@@ -210,8 +221,11 @@ fun TrailMasterApp(
                 RecordScreen(
                     onOpenRecording = { id -> navController.navigate(LibraryItemRoute("RECORDING", id)) },
                     onOpenCompass = { navController.navigate(CompassRoute) },
-                    startRequested = startRecord,
-                    onStartHandled = onStartRecordHandled,
+                    startRequested = startRecord || startHike,
+                    onStartHandled = {
+                        startHike = false
+                        onStartRecordHandled()
+                    },
                 )
             }
             composable<CompassRoute> { CompassScreen(onBack = { navController.popBackStack() }) }

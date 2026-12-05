@@ -75,6 +75,8 @@ class TrailViewModel @Inject constructor(
     entitlements: EntitlementRepository,
     @param:ApplicationContext private val context: Context,
     private val exports: Exports,
+    /** "Start hike" (Session 20A). */
+    val startHike: com.jamesellette.trailmaster.core.data.navigation.StartHike,
 ) : ViewModel() {
     val trailId: String = checkNotNull(savedState.get<String>(TRAIL_ID_KEY)) { "TrailViewModel needs a trailId" }
 

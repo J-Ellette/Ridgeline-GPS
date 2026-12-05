@@ -35,6 +35,12 @@ fun RecordingMap(
     modifier: Modifier = Modifier,
     /** Field markers dropped so far (Session 18B), as labelled pins. */
     markers: List<Pair<GeoPoint, String>> = emptyList(),
+    /** The line being followed (Session 20A). */
+    followLine: List<GeoPoint> = emptyList(),
+    /** Off route or heading for a point: a dashed line from the position to where to go. */
+    wayTo: GeoPoint? = null,
+    /** A point being headed for, as a labelled pin. */
+    target: Pair<GeoPoint, String>? = null,
 ) {
     val controller = rememberTrailMapController()
     val style = controller.style
@@ -46,6 +52,7 @@ fun RecordingMap(
         layers = remember(registeredUserMaps) { MapLayers.all },
         units = TrailTheme.units.unitSystem,
         palette = OutdoorsPalette.of(appearance.dark, appearance.highContrast),
+        follow = true,
     )
     val initialCamera = remember { position?.let { CameraSnapshot(it.latitude, it.longitude, 15.0) } }
 
@@ -56,14 +63,17 @@ fun RecordingMap(
     LaunchedEffect(segments, style) {
         if (style != null) controller.setSelectedGeoJson(trackGeoJson(segments))
     }
-    LaunchedEffect(position, quality, markers, style) {
+    LaunchedEffect(followLine, wayTo, position, style) {
+        if (style != null) controller.setFollowGeoJson(followGeoJson(followLine, position?.let { p -> wayTo?.let { p to it } }))
+    }
+    LaunchedEffect(position, quality, markers, target, style) {
         if (style == null) return@LaunchedEffect
         val color = when (quality) {
             FixQuality.GOOD -> GOOD_COLOR
             FixQuality.POOR -> POOR_COLOR
             FixQuality.NONE -> NONE_COLOR
         }
-        controller.setMarkersGeoJson(recordingMarkersGeoJson(markers, position, color))
+        controller.setMarkersGeoJson(recordingMarkersGeoJson(markers, position, color, target))
         if (follow && position != null) controller.showPoint(position, controller.snapshot()?.zoom?.coerceAtLeast(13.0) ?: 15.0)
     }
 
@@ -89,13 +99,24 @@ internal fun trackGeoJson(segments: List<List<GeoPoint>>): String {
 }
 
 /** Field markers in purple with their labels, then the position on top. */
-internal fun recordingMarkersGeoJson(markers: List<Pair<GeoPoint, String>>, position: GeoPoint?, positionColor: String): String {
+internal fun recordingMarkersGeoJson(markers: List<Pair<GeoPoint, String>>, position: GeoPoint?, positionColor: String, target: Pair<GeoPoint, String>? = null): String {
     fun point(p: GeoPoint, properties: String) =
         """{"type":"Feature","properties":{$properties},"geometry":{"type":"Point","coordinates":[${p.longitude},${p.latitude}]}}"""
     val features = markers.map { (p, label) -> point(p, """"color":"$FIELD_MARKER_COLOR","label":${jsonString(label)}""") } +
+        listOfNotNull(target?.let { (p, label) -> point(p, """"color":"${MapStyle.FOLLOW_COLOR}","label":${jsonString(label)}""") }) +
         listOfNotNull(position?.let { point(it, """"color":"$positionColor"""") })
     return """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
 }
 
 /** Field markers' colour (Session 18B), apart from the track and the position. */
 const val FIELD_MARKER_COLOR = "#6A1B9A"
+
+/** The followed line, and a dashed line from the position to where to go ([way]: from, to). */
+internal fun followGeoJson(line: List<GeoPoint>, way: Pair<GeoPoint, GeoPoint>?): String {
+    fun coords(points: List<GeoPoint>) = points.joinToString(",") { "[${it.longitude},${it.latitude}]" }
+    val features = buildList {
+        if (line.size >= 2) add("""{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[${coords(line)}]}}""")
+        way?.let { (a, b) -> add("""{"type":"Feature","properties":{"dash":true},"geometry":{"type":"LineString","coordinates":[${coords(listOf(a, b))}]}}""") }
+    }
+    return """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
+}

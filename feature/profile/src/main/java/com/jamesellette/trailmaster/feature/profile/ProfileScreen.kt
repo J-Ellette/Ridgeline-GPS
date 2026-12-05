@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.profile
 
+import com.jamesellette.trailmaster.core.model.OffRouteSettings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,6 +70,7 @@ fun ProfileScreen(
         onNorthReference = viewModel::setNorthReference,
         onBodyWeight = viewModel::setBodyWeight,
         onMaxHeartRate = viewModel::setMaxHeartRate,
+        onOffRoute = viewModel::setOffRoute,
         onConnectedApps = onConnectedApps,
         modifier = modifier,
     )
@@ -85,8 +87,10 @@ internal fun ProfileContent(
     onNorthReference: (NorthReference) -> Unit = {},
     onBodyWeight: (Double?) -> Unit = {},
     onMaxHeartRate: (Int?) -> Unit = {},
+    onOffRoute: (OffRouteSettings) -> Unit = {},
     onConnectedApps: () -> Unit = {},
 ) {
+    var editingOffRoute by rememberSaveable { mutableStateOf(false) }
     var editingWeight by rememberSaveable { mutableStateOf(false) }
     var editingMaxHr by rememberSaveable { mutableStateOf(false) }
     val units = TrailTheme.units
@@ -196,6 +200,10 @@ internal fun ProfileContent(
         }
         HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
 
+        // Session 20A: follow mode's alerts.
+        OffRouteRow(state.preferences.offRoute, onClick = { editingOffRoute = true })
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
+
         SectionHeader(stringResource(R.string.settings_theme))
         Column(Modifier.selectableGroup()) {
             OptionRow(stringResource(R.string.settings_theme_system), state.preferences.themeMode == ThemeMode.SYSTEM) {
@@ -257,6 +265,9 @@ internal fun ProfileContent(
             onSave = onBodyWeight,
             onDismiss = { editingWeight = false },
         )
+    }
+    if (editingOffRoute) {
+        OffRouteDialog(state.preferences.offRoute, onSave = onOffRoute, onDismiss = { editingOffRoute = false })
     }
     if (editingMaxHr) {
         MaxHeartRateDialog(bpm = state.preferences.maxHeartRate, onSave = onMaxHeartRate, onDismiss = { editingMaxHr = false })

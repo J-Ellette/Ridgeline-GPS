@@ -53,6 +53,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 18B. Field tools | ✅ Done (Dec 4, 2026), emulator-verified (compass direction needs a phone) | Field markers while recording (Water dry, Car parked, Check on return or a note), saved at once, shown on the live map and the recording's page, exported as GPX waypoints (Room v15); coordinates in decimal, DMS, UTM or MGRS everywhere they show, tap to copy (checked against PROJ and GeoTrans); a compass with true or magnetic north from the World Magnetic Model; a home-screen widget and a quick-settings tile to start, pause and stop. APK: `dist\session-18b-debug.apk`. |
 | 19A. Health Connect and activity files | ✅ Done (Dec 4, 2026), emulator-verified (watch data needs a phone) | Hikes go to Health Connect as hiking workouts with distance, climb, estimated calories and (opt-in) the route; a watch's heart rate and steps come back onto the hike; other apps' walks, hikes and runs import as recordings; permissions asked only when switched on, with a rationale screen; a which-apps-share-what table; FIT and TCX export of recordings (checked with fitdecode and Garmin's schema); body weight for calories; privacy policy and Play data safety notes. Room v16. Bluetooth heart-rate straps, the Physical panel and Strava move to 19B. APK: `dist\session-19a-debug.apk`. |
 | 19B. Heart-rate straps, the Physical panel and Strava | ✅ Done (Dec 4, 2026), emulator-verified with a pretend strap and a local Strava fake; a real strap, the deployed sign-in service and real Strava need the owner's setup and phone | Bluetooth heart-rate straps (standard Heart Rate Service) paired in Connected apps, live on the Record tab and saved on each point; a Physical panel (heart rate, zone, average and max, calories, steps, cadence, resting time, effort); max heart rate on Profile; the phone's step counter; Strava: sign in through our sign-in service (Cloudflare Worker, not yet deployed), each finished hike uploaded once as FIT through the sync queue, "Send to Strava" and "View on Strava" on the hike page, everything from Strava deleted on disconnect. Room v17. APK: `dist\session-19b-debug.apk`. |
+| 20A. Follow a route and off-route alerts | ✅ Done (Dec 4, 2026), emulator-verified in flight mode; the arrow's direction and the alerts in a pocket need a phone | Start hike on trail, route and recording pages (join the line where you are, walk it from the other end, or directions to the start); follow mode on the Record tab with what's left, time to finish, ETA and the next waypoint; off-route and back-on-route alerts (distance and time set on Profile, sound and vibration, screen off) with an arrow and a dashed line back to the line; back to start; go to a point (markers, places, nearby POIs, typed coordinates); share my position. APK: `dist\session-20a-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -459,7 +460,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 **Deferred:**
 
 - **"Download this trail":** the button on trail pages comes with Session 12.
-- **Downloaded areas on the map:** outlining them waits for the readiness check (Session 20).
+- **Downloaded areas on the map:** outlining them waits for the readiness check (Session 20B).
 - **Resizable frame:** the area frame is fixed; you move and zoom the map to fit. A frame with drag handles can come later if it's wanted.
 - **Storage overview** (total space used, delete all) and automatic monthly update reminders.
 
@@ -1245,7 +1246,7 @@ Split from Session 16 (Dec 3, 2026); the difficult-section warnings are Session 
 
 Split from Session 16 (Dec 3, 2026). **Status: ✅ Done (Dec 3, 2026), emulator-verified.**
 
-- [x] **Difficult-section warnings** (idea, Dec 2): flag passages that may be beyond a hiker before they set off: scrambles and alpine paths (OSM `sac_scale` T3 and up), via ferratas, faint paths (`trail_visibility`), very steep grades and stream crossings; marked on the line and listed with distances. Repeating them ahead of time during navigation is Session 20's.
+- [x] **Difficult-section warnings** (idea, Dec 2): flag passages that may be beyond a hiker before they set off: scrambles and alpine paths (OSM `sac_scale` T3 and up), via ferratas, faint paths (`trail_visibility`), very steep grades and stream crossings; marked on the line and listed with distances. Repeating them ahead of time during navigation is Session 20B's.
 - [x] **Where the tags come from:** BRouter records each way's tags on the routed track (`MessageData.wayKeyValues`, in detail mode). Its lookup table has `sac_scale`, `highway=via_ferrata`, `ford` and `trail_visibility`, so all four come from the routed legs. They're saved per leg (Room v13).
 - [x] **Very steep grades** come from the Session 16A profile (over 30% for 50 m or more). **Stream crossings** come from the crossing POIs (Session 13) within 25 m of the line.
 
@@ -1482,7 +1483,7 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 - [x] **Battery optimisation:** prompt once for the exemption, with a clear reason, before the first recording
 - [x] **Recording recovery:** process death and reboot tested separately; saved points survive, the app offers to resume or finish, and the gap shows in the track
 - [x] When the GPS fix becomes unreliable (poor accuracy, no fix), show it on the map and in the dashboard instead of drawing a confident position
-- [ ] Moved to Session 20 (they need a route to follow): distance remaining, time to finish and ETA
+- [x] Moved to Session 20 (they need a route to follow): distance remaining, time to finish and ETA. *Done in Session 20A.*
 
 **Delivers:** the Record tab.
 **Done when:** a 3-hour walk with the screen off records a clean track and uses a reasonable amount of battery (aim under ~15%). *Needs a real phone; also test on Samsung, Xiaomi and OnePlus, which can kill background services.*
@@ -1707,37 +1708,89 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
   - the Play data safety answers (`docs/play-data-safety.md`)
   - If debug and release builds are on one phone, both handle `ridgelinegps://` links, and Android asks which.
 
-### Session 20: Follow a route and off-route alerts
+### Session 20A: Follow a route and off-route alerts
 
-**Goal:** stay on line without staring at the screen.
+**Goal:** stay on line without staring at the screen. **Status: ✅ Done (Dec 4, 2026), emulator-verified in flight mode. Check the arrow's direction and the alerts with the phone in a pocket on the S26 Ultra.**
 
-- [ ] Follow mode: progress along a planned route, distance remaining, next waypoint, ETA
-- [ ] Distance remaining, time to finish and ETA on the Record tab's Navigation panel (moved from Session 18A)
-- [ ] **Start hike button** (added Dec 3): on trail pages (Session 12A) and saved route pages, one tap starts recording (Session 18) and follow mode on that trail or route.
+Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the readiness check, junction cues, the profile ahead, the battery-saving screen, spoken cues and grids.
+
+- [x] Follow mode: progress along a planned route, distance remaining, next waypoint, ETA
+- [x] Distance remaining, time to finish and ETA on the Record tab's Navigation panel (moved from Session 18A)
+- [x] **Start hike button** (added Dec 3): on trail pages (Session 12A) and saved route pages, one tap starts recording (Session 18) and follow mode on that trail or route.
   - If you're away from the trail's start, offer to start from the nearest point on it, or to get directions to the trailhead.
-  - Runs the offline readiness check first; a missing download is a warning, never a blocker.
-- [ ] Off-route alert when you are more than X m from the line for Y seconds (user-settable), with vibration and sound
-- [ ] "Back on route" alert and a bearing arrow back to the line
-- [ ] Return to start: guidance back along your own recorded track
-- [ ] Trailhead approach: driving/walking directions to the start via an external maps intent
-- [ ] Offline readiness check before starting a route, and again whenever a planned route is edited (Session 15):
+  - *The offline readiness check before starting is Session 20B's.*
+- [x] Off-route alert when you are more than X m from the line for Y seconds (user-settable), with vibration and sound
+- [x] "Back on route" alert and a bearing arrow back to the line
+- [x] Return to start: guidance back along your own recorded track
+- [x] Trailhead approach: driving/walking directions to the start via an external maps intent
+- [x] **Last known position:** a one-tap copy/share of your current or last known coordinates (in the chosen format) with its time, for emergencies, since SOS-style features are deferred
+- [x] **Go to a point** (added Dec 2): a bearing and distance arrow to a waypoint, a POI or typed coordinates, for off-trail travel. *Typed coordinates in decimal degrees and degrees-minutes(-seconds); UTM and MGRS entry come with 20B's grids.*
+
+**Delivers:** guided hiking.
+**Done when:** walking 100 m off a test route triggers an alert within the set time, in flight mode. *Passed on the emulator: with 50 m and 30 s, the alert came about 30 s after the walk passed 50 m off the line, in flight mode, and "Back on route" came on returning.*
+
+**Build notes:**
+
+- **Following (`core:model` Following.kt, unit-tested):**
+  - `LineTracker` finds where you are along the line. It searches near the last match first, going forward, so the way out and the way back of an out-and-back (or a loop that touches itself) aren't confused. It jumps elsewhere on the line only when that's clearly nearer: a shortcut, or starting part-way.
+  - A near-tie counts only when it's the same spot on the ground reached at a different distance along. A first version also counted other points about as far away, which far off a line sent the arrow to the last matched point instead of straight back (seen on the emulator; now a test).
+  - `OffRouteMonitor`: off after more than the set distance for the set time. Back on after 5 s within 60% of the distance, so walking the edge of the corridor doesn't set it off again and again. Fixes vaguer than the distance are skipped.
+  - `TimeTable`: time on the move to the end, from the line's elevation profile (Tobler, as the route pages use) or flat without one. After 800 m it's scaled to the hiker's own moving pace (0.5× to 2×).
+  - The next waypoint is the next named place within 150 m of the line: a route's named waypoints, a recording's markers, or a trail's water, camps, shelters, trailheads, peaks and viewpoints. The finish comes last.
+- **`RouteFollower` (core:data):**
+  - The target (a route, trail, recording, the way back, or a point) is kept in the preferences, so it survives the app being killed. Resuming an interrupted recording carries on following (checked on the emulator).
+  - The recording service hands it every position, and every 5 s while standing still, so the off-route time runs out even with no new fixes.
+  - Following ends when the recording does.
+  - The elevation profile for the time estimate is measured on the phone once the line loads (the same tiles as the route pages; offline where downloaded).
+- **Alerts (`NavigationAlerts`):**
+  - A heads-up notification on its own "Off-route alerts" channel: "Off route: 244 ft from Follow test. The line is 304° NW."
+  - Sound and vibration are played by the app, so they follow the Profile settings rather than the channel's. Off route is three long buzzes; back on route is two short ones. Sound respects Do Not Disturb.
+  - "Back on route" clears itself after 20 s. The recording notification adds "0.3 mi left" or "250 ft off route".
+- **Record tab:**
+  - In the Navigation panel: Follow a route (saved routes, and trails on the Wishlist or Done list), Back to start, Go to a point.
+  - While following, a card with progress, Left, Done, To finish, ETA and the next waypoint. Off route, the card turns red with an arrow that turns with the phone (the compass, in the chosen north), and the map shows a dashed red line back to the nearest point. The followed line is drawn in blue under the track.
+  - **Go to a point:** this hike's markers, the followed line's waypoints, saved places, water, camps, shelters and trailheads within about 3 km, or typed coordinates (`CoordinateParser`, unit-tested).
+  - **Share my position:** the current or last known position (the recording's, else the phone's newest last known location, else where the last recording ended), with its time and accuracy, in the chosen format and in decimal, and a map link. It's plain text, so it can go by SMS without data.
+  - Before recording starts, "Ready to follow …" shows, with "Don't follow it".
+- **Start hike (trail pages, route pages and recording pages, so an imported GPX track can be followed):**
+  - Within 300 m of the start, it starts at once.
+  - Beside the line but not at its start: "Start from here", and on a line that isn't a loop and nearer its far end, "Walk it from this end".
+  - Farther away: "Directions to the start" (Google Maps' directions link, or any maps app through `geo:`) or "Start anyway".
+  - Then the Record tab starts recording, permissions and all, as the widget's Start does. While already recording, it just changes what's followed.
+- **Profile:** Off-route alerts: on or off, 25, 50, 100 or 200 m (80, 160, 330 or 660 ft), 10 s, 30 s, 1 min or 2 min, sound, vibrate. The default is 50 m for 30 s.
+- **Also (Dec 4, from the owner's report):** the Health Connect "Which apps share what" table squeezed app names into a column two letters wide on a phone. Each app's name now has its own line, with its marks under the column headings; side by side only where there's room.
+- **Checked on the emulator (flight mode on):**
+  - Start hike on a test route at its start; from 1.4 mi away (directions opened Google Maps at the start); part-way along, walking it from the far end.
+  - Following: Done, Left, To finish, ETA and Next.
+  - Walking 100 m off: the alert about 30 s after passing 50 m, with the arrow, the dashed line and the bearing; walking back: "Back on route".
+  - After a reinstall killed the recording: resumed and still following.
+  - Go to a point from typed degrees and minutes (N40 0.21 W105 16.74); back to start (226 ft left after 70 m); the share sheet; the Profile settings; Start hike on Bluebell Hiking Trail's page, with a trail POI as the next stop; stopping the recording ended following.
+  - **Tests:** all unit tests pass (303).
+- **Emulator note:** after long sessions the emulator sometimes leaves Android's launch splash over the app, so screenshots come out blank while the app is running underneath. A restart clears it, and it's not the app. The emulator restarts from its saved snapshot, so the debug app and test data need installing again afterwards.
+- **Still to check on the S26 Ultra:** that the arrow points the right way (the emulator's compass is simulated), and that the alerts are heard and felt with the phone in a pocket and the screen off.
+
+### Session 20B: Readiness check, cues and grids
+
+**Goal:** know before you go that everything works offline, and be told about turns without looking.
+
+- [ ] Offline readiness check before starting a route (and Start hike), and again whenever a planned route is edited (Session 15):
   - shows whether the route corridor has downloaded maps (Session 8), elevation for 3D and slope (Session 7), routing data (Session 15's trail network) and POIs (Session 13)
   - highlights uncovered sections on the map, including gaps an edit has introduced, with a one-tap "download the missing parts"
   - shows when cached forecasts and alerts (Session 21) and closures and hazards (Session 23) were last fetched
-  - an item that doesn't exist yet (e.g. routing data before Session 15) shows as "not applicable", never as green
+  - an item that doesn't exist yet (e.g. weather before Session 21) shows as "not applicable", never as green
+  - a missing download is a warning, never a blocker
 - [ ] Junction cues: show the next meaningful fork on the route, the distance to it and the expected turn, using the downloaded trail network (Sessions 10 and 15).
   - Only for routes fully matched to the network; where matching is uncertain, fade the cue out rather than guess (a wrong cue is worse than none).
   - Filter trivial junctions (short spurs, viewpoints, social trails) so cues stay meaningful.
   - The wrist vibration comes in Session 24.
+- [ ] Difficult sections ahead (Session 16B's warnings) repeated while navigating, before you reach them
 - [ ] **Elevation profile while navigating** (idea, Dec 2): the profile of what's ahead, with your position on it, shown by default on foot
 - [ ] **Battery-saving screen** (idea, Dec 2): during navigation the screen turns off on straight stretches and wakes before a junction cue, a difficult section or an off-route alert
-- [ ] **Last known position:** a one-tap copy/share of your current or last known coordinates (in the chosen format) with its time, for emergencies, since SOS-style features are deferred
 - [ ] **Spoken cues** (added Dec 2): optional voice for junctions, off-route and back-on-route ("fork in 200 feet, keep left"), for when the phone is in a pocket; works offline with the phone's own text-to-speech
-- [ ] **Go to a point** (added Dec 2): a bearing and distance arrow to a waypoint, a POI or typed coordinates, for off-trail travel
-- [ ] **Grid overlays and coordinate entry** (added Dec 2): UTM/USNG (MGRS) grid lines on the map and coordinates in those formats, as search-and-rescue teams use; enter coordinates in any format to jump to them
+- [ ] **Grid overlays and coordinate entry** (added Dec 2): UTM/USNG (MGRS) grid lines on the map and coordinates in those formats, as search-and-rescue teams use; enter coordinates in any format to jump to them (20A reads decimal and degrees-minutes-seconds)
 
-**Delivers:** guided hiking.
-**Done when:** walking 100 m off a test route triggers an alert within the set time, in flight mode.
+**Delivers:** confidence before setting off, and turns announced.
+**Done when:** a route with a gap in its downloads shows the gap before starting and downloads it in one tap; on a test route the next junction's cue appears and is spoken before reaching it, in flight mode.
 
 ### Session 21: Weather and environment
 
@@ -1832,7 +1885,7 @@ By the end of Phase 5 you can record a full day on the hill with the phone in yo
 
 - [ ] A First aid screen reachable in one tap from the map and the recording screen
 - [ ] Call emergency services: 911 in the US (and the right number when the app reaches other countries), using the phone's dialer
-- [ ] Your coordinates, large and in the chosen format, with one-tap share or copy (from Session 20's last known position)
+- [ ] Your coordinates, large and in the chosen format, with one-tap share or copy (from Session 20A's last known position)
 - [ ] The nearest help: hospitals, urgent care, ranger stations and search-and-rescue bases (POI kinds added to Session 13's pipeline), with distance, directions and "call"
 - [ ] Offline instructions for assessing someone and for common emergencies: bleeding, fractures and sprains, burns, hypothermia, heat illness, altitude sickness, allergic reactions, snake bites, choking, low blood sugar, seizures, and CPR
   - the text must come from a licensed or public-domain source suitable for a commercial app, or be written for the app, and be reviewed by a qualified medical professional before release
@@ -1854,7 +1907,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Heart rate from the watch through Wear OS Health Services (Samsung Galaxy Watch, Google Pixel Watch) while recording
 - [ ] Small offline map on the watch for the active route (pushed from the phone over the Data Layer)
 - [ ] Watch face complication: distance remaining or time to next waypoint
-- [ ] Junction cue vibration (Session 20) with the turn direction on screen, and a "drop marker" button for quick field markers (Session 18)
+- [ ] Junction cue vibration (Session 20B) with the turn direction on screen, and a "drop marker" button for quick field markers (Session 18)
 
 **Delivers:** a Wear OS app paired with the phone app.
 **Done when:** you can start a hike from a Galaxy Watch, see its heart rate on the phone, and get an off-route buzz on the watch with the phone screen off.
@@ -1906,7 +1959,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Three real field tests: a short loop, a full day in a no-signal area, an overnight (multi-day) trip
 - [ ] Integration checks on a real hike: Health Connect and Samsung Health, Strava upload, Bluetooth chest strap, watch heart rate. Import GPX files from at least three other apps.
 - [ ] Fix-list from field notes; retest offline flows end to end in flight mode
-- [ ] Flight-mode acceptance check: before each field test, the offline readiness check (Session 20) must show the route fully covered, and the hike must then need nothing that it reported as missing
+- [ ] Flight-mode acceptance check: before each field test, the offline readiness check (Session 20B) must show the route fully covered, and the hike must then need nothing that it reported as missing
 - [ ] Run the instrumented tests in CI on an emulator (GitHub's Linux runners support it)
 - [ ] **Security review** before release: the 3D WebView (page lock-down, bridge), the tile proxy and interceptors, the backend and its access rules
 - [ ] **Upgrade test:** install an older release with saved recordings and offline downloads, upgrade, and check nothing is lost
