@@ -70,6 +70,10 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setOffRouteSettings(settings) }
     }
 
+    fun setNavigation(settings: com.jamesellette.trailmaster.core.model.NavigationSettings) {
+        viewModelScope.launch { preferencesRepository.setNavigationSettings(settings) }
+    }
+
     fun setMaxHeartRate(bpm: Int?) {
         viewModelScope.launch { preferencesRepository.setMaxHeartRate(bpm) }
     }

@@ -97,7 +97,7 @@ object OfflinePlanner {
     fun plan(spec: OfflineRegionSpec): OfflinePlan {
         val sources = buildList {
             spec.layerIds.mapNotNull { MapLayers.byId(it) }
-                .filter { it.offlineAllowed && it.bands.isNotEmpty() && it.id != MapLayers.SLOPE.id }
+                .filter { it.offlineAllowed && it.bands.isNotEmpty() && !MapLayers.drawnOnPhone(it) }
                 .sortedBy { MapLayers.all.indexOf(it) }
                 .forEach { layer ->
                     layer.bands.forEach { band ->

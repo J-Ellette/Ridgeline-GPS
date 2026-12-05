@@ -152,7 +152,7 @@ fun Terrain3DScreen(
             route = route,
             controller = controller,
             speed = speed,
-            credits = (selection.layers.map { it.attribution } + MapLayers.TERRAIN_ATTRIBUTION).distinct(),
+            credits = (selection.layers.filter { it.id != MapLayers.GRID.id }.map { it.attribution } + MapLayers.TERRAIN_ATTRIBUTION).distinct(),
             onSample = viewModel::loadSample,
             onOpenGpx = { openGpx.launch(GPX_TYPES) },
             onClose = viewModel::clearRoute,

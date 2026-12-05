@@ -113,6 +113,6 @@ class NewDownloadViewModel @Inject constructor(
         private const val MAX_NAME = 60
 
         /** Tile layers that may be stored offline. Slope is shaded from elevation, so it's offered as part of that. */
-        val offerableLayers = MapLayers.all.filter { it.bands.isNotEmpty() && it.offlineAllowed && it != MapLayers.SLOPE }
+        val offerableLayers = MapLayers.all.filter { it.bands.isNotEmpty() && it.offlineAllowed && !MapLayers.drawnOnPhone(it) }
     }
 }

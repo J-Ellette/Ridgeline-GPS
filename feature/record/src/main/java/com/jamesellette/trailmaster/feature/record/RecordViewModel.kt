@@ -10,7 +10,13 @@ import android.content.Context
 import com.jamesellette.trailmaster.core.data.library.LibraryRepository
 import com.jamesellette.trailmaster.core.data.navigation.FollowLine
 import com.jamesellette.trailmaster.core.data.navigation.LastPosition
+import com.jamesellette.trailmaster.core.data.navigation.NavigationAlerts
 import com.jamesellette.trailmaster.core.data.navigation.RouteFollower
+import com.jamesellette.trailmaster.core.model.Announcement
+import com.jamesellette.trailmaster.core.model.Announcer
+import com.jamesellette.trailmaster.core.model.ElevationProfile
+import com.jamesellette.trailmaster.core.model.NavigationSettings
+import com.jamesellette.trailmaster.core.model.UnitFormatter
 import com.jamesellette.trailmaster.core.data.navigation.TimedPosition
 import com.jamesellette.trailmaster.core.data.repository.PoiRepository
 import com.jamesellette.trailmaster.core.data.repository.RouteRepository
@@ -67,6 +73,7 @@ class RecordViewModel @Inject constructor(
     entitlements: EntitlementRepository,
     strap: HeartRateStrap,
     private val follower: RouteFollower,
+    private val alerts: NavigationAlerts,
     private val lastPosition: LastPosition,
     routes: RouteRepository,
     trails: TrailRepository,
@@ -83,6 +90,30 @@ class RecordViewModel @Inject constructor(
     val followLine: StateFlow<FollowLine?> = follower.line
 
     val guidance: StateFlow<Guidance?> = follower.guidance
+
+    /** The followed line's elevation, for the profile ahead (Session 20B). */
+    val profileAhead: StateFlow<ElevationProfile?> = follower.profileFlow
+
+    /** Turn cues, spoken cues and the battery-saving screen (Session 20B). */
+    val navigation: StateFlow<NavigationSettings> = preferences.preferences.map { it.navigation }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NavigationSettings())
+
+    /** "Fork in 200 ft, keep left." for the next cue, as the notification words it. */
+    fun cueWords(g: Guidance, units: UnitFormatter): String? {
+        val cue = g.cue ?: return null
+        val meters = g.cueMeters ?: return null
+        // At the junction itself it's "Bear right.", not "Fork in 0 ft, bear right."
+        return alerts.words(Announcement.Junction(cue, meters, soon = meters > Announcer.NOW_METERS), units, spoken = false)
+    }
+
+    /** "Ford ahead in 0.3 mi." for the next difficult section. */
+    fun sectionWords(g: Guidance, units: UnitFormatter): String? {
+        val w = g.section ?: return null
+        return alerts.words(Announcement.Section(w, g.sectionMeters ?: 0.0), units, spoken = false)
+    }
+
+    /** "Ford", "Scramble, grade T3": the section being walked. */
+    fun sectionName(g: Guidance): String? = g.section?.let(alerts::hazardName)
 
     /** Saved routes and trails, to pick one to follow. */
     val followChoices: StateFlow<List<FollowTarget>> = combine(

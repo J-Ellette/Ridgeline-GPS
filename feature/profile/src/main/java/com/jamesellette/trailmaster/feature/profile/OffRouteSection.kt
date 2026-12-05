@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import com.jamesellette.trailmaster.core.model.NavigationSettings
 import com.jamesellette.trailmaster.core.model.OffRouteSettings
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import kotlin.math.roundToInt
@@ -113,10 +114,25 @@ internal fun OffRouteDialog(settings: OffRouteSettings, onSave: (OffRouteSetting
     )
 }
 
+const val NAV_CUES_TAG = "profile:nav:cues"
+const val NAV_SPOKEN_TAG = "profile:nav:spoken"
+const val NAV_SAVING_TAG = "profile:nav:saving-screen"
+
+/** Turn cues, spoken cues and the battery-saving screen while following (Session 20B). */
 @Composable
-private fun SwitchLine(label: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+internal fun NavigationSettingsRows(settings: NavigationSettings, onChange: (NavigationSettings) -> Unit) {
+    Column(Modifier.padding(horizontal = Spacing.l)) {
+        SwitchLine(stringResource(R.string.settings_nav_cues), settings.turnCues, tag = NAV_CUES_TAG) { onChange(settings.copy(turnCues = it)) }
+        SwitchLine(stringResource(R.string.settings_nav_spoken), settings.spoken && settings.turnCues, enabled = settings.turnCues, tag = NAV_SPOKEN_TAG) { onChange(settings.copy(spoken = it)) }
+        SwitchLine(stringResource(R.string.settings_nav_saving), settings.batterySavingScreen, tag = NAV_SAVING_TAG) { onChange(settings.copy(batterySavingScreen = it)) }
+        Text(stringResource(R.string.settings_nav_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun SwitchLine(label: String, checked: Boolean, enabled: Boolean = true, tag: String? = null, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = TouchTarget.large).toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        Modifier.fillMaxWidth().then(if (tag != null) Modifier.testTag(tag) else Modifier).heightIn(min = TouchTarget.large).toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

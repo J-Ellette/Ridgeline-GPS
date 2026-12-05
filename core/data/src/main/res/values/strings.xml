@@ -23,4 +23,48 @@
     <string name="nav_back_on_route_body">Following %1$s again.</string>
     <string name="nav_summary_left">%1$s left</string>
     <string name="nav_summary_off">%1$s off route</string>
+    <!-- "Keep left in 200 ft", after the distance left in the recording notification. -->
+    <string name="nav_summary_cue">%1$s in %2$s</string>
+    <!-- Session 20B: junction cues and difficult sections ahead, shown and spoken. -->
+    <string name="nav_cue_channel">Turn cues</string>
+    <string name="nav_cue_channel_description">The next fork or turn on the route you\'re following, and difficult sections ahead</string>
+    <string name="nav_turn_straight">go straight on</string>
+    <string name="nav_turn_slight_left">bear left</string>
+    <string name="nav_turn_left">turn left</string>
+    <string name="nav_turn_sharp_left">turn sharp left</string>
+    <string name="nav_turn_slight_right">bear right</string>
+    <string name="nav_turn_right">turn right</string>
+    <string name="nav_turn_sharp_right">turn sharp right</string>
+    <string name="nav_turn_keep_left">keep left</string>
+    <string name="nav_turn_keep_right">keep right</string>
+    <string name="nav_turn_u_turn">turn back sharply</string>
+    <!-- "Fork in 200 feet, keep left." -->
+    <string name="nav_cue_fork_soon">Fork in %1$s, %2$s.</string>
+    <string name="nav_cue_junction_soon">Junction in %1$s, %2$s.</string>
+    <!-- "Keep left." at the junction itself; the argument is a turn phrase above. -->
+    <string name="nav_cue_now">%1$s.</string>
+    <string name="nav_cue_title_fork">Fork ahead</string>
+    <string name="nav_cue_title_junction">Junction ahead</string>
+    <!-- "Scramble ahead in 300 feet." -->
+    <string name="nav_section_soon">%1$s ahead in %2$s.</string>
+    <string name="nav_section_title">Difficult section ahead</string>
+    <string name="nav_hazard_scramble">Scramble</string>
+    <string name="nav_hazard_scramble_grade">Scramble, grade T%1$d</string>
+    <string name="nav_hazard_via_ferrata">Via ferrata</string>
+    <string name="nav_hazard_faint">Faint path</string>
+    <string name="nav_hazard_ford">Ford</string>
+    <string name="nav_hazard_steep">Very steep stretch</string>
+    <string name="nav_hazard_crossing">Stream crossing</string>
+    <!-- Spoken: "Off route. The line is 250 feet to the northwest." -->
+    <string name="nav_said_off_route">Off route. The line is %1$s to the %2$s.</string>
+    <string name="nav_said_off_route_plain">Off route.</string>
+    <string name="nav_said_back_on_route">Back on route.</string>
+    <string name="nav_dir_n">north</string>
+    <string name="nav_dir_ne">northeast</string>
+    <string name="nav_dir_e">east</string>
+    <string name="nav_dir_se">southeast</string>
+    <string name="nav_dir_s">south</string>
+    <string name="nav_dir_sw">southwest</string>
+    <string name="nav_dir_w">west</string>
+    <string name="nav_dir_nw">northwest</string>
 </resources>

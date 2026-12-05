@@ -51,4 +51,56 @@ class CoordinateParserTest {
         assertNull(CoordinateParser.parse("40 75 N 105 W"))
         assertNull(CoordinateParser.parse("12"))
     }
+
+    @Test
+    fun utmAndMgrs() {
+        // Boulder, as the app shows it in each format (Session 18B).
+        check("13T 476915 4429457", 40.015, -105.2705)
+        check("13T 476915mE 4429457mN", 40.015, -105.2705)
+        check("13T DE 76915 29457", 40.015, -105.2705)
+        check("13tde7691529457", 40.015, -105.2705)
+        // USNG to 100 m: the middle of the 100 m square.
+        val coarse = CoordinateParser.parse("13T DE 769 294")!!
+        assertEquals(40.015, coarse.latitude, 0.001)
+        assertEquals(-105.2705, coarse.longitude, 0.001)
+    }
+
+    @Test
+    fun gridRoundTripsEverywhere() {
+        val places = listOf(
+            GeoPoint(40.015, -105.2705), GeoPoint(-33.865, 151.21), GeoPoint(61.2, -149.9), GeoPoint(19.6, -155.5),
+            GeoPoint(-54.8, -68.3), GeoPoint(0.2, 36.8), GeoPoint(-0.2, -78.5), GeoPoint(78.2, 15.6), GeoPoint(47.6, -122.33),
+        )
+        for (p in places) {
+            for (format in listOf(CoordinateFormat.UTM, CoordinateFormat.MGRS)) {
+                val text = Coordinates.format(p, format)
+                val back = CoordinateParser.parse(text)
+                assertNotNull(text, back)
+                // Shown to the metre (floored), read back to the middle of that metre.
+                assertEquals(text, 0.0, distanceMeters(p, back!!), 2.0)
+            }
+        }
+    }
+
+    @Test
+    fun utmInverseIsExact() {
+        for (lat in listOf(-79.0, -45.0, -1.0, 1.0, 33.0, 64.0, 83.0)) {
+            for (lonOff in listOf(-3.0, -1.5, 0.0, 2.9)) {
+                val p = GeoPoint(lat, -105.0 + lonOff)
+                val u = Coordinates.utmInZone(p, 13)!!
+                val back = Coordinates.fromUtm(13, lat >= 0, u.easting, u.northing)
+                assertEquals("$lat $lonOff", 0.0, distanceMeters(p, back), 0.01)
+            }
+        }
+    }
+
+    @Test
+    fun badGridReferencesAreRefused() {
+        assertNull(CoordinateParser.parse("13T DE 7688 293"))
+        assertNull(CoordinateParser.parse("61T DE 76887 29365"))
+        assertNull(CoordinateParser.parse("13I DE 1 1"))
+        // DE in band C is nowhere near band C.
+        assertNull(CoordinateParser.parse("13C DE 76887 29365"))
+        assertNull(CoordinateParser.parse("13T 4768 4429365"))
+    }
 }

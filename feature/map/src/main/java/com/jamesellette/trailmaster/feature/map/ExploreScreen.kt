@@ -366,7 +366,7 @@ fun ExploreScreen(
                     ScaleBar(metersPerPixel = controller.metersPerPixel, unitSystem = TrailTheme.units.unitSystem)
                     layers?.let { selection ->
                         AttributionLine(
-                            credits = selection.layers.map { it.attribution }.distinct(),
+                            credits = selection.layers.filter { it.id != MapLayers.GRID.id }.map { it.attribution }.distinct(),
                             onClick = { showAttribution = true },
                             modifier = Modifier.testTag(ATTRIBUTION_BUTTON_TAG),
                         )

@@ -48,6 +48,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -279,6 +281,11 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
     val guidance by viewModel.guidance.collectAsStateWithLifecycle()
     var confirmStop by rememberSaveable { mutableStateOf(false) }
     var markerSheet by rememberSaveable { mutableStateOf(false) }
+    val navigation by viewModel.navigation.collectAsStateWithLifecycle()
+    // Session 20B: following a line, the screen stays on; with the battery-saving screen, only near a cue,
+    // a difficult section or an off-route alert (the phone wakes it for those), and it times out between.
+    val g = guidance
+    KeepScreenOn(g != null && !s.paused && !g.arrived && (!navigation.batterySavingScreen || g.attention))
     Column(Modifier.fillMaxSize()) {
         RecordingMap(
             segments = segments,
@@ -422,3 +429,12 @@ private fun hasLocation(context: Context) =
 private fun ignoresBatteryOptimisation(context: Context): Boolean =
     context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
 
+/** Holds the screen on while [on]; lets it time out again otherwise. */
+@Composable
+private fun KeepScreenOn(on: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, on) {
+        view.keepScreenOn = on
+        onDispose { view.keepScreenOn = false }
+    }
+}

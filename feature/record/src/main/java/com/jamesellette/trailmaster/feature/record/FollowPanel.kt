@@ -108,15 +108,16 @@ internal fun FollowSection(s: RecorderState.Active, viewModel: RecordViewModel, 
         }
     } else {
         // The guidance belongs to this target once it's been worked out from a position.
-        FollowCard(target, guidance?.takeIf { it.target == target || target.kind == FollowKind.RETURN }, north, onStop = viewModel::stopFollowing)
+        FollowCard(target, guidance?.takeIf { it.target == target || target.kind == FollowKind.RETURN }, north, viewModel, onStop = viewModel::stopFollowing)
     }
     if (picking) FollowPicker(viewModel, onDismiss = { picking = false })
     if (goingTo) GoToPicker(viewModel, onDismiss = { goingTo = false })
 }
 
 @Composable
-private fun FollowCard(target: FollowTarget, g: Guidance?, north: NorthReference, onStop: () -> Unit) {
+private fun FollowCard(target: FollowTarget, g: Guidance?, north: NorthReference, viewModel: RecordViewModel, onStop: () -> Unit) {
     val units = TrailTheme.units
+    val profile by viewModel.profileAhead.collectAsStateWithLifecycle()
     val off = g?.offRoute == true
     Card(
         Modifier.fillMaxWidth().testTag(FOLLOW_CARD_TAG),
@@ -142,6 +143,11 @@ private fun FollowCard(target: FollowTarget, g: Guidance?, north: NorthReference
                     off -> OffRoute(g, north)
                     target.kind == FollowKind.POINT -> PointerTo(g, north)
                 }
+                // Session 20B: the next junction and difficult section, while on the line.
+                if (!off && !g.arrived && target.kind != FollowKind.POINT) {
+                    CueRow(g, viewModel)
+                    SectionRow(g, viewModel)
+                }
                 LinearProgressIndicator(progress = { g.progress }, modifier = Modifier.fillMaxWidth())
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -157,6 +163,9 @@ private fun FollowCard(target: FollowTarget, g: Guidance?, north: NorthReference
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
+                // The elevation ahead, by default (Session 20B).
+                val p = profile
+                if (p != null && target.kind != FollowKind.POINT && !g.arrived) ProfileAhead(p, g.alongMeters)
             }
             TextButton(onClick = onStop, modifier = Modifier.testTag(FOLLOW_STOP_TAG)) { Text(stringResource(R.string.follow_stop)) }
         }

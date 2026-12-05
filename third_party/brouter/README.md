@@ -8,9 +8,11 @@ by Arndt Brenschede and contributors, MIT licence (`LICENSE`, which must ship wi
   `brouter-expressions` and `brouter-util`, unchanged, and from `misc/profiles2` the `hiking-mountain.brf`
   profile and `lookups.dat` (in `src/main/resources/brouter/`).
 - **Not here:** the server, the map creator and the Android app.
-- **Our one addition:** `src/main/java/btools/router/WayTags.java` (Session 16B) reads the way tags BRouter
-  records on a found track, for the route planner's difficult-section warnings. Keep it when updating.
+- **Our additions:** `src/main/java/btools/router/WayTags.java` (Session 16B) reads the way tags BRouter
+  records on a found track, for the route planner's difficult-section warnings; `TurnHints.java` (Session 20B)
+  reads its turn instructions (voice hints) and the ways at each junction, for the junction cues. Keep them
+  when updating.
 
 **To update:** clone the new tag, copy those five modules' `src/main/java` over `src/main/java` here (after
-deleting the old files, except `WayTags.java`), copy the two profile files, and update the version and commit above and in
+deleting the old files, except `WayTags.java` and `TurnHints.java`), copy the two profile files, and update the version and commit above and in
 `build.gradle.kts`. `lookups.dat` must match the routing data (`.rd5`) that `tools/mapbuild/routing.py` mirrors.

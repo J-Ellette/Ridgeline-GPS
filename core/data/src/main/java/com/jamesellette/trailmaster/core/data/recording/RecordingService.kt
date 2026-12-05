@@ -10,6 +10,7 @@ import com.jamesellette.trailmaster.core.data.R
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.data.sensors.HeartRateStrap
 import com.jamesellette.trailmaster.core.data.navigation.RouteFollower
+import com.jamesellette.trailmaster.core.model.Announcer
 import com.jamesellette.trailmaster.core.model.UnitFormatter
 import android.Manifest
 import android.content.pm.PackageManager
@@ -68,6 +69,7 @@ class RecordingService : Service() {
     @Inject lateinit var preferences: UserPreferencesRepository
     @Inject lateinit var strap: HeartRateStrap
     @Inject lateinit var follower: RouteFollower
+    @Inject lateinit var alerts: com.jamesellette.trailmaster.core.data.navigation.NavigationAlerts
 
     /** The user's units for the notification, the widget and the tile (Session 18B). */
     @Volatile private var units = UnitSystem.IMPERIAL
@@ -233,8 +235,19 @@ class RecordingService : Service() {
     private fun guidanceLine(): String {
         val g = follower.guidance.value ?: return ""
         val formatter = UnitFormatter(units)
-        return "\n" + if (g.offRoute) getString(R.string.nav_summary_off, formatter.distance(g.offMeters).toString())
+        val main = if (g.offRoute) getString(R.string.nav_summary_off, formatter.distance(g.offMeters).toString())
         else getString(R.string.nav_summary_left, formatter.distance(g.remainingMeters).toString())
+        // Session 20B: the next junction, once it's near: "Keep left in 200 ft".
+        val cue = g.cue
+        val cueMeters = g.cueMeters
+        val cueText = if (cue != null && cueMeters != null && cueMeters <= CUE_SUMMARY_METERS) {
+            val turn = alerts.turnText(cue.turn).replaceFirstChar { it.titlecase() }
+            // At the junction itself: just "Keep left", not "Keep left in 0 ft".
+            " · " + if (cueMeters <= Announcer.NOW_METERS) turn else getString(R.string.nav_summary_cue, turn, formatter.distance(cueMeters).toString())
+        } else {
+            ""
+        }
+        return "\n" + main + cueText
     }
 
     private fun goForeground(notification: Notification) {
@@ -274,6 +287,8 @@ class RecordingService : Service() {
     }
 
     companion object {
+        /** The recording notification shows the next junction once it's this near (Session 20B). */
+        private const val CUE_SUMMARY_METERS = 500.0
         const val ACTION_START = "com.jamesellette.trailmaster.record.START"
         const val ACTION_PAUSE = "com.jamesellette.trailmaster.record.PAUSE"
         const val ACTION_RESUME = "com.jamesellette.trailmaster.record.RESUME"

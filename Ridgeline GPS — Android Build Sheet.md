@@ -54,6 +54,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 19A. Health Connect and activity files | ✅ Done (Dec 4, 2026), emulator-verified (watch data needs a phone) | Hikes go to Health Connect as hiking workouts with distance, climb, estimated calories and (opt-in) the route; a watch's heart rate and steps come back onto the hike; other apps' walks, hikes and runs import as recordings; permissions asked only when switched on, with a rationale screen; a which-apps-share-what table; FIT and TCX export of recordings (checked with fitdecode and Garmin's schema); body weight for calories; privacy policy and Play data safety notes. Room v16. Bluetooth heart-rate straps, the Physical panel and Strava move to 19B. APK: `dist\session-19a-debug.apk`. |
 | 19B. Heart-rate straps, the Physical panel and Strava | ✅ Done (Dec 4, 2026), emulator-verified with a pretend strap and a local Strava fake; a real strap, the deployed sign-in service and real Strava need the owner's setup and phone | Bluetooth heart-rate straps (standard Heart Rate Service) paired in Connected apps, live on the Record tab and saved on each point; a Physical panel (heart rate, zone, average and max, calories, steps, cadence, resting time, effort); max heart rate on Profile; the phone's step counter; Strava: sign in through our sign-in service (Cloudflare Worker, not yet deployed), each finished hike uploaded once as FIT through the sync queue, "Send to Strava" and "View on Strava" on the hike page, everything from Strava deleted on disconnect. Room v17. APK: `dist\session-19b-debug.apk`. |
 | 20A. Follow a route and off-route alerts | ✅ Done (Dec 4, 2026), emulator-verified in flight mode; the arrow's direction and the alerts in a pocket need a phone | Start hike on trail, route and recording pages (join the line where you are, walk it from the other end, or directions to the start); follow mode on the Record tab with what's left, time to finish, ETA and the next waypoint; off-route and back-on-route alerts (distance and time set on Profile, sound and vibration, screen off) with an arrow and a dashed line back to the line; back to start; go to a point (markers, places, nearby POIs, typed coordinates); share my position. APK: `dist\session-20a-debug.apk`. |
+| 20B. Readiness check, cues and grids | ✅ Done (Dec 5, 2026), emulator-verified in flight mode; the screen waking and the voice in a pocket need a phone | "Ready for no signal?" on trail and route pages and before Start hike: maps, elevation, routing data and POIs along the line, gaps in amber on the map, one tap to download them, forecast and closures "not in the app yet"; junction cues from the downloaded trail network, only where the line is matched to it, with trivial junctions left out; difficult sections repeated ahead; the elevation profile ahead with your position; spoken cues offline; a battery-saving screen; UTM / USNG grid lines drawn on the phone, and coordinates typed in any format. APK: `dist\session-20b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1224,11 +1225,13 @@ Split from Session 16 (Dec 3, 2026); the difficult-section warnings are Session 
   - **One way:** 1.82 mi, climb 1,365 ft, descent 156 ft.
   - **Out and back:** 3.65 mi and 1,521 ft of gain.
   - **Against published figures:**
+
     | Source | Distance | Gain |
-    |---|---|---|
+    | --- | --- | --- |
     | OnX (3.47 mi, 1,488 ft) | +5.1% | +2.2% |
     | The Outbound (3.5 mi, about 1,400 ft) | +4.2% | +8.6% |
     | hikingandfishing.com (3.2 mi, 1,417 ft) | +14% | +7.3% |
+
   - Published figures for this hike themselves differ by up to 20%. Ours start from Baseline Road, a little before the usual trailhead. The climb rule is the trail pipeline's (25 m samples, 3 m threshold), kept so routes and trail pages agree. If climbs read high on other routes too, smoothing the elevation before counting is the fix to try, for both the pipeline and the phone.
 - **Also checked on the emulator:**
   - the stats on the route page match the editor's
@@ -1369,7 +1372,7 @@ Split from Session 17 (Dec 3, 2026); alternates, mile markers and resupply are S
 - **Checked on the emulator after the rework**, each loop closing at its start:
 
   | Start | Asked | Got | The loop |
-  |---|---|---|---|
+  | --- | --- | --- | --- |
   | Chautauqua | 2 mi | 2.1 mi | A ring on the paths around |
   | Chautauqua | 4 mi | 3.8 mi | Out along the Flagstaff Trail for 1.5 mi, home another way |
   | Chautauqua | 6 mi | 6.1 mi | The Flagstaff Trail, a wider way home |
@@ -1724,7 +1727,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - [x] Return to start: guidance back along your own recorded track
 - [x] Trailhead approach: driving/walking directions to the start via an external maps intent
 - [x] **Last known position:** a one-tap copy/share of your current or last known coordinates (in the chosen format) with its time, for emergencies, since SOS-style features are deferred
-- [x] **Go to a point** (added Dec 2): a bearing and distance arrow to a waypoint, a POI or typed coordinates, for off-trail travel. *Typed coordinates in decimal degrees and degrees-minutes(-seconds); UTM and MGRS entry come with 20B's grids.*
+- [x] **Go to a point** (added Dec 2): a bearing and distance arrow to a waypoint, a POI or typed coordinates, for off-trail travel. *Typed coordinates in decimal degrees and degrees-minutes(-seconds); UTM and MGRS entry came with 20B's grids.*
 
 **Delivers:** guided hiking.
 **Done when:** walking 100 m off a test route triggers an alert within the set time, in flight mode. *Passed on the emulator: with 50 m and 30 s, the alert came about 30 s after the walk passed 50 m off the line, in flight mode, and "Back on route" came on returning.*
@@ -1773,24 +1776,75 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 
 **Goal:** know before you go that everything works offline, and be told about turns without looking.
 
-- [ ] Offline readiness check before starting a route (and Start hike), and again whenever a planned route is edited (Session 15):
+- [x] Offline readiness check before starting a route (and Start hike), and again whenever a planned route is edited (Session 15):
   - shows whether the route corridor has downloaded maps (Session 8), elevation for 3D and slope (Session 7), routing data (Session 15's trail network) and POIs (Session 13)
   - highlights uncovered sections on the map, including gaps an edit has introduced, with a one-tap "download the missing parts"
   - shows when cached forecasts and alerts (Session 21) and closures and hazards (Session 23) were last fetched
   - an item that doesn't exist yet (e.g. weather before Session 21) shows as "not applicable", never as green
   - a missing download is a warning, never a blocker
-- [ ] Junction cues: show the next meaningful fork on the route, the distance to it and the expected turn, using the downloaded trail network (Sessions 10 and 15).
+- [x] Junction cues: show the next meaningful fork on the route, the distance to it and the expected turn, using the downloaded trail network (Sessions 10 and 15).
   - Only for routes fully matched to the network; where matching is uncertain, fade the cue out rather than guess (a wrong cue is worse than none).
   - Filter trivial junctions (short spurs, viewpoints, social trails) so cues stay meaningful.
   - The wrist vibration comes in Session 24.
-- [ ] Difficult sections ahead (Session 16B's warnings) repeated while navigating, before you reach them
-- [ ] **Elevation profile while navigating** (idea, Dec 2): the profile of what's ahead, with your position on it, shown by default on foot
-- [ ] **Battery-saving screen** (idea, Dec 2): during navigation the screen turns off on straight stretches and wakes before a junction cue, a difficult section or an off-route alert
-- [ ] **Spoken cues** (added Dec 2): optional voice for junctions, off-route and back-on-route ("fork in 200 feet, keep left"), for when the phone is in a pocket; works offline with the phone's own text-to-speech
-- [ ] **Grid overlays and coordinate entry** (added Dec 2): UTM/USNG (MGRS) grid lines on the map and coordinates in those formats, as search-and-rescue teams use; enter coordinates in any format to jump to them (20A reads decimal and degrees-minutes-seconds)
+- [x] Difficult sections ahead (Session 16B's warnings) repeated while navigating, before you reach them
+- [x] **Elevation profile while navigating** (idea, Dec 2): the profile of what's ahead, with your position on it, shown by default on foot
+- [x] **Battery-saving screen** (idea, Dec 2): during navigation the screen turns off on straight stretches and wakes before a junction cue, a difficult section or an off-route alert
+- [x] **Spoken cues** (added Dec 2): optional voice for junctions, off-route and back-on-route ("fork in 200 feet, keep left"), for when the phone is in a pocket; works offline with the phone's own text-to-speech
+- [x] **Grid overlays and coordinate entry** (added Dec 2): UTM/USNG (MGRS) grid lines on the map and coordinates in those formats, as search-and-rescue teams use; enter coordinates in any format to jump to them (20A reads decimal and degrees-minutes-seconds)
 
 **Delivers:** confidence before setting off, and turns announced.
 **Done when:** a route with a gap in its downloads shows the gap before starting and downloads it in one tap; on a test route the next junction's cue appears and is spoken before reaching it, in flight mode.
+
+**Build notes (Dec 5, 2026):**
+- **Readiness (`OfflineReadiness`, core:data; `Readiness` and `LineCoverage`, core:model):**
+  - The line is checked every 100 m. Maps and elevation count where a completed download covers the point (its rectangle, or a corridor within its buffer). Routing counts where its .rd5 tile is installed, POIs where a state's trail data is.
+  - Each item is On the phone, a share of the way, or Not downloaded. Forecast and alerts, and closures and hazards, say "Not in the app yet" (Sessions 21 and 23) and are never green.
+  - It's checked again whenever the line changes (an edited route) or a download, routing tile or trail region changes.
+  - Gaps less than 500 m apart are joined. They're drawn in amber over the line on the page's map.
+  - "Download the missing parts" starts one corridor download per gap: the map layers shown (else Topo), with elevation, zoom 10 to 16, with the routing tiles. Progress is on the Offline tab.
+  - Start hike checks first. If something's missing, a dialog lists it, with "Download the missing parts", "Start anyway" and Cancel. It's a warning, never a block.
+- **Junction cues (`TurnCueFinder`; `JunctionFilter`, `CuePlan` and `CueMatching`, core:model):**
+  - The followed line (a route, trail or recording) is routed on the phone a stretch at a time: 500 m stretches overlapping by 120 m, held to the line by points every 120 m. Trails first, then the profile as it is.
+  - BRouter's turn instructions come out of the vendored engine (`TurnHints.java`).
+  - A stretch counts only if the routed line stays within 25 m of the drawn one both ways and isn't much longer. A cue is trusted only 45 m in from a stretch's ends, and shown only if the whole way to it is matched.
+  - Elsewhere there's no cue: "No turn cues here: they start again in 0.2 mi". Without routing data: "the routing data for here isn't downloaded".
+  - **Trivial junctions are left out:** informal paths, dead ends, private or closed ways, sidewalks, driveways and paths with no visible trail. Also left out: going straight on where every other way bends off by more than 30°.
+  - Matching runs 8 km ahead, and again 3 km before that runs out.
+- **Announcements (`Announcer`):**
+  - Each junction 150 m ahead ("Fork in 500 ft, keep left.") and at 25 m ("Keep left.").
+  - Each difficult section 250 m ahead ("Ford ahead in 0.2 mi.").
+  - Nothing while off route.
+  - They go to a quiet "Turn cues" notification with a double buzz (as the off-route settings allow), and the recording notification adds "· Keep left in 200 ft".
+- **Difficult sections ahead:**
+  - On a route: Session 16B's warnings from the route itself.
+  - On a trail or recording: what the routed stretches' tags show.
+  - Also, for both, mapped stream crossings near the line.
+  - The Record tab shows the next one ("⚠ Ford ahead in 0.2 mi", "In: Scramble, grade T3").
+- **Elevation profile ahead:** on the follow card by default: the next 5 km (and 300 m behind), with a dot where you are and the climb ahead ("Next 0.9 mi: 395 ft of climbing").
+- **Spoken cues (`SpokenCues`):** optional (Profile → Speak the cues, off by default).
+  - Junctions, sections, off route ("Off route. The line is 250 feet to the northwest.") and back on route, in the phone's text-to-speech with an offline voice preferred.
+  - Navigation-guidance audio that ducks music. Quiet in Do Not Disturb.
+- **Battery-saving screen (`ScreenWaker`):** on by default.
+  - While following, the screen keeps to its normal timeout and is woken (a wake lock with ACQUIRE_CAUSES_WAKEUP, and TURN_SCREEN_ON) for each announcement and the off-route alert, then held on while one is near.
+  - With it off, the screen stays on while following.
+- **Grids (`UtmGrid` and `GridTiles`):**
+  - "UTM / USNG grid" in the layer picker, drawn on the phone (like slope), so it's never downloaded and works anywhere offline.
+  - Lines at 100 km, then 10 km from zoom 9 and 1 km from zoom 12, with every tenth line heavier. Labels are in kilometres; at 100 km, the MGRS square names ("13T DE").
+  - Zone edges are red.
+  - Drawn over the trail lines.
+- **Coordinate entry:** `CoordinateParser` now reads MGRS / USNG ("13T DE 76915 29457", with or without spaces, any precision) and UTM ("13T 476915 4429457"), as well as degrees. Explore's search shows a "Coordinates" result that goes to the point, and Go to a point takes the same.
+- **Profile:** Turn cues at junctions, Speak the cues, Battery-saving screen.
+- **Checked on the emulator (flight mode on):**
+  - **22nd Street Path's page:** maps, elevation and routing "Not downloaded" and the whole line amber. One tap downloaded them, then everything showed "On the phone" and "Everything here works with no signal."
+  - **Enchanted Mesa Trail:** the same, then Start hike, walked with test GPS positions every 10 m.
+    - The profile ahead counted down the climb.
+    - "Fork in 92 ft, bear right." showed before the junction and was spoken (offline Google voice, navigation audio focus).
+  - **MGRS search:** "13TDE7691529457" in Explore's search went to Boulder (40.01500, -105.27050), just south-west of the grid's 477 km E / 4430 km N crossing.
+  - **Grid labels:** a label at a tile corner overlapped its neighbour ("442977"); fixed by sliding it along its line.
+  - **Settings:** the Profile switches.
+  - **Tests:** all unit tests pass (327).
+- **Follow-up:** on Enchanted Mesa Trail, about 300 m in the middle (0.47 to 0.66 mi) didn't match the network even with the points along the line, so it got no cues and said so. That's the safe outcome, but worth a look with the .rd5 data on a computer: the trail may be mapped differently in the routing tiles' OSM extract.
+- **Still to check on the S26 Ultra:** the screen waking from off before a cue (TURN_SCREEN_ON on a real lock screen), the voice heard with the phone in a pocket, and the double buzz.
 
 ### Session 21: Weather and environment
 

@@ -11,7 +11,10 @@ import com.jamesellette.trailmaster.core.model.WayFlags
 import btools.router.OsmNodeNamed
 import btools.router.RoutingContext
 import btools.router.RoutingEngine
+import btools.router.TurnHints
 import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.LegFlag
+import com.jamesellette.trailmaster.core.model.RawJunction
 import com.jamesellette.trailmaster.core.model.LegSource
 import com.jamesellette.trailmaster.core.model.PlannedLeg
 import com.jamesellette.trailmaster.core.model.RoutingMode
@@ -20,6 +23,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+/** A stretch of a followed line routed on the network (Session 20B): its line, junctions and way hazards. */
+data class RoutedStretch(val points: List<GeoPoint>, val junctions: List<RawJunction>, val flags: List<LegFlag>)
 
 /** What came of routing one leg. */
 sealed interface LegOutcome {
@@ -52,31 +58,67 @@ class RoutePlanner @Inject constructor(private val data: RoutingData) {
         return withContext(routerThread) { runBRouter(from, to, mode) }
     }
 
-    private fun runBRouter(from: GeoPoint, to: GeoPoint, mode: RoutingMode): LegOutcome {
+    /**
+     * Routes the stretch [from]–[to] of a line being followed, with BRouter's turn instructions (Session
+     * 20B): null when the routing data isn't here or no path joins them. Offline, from the downloaded tiles.
+     * [vias], points of the drawn line between the ends, hold the router to it rather than a shortcut.
+     */
+    suspend fun routeStretch(from: GeoPoint, to: GeoPoint, mode: RoutingMode, vias: List<GeoPoint> = emptyList()): RoutedStretch? {
+        if (mode == RoutingMode.STRAIGHT_LINE) return null
+        if (data.missing(tilesFor(from, to)).isNotEmpty()) return null
+        return withContext(routerThread) {
+            val track = runEngine(listOf(from) + vias + to, mode, turns = true) ?: return@withContext null
+            val points = pointsOf(track)
+            val flags = runCatching { WayFlags.runs(WayTags.of(track).toList()) }.getOrDefault(emptyList())
+            val junctions = runCatching {
+                TurnHints.of(track).map { h -> RawJunction(h.indexInTrack, h.command, h.chosenTags, h.alternativeTags.zip(h.alternativeAngles)) }
+            }.getOrDefault(emptyList())
+            RoutedStretch(points, junctions, flags)
+        }
+    }
+
+    /** Whether routing tiles for the stretch [from]–[to] are on the phone. */
+    fun hasDataFor(from: GeoPoint, to: GeoPoint): Boolean = data.missing(tilesFor(from, to)).isEmpty()
+
+    private fun runBRouter(from: GeoPoint, to: GeoPoint, mode: RoutingMode): LegOutcome = try {
+        val track = runEngine(listOf(from, to), mode, turns = false)
+        if (track == null) {
+            LegOutcome.NoPath(lastError ?: "No route found")
+        } else {
+            // The ways' tags, for the difficult-section warnings (Session 16B).
+            val flags = runCatching { WayFlags.runs(WayTags.of(track).toList()) }.getOrDefault(emptyList())
+            LegOutcome.Routed(PlannedLeg(mode, pointsOf(track), LegSource.ROUTED, flags))
+        }
+    } catch (e: RuntimeException) {
+        LegOutcome.NoPath(e.message ?: "Routing failed")
+    }
+
+    /** Only touched on [routerThread]. */
+    private var lastError: String? = null
+
+    /** BRouter's track through [points] in order, or null (its reason in [lastError]). Runs on [routerThread]. */
+    private fun runEngine(points: List<GeoPoint>, mode: RoutingMode, turns: Boolean): btools.router.OsmTrack? {
         val rc = RoutingContext()
         rc.localFunction = data.profileFile.path
         rc.keyValues = HashMap(PARAMS.getValue(mode))
-        val waypoints = listOf(node("from", from), node("to", to))
+        // Any mode but "auto" (1) keeps the profile from choosing: 2 is Locus-style, which only affects beelines.
+        if (turns) rc.turnInstructionMode = 2
+        val waypoints = points.mapIndexed { i, p -> node(if (i == 0) "from" else if (i == points.lastIndex) "to" else "via$i", p) }
         val engine = RoutingEngine(null, null, data.segmentDir, waypoints, rc)
         engine.quite = true
         return try {
             engine.doRun(MAX_RUNNING_MS)
-            val track = engine.foundTrack
-            val error = engine.errorMessage
-            if (track == null || track.nodes.size < 2) {
-                LegOutcome.NoPath(error ?: "No route found")
-            } else {
-                // BRouter's integer coordinates are microdegrees offset to be positive; elevations are metres.
-                val points = track.nodes.map { n ->
-                    GeoPoint(n.iLat / 1e6 - 90.0, n.iLon / 1e6 - 180.0, n.elev.takeIf { !it.isNaN() && it > -1000 })
-                }
-                // The ways' tags, for the difficult-section warnings (Session 16B).
-                val flags = runCatching { WayFlags.runs(WayTags.of(track).toList()) }.getOrDefault(emptyList())
-                LegOutcome.Routed(PlannedLeg(mode, points, LegSource.ROUTED, flags))
-            }
+            lastError = engine.errorMessage
+            engine.foundTrack?.takeIf { it.nodes.size >= 2 }
         } catch (e: RuntimeException) {
-            LegOutcome.NoPath(e.message ?: "Routing failed")
+            lastError = e.message
+            null
         }
+    }
+
+    /** BRouter's integer coordinates are microdegrees offset to be positive; elevations are metres. */
+    private fun pointsOf(track: btools.router.OsmTrack): List<GeoPoint> = track.nodes.map { n ->
+        GeoPoint(n.iLat / 1e6 - 90.0, n.iLon / 1e6 - 180.0, n.elev.takeIf { !it.isNaN() && it > -1000 })
     }
 
     private fun node(name: String, p: GeoPoint) = OsmNodeNamed().apply {

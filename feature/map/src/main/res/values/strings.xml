@@ -48,6 +48,10 @@
     <string name="layer_public_lands_description">Land ownership from PAD-US, coloured by agency. Zoomed out it shows all public land; zoomed in, federal land: national forests, BLM, parks and refuges.</string>
     <string name="layer_trails_name">Trails</string>
     <string name="layer_trails_description">Trails from our database, coloured by difficulty.</string>
+    <string name="layer_grid_name">UTM / USNG grid</string>
+    <string name="layer_grid_description">Grid lines in kilometres, as search and rescue use</string>
+    <string name="attribution_grid_title">UTM and USNG grid</string>
+    <string name="attribution_grid_body">Drawn on your phone from the UTM projection on WGS84, which US topo maps and search-and-rescue teams\' USNG (MGRS) references use. Lines every 100 km, 10 km or 1 km as you zoom in, numbered in kilometres; zone edges in red.</string>
 
     <string name="map_attribution_open">Map data sources</string>
     <string name="map_attribution_title">Map data</string>
@@ -110,6 +114,7 @@
     <string name="explore_results_trails">Trails</string>
     <string name="explore_results_routes">Long-distance routes</string>
     <string name="explore_results_pois">Peaks, camps, water and towns</string>
+    <string name="explore_results_coordinates">Coordinates</string>
     <string name="explore_results_places">Places</string>
     <string name="explore_no_results">No trails match. Places need a signal.</string>
     <string name="explore_no_results_filtered">No trails match with these filters.</string>
@@ -276,4 +281,25 @@
     <string name="start_hike_anyway">Start anyway</string>
     <string name="start_hike_cancel">Cancel</string>
     <string name="start_hike_no_maps">No maps app to give directions</string>
+    <!-- Session 20B: the offline readiness check. -->
+    <string name="readiness_title">Ready for no signal?</string>
+    <string name="readiness_checking">Checking what\'s on the phone…</string>
+    <string name="readiness_maps">Maps</string>
+    <string name="readiness_elevation">Elevation (3D, slope, profile)</string>
+    <string name="readiness_routing">Routing data and turn cues</string>
+    <string name="readiness_pois">Water, camps and shelters</string>
+    <string name="readiness_weather">Forecast and alerts</string>
+    <string name="readiness_closures">Closures and hazards</string>
+    <string name="readiness_ready">On the phone</string>
+    <string name="readiness_partial">%1$d%% of the way</string>
+    <string name="readiness_missing">Not downloaded</string>
+    <string name="readiness_not_applicable">Not in the app yet</string>
+    <string name="readiness_all_set">Everything here works with no signal.</string>
+    <string name="readiness_gaps_note">Stretches without everything are marked in amber on the map. You can still go: it\'s only a warning.</string>
+    <string name="readiness_download">Download the missing parts</string>
+    <string name="readiness_downloading">Downloading the missing parts…</string>
+    <string name="readiness_started">Downloading %1$d part(s): see the Offline tab</string>
+    <string name="readiness_failed">Couldn\'t start the download</string>
+    <string name="start_hike_not_ready_title">Not everything is downloaded</string>
+    <string name="start_hike_not_ready_body">With no signal, these won\'t work everywhere along the way:</string>
 </resources>

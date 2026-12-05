@@ -86,8 +86,8 @@ class MapLayersTest {
             val overlay = userMap("user-over", LayerKind.OVERLAY)
             MapLayers.setUserMaps(listOf(overlay, base))
             assertEquals(listOf(MapLayers.OUTDOORS, MapLayers.TOPO, MapLayers.AERIAL, base), MapLayers.bases)
-            // Over our overlays, under the trail lines.
-            assertEquals(listOf(overlay, MapLayers.TRAILS), MapLayers.overlays.takeLast(2))
+            // Over our overlays, under the trail lines (and the grid, on top of everything; Session 20B).
+            assertEquals(listOf(overlay, MapLayers.TRAILS, MapLayers.GRID), MapLayers.overlays.takeLast(3))
             assertEquals(base, MapLayers.byId("user-base"))
             assertTrue(base.isUserMap)
             // A saved choice of a user map survives; once the map is removed it falls back.

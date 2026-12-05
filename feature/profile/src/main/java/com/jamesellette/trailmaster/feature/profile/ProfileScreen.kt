@@ -71,6 +71,7 @@ fun ProfileScreen(
         onBodyWeight = viewModel::setBodyWeight,
         onMaxHeartRate = viewModel::setMaxHeartRate,
         onOffRoute = viewModel::setOffRoute,
+        onNavigation = viewModel::setNavigation,
         onConnectedApps = onConnectedApps,
         modifier = modifier,
     )
@@ -88,6 +89,7 @@ internal fun ProfileContent(
     onBodyWeight: (Double?) -> Unit = {},
     onMaxHeartRate: (Int?) -> Unit = {},
     onOffRoute: (OffRouteSettings) -> Unit = {},
+    onNavigation: (com.jamesellette.trailmaster.core.model.NavigationSettings) -> Unit = {},
     onConnectedApps: () -> Unit = {},
 ) {
     var editingOffRoute by rememberSaveable { mutableStateOf(false) }
@@ -202,6 +204,7 @@ internal fun ProfileContent(
 
         // Session 20A: follow mode's alerts.
         OffRouteRow(state.preferences.offRoute, onClick = { editingOffRoute = true })
+        NavigationSettingsRows(state.preferences.navigation, onChange = onNavigation)
         HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
 
         SectionHeader(stringResource(R.string.settings_theme))

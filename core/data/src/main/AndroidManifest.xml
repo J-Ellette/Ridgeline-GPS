@@ -34,6 +34,18 @@
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
 
+    <!-- Session 20B: the battery-saving screen wakes the screen before a junction cue, a difficult section or an
+         off-route alert while navigating (Android 14+ asks for TURN_SCREEN_ON to do it from the background). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
+
+    <!-- Session 20B: spoken cues use the phone's own text-to-speech engine. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application>
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

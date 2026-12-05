@@ -49,6 +49,8 @@ internal object MapHttp {
             .addInterceptor(GlyphInterceptor(context.assets))
             .addInterceptor(SlopeTileInterceptor(network))
             .addInterceptor(ContourTileInterceptor(network))
+            // The UTM grid overlay (Session 20B), drawn on the phone.
+            .addInterceptor(GridTileInterceptor())
             .build()
     }
 

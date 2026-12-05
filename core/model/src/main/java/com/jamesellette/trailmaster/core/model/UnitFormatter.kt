@@ -48,6 +48,32 @@ class UnitFormatter(
         }
     }
 
+    /**
+     * A distance to be spoken (Session 20B's spoken cues): rounded as people say it ("200 feet", "0.3 miles",
+     * "150 metres"), with the unit as a word.
+     */
+    fun spokenDistance(meters: Double): Measurement = when (unitSystem) {
+        UnitSystem.IMPERIAL -> {
+            val miles = meters / METERS_PER_MILE
+            if (miles < 0.1) {
+                val feet = (meters * FEET_PER_METER / 50.0).roundToLong().coerceAtLeast(1) * 50
+                Measurement(whole.format(feet), "feet")
+            } else {
+                val text = oneDecimal.format(miles)
+                Measurement(text, if (text == oneDecimal.format(1.0)) "mile" else "miles")
+            }
+        }
+        UnitSystem.METRIC -> {
+            if (meters < 1000) {
+                val step = if (meters < 200) 10.0 else 50.0
+                Measurement(whole.format(((meters / step).roundToLong().coerceAtLeast(1) * step).toLong()), "metres")
+            } else {
+                val text = oneDecimal.format(meters / 1000)
+                Measurement(text, if (text == oneDecimal.format(1.0)) "kilometre" else "kilometres")
+            }
+        }
+    }
+
     /** Elevation or elevation gain, in whole feet or metres. */
     fun elevation(meters: Double): Measurement = when (unitSystem) {
         UnitSystem.IMPERIAL -> Measurement(whole.format((meters * FEET_PER_METER).roundToLong()), "ft")

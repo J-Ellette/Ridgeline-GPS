@@ -77,10 +77,90 @@ object Coordinates {
                 else -> zone
             }
         }
-        val centralMeridian = (zone - 1) * 6 - 180 + 3
-        val (easting, northing) = transverseMercator(lat, lon, centralMeridian.toDouble())
+        return utmInZone(point, zone)
+    }
+
+    /**
+     * The UTM position in [zone] even where the point lies in the next zone (Session 20B: grid lines are
+     * drawn a little past a zone's edge and clipped there). Null outside UTM's latitudes.
+     */
+    fun utmInZone(point: GeoPoint, zone: Int): Utm? {
+        val lat = point.latitude
+        if (lat < -80.0 || lat > 84.0) return null
+        val (easting, northing) = transverseMercator(lat, normalise(point.longitude), centralMeridian(zone))
         return Utm(zone, band(lat), easting, if (lat < 0) northing + 10_000_000.0 else northing)
     }
+
+    /** The longitude down the middle of UTM [zone]. */
+    fun centralMeridian(zone: Int): Double = (zone - 1) * 6.0 - 180.0 + 3.0
+
+    /**
+     * The point at a UTM position (Session 20B): [northern] for the northern hemisphere, where northings
+     * start at the equator; in the southern they carry UTM's 10,000 km false northing.
+     */
+    fun fromUtm(zone: Int, northern: Boolean, easting: Double, northing: Double): GeoPoint {
+        require(zone in 1..60) { "UTM zone $zone" }
+        val (lat, lon) = inverseTransverseMercator(easting, if (northern) northing else northing - 10_000_000.0, centralMeridian(zone))
+        return GeoPoint(lat.coerceIn(-90.0, 90.0), normalise(lon))
+    }
+
+    /**
+     * The point an MGRS or USNG reference names ("13T DE 76887 29365", "13TDE7629", "13T DE"), at the middle
+     * of the square its precision gives (1 m to 100 km); null if it isn't one.
+     */
+    fun fromMgrs(text: String): GeoPoint? {
+        val m = MGRS.matchEntire(text.uppercase().filterNot { it.isWhitespace() }) ?: return null
+        val zone = m.groupValues[1].toInt()
+        if (zone !in 1..60) return null
+        val band = m.groupValues[2][0]
+        val digits = m.groupValues[5]
+        if (digits.length % 2 != 0) return null
+        val precision = digits.length / 2
+        val column = COLUMN_SETS[(zone - 1) % 3].indexOf(m.groupValues[3][0])
+        if (column < 0) return null
+        val rowLetter = ROW_LETTERS.indexOf(m.groupValues[4][0])
+        if (rowLetter < 0) return null
+        val row = ((rowLetter - if (zone % 2 == 0) 5 else 0) % 20 + 20) % 20
+        val unit = 10.0.pow(5 - precision)
+        val half = unit / 2
+        val inSquareE = if (precision == 0) 0.0 else digits.substring(0, precision).toDouble() * unit
+        val inSquareN = if (precision == 0) 0.0 else digits.substring(precision).toDouble() * unit
+        val easting = (column + 1) * 100_000.0 + inSquareE + half
+        // Row letters repeat every 2,000 km: the band says which repeat it is.
+        val bandIndex = BANDS.indexOf(band)
+        val bandSouth = -80.0 + bandIndex * 8.0
+        val bandBottom = floor(utmNorthingOnMeridian(bandSouth) / 100_000.0) * 100_000.0
+        var northing = row * 100_000.0 + inSquareN + half
+        while (northing < bandBottom) northing += 2_000_000.0
+        val northern = band >= 'N'
+        val point = fromUtm(zone, northern, easting, northing)
+        // A square that doesn't fall in its band (a typing slip) isn't a place; squares straddle band edges a little.
+        val bandNorth = if (band == 'X') 84.0 else bandSouth + 8.0
+        return point.takeIf { it.latitude in (bandSouth - BAND_SLACK)..(bandNorth + BAND_SLACK) }
+    }
+
+    /** The point a UTM reference names ("13T 476887 4429365", "13 T 476887mE 4429365mN"), or null. */
+    fun fromUtmText(text: String): GeoPoint? {
+        val m = UTM_TEXT.matchEntire(text.trim().uppercase()) ?: return null
+        val zone = m.groupValues[1].toInt()
+        if (zone !in 1..60) return null
+        val band = m.groupValues[2][0]
+        val easting = m.groupValues[3].toDouble()
+        val northing = m.groupValues[4].toDouble()
+        if (easting !in 100_000.0..900_000.0 || northing !in 0.0..10_000_000.0) return null
+        return fromUtm(zone, band >= 'N', easting, northing)
+    }
+
+    /** Northing (with any false northing) of [lat] on a zone's central meridian: the band's lowest. */
+    private fun utmNorthingOnMeridian(lat: Double): Double {
+        val (_, n) = transverseMercator(lat, 0.0, 0.0)
+        return if (lat < 0) n + 10_000_000.0 else n
+    }
+
+    /** About 55 km: how far a 100 km square may reach past its band. */
+    private const val BAND_SLACK = 0.5
+    private val MGRS = Regex("""^(\d{1,2})([C-HJ-NP-X])([A-HJ-NP-Z])([A-HJ-NP-V])(\d{0,10})$""")
+    private val UTM_TEXT = Regex("""^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d{5,7}(?:\.\d+)?)\s*(?:M?E)?\s+(\d{1,8}(?:\.\d+)?)\s*(?:M?N)?$""")
 
     /** The MGRS reference to the metre ("13T DE 76887 29365"), or null outside UTM's latitudes. */
     fun mgrs(point: GeoPoint): String? {
@@ -133,6 +213,38 @@ object Coordinates {
             eta += alpha[j - 1] * cos(2 * j * xiPrime) * kotlin.math.sinh(2 * j * etaPrime)
         }
         return (500_000.0 + k0 * bigA * eta) to (k0 * bigA * xi)
+    }
+
+    /** Latitude and longitude from easting and northing (without false northing), Krüger's series on WGS84. */
+    private fun inverseTransverseMercator(easting: Double, northing: Double, centralDeg: Double): Pair<Double, Double> {
+        val a = 6_378_137.0
+        val f = 1 / 298.257223563
+        val k0 = 0.9996
+        val n = f / (2 - f)
+        val bigA = a / (1 + n) * (1 + n.pow(2) / 4 + n.pow(4) / 64)
+        val beta = doubleArrayOf(
+            n / 2 - 2 * n.pow(2) / 3 + 37 * n.pow(3) / 96,
+            n.pow(2) / 48 + n.pow(3) / 15,
+            17 * n.pow(3) / 480,
+        )
+        val delta = doubleArrayOf(
+            2 * n - 2 * n.pow(2) / 3 - 2 * n.pow(3),
+            7 * n.pow(2) / 3 - 8 * n.pow(3) / 5,
+            56 * n.pow(3) / 15,
+        )
+        val xi = northing / (k0 * bigA)
+        val eta = (easting - 500_000.0) / (k0 * bigA)
+        var xiPrime = xi
+        var etaPrime = eta
+        for (j in 1..3) {
+            xiPrime -= beta[j - 1] * sin(2 * j * xi) * kotlin.math.cosh(2 * j * eta)
+            etaPrime -= beta[j - 1] * cos(2 * j * xi) * kotlin.math.sinh(2 * j * eta)
+        }
+        val chi = kotlin.math.asin(sin(xiPrime) / kotlin.math.cosh(etaPrime))
+        var phi = chi
+        for (j in 1..3) phi += delta[j - 1] * sin(2 * j * chi)
+        val lambda = kotlin.math.atan2(kotlin.math.sinh(etaPrime), cos(xiPrime))
+        return Math.toDegrees(phi) to centralDeg + Math.toDegrees(lambda)
     }
 
     private fun atanh(x: Double) = 0.5 * kotlin.math.ln((1 + x) / (1 - x))

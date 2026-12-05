@@ -96,6 +96,7 @@ fun LibraryItemScreen(
     val days by viewModel.days.collectAsStateWithLifecycle()
     var sharingDay by rememberSaveable { mutableStateOf<Int?>(null) }
     var cursor by remember { mutableStateOf<GeoPoint?>(null) }
+    var gaps by remember { mutableStateOf<List<List<GeoPoint>>>(emptyList()) }
     var menu by remember { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
     val copySuffix = stringResource(R.string.library_copy_name)
@@ -159,6 +160,7 @@ fun LibraryItemScreen(
                         colored = runs?.map { r -> r.points to r.steepness.color }
                             ?: day?.let { d -> it.lines.map { l -> l to DAY_OTHER_COLOR } + listOf(d.day.line to DAY_COLOR) },
                         warnings = warnings.orEmpty().map { w -> w.at },
+                        gaps = gaps,
                         modifier = Modifier.fillMaxWidth().height(260.dp),
                     )
                     Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -166,9 +168,15 @@ fun LibraryItemScreen(
                         com.jamesellette.trailmaster.feature.map.StartHikeButton(
                             target = viewModel.followTarget(it.name),
                             line = it.lines.flatten(),
-                            where = viewModel.startHike::where,
-                            begin = viewModel.startHike::begin,
+                            startHike = viewModel.startHike,
                             onStarted = onStartHike,
+                        )
+                        // Session 20B: whether it all works with no signal, again after every edit.
+                        com.jamesellette.trailmaster.feature.map.ReadinessCard(
+                            name = it.name,
+                            line = it.lines.flatten(),
+                            readiness = viewModel.startHike.readiness,
+                            onGaps = { g -> gaps = g },
                         )
                         it.start?.let { start ->
                             Text(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withZone(ZoneId.systemDefault()).format(start), style = MaterialTheme.typography.bodyMedium)

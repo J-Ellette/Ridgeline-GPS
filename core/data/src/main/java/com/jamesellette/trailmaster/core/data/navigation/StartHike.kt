@@ -15,12 +15,15 @@ import javax.inject.Singleton
 
 /**
  * "Start hike" on trail and route pages (Session 20A): where the hiker is relative to the line, so the
- * page can offer to start from the nearest point, walk it from the other end or drive to the start.
+ * page can offer to start from the nearest point, walk it from the other end or drive to the start; and
+ * (Session 20B) whether everything the line needs is downloaded.
  */
 @Singleton
 class StartHike @Inject constructor(
     private val lastPosition: LastPosition,
     private val follower: RouteFollower,
+    /** The offline readiness check before setting off (Session 20B). */
+    val readiness: OfflineReadiness,
 ) {
     /** Where the hiker is: [awayMeters] from the start, [offMeters] from the line, nearest it [alongMeters] along. */
     data class Where(

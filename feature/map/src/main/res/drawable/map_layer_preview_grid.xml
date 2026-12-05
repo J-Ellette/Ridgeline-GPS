@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Session 20B: the UTM / USNG grid overlay's tile in the layer picker: blue kilometre lines, a heavier
+     ten-kilometre line and a red zone edge, on a pale map. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path android:fillColor="#EEF0E6" android:pathData="M0,0h96v96h-96z" />
+    <path android:fillColor="#DCE6CF" android:pathData="M0,60 C20,52 38,70 58,58 C74,48 86,56 96,50 V96 H0 Z" />
+    <path
+        android:strokeColor="#C81A3780"
+        android:strokeWidth="1"
+        android:pathData="M16,0 L15,96 M32,0 L31,96 M64,0 L63,96 M80,0 L79,96 M0,17 L96,19 M0,33 L96,35 M0,65 L96,67 M0,81 L96,83" />
+    <path
+        android:strokeColor="#E01A3780"
+        android:strokeWidth="2"
+        android:pathData="M48,0 L47,96 M0,49 L96,51" />
+    <path
+        android:strokeColor="#DCAA1E3C"
+        android:strokeWidth="2.5"
+        android:pathData="M88,0 L88,96" />
+</vector>

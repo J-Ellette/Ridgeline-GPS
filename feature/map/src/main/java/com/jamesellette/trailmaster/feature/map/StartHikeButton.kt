@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.jamesellette.trailmaster.core.data.navigation.StartHike
 import com.jamesellette.trailmaster.core.model.FollowTarget
 import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.Readiness
+import com.jamesellette.trailmaster.core.model.ReadinessStatus
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 import java.util.Locale
@@ -44,42 +46,81 @@ const val START_HIKE_HERE_TAG = "startHike:here"
 const val START_HIKE_REVERSED_TAG = "startHike:reversed"
 const val START_HIKE_DIRECTIONS_TAG = "startHike:directions"
 const val START_HIKE_ANYWAY_TAG = "startHike:anyway"
+const val START_HIKE_DOWNLOAD_TAG = "startHike:download"
+const val START_HIKE_GO_ANYWAY_TAG = "startHike:notReadyGo"
 
 /**
- * "Start hike" (Session 20A): one tap starts recording and following [target]'s [line]. Away from the
- * start, it asks first: join the line here, walk it from the other end, or get directions to the start.
- * [where] finds the hiker relative to the line (null without a position: just start); [begin] sets the
- * target; then [onStarted] opens the Record tab, which starts the recording.
+ * "Start hike" (Session 20A): one tap starts recording and following [target]'s [line]. First (Session
+ * 20B) the offline readiness check: if something isn't downloaded, it says what, offers to download the
+ * missing parts, and lets the hiker start anyway. Away from the start, it asks too: join the line here,
+ * walk it from the other end, or get directions to the start. Then [onStarted] opens the Record tab, which
+ * starts the recording.
  */
 @Composable
 fun StartHikeButton(
     target: FollowTarget,
     line: List<GeoPoint>,
-    where: suspend (List<GeoPoint>) -> StartHike.Where?,
-    begin: suspend (FollowTarget) -> Unit,
+    startHike: StartHike,
     onStarted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var asking by remember { mutableStateOf<StartHike.Where?>(null) }
+    var notReady by remember { mutableStateOf<Readiness?>(null) }
     fun go(t: FollowTarget) {
         asking = null
         scope.launch {
-            begin(t)
+            startHike.begin(t)
             onStarted()
+        }
+    }
+    fun whereNext() {
+        notReady = null
+        scope.launch {
+            val w = startHike.where(line)
+            if (w == null || w.atStart) go(target) else asking = w
         }
     }
     Button(
         onClick = {
             scope.launch {
-                val w = where(line)
-                if (w == null || w.atStart) go(target) else asking = w
+                val r = runCatching { startHike.readiness.check(line) }.getOrNull()
+                if (r == null || r.ready) whereNext() else notReady = r
             }
         },
         enabled = line.size >= 2,
         modifier = modifier.fillMaxWidth().height(52.dp).testTag(START_HIKE_TAG),
     ) { Text(stringResource(R.string.start_hike), style = MaterialTheme.typography.titleMedium) }
+
+    notReady?.let { r ->
+        AlertDialog(
+            onDismissRequest = { notReady = null },
+            title = { Text(stringResource(R.string.start_hike_not_ready_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Text(stringResource(R.string.start_hike_not_ready_body))
+                    ReadinessRows(r.copy(items = r.items.filter { it.status == ReadinessStatus.PARTIAL || it.status == ReadinessStatus.MISSING }))
+                }
+            },
+            confirmButton = {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    TextButton(
+                        onClick = {
+                            notReady = null
+                            scope.launch {
+                                val n = startHike.readiness.downloadMissing(target.name, r)
+                                Toast.makeText(context, if (n > 0) context.getString(R.string.readiness_started, n) else context.getString(R.string.readiness_failed), Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier.testTag(START_HIKE_DOWNLOAD_TAG),
+                    ) { Text(stringResource(R.string.readiness_download)) }
+                    TextButton(onClick = { whereNext() }, modifier = Modifier.testTag(START_HIKE_GO_ANYWAY_TAG)) { Text(stringResource(R.string.start_hike_anyway)) }
+                    TextButton(onClick = { notReady = null }) { Text(stringResource(R.string.start_hike_cancel)) }
+                }
+            },
+        )
+    }
 
     asking?.let { w ->
         val units = TrailTheme.units

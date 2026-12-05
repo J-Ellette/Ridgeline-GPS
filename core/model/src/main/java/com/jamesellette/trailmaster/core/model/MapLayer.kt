@@ -237,8 +237,38 @@ object MapLayers {
         offlineAllowed = true,
     )
 
+    /** The phone draws the grid overlay's tiles itself (Session 20B). */
+    const val GRID_HOST = "grid.ridgeline.invalid"
+
+    /** First zoom with grid lines (100 km squares); 10 km lines from 9, 1 km from 12 (see [UtmGrid.spacingFor]). */
+    const val GRID_MIN_ZOOM = 6
+
+    /**
+     * UTM / USNG (MGRS) grid lines (Session 20B), as search-and-rescue teams use: drawn on the phone, so
+     * they work anywhere offline and are never downloaded.
+     */
+    val GRID = MapLayer(
+        id = "utm-grid",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(
+            TileBand(
+                url = "https://$GRID_HOST/{z}/{x}/{y}.png",
+                minZoom = GRID_MIN_ZOOM,
+                maxZoom = 18,
+                showFromZoom = GRID_MIN_ZOOM.toDouble(),
+                typicalTileBytes = 3_000,
+            ),
+        ),
+        attribution = "UTM grid",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = true,
+    )
+
+    /** Layers the phone draws itself (slope from elevation, the grid): nothing of theirs to download. */
+    fun drawnOnPhone(layer: MapLayer): Boolean = layer.id == SLOPE.id || layer.id == GRID.id
+
     /** The layers the app ships with, in drawing order. */
-    val builtIn: List<MapLayer> = listOf(OUTDOORS, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, TRAILS)
+    val builtIn: List<MapLayer> = listOf(OUTDOORS, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, TRAILS, GRID)
 
     /** Our host answers this reserved host on the device, from the user's MBTiles files. */
     const val USER_MAPS_HOST = "mbtiles.ridgeline.invalid"
@@ -264,7 +294,7 @@ object MapLayers {
         get() {
             val user = _userMaps.value
             return listOf(OUTDOORS, TOPO, AERIAL) + user.filter { it.kind == LayerKind.BASE } +
-                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS
+                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
         }
     val bases: List<MapLayer> get() = all.filter { it.kind == LayerKind.BASE }
     val overlays: List<MapLayer> get() = all.filter { it.kind == LayerKind.OVERLAY }

@@ -43,6 +43,8 @@ data class UserPreferences(
     val following: FollowTarget? = null,
     /** Off-route alerts (Session 20A). */
     val offRoute: OffRouteSettings = OffRouteSettings(),
+    /** Junction cues, spoken cues and the battery-saving screen (Session 20B). */
+    val navigation: NavigationSettings = NavigationSettings(),
 )
 
 /** A Bluetooth sensor the user paired: its address and the name it advertised. */

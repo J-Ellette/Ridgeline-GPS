@@ -164,6 +164,7 @@ private fun TrailPage(
     val partOf by viewModel.partOf.collectAsStateWithLifecycle()
     val along by viewModel.alongTrail.collectAsStateWithLifecycle()
     var cursor by remember(trail.id) { mutableStateOf<GeoPoint?>(null) }
+    var gaps by remember(trail.id) { mutableStateOf<List<List<GeoPoint>>>(emptyList()) }
     var exporting by remember { mutableStateOf(false) }
     if (exporting) {
         ExportSheet(title = trail.name, onDismiss = { exporting = false }) { format -> viewModel.export(trail, format) }
@@ -177,6 +178,7 @@ private fun TrailPage(
                 trail = trail,
                 layers = layers,
                 cursor = cursor,
+                gaps = gaps,
                 modifier = Modifier.fillMaxWidth().height(240.dp),
             )
         }
@@ -185,9 +187,18 @@ private fun TrailPage(
             com.jamesellette.trailmaster.feature.map.StartHikeButton(
                 target = com.jamesellette.trailmaster.core.model.FollowTarget(com.jamesellette.trailmaster.core.model.FollowKind.TRAIL, trail.id, trail.name),
                 line = trail.geometry,
-                where = viewModel.startHike::where,
-                begin = viewModel.startHike::begin,
+                startHike = viewModel.startHike,
                 onStarted = onStartHike,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+            )
+        }
+        item {
+            // Session 20B: whether it all works with no signal.
+            com.jamesellette.trailmaster.feature.map.ReadinessCard(
+                name = trail.name,
+                line = trail.geometry,
+                readiness = viewModel.startHike.readiness,
+                onGaps = { g -> gaps = g },
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             )
         }

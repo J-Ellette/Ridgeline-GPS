@@ -13,7 +13,19 @@ import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.RouteRepository
 import com.jamesellette.trailmaster.core.data.repository.TrailRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.model.Announcement
 import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.CuePlan
+import com.jamesellette.trailmaster.core.model.CueState
+import com.jamesellette.trailmaster.core.model.LegSource
+import com.jamesellette.trailmaster.core.model.PlannedLeg
+import com.jamesellette.trailmaster.core.model.RouteDraft
+import com.jamesellette.trailmaster.core.model.RouteDrafts
+import com.jamesellette.trailmaster.core.model.RouteWarning
+import com.jamesellette.trailmaster.core.model.RouteWarnings
+import com.jamesellette.trailmaster.core.model.RoutingMode
+import com.jamesellette.trailmaster.core.model.UnitFormatter
+import com.jamesellette.trailmaster.core.model.distanceMeters
 import com.jamesellette.trailmaster.core.model.ElevationProfile
 import com.jamesellette.trailmaster.core.model.FollowKind
 import com.jamesellette.trailmaster.core.model.FollowTarget
@@ -34,6 +46,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -67,6 +80,9 @@ class RouteFollower @Inject constructor(
     private val pois: PoiRepository,
     private val alerts: NavigationAlerts,
     private val clock: Clock,
+    private val cueFinder: TurnCueFinder,
+    private val spoken: SpokenCues,
+    private val waker: ScreenWaker,
 ) : RecordingFinishedListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Mutex()
@@ -88,6 +104,31 @@ class RouteFollower @Inject constructor(
     private var followerLine: FollowLine? = null
     private var profile: ElevationProfile? = null
 
+    private val _profile = MutableStateFlow<ElevationProfile?>(null)
+
+    /** The followed line's elevation profile, once measured: the profile ahead on the Record tab (Session 20B). */
+    val profileFlow: StateFlow<ElevationProfile?> = _profile.asStateFlow()
+
+    private val _warnings = MutableStateFlow<List<RouteWarning>>(emptyList())
+
+    /** The difficult sections along the followed line, in metres along it (Session 20B). */
+    val warnings: StateFlow<List<RouteWarning>> = _warnings.asStateFlow()
+
+    private val _cues = MutableStateFlow(CuePlan.EMPTY)
+
+    /** The junction cues found so far along the followed line (Session 20B), for the map. */
+    val cues: StateFlow<CuePlan> = _cues.asStateFlow()
+
+    // Junction cues (Session 20B): matched a window at a time ahead of the hiker. Guarded by [lock].
+    private var cueJob: Job? = null
+    private var cueState = CueState.OFF
+    private var cueWindows = mutableListOf<ClosedFloatingPointRange<Double>>()
+    private var cueMissingData = false
+    private var baseWarnings: List<RouteWarning> = emptyList()
+    private var matchedHazards: List<RouteWarning> = emptyList()
+    private var warningsJob: Job? = null
+    private var pendingProfile: Pair<FollowLine, ElevationProfile?>? = null
+
     /** Starts following [target] (from a trail or route page, or the Record tab). */
     suspend fun follow(target: FollowTarget) = preferences.setFollowing(target)
 
@@ -98,22 +139,46 @@ class RouteFollower @Inject constructor(
     /** Stops following. */
     suspend fun stop() {
         preferences.setFollowing(null)
-        lock.withLock {
-            follower = null
-            followerLine = null
-            profile = null
-            _guidance.value = null
-        }
+        lock.withLock { reset(null) }
         alerts.clear()
+        spoken.release()
+    }
+
+    /** Forgets everything about the last line; [line] is the new one (or none). Under [lock]. */
+    private fun reset(line: FollowLine?) {
+        cueJob?.cancel()
+        warningsJob?.cancel()
+        cueJob = null
+        warningsJob = null
+        follower = null
+        followerLine = line
+        profile = null
+        if (line == null) pendingProfile = null
+        cueState = CueState.OFF
+        cueWindows = mutableListOf()
+        cueMissingData = false
+        baseWarnings = emptyList()
+        matchedHazards = emptyList()
+        _guidance.value = null
+        _profile.value = null
+        _warnings.value = emptyList()
+        _cues.value = CuePlan.EMPTY
     }
 
     /** The line's elevation profile, measured on the phone (it needs the elevation tiles), for better times. */
     fun setProfile(forLine: FollowLine, profile: ElevationProfile?) {
         scope.launch {
             lock.withLock {
-                if (followerLine != forLine) return@withLock
+                if (followerLine != forLine) {
+                    // Measured before the first position: kept for when following starts.
+                    pendingProfile = forLine to profile
+                    return@withLock
+                }
                 this@RouteFollower.profile = profile
+                _profile.value = profile
                 follower?.setProfile(profile)
+                // Very steep stretches come from the profile.
+                startWarnings(forLine, profile)
             }
         }
     }
@@ -123,24 +188,132 @@ class RouteFollower @Inject constructor(
         val position = state.stats.position ?: return
         val current = line.value ?: return
         val settings = preferences.preferences.first()
-        val event = lock.withLock {
+        val step = lock.withLock {
             if (follower == null || followerLine != current) {
-                followerLine = current
-                follower = Follower(current.target, current.points, current.waypoints, settings.offRoute, settings.hikingPace, profile)
+                val keepProfile = profile.takeIf { followerLine == current } ?: pendingProfile?.takeIf { it.first == current }?.second
+                reset(current)
+                profile = keepProfile
+                _profile.value = keepProfile
+                follower = Follower(current.target, current.points, current.waypoints, settings.offRoute, settings.hikingPace, keepProfile).also { f ->
+                    if (current.target.kind != FollowKind.POINT && current.points.size >= 2) {
+                        cueState = if (settings.navigation.turnCues) CueState.WORKING else CueState.OFF
+                        f.setCues(CuePlan.EMPTY, cueState)
+                        startWarnings(current, keepProfile)
+                    }
+                }
                 alerts.clear()
             }
             val f = follower ?: return
-            // Paused: still show where the line is, but don't sound alerts for a rest stop.
-            val (g, e) = f.update(position, state.stats.accuracyMeters, clock.instant(), state.stats.movingMillis)
-            _guidance.value = g
-            if (state.paused) null else e?.let { it to g }
+            val step = f.update(position, state.stats.accuracyMeters, clock.instant(), state.stats.movingMillis)
+            _guidance.value = step.guidance
+            if (settings.navigation.turnCues) f.alongMeters?.let { along -> moreCues(current, along) }
+            step
         }
-        event?.let { (e, g) ->
+        // Paused: still show where the line is, but don't sound alerts or cues for a rest stop.
+        if (state.paused) return
+        val nav = settings.navigation
+        val say = nav.spoken && !alerts.quiet()
+        val g = step.guidance
+        step.event?.let { e ->
             when (e) {
-                OffRouteMonitor.Event.OFF_ROUTE -> alerts.offRoute(g, settings.offRoute, settings.unitSystem)
-                OffRouteMonitor.Event.BACK_ON_ROUTE -> alerts.backOnRoute(g, settings.offRoute)
+                OffRouteMonitor.Event.OFF_ROUTE -> {
+                    alerts.offRoute(g, settings.offRoute, settings.unitSystem)
+                    if (say) spoken.say(alerts.saidOffRoute(g, settings.unitSystem))
+                }
+                OffRouteMonitor.Event.BACK_ON_ROUTE -> {
+                    alerts.backOnRoute(g, settings.offRoute)
+                    if (say) spoken.say(alerts.saidBackOnRoute())
+                }
+            }
+            if (nav.batterySavingScreen) waker.wake()
+        }
+        for (a in step.announcements) {
+            if (a is Announcement.Junction && !nav.turnCues) continue
+            alerts.cue(a, settings.unitSystem, settings.offRoute)
+            if (say) spoken.say(alerts.words(a, UnitFormatter(settings.unitSystem), spoken = true))
+            if (nav.batterySavingScreen) waker.wake()
+        }
+    }
+
+    /**
+     * Matches the next window of the line to the trail network when the hiker nears the end of what's been
+     * matched (or is somewhere not yet matched, having joined part-way). Under [lock].
+     */
+    private fun moreCues(line: FollowLine, along: Double) {
+        if (cueJob?.isActive == true) return
+        val length = line.points.zipWithNext { a, b -> distanceMeters(a, b) }.sum()
+        val inWindow = CuePlan.mergeRanges(cueWindows).firstOrNull { along >= it.start && along <= it.endInclusive }
+        val from = when {
+            inWindow == null -> (along - CUE_BEHIND_METERS).coerceAtLeast(0.0)
+            inWindow.endInclusive >= length -> return
+            inWindow.endInclusive - along > CUE_AHEAD_MARGIN_METERS -> return
+            // Overlapping the window before, so a junction at the seam is inside one of them.
+            else -> inWindow.endInclusive - 2 * com.jamesellette.trailmaster.core.model.CueMatching.OVERLAP_METERS
+        }
+        val to = (from + CUE_WINDOW_METERS).coerceAtMost(length)
+        cueWindows += from..to
+        cueJob = scope.launch {
+            val found = runCatching { cueFinder.find(line.points, from, to) }.getOrNull() ?: return@launch
+            lock.withLock {
+                if (followerLine != line) return@withLock
+                cueMissingData = cueMissingData || found.missingData
+                val plan = _cues.value.plus(found.plan)
+                _cues.value = plan
+                cueState = if (plan.matched.isEmpty() && cueMissingData) CueState.NO_DATA else CueState.ON
+                follower?.setCues(plan, cueState)
+                if (line.target.kind != FollowKind.ROUTE && found.hazards.isNotEmpty()) {
+                    matchedHazards = matchedHazards + found.hazards
+                    publishWarnings()
+                }
             }
         }
+    }
+
+    /** Works out the difficult sections along [line] (with [measured] for the steep ones). Under [lock]. */
+    private fun startWarnings(line: FollowLine, measured: ElevationProfile?) {
+        warningsJob?.cancel()
+        warningsJob = scope.launch {
+            val found = runCatching { warningsFor(line, measured) }.getOrDefault(emptyList())
+            lock.withLock {
+                if (followerLine != line) return@withLock
+                baseWarnings = found
+                publishWarnings()
+            }
+        }
+    }
+
+    /** Under [lock]. */
+    private fun publishWarnings() {
+        // A hazard the route's own legs already flag needn't be listed twice from the matched ways.
+        val extra = matchedHazards.filter { m -> baseWarnings.none { it.hazard == m.hazard && m.fromMeters <= it.toMeters + 30 && m.toMeters >= it.fromMeters - 30 } }
+        val all = (baseWarnings + extra).sortedBy { it.fromMeters }
+        _warnings.value = all
+        follower?.setWarnings(all)
+    }
+
+    /**
+     * Session 16B's warnings for the line: a saved route's own (its legs' way tags), else none from tags here
+     * (the matched ways add them); and for every line, very steep stretches and stream crossings.
+     */
+    private suspend fun warningsFor(line: FollowLine, measured: ElevationProfile?): List<RouteWarning> {
+        val points = line.points
+        if (points.size < 2) return emptyList()
+        val length = points.zipWithNext { a, b -> distanceMeters(a, b) }.sum()
+        val crossings = crossingsNear(points)
+        val route = if (line.target.kind == FollowKind.ROUTE) routes.observeRoute(line.target.id.toLong()).first() else null
+        val draft = route?.let { r -> RouteDrafts.of(r).let { if (line.target.reversed) it.reversed() else it } }?.takeIf { it.line.size >= 2 }
+            ?: RouteDraft(listOf(points.first(), points.last()), listOf(PlannedLeg(RoutingMode.STRAIGHT_LINE, points, LegSource.ROUTED)))
+        val found = RouteWarnings.find(draft, measured, crossings)
+        // The saved route's line and the followed one can differ a little in length: scale onto the followed one.
+        val scale = draft.lengthMeters.takeIf { it > 0 }?.let { length / it } ?: 1.0
+        return found.map { it.copy(fromMeters = it.fromMeters * scale, toMeters = it.toMeters * scale) }
+    }
+
+    private suspend fun crossingsNear(line: List<GeoPoint>): List<GeoPoint> {
+        val b = BoundingBox.of(line) ?: return emptyList()
+        val pad = 0.001
+        val area = BoundingBox((b.south - pad).coerceAtLeast(-90.0), (b.west - pad).coerceAtLeast(-180.0), (b.north + pad).coerceAtMost(90.0), (b.east + pad).coerceAtMost(180.0))
+        return runCatching { pois.poisInArea(area, setOf(PoiCategory.STREAM_CROSSING)).first().map { it.point } }.getOrDefault(emptyList())
     }
 
     /** The recording finished: following ends with it. */
@@ -191,6 +364,15 @@ class RouteFollower @Inject constructor(
     }
 
     private companion object {
+        /** Junction cues are matched this far ahead at a time, */
+        const val CUE_WINDOW_METERS = 8_000.0
+
+        /** the next window once the hiker is this near the end of the last, */
+        const val CUE_AHEAD_MARGIN_METERS = 3_000.0
+
+        /** and from a little behind a hiker who joined part-way. */
+        const val CUE_BEHIND_METERS = 200.0
+
         val STOP_CATEGORIES = setOf(
             PoiCategory.DRINKING_WATER, PoiCategory.SPRING, PoiCategory.BACKCOUNTRY_CAMPSITE, PoiCategory.SHELTER,
             PoiCategory.TRAILHEAD_PARKING, PoiCategory.FIRE_LOOKOUT, PoiCategory.PEAK, PoiCategory.VIEWPOINT,

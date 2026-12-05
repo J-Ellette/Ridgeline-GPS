@@ -6,7 +6,10 @@
  */
 package com.jamesellette.trailmaster.feature.map
 
+import com.jamesellette.trailmaster.core.model.CoordinateParser
+import com.jamesellette.trailmaster.core.model.Coordinates
 import com.jamesellette.trailmaster.core.model.Poi
+import com.jamesellette.trailmaster.core.ui.theme.LocalCoordinateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,6 +93,7 @@ import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 
 const val SEARCH_BAR_TAG = "explore:search"
 const val SEARCH_FIELD_TAG = "explore:search:field"
+const val SEARCH_COORDINATES_TAG = "explore:search:coordinates"
 const val FILTER_BUTTON_TAG = "explore:filters"
 const val FILTER_APPLY_TAG = "explore:filters:apply"
 const val AREA_LIST_BUTTON_TAG = "explore:list"
@@ -294,6 +298,19 @@ internal fun ExploreSearchScreen(
                     if (!hasTrails) item { Hint(stringResource(R.string.explore_no_trails_installed)) }
                     return@LazyColumn
                 }
+                // Typed coordinates in any format (Session 20B: UTM and MGRS/USNG too): go straight there.
+                CoordinateParser.parse(query)?.let { point ->
+                    item(key = "coordinates") {
+                        SectionTitle(stringResource(R.string.explore_results_coordinates))
+                        val format = LocalCoordinateFormat.current
+                        val name = Coordinates.format(point, format)
+                        Box(Modifier.testTag(SEARCH_COORDINATES_TAG)) {
+                            SearchRow(R.drawable.ic_place, name, Coordinates.decimal(point).takeIf { it != name }) {
+                                onPlace(Place(name, Coordinates.decimal(point), point))
+                            }
+                        }
+                    }
+                }
                 if (routes.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.explore_results_routes)) }
                     items(routes, key = { "route:${it.id}" }) { route ->
@@ -320,7 +337,7 @@ internal fun ExploreSearchScreen(
                         PoiSearchRow(poi, origin) { onPoi(poi) }
                     }
                 }
-                if (trails.isEmpty() && places.isEmpty() && routes.isEmpty() && pois.isEmpty()) {
+                if (trails.isEmpty() && places.isEmpty() && routes.isEmpty() && pois.isEmpty() && CoordinateParser.parse(query) == null) {
                     item {
                         Hint(
                             when {

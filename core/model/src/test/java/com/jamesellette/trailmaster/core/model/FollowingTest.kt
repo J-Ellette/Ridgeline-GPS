@@ -172,7 +172,7 @@ class FollowingTest {
         val (back, event) = follower.update(north(520.0), 5f, t0.plusSeconds(100), 0)
         assertNull(event)
         assertTrue(back.offRoute)
-        assertEquals(OffRouteMonitor.Event.BACK_ON_ROUTE, follower.update(north(530.0), 5f, t0.plusSeconds(106), 0).second)
+        assertEquals(OffRouteMonitor.Event.BACK_ON_ROUTE, follower.update(north(530.0), 5f, t0.plusSeconds(106), 0).event)
     }
 
     @Test
@@ -183,7 +183,7 @@ class FollowingTest {
         val follower = Follower(target, ne, emptyList(), OffRouteSettings(), HikingPace.AVERAGE)
         follower.update(north(707.0, 707.0), 5f, t0, 0)
         var g: Guidance? = null
-        for (step in 1..12) g = follower.update(north(707.0, 707.0 + step * 10.0), 5f, t0.plusSeconds(step * 8L), 0).first
+        for (step in 1..12) g = follower.update(north(707.0, 707.0 + step * 10.0), 5f, t0.plusSeconds(step * 8L), 0).guidance
         assertEquals(315.0, g!!.bearingDegrees!!, 2.0)
         assertEquals(120.0 * kotlin.math.sqrt(0.5), g.offMeters, 2.0)
     }
@@ -208,13 +208,13 @@ class FollowingTest {
         assertNotNull(g.eta)
         val (closer, _) = follower.update(north(250.0, 250.0), 5f, t0, 0)
         assertEquals(0.5f, closer.progress, 0.02f)
-        assertTrue(follower.update(north(495.0, 495.0), 5f, t0, 0).first.arrived)
+        assertTrue(follower.update(north(495.0, 495.0), 5f, t0, 0).guidance.arrived)
     }
 
     @Test
     fun alertsCanBeSwitchedOff() {
         val follower = Follower(target, line, emptyList(), OffRouteSettings(enabled = false, delaySeconds = 10), HikingPace.AVERAGE)
-        for (s in 0..60L step 10) assertNull(follower.update(north(500.0, 300.0), 5f, t0.plusSeconds(s), 0).second)
-        assertFalse(follower.update(north(500.0, 300.0), 5f, t0.plus(Duration.ofMinutes(2)), 0).first.offRoute)
+        for (s in 0..60L step 10) assertNull(follower.update(north(500.0, 300.0), 5f, t0.plusSeconds(s), 0).event)
+        assertFalse(follower.update(north(500.0, 300.0), 5f, t0.plus(Duration.ofMinutes(2)), 0).guidance.offRoute)
     }
 }

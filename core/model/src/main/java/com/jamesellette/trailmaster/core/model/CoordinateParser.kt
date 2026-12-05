@@ -9,12 +9,16 @@ package com.jamesellette.trailmaster.core.model
 /**
  * Reads typed latitude and longitude (Session 20A, "Go to a point"): decimal degrees ("39.9985, -105.2931"),
  * degrees and decimal minutes, or degrees, minutes and seconds ("39°59′54.6″ N 105°17′35.2″ W"), with
- * hemispheres as letters or signs. UTM and MGRS come with grid entry in Session 20B.
+ * hemispheres as letters or signs; and, as search-and-rescue teams give them (Session 20B), UTM
+ * ("13T 476887 4429365") and MGRS or USNG ("13T DE 76887 29365", any precision).
  */
 object CoordinateParser {
     private val NUMBER = Regex("""-?\d+(?:[.,]\d+)?""")
 
     fun parse(text: String): GeoPoint? {
+        if (text.isBlank()) return null
+        Coordinates.fromMgrs(text)?.let { return it }
+        Coordinates.fromUtmText(text)?.let { return it }
         val s = text.trim().uppercase()
             .replace('′', '\'').replace('’', '\'').replace('″', '"').replace('”', '"').replace("''", "\"")
         if (s.isEmpty()) return null

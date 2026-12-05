@@ -121,6 +121,10 @@ internal val MapLayer.ui: LayerUi
             R.string.attribution_osm_title, R.string.attribution_osm_body,
             "https://www.openstreetmap.org/copyright" to R.string.attribution_osm_link,
         )
+        MapLayers.GRID.id -> LayerUi(
+            R.string.layer_grid_name, R.string.layer_grid_description, R.drawable.map_layer_preview_grid,
+            R.string.attribution_grid_title, R.string.attribution_grid_body,
+        )
         else -> error("No UI for layer $id")
     }
 

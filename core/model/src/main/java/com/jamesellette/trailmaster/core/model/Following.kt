@@ -64,6 +64,16 @@ data class OffRouteSettings(
     }
 }
 
+/** Junction cues, the voice and the screen while navigating (Session 20B). */
+data class NavigationSettings(
+    /** Cues for forks and turns, from the downloaded trail network. */
+    val turnCues: Boolean = true,
+    /** Junctions, off route and back on route spoken by the phone's own (offline) text-to-speech. */
+    val spoken: Boolean = false,
+    /** The screen goes off on straight stretches and wakes before a cue, a difficult section or an alert. */
+    val batterySavingScreen: Boolean = true,
+)
+
 /**
  * Tracks where a moving position is along [line] (Session 20A). The nearest point on the whole line
  * isn't enough: on an out-and-back or a loop that touches itself, the way out and the way back are in
@@ -276,9 +286,46 @@ data class Guidance(
     val eta: Instant? = null,
     /** Within [Follower.ARRIVED_METERS] of the end. */
     val arrived: Boolean = false,
+    /** The next junction cue (Session 20B), when the way to it is matched to the trail network. */
+    val cue: TurnCue? = null,
+    val cueMeters: Double? = null,
+    /** Whether junction cues are being given here. */
+    val cues: CueState = CueState.OFF,
+    /** Off the matched network: how far until cues resume. */
+    val cuesResumeMeters: Double? = null,
+    /** The next difficult section (Session 16B's warnings), and how far to its start (0 while in it). */
+    val section: RouteWarning? = null,
+    val sectionMeters: Double? = null,
+    /** A cue, a section or the off-route alert is near: the battery-saving screen stays on (Session 20B). */
+    val attention: Boolean = false,
 ) {
     val progress: Float get() = if (lengthMeters <= 0) 0f else (alongMeters / lengthMeters).toFloat().coerceIn(0f, 1f)
 }
+
+/** Junction cues for the line being followed (Session 20B). */
+enum class CueState {
+    /** Not for this target (a point), or turned off. */
+    OFF,
+
+    /** The routing data isn't on the phone. */
+    NO_DATA,
+
+    /** Matching the line to the trail network. */
+    WORKING,
+
+    /** Cues are given here. */
+    ON,
+
+    /** This stretch isn't matched to the network: no cues until it is. */
+    UNMATCHED,
+}
+
+/** One position's worth of following: the guidance, any off-route change, and what to announce. */
+data class FollowStep(
+    val guidance: Guidance,
+    val event: OffRouteMonitor.Event?,
+    val announcements: List<Announcement> = emptyList(),
+)
 
 /**
  * Follows a line or heads for a point (Session 20A), one position at a time. [waypoints] are the named
@@ -315,12 +362,31 @@ class Follower(
         tracker?.let { table = TimeTable(it.lengthMeters, profile, pace) }
     }
 
+    private var plan: CuePlan = CuePlan.EMPTY
+    private var cuesWorking: CueState = CueState.OFF
+    private var warnings: List<RouteWarning> = emptyList()
+    private val announcer = Announcer()
+
+    /** Junction cues found so far (Session 20B), and whether more are being worked out or can't be. */
+    fun setCues(plan: CuePlan, state: CueState) {
+        this.plan = plan
+        cuesWorking = state
+    }
+
+    /** The difficult sections along this line (Session 20B), in metres along it. */
+    fun setWarnings(warnings: List<RouteWarning>) {
+        this.warnings = warnings.sortedBy { it.fromMeters }
+    }
+
+    /** How far along the line the hiker was last matched, or null before the first position. */
+    val alongMeters: Double? get() = tracker?.alongMeters?.takeIf { startAlong != null }
+
     /**
      * A new position. [movingMillis] is the recording's moving time so far, for the hiker's own pace.
      * Returns the guidance and, when it changes, an off-route or back-on-route event.
      */
-    fun update(position: GeoPoint, accuracyMeters: Float?, now: Instant, movingMillis: Long): Pair<Guidance, OffRouteMonitor.Event?> {
-        if (tracker == null) return pointGuidance(position, now, movingMillis) to null
+    fun update(position: GeoPoint, accuracyMeters: Float?, now: Instant, movingMillis: Long): FollowStep {
+        if (tracker == null) return FollowStep(pointGuidance(position, now, movingMillis), null)
         val match = tracker.update(position)
         val event = if (settings.enabled) monitor.update(match.offMeters, accuracyMeters, now.toEpochMilli()) else null
         val offRoute = settings.enabled && monitor.offRoute
@@ -333,7 +399,19 @@ class Follower(
         val nextStop = stops.firstOrNull { it.second > along + PASSED_METERS }
         val time = remainingTime(along, movingMillis)
         val arrived = remaining <= ARRIVED_METERS && match.offMeters <= ARRIVED_METERS * 2
-        return Guidance(
+        // Junction cues: only where the way to the cue is matched, and not while off the line.
+        val cue = if (offRoute) null else plan.next(along)
+        val cueMeters = cue?.let { it.alongMeters - along }
+        val cueState = when {
+            cuesWorking == CueState.OFF || cuesWorking == CueState.NO_DATA -> cuesWorking
+            plan.matchedAt(along) -> CueState.ON
+            cuesWorking == CueState.WORKING -> CueState.WORKING
+            else -> CueState.UNMATCHED
+        }
+        val section = warnings.firstOrNull { it.toMeters >= along }
+        val sectionMeters = section?.let { (it.fromMeters - along).coerceAtLeast(0.0) }
+        val said = announcer.update(along, cue, cueMeters, section, sectionMeters, offRoute)
+        val guidance = Guidance(
             target = target,
             lengthMeters = tracker.lengthMeters,
             alongMeters = along,
@@ -347,7 +425,15 @@ class Follower(
             remainingTime = time,
             eta = time?.let { now.plus(it) },
             arrived = arrived,
-        ) to event
+            cue = cue,
+            cueMeters = cueMeters,
+            cues = cueState,
+            cuesResumeMeters = if (cueState == CueState.UNMATCHED) plan.resumesAt(along)?.minus(along) else null,
+            section = section,
+            sectionMeters = sectionMeters,
+            attention = announcer.attention(cueMeters, sectionMeters, offRoute),
+        )
+        return FollowStep(guidance, event, said)
     }
 
     private fun pointGuidance(position: GeoPoint, now: Instant, movingMillis: Long): Guidance {

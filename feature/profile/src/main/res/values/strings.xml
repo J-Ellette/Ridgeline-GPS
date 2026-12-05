@@ -113,4 +113,9 @@
     <string name="settings_off_route_hint">A wider distance and a longer time mean fewer false alarms where the GPS wanders, under trees or in canyons. Alerts are silent in Do Not Disturb.</string>
     <string name="settings_save">Save</string>
     <string name="settings_cancel">Cancel</string>
+    <!-- Session 20B: navigation while following a line. -->
+    <string name="settings_nav_cues">Turn cues at junctions</string>
+    <string name="settings_nav_spoken">Speak the cues</string>
+    <string name="settings_nav_saving">Battery-saving screen</string>
+    <string name="settings_nav_hint">Cues come from the downloaded trail network and work with no signal. The battery-saving screen lets the screen go off on straight stretches and wakes it before a junction, a difficult section or an off-route alert. Spoken cues use the phone\'s own voice and stay quiet in Do Not Disturb.</string>
 </resources>

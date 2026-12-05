@@ -40,10 +40,16 @@ fun TrailPreviewMap(
     layers: LayerSelection?,
     cursor: GeoPoint?,
     modifier: Modifier = Modifier,
+    /** Stretches missing a download (Session 20B's readiness check), in amber over the trail. */
+    gaps: List<List<GeoPoint>> = emptyList(),
 ) {
     val trailColor = trail.difficulty.color.toHex()
+    val json = remember(trail, gaps) {
+        if (gaps.isEmpty()) trailsGeoJson(listOf(trail)) { trailColor }
+        else coloredLinesGeoJson(listOf(trail.geometry to trailColor) + gaps.filter { it.size >= 2 }.map { it to MISSING_DATA_COLOR })
+    }
     PreviewMap(
-        linesJson = trailsGeoJson(listOf(trail)) { trailColor },
+        linesJson = json,
         bounds = trail.bounds,
         markers = listOfNotNull(trail.start to START_COLOR, cursor?.let { it to MapStyle.ROUTE_COLOR }).map { (p, c) -> PreviewMarker(p, c) },
         layers = layers,
@@ -101,11 +107,18 @@ fun LinesPreviewMap(
     warnings: List<GeoPoint> = emptyList(),
     /** Labelled pins (a recording's field markers, Session 18B), in purple with their text. */
     labelled: List<Pair<GeoPoint, String>> = emptyList(),
+    /** Stretches missing a download (Session 20B's readiness check), in amber over the line. */
+    gaps: List<List<GeoPoint>> = emptyList(),
 ) {
     val all = lines.flatten() + points
     val bounds = remember(lines, points) { BoundingBox.of(all) ?: BoundingBox(24.5, -125.0, 49.5, -66.9) }
-    val json = remember(lines, colored) {
-        colored?.let { coloredLinesGeoJson(it.filter { (l, _) -> l.size >= 2 }) } ?: multiLineGeoJson(lines.filter { it.size >= 2 }, ROUTE_LINE_COLOR)
+    val json = remember(lines, colored, gaps) {
+        val shownGaps = gaps.filter { it.size >= 2 }.map { it to MISSING_DATA_COLOR }
+        when {
+            colored != null -> coloredLinesGeoJson(colored.filter { (l, _) -> l.size >= 2 } + shownGaps)
+            shownGaps.isNotEmpty() -> coloredLinesGeoJson(lines.filter { it.size >= 2 }.map { it to ROUTE_LINE_COLOR } + shownGaps)
+            else -> multiLineGeoJson(lines.filter { it.size >= 2 }, ROUTE_LINE_COLOR)
+        }
     }
     PreviewMap(
         linesJson = json,

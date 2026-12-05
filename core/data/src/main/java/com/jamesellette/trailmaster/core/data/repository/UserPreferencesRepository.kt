@@ -21,6 +21,7 @@ import com.jamesellette.trailmaster.core.model.PairedSensor
 import com.jamesellette.trailmaster.core.model.FollowKind
 import com.jamesellette.trailmaster.core.model.FollowTarget
 import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.NavigationSettings
 import com.jamesellette.trailmaster.core.model.OffRouteSettings
 import com.jamesellette.trailmaster.core.model.PoiGroup
 import com.jamesellette.trailmaster.core.model.ThemeMode
@@ -67,6 +68,9 @@ interface UserPreferencesRepository {
     suspend fun setFollowing(target: FollowTarget?)
 
     suspend fun setOffRouteSettings(settings: OffRouteSettings)
+
+    /** Junction cues, spoken cues and the battery-saving screen (Session 20B). */
+    suspend fun setNavigationSettings(settings: NavigationSettings)
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -100,6 +104,11 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                     delaySeconds = prefs[OFF_ROUTE_DELAY]?.takeIf { it > 0 } ?: OffRouteSettings.DEFAULT_DELAY,
                     sound = prefs[OFF_ROUTE_SOUND] ?: true,
                     vibrate = prefs[OFF_ROUTE_VIBRATE] ?: true,
+                ),
+                navigation = NavigationSettings(
+                    turnCues = prefs[NAV_TURN_CUES] ?: true,
+                    spoken = prefs[NAV_SPOKEN] ?: false,
+                    batterySavingScreen = prefs[NAV_SAVING_SCREEN] ?: true,
                 ),
             )
         }
@@ -207,6 +216,14 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         }
     }
 
+    override suspend fun setNavigationSettings(settings: NavigationSettings) {
+        dataStore.edit {
+            it[NAV_TURN_CUES] = settings.turnCues
+            it[NAV_SPOKEN] = settings.spoken
+            it[NAV_SAVING_SCREEN] = settings.batterySavingScreen
+        }
+    }
+
     private companion object {
         val FOLLOW_KIND = stringPreferencesKey("follow_kind")
         val FOLLOW_ID = stringPreferencesKey("follow_id")
@@ -219,6 +236,9 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         val OFF_ROUTE_DELAY = intPreferencesKey("off_route_delay_s")
         val OFF_ROUTE_SOUND = booleanPreferencesKey("off_route_sound")
         val OFF_ROUTE_VIBRATE = booleanPreferencesKey("off_route_vibrate")
+        val NAV_TURN_CUES = booleanPreferencesKey("nav_turn_cues")
+        val NAV_SPOKEN = booleanPreferencesKey("nav_spoken")
+        val NAV_SAVING_SCREEN = booleanPreferencesKey("nav_saving_screen")
 
         /** The followed target; an unknown kind (from a future version) or a broken point means none. */
         fun Preferences.following(): FollowTarget? {

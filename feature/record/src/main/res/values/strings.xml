@@ -123,8 +123,8 @@
     <string name="follow_cancel">Cancel</string>
     <string name="follow_point_title">Go to a point</string>
     <string name="follow_coordinates">Coordinates</string>
-    <string name="follow_coordinates_hint">Decimal degrees or degrees, minutes and seconds</string>
-    <string name="follow_coordinates_bad">Not coordinates this can read yet</string>
+    <string name="follow_coordinates_hint">Degrees (decimal, or minutes and seconds), UTM or MGRS/USNG</string>
+    <string name="follow_coordinates_bad">Not coordinates this can read</string>
     <string name="follow_typed_name">%1$s</string>
     <string name="follow_go_there">Go there</string>
     <string name="follow_point_saved">Markers, waypoints and places</string>
@@ -145,4 +145,12 @@
     <string name="share_position_none">No position yet. Step outside or wait for the GPS.</string>
     <string name="share_position_accuracy">, to within %1$d m</string>
     <string name="share_position_text">My position at %1$s%2$s:\n%3$s\n%4$s</string>
+    <!-- Session 20B: turn cues, difficult sections and the profile ahead while following. -->
+    <string name="follow_cues_working">Finding the junctions on this line…</string>
+    <string name="follow_cues_no_data">No turn cues: the routing data for here isn\'t downloaded</string>
+    <string name="follow_cues_unmatched">No turn cues here: this stretch isn\'t on the mapped trails</string>
+    <string name="follow_cues_resume">No turn cues here: they start again in %1$s</string>
+    <string name="follow_section_in">In: %1$s</string>
+    <string name="follow_profile_title">Next %1$s: %2$s of climbing</string>
+    <string name="follow_profile_description">Elevation profile of the next %1$s, with %2$s of climbing; the dot is where you are</string>
 </resources>

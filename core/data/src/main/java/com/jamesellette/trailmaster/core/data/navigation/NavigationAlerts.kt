@@ -19,9 +19,13 @@ import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import com.jamesellette.trailmaster.core.data.R
 import com.jamesellette.trailmaster.core.data.recording.RecordingService
+import com.jamesellette.trailmaster.core.model.Announcement
 import com.jamesellette.trailmaster.core.model.Compass
 import com.jamesellette.trailmaster.core.model.Guidance
 import com.jamesellette.trailmaster.core.model.OffRouteSettings
+import com.jamesellette.trailmaster.core.model.RouteHazard
+import com.jamesellette.trailmaster.core.model.RouteWarning
+import com.jamesellette.trailmaster.core.model.Turn
 import com.jamesellette.trailmaster.core.model.UnitFormatter
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -58,6 +62,105 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
 
     fun clear() {
         notifications?.cancel(NOTIFICATION_ID)
+        notifications?.cancel(CUE_NOTIFICATION_ID)
+    }
+
+    /**
+     * A junction cue or a difficult section ahead (Session 20B): a quiet notification (seen on the lock screen
+     * when the battery-saving screen wakes it) and, if vibration is on, a short double tap.
+     */
+    fun cue(a: Announcement, units: UnitSystem, settings: OffRouteSettings) {
+        val nm = notifications ?: return
+        if (nm.getNotificationChannel(CUE_CHANNEL) == null) {
+            nm.createNotificationChannel(
+                NotificationChannel(CUE_CHANNEL, context.getString(R.string.nav_cue_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = context.getString(R.string.nav_cue_channel_description)
+                    setSound(null, null)
+                    enableVibration(false)
+                },
+            )
+        }
+        val title = when (a) {
+            is Announcement.Junction -> context.getString(if (a.cue.turn.fork) R.string.nav_cue_title_fork else R.string.nav_cue_title_junction)
+            is Announcement.Section -> context.getString(R.string.nav_section_title)
+        }
+        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply { putExtra(RecordingService.EXTRA_OPEN_RECORD, true) }
+        val tap = PendingIntent.getActivity(context, 2, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val text = words(a, UnitFormatter(units), spoken = false)
+        val builder = NotificationCompat.Builder(context, CUE_CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_menu_directions)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .setTimeoutAfter(CUE_SHOWN_MILLIS)
+        runCatching { nm.notify(CUE_NOTIFICATION_ID, builder.build()) }
+        if (settings.vibrate) vibrate(CUE_PATTERN)
+    }
+
+    /** "Fork in 200 ft, keep left." for the screen, or with "feet" for the voice. */
+    fun words(a: Announcement, units: UnitFormatter, spoken: Boolean): String {
+        fun distance(m: Double) = (if (spoken) units.spokenDistance(m) else units.distance(m)).toString()
+        return when (a) {
+            is Announcement.Junction -> {
+                val turn = turnText(a.cue.turn)
+                if (a.soon) {
+                    context.getString(if (a.cue.turn.fork) R.string.nav_cue_fork_soon else R.string.nav_cue_junction_soon, distance(a.meters), turn)
+                } else {
+                    context.getString(R.string.nav_cue_now, turn.replaceFirstChar { it.titlecase() })
+                }
+            }
+            is Announcement.Section -> context.getString(R.string.nav_section_soon, hazardName(a.warning), distance(a.meters))
+        }
+    }
+
+    /** What's said when the off-route alert sounds. */
+    fun saidOffRoute(g: Guidance, units: UnitSystem): String {
+        val bearing = g.bearingDegrees ?: return context.getString(R.string.nav_said_off_route_plain)
+        return context.getString(R.string.nav_said_off_route, UnitFormatter(units).spokenDistance(g.offMeters).toString(), context.getString(directionWord(Compass.point(bearing))))
+    }
+
+    fun saidBackOnRoute(): String = context.getString(R.string.nav_said_back_on_route)
+
+    /** Do Not Disturb is on: no sounds, and no voice. */
+    fun quiet(): Boolean = notifications?.currentInterruptionFilter?.let { it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN } ?: false
+
+    fun hazardName(w: RouteWarning): String = when (w.hazard) {
+        RouteHazard.SCRAMBLE -> w.grade?.let { context.getString(R.string.nav_hazard_scramble_grade, it) } ?: context.getString(R.string.nav_hazard_scramble)
+        RouteHazard.VIA_FERRATA -> context.getString(R.string.nav_hazard_via_ferrata)
+        RouteHazard.FAINT_PATH -> context.getString(R.string.nav_hazard_faint)
+        RouteHazard.FORD -> context.getString(R.string.nav_hazard_ford)
+        RouteHazard.STEEP -> context.getString(R.string.nav_hazard_steep)
+        RouteHazard.STREAM_CROSSING -> context.getString(R.string.nav_hazard_crossing)
+    }
+
+    /** "keep left", "turn right". */
+    fun turnText(t: Turn): String = context.getString(turnPhrase(t))
+
+    private fun turnPhrase(t: Turn): Int = when (t) {
+        Turn.STRAIGHT -> R.string.nav_turn_straight
+        Turn.SLIGHT_LEFT -> R.string.nav_turn_slight_left
+        Turn.LEFT -> R.string.nav_turn_left
+        Turn.SHARP_LEFT -> R.string.nav_turn_sharp_left
+        Turn.SLIGHT_RIGHT -> R.string.nav_turn_slight_right
+        Turn.RIGHT -> R.string.nav_turn_right
+        Turn.SHARP_RIGHT -> R.string.nav_turn_sharp_right
+        Turn.KEEP_LEFT -> R.string.nav_turn_keep_left
+        Turn.KEEP_RIGHT -> R.string.nav_turn_keep_right
+        Turn.U_TURN -> R.string.nav_turn_u_turn
+    }
+
+    private fun directionWord(point: String): Int = when (point) {
+        "NE" -> R.string.nav_dir_ne
+        "E" -> R.string.nav_dir_e
+        "SE" -> R.string.nav_dir_se
+        "S" -> R.string.nav_dir_s
+        "SW" -> R.string.nav_dir_sw
+        "W" -> R.string.nav_dir_w
+        "NW" -> R.string.nav_dir_nw
+        else -> R.string.nav_dir_n
     }
 
     private fun post(title: String, text: String, timeoutMillis: Long?) {
@@ -89,8 +192,7 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
 
     private fun signal(settings: OffRouteSettings, pattern: LongArray) {
         if (settings.vibrate) vibrate(pattern)
-        val quiet = notifications?.currentInterruptionFilter?.let { it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN } ?: false
-        if (settings.sound && !quiet) {
+        if (settings.sound && !quiet()) {
             runCatching {
                 RingtoneManager.getRingtone(context, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))?.apply {
                     audioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
@@ -120,5 +222,12 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
         /** Two short ones. */
         val BACK_ON_PATTERN = longArrayOf(0, 150, 150, 150)
         const val BACK_ON_SHOWN_MILLIS = 20_000L
+
+        const val CUE_CHANNEL = "navigation-cues"
+        const val CUE_NOTIFICATION_ID = 4301
+        const val CUE_SHOWN_MILLIS = 60_000L
+
+        /** A short double tap: a cue, not an alarm. */
+        val CUE_PATTERN = longArrayOf(0, 120, 120, 120)
     }
 }
