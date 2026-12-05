@@ -1948,6 +1948,40 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 **Delivers:** an offline first aid companion.
 **Done when:** in flight mode, the screen shows coordinates and every guide, and the nearest hospital and ranger station for a downloaded area.
 
+### Session 23C: Historical Hikes and Treks
+
+**Goal:** walk where people in public-domain books actually walked, on the map where it happened. "Historical Hikes and Treks", a Ridgeline GPS exclusive. (Idea, Dec 5; research list in `Historic_trails.md`.)
+
+- [ ] **Content rules:**
+  - Real journeys only, from public-domain books, diaries and reports: no fiction, and nothing projected or moved to where the hiker is.
+  - Each source's public-domain status is checked and recorded with its edition and digitized copy (Project Gutenberg, Internet Archive, HathiTrust). In the US that means published before 1931; the passages shown in the app are short and quoted from that edition.
+  - Every place and every passage carries its source: book, chapter, page and link.
+- [ ] **Route reconstruction (a data pipeline, like Session 10A's):**
+  - The known points come from the text (towns, summits, rivers, fords, camps, dates), each placed on the map with a note of how.
+  - **Between known points, the most logical path:** a route documented elsewhere (a period map; for the big overland trails, the National Park Service's National Historic Trails maps, licence to be checked) first; otherwise the way people went then (old roads, river valleys, passes), not today's trails.
+  - Each segment gets the confidence tiers from `Historic_trails.md` (verified, high confidence, reconstructed, approximate). The map shows them as solid, dashed and dotted lines, with a legend and the reasoning for each.
+- [ ] **On the map:** a "Historical Hikes and Treks" collection in Explore and on the map, each with a page: the story, the dates, distance and climb, how it was travelled, the confidence, and the sources. Session 9C's historic topo maps can go underneath, to see the land as it was mapped then.
+- [ ] **Story stops:** dated passages at the places they describe ("Sept. 2, 1867: …"), shown as Next on the follow card and announced as you reach them (Session 20A/20B). They're in the download, so they work offline.
+- [ ] **Walk it today:** the historic line is for looking at. Much of it now crosses private land, highways and reservoirs.
+  - A separate "walk it today" route follows today's public trails and roads as closely as it can (Session 15's snapping). Only that route can be followed with Start hike, and it gets the readiness check, cues and warnings.
+  - Where the two part ways, the page says why ("the 1867 road is now under Lake X").
+- [ ] **Long journeys:**
+  - Split into sections (Session 17A's stages) that can be walked one at a time.
+  - Progress adds up across hikes ("212 of 1,000 miles of Muir's walk").
+- [ ] **A launch set of about ten, chosen for good sources and walkable country:**
+  - Muir's Thousand-Mile Walk (Louisville to Cedar Key, 1867)
+  - Muir's first summer in the Sierra (1869)
+  - Isabella Bird's Longs Peak ascent (1873)
+  - Thoreau's Ktaadn ascent (1846), his Cape Cod walks (1849) and his walk to Wachusett (1842)
+  - Clarence King's Mount Tyndall (1864)
+  - The Washburn expedition in Yellowstone (1870)
+  - Lummis's tramp across the continent (1884)
+  - Lewis and Clark's Lolo Trail crossing (1805)
+- [ ] **Removals and atrocities** (the Trail of Tears, the Long Walk, the Nez Perce flight): not in the launch set. If added later, they're presented as memorials, with no progress, badges or "completed", and written with the nations' own sources.
+
+**Delivers:** real historic journeys, honestly reconstructed, that you can read on the map and walk where it's still possible.
+**Done when:** Muir's Thousand-Mile Walk shows from Louisville to Cedar Key with each segment's confidence and sources, its passages appear at their places, and a "walk it today" section can be followed in flight mode.
+
 ## Phase 6: Wear OS, polish and release (Sessions 24–27, with 24B)
 
 By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
