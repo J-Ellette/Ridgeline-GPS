@@ -1,7 +1,11 @@
 """Tests for trails.py's unnamed-trail rules (Session 21B): python tools/mapbuild/test_trails.py."""
 import unittest
 
-from trails import is_unnamed_candidate, place_name
+import numpy as np
+import shapely
+
+from trails import (clip_to_parks, is_track_candidate, is_unnamed_candidate, keep_unnamed, pick_official_name,
+                    place_name, title_case, trail_name, walking_park)
 
 
 class UnnamedTest(unittest.TestCase):
@@ -19,6 +23,61 @@ class UnnamedTest(unittest.TestCase):
         self.assertFalse(is_unnamed_candidate({"highway": "path", "informal": "yes"}))
         self.assertFalse(is_unnamed_candidate({"highway": "path", "name": "Mesa Trail"}))  # named: the other rule
         self.assertFalse(is_unnamed_candidate({"highway": "cycleway"}))
+
+    def test_which_unnamed_trails_are_kept(self):
+        hiking = {"highway": "footway", "hiking": "yes", "surface": "dirt"}
+        path = {"highway": "path"}
+        self.assertEqual("on", keep_unnamed(path, public=0.8, private=0.0))
+        # Keystone's trail: PAD-US has none of it as public land, but it's tagged for hiking and not private.
+        self.assertEqual("near", keep_unnamed(hiking, public=0.0, private=0.0))
+        self.assertEqual("near", keep_unnamed({"highway": "path", "sac_scale": "hiking"}, public=0.2, private=0.1))
+        self.assertIsNone(keep_unnamed(hiking, public=0.0, private=0.7))  # mostly private land
+        self.assertIsNone(keep_unnamed(path, public=0.2, private=0.0))  # a plain path off public land
+
+    def test_tracks_open_on_foot_are_candidates(self):
+        self.assertTrue(is_track_candidate({"highway": "track", "surface": "dirt"}))
+        self.assertFalse(is_track_candidate({"highway": "track", "name": "Fire Road"}))  # named: the other rule
+        self.assertFalse(is_track_candidate({"highway": "track", "access": "private"}))
+        self.assertFalse(is_track_candidate({"highway": "track", "foot": "no"}))
+        self.assertFalse(is_track_candidate({"highway": "path"}))
+
+    def test_park_tracks_are_cut_to_the_park(self):
+        # A park 0.01° square; a track running from inside it 0.01° east, out of it.
+        park = shapely.box(-96.24, 36.17, -96.23, 36.18)
+        track = [np.array([[-96.235, 36.175], [-96.225, 36.175]])]
+        pieces, unit = clip_to_parks(track, [park], ["Keystone Ancient Forest"])
+        self.assertEqual("Keystone Ancient Forest", unit)
+        self.assertEqual(1, len(pieces))
+        self.assertAlmostEqual(-96.23, pieces[0][:, 0].max(), places=6)  # stops at the park's edge
+        self.assertAlmostEqual(-96.235, pieces[0][:, 0].min(), places=6)
+        self.assertEqual(([], None), clip_to_parks(track, [], []))
+        outside = [np.array([[-96.22, 36.175], [-96.21, 36.175]])]
+        self.assertEqual([], clip_to_parks(outside, [park], ["X"])[0])
+
+    def test_official_names_only_when_the_agency_trail_covers_it(self):
+        frank = [{"Frank Trail"}] * 8
+        self.assertEqual("Frank Trail", pick_official_name(frank, points=10))      # 80% on the agency's trail
+        self.assertIsNone(pick_official_name(frank[:3], points=10))               # a spur touching it: 30%
+        self.assertIsNone(pick_official_name([{"Frank Trail"}] * 4 + [{"Falls Trail"}] * 4, points=8))  # names disagree
+        self.assertIsNone(pick_official_name([{"Frank Trail", "Fire Road"}] * 8, points=8))  # a shared stretch
+        self.assertEqual("Frank Trail", pick_official_name([{"Frank Trail", "Fire Road"}] * 2 + [{"Frank Trail"}] * 6,
+                                                           points=8))
+        self.assertIsNone(pick_official_name([], points=0))
+        self.assertEqual("Doctor Park", pick_official_name([{"DOCTOR PARK"}] * 5, points=5))
+        self.assertEqual("Top of the World", title_case("TOP OF THE WORLD"))
+        self.assertEqual("Copeland Lake - Wild Basin Trail", title_case("Copeland Lake - Wild Basin Trail"))
+        self.assertIsNone(pick_official_name([{"Lake"}] * 5, points=5))  # one word: not a trail's name
+        self.assertIsNone(pick_official_name([{"Lake Maintanence Road"}] * 5, points=5))
+        self.assertTrue(trail_name("Sheep Mountain"))
+        self.assertFalse(trail_name("Forest Fence"))
+
+    def test_park_tracks_only_in_walking_parks(self):
+        self.assertTrue(walking_park("Keystone Ancient Forest"))
+        self.assertTrue(walking_park("Big Bend Ranch State Park"))
+        self.assertFalse(walking_park("Marinette County Forest"))  # logging roads
+        self.assertFalse(walking_park("Ocotillo Wells State Vehicular Recreation Area"))
+        self.assertFalse(walking_park("Proposed Open Space"))
+        self.assertFalse(walking_park(""))  # an unnamed parcel
 
     def test_land_names_read_like_places(self):
         self.assertEqual("Keystone State Park", place_name("Keystone State Park"))

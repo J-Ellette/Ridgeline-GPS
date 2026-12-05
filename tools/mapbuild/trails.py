@@ -70,6 +70,78 @@ MIN_NAMED_LENGTH_M = 300          # shorter named paths are connectors, not trai
 MIN_UNNAMED_LENGTH_M = 1000
 UNNAMED_PUBLIC_FRACTION = 0.5
 UNNAMED_PREFIX = "Unnamed trail"
+NEARBY_UNIT_M = 500  # an unnamed hiking trail off public land is named after public land this close
+
+
+def hiking_tagged(t: dict) -> bool:
+    """Tagged as a hiking trail by its mapper, not just a path."""
+    return t.get("hiking") in ("yes", "designated") or bool(t.get("sac_scale")) or bool(t.get("trail_visibility"))
+
+
+def keep_unnamed(t: dict, public: float, private: float) -> str | None:
+    """Whether an unnamed trail is kept: "on" (mostly on public land), "near" (tagged for hiking and not
+    mostly private; PAD-US misses some public land) or None."""
+    if public >= UNNAMED_PUBLIC_FRACTION:
+        return "on"
+    if hiking_tagged(t) and private < UNNAMED_PUBLIC_FRACTION:
+        return "near"
+    return None
+
+
+OFFICIAL_NAME_COVER = 0.6   # an unnamed trail takes an agency's name when this much of it is on agency trails
+OFFICIAL_NAME_SHARE = 0.8   # ... and one name covers this much of that
+
+
+def pick_official_name(names_at: list[set[str]], points: int) -> str | None:
+    """From the agency trail names near each matched point of a trail (`points` sampled in all), the one name
+    for it, or None when too little matches or the names disagree."""
+    if not points or len(names_at) / points < OFFICIAL_NAME_COVER:
+        return None
+    counts = Counter(n for names in names_at for n in names)
+    if not counts:
+        return None
+    ranked = counts.most_common()
+    name, n = ranked[0]
+    if len(ranked) > 1 and ranked[1][1] == n:
+        return None  # two agency trails along all of it (a shared stretch): which name is a guess
+    ok = n / len(names_at) >= OFFICIAL_NAME_SHARE and place_name(name) and trail_name(name)
+    return title_case(name) if ok else None
+
+
+def title_case(name: str) -> str:
+    """Names agencies keep in capitals ("DOCTOR PARK", Forest Service) as written on a sign; others unchanged."""
+    if not name.isupper():
+        return name
+    small = {"of", "the", "and", "to", "at", "on", "in", "a"}
+    words = name.lower().split()
+    return " ".join(w if i and w in small else w[:1].upper() + w[1:] for i, w in enumerate(words))
+
+
+def is_track_candidate(t: dict) -> bool:
+    """An unnamed track open on foot (TRACK_SQL in Python): kept later only where it's in a park."""
+    return (not t.get("name") and t.get("highway") == "track" and t.get("access") not in ("private", "no")
+            and t.get("foot") not in ("no", "private") and t.get("area") != "yes")
+
+
+def clip_to_parks(parts: list[np.ndarray], parks: list, units: list[str]) -> tuple[list[np.ndarray], str | None]:
+    """The trail's pieces inside the park shapes (lon/lat), and the named park holding most of its length."""
+    import shapely
+    from shapely.ops import linemerge
+    if not parks:
+        return [], None
+    line = shapely.MultiLineString(parts)
+    inside = line.intersection(shapely.union_all(parks))
+    lines = [g for g in getattr(inside, "geoms", [inside]) if g.geom_type in ("LineString", "MultiLineString")]
+    flat = [s for g in lines for s in getattr(g, "geoms", [g])]
+    if not flat:
+        return [], None
+    merged = linemerge(flat) if len(flat) > 1 else flat[0]
+    pieces = [np.asarray(g.coords) for g in getattr(merged, "geoms", [merged]) if len(g.coords) >= 2]
+    by_unit = Counter()
+    for park, unit in zip(parks, units):
+        if unit:
+            by_unit[unit] += line.intersection(park).length
+    return pieces, (by_unit.most_common(1)[0][0] if by_unit else None)
 # A PAD-US unit name is used only if it reads like a place ("Keystone State Park"), not a parcel or easement
 # ("B. L. I. P. Ii", "Abbey, Benedictine").
 PLACE_WORDS = ("park", "forest", "wilderness", "open space", "preserve", "refuge", "monument", "recreation",
@@ -81,6 +153,26 @@ def place_name(unit: str | None) -> str | None:
     if not unit or "," in unit:
         return None
     return unit if any(w in unit.lower() for w in PLACE_WORDS) else None
+
+
+# Parks whose unnamed tracks aren't walking trails: forests logged on their roads, off-road vehicle areas, land
+# not yet a park. A park with no usable name (most often an unnamed parcel in the desert) is left out too.
+NOT_WALKING_PARKS = ("county forest", "state forest", "local forest", "community forest", "school forest",
+                     "vehicular", "ohv", "atv", "off-highway", "off highway", "off-road", "motorized", "proposed")
+
+
+def walking_park(unit: str | None) -> bool:
+    """Whether a park's unnamed tracks are kept as trails (Keystone Ancient Forest's are)."""
+    return place_name(unit) is not None and not any(w in unit.lower() for w in NOT_WALKING_PARKS)
+
+
+# Agency names that aren't a trail's: one word ("Lake", "Trail") or a road, fence or line.
+NOT_TRAIL_NAMES = ("road", "rd", "fence", "maintenance", "maintanence", "boundary", "powerline", "pipeline")
+
+
+def trail_name(name: str) -> bool:
+    words = name.lower().replace("-", " ").split()
+    return len(words) > 1 and not any(w.strip(".") in NOT_TRAIL_NAMES for w in words)
 UNPAVED = ("dirt", "ground", "earth", "gravel", "fine_gravel", "compacted", "grass", "sand", "rock", "rocks",
            "pebblestone", "mud", "woodchips", "unpaved", "stone")
 LOOP_CLOSE_M = 60                 # ends this close: a loop
@@ -172,7 +264,13 @@ def is_unnamed_candidate(t: dict) -> bool:
             t.get("informal") != "yes" and t.get("area") != "yes")
 
 
-EXTRACT_VERSION = 2  # 2: unnamed paths (Session 21B)
+TRACK_SQL = """tags['name'] IS NULL AND tags['highway'] = 'track'
+                AND coalesce(tags['access'], '') NOT IN ('private', 'no')
+                AND coalesce(tags['foot'], '') NOT IN ('no', 'private')
+                AND coalesce(tags['area'], '') <> 'yes'"""
+PARK_CELL_DEG = 0.25  # grid for matching tracks to park shapes in DuckDB
+
+EXTRACT_VERSION = 3  # 2: unnamed paths (Session 21B); 3: unnamed tracks in parks
 
 
 def _extract_version(store: Path) -> int:
@@ -181,6 +279,78 @@ def _extract_version(store: Path) -> int:
             return int(db.execute("SELECT value FROM meta WHERE key = 'version'").fetchone()[0])
     except Exception:
         return 1
+
+
+def park_tracks(con, coords: dict, parent: dict, find) -> list[tuple]:
+    """
+    Unnamed tracks in parks (Session 21B): in a city, county, regional or state park a track is usually a
+    walking trail (Keystone Ancient Forest's). Tracks (in DuckDB table `tk`, nodes in `tkn`) whose bounds meet
+    a park's, matched on a PARK_CELL_DEG grid, are read; those that cross a park are joined when connected.
+    build_state cuts them to the park. Adds the tracks' lines to `coords`.
+    """
+    import shapely
+    parks, rows = [], []
+    for code in STATES:
+        for f in padus_features(code):
+            if (f.get("properties") or {}).get("Mang_Name") in PARK_MANAGERS:
+                g = _valid(shapely.from_geojson(json.dumps(f["geometry"])))
+                if g is None or g.is_empty:
+                    continue
+                w, s, e, n = g.bounds
+                k = len(parks)
+                parks.append(g)
+                for cx in range(math.floor(w / PARK_CELL_DEG), math.floor(e / PARK_CELL_DEG) + 1):
+                    for cy in range(math.floor(s / PARK_CELL_DEG), math.floor(n / PARK_CELL_DEG) + 1):
+                        rows.append((k, cx, cy, w, s, e, n))
+    cols = list(zip(*rows)) if rows else [[]] * 7
+    con.execute("""CREATE TABLE pc AS SELECT unnest(?::INT[]) AS k, unnest(?::INT[]) AS cx, unnest(?::INT[]) AS cy,
+                   unnest(?::DOUBLE[]) AS w, unnest(?::DOUBLE[]) AS s, unnest(?::DOUBLE[]) AS e, unnest(?::DOUBLE[]) AS n""",
+                [list(c) for c in cols])
+    d = PARK_CELL_DEG
+    con.execute("""CREATE TABLE tb AS SELECT t.way, min(nd.lon) AS w, min(nd.lat) AS s, max(nd.lon) AS e, max(nd.lat) AS n
+                   FROM tkn t JOIN n nd ON nd.id = t.node GROUP BY t.way""")
+    con.execute(f"""
+        CREATE TABLE tcand AS SELECT DISTINCT tc.way, pc.k FROM (
+            SELECT way, w, s, e, n, cx, unnest(generate_series(floor(s / {d})::INT, floor(n / {d})::INT)) AS cy
+            FROM (SELECT way, w, s, e, n, unnest(generate_series(floor(w / {d})::INT, floor(e / {d})::INT)) AS cx FROM tb)
+        ) tc JOIN pc ON tc.cx = pc.cx AND tc.cy = pc.cy
+        WHERE tc.e >= pc.w AND tc.w <= pc.e AND tc.n >= pc.s AND tc.s <= pc.n""")
+    lines = {}
+    cur = con.execute("""
+        SELECT t.way, list(nd.lon ORDER BY t.i), list(nd.lat ORDER BY t.i) FROM tkn t JOIN n nd ON nd.id = t.node
+        WHERE t.way IN (SELECT way FROM tcand) GROUP BY t.way""")
+    while batch := cur.fetchmany(50_000):
+        for way, lons, lats in batch:
+            if len(lons) >= 2:
+                lines[way] = np.column_stack([np.asarray(lons), np.asarray(lats)])
+    pairs = [(w, k) for w, k in con.execute("SELECT way, k FROM tcand").fetchall() if w in lines]
+    if pairs:
+        hits = shapely.intersects(np.array([shapely.LineString(lines[w]) for w, _ in pairs], dtype=object),
+                                  np.array([parks[k] for _, k in pairs], dtype=object))
+        kept = sorted({w for (w, _), hit in zip(pairs, hits) if hit})
+    else:
+        kept = []
+    tags = {wid: dict(t or {}) for wid, t in con.execute(
+        "SELECT id, tags FROM tk WHERE id IN (SELECT unnest(?::BIGINT[]))", [kept]).fetchall()}
+    for w in kept:
+        coords[w] = lines[w]
+        parent[w] = w
+    con.execute("CREATE TABLE kt AS SELECT unnest(?::BIGINT[]) AS way", [kept])
+    for a, b in con.execute("""
+        SELECT a.way, b.way FROM tkn a JOIN tkn b ON a.node = b.node AND a.way < b.way
+        JOIN kt ka ON ka.way = a.way JOIN kt kb ON kb.way = b.way""").fetchall():
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[max(ra, rb)] = min(ra, rb)
+    groups = defaultdict(list)
+    for w in kept:
+        groups[find(w)].append(w)
+    log(f"  {len(kept)} unnamed tracks in or by {len(parks)} parks, in {len(groups)} connected groups")
+    out = []
+    for members in groups.values():
+        longest = max(members, key=lambda w: line_length(coords[w]))
+        out.append(("k", min(members), "", tags.get(longest, {}), sorted(members)))
+    return out
 
 
 def osm_store_path(pbf: Path) -> Path:
@@ -224,13 +394,18 @@ def extract(pbf: Path) -> Path:
                 AND coalesce(tags['access'], '') NOT IN ('private', 'no')
                 AND coalesce(tags['foot'], '') <> 'no'
                 AND coalesce(tags['area'], '') <> 'yes')
-            OR ({UNNAMED_SQL}))""")
+            OR ({UNNAMED_SQL})
+            OR ({TRACK_SQL}))""")
+    # Unnamed tracks are kept apart: only those in parks are read further (below).
+    con.execute(f"CREATE TABLE tk AS SELECT id, tags, refs FROM w WHERE ({TRACK_SQL}) AND id NOT IN (SELECT way FROM relway)")
+    con.execute("DELETE FROM w WHERE id IN (SELECT id FROM tk)")
     con.execute("CREATE TABLE wn AS SELECT id AS way, unnest(refs) AS node, generate_subscripts(refs, 1) AS i FROM w")
+    con.execute("CREATE TABLE tkn AS SELECT id AS way, unnest(refs) AS node, generate_subscripts(refs, 1) AS i FROM tk")
 
     log("Reading nodes")
     con.execute(f"""
         CREATE TABLE n AS SELECT id, lon, lat FROM {src}
-        WHERE kind = 'node' AND id IN (SELECT node FROM wn)""")
+        WHERE kind = 'node' AND id IN (SELECT node FROM wn UNION ALL SELECT node FROM tkn)""")
     con.execute(f"""
         CREATE TABLE th AS SELECT lon, lat FROM {src}
         WHERE kind = 'node' AND (tags['highway'] = 'trailhead' OR tags['amenity'] = 'parking')""")
@@ -319,6 +494,7 @@ def extract(pbf: Path) -> Path:
         longest = max(members, key=lambda w: line_length(coords[w]))
         trails.append(("u", min(members), "", dict(way_tags[longest]), sorted(members)))
     log(f"  {len(unnamed)} unnamed paths in {len(ugroups)} connected groups")
+    trails += park_tracks(con, coords, parent, find)
 
     # Merge each trail's ways into as few lines as possible.
     WORK.mkdir(parents=True, exist_ok=True)
@@ -338,7 +514,7 @@ def extract(pbf: Path) -> Path:
         parts = [np.asarray(g.coords) for g in getattr(merged, "geoms", [merged])]
         parts = [p for p in parts if len(p) >= 2]
         length = sum(line_length(p) for p in parts)
-        if not parts or (kind == "w" and length < MIN_NAMED_LENGTH_M) or (kind == "u" and length < MIN_UNNAMED_LENGTH_M):
+        if not parts or (kind == "w" and length < MIN_NAMED_LENGTH_M) or (kind in ("u", "k") and length < MIN_UNNAMED_LENGTH_M):
             continue
         parts.sort(key=line_length, reverse=True)
         allc = np.concatenate(parts)
@@ -610,10 +786,11 @@ class AgencyTrails:
         con = duckdb.connect()
         con.execute("LOAD spatial")
         rows = con.execute(f"""
-            SELECT ST_AsWKB(ST_Force2D(SHAPE)), pets_desc
+            SELECT ST_AsWKB(ST_Force2D(SHAPE)), pets_desc, name
             FROM ST_Read('{gpkg.as_posix()}', layer='Trans_TrailSegment')""").fetchall()
         self.proj = proj
         self.pets = [r[1] for r in rows]
+        self.names = [(r[2] or "").strip() for r in rows]
         self.tree = shapely.STRtree(proj.geoms(shapely.from_wkb([bytes(r[0]) for r in rows])))
         log(f"  {len(rows)} USGS trail segments")
 
@@ -627,6 +804,16 @@ class AgencyTrails:
         dogs = None if not pets else pets.most_common(1)[0][0] == "Yes"
         return len(np.unique(idx_pt)) / len(points), dogs
 
+    def official_name(self, parts: list[np.ndarray]) -> str | None:
+        """The agency's name for an unnamed trail it also has (public domain), when one name covers it."""
+        points = self.proj.points(parts, MATCH_SAMPLE_M)
+        idx_pt, idx_geom = self.tree.query(points, predicate="dwithin", distance=MATCH_TOLERANCE_M)
+        names_at = defaultdict(set)
+        for pt, g in zip(idx_pt.tolist(), idx_geom.tolist()):
+            if self.names[g]:
+                names_at[pt].add(self.names[g])
+        return pick_official_name(list(names_at.values()), len(points))
+
 
 PADUS_QUERY = "https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0/query"
 # PAD-US manager names -> the app's LandManager. Other federal, state and district managers -> OTHER.
@@ -638,58 +825,81 @@ PADUS_MANAGERS = {
 LAND_MIN_FRACTION = 0.3   # less of the trail than this on PAD-US land: manager unknown
 
 
+def padus_features(code: str) -> list[dict]:
+    """A state's PAD-US 4.1 fee (ownership) parcels with a shape, as GeoJSON features, from the USGS map
+    service, cached in work/trails/padus/ (v2: with the unit's name, "Keystone State Park"; Session 21B)."""
+    path = WORK / "padus" / "v2" / f"{code}.json"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # Parcels by ID, 200 at a time, shapes simplified to about 50 m (plenty to tell whose
+        # land a trail is on). Some parcels (Alaska's) have close to a million points and time the
+        # service out: a batch that does is split into tens, then single parcels simplified to
+        # about 800 m, and a parcel that still fails is left out (its trails may show "unknown").
+        ids = json.loads(_get(f"{PADUS_QUERY}?" + urllib.parse.urlencode(
+            {"where": f"State_Nm='{code}'", "returnIdsOnly": "true", "f": "json"})))["objectIds"] or []
+        ids.sort()
+
+        def fetch(batch, tolerance):
+            params = urllib.parse.urlencode({
+                "objectIds": ",".join(map(str, batch)), "outFields": "Mang_Name,Unit_Nm", "outSR": 4326,
+                "f": "geojson", "maxAllowableOffset": tolerance})
+            return json.loads(_get(f"{PADUS_QUERY}?{params}", attempts=2)).get("features", [])
+
+        features, skipped = [], []
+        for i in range(0, len(ids), 200):
+            try:
+                features += fetch(ids[i:i + 200], 0.0005)
+                continue
+            except Exception:
+                log(f"  PAD-US timed out on parcels {i}-{i + 199}; asking for fewer at a time")
+            for j in range(i, min(i + 200, len(ids)), 10):
+                try:
+                    features += fetch(ids[j:j + 10], 0.002)
+                    continue
+                except Exception:
+                    pass
+                for one in ids[j:j + 10]:
+                    try:
+                        features += fetch([one], 0.008)
+                    except Exception:
+                        skipped.append(one)
+                        log(f"  PAD-US parcel {one} timed out; left out")
+        log(f"  {len(features)} of {len(ids)} PAD-US parcels" + (f" ({len(skipped)} left out)" if skipped else ""))
+        path.with_suffix(".part").write_text(json.dumps(features))
+        path.with_suffix(".part").replace(path)
+    return [f for f in json.loads(path.read_text()) if f.get("geometry")]
+
+
+# PAD-US managers of city, county, regional and state parks: where an unnamed track is usually a walking trail
+# (on national forest, BLM and wildlife land it's usually a road for vehicles).
+PARK_MANAGERS = ("SPR", "CITY", "CNTY", "REG", "UNKL")
+
+
 class LandManagers:
-    """A state's PAD-US 4.1 fee (ownership) parcels, from the USGS map service, cached in work/trails/padus/
-    (v2: with the unit's name, "Keystone State Park", for unnamed trails; Session 21B)."""
+    """A state's PAD-US parcels: who manages the land along a trail, and its name."""
 
     def __init__(self, code: str, proj: Projected):
         import shapely
-        path = WORK / "padus" / "v2" / f"{code}.json"
-        if not path.exists():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            # Parcels by ID, 200 at a time, shapes simplified to about 50 m (plenty to tell whose
-            # land a trail is on). Some parcels (Alaska's) have close to a million points and time the
-            # service out: a batch that does is split into tens, then single parcels simplified to
-            # about 800 m, and a parcel that still fails is left out (its trails may show "unknown").
-            ids = json.loads(_get(f"{PADUS_QUERY}?" + urllib.parse.urlencode(
-                {"where": f"State_Nm='{code}'", "returnIdsOnly": "true", "f": "json"})))["objectIds"] or []
-            ids.sort()
-
-            def fetch(batch, tolerance):
-                params = urllib.parse.urlencode({
-                    "objectIds": ",".join(map(str, batch)), "outFields": "Mang_Name,Unit_Nm", "outSR": 4326,
-                    "f": "geojson", "maxAllowableOffset": tolerance})
-                return json.loads(_get(f"{PADUS_QUERY}?{params}", attempts=2)).get("features", [])
-
-            features, skipped = [], []
-            for i in range(0, len(ids), 200):
-                try:
-                    features += fetch(ids[i:i + 200], 0.0005)
-                    continue
-                except Exception:
-                    log(f"  PAD-US timed out on parcels {i}-{i + 199}; asking for fewer at a time")
-                for j in range(i, min(i + 200, len(ids)), 10):
-                    try:
-                        features += fetch(ids[j:j + 10], 0.002)
-                        continue
-                    except Exception:
-                        pass
-                    for one in ids[j:j + 10]:
-                        try:
-                            features += fetch([one], 0.008)
-                        except Exception:
-                            skipped.append(one)
-                            log(f"  PAD-US parcel {one} timed out; left out")
-            log(f"  {len(features)} of {len(ids)} PAD-US parcels" + (f" ({len(skipped)} left out)" if skipped else ""))
-            path.with_suffix(".part").write_text(json.dumps(features))
-            path.with_suffix(".part").replace(path)
-        features = [f for f in json.loads(path.read_text()) if f.get("geometry")]
-        geoms = shapely.from_geojson([json.dumps(f["geometry"]) for f in features])
+        features = padus_features(code)
+        geoms = np.array([_valid(g) for g in shapely.from_geojson([json.dumps(f["geometry"]) for f in features])],
+                         dtype=object)
         self.managers = [(f.get("properties") or {}).get("Mang_Name") for f in features]
         self.units = [((f.get("properties") or {}).get("Unit_Nm") or "").strip() for f in features]
         self.proj = proj
-        self.tree = shapely.STRtree(proj.geoms(np.array([_valid(g) for g in geoms], dtype=object)))
+        self.tree = shapely.STRtree(proj.geoms(geoms))
+        parks = [i for i, m in enumerate(self.managers) if m in PARK_MANAGERS and walking_park(self.units[i])]
+        self.park_geoms = [geoms[i] for i in parks]
+        self.park_units = [self.units[i] for i in parks]
+        self.park_tree = shapely.STRtree(self.park_geoms) if parks else None
         log(f"  {len(features)} PAD-US parcels")
+
+    def park_clip(self, parts: list[np.ndarray]) -> tuple[list[np.ndarray], str | None]:
+        """The trail cut to city, county, regional and state park land, and the park most of it is in."""
+        if self.park_tree is None:
+            return [], None
+        import shapely
+        idx = self.park_tree.query(shapely.MultiLineString(parts), predicate="intersects")
+        return clip_to_parks(parts, [self.park_geoms[i] for i in idx], [self.park_units[i] for i in idx])
 
     def manager(self, parts: list[np.ndarray]) -> str:
         """Whoever manages most of the land along the trail, or UNKNOWN."""
@@ -721,6 +931,21 @@ class LandManagers:
         share = len(public) / len(points) if len(points) else 0.0
         return (names.most_common(1)[0][0] if names else None), share
 
+    def private_share(self, parts: list[np.ndarray]) -> float:
+        """The share of the trail on private land (PAD-US private or NGO parcels)."""
+        points = self.proj.points(parts, MATCH_SAMPLE_M)
+        idx_pt, idx_geom = self.tree.query(points, predicate="intersects")
+        private = {pt for pt, g in zip(idx_pt.tolist(), idx_geom.tolist()) if self.managers[g] in ("PVT", "NGO")}
+        return len(private) / len(points) if len(points) else 0.0
+
+    def nearby_unit(self, parts: list[np.ndarray]) -> str | None:
+        """The named public land closest to most of the trail, within NEARBY_UNIT_M."""
+        points = self.proj.points(parts, MATCH_SAMPLE_M)
+        idx_pt, idx_geom = self.tree.query(points, predicate="dwithin", distance=NEARBY_UNIT_M)
+        names = Counter(self.units[g] for g in idx_geom.tolist()
+                        if self.units[g] and self.managers[g] not in (None, "UNK", "PVT", "NGO"))
+        return names.most_common(1)[0][0] if names else None
+
 
 # --------------------------------------------------------------------------------------------------
 # 4. Build a state's file
@@ -745,7 +970,8 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     # One trail mapped twice becomes one; pieces of one trail split by a gap are joined (Session 14B).
     import dedupe
     unnamed = [t for t in trails if t[0].startswith("u")]
-    trails = [t for t in trails if not t[0].startswith("u")]
+    tracks = [t for t in trails if t[0].startswith("k")]
+    trails = [t for t in trails if not t[0].startswith(("u", "k"))]
     found = len(trails)
     trails, aliases = dedupe.tidy(trails, proj)
     aliases_of = defaultdict(list)
@@ -753,17 +979,38 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
         aliases_of[new].append(old)
     log(f"{code}: {len(trails)} trails ({found - len(trails)} copies and pieces merged)")
 
-    # Unnamed trails (Session 21B): kept when mostly on public land, named after it.
+    # Unnamed trails (Session 21B): kept when mostly on public land, named after it; or when tagged for
+    # hiking and not mostly private, named after public land nearby (PAD-US misses some, such as the
+    # Corps of Engineers land below Keystone Dam).
     land = LandManagers(code, proj)
     kept_unnamed = 0
     for tid, _, tags, parts, length in unnamed:
         unit, public = land.unit(parts)
-        if public < UNNAMED_PUBLIC_FRACTION:
+        private = land.private_share(parts) if public < UNNAMED_PUBLIC_FRACTION else 0.0
+        keep = keep_unnamed(tags, public, private)
+        if keep is None:
             continue
-        unit = place_name(unit)
-        trails.append((tid, f"{UNNAMED_PREFIX} · {unit}" if unit else UNNAMED_PREFIX, {**tags, "unnamed": "yes"}, parts, length))
+        if keep == "on":
+            unit = place_name(unit)
+            label = f"{UNNAMED_PREFIX} · {unit}" if unit else UNNAMED_PREFIX
+        else:
+            near = place_name(land.nearby_unit(parts))
+            label = f"{UNNAMED_PREFIX} near {near}" if near else UNNAMED_PREFIX
+        trails.append((tid, label, {**tags, "unnamed": "yes"}, parts, length))
         kept_unnamed += 1
     log(f"  {kept_unnamed} of {len(unnamed)} unnamed trails kept (on public land)")
+
+    # Unnamed tracks in city, county, regional and state parks: the part inside the park, if 1 km or more.
+    kept_tracks = 0
+    for tid, _, tags, parts, _ in tracks:
+        pieces, unit = land.park_clip(parts)
+        inside = sum(line_length(p) for p in pieces)
+        if inside < MIN_UNNAMED_LENGTH_M:
+            continue
+        label = f"{UNNAMED_PREFIX} · {unit}"
+        trails.append((tid, label, {**tags, "unnamed": "yes"}, pieces, inside))
+        kept_tracks += 1
+    log(f"  {kept_tracks} of {len(tracks)} unnamed park tracks kept")
 
     trailheads = np.asarray(db.execute("SELECT lon, lat FROM trailheads WHERE lon BETWEEN ? AND ? AND lat BETWEEN ? AND ?",
                                        (w - 0.1, e + 0.1, s - 0.1, n + 0.1)).fetchall() or np.empty((0, 2)))
@@ -816,6 +1063,9 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
             up, down = up + u, down + d
 
         fraction, agency_dogs = agency.match(parts)
+        official = agency.official_name(parts) if tags.get("unnamed") == "yes" and fraction > 0 else None
+        if official:
+            tname = official  # USGS National Digital Trails' name (public domain)
         manager = land.manager(parts)
         verified = fraction >= VERIFIED_FRACTION
         dog = tags.get("dog")
@@ -847,7 +1097,9 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
             "agency_match": round(fraction, 2),
             "sources": ["osm"] + (["usgs-ndt"] if fraction > 0 else []),
         }
-        if tags.get("unnamed") == "yes":
+        if official:
+            rec["name_source"] = "usgs-ndt"  # unnamed in OSM; named from the agency's trail data
+        elif tags.get("unnamed") == "yes":
             rec["unnamed"] = True  # no name in OSM yet: "Name this trail" (Session 23)
         if aliases_of.get(tid):
             # IDs this trail replaced (copies and pieces), so saved trails and old links still find it.
