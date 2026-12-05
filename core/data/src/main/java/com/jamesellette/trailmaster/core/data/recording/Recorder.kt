@@ -11,6 +11,9 @@ import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.model.PressureTrend
+import com.jamesellette.trailmaster.core.model.PressureTendency
+import com.jamesellette.trailmaster.core.model.PressureReading
 import com.jamesellette.trailmaster.core.model.AltitudeBlender
 import com.jamesellette.trailmaster.core.model.FieldMarker
 import com.jamesellette.trailmaster.core.model.Fix
@@ -80,6 +83,15 @@ class Recorder @Inject constructor(
     private var stats = StatsAccumulator()
     private val altitude = AltitudeBlender()
     private var baroMeters: Double? = null
+
+    // The weather barometer (Session 21A): sea-level pressure from the sensor and the GPS's own altitude
+    // (not the blended one, which follows the barometer and would hide a falling glass).
+    private val pressureTrend = PressureTrend()
+    private var gpsAltitude: Double? = null
+    private val _pressure = MutableStateFlow<PressureReading?>(null)
+
+    /** The barometer's sea-level pressure and its three-hour trend while recording; null without a barometer. */
+    val pressure: StateFlow<PressureReading?> = _pressure.asStateFlow()
     private var lastFixAt: Instant? = null
     private var keptSinceSave = 0
     /** The first kept point since [begin]: it goes in the segment [begin] chose. */
@@ -166,6 +178,9 @@ class Recorder @Inject constructor(
         keptSinceSave = 0
         lastHeartRate = null
         physical = PhysicalAccumulator(preferences.preferences.first().bodyWeightKg)
+        synchronized(pressureTrend) { pressureTrend.clear() }
+        gpsAltitude = null
+        _pressure.value = null
         val existing = resumeId?.let { recordings.observeRecording(it).first() }
         val id: Long
         val name: String
@@ -199,6 +214,7 @@ class Recorder @Inject constructor(
         val active = _state.value as? RecorderState.Active ?: return@withLock
         lastFixAt = fix.time
         val alt = altitude.update(fix.point.elevationMeters, vertAccuracy, baroMeters)
+        fix.point.elevationMeters?.let { raw -> gpsAltitude = gpsAltitude?.let { it + (raw - it) * GPS_ALTITUDE_SMOOTHING } ?: raw }
         val decision = if (active.paused) null else filter.accept(fix)
         var segment = active.segment
         if (decision is FixDecision.Keep) {
@@ -252,9 +268,18 @@ class Recorder @Inject constructor(
         _state.value = active.copy(physical = physical.stats)
     }
 
-    /** The barometer's altitude, metres (from the pressure sensor). */
-    internal fun onPressure(altitudeMeters: Double) {
+    /** The barometer: its altitude, metres, and the pressure it read, hPa. */
+    internal fun onPressure(altitudeMeters: Double, hpa: Double) {
         baroMeters = altitudeMeters
+        val gps = gpsAltitude ?: return
+        // The sensor's thread; a new recording clears the trend on another.
+        val reading = synchronized(pressureTrend) {
+            pressureTrend.add(clock.instant().toEpochMilli(), hpa, gps)
+            val sea = pressureTrend.latestHpa ?: return
+            val change = pressureTrend.changeOver3h()
+            PressureReading(sea, change, change?.let { PressureTendency.of(it) })
+        }
+        if (reading != _pressure.value) _pressure.value = reading
     }
 
     /** Every few seconds: notices when the fix has gone (a canyon, a building, the phone in a pocket). */
@@ -330,6 +355,9 @@ class Recorder @Inject constructor(
     }
 
     companion object {
+        /** How much of each new GPS altitude goes into the smoothed one the barometer uses. */
+        private const val GPS_ALTITUDE_SMOOTHING = 0.1
+
         /** The recording's stats are saved with every this many kept points (and on pause and stop). */
         const val SAVE_EVERY = 15
         const val MAX_LABEL = 120

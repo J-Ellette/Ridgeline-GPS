@@ -55,6 +55,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 19B. Heart-rate straps, the Physical panel and Strava | ✅ Done (Dec 4, 2026), emulator-verified with a pretend strap and a local Strava fake; a real strap, the deployed sign-in service and real Strava need the owner's setup and phone | Bluetooth heart-rate straps (standard Heart Rate Service) paired in Connected apps, live on the Record tab and saved on each point; a Physical panel (heart rate, zone, average and max, calories, steps, cadence, resting time, effort); max heart rate on Profile; the phone's step counter; Strava: sign in through our sign-in service (Cloudflare Worker, not yet deployed), each finished hike uploaded once as FIT through the sync queue, "Send to Strava" and "View on Strava" on the hike page, everything from Strava deleted on disconnect. Room v17. APK: `dist\session-19b-debug.apk`. |
 | 20A. Follow a route and off-route alerts | ✅ Done (Dec 4, 2026), emulator-verified in flight mode; the arrow's direction and the alerts in a pocket need a phone | Start hike on trail, route and recording pages (join the line where you are, walk it from the other end, or directions to the start); follow mode on the Record tab with what's left, time to finish, ETA and the next waypoint; off-route and back-on-route alerts (distance and time set on Profile, sound and vibration, screen off) with an arrow and a dashed line back to the line; back to start; go to a point (markers, places, nearby POIs, typed coordinates); share my position. APK: `dist\session-20a-debug.apk`. |
 | 20B. Readiness check, cues and grids | ✅ Done (Dec 5, 2026), emulator-verified in flight mode; the screen waking and the voice in a pocket need a phone | "Ready for no signal?" on trail and route pages and before Start hike: maps, elevation, routing data and POIs along the line, gaps in amber on the map, one tap to download them, forecast and closures "not in the app yet"; junction cues from the downloaded trail network, only where the line is matched to it, with trivial junctions left out; difficult sections repeated ahead; the elevation profile ahead with your position; spoken cues offline; a battery-saving screen; UTM / USNG grid lines drawn on the phone, and coordinates typed in any format. APK: `dist\session-20b-debug.apk`. |
+| 21A. Weather, alerts and freshness | ✅ Done (Dec 5, 2026), emulator-verified with live NWS data and in flight mode; the barometer trend needs a phone | A weather card on trail and route pages: NWS hourly forecast (temperature, feels-like, wind, rain or snow, humidity), active alerts along the line (tap for the NWS text), sunrise, sunset and daylight left worked out on the phone, the UV index (EPA, else a clear-sky estimate, labelled), and "watch for" wildlife reported near the trail in season; times shown in the place's own time zone. Saved with when each part was fetched, at map downloads and Start hike too; "Forecast and alerts" in the readiness check with its age; an Environment panel on the Record tab with the barometer's 3-hour trend and a falling-fast warning. "Alerts unavailable" after 3 hours unchecked, never "no alerts". APK: `dist\session-21a-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -986,7 +987,7 @@ Session 14 was split in two (Dec 2, 2026): 14A is files in and out; 14B is the i
   - duplicate-activity detection
 - [x] Profile → **Connected apps** screen: every provider is off by default and switched on separately
 - [ ] Optional, low priority (deferred, see below): a Wanderer provider (open-source self-hosted trail catalogue) to sync trails and GPX with a user's own Wanderer server through its REST API. Talk to it only through the API: Wanderer is AGPL-3.0, so none of its code goes into the app.
-- [x] Every provider (Strava, Wanderer and the rest) has a "check this provider's terms" box ticked before it ships, as Session 21 does for avalanche.org
+- [x] Every provider (Strava, Wanderer and the rest) has a "check this provider's terms" box ticked before it ships, as Session 21B does for avalanche.org
 - [x] **Duplicate and split trails** (added Dec 2), from 10A's notes: in the pipeline, merge a trail mapped twice under near-identical names ("Precipice Trail" and "The Precipice Trail") and join pieces of one trail split by gaps or name changes (Angels Landing's two halves), keeping the old IDs pointing to the merged trail
 
 **Delivers:** a tested integration framework ready for its first providers, MBTiles maps, and cleaner trail data.
@@ -1467,7 +1468,7 @@ Requested Dec 3, 2026. **Status: ✅ Done (Dec 4, 2026), emulator-verified.**
   - **The other two checks hold by construction:** lodging and towns are no longer in any state file, and the PCT's towns are in the routes file, which this publish didn't change.
 - **Icons:** letters for now (B, S, R, P), like WC; proper icons are on Session 25's list.
 
-## Phase 5: Tracking, health and safety (Sessions 18–23B)
+## Phase 5: Tracking, health and safety (Sessions 18–23C)
 
 By the end of Phase 5 you can record a full day on the hill with the phone in your pack, with your heart rate and the weather alongside your track, and the people at home can see where you are.
 
@@ -1779,8 +1780,8 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - [x] Offline readiness check before starting a route (and Start hike), and again whenever a planned route is edited (Session 15):
   - shows whether the route corridor has downloaded maps (Session 8), elevation for 3D and slope (Session 7), routing data (Session 15's trail network) and POIs (Session 13)
   - highlights uncovered sections on the map, including gaps an edit has introduced, with a one-tap "download the missing parts"
-  - shows when cached forecasts and alerts (Session 21) and closures and hazards (Session 23) were last fetched
-  - an item that doesn't exist yet (e.g. weather before Session 21) shows as "not applicable", never as green
+  - shows when cached forecasts and alerts (Session 21A) and closures and hazards (Session 23) were last fetched
+  - an item that doesn't exist yet (e.g. weather before Session 21A) shows as "not applicable", never as green
   - a missing download is a warning, never a blocker
 - [x] Junction cues: show the next meaningful fork on the route, the distance to it and the expected turn, using the downloaded trail network (Sessions 10 and 15).
   - Only for routes fully matched to the network; where matching is uncertain, fade the cue out rather than guess (a wrong cue is worse than none).
@@ -1846,50 +1847,100 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - **Follow-up:** on Enchanted Mesa Trail, about 300 m in the middle (0.47 to 0.66 mi) didn't match the network even with the points along the line, so it got no cues and said so. That's the safe outcome, but worth a look with the .rd5 data on a computer: the trail may be mapped differently in the routing tiles' OSM extract.
 - **Still to check on the S26 Ultra:** the screen waking from off before a cue (TURN_SCREEN_ON on a real lock screen), the voice heard with the phone in a pocket, and the double buzz.
 
-### Session 21: Weather and environment
+### Session 21A: Weather, alerts and freshness
 
-**Goal:** know what the sky and the air are doing on your route.
+**Goal:** know what the sky is doing on your route, and how old that knowledge is. (Session 21 was split on Dec 5: the map layers moved to 21B, the Winter map became 21C, and AirNow and FIRMS, which need API keys, became 21D.)
 
-- [ ] National Weather Service (`api.weather.gov`, free, no key):
+- [x] National Weather Service (`api.weather.gov`, free, no key):
   - hourly forecast for a trail or your position: temperature, feels-like, humidity, wind speed and direction, precipitation
   - active alerts for the route's area: severe storms, flash floods, heat, winter weather
-- [ ] AirNow (free API key): air quality and wildfire smoke along the route
+- [x] UV index from the EPA's UV index data
+- [x] Sunrise, sunset and daylight remaining, calculated on the device
+- [x] Pressure trend from the phone's barometer, with a falling-pressure warning
+- [x] "Watch for" notes from the Session 10B wildlife data: species that matter for safety and were reported near the route in this season (rattlesnakes, bears, poison ivy or oak), worded as "reported nearby", never as a guarantee either way
+- [x] Download the forecast and alerts with offline regions and before a hike; when offline, always show when they were fetched
+- [x] Dashboard **Environment** panel, and a weather row on trail pages
+- [x] **Freshness by feed:** define how long each feed (forecast, alerts, UV and, as they arrive, the 21B and 21D feeds) stays valid offline and when it expires; distinguish **no active alerts** from **alerts unavailable** and always show when data was fetched
+- [x] **Backend decision:** Supabase (decided Dec 5; see the notes). Costs to be recorded when Session 22 sets it up.
+- [ ] **Pro/Free decision** (before Session 22): settle which features are Pro, so the backend, billing and entitlements are built for the real split
+
+**Delivers:** weather and alerts for your hike, honest about their age.
+**Done when:** a trail page shows its NWS forecast and any active alerts, and the saved forecast still shows (with its time) in flight mode.
+**Also done when:** with no signal, every safety feed shows its age, expired data is marked as such, and "alerts unavailable" never looks like "no alerts".
+
+**Build notes (Dec 5, 2026):**
+- **Sources (`WeatherRepository` and `WeatherParsing`, core:data):**
+  - NWS `points/{lat},{lon}` gives the hourly forecast's address, the nearest place ("Boulder, CO") and the time zone. The hourly forecast is fetched in SI units and saved for 72 hours.
+  - Alerts come from `alerts/active?point=` at up to 5 places spread along the line, merged. An alert's end is the hazard's `ends`, not the message's `expires`. The NWS's 70-column line wrapping is undone; paragraphs stay.
+  - **UV:** the EPA has no hourly UV by ZIP code any more. The Census geocoder gives the point's ZIP code area, then the EPA's daily UV forecast for it. It's used only on the date it's for; otherwise, or where there's no ZIP code area (most wild land), the card shows a clear-sky midday estimate worked out on the phone (sun angle and elevation), labelled "estimated on the phone".
+  - Only the coordinates are sent, with the app's generic User-Agent.
+- **Saved on the phone:** one small file per place (`files/weather`), each part with the time it was fetched. A part that fails keeps what was saved before, with its older time. The nearest saved report within 5 km is shown. Files over 10 days old are removed.
+- **When it's fetched:** opening a trail or route page (if what's saved is over 30 minutes old), the refresh button, "Download the missing parts", each map download as it completes (the corridor, or the area's centre), Start hike (along the line, in the background), and every 30 minutes on the Record tab.
+- **Freshness (`Feed`, `Freshness` and `AlertsStatus`, core:model):**
+
+  | Feed | Fresh | Then | Expired after |
+  |---|---|---|---|
+  | Forecast | 3 hours | "it may have changed", in amber | 24 hours: "out of date", in red, still shown |
+  | Alerts | 1 hour | the check's age, in amber | 3 hours: "Alerts unavailable: last checked 5 h ago", never "no alerts" |
+  | UV | the day it's for | | the next day: the estimate instead |
+
+  Sessions 21B and 21D add their feeds to `Feed`.
+- **Weather card (feature:map, on trail and route pages):** where it's for and how old it is; "No signal: showing what was saved"; the alerts (serious ones red, others amber, tap for the NWS text and the area covered); now (temperature, sky, feels-like when it differs, wind, rain or snow, humidity); the next 24 hours; sunrise, sunset, daylight left and dark by (civil dusk), amber under 2 hours; UV; on trail pages, "Watch for". Times are in the place's time zone, with "Times are local there (MST)" when that isn't the phone's.
+- **Sun times (`SunTimes`):** NOAA's solar equations on the phone, so they need no signal. Polar days and nights say so.
+- **Watch for (`WatchFor`):** rattlesnakes, copperheads and cottonmouths, coral snakes, black and grizzly bears, mountain lions, moose, bison, poison ivy, oak and sumac, bark scorpions, widow spiders and ticks, from the trail's iNaturalist species (within 100 m) seen in this month or the months either side. Species with no month recorded count all year. Worded "reported nearby … not a promise they're there, or that nothing else is".
+- **Readiness:** "Forecast and alerts" is now a real item. On the phone when the forecast is under 3 hours old and the alerts were checked recently enough; a share of the way when the forecast is under a day old; else missing. The row shows "Fetched 2 h ago" instead of "On the phone".
+- **Environment panel (Record tab):** the weather where you are (refetched each 5 km square and every 30 minutes), alerts, sun, the barometer and UV.
+  - **Barometer (`PressureTrend`):** the phone's pressure is reduced to sea level with the GPS altitude (smoothed), not the barometric altitude, which would cancel itself out. One sample a minute; the 3-hour change is a least-squares fit, given after at least 90 minutes and 20 samples. Steady within 1 hPa, falling or rising past it, and "falling fast" at 3 hPa or more in 3 hours, with the warning "weather may be turning. Check the sky and think about shelter." Climbing doesn't trigger it (a test climbs 600 m in 3 hours on a steady day).
+  - Shown in inHg (imperial) or hPa (metric). "No barometer on this phone" where there isn't one.
+- **Checked on the emulator (phone set to Central time):**
+  - **Enchanted Mesa Trail's page:** "Near Boulder, CO", fetched just now, a live Winter Weather Advisory until Sun 11:00 AM (its text without the line breaks), 36°F mostly cloudy, the hours, "Sunrise 7:07 AM · Sunset 4:36 PM" with "Times are local there (MST)" (published: 7:06 and 4:36). The EPA's UV was for Dec 4 (just after midnight there), so the card showed the estimate, labelled. The readiness row said "Fetched just now".
+  - **Flight mode:** refresh said "No signal: showing what was saved." With the saved times set back 5 hours: "Forecast fetched 5 h ago: it may have changed" and "Alerts unavailable: last checked 5 h ago. Connect to check."; readiness showed "Fetched 5 h ago" in amber.
+  - **Record tab:** the Environment panel with the weather where the test position was, the alert, the sun and UV. It first showed the report for the 5 km square's centre, not where it had just fetched; fixed.
+  - **Tests:** all unit tests pass (342).
+- **Still to check on the S26 Ultra:** the barometer's trend and warning over a real afternoon (the emulator gives no GPS altitude with test positions, so the panel says the trend is building).
+- **Pro/Free decision:** still open; proposed to the owner with this session's handover.
+
+### Session 21B: Fire, snow, water and radar
+
+**Goal:** the hazards on the ground and in the air along the route, as map layers and route alerts.
+
 - [ ] Active wildfire perimeters (NIFC) near the route, shared with Session 23's overlay
-- [ ] UV index from the EPA's UV index data
-- [ ] Sunrise, sunset and daylight remaining, calculated on the device
-- [ ] Pressure trend from the phone's barometer, with a falling-pressure warning
-- [ ] "Watch for" notes from the Session 10B wildlife data: species that matter for safety and were reported near the route in this season (rattlesnakes, bears, poison ivy or oak), worded as "reported nearby", never as a guarantee either way
-- [ ] NASA satellite data (public domain):
-  - FIRMS active fire hotspots (MODIS and VIIRS, 375 m, within hours; free MAP_KEY) as a map layer and in route alerts, next to the NIFC perimeters
-  - GIBS daily imagery as overview map layers (250 m–1 km, so regional, not trail scale), each labelled with its date: VIIRS/MODIS true colour (smoke plumes, fresh snow) and MODIS snow cover
+- [ ] **Fire restrictions and campfire bans** (added Dec 2): current restrictions for the land the route crosses (national forests, BLM, parks, where published), shown with the fire layers and on trail pages
+- [ ] NASA GIBS daily imagery as overview map layers (public domain; 250 m–1 km, so regional, not trail scale), each labelled with its date: VIIRS/MODIS true colour (smoke plumes, fresh snow) and MODIS snow cover
 - [ ] Snow and avalanche:
   - NOAA NOHRSC snow depth (SNODAS, daily, US) as a map layer, for spring and shoulder-season trips
   - NRCS SNOTEL stations (snow depth, snow water equivalent, temperature) near the route, from the free AWDB API
   - Avalanche danger by forecast zone from avalanche.org's public map layer, linking to the local avalanche centre's forecast (check its terms of use first); pairs with Session 7's slope-angle layer
 - [ ] Water: USGS real-time streamflow and gauge height for gauges near river crossings on the route, with a "running high" flag against the gauge's normal range. Session 13 already reads the latest values from the USGS Water Data API (`api.waterdata.usgs.gov`; the old Water Services API is retired by early 2027)
 - [ ] Precipitation radar from NOAA (MRMS via nowCOAST, free) as an animated map layer
-- [ ] Download the forecast and alerts with offline regions and before a hike; when offline, always show when they were fetched
-- [ ] Dashboard **Environment** panel, and a weather row on trail pages
-- [ ] **Backend decision** (before Session 22 starts costing money): pick the backend and accounts provider. Recommended: **Supabase** (Postgres with PostGIS like our trail pipeline, built-in auth, storage and row-level security, open source so it can be self-hosted later) over Firebase. Record the choice and costs here.
-- [ ] **Pro/Free decision** (before Session 22): settle which features are Pro, so the backend, billing and entitlements are built for the real split
-- [ ] **Freshness by feed:** define how long each feed (forecast, alerts, air quality, fire, radar, snow) stays valid offline and when it expires; distinguish **no active alerts** from **alerts unavailable** and always show when data was fetched
-- [ ] **Fire restrictions and campfire bans** (added Dec 2): current restrictions for the land the route crosses (national forests, BLM, parks, where published), shown with the fire layers and on trail pages
+- [ ] Each feed gets its freshness rule from Session 21A, and its age shown offline
 
-**Delivers:** weather, air quality and alerts for your hike.
-**Done when:** a trail page shows its NWS forecast and any active alerts, and the saved forecast still shows (with its time) in flight mode.
-**Also done when:** with no signal, every safety feed shows its age, expired data is marked as such, and "alerts unavailable" never looks like "no alerts".
+**Delivers:** fire, snow, water and radar on the map and along the route.
+**Done when:** with a fire, a snowpack or a high river near a test route, the route page and the map show it with its age, and offline the saved values show as such.
 
-### Session 21B: Winter map
+### Session 21C: Winter map
 
 **Goal:** a map for snowshoeing, cross-country and backcountry skiing. (Idea, Dec 2.)
 
 - [ ] A Winter style of the Ridgeline Outdoors map (a base map choice, also in 3D), built from OSM winter data in the monthly build: downhill runs by difficulty with night lighting, lifts (`aerialway`), cross-country trails by type and grooming (classic, skating, backcountry), snowshoe and skitour routes, sled runs, snow parks, and winter parking and trailheads
-- [ ] Avalanche danger (Session 21) and the slope-angle layer (Session 7) shown together on it, with avalanche terrain warnings
+- [ ] Avalanche danger (Session 21B) and the slope-angle layer (Session 7) shown together on it, with avalanche terrain warnings
 - [ ] Grooming reports where an open source exists for an area (most US areas have none, so none is shown rather than a guess)
 - [ ] Winter POI filters: warming huts, yurts, sno-parks
 
 **Delivers:** a winter base map.
 **Done when:** a known ski area and a groomed Nordic centre in Colorado show their runs, lifts and trails correctly, online and offline.
+
+### Session 21D: Air quality and fire hotspots
+
+**Goal:** smoke and fresh fires along the route. (Moved from Session 21 on Dec 5: both need free API keys in the owner's name, to be obtained when this session starts.)
+
+- [ ] AirNow (free API key, `AIRNOW_API_KEY`): air quality and wildfire smoke along the route
+- [ ] NASA FIRMS active fire hotspots (MODIS and VIIRS, 375 m, within hours; free MAP_KEY, `FIRMS_MAP_KEY`) as a map layer and in route alerts, next to Session 21B's NIFC perimeters
+- [ ] Freshness rules from Session 21A; without a key a feed shows as not set up, never as all clear
+- [ ] Keys for licensed providers come from our backend (Supabase) rather than the app where their terms ask for it
+
+**Delivers:** air quality and new fires for your hike.
+**Done when:** a route near a current fire shows its hotspots and the area's air quality, each with its time, and both show their age offline.
 
 ### Session 22: Live Locator
 
@@ -1906,7 +1957,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
   - the planned route is also available as GPX from the plan page
 - [ ] Update the privacy policy and Play data safety answers: trip plans and contact instructions are stored on our server, kept only until the plan expires.
 - [ ] **Overdue alert** (added Dec 2), no longer a follow-on: return check-in. The contact is alerted if the hiker hasn't checked in by the deadline. It needs a reliable server-side timer, easy "I'm back" and "extend" options to avoid false alarms, and clear wording that it isn't a rescue service.
-- [ ] **Accounts move here** (from Session 23): sign-in on the Session 21 backend, because live sharing and trip plans need a user and authentication
+- [ ] **Accounts move here** (from Session 23): sign-in on the Supabase backend chosen in Session 21A, because live sharing and trip plans need a user and authentication
 - [ ] On the shared page, show when the last fix was recorded, even when it uploads later; test the viewer through signal loss, reconnection, and link expiry or revocation
 
 **Delivers:** a shareable live link.

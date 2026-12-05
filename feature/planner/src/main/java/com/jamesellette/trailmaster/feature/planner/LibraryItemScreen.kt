@@ -178,6 +178,11 @@ fun LibraryItemScreen(
                             readiness = viewModel.startHike.readiness,
                             onGaps = { g -> gaps = g },
                         )
+                        // Session 21A: the forecast, alerts, sun and UV along it.
+                        com.jamesellette.trailmaster.feature.map.WeatherCard(
+                            line = it.lines.flatten(),
+                            weather = viewModel.startHike.weather,
+                        )
                         it.start?.let { start ->
                             Text(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withZone(ZoneId.systemDefault()).format(start), style = MaterialTheme.typography.bodyMedium)
                         }

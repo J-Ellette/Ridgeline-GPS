@@ -153,4 +153,16 @@
     <string name="follow_section_in">In: %1$s</string>
     <string name="follow_profile_title">Next %1$s: %2$s of climbing</string>
     <string name="follow_profile_description">Elevation profile of the next %1$s, with %2$s of climbing; the dot is where you are</string>
+    <!-- Session 21A: the Environment panel -->
+    <string name="record_environment">Environment</string>
+    <string name="record_environment_waiting">Weather shows once the GPS has a position.</string>
+    <string name="record_barometer">Barometer %1$s</string>
+    <string name="record_barometer_trend">%1$s: %2$s in 3 hours</string>
+    <string name="record_barometer_building">The 3-hour trend needs about 90 minutes of readings.</string>
+    <string name="record_barometer_none">No barometer on this phone: no pressure trend.</string>
+    <string name="record_barometer_warning">Pressure falling fast (%1$s in 3 hours): weather may be turning. Check the sky and think about shelter.</string>
+    <string name="record_pressure_rising">Rising</string>
+    <string name="record_pressure_steady">Steady</string>
+    <string name="record_pressure_falling">Falling</string>
+    <string name="record_pressure_falling_fast">Falling fast</string>
 </resources>

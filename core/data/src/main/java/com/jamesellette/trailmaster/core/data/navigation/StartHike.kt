@@ -6,12 +6,17 @@
  */
 package com.jamesellette.trailmaster.core.data.navigation
 
+import com.jamesellette.trailmaster.core.data.weather.WeatherRepository
 import com.jamesellette.trailmaster.core.model.FollowTarget
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.alongLine
 import com.jamesellette.trailmaster.core.model.distanceMeters
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * "Start hike" on trail and route pages (Session 20A): where the hiker is relative to the line, so the
@@ -24,7 +29,11 @@ class StartHike @Inject constructor(
     private val follower: RouteFollower,
     /** The offline readiness check before setting off (Session 20B). */
     val readiness: OfflineReadiness,
+    /** Saved weather for the line (Session 21A), for the page's weather card. */
+    val weather: WeatherRepository,
 ) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     /** Where the hiker is: [awayMeters] from the start, [offMeters] from the line, nearest it [alongMeters] along. */
     data class Where(
         val awayMeters: Double,
@@ -59,8 +68,17 @@ class StartHike @Inject constructor(
         )
     }
 
-    /** Follows [target]; the Record tab then starts the recording. */
-    suspend fun begin(target: FollowTarget) = follower.follow(target)
+    /**
+     * Follows [target]; the Record tab then starts the recording. With signal, the forecast and alerts along
+     * [line] are fetched too (Session 21A), without waiting: the last chance before the trail.
+     */
+    suspend fun begin(target: FollowTarget, line: List<GeoPoint> = emptyList()) {
+        if (line.size >= 2) {
+            val walked = if (target.reversed) line.asReversed() else line
+            scope.launch { runCatching { weather.refresh(walked) } }
+        }
+        follower.follow(target)
+    }
 
     companion object {
         const val AT_START_METERS = 300.0

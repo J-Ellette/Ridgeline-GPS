@@ -62,4 +62,16 @@ class UnitFormatterTest {
         assertEquals("2 h 05 min", imperial.duration(2 * 3600L + 5 * 60))
         assertEquals("1:02:03", imperial.clock(3723))
     }
+
+    @Test
+    fun weatherUnits() {
+        assertEquals("38°F", imperial.temperature(3.3))
+        assertEquals("3°C", metric.temperature(3.3))
+        assertEquals(Measurement("9", "mph"), imperial.windSpeed(15.0))
+        assertEquals(Measurement("15", "km/h"), metric.windSpeed(15.0))
+        assertEquals(Measurement("29.92", "inHg"), imperial.pressure(1013.25))
+        assertEquals(Measurement("1,013", "hPa"), metric.pressure(1013.25))
+        assertEquals(Measurement("-0.12", "inHg"), imperial.pressureChange(-4.0))
+        assertEquals(Measurement("+1.5", "hPa"), metric.pressureChange(1.5))
+    }
 }

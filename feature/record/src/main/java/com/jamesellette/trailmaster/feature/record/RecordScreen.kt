@@ -318,6 +318,8 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
                 Navigation(s.stats, north) { FollowSection(s, viewModel, north) }
                 SharePositionButton(viewModel)
                 Physical(s.stats, s.physical, physicalSetup, onStepsAllowed = viewModel::stepsAllowed)
+                val pressure by viewModel.pressure.collectAsStateWithLifecycle()
+                Environment(s.stats, pressure, viewModel.weather)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     FilledTonalButton(
                         onClick = { if (s.paused) viewModel.resume() else viewModel.pause() },

@@ -85,7 +85,7 @@ class RecordingService : Service() {
 
     private val pressureListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
-            recorder.onPressure(SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, event.values[0]).toDouble())
+            recorder.onPressure(SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, event.values[0]).toDouble(), event.values[0].toDouble())
         }
 
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit

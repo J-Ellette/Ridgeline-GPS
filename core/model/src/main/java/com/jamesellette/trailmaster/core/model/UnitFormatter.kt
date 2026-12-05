@@ -27,6 +27,10 @@ class UnitFormatter(
         minimumFractionDigits = 1
         maximumFractionDigits = 1
     }
+    private val twoDecimals = NumberFormat.getNumberInstance(locale).apply {
+        minimumFractionDigits = 2
+        maximumFractionDigits = 2
+    }
     private val whole = NumberFormat.getIntegerInstance(locale)
 
     /** Miles or kilometres; switches to feet below 0.1 mi or metres below 1 km. */
@@ -95,6 +99,32 @@ class UnitFormatter(
         UnitSystem.METRIC -> Measurement(oneDecimal.format(metersPerSecond * SECONDS_PER_HOUR / 1000), "km/h")
     }
 
+    /** "38°F" or "3°C" (Session 21A); the unit is part of the value. */
+    fun temperature(celsius: Double): String = when (unitSystem) {
+        UnitSystem.IMPERIAL -> "${whole.format(Math.round(celsius * 9 / 5 + 32))}°F"
+        UnitSystem.METRIC -> "${whole.format(Math.round(celsius))}°C"
+    }
+
+    /** Wind, in whole mph or km/h (Session 21A). */
+    fun windSpeed(kmh: Double): Measurement = when (unitSystem) {
+        UnitSystem.IMPERIAL -> Measurement(whole.format(Math.round(kmh * 1000 / METERS_PER_MILE)), "mph")
+        UnitSystem.METRIC -> Measurement(whole.format(Math.round(kmh)), "km/h")
+    }
+
+    /** Sea-level pressure: "29.92 inHg" or "1013 hPa" (Session 21A). */
+    fun pressure(hpa: Double): Measurement = when (unitSystem) {
+        UnitSystem.IMPERIAL -> Measurement(twoDecimals.format(hpa * INHG_PER_HPA), "inHg")
+        UnitSystem.METRIC -> Measurement(whole.format(Math.round(hpa)), "hPa")
+    }
+
+    /** A pressure change, signed: "-0.12 inHg" or "-4 hPa". */
+    fun pressureChange(hpa: Double): Measurement = when (unitSystem) {
+        UnitSystem.IMPERIAL -> Measurement(signed(twoDecimals.format(hpa * INHG_PER_HPA), hpa), "inHg")
+        UnitSystem.METRIC -> Measurement(signed(oneDecimal.format(hpa), hpa), "hPa")
+    }
+
+    private fun signed(text: String, value: Double) = if (value > 0 && !text.startsWith("+")) "+$text" else text
+
     /** "2 h 05 min", "45 min" or "< 1 min". Unit-system independent. */
     fun duration(seconds: Long): String {
         val minutes = seconds / 60
@@ -112,6 +142,7 @@ class UnitFormatter(
     companion object {
         const val METERS_PER_MILE = 1609.344
         const val FEET_PER_METER = 3.280839895
+        const val INHG_PER_HPA = 0.0295299830714
         private const val SECONDS_PER_HOUR = 3600.0
         private const val MIN_MOVING_SPEED = 0.05
     }

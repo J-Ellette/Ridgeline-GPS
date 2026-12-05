@@ -71,7 +71,7 @@ fun StartHikeButton(
     fun go(t: FollowTarget) {
         asking = null
         scope.launch {
-            startHike.begin(t)
+            startHike.begin(t, line)
             onStarted()
         }
     }
@@ -109,7 +109,7 @@ fun StartHikeButton(
                         onClick = {
                             notReady = null
                             scope.launch {
-                                val n = startHike.readiness.downloadMissing(target.name, r)
+                                val n = startHike.readiness.downloadMissing(target.name, r, line = line)
                                 Toast.makeText(context, if (n > 0) context.getString(R.string.readiness_started, n) else context.getString(R.string.readiness_failed), Toast.LENGTH_SHORT).show()
                             }
                         },

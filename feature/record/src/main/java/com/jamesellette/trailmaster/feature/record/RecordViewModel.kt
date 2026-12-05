@@ -37,6 +37,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.recording.Recorder
 import com.jamesellette.trailmaster.core.data.recording.RecorderState
+import com.jamesellette.trailmaster.core.data.weather.WeatherRepository
+import com.jamesellette.trailmaster.core.model.PressureReading
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
@@ -80,7 +82,12 @@ class RecordViewModel @Inject constructor(
     library: LibraryRepository,
     private val pois: PoiRepository,
     @param:ApplicationContext private val context: Context,
+    /** Weather where the hiker is, for the Environment panel (Session 21A). */
+    val weather: WeatherRepository,
 ) : ViewModel() {
+    /** Sea-level pressure and its 3-hour trend from the barometer (Session 21A). */
+    val pressure: StateFlow<PressureReading?> = recorder.pressure
+
     // --- Follow mode (Session 20A) ---
 
     /** What's being followed, if anything (also before the recording starts: "Start hike"). */

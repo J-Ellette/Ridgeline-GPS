@@ -202,6 +202,16 @@ private fun TrailPage(
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             )
         }
+        item {
+            // Session 21A: the forecast, alerts, sun and UV, and what to watch for this time of year.
+            val watchFor = remember(species) { com.jamesellette.trailmaster.core.model.WatchFor.of(species, java.time.LocalDate.now().month) }
+            com.jamesellette.trailmaster.feature.map.WeatherCard(
+                line = trail.geometry,
+                weather = viewModel.startHike.weather,
+                watchFor = watchFor,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+            )
+        }
         if (partOf.isNotEmpty()) {
             item {
                 Column(Modifier.padding(horizontal = Spacing.l)) {

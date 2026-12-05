@@ -199,8 +199,9 @@ private fun GaugeSection(gauge: GaugeReading?, status: GaugeStatus, onRefresh: (
     }
 }
 
+/** "12 min ago": how old saved data is. */
 @Composable
-private fun ago(then: Instant, now: Instant): String {
+internal fun ago(then: Instant, now: Instant): String {
     val minutes = Duration.between(then, now).toMinutes().coerceAtLeast(0)
     return when {
         minutes < 2 -> stringResource(R.string.poi_ago_now)

@@ -23,6 +23,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.jamesellette.trailmaster.core.data.weather.WeatherRepository
 import com.jamesellette.trailmaster.core.database.OfflineTileDao
 import com.jamesellette.trailmaster.core.database.RegionTileEntity
 import com.jamesellette.trailmaster.core.database.TileEntity
@@ -89,6 +90,7 @@ class OfflineDownloadWorker @AssistedInject constructor(
     private val tiles: OfflineTileDao,
     private val network: TileNetwork,
     private val clock: Clock,
+    private val weather: WeatherRepository,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -139,6 +141,8 @@ class OfflineDownloadWorker @AssistedInject constructor(
                     regions.setMapVersion(regionId, withContext(Dispatchers.IO) { network.outdoorsMapVersion() })
                 }
                 regions.setStatus(regionId, DownloadStatus.COMPLETE, null, clock.instant())
+                // The forecast and alerts for the area too (Session 21A), saved with their time.
+                runCatching { weather.refresh(region.corridor?.takeIf { it.size >= 2 } ?: listOf(region.bounds.center)) }
                 Result.success()
             }
             runAttemptCount < MAX_ATTEMPTS -> {

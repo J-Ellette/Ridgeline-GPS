@@ -42,6 +42,7 @@ import com.jamesellette.trailmaster.core.model.ReadinessItem
 import com.jamesellette.trailmaster.core.model.ReadinessKind
 import com.jamesellette.trailmaster.core.model.ReadinessStatus
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
+import java.time.Instant
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -85,7 +86,7 @@ fun ReadinessCard(
                 }
             } else {
                 ReadinessRows(r)
-                ReadinessActions(name, r, readiness)
+                ReadinessActions(name, line, r, readiness)
             }
         }
     }
@@ -110,12 +111,18 @@ private fun ReadinessRow(item: ReadinessItem) {
         if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         else Text("–", color = tint, modifier = Modifier.size(18.dp), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(kindName(item.kind)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        val fetched = item.fetchedAt
         Text(
-            when (item.status) {
+            when {
+                // Saved data (the forecast): how old it is says more than "on the phone".
+                fetched != null -> stringResource(R.string.readiness_fetched, ago(fetched, Instant.now()))
+                item.kind == ReadinessKind.WEATHER && item.status == ReadinessStatus.MISSING -> stringResource(R.string.readiness_not_fetched)
+                else -> when (item.status) {
                 ReadinessStatus.READY -> stringResource(R.string.readiness_ready)
                 ReadinessStatus.PARTIAL -> stringResource(R.string.readiness_partial, (item.coveredShare * 100).roundToInt())
                 ReadinessStatus.MISSING -> stringResource(R.string.readiness_missing)
                 ReadinessStatus.NOT_APPLICABLE -> stringResource(R.string.readiness_not_applicable)
+                }
             },
             style = MaterialTheme.typography.bodySmall,
             color = if (item.status == ReadinessStatus.READY) MaterialTheme.colorScheme.onSurface else tint,
@@ -124,7 +131,7 @@ private fun ReadinessRow(item: ReadinessItem) {
 }
 
 @Composable
-private fun ReadinessActions(name: String, r: Readiness, readiness: OfflineReadiness) {
+private fun ReadinessActions(name: String, line: List<GeoPoint>, r: Readiness, readiness: OfflineReadiness) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     when {
@@ -138,7 +145,7 @@ private fun ReadinessActions(name: String, r: Readiness, readiness: OfflineReadi
             FilledTonalButton(
                 onClick = {
                     scope.launch {
-                        val n = readiness.downloadMissing(name, r)
+                        val n = readiness.downloadMissing(name, r, line = line)
                         Toast.makeText(context, if (n > 0) context.getString(R.string.readiness_started, n) else context.getString(R.string.readiness_failed), Toast.LENGTH_SHORT).show()
                     }
                 },
