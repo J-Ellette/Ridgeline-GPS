@@ -65,6 +65,24 @@ STATES = ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI 
 
 PATH_HIGHWAYS = ("path", "footway", "bridleway", "cycleway")
 MIN_NAMED_LENGTH_M = 300          # shorter named paths are connectors, not trails
+# Unnamed trails (Session 21B): connected unnamed paths this long, tagged for hiking or unpaved, mostly on
+# public land, become "Unnamed trail · <land>" so a trail drawn on the Outdoors map can be selected.
+MIN_UNNAMED_LENGTH_M = 1000
+UNNAMED_PUBLIC_FRACTION = 0.5
+UNNAMED_PREFIX = "Unnamed trail"
+# A PAD-US unit name is used only if it reads like a place ("Keystone State Park"), not a parcel or easement
+# ("B. L. I. P. Ii", "Abbey, Benedictine").
+PLACE_WORDS = ("park", "forest", "wilderness", "open space", "preserve", "refuge", "monument", "recreation",
+               "natural area", "wildlife area", "management area", "conservation area", "lake", "reservoir",
+               "trail", "greenway", "field office", "grassland", "seashore", "lakeshore", "canyon", "mountain")
+
+
+def place_name(unit: str | None) -> str | None:
+    if not unit or "," in unit:
+        return None
+    return unit if any(w in unit.lower() for w in PLACE_WORDS) else None
+UNPAVED = ("dirt", "ground", "earth", "gravel", "fine_gravel", "compacted", "grass", "sand", "rock", "rocks",
+           "pebblestone", "mud", "woodchips", "unpaved", "stone")
 LOOP_CLOSE_M = 60                 # ends this close: a loop
 TRAILHEAD_NEAR_M = 300
 SIMPLIFY_M = 3.0                  # geometry tolerance in the files
@@ -127,6 +145,44 @@ def encode_polyline(coords: np.ndarray) -> str:
 # --------------------------------------------------------------------------------------------------
 # 1. Extract from OSM
 
+_UNPAVED_SQL = ", ".join(f"'{v}'" for v in UNPAVED)
+# An unnamed way that may be a trail: a path or bridleway, or a footway tagged for hiking or unpaved; not a
+# sidewalk, crossing, closed, private, informal (social) or area way.
+UNNAMED_SQL = f"""tags['name'] IS NULL AND tags['highway'] IN ('path', 'footway', 'bridleway')
+                AND (tags['highway'] <> 'footway' OR tags['hiking'] IN ('yes', 'designated')
+                     OR tags['sac_scale'] IS NOT NULL OR tags['trail_visibility'] IS NOT NULL
+                     OR tags['surface'] IN ({_UNPAVED_SQL}))
+                AND coalesce(tags['footway'], '') NOT IN ('sidewalk', 'crossing', 'link', 'traffic_island')
+                AND coalesce(tags['access'], '') NOT IN ('private', 'no')
+                AND coalesce(tags['foot'], '') NOT IN ('no', 'private')
+                AND coalesce(tags['informal'], '') <> 'yes'
+                AND coalesce(tags['area'], '') <> 'yes'"""
+
+
+def is_unnamed_candidate(t: dict) -> bool:
+    """UNNAMED_SQL in Python (for the ways already read)."""
+    hw = t.get("highway")
+    if t.get("name") or hw not in ("path", "footway", "bridleway"):
+        return False
+    if hw == "footway" and not (t.get("hiking") in ("yes", "designated") or t.get("sac_scale") or
+                                t.get("trail_visibility") or t.get("surface") in UNPAVED):
+        return False
+    return (t.get("footway") not in ("sidewalk", "crossing", "link", "traffic_island") and
+            t.get("access") not in ("private", "no") and t.get("foot") not in ("no", "private") and
+            t.get("informal") != "yes" and t.get("area") != "yes")
+
+
+EXTRACT_VERSION = 2  # 2: unnamed paths (Session 21B)
+
+
+def _extract_version(store: Path) -> int:
+    try:
+        with sqlite3.connect(store) as db:
+            return int(db.execute("SELECT value FROM meta WHERE key = 'version'").fetchone()[0])
+    except Exception:
+        return 1
+
+
 def osm_store_path(pbf: Path) -> Path:
     return WORK / f"osm-{pbf.name.removesuffix('.osm.pbf')}.sqlite"
 
@@ -138,7 +194,7 @@ def extract(pbf: Path) -> Path:
     from shapely.ops import linemerge
 
     store = osm_store_path(pbf)
-    if store.exists() and store.stat().st_mtime > pbf.stat().st_mtime:
+    if store.exists() and store.stat().st_mtime > pbf.stat().st_mtime and _extract_version(store) == EXTRACT_VERSION:
         log(f"Using {store.name}")
         return store
     t0 = time.time()
@@ -167,7 +223,8 @@ def extract(pbf: Path) -> Path:
                 AND coalesce(tags['footway'], '') NOT IN ('sidewalk', 'crossing')
                 AND coalesce(tags['access'], '') NOT IN ('private', 'no')
                 AND coalesce(tags['foot'], '') <> 'no'
-                AND coalesce(tags['area'], '') <> 'yes'))""")
+                AND coalesce(tags['area'], '') <> 'yes')
+            OR ({UNNAMED_SQL}))""")
     con.execute("CREATE TABLE wn AS SELECT id AS way, unnest(refs) AS node, generate_subscripts(refs, 1) AS i FROM w")
 
     log("Reading nodes")
@@ -242,6 +299,27 @@ def extract(pbf: Path) -> Path:
         tags = dict(way_tags[min(members)])
         trails.append(("w", min(members), names.most_common(1)[0][0], tags, sorted(members)))
 
+    # Unnamed paths (Session 21B): connected unnamed candidates, not in any hiking route, become one trail.
+    in_routes = {w for _, w in con.execute("SELECT rel, way FROM relway").fetchall()}
+    unnamed = [wid for wid, t in way_tags.items() if wid in coords and wid not in in_routes and is_unnamed_candidate(t)]
+    for w in unnamed:
+        parent[w] = w
+    con.execute("CREATE TABLE uw AS SELECT unnest(?::BIGINT[]) AS way", [unnamed])
+    for a, b in con.execute("""
+        SELECT a.way, b.way FROM wn a JOIN wn b ON a.node = b.node AND a.way < b.way
+        JOIN uw ua ON ua.way = a.way JOIN uw ub ON ub.way = b.way""").fetchall():
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[max(ra, rb)] = min(ra, rb)
+    ugroups = defaultdict(list)
+    for w in unnamed:
+        ugroups[find(w)].append(w)
+    for members in ugroups.values():
+        # The tags of the longest way speak for the group.
+        longest = max(members, key=lambda w: line_length(coords[w]))
+        trails.append(("u", min(members), "", dict(way_tags[longest]), sorted(members)))
+    log(f"  {len(unnamed)} unnamed paths in {len(ugroups)} connected groups")
+
     # Merge each trail's ways into as few lines as possible.
     WORK.mkdir(parents=True, exist_ok=True)
     part = store.with_suffix(".part")
@@ -250,6 +328,8 @@ def extract(pbf: Path) -> Path:
     db.execute("""CREATE TABLE trails (id TEXT PRIMARY KEY, name TEXT, tags TEXT, parts TEXT,
                   w REAL, s REAL, e REAL, n REAL, length REAL)""")
     db.execute("CREATE TABLE trailheads (lon REAL, lat REAL)")
+    db.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+    db.execute("INSERT INTO meta VALUES ('version', ?)", (str(EXTRACT_VERSION),))
     db.executemany("INSERT INTO trailheads VALUES (?, ?)", con.execute("SELECT lon, lat FROM th").fetchall())
     kept = 0
     for kind, oid, name, tags, members in trails:
@@ -258,13 +338,13 @@ def extract(pbf: Path) -> Path:
         parts = [np.asarray(g.coords) for g in getattr(merged, "geoms", [merged])]
         parts = [p for p in parts if len(p) >= 2]
         length = sum(line_length(p) for p in parts)
-        if not parts or (kind == "w" and length < MIN_NAMED_LENGTH_M):
+        if not parts or (kind == "w" and length < MIN_NAMED_LENGTH_M) or (kind == "u" and length < MIN_UNNAMED_LENGTH_M):
             continue
         parts.sort(key=line_length, reverse=True)
         allc = np.concatenate(parts)
         keep_tags = {k: v for k, v in tags.items() if k in (
             "name", "ref", "network", "operator", "description", "dog", "highway", "sac_scale", "trail_visibility",
-            "surface", "website", "wikipedia", "wikidata", "osmc:symbol", "distance", "access", "fee")}
+            "surface", "website", "wikipedia", "wikidata", "osmc:symbol", "distance", "access", "fee", "hiking", "mtb")}
         db.execute("INSERT INTO trails VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (
             f"{kind}{oid}", name, json.dumps(keep_tags),
             json.dumps([np.round(p, 7).tolist() for p in parts]),
@@ -559,11 +639,12 @@ LAND_MIN_FRACTION = 0.3   # less of the trail than this on PAD-US land: manager 
 
 
 class LandManagers:
-    """A state's PAD-US 4.1 fee (ownership) parcels, from the USGS map service, cached in work/trails/padus/."""
+    """A state's PAD-US 4.1 fee (ownership) parcels, from the USGS map service, cached in work/trails/padus/
+    (v2: with the unit's name, "Keystone State Park", for unnamed trails; Session 21B)."""
 
     def __init__(self, code: str, proj: Projected):
         import shapely
-        path = WORK / "padus" / f"{code}.json"
+        path = WORK / "padus" / "v2" / f"{code}.json"
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             # Parcels by ID, 200 at a time, shapes simplified to about 50 m (plenty to tell whose
@@ -576,7 +657,7 @@ class LandManagers:
 
             def fetch(batch, tolerance):
                 params = urllib.parse.urlencode({
-                    "objectIds": ",".join(map(str, batch)), "outFields": "Mang_Name", "outSR": 4326,
+                    "objectIds": ",".join(map(str, batch)), "outFields": "Mang_Name,Unit_Nm", "outSR": 4326,
                     "f": "geojson", "maxAllowableOffset": tolerance})
                 return json.loads(_get(f"{PADUS_QUERY}?{params}", attempts=2)).get("features", [])
 
@@ -605,6 +686,7 @@ class LandManagers:
         features = [f for f in json.loads(path.read_text()) if f.get("geometry")]
         geoms = shapely.from_geojson([json.dumps(f["geometry"]) for f in features])
         self.managers = [(f.get("properties") or {}).get("Mang_Name") for f in features]
+        self.units = [((f.get("properties") or {}).get("Unit_Nm") or "").strip() for f in features]
         self.proj = proj
         self.tree = shapely.STRtree(proj.geoms(np.array([_valid(g) for g in geoms], dtype=object)))
         log(f"  {len(features)} PAD-US parcels")
@@ -622,6 +704,22 @@ class LandManagers:
         if not counts or len(seen) / len(points) < LAND_MIN_FRACTION:
             return "UNKNOWN"
         return counts.most_common(1)[0][0]
+
+    def unit(self, parts: list[np.ndarray]) -> tuple[str | None, float]:
+        """The named public land most of the trail is on ("Keystone State Park") and the share of the trail
+        on public land of any kind (not private or unknown)."""
+        points = self.proj.points(parts, MATCH_SAMPLE_M)
+        idx_pt, idx_geom = self.tree.query(points, predicate="intersects")
+        names, public = Counter(), set()
+        for pt, g in zip(idx_pt.tolist(), idx_geom.tolist()):
+            m = self.managers[g]
+            if not m or m in ("UNK", "PVT", "NGO"):
+                continue
+            public.add(pt)
+            if self.units[g]:
+                names[self.units[g]] += 1
+        share = len(public) / len(points) if len(points) else 0.0
+        return (names.most_common(1)[0][0] if names else None), share
 
 
 # --------------------------------------------------------------------------------------------------
@@ -646,12 +744,26 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     proj = Projected(code)
     # One trail mapped twice becomes one; pieces of one trail split by a gap are joined (Session 14B).
     import dedupe
+    unnamed = [t for t in trails if t[0].startswith("u")]
+    trails = [t for t in trails if not t[0].startswith("u")]
     found = len(trails)
     trails, aliases = dedupe.tidy(trails, proj)
     aliases_of = defaultdict(list)
     for old, new in aliases.items():
         aliases_of[new].append(old)
     log(f"{code}: {len(trails)} trails ({found - len(trails)} copies and pieces merged)")
+
+    # Unnamed trails (Session 21B): kept when mostly on public land, named after it.
+    land = LandManagers(code, proj)
+    kept_unnamed = 0
+    for tid, _, tags, parts, length in unnamed:
+        unit, public = land.unit(parts)
+        if public < UNNAMED_PUBLIC_FRACTION:
+            continue
+        unit = place_name(unit)
+        trails.append((tid, f"{UNNAMED_PREFIX} · {unit}" if unit else UNNAMED_PREFIX, {**tags, "unnamed": "yes"}, parts, length))
+        kept_unnamed += 1
+    log(f"  {kept_unnamed} of {len(unnamed)} unnamed trails kept (on public land)")
 
     trailheads = np.asarray(db.execute("SELECT lon, lat FROM trailheads WHERE lon BETWEEN ? AND ? AND lat BETWEEN ? AND ?",
                                        (w - 0.1, e + 0.1, s - 0.1, n + 0.1)).fetchall() or np.empty((0, 2)))
@@ -666,7 +778,6 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     dem.fetch(tiles)
 
     agency = AgencyTrails(name, proj)
-    land = LandManagers(code, proj)
     wild = None
     if observations is not None:
         import wildlife
@@ -736,6 +847,8 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
             "agency_match": round(fraction, 2),
             "sources": ["osm"] + (["usgs-ndt"] if fraction > 0 else []),
         }
+        if tags.get("unnamed") == "yes":
+            rec["unnamed"] = True  # no name in OSM yet: "Name this trail" (Session 23)
         if aliases_of.get(tid):
             # IDs this trail replaced (copies and pieces), so saved trails and old links still find it.
             rec["aliases"] = sorted(aliases_of[tid])

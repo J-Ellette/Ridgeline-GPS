@@ -1,0 +1,386 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.feature.map
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.jamesellette.trailmaster.core.data.hazards.HazardsRepository
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.AvalancheDanger
+import com.jamesellette.trailmaster.core.model.AvalancheZone
+import com.jamesellette.trailmaster.core.model.Feed
+import com.jamesellette.trailmaster.core.model.FirePerimeter
+import com.jamesellette.trailmaster.core.model.FlowLevel
+import com.jamesellette.trailmaster.core.model.FlowNormals
+import com.jamesellette.trailmaster.core.model.Freshness
+import com.jamesellette.trailmaster.core.model.FreshnessLevel
+import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.LiveLayers
+import com.jamesellette.trailmaster.core.model.MapLayers
+import com.jamesellette.trailmaster.core.model.RouteConditions
+import com.jamesellette.trailmaster.core.ui.component.BottomSheetBody
+import com.jamesellette.trailmaster.core.ui.component.TrailMasterBottomSheet
+import com.jamesellette.trailmaster.core.ui.theme.Spacing
+import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
+import java.text.NumberFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+const val LIVE_LABELS_TAG = "live-layer-labels"
+const val FIRE_SHEET_TAG = "fire-sheet"
+const val AVALANCHE_SHEET_TAG = "avalanche-sheet"
+const val CONDITIONS_CARD_TAG = "conditions-card"
+
+private fun timeText(at: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
+    DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()).withZone(zone).format(at)
+
+private fun dateTimeText(at: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
+    DateTimeFormatter.ofPattern("EEE MMM d, h:mm a zzz", Locale.getDefault()).withZone(zone).format(at)
+
+private fun dateText(date: LocalDate): String = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(date)
+
+/** The colour for an age: plain while fresh, amber while aging, red once expired. */
+@Composable
+private fun ageColor(feed: Feed, at: Instant?, now: Instant): Color = when (Freshness.of(feed, at, now).level) {
+    FreshnessLevel.FRESH -> MaterialTheme.colorScheme.onSurfaceVariant
+    FreshnessLevel.AGING -> CAUTION_COLOR
+    FreshnessLevel.EXPIRED, FreshnessLevel.NEVER -> MaterialTheme.colorScheme.error
+}
+
+/**
+ * The time of each live layer that's on (Session 21B), over the map: the radar frame playing, the date of
+ * the satellite picture, and when the fire and avalanche data were fetched.
+ */
+@Composable
+internal fun LiveLayerLabels(
+    selection: LayerSelection,
+    radarFrame: () -> Int,
+    times: ExploreViewModel.LiveTimes,
+    areas: ExploreViewModel.AreaLayers,
+    now: Instant,
+    modifier: Modifier = Modifier,
+) {
+    val on = selection.overlayIds
+    val rows = buildList<Pair<String, Color>> {
+        val plain = MaterialTheme.colorScheme.onSurface
+        if (MapLayers.RADAR.id in on) add(stringResource(R.string.live_radar_time, timeText(LiveLayers.radarFrameTime(radarFrame(), now))) to plain)
+        if (MapLayers.TRUE_COLOR.id in on || MapLayers.SNOW_COVER.id in on) {
+            add(stringResource(R.string.live_imagery_date, dateText(LiveLayers.imageryDate(now))) to plain)
+        }
+        if (MapLayers.SNOW_DEPTH.id in on) times.snowDepth?.let { add(stringResource(R.string.live_snow_depth_time, dateTimeText(it)) to plain) }
+        if (MapLayers.FIRES.id in on) add(
+            (areas.firesAt?.let { stringResource(R.string.live_fires_age, ago(it, now)) }
+                ?: stringResource(R.string.live_not_loaded, stringResource(R.string.layer_fires_name))) to ageColor(Feed.FIRE, areas.firesAt, now),
+        )
+        if (MapLayers.AVALANCHE.id in on) add(
+            (areas.avalancheAt?.let { stringResource(R.string.live_avalanche_age, ago(it, now)) }
+                ?: stringResource(R.string.live_not_loaded, stringResource(R.string.layer_avalanche_name))) to ageColor(Feed.AVALANCHE, areas.avalancheAt, now),
+        )
+    }
+    if (rows.isEmpty()) return
+    Surface(
+        modifier = modifier.testTag(LIVE_LABELS_TAG),
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+    ) {
+        Column(Modifier.padding(horizontal = Spacing.s, vertical = Spacing.xs)) {
+            rows.forEach { (text, color) -> Text(text, style = MaterialTheme.typography.labelSmall, color = color) }
+        }
+    }
+}
+
+/** A wildfire's sheet: its size, containment, when the perimeter was mapped, and where to check closures. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun FireSheet(fire: FirePerimeter, fetchedAt: Instant?, onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    val now = rememberNow()
+    val number = NumberFormat.getIntegerInstance()
+    TrailMasterBottomSheet(onDismissRequest = onDismiss) {
+        BottomSheetBody(title = fire.name) {
+            Column(Modifier.testTag(FIRE_SHEET_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                val parts = listOfNotNull(
+                    fire.acres?.let { stringResource(R.string.fire_sheet_size, number.format(it)) },
+                    fire.containedPercent?.let { stringResource(R.string.fire_sheet_contained, number.format(it)) }
+                        ?: stringResource(R.string.fire_sheet_containment_unknown),
+                )
+                Text(parts.joinToString(" · "), style = MaterialTheme.typography.titleMedium)
+                fire.updated?.let {
+                    Text(stringResource(R.string.fire_sheet_mapped, ago(it, now)), style = MaterialTheme.typography.bodyMedium)
+                }
+                fetchedAt?.let {
+                    Text(stringResource(R.string.fire_sheet_fetched, ago(it, now)), style = MaterialTheme.typography.bodySmall, color = ageColor(Feed.FIRE, it, now))
+                }
+                Text(stringResource(R.string.fire_sheet_caution), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { uriHandler.openUri(INCIWEB_URL) }) { Text(stringResource(R.string.fire_sheet_inciweb)) }
+                Text(stringResource(R.string.attribution_nifc_title), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+private const val INCIWEB_URL = "https://inciweb.wildfire.gov/"
+
+@Composable
+private fun dangerName(danger: AvalancheDanger): String = stringResource(
+    when (danger) {
+        AvalancheDanger.LOW -> R.string.avalanche_danger_low
+        AvalancheDanger.MODERATE -> R.string.avalanche_danger_moderate
+        AvalancheDanger.CONSIDERABLE -> R.string.avalanche_danger_considerable
+        AvalancheDanger.HIGH -> R.string.avalanche_danger_high
+        AvalancheDanger.EXTREME -> R.string.avalanche_danger_extreme
+        AvalancheDanger.NO_RATING -> R.string.avalanche_danger_no_rating
+        AvalancheDanger.NO_INFORMATION -> R.string.avalanche_danger_no_information
+    },
+)
+
+private fun hex(color: String): Color = Color(android.graphics.Color.parseColor(color))
+
+/** The danger scale's swatch: its fill (none for no information) and outline. */
+@Composable
+private fun DangerSwatch(danger: AvalancheDanger) {
+    Box(
+        Modifier
+            .size(22.dp)
+            .background(danger.fill?.let(::hex) ?: Color.Transparent, RoundedCornerShape(4.dp))
+            .border(if (danger == AvalancheDanger.EXTREME) 3.dp else 1.5.dp, hex(danger.outline), RoundedCornerShape(4.dp)),
+    )
+}
+
+/**
+ * One zone's avalanche forecast, as avalanche.org's display rules require: the zone, its center, the
+ * danger (only while the forecast is current), when it was issued and expires, the travel advice, and a
+ * link to the full forecast.
+ */
+@Composable
+internal fun AvalancheZoneBlock(zone: AvalancheZone, now: Instant, fetchedAt: Instant?) {
+    val uriHandler = LocalUriHandler.current
+    val danger = zone.dangerAt(now)
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(zone.name, style = MaterialTheme.typography.titleSmall)
+        if (zone.center.isNotBlank() && zone.center != zone.name) {
+            Text(stringResource(R.string.avalanche_center, zone.center), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            DangerSwatch(danger)
+            Text(stringResource(R.string.avalanche_danger_label, dangerName(danger)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        }
+        zone.validFrom?.let { Text(stringResource(R.string.avalanche_issued, dateTimeText(it)), style = MaterialTheme.typography.bodySmall) }
+        zone.validUntil?.let {
+            val expired = !now.isBefore(it)
+            Text(
+                stringResource(if (expired) R.string.avalanche_expired else R.string.avalanche_expires, dateTimeText(it)),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (expired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        when (danger) {
+            AvalancheDanger.NO_RATING -> Text(stringResource(R.string.avalanche_no_rating_note), style = MaterialTheme.typography.bodySmall)
+            AvalancheDanger.NO_INFORMATION -> Text(stringResource(R.string.avalanche_no_information_note), style = MaterialTheme.typography.bodySmall, color = CAUTION_COLOR)
+            else -> zone.travelAdvice?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        }
+        zone.forecastUrl?.let { url ->
+            TextButton(onClick = { uriHandler.openUri(url) }) { Text(stringResource(R.string.avalanche_read_forecast)) }
+        }
+        fetchedAt?.let {
+            Text(stringResource(R.string.avalanche_source, ago(it, now)), style = MaterialTheme.typography.labelSmall, color = ageColor(Feed.AVALANCHE, it, now))
+        }
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun AvalancheZoneSheet(zone: AvalancheZone, fetchedAt: Instant?, onDismiss: () -> Unit) {
+    val now = rememberNow()
+    TrailMasterBottomSheet(onDismissRequest = onDismiss) {
+        BottomSheetBody(title = stringResource(R.string.conditions_avalanche_title)) {
+            Column(Modifier.testTag(AVALANCHE_SHEET_TAG)) { AvalancheZoneBlock(zone, now, fetchedAt) }
+        }
+    }
+}
+
+/** How a gauge compares with normal for the day, coloured when high. */
+@Composable
+internal fun FlowLevelText(level: FlowLevel, normals: FlowNormals?) {
+    val (text, color) = when (level) {
+        FlowLevel.MUCH_BELOW -> stringResource(R.string.flow_much_below) to MaterialTheme.colorScheme.onSurface
+        FlowLevel.BELOW -> stringResource(R.string.flow_below) to MaterialTheme.colorScheme.onSurface
+        FlowLevel.NORMAL -> stringResource(R.string.flow_normal) to MaterialTheme.colorScheme.onSurface
+        FlowLevel.ABOVE -> stringResource(R.string.flow_above) to MaterialTheme.colorScheme.onSurface
+        FlowLevel.RUNNING_HIGH -> stringResource(R.string.flow_running_high) to CAUTION_COLOR
+        FlowLevel.VERY_HIGH -> stringResource(R.string.flow_very_high) to MaterialTheme.colorScheme.error
+    }
+    Column {
+        Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = if (level >= FlowLevel.RUNNING_HIGH) FontWeight.SemiBold else null, color = color)
+        normals?.let { Text(stringResource(R.string.flow_years, it.years), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+@Composable
+private fun FlowLevelShort(level: FlowLevel): Pair<String, Color> = when (level) {
+    FlowLevel.MUCH_BELOW -> stringResource(R.string.flow_much_below) to MaterialTheme.colorScheme.onSurface
+    FlowLevel.BELOW -> stringResource(R.string.flow_below) to MaterialTheme.colorScheme.onSurface
+    FlowLevel.NORMAL -> stringResource(R.string.flow_normal) to MaterialTheme.colorScheme.onSurface
+    FlowLevel.ABOVE -> stringResource(R.string.flow_above) to MaterialTheme.colorScheme.onSurface
+    FlowLevel.RUNNING_HIGH -> stringResource(R.string.flow_running_high) to CAUTION_COLOR
+    FlowLevel.VERY_HIGH -> stringResource(R.string.flow_very_high) to MaterialTheme.colorScheme.error
+}
+
+/** "Fetched 20 min ago", in amber once aging and red once expired; "not checked yet" if never. */
+@Composable
+private fun FeedAge(feed: Feed, at: Instant?, now: Instant) {
+    val text = when (Freshness.of(feed, at, now).level) {
+        FreshnessLevel.NEVER -> stringResource(R.string.conditions_never)
+        FreshnessLevel.FRESH -> stringResource(R.string.conditions_fetched, ago(at!!, now))
+        FreshnessLevel.AGING -> stringResource(R.string.conditions_aging, ago(at!!, now))
+        FreshnessLevel.EXPIRED -> stringResource(R.string.conditions_expired, ago(at!!, now))
+    }
+    Text(text, style = MaterialTheme.typography.bodySmall, color = ageColor(feed, at, now))
+}
+
+/**
+ * The conditions card for a trail or route page: shows what's saved for [line] at once, and updates it when
+ * it's over half an hour old and there's signal.
+ */
+@Composable
+fun ConditionsCard(line: List<GeoPoint>, hazards: HazardsRepository, modifier: Modifier = Modifier) {
+    if (line.isEmpty()) return
+    val changes by hazards.changes.collectAsState()
+    var conditions by remember(line) { mutableStateOf<RouteConditions?>(null) }
+    LaunchedEffect(line) { hazards.refreshInBackground(line) }
+    LaunchedEffect(line, changes) { conditions = runCatching { hazards.conditions(line) }.getOrNull() ?: RouteConditions() }
+    ConditionsCard(conditions, modifier)
+}
+
+/**
+ * Fire, snow and water along a trail or route (Session 21B): fires near the line, the avalanche forecast
+ * for zones it crosses, the nearest SNOTEL stations and the gauges on it, each with its age, so the saved
+ * values read as such offline.
+ */
+@Composable
+fun ConditionsCard(conditions: RouteConditions?, modifier: Modifier = Modifier) {
+    val units = TrailTheme.units
+    val now = rememberNow()
+    val number = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
+    Card(
+        modifier = modifier.fillMaxWidth().testTag(CONDITIONS_CARD_TAG),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Text(stringResource(R.string.conditions_title), style = MaterialTheme.typography.titleMedium)
+            if (conditions == null) {
+                Text(stringResource(R.string.conditions_loading), style = MaterialTheme.typography.bodyMedium)
+                return@Column
+            }
+            // Fires.
+            Text(stringResource(R.string.layer_fires_name), style = MaterialTheme.typography.titleSmall)
+            when {
+                conditions.firesFetchedAt == null -> Unit
+                conditions.fires.isEmpty() -> Text(
+                    stringResource(R.string.conditions_fires_none, units.distance(RouteConditions.FIRE_NEAR_METERS).toString()),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                else -> conditions.fires.forEach { near ->
+                    val f = near.fire
+                    val size = listOfNotNull(
+                        f.acres?.let { stringResource(R.string.fire_sheet_size, NumberFormat.getIntegerInstance().format(it)) },
+                        f.containedPercent?.let { stringResource(R.string.fire_sheet_contained, NumberFormat.getIntegerInstance().format(it)) },
+                    ).joinToString(", ")
+                    val close = near.distanceMeters <= RouteConditions.FIRE_WARN_METERS
+                    Text(
+                        if (near.distanceMeters < 1.0) stringResource(R.string.conditions_fire_on_route, f.name, size)
+                        else stringResource(R.string.conditions_fire_row, f.name, units.distance(near.distanceMeters).toString(), size),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (close) FontWeight.SemiBold else null,
+                        color = if (close) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+            FeedAge(Feed.FIRE, conditions.firesFetchedAt, now)
+            Text(stringResource(R.string.conditions_restrictions), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+            // Avalanche: only where the line crosses a forecast zone.
+            if (conditions.avalanche.isNotEmpty()) {
+                Text(stringResource(R.string.conditions_avalanche_title), style = MaterialTheme.typography.titleSmall)
+                conditions.avalanche.forEach { AvalancheZoneBlock(it, now, conditions.avalancheFetchedAt) }
+            }
+
+            // Snow.
+            if (conditions.snotel.isNotEmpty()) {
+                Text(stringResource(R.string.conditions_snow_title), style = MaterialTheme.typography.titleSmall)
+                conditions.snotel.forEach { s ->
+                    val values = listOfNotNull(
+                        s.snowDepthInches?.let { stringResource(R.string.conditions_snow_depth, number.format(it)) },
+                        s.snowWaterInches?.let { stringResource(R.string.conditions_snow_swe, number.format(it)) },
+                        s.temperatureF?.let { units.temperature((it - 32) * 5 / 9) },
+                        stringResource(R.string.conditions_snow_on, dateText(s.date)),
+                    ).joinToString(" · ")
+                    val elevation = s.elevationFeet?.let { units.elevation(it * 0.3048).toString() } ?: ""
+                    Text(
+                        stringResource(R.string.conditions_snow_row, s.name, elevation, units.distance(s.distanceMeters).toString(), values),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                FeedAge(Feed.SNOTEL, conditions.snotelFetchedAt, now)
+            }
+
+            // Water.
+            if (conditions.gauges.isNotEmpty() || conditions.gaugesFetchedAt != null) {
+                Text(stringResource(R.string.conditions_water_title), style = MaterialTheme.typography.titleSmall)
+                if (conditions.gauges.isEmpty()) Text(stringResource(R.string.conditions_none_nearby), style = MaterialTheme.typography.bodyMedium)
+                conditions.gauges.forEach { g ->
+                    val r = g.reading
+                    val flow = listOfNotNull(
+                        r.dischargeCfs?.let { stringResource(R.string.poi_gauge_flow, number.format(it)) },
+                        r.gaugeHeightFeet?.let { stringResource(R.string.poi_gauge_height, number.format(it)) },
+                    ).joinToString(" · ")
+                    Text(stringResource(R.string.conditions_water_row, r.siteName, flow), style = MaterialTheme.typography.bodyMedium)
+                    g.level?.let { level ->
+                        val (text, color) = FlowLevelShort(level)
+                        Text(text, style = MaterialTheme.typography.bodySmall, color = color)
+                    }
+                }
+                FeedAge(Feed.STREAMFLOW, conditions.gaugesFetchedAt, now)
+            }
+            Text(stringResource(R.string.conditions_sources), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}

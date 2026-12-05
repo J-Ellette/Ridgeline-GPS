@@ -183,6 +183,12 @@ fun LibraryItemScreen(
                             line = it.lines.flatten(),
                             weather = viewModel.startHike.weather,
                         )
+                        // Session 21B: fires, avalanche forecast, snow and streams along it.
+                        val conditionsLine = remember(it.lines) { it.lines.flatten() }
+                        com.jamesellette.trailmaster.feature.map.ConditionsCard(
+                            line = conditionsLine,
+                            hazards = viewModel.startHike.hazards,
+                        )
                         it.start?.let { start ->
                             Text(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withZone(ZoneId.systemDefault()).format(start), style = MaterialTheme.typography.bodyMedium)
                         }

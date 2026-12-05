@@ -64,10 +64,18 @@ internal object MapStyle {
 
     /** The style layer ids that draw [layer], bottom to top. */
     fun styleLayerIds(layer: MapLayer): List<String> = when {
+        layer.geoJson -> listOf("${layer.id}-fill", "${layer.id}-line")
         layer.bands.isEmpty() -> listOf(TRAILS_CASING_LAYER, TRAILS_LAYER)
         layer.bands.first().vector -> OutdoorsStyle.layerIds(layer.id)
-        else -> layer.bands.indices.map { "${layer.id}-$it" }
+        else -> layer.bands.indices.flatMap { i -> (0 until layer.frames).map { f -> rasterId(layer, i, f) } }
     }
+
+    /** The source and layer id of band [band], frame [frame]: one per band unless the layer has frames (radar). */
+    fun rasterId(layer: MapLayer, band: Int, frame: Int = 0): String =
+        if (layer.frames > 1) "${layer.id}-$band-f$frame" else "${layer.id}-$band"
+
+    /** The GeoJSON source of a [MapLayer.geoJson] layer. */
+    fun geoJsonSource(layer: MapLayer): String = layer.id
 
     /**
      * The style JSON. With [selection], its layers start visible (the 3D screen); without, every
@@ -93,12 +101,15 @@ internal object MapStyle {
             if (selection != null && (layer.id == selection.baseId || layer.id in selection.overlayIds)) "visible" else "none"
         val sources = buildList {
             layers.forEach { layer ->
+                if (layer.geoJson) {
+                    add("""${jsonString(geoJsonSource(layer))}: { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+                }
                 layer.bands.forEachIndexed { i, band ->
-                    add(
+                    for (f in 0 until layer.frames) add(
                         """
-                        "${layer.id}-$i": {
+                        "${rasterId(layer, i, f)}": {
                           "type": "${if (band.vector) "vector" else "raster"}",
-                          "tiles": [${jsonString(band.url)}],
+                          "tiles": [${jsonString(band.url.replace("{frame}", f.toString()))}],
                           ${if (band.vector) "" else "\"tileSize\": ${band.tileSize},"}
                           "minzoom": ${band.minZoom},
                           "maxzoom": ${band.maxZoom},
@@ -148,6 +159,8 @@ internal object MapStyle {
                 if (layer.bands.firstOrNull()?.vector == true) {
                     addAll(OutdoorsStyle.base(layer.id, "${layer.id}-0", DEM_SOURCE, CONTOUR_SOURCE, visibility(layer), palette))
                     labelLayers += OutdoorsStyle.labels(layer.id, "${layer.id}-0", CONTOUR_SOURCE, visibility(layer), units, palette)
+                } else if (layer.geoJson) {
+                    addAll(areaLayers(layer, visibility(layer)))
                 } else if (layer.bands.isEmpty()) {
                     add(trailLayer(TRAILS_CASING_LAYER, TRAILS_SOURCE, casingColor.let { "\"$it\"" }, "8, 3, 14, 7, 18, 12", visibility(layer)))
                     add(trailLayer(TRAILS_LAYER, TRAILS_SOURCE, """["get", "color"]""", "8, 1.5, 14, 4, 18, 8", visibility(layer)))
@@ -155,10 +168,16 @@ internal object MapStyle {
                     layer.bands.forEachIndexed { i, band ->
                         val minZoom = if (band.showFromZoom > 0) """, "minzoom": ${band.showFromZoom}""" else ""
                         val maxZoom = band.showUntilZoom?.let { """, "maxzoom": $it""" } ?: ""
-                        add(
-                            """{ "id": "${layer.id}-$i", "type": "raster", "source": "${layer.id}-$i"$minZoom$maxZoom, """ +
-                                """"layout": { "visibility": "${visibility(layer)}" }, "paint": { "raster-opacity": ${layer.opacity} } }""",
-                        )
+                        for (f in 0 until layer.frames) {
+                            val id = rasterId(layer, i, f)
+                            // Frames are all loaded and played by opacity; the newest shows first.
+                            val opacity = if (f == layer.frames - 1) layer.opacity else 0f
+                            val fade = if (layer.frames > 1) """, "raster-fade-duration": 0""" else ""
+                            add(
+                                """{ "id": "$id", "type": "raster", "source": "$id"$minZoom$maxZoom, """ +
+                                    """"layout": { "visibility": "${visibility(layer)}" }, "paint": { "raster-opacity": $opacity$fade } }""",
+                            )
+                        }
                     }
                 }
             }
@@ -183,6 +202,28 @@ internal object MapStyle {
             ""
         }
         return """{ "version": 8, "glyphs": "${OutdoorsStyle.GLYPHS_URL}", "sources": { ${sources.joinToString(",")} }, "layers": [ ${styleLayers.joinToString(",")} ]$terrainJson }"""
+    }
+
+    const val FIRE_FILL = "#E53935"
+    const val FIRE_OUTLINE = "#8E0000"
+
+    /**
+     * Areas from GeoJSON: wildfire perimeters in red; avalanche zones with each feature's own `fill`
+     * (none for no information), `outline` and `outlineWidth`, from the danger scale.
+     */
+    private fun areaLayers(layer: MapLayer, visibility: String): List<String> {
+        val src = jsonString(geoJsonSource(layer))
+        val fire = layer.id == MapLayers.FIRES.id
+        val fillColor = if (fire) "\"$FIRE_FILL\"" else """["coalesce", ["get", "fill"], "#000000"]"""
+        val fillOpacity = if (fire) "${layer.opacity}" else """["case", ["has", "fill"], ${layer.opacity}, 0]"""
+        val lineColor = if (fire) "\"$FIRE_OUTLINE\"" else """["get", "outline"]"""
+        val lineWidth = if (fire) "1.5" else """["coalesce", ["get", "outlineWidth"], 1.5]"""
+        return listOf(
+            """{ "id": "${layer.id}-fill", "type": "fill", "source": $src, "layout": { "visibility": "$visibility" }, """ +
+                """"paint": { "fill-color": $fillColor, "fill-opacity": $fillOpacity } }""",
+            """{ "id": "${layer.id}-line", "type": "line", "source": $src, "layout": { "visibility": "$visibility", "line-join": "round" }, """ +
+                """"paint": { "line-color": $lineColor, "line-width": $lineWidth } }""",
+        )
     }
 
     /** The flyover route: a strong orange that stands apart from every layer's colours. */

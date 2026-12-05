@@ -98,6 +98,8 @@ const val AREA_CONTINUE_TAG = "map:area:continue"
 private const val PLACE_ZOOM = 12.5
 /** Close enough that the POI shows (POIs appear from zoom 10) with its surroundings. */
 private const val POI_SEARCH_ZOOM = 14.0
+const val BASEMAP_PATH_TAG = "explore:basemap-path"
+const val BASEMAP_PATH_HIKE_TAG = "explore:basemap-path:hike"
 private const val FIRST_FIX_ATTEMPTS = 20
 private const val FIRST_FIX_POLL_MS = 500L
 
@@ -211,6 +213,38 @@ fun ExploreScreen(
         if (style != null) controller.applyLayers(selection.copy(overlayIds = selection.overlayIds - MapLayers.HISTORIC.id))
     }
 
+    // Live conditions layers (Session 21B): fires and avalanche zones from what's saved, fetched when
+    // turned on; avalanche colours re-checked each minute so a forecast past its end stops showing at once.
+    val areaLayers by viewModel.areaLayers.collectAsStateWithLifecycle()
+    val liveTimes by viewModel.liveTimes.collectAsStateWithLifecycle()
+    val overlaysOn = layers?.overlayIds.orEmpty()
+    val firesOn = MapLayers.FIRES.id in overlaysOn
+    val avalancheOn = MapLayers.AVALANCHE.id in overlaysOn
+    val radarOn = MapLayers.RADAR.id in overlaysOn
+    val now = rememberNow()
+    LaunchedEffect(firesOn, avalancheOn) { if (firesOn || avalancheOn) viewModel.refreshAreaLayers() }
+    LaunchedEffect(overlaysOn) { viewModel.loadLiveTimes(overlaysOn) }
+    LaunchedEffect(areaLayers.fires, style, firesOn) {
+        if (style != null && firesOn) controller.setAreaGeoJson(MapLayers.FIRES, ConditionsGeoJson.fires(areaLayers.fires))
+    }
+    LaunchedEffect(areaLayers.zones, style, avalancheOn, now) {
+        if (style != null && avalancheOn) controller.setAreaGeoJson(MapLayers.AVALANCHE, ConditionsGeoJson.avalanche(areaLayers.zones, now))
+    }
+    // Radar plays its frames in a loop, pausing on the newest.
+    var radarFrame by remember { mutableStateOf(MapLayers.RADAR_FRAMES - 1) }
+    LaunchedEffect(radarOn, style) {
+        if (!radarOn || style == null) return@LaunchedEffect
+        while (true) {
+            for (f in 0 until MapLayers.RADAR_FRAMES) {
+                radarFrame = f
+                controller.showFrame(MapLayers.RADAR, f)
+                delay(if (f == MapLayers.RADAR_FRAMES - 1) RADAR_HOLD_MS else RADAR_FRAME_MS)
+            }
+        }
+    }
+    var tappedFire by remember { mutableStateOf<String?>(null) }
+    var tappedZone by remember { mutableStateOf<String?>(null) }
+
     val difficultyHex = Difficulty.entries.associateWith { it.color.toHex() }
     LaunchedEffect(trails, style, difficultyHex) {
         if (style != null) controller.setTrailsGeoJson(trailsGeoJson(trails) { difficultyHex.getValue(it.difficulty) })
@@ -256,6 +290,7 @@ fun ExploreScreen(
     val pois by viewModel.pois.collectAsStateWithLifecycle()
     val poiGroups by viewModel.poiGroups.collectAsStateWithLifecycle()
     val selectedPoi by viewModel.selectedPoi.collectAsStateWithLifecycle()
+    var basemapPath by remember { mutableStateOf<GeoPoint?>(null) }
     val poiIconPx = with(density) { 26.dp.roundToPx() }
     LaunchedEffect(style) { if (style != null) controller.addPoiImages(poiIconPx) }
     LaunchedEffect(userMapEvent) {
@@ -298,7 +333,19 @@ fun ExploreScreen(
                     id != null -> viewModel.select(id)
                     selected != null -> viewModel.select(null)
                 }
-                id != null
+                if (id != null) return@TrailMap true
+                // A fire or an avalanche zone (Session 21B).
+                val areas = listOfNotNull(MapLayers.AVALANCHE.takeIf { avalancheOn }, MapLayers.FIRES.takeIf { firesOn })
+                controller.areaAt(point, areas)?.let { (layer, areaId) ->
+                    if (layer.id == MapLayers.FIRES.id) tappedFire = areaId else tappedZone = areaId
+                    return@TrailMap true
+                }
+                // A path the Outdoors map draws but the trail list doesn't have (Session 21B).
+                controller.basemapPathAt(point, tapSlop)?.let { at ->
+                    basemapPath = at
+                    return@TrailMap true
+                }
+                false
             },
             onLongPress = { p ->
                 controller.geoPoint(p)?.let(onGenerateHike)
@@ -364,6 +411,7 @@ fun ExploreScreen(
                 ) {
                     if (selected == null) AreaListButton(count = trails.size, onClick = { showList = true }, fetching = fetchingTrails)
                     ScaleBar(metersPerPixel = controller.metersPerPixel, unitSystem = TrailTheme.units.unitSystem)
+                    layers?.let { selection -> LiveLayerLabels(selection, { radarFrame }, liveTimes, areaLayers, now) }
                     layers?.let { selection ->
                         AttributionLine(
                             credits = selection.layers.filter { it.id != MapLayers.GRID.id }.map { it.attribution }.distinct(),
@@ -492,13 +540,34 @@ fun ExploreScreen(
             onDismiss = { showFilters = false },
         )
     }
+    basemapPath?.let { at ->
+        BasemapPathSheet(
+            onDismiss = { basemapPath = null },
+            onGenerateHike = {
+                basemapPath = null
+                onGenerateHike(at)
+            },
+        )
+    }
+    tappedFire?.let { fireId ->
+        areaLayers.fires.firstOrNull { it.id == fireId }?.let { fire ->
+            FireSheet(fire, areaLayers.firesAt, onDismiss = { tappedFire = null })
+        }
+    }
+    tappedZone?.let { zoneId ->
+        areaLayers.zones.firstOrNull { it.id == zoneId }?.let { zone ->
+            AvalancheZoneSheet(zone, areaLayers.avalancheAt, onDismiss = { tappedZone = null })
+        }
+    }
     selectedPoi?.let { poi ->
         val gauge by viewModel.gauge.collectAsStateWithLifecycle()
+        val gaugeLevel by viewModel.gaugeLevel.collectAsStateWithLifecycle()
         val gaugeStatus by viewModel.gaugeStatus.collectAsStateWithLifecycle()
         PoiSheet(
             poi = poi,
             gauge = gauge,
             gaugeStatus = gaugeStatus,
+            gaugeLevel = gaugeLevel,
             onRefreshGauge = { viewModel.refreshGauge(poi) },
             onDismiss = { viewModel.selectPoi(null) },
             onGenerateHike = {
@@ -630,6 +699,23 @@ private fun AttributionLine(credits: List<String>, onClick: () -> Unit, modifier
     }
 }
 
+/**
+ * A path on the Outdoors map that isn't in the trail list (Session 21B): unnamed, short, or not yet in this
+ * state's trail file. It can still be hiked: the hike generator and the planner route along it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BasemapPathSheet(onDismiss: () -> Unit, onGenerateHike: () -> Unit) {
+    TrailMasterBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        BottomSheetBody(title = stringResource(R.string.basemap_path_title), modifier = Modifier.testTag(BASEMAP_PATH_TAG)) {
+            Text(stringResource(R.string.basemap_path_body), style = MaterialTheme.typography.bodyMedium)
+            FilledTonalButton(onClick = onGenerateHike, modifier = Modifier.testTag(BASEMAP_PATH_HIKE_TAG)) {
+                Text(stringResource(R.string.basemap_path_hike))
+            }
+        }
+    }
+}
+
 /** Credits every layer the app can show, not only the ones on now. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -670,3 +756,7 @@ private fun AttributionEntry(title: String, body: String, action: (@Composable (
 }
 
 private fun Color.toHex(): String = "#%06X".format(0xFFFFFF and toArgb())
+
+/** Radar: each frame shows this long, and the newest a little longer before the loop starts again. */
+private const val RADAR_FRAME_MS = 600L
+private const val RADAR_HOLD_MS = 1_800L

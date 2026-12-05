@@ -116,6 +116,35 @@ internal val MapLayer.ui: LayerUi
             R.string.layer_public_lands_name, R.string.layer_public_lands_description, R.drawable.map_layer_preview_padus_public_lands,
             R.string.attribution_padus_title, R.string.attribution_padus_body,
         )
+        MapLayers.TRUE_COLOR.id -> LayerUi(
+            R.string.layer_true_color_name, R.string.layer_true_color_description, R.drawable.map_layer_preview_true_color,
+            R.string.attribution_gibs_title, R.string.attribution_gibs_body,
+            "https://earthdata.nasa.gov/gibs" to R.string.attribution_open_source,
+        )
+        MapLayers.SNOW_COVER.id -> LayerUi(
+            R.string.layer_snow_cover_name, R.string.layer_snow_cover_description, R.drawable.map_layer_preview_snow_cover,
+            R.string.attribution_gibs_title, R.string.attribution_gibs_body,
+            "https://earthdata.nasa.gov/gibs" to R.string.attribution_open_source,
+        )
+        MapLayers.SNOW_DEPTH.id -> LayerUi(
+            R.string.layer_snow_depth_name, R.string.layer_snow_depth_description, R.drawable.map_layer_preview_snow_depth,
+            R.string.attribution_nohrsc_title, R.string.attribution_nohrsc_body,
+            "https://www.nohrsc.noaa.gov/" to R.string.attribution_open_source,
+        )
+        MapLayers.RADAR.id -> LayerUi(
+            R.string.layer_radar_name, R.string.layer_radar_description, R.drawable.map_layer_preview_radar,
+            R.string.attribution_mrms_title, R.string.attribution_mrms_body,
+        )
+        MapLayers.AVALANCHE.id -> LayerUi(
+            R.string.layer_avalanche_name, R.string.layer_avalanche_description, R.drawable.map_layer_preview_avalanche,
+            R.string.attribution_avalanche_title, R.string.attribution_avalanche_body,
+            "https://avalanche.org/" to R.string.attribution_open_source,
+        )
+        MapLayers.FIRES.id -> LayerUi(
+            R.string.layer_fires_name, R.string.layer_fires_description, R.drawable.map_layer_preview_fires,
+            R.string.attribution_nifc_title, R.string.attribution_nifc_body,
+            "https://data-nifc.opendata.arcgis.com/" to R.string.attribution_open_source,
+        )
         MapLayers.TRAILS.id -> LayerUi(
             R.string.layer_trails_name, R.string.layer_trails_description, R.drawable.map_layer_preview_trails,
             R.string.attribution_osm_title, R.string.attribution_osm_body,

@@ -51,6 +51,8 @@ internal object MapHttp {
             .addInterceptor(ContourTileInterceptor(network))
             // The UTM grid overlay (Session 20B), drawn on the phone.
             .addInterceptor(GridTileInterceptor())
+            // Satellite, snow and radar (Session 21B), fetched live with cache times that suit each.
+            .addInterceptor(LiveTileInterceptor())
             .build()
     }
 
@@ -124,6 +126,41 @@ internal object MapHttp {
             },
         )
     }
+}
+
+/**
+ * Answers `https://live.ridgeline.invalid/…` (Session 21B) from NASA GIBS and NOAA: the tile's real URL
+ * (with the radar frame's time), and a cache time of minutes for radar and hours for imagery and snow,
+ * instead of the servers' own, so MapLibre doesn't keep an old radar picture for half a day.
+ */
+internal class LiveTileInterceptor(private val clock: () -> java.time.Instant = java.time.Instant::now) : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        if (request.url.host != MapLayers.LIVE_HOST) return chain.proceed(request)
+        val source = com.jamesellette.trailmaster.core.model.LiveLayers.source(request.url.pathSegments, clock())
+            ?: return empty(request, 404, "Not a live tile")
+        val response = chain.proceed(request.newBuilder().url(source.url).build())
+        if (!response.isSuccessful) {
+            // GIBS has no tile where a day's swaths leave gaps; show nothing there rather than an error.
+            response.close()
+            return empty(request, 204, "No data")
+        }
+        return response.newBuilder()
+            .request(request)
+            .removeHeader("Expires")
+            .removeHeader("Pragma")
+            .header("Cache-Control", "public, max-age=${source.maxAge.seconds}")
+            .build()
+    }
+
+    private fun empty(request: Request, code: Int, message: String) = Response.Builder()
+        .request(request)
+        .protocol(Protocol.HTTP_1_1)
+        .code(code)
+        .message(message)
+        .header("Cache-Control", "public, max-age=300")
+        .body(ByteArray(0).toResponseBody("image/png".toMediaType()))
+        .build()
 }
 
 /** Answers `https://glyphs.ridgeline.invalid/{fontstack}/{range}.pbf` from the fonts bundled in assets/glyphs. */

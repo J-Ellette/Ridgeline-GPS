@@ -36,6 +36,7 @@ import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.feature.map.terrain.MapHttp
 import org.maplibre.android.MapLibre
@@ -213,6 +214,35 @@ class TrailMapController internal constructor() {
         map.easeCamera(CameraUpdateFactory.newLatLngBounds(latLngBounds, paddingPx, topPx, endPx, bottomPx), 800)
     }
 
+    /** The data of a GeoJSON layer (fire perimeters, avalanche zones; Session 21B). */
+    internal fun setAreaGeoJson(layer: MapLayer, json: String) {
+        style?.getSourceAs<GeoJsonSource>(MapStyle.geoJsonSource(layer))?.setGeoJson(json)
+    }
+
+    /** Shows frame [frame] of an animated layer (radar) and hides the others. */
+    internal fun showFrame(layer: MapLayer, frame: Int) {
+        val style = style ?: return
+        layer.bands.indices.forEach { band ->
+            for (f in 0 until layer.frames) {
+                style.getLayer(MapStyle.rasterId(layer, band, f))
+                    ?.setProperties(PropertyFactory.rasterOpacity(if (f == frame) layer.opacity else 0f))
+            }
+        }
+    }
+
+    /** The `id` of the fire perimeter or avalanche zone drawn under [point], and which layer it's on. */
+    internal fun areaAt(point: PointF, layers: List<MapLayer>): Pair<MapLayer, String>? {
+        val map = map ?: return null
+        val box = RectF(point.x - 1, point.y - 1, point.x + 1, point.y + 1)
+        // Fires sit above avalanche zones: a tap on a fire is about the fire.
+        for (layer in layers.reversed()) {
+            val id = map.queryRenderedFeatures(box, "${layer.id}-fill")
+                .firstNotNullOfOrNull { runCatching { it.getStringProperty("id") }.getOrNull() } ?: continue
+            return layer to id
+        }
+        return null
+    }
+
     internal fun setTrailsGeoJson(json: String) {
         style?.getSourceAs<GeoJsonSource>(MapStyle.TRAILS_SOURCE)?.setGeoJson(json)
     }
@@ -284,6 +314,19 @@ class TrailMapController internal constructor() {
         val layers = arrayOf(MapStyle.SELECTED_LAYER, MapStyle.TRAILS_LAYER, MapStyle.TRAILS_CASING_LAYER)
         return map.queryRenderedFeatures(box, *layers)
             .firstNotNullOfOrNull { runCatching { it.getStringProperty("id") }.getOrNull() }
+    }
+
+    /**
+     * Whether a path drawn by the Outdoors map (not the trail list) is under [point] (Session 21B): an
+     * unnamed or short path the trail files leave out. Where on the map it is, or null.
+     */
+    internal fun basemapPathAt(point: PointF, slopPx: Float): GeoPoint? {
+        val map = map ?: return null
+        val layers = style?.layers?.map { it.id }?.filter { id -> BASEMAP_PATH_SUFFIXES.any { id.endsWith(it) } }.orEmpty()
+        if (layers.isEmpty()) return null
+        val box = RectF(point.x - slopPx, point.y - slopPx, point.x + slopPx, point.y + slopPx)
+        if (map.queryRenderedFeatures(box, *layers.toTypedArray()).isEmpty()) return null
+        return geoPoint(point)
     }
 }
 
@@ -441,3 +484,6 @@ internal sealed interface PoiTap {
     data class Poi(val id: String) : PoiTap
     data class Cluster(val at: GeoPoint) : PoiTap
 }
+
+/** The Outdoors map's path lines (OutdoorsStyle): "<layer>-trail" and "<layer>-trail-faint". */
+private val BASEMAP_PATH_SUFFIXES = listOf("-trail", "-trail-faint")

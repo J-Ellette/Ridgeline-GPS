@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.jamesellette.trailmaster.core.model.FlowLevel
+import com.jamesellette.trailmaster.core.model.FlowNormals
 import com.jamesellette.trailmaster.core.model.GaugeReading
 import com.jamesellette.trailmaster.core.model.Poi
 import com.jamesellette.trailmaster.core.model.PoiCategory
@@ -114,6 +116,7 @@ internal fun PoiSheet(
     onRefreshGauge: () -> Unit,
     onDismiss: () -> Unit,
     onGenerateHike: () -> Unit = {},
+    gaugeLevel: Pair<FlowLevel, FlowNormals>? = null,
 ) {
     val units = TrailTheme.units
     val uriHandler = LocalUriHandler.current
@@ -136,7 +139,7 @@ internal fun PoiSheet(
                 )
                 if (poi.description.isNotBlank()) Text(poi.description, style = MaterialTheme.typography.bodyMedium)
                 PoiNote.of(poi).forEach { note -> Text("• " + noteText(note), style = MaterialTheme.typography.bodyMedium) }
-                if (crossing) GaugeSection(gauge, gaugeStatus, onRefreshGauge) { id -> uriHandler.openUri("https://waterdata.usgs.gov/monitoring-location/${id.removePrefix("USGS-")}/") }
+                if (crossing) GaugeSection(gauge, gaugeLevel, gaugeStatus, onRefreshGauge) { id -> uriHandler.openUri("https://waterdata.usgs.gov/monitoring-location/${id.removePrefix("USGS-")}/") }
                 androidx.compose.material3.OutlinedButton(onClick = onGenerateHike) { Text(stringResource(R.string.poi_generate_hike)) }
                 Spacer(Modifier.size(Spacing.xs))
                 Text(
@@ -166,7 +169,7 @@ private fun noteText(note: PoiNote): String = when (note) {
 }
 
 @Composable
-private fun GaugeSection(gauge: GaugeReading?, status: GaugeStatus, onRefresh: () -> Unit, onOpen: (String) -> Unit) {
+private fun GaugeSection(gauge: GaugeReading?, level: Pair<FlowLevel, FlowNormals>?, status: GaugeStatus, onRefresh: () -> Unit, onOpen: (String) -> Unit) {
     val units = TrailTheme.units
     val number = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -179,6 +182,7 @@ private fun GaugeSection(gauge: GaugeReading?, status: GaugeStatus, onRefresh: (
                     gauge.gaugeHeightFeet?.let { stringResource(R.string.poi_gauge_height, number.format(it)) },
                 )
                 Text(parts.joinToString(" · "), style = MaterialTheme.typography.titleMedium)
+                level?.let { (l, normals) -> FlowLevelText(l, normals) }
                 val now = Instant.now()
                 Text(
                     stringResource(R.string.poi_gauge_when, ago(gauge.observedAt, now), ago(gauge.fetchedAt, now)),

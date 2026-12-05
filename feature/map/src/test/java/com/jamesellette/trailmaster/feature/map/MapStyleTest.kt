@@ -78,7 +78,7 @@ class MapStyleTest {
         val styleLayerIds = MapLayers.all.flatMap { MapStyle.styleLayerIds(it) }
         styleLayerIds.forEach { assertTrue(it, style.contains("\"id\": \"$it\"")) }
         assertEquals(styleLayerIds.size, Regex("\"visibility\": \"none\"").findAll(style).count())
-        MapLayers.all.flatMap { it.bands }.forEach { assertTrue(style.contains(it.url)) }
+        MapLayers.all.flatMap { it.bands }.forEach { assertTrue(it.url, style.contains(it.url.replace("{frame}", "0"))) }
     }
 
     @Test

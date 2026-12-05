@@ -91,6 +91,7 @@ class OfflineDownloadWorker @AssistedInject constructor(
     private val network: TileNetwork,
     private val clock: Clock,
     private val weather: WeatherRepository,
+    private val hazards: com.jamesellette.trailmaster.core.data.hazards.HazardsRepository,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -143,6 +144,8 @@ class OfflineDownloadWorker @AssistedInject constructor(
                 regions.setStatus(regionId, DownloadStatus.COMPLETE, null, clock.instant())
                 // The forecast and alerts for the area too (Session 21A), saved with their time.
                 runCatching { weather.refresh(region.corridor?.takeIf { it.size >= 2 } ?: listOf(region.bounds.center)) }
+                // Session 21B: fire, snow and water too, so the page shows them offline with their age.
+                runCatching { hazards.refresh(region.corridor?.takeIf { it.size >= 2 } ?: listOf(region.bounds.center), maxAge = java.time.Duration.ZERO) }
                 Result.success()
             }
             runAttemptCount < MAX_ATTEMPTS -> {

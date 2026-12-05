@@ -7,10 +7,17 @@
 package com.jamesellette.trailmaster.core.data.pois
 
 import com.jamesellette.trailmaster.core.data.offline.TileNetwork
+import com.jamesellette.trailmaster.core.model.FlowLevel
+import com.jamesellette.trailmaster.core.model.FlowNormals
 import com.jamesellette.trailmaster.core.model.GaugeReading
 import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.alongLine
 import com.jamesellette.trailmaster.core.model.distanceMeters
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import java.io.IOException
+import java.time.Duration
 import java.time.Clock
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -37,7 +44,39 @@ import okhttp3.Request
 class StreamGauges @Inject constructor(
     private val network: TileNetwork,
     private val clock: Clock,
+    @ApplicationContext context: Context,
 ) {
+    private val normalsDir = File(context.filesDir, "hazards/flow")
+
+    /**
+     * How [reading]'s flow compares with the same day in past years (Session 21B): "running high" above the
+     * 90th percentile. The gauge's whole-year percentiles are fetched once and kept for a year, so this
+     * works offline. Null without a flow, without enough record, or when it can't be fetched.
+     */
+    suspend fun level(reading: GaugeReading): Pair<FlowLevel, FlowNormals>? = withContext(Dispatchers.IO) {
+        val cfs = reading.dischargeCfs ?: return@withContext null
+        val day = reading.observedAt.atZone(java.time.ZoneOffset.UTC).toLocalDate()
+        val all = runCatching { normals(reading.siteId) }.getOrNull() ?: return@withContext null
+        val normals = all[String.format(Locale.ROOT, "%02d-%02d", day.monthValue, day.dayOfMonth)] ?: return@withContext null
+        normals.level(cfs)?.let { it to normals }
+    }
+
+    private fun normals(siteId: String): Map<String, FlowNormals> {
+        val file = File(normalsDir, "${siteId.replace(Regex("[^A-Za-z0-9-]"), "_")}.json")
+        val fresh = file.exists() && Duration.between(Instant.ofEpochMilli(file.lastModified()), clock.instant()) < NORMALS_AGE
+        val text = if (fresh) file.readText() else {
+            val url = "$STATISTICS/observationNormals".toHttpUrl().newBuilder()
+                .addQueryParameter("monitoring_location_id", siteId)
+                .addQueryParameter("parameter_code", DISCHARGE)
+                .addQueryParameter("computation_type", "percentile")
+                .addQueryParameter("normal_type", "DOY")
+                .build()
+            runCatching { get(url.toString()) }.getOrElse { e -> if (file.exists()) file.readText() else throw e }
+                .also { normalsDir.mkdirs(); file.writeText(it) }
+        }
+        return parseNormals(text)
+    }
+
     /**
      * The nearest gauge to [point] (within about 15 km) with a reading in the last [GaugeReading.STALE],
      * or null if there's none. Throws [IOException] when offline or the service fails.
@@ -57,6 +96,28 @@ class StreamGauges @Inject constructor(
         best.copy(siteName = name)
     }
 
+    /**
+     * Gauges within [maxOffMeters] of [line] with a recent reading (Session 21B), nearest the line first,
+     * at most [max], each with its name. Throws [IOException] when offline.
+     */
+    suspend fun along(line: List<GeoPoint>, maxOffMeters: Double = 1_000.0, max: Int = 4): List<GaugeReading> = withContext(Dispatchers.IO) {
+        if (line.size < 2) return@withContext emptyList()
+        val pad = 0.01
+        val bbox = listOf(line.minOf { it.longitude } - pad, line.minOf { it.latitude } - pad, line.maxOf { it.longitude } + pad, line.maxOf { it.latitude } + pad)
+            .joinToString(",") { String.format(Locale.ROOT, "%.4f", it) }
+        val url = "$BASE/collections/latest-continuous/items".toHttpUrl().newBuilder()
+            .addQueryParameter("f", "json")
+            .addQueryParameter("bbox", bbox)
+            .addQueryParameter("parameter_code", "$DISCHARGE,$GAUGE_HEIGHT")
+            .addQueryParameter("limit", "500")
+            .build()
+        parseLatestBy(get(url.toString()), clock.instant()) { p -> alongLine(line, p)?.offMeters ?: Double.MAX_VALUE }
+            .filter { it.distanceMeters <= maxOffMeters }
+            .sortedBy { it.distanceMeters }
+            .take(max)
+            .map { r -> r.copy(siteName = runCatching { siteName(r.siteId) }.getOrNull() ?: r.siteId.removePrefix("USGS-")) }
+    }
+
     private fun siteName(id: String): String? {
         val o = Json.parseToJsonElement(get("$BASE/collections/monitoring-locations/items/$id?f=json")).jsonObject
         return (o["properties"] as? JsonObject)?.string("monitoring_location_name")?.let(::tidy)
@@ -70,13 +131,45 @@ class StreamGauges @Inject constructor(
 
     companion object {
         const val BASE = "https://api.waterdata.usgs.gov/ogcapi/v1"
+        const val STATISTICS = "https://api.waterdata.usgs.gov/statistics/v0"
+        private val NORMALS_AGE: Duration = Duration.ofDays(365)
+
+        /** The USGS Statistics API's day-of-year percentiles of daily mean flow, by "MM-DD". */
+        internal fun parseNormals(text: String): Map<String, FlowNormals> {
+            val features = Json.parseToJsonElement(text).jsonObject["features"] as? JsonArray ?: return emptyMap()
+            val out = HashMap<String, FlowNormals>()
+            for (f in features) {
+                val data = ((f as? JsonObject)?.get("properties") as? JsonObject)?.get("data") as? JsonArray ?: continue
+                for (series in data) {
+                    val s = series as? JsonObject ?: continue
+                    if (s.string("parameter_code") != DISCHARGE) continue
+                    for (v in s["values"] as? JsonArray ?: continue) {
+                        val o = v as? JsonObject ?: continue
+                        val day = o.string("time_of_year") ?: continue
+                        val values = (o["values"] as? JsonArray)?.map { (it as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() } ?: continue
+                        val ps = (o["percentiles"] as? JsonArray)?.map { (it as? JsonPrimitive)?.contentOrNull?.toIntOrNull() } ?: continue
+                        val years = (o["sample_count"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 0
+                        val map = ps.zip(values).mapNotNull { (p, x) -> if (p != null && x != null) p to x else null }.toMap()
+                        // Too short a record says little about "normal".
+                        if (years >= MIN_YEARS && map.isNotEmpty()) out[day] = FlowNormals(map, years)
+                    }
+                }
+            }
+            return out
+        }
+
+        private const val MIN_YEARS = 10
         private const val DISCHARGE = "00060"
         private const val GAUGE_HEIGHT = "00065"
         private const val LAT_SPAN = 0.14
         private const val LON_SPAN = 0.18
 
         /** Each site's latest flow and height, if measured recently, with its distance from [from]. */
-        internal fun parseLatest(text: String, from: GeoPoint, now: Instant): List<GaugeReading> {
+        internal fun parseLatest(text: String, from: GeoPoint, now: Instant): List<GaugeReading> =
+            parseLatestBy(text, now) { distanceMeters(from, it) }
+
+        /** As [parseLatest], with each site's distance measured by [distance] (from a line, say). */
+        internal fun parseLatestBy(text: String, now: Instant, distance: (GeoPoint) -> Double): List<GaugeReading> {
             val features = Json.parseToJsonElement(text).jsonObject["features"] as? JsonArray ?: return emptyList()
             data class Value(val site: String, val parameter: String, val value: Double, val time: Instant, val point: GeoPoint)
             val values = features.mapNotNull { element ->
@@ -95,7 +188,7 @@ class StreamGauges @Inject constructor(
                 GaugeReading(
                     siteId = site,
                     siteName = site,
-                    distanceMeters = distanceMeters(from, list.first().point),
+                    distanceMeters = distance(list.first().point),
                     dischargeCfs = flow?.value,
                     gaugeHeightFeet = height?.value,
                     observedAt = listOfNotNull(flow?.time, height?.time).max(),

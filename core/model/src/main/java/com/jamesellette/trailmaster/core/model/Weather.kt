@@ -123,6 +123,24 @@ enum class Feed(
 
     /** A daily forecast: good for the day it's for (checked by date, not age). */
     UV(Duration.ofHours(12), Duration.ofHours(24)),
+
+    /** Session 21B: fire perimeters are remapped about daily; a fire can grow fast. */
+    FIRE(Duration.ofHours(6), Duration.ofHours(48)),
+
+    /** Avalanche forecasts are issued each morning; also checked against the forecast's own end. */
+    AVALANCHE(Duration.ofHours(12), Duration.ofHours(36)),
+
+    /** SNOTEL daily values: yesterday's are current. */
+    SNOTEL(Duration.ofHours(30), Duration.ofHours(96)),
+
+    /** Stream gauges report every 15 minutes; a river can rise in hours. */
+    STREAMFLOW(Duration.ofHours(6), Duration.ofHours(48)),
+
+    /** Radar is only useful live. */
+    RADAR(Duration.ofMinutes(15), Duration.ofHours(1)),
+
+    /** Daily satellite imagery and snow cover, by the date they show (a few days behind). */
+    IMAGERY(Duration.ofDays(4), Duration.ofDays(8)),
 }
 
 /** How old saved data is (Session 21A's freshness rules). */

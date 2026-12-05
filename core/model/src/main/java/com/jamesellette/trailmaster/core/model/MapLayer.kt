@@ -76,6 +76,12 @@ data class MapLayer(
     val requiredTier: AccessTier = AccessTier.FREE,
     /** The name shown for a map the user added; built-in layers are named in the app's strings. */
     val userName: String? = null,
+    /** Drawn from GeoJSON the app fetches and keeps (fire perimeters, avalanche zones), not from tiles. */
+    val geoJson: Boolean = false,
+    /** Live conditions (Session 21B): shown with their time and age, never saved for offline use. */
+    val feed: Feed? = null,
+    /** Time steps drawn as separate sources and played in turn (radar); `{frame}` in a band's URL is the step. */
+    val frames: Int = 1,
 ) {
     /** A map file the user added (Session 14B), as opposed to one the app ships with. */
     val isUserMap: Boolean get() = license == LayerLicense.USER_PROVIDED
@@ -264,11 +270,109 @@ object MapLayers {
         offlineAllowed = true,
     )
 
+    /**
+     * Our map client answers this reserved host on the device (Session 21B) by fetching the live layers
+     * (satellite, snow, radar) from NASA and NOAA with a cache time that suits each, and the right radar time.
+     */
+    const val LIVE_HOST = "live.ridgeline.invalid"
+
+    /** NASA GIBS imagery stops at these zooms (about 250 m and 500 m pixels): regional, not trail scale. */
+    const val TRUE_COLOR_MAX_ZOOM = 9
+    const val SNOW_COVER_MAX_ZOOM = 8
+
+    /**
+     * Yesterday's satellite picture (Session 21B): VIIRS true colour from NOAA-21, served by NASA GIBS,
+     * for smoke plumes, fresh snow and cloud. Public domain.
+     */
+    val TRUE_COLOR = MapLayer(
+        id = "satellite-true-color",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(TileBand("https://$LIVE_HOST/truecolor/{z}/{x}/{y}.jpg", maxZoom = TRUE_COLOR_MAX_ZOOM, typicalTileBytes = 20_000)),
+        attribution = "NASA GIBS (VIIRS)",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = false,
+        opacity = 0.85f,
+        feed = Feed.IMAGERY,
+    )
+
+    /** Where the ground was snow-covered yesterday, from VIIRS on NOAA-21 (NASA GIBS). Public domain. */
+    val SNOW_COVER = MapLayer(
+        id = "satellite-snow-cover",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(TileBand("https://$LIVE_HOST/snowcover/{z}/{x}/{y}.png", maxZoom = SNOW_COVER_MAX_ZOOM, typicalTileBytes = 6_000)),
+        attribution = "NASA GIBS (VIIRS)",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = false,
+        opacity = 0.7f,
+        feed = Feed.IMAGERY,
+    )
+
+    /** Modelled snow depth across the US (NOAA NOHRSC SNODAS, daily, about 1 km). Public domain. */
+    val SNOW_DEPTH = MapLayer(
+        id = "nohrsc-snow-depth",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(TileBand("https://$LIVE_HOST/snowdepth/{z}/{x}/{y}.png", minZoom = 3, maxZoom = 12, typicalTileBytes = 8_000)),
+        attribution = "NOAA NOHRSC",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = false,
+        opacity = 0.65f,
+        feed = Feed.SNOTEL,
+    )
+
+    /** Radar frames played in turn: the last hour, 10 minutes apart. */
+    const val RADAR_FRAMES = 6
+    const val RADAR_STEP_MINUTES = 10L
+
+    /** Precipitation radar, the last hour animated (NOAA MRMS via nowCOAST). Public domain. */
+    val RADAR = MapLayer(
+        id = "mrms-radar",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(TileBand("https://$LIVE_HOST/radar/{frame}/{z}/{x}/{y}.png", minZoom = 3, maxZoom = 11, typicalTileBytes = 3_000)),
+        attribution = "NOAA MRMS",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = false,
+        opacity = 0.7f,
+        feed = Feed.RADAR,
+        frames = RADAR_FRAMES,
+    )
+
+    /**
+     * Avalanche danger by forecast zone (avalanche.org's public map layer), coloured on the danger scale,
+     * with a link to each local avalanche center's forecast. Their terms of use still need confirming.
+     */
+    val AVALANCHE = MapLayer(
+        id = "avalanche-danger",
+        kind = LayerKind.OVERLAY,
+        bands = emptyList(),
+        attribution = "avalanche.org",
+        license = LayerLicense.OPEN_WITH_ATTRIBUTION,
+        offlineAllowed = false,
+        opacity = 0.35f,
+        geoJson = true,
+        feed = Feed.AVALANCHE,
+    )
+
+    /** Active wildfire perimeters (NIFC interagency, WFIGS). Public domain. */
+    val FIRES = MapLayer(
+        id = "wildfire-perimeters",
+        kind = LayerKind.OVERLAY,
+        bands = emptyList(),
+        attribution = "NIFC",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = false,
+        opacity = 0.35f,
+        geoJson = true,
+        feed = Feed.FIRE,
+    )
+
+    /** The live conditions layers (Session 21B), in drawing order. */
+    val conditions: List<MapLayer> = listOf(TRUE_COLOR, SNOW_COVER, SNOW_DEPTH, RADAR, AVALANCHE, FIRES)
+
     /** Layers the phone draws itself (slope from elevation, the grid): nothing of theirs to download. */
     fun drawnOnPhone(layer: MapLayer): Boolean = layer.id == SLOPE.id || layer.id == GRID.id
 
     /** The layers the app ships with, in drawing order. */
-    val builtIn: List<MapLayer> = listOf(OUTDOORS, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, TRAILS, GRID)
+    val builtIn: List<MapLayer> = listOf(OUTDOORS, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + conditions + listOf(TRAILS, GRID)
 
     /** Our host answers this reserved host on the device, from the user's MBTiles files. */
     const val USER_MAPS_HOST = "mbtiles.ridgeline.invalid"
@@ -288,13 +392,13 @@ object MapLayers {
 
     /**
      * Drawing order, bottom to top: the user's base maps after ours, and their overlays above ours
-     * but under the trail lines.
+     * (conditions included) but under the trail lines.
      */
     val all: List<MapLayer>
         get() {
             val user = _userMaps.value
             return listOf(OUTDOORS, TOPO, AERIAL) + user.filter { it.kind == LayerKind.BASE } +
-                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
+                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + conditions + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
         }
     val bases: List<MapLayer> get() = all.filter { it.kind == LayerKind.BASE }
     val overlays: List<MapLayer> get() = all.filter { it.kind == LayerKind.OVERLAY }

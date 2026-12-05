@@ -359,4 +359,95 @@
     <string name="watch_bark_scorpions">Bark scorpions</string>
     <string name="watch_widow_spiders">Black widow spiders</string>
     <string name="watch_ticks">Ticks</string>
+    <!-- Session 21B: paths on the Outdoors map that aren't in the trail list -->
+    <string name="basemap_path_title">Path, not in the trail list yet</string>
+    <string name="basemap_path_body">This path is on the map (OpenStreetMap) but has no name there, or is too short to list as a trail. Unnamed trails over 1 km on public land join the trail list with the next trail update. You can hike it now: plan a hike from here and the route follows the path.</string>
+    <string name="basemap_path_hike">Plan a hike from here</string>
+    <!-- Session 21B: live conditions layers -->
+    <string name="layer_true_color_name">Satellite</string>
+    <string name="layer_true_color_description">Yesterday\'s satellite picture (VIIRS on NOAA-21, from NASA): smoke plumes, fresh snow and cloud. Regional, not trail detail.</string>
+    <string name="layer_snow_cover_name">Snow cover</string>
+    <string name="layer_snow_cover_description">Where the ground was snow-covered yesterday (VIIRS on NOAA-21, from NASA). Cloud hides it.</string>
+    <string name="layer_snow_depth_name">Snow depth</string>
+    <string name="layer_snow_depth_description">Modelled snow depth across the US, updated daily (NOAA NOHRSC). About 1 km detail.</string>
+    <string name="layer_radar_name">Radar</string>
+    <string name="layer_radar_description">Rain and snow falling now, the last hour played in a loop (NOAA MRMS).</string>
+    <string name="layer_avalanche_name">Avalanche danger</string>
+    <string name="layer_avalanche_description">Today\'s avalanche danger by forecast zone, from avalanche.org. Tap a zone for its forecast.</string>
+    <string name="layer_fires_name">Wildfires</string>
+    <string name="layer_fires_description">Active wildfire perimeters (NIFC). Tap a fire for its size and containment.</string>
+    <string name="attribution_gibs_title">NASA GIBS</string>
+    <string name="attribution_gibs_body">Imagery from NASA\'s Global Imagery Browse Services (GIBS), part of NASA\'s Earth Science Data and Information System (ESDIS): VIIRS on the NOAA-21 satellite. Public domain.</string>
+    <string name="attribution_nohrsc_title">NOAA NOHRSC</string>
+    <string name="attribution_nohrsc_body">Snow depth from NOAA\'s National Operational Hydrologic Remote Sensing Center (SNODAS), served by the National Weather Service. Public domain.</string>
+    <string name="attribution_mrms_title">NOAA MRMS radar</string>
+    <string name="attribution_mrms_body">Base reflectivity from NOAA\'s Multi-Radar Multi-Sensor system, served by nowCOAST and the National Weather Service. Public domain.</string>
+    <string name="attribution_avalanche_title">avalanche.org</string>
+    <string name="attribution_avalanche_body">Avalanche danger ratings from the avalanche.org public map layer (National Avalanche Center and the regional avalanche centers). Each rating is shown only between its forecast\'s start and end, with a link to the full forecast; always read it before going.</string>
+    <string name="attribution_nifc_title">NIFC wildfire perimeters</string>
+    <string name="attribution_nifc_body">Current interagency wildfire perimeters (WFIGS) from the National Interagency Fire Center. Perimeters are mapped from the air and can lag a fast-moving fire. Public domain.</string>
+
+    <string name="attribution_open_source">Open the source</string>
+    <string name="live_radar_time">Radar %1$s</string>
+    <string name="live_imagery_date">Satellite picture: %1$s</string>
+    <string name="live_snow_depth_time">Snow depth: %1$s</string>
+    <string name="live_fires_age">Fire perimeters: updated %1$s</string>
+    <string name="live_avalanche_age">Avalanche ratings: updated %1$s</string>
+    <string name="live_not_loaded">%1$s: not loaded yet. Needs a signal.</string>
+    <string name="live_offline_note">Live layers need a signal; they\'re not saved for offline.</string>
+
+    <string name="fire_sheet_size">%1$s acres</string>
+    <string name="fire_sheet_contained">%1$s%% contained</string>
+    <string name="fire_sheet_containment_unknown">Containment not reported</string>
+    <string name="fire_sheet_mapped">Perimeter mapped %1$s</string>
+    <string name="fire_sheet_fetched">Fire data fetched %1$s</string>
+    <string name="fire_sheet_caution">Perimeters lag a moving fire. Check closures with the land manager and InciWeb before you go.</string>
+    <string name="fire_sheet_inciweb">Open InciWeb</string>
+
+    <string name="avalanche_center">%1$s</string>
+    <string name="avalanche_danger_label">Danger: %1$s</string>
+    <string name="avalanche_danger_low">1 Low</string>
+    <string name="avalanche_danger_moderate">2 Moderate</string>
+    <string name="avalanche_danger_considerable">3 Considerable</string>
+    <string name="avalanche_danger_high">4 High</string>
+    <string name="avalanche_danger_extreme">5 Extreme</string>
+    <string name="avalanche_danger_no_rating">No rating</string>
+    <string name="avalanche_danger_no_information">No current forecast</string>
+    <string name="avalanche_issued">Issued %1$s</string>
+    <string name="avalanche_expires">Expires %1$s</string>
+    <string name="avalanche_expired">Expired %1$s</string>
+    <string name="avalanche_no_rating_note">This center doesn\'t rate this zone, or hasn\'t yet. Read its forecast and conditions.</string>
+    <string name="avalanche_no_information_note">No forecast is current here right now (out of season, not issued yet, or expired). Don\'t take it as safe.</string>
+    <string name="avalanche_read_forecast">Read the full forecast</string>
+    <string name="avalanche_source">Rating from avalanche.org · updated %1$s</string>
+
+    <string name="conditions_title">Fire, snow and water</string>
+    <string name="conditions_loading">Checking fires, snow and streams…</string>
+    <string name="conditions_fires_none">No active wildfire within %1$s.</string>
+    <string name="conditions_fire_row">%1$s: %2$s away · %3$s</string>
+    <string name="conditions_fire_on_route">%1$s: on or next to the route · %2$s</string>
+    <string name="conditions_fires_never">Wildfires not checked yet. Needs a signal.</string>
+    <string name="conditions_avalanche_title">Avalanche forecast</string>
+    <string name="conditions_snow_title">Snow nearby (SNOTEL)</string>
+    <string name="conditions_snow_row">%1$s (%2$s, %3$s away): %4$s</string>
+    <string name="conditions_snow_depth">%1$s in snow</string>
+    <string name="conditions_snow_swe">%1$s in water</string>
+    <string name="conditions_snow_on">on %1$s</string>
+    <string name="conditions_water_title">Streams on the route</string>
+    <string name="conditions_water_row">%1$s: %2$s</string>
+    <string name="conditions_fetched">Fetched %1$s</string>
+    <string name="conditions_aging">Fetched %1$s: it may have changed</string>
+    <string name="conditions_expired">Fetched %1$s: out of date</string>
+    <string name="conditions_never">Not checked yet. Needs a signal.</string>
+    <string name="conditions_none_nearby">None near the route.</string>
+    <string name="conditions_restrictions">Fire restrictions and campfire bans aren\'t published nationally: check with the forest, BLM office or park before you go.</string>
+    <string name="conditions_sources">NIFC, avalanche.org, NRCS SNOTEL and USGS.</string>
+
+    <string name="flow_much_below">Much below normal for today</string>
+    <string name="flow_below">Below normal for today</string>
+    <string name="flow_normal">Normal for today</string>
+    <string name="flow_above">Above normal for today</string>
+    <string name="flow_running_high">Running high: above 90%% of past readings for today</string>
+    <string name="flow_very_high">Very high: above 95%% of past readings for today</string>
+    <string name="flow_years">Compared with %1$d years of records for this day.</string>
 </resources>

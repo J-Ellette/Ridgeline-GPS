@@ -212,6 +212,14 @@ private fun TrailPage(
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             )
         }
+        item {
+            // Session 21B: fires, avalanche forecast, snow and streams along it.
+            com.jamesellette.trailmaster.feature.map.ConditionsCard(
+                line = trail.geometry,
+                hazards = viewModel.startHike.hazards,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+            )
+        }
         if (partOf.isNotEmpty()) {
             item {
                 Column(Modifier.padding(horizontal = Spacing.l)) {

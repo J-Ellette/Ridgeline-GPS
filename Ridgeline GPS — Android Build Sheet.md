@@ -56,6 +56,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 20A. Follow a route and off-route alerts | ✅ Done (Dec 4, 2026), emulator-verified in flight mode; the arrow's direction and the alerts in a pocket need a phone | Start hike on trail, route and recording pages (join the line where you are, walk it from the other end, or directions to the start); follow mode on the Record tab with what's left, time to finish, ETA and the next waypoint; off-route and back-on-route alerts (distance and time set on Profile, sound and vibration, screen off) with an arrow and a dashed line back to the line; back to start; go to a point (markers, places, nearby POIs, typed coordinates); share my position. APK: `dist\session-20a-debug.apk`. |
 | 20B. Readiness check, cues and grids | ✅ Done (Dec 5, 2026), emulator-verified in flight mode; the screen waking and the voice in a pocket need a phone | "Ready for no signal?" on trail and route pages and before Start hike: maps, elevation, routing data and POIs along the line, gaps in amber on the map, one tap to download them, forecast and closures "not in the app yet"; junction cues from the downloaded trail network, only where the line is matched to it, with trivial junctions left out; difficult sections repeated ahead; the elevation profile ahead with your position; spoken cues offline; a battery-saving screen; UTM / USNG grid lines drawn on the phone, and coordinates typed in any format. APK: `dist\session-20b-debug.apk`. |
 | 21A. Weather, alerts and freshness | ✅ Done (Dec 5, 2026), emulator-verified with live NWS data and in flight mode; the barometer trend needs a phone | A weather card on trail and route pages: NWS hourly forecast (temperature, feels-like, wind, rain or snow, humidity), active alerts along the line (tap for the NWS text), sunrise, sunset and daylight left worked out on the phone, the UV index (EPA, else a clear-sky estimate, labelled), and "watch for" wildlife reported near the trail in season; times shown in the place's own time zone. Saved with when each part was fetched, at map downloads and Start hike too; "Forecast and alerts" in the readiness check with its age; an Environment panel on the Record tab with the barometer's 3-hour trend and a falling-fast warning. "Alerts unavailable" after 3 hours unchecked, never "no alerts". APK: `dist\session-21a-debug.apk`. |
+| 21B. Fire, snow, water and radar | ✅ Done (Dec 5, 2026), emulator-verified with live data and in flight mode; the full US trail rebuild (unnamed trails) is still to run | Wildfire perimeters (NIFC), avalanche danger by zone (avalanche.org, shown only while each forecast is current, with its center, times, advice and link), SNOTEL snow, and gauges against their normal flow (USGS percentiles, "running high") along the line in a Fire, snow and water card on trail and route pages, each with its age; map overlays for satellite and snow cover (NASA GIBS, VIIRS NOAA-21), snow depth (NOAA NOHRSC), an animated radar loop (NOAA MRMS), wildfires and avalanche zones, each labelled with its time. Unnamed trails on public land are now trail records ("Unnamed trail · Keystone State Park"), and paths drawn only on the Outdoors map can be tapped. Fire restrictions have no national source (not built). APK: `dist\session-21b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1904,17 +1905,17 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 
 **Goal:** the hazards on the ground and in the air along the route, as map layers and route alerts.
 
-- [ ] Active wildfire perimeters (NIFC) near the route, shared with Session 23's overlay
-- [ ] **Fire restrictions and campfire bans** (added Dec 2): current restrictions for the land the route crosses (national forests, BLM, parks, where published), shown with the fire layers and on trail pages
-- [ ] NASA GIBS daily imagery as overview map layers (public domain; 250 m–1 km, so regional, not trail scale), each labelled with its date: VIIRS/MODIS true colour (smoke plumes, fresh snow) and MODIS snow cover
-- [ ] Snow and avalanche:
+- [x] Active wildfire perimeters (NIFC) near the route, shared with Session 23's overlay
+- [ ] **Fire restrictions and campfire bans** (added Dec 2; not done: no national source, see the notes): current restrictions for the land the route crosses (national forests, BLM, parks, where published), shown with the fire layers and on trail pages
+- [x] NASA GIBS daily imagery as overview map layers (public domain; 250 m–1 km, so regional, not trail scale), each labelled with its date: VIIRS true colour (smoke plumes, fresh snow) and VIIRS snow cover (MODIS Terra has stopped; see the notes)
+- [x] Snow and avalanche:
   - NOAA NOHRSC snow depth (SNODAS, daily, US) as a map layer, for spring and shoulder-season trips
   - NRCS SNOTEL stations (snow depth, snow water equivalent, temperature) near the route, from the free AWDB API
   - Avalanche danger by forecast zone from avalanche.org's public map layer, linking to the local avalanche centre's forecast (check its terms of use first); pairs with Session 7's slope-angle layer
-- [ ] Water: USGS real-time streamflow and gauge height for gauges near river crossings on the route, with a "running high" flag against the gauge's normal range. Session 13 already reads the latest values from the USGS Water Data API (`api.waterdata.usgs.gov`; the old Water Services API is retired by early 2027)
-- [ ] Precipitation radar from NOAA (MRMS via nowCOAST, free) as an animated map layer
-- [ ] Each feed gets its freshness rule from Session 21A, and its age shown offline
-- [ ] **Unnamed trails you can select** (added Dec 5, from Two Rivers Trail at Keystone State Park, OK: on the Outdoors map but not tappable, because it's unnamed in OSM and the pipeline keeps only named paths and hiking routes):
+- [x] Water: USGS real-time streamflow and gauge height for gauges near river crossings on the route, with a "running high" flag against the gauge's normal range. Session 13 already reads the latest values from the USGS Water Data API (`api.waterdata.usgs.gov`; the old Water Services API is retired by early 2027)
+- [x] Precipitation radar from NOAA (MRMS via nowCOAST, free) as an animated map layer
+- [x] Each feed gets its freshness rule from Session 21A, and its age shown offline
+- [ ] **Unnamed trails you can select** (pipeline and tap done; the full US rebuild is still to run, see the notes) (added Dec 5, from Two Rivers Trail at Keystone State Park, OK: on the Outdoors map but not tappable, because it's unnamed in OSM and the pipeline keeps only named paths and hiking routes):
   - the trail pipeline also keeps unnamed paths of about 1 km or more that are tagged for hiking (`hiking`, `sac_scale`, `trail_visibility`) or unpaved, and lie mostly on public land (PAD-US); not sidewalks, crossings, private or closed ways
   - each becomes a trail record named "Unnamed trail · <land>" (e.g. "Unnamed trail · Keystone State Park"), unverified, with length, climb, difficulty, a trail page, weather, readiness and Start hike, like any other trail
   - joined into one trail where unnamed ways connect, with a stable ID (`u<lowest way ID>`) so a later name (Session 23) can attach to it
@@ -1923,6 +1924,60 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 
 **Delivers:** fire, snow, water and radar on the map and along the route; unnamed trails you can select and hike.
 **Done when:** with a fire, a snowpack or a high river near a test route, the route page and the map show it with its age, and offline the saved values show as such.
+
+**Build notes (Dec 5, 2026):**
+- **Sources (all free, no key; only areas are sent, with the app's generic User-Agent):**
+
+  | Feed | Source | Fresh | Expired after |
+  |---|---|---|---|
+  | Wildfire perimeters | NIFC WFIGS current interagency perimeters (ArcGIS FeatureServer, GeoJSON, simplified to about 200 m; about 40 fires and 180 KB in December) | 6 h | 48 h |
+  | Avalanche danger | avalanche.org public map layer (93 zones, 330 KB) | 12 h | 36 h, and each rating only between its own start and end |
+  | SNOTEL | NRCS AWDB REST API: the station list (monthly) and the last week of daily snow depth, snow water and temperature for the 3 nearest stations within 25 km | 30 h | 96 h |
+  | Streamflow | USGS Water Data API latest values along the line, plus the Statistics API's day-of-year percentiles (kept a year per gauge) | 6 h | 48 h |
+  | Radar | NOAA MRMS base reflectivity (nowCOAST ImageServer, by time) | 15 min | 1 h |
+  | Satellite and snow cover | NASA GIBS, VIIRS on NOAA-21 | 4 days | 8 days |
+  | Snow depth | NOAA NOHRSC snow analysis (SNODAS) MapServer | | |
+
+- **Saved on the phone (`HazardsRepository`, core:data, `files/hazards`):** the national fire and avalanche files, and per line start (0.01° squares) the SNOTEL stations and gauges with their fetch times. Fetched when a trail or route page opens (if over 30 minutes old), when the fire or avalanche layer is turned on, after each map download, and at Start hike (in the background). A part that fails keeps what was saved, with its older time.
+- **Conditions card (trail and route pages, under the weather):**
+  - fires within 40 km with their distance from the line (0 when the line crosses one), acres and containment; within 8 km in red
+  - the avalanche forecast for each zone the line passes through
+  - SNOTEL stations: snow depth, snow water, temperature and the reading's date
+  - gauges within 1 km of the line, with "running high" (over the 90th percentile for the day in at least 10 years of record) and "very high" (over the 95th)
+  - each part with its age (amber when aging, red when expired); "not checked yet" rather than "none" when never fetched
+  - a line that fire restrictions aren't published nationally, with whom to check
+- **Map layers (overlays, not offline, Free for now):** Satellite, Snow cover, Snow depth, Radar, Avalanche danger and Wildfires, with previews and credits. Each shows its time over the map: the radar frame playing, the satellite day, the snow analysis time, and when fires and avalanche zones were fetched.
+  - The phone answers `live.ridgeline.invalid` (`LiveLayers`, `LiveTileInterceptor`): it turns a tile into the real NASA or NOAA request and sets the cache time (radar 5 minutes, the rest 3 hours). NOAA sends 12 hours, which would freeze the radar.
+  - **Radar:** 6 frames, 10 minutes apart, the newest at least 10 minutes old (MRMS runs about 9 minutes behind). All frames load as separate sources and play by opacity, holding on the newest.
+  - **Satellite:** MODIS Terra and VIIRS on Suomi NPP have stopped (blank tiles or 404s since November), so it's VIIRS on NOAA-21. GIBS's "default" is today, still blank where the satellite hasn't passed, so the layer shows yesterday (UTC) once it's 6 hours old, and says which day.
+  - **Wildfires and avalanche zones** are drawn from the saved GeoJSON. Tap a fire for its size, containment, when it was mapped and a link to InciWeb; tap a zone for its forecast.
+- **Avalanche display rules (avalanche.org's public API guidelines, sent by the owner Dec 5):**
+  - a rating is shown only between the forecast's start and end; outside them, off season, or with no times, the zone shows "No current forecast" (no fill, black outline), never the old rating
+  - with every rating: the zone, the avalanche center, issued and expires times, the travel advice, and a link to the center's full forecast
+  - colours from the North American Public Avalanche Danger Scale; "No rating" is a grey fill with a blue outline, and "Extreme" has a thick red outline
+  - **Still to do before release:** ask the National Avalanche Center whether a commercial app may show the layer, and keep their reply.
+- **Stream crossing POIs:** the gauge reading now says how it compares with normal for the day, and over how many years.
+- **Fire restrictions:** not built. There's no national source: only some agencies publish them as data (USFS Southwestern Region, Idaho, Montana DNRC, Wisconsin DNR), each in its own form. The card says to check with the land manager. Revisit with Session 23's closures.
+- **Unnamed trails (tools/mapbuild/trails.py, extract v2):**
+  - unnamed `path` and `bridleway`, and `footway` only with hiking tags (`hiking`, `sac_scale`, `trail_visibility`) or an unpaved surface; not sidewalks, crossings, links, `informal=yes`, private or `foot=no`
+  - joined by shared nodes into one trail per connected group, ID `u<lowest way ID>`; kept at 1 km or more with at least half on public land (PAD-US, not private, unknown or NGO)
+  - named "Unnamed trail · <PAD-US unit>" where the unit name is a place (park, forest, wilderness, refuge…), else "Unnamed trail"; marked unverified
+  - the extract cache records its version, so older caches are rebuilt
+  - Colorado test: 1,366 of 2,178 unnamed groups kept, 9,320 trails. The largest groups (bike parks) reach 57 km. Splitting them at named junctions is a follow-up.
+- **Paths only on the Outdoors map:** a tap on a path the basemap draws but the trail list lacks opens "Path (OpenStreetMap), not in the trail list yet" with "Plan a hike from here" (Generate a Hike from that point).
+- **A bug found on the emulator:** the card's fetch ran in the page's composition, so scrolling the card off screen cancelled it halfway (SNOTEL saved, gauges not), and the cancellation was caught as "a source failed". The fetch now runs in the repository's own scope, one per line start, and cancellation is never swallowed; failures are logged under `Hazards`.
+- **Checked on the emulator (phone set to Central time):**
+  - **Layer picker:** the six new overlays with previews; credits "NOAA MRMS · avalanche.org", "NASA GIBS (VIIRS) · NOAA NOHRSC".
+  - **Radar:** the loop plays ("Radar 9:10 AM" … "9:20 AM" at 9:32).
+  - **Avalanche:** the Front Range zone in yellow at Berthoud Pass; a tap opened "CAIC zone · Colorado Avalanche Information Center · Danger: 2 Moderate · Issued Sat Dec 5, 12:30 AM CST · Expires Sun Dec 6, 12:30 AM CST", the travel advice, "Read the full forecast", "updated 2 min ago".
+  - **Second Creek Trail (Berthoud Pass):** "No active wildfire within 24.9 mi", the same avalanche block, SNOTEL Berthoud Summit (11,300 ft, 1.4 mi): 12 in snow, 2.4 in water, 20°F, and two more stations; "Streams on the route: None near the route"; each fetched just now.
+  - **Boulder Creek Path:** no gauge within 1 km is reporting (the Boulder gauges are seasonal and stopped Oct 1; only North 75th Street reports), so "None near the route". The flow levels are unit-tested, not seen on screen.
+  - **Flight mode:** the card kept everything with its age ("updated 13 min ago", "Fetched 3 min ago").
+  - **Satellite and snow depth:** "Satellite picture: Dec 4, 2026" and "Snow depth: Sat Dec 5, 12:00 AM CST" (06:00 UTC analysis).
+  - **Outdoors-only path near Chautauqua:** a tap opened "Path, not in the trail list yet"; "Plan a hike from here" opened Generate a hike there. A tap within a finger of a listed trail selects the trail instead.
+  - **Seen once, not reproduced:** Explore came up blank after switching flight mode off from a trail page; switching tabs brought it back.
+  - **Tests:** all unit tests pass.
+- **Full US trail rebuild:** started Dec 5 and stopped when the computer ran out of memory (DuckDB about 6.5 GB plus the emulator about 7 GB on 16 GB). Run `python tools/mapbuild/trails.py --all` with the emulator and other large programs closed, then check that way 310900144 appears in Oklahoma as "Unnamed trail · Keystone State Park", and publish with `publish.py trails --product trails`.
 
 ### Session 21C: Winter map
 

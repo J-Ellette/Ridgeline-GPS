@@ -58,6 +58,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.jamesellette.trailmaster.core.data.hazards.HazardsRepository
+import com.jamesellette.trailmaster.core.model.AvalancheZone
+import com.jamesellette.trailmaster.core.model.FirePerimeter
+import java.time.Instant
+import okhttp3.Request
+import com.jamesellette.trailmaster.core.data.pois.StreamGauges
+import com.jamesellette.trailmaster.core.model.FlowLevel
+import com.jamesellette.trailmaster.core.model.FlowNormals
 
 /** Where the map camera is; kept across tab switches and process death. */
 data class CameraSnapshot(val lat: Double, val lon: Double, val zoom: Double, val bearing: Double = 0.0)
@@ -77,7 +85,53 @@ class ExploreViewModel @Inject constructor(
     private val userMapStore: UserMaps,
     private val autoTrails: TrailAutoDownload,
     trailRegions: TrailRegionRepository,
+    private val hazards: HazardsRepository,
+    private val streamGauges: StreamGauges,
 ) : ViewModel() {
+
+    /** The fire perimeters and avalanche zones saved on the phone, with when each was fetched (Session 21B). */
+    data class AreaLayers(
+        val firesAt: Instant? = null,
+        val fires: List<FirePerimeter> = emptyList(),
+        val avalancheAt: Instant? = null,
+        val zones: List<AvalancheZone> = emptyList(),
+    )
+
+    val areaLayers: StateFlow<AreaLayers> = hazards.changes
+        .mapLatest {
+            val (firesAt, fires) = hazards.fires()
+            val (avyAt, zones) = hazards.avalancheZones()
+            AreaLayers(firesAt, fires, avyAt, zones)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AreaLayers())
+
+    /** Fetches the US fire perimeters and avalanche zones if they're more than half an hour old. */
+    fun refreshAreaLayers() {
+        viewModelScope.launch { hazards.refreshNational() }
+    }
+
+    /** The time of the snow depth analysis, as its layer shows it. (The satellite day follows a fixed rule.) */
+    data class LiveTimes(val snowDepth: Instant? = null)
+
+    private val _liveTimes = MutableStateFlow(LiveTimes())
+    val liveTimes: StateFlow<LiveTimes> = _liveTimes.asStateFlow()
+
+    /** Finds the dates of the live layers that are on, once each per screen. */
+    fun loadLiveTimes(overlays: Set<String>) {
+        val wantSnow = _liveTimes.value.snowDepth == null && MapLayers.SNOW_DEPTH.id in overlays
+        if (!wantSnow) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val client = tileNetwork.downloadClient
+            run {
+                val at = runCatching {
+                    client.newCall(Request.Builder().url(SNOW_VALID_TIME_URL).build()).execute().use { r ->
+                        Regex("""idp_validtime"\s*:\s*(\d+)""").find(r.body?.string().orEmpty())?.groupValues?.get(1)?.toLong()
+                    }
+                }.getOrNull()
+                if (at != null) _liveTimes.value = _liveTimes.value.copy(snowDepth = Instant.ofEpochMilli(at))
+            }
+        }
+    }
 
     /** States whose trails are downloading now (e.g. fetched by themselves for where the map is). */
     val fetchingTrails: StateFlow<List<String>> = trailRegions.observeRegions()
@@ -225,6 +279,11 @@ class ExploreViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val gaugeStatus = MutableStateFlow<GaugeStatus>(GaugeStatus.Idle)
+
+    /** How the crossing's gauge compares with normal for the day (Session 21B); kept on the phone for offline. */
+    val gaugeLevel: StateFlow<Pair<FlowLevel, FlowNormals>?> = gauge
+        .mapLatest { r -> r?.let { runCatching { streamGauges.level(it) }.getOrNull() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Fetches the nearest gauge's latest reading for a crossing (online); the cache stays when offline. */
     fun refreshGauge(poi: Poi) {
@@ -397,6 +456,8 @@ class ExploreViewModel @Inject constructor(
     }
 
     private companion object {
+        private const val SNOW_VALID_TIME_URL =
+            "https://mapservices.weather.noaa.gov/raster/rest/services/snow/NOHRSC_Snow_Analysis/MapServer/2/query?where=1%3D1&outFields=idp_validtime&returnGeometry=false&f=json"
         const val KEY_LAT = "camera.lat"
         const val KEY_LON = "camera.lon"
         const val KEY_ZOOM = "camera.zoom"

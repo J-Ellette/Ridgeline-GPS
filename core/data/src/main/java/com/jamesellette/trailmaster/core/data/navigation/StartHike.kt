@@ -7,6 +7,7 @@
 package com.jamesellette.trailmaster.core.data.navigation
 
 import com.jamesellette.trailmaster.core.data.weather.WeatherRepository
+import com.jamesellette.trailmaster.core.data.hazards.HazardsRepository
 import com.jamesellette.trailmaster.core.model.FollowTarget
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.alongLine
@@ -31,6 +32,8 @@ class StartHike @Inject constructor(
     val readiness: OfflineReadiness,
     /** Saved weather for the line (Session 21A), for the page's weather card. */
     val weather: WeatherRepository,
+    /** Saved fire, snow and water for the line (Session 21B), for the page's conditions card. */
+    val hazards: HazardsRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -76,6 +79,7 @@ class StartHike @Inject constructor(
         if (line.size >= 2) {
             val walked = if (target.reversed) line.asReversed() else line
             scope.launch { runCatching { weather.refresh(walked) } }
+            hazards.refreshInBackground(walked, maxAge = java.time.Duration.ofMinutes(10))
         }
         follower.follow(target)
     }
