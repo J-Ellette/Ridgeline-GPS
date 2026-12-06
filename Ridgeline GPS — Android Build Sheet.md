@@ -59,6 +59,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 21B. Fire, snow, water and radar | ✅ Done (Dec 5, 2026), emulator-verified with live data and in flight mode; US trail files with unnamed trails published Dec 5 | Wildfire perimeters (NIFC), avalanche danger by zone (avalanche.org, shown only while each forecast is current, with its center, times, advice and link), SNOTEL snow, and gauges against their normal flow (USGS percentiles, "running high") along the line in a Fire, snow and water card on trail and route pages, each with its age; map overlays for satellite and snow cover (NASA GIBS, VIIRS NOAA-21), snow depth (NOAA NOHRSC), an animated radar loop (NOAA MRMS), wildfires and avalanche zones, each labelled with its time. Unnamed trails on public land, hiking trails beside it and unnamed tracks in parks are now trail records ("Unnamed trail near Keystone State Park", "Unnamed trail · Keystone Ancient Forest"), some named from USGS trail data, and paths drawn only on the Outdoors map can be tapped. Fire restrictions have no national source (not built). APK: `dist\session-21b-debug.apk`. |
 | 21C. Winter map | 🔶 Built (Dec 5, 2026), emulator-verified on the Colorado map; US map 2026-12b and trail files 2026-12-05c published Dec 5; offline, 3D and dark mode are not yet checked on a device | A Winter base map from the Outdoors tiles: ski areas, downhill runs in US sign colours with lit runs glowing, lifts, groomed and ungroomed Nordic trails, skitour, snowshoe, sled and fat-bike routes, and lift stations, all named. Choosing it turns on slope shading and avalanche danger. Routes warn of avalanche terrain (30° or steeper for 50 m) from November to May. A Winter group of places: warming huts, yurts and sno-parks. A downloaded Outdoors area shows the Winter map too. There is no open US grooming report, so none is shown. APK: `dist\session-21c-debug.apk`. |
 | 21D. Air quality and fire hotspots | ✅ Done (Dec 5, 2026), emulator-verified with live data and in flight mode; no API keys needed | Satellite fire hotspots (NASA FIRMS, VIIRS and MODIS, about the last day) and air quality (EPA's AirNow: the latest hour's contours and today's and tomorrow's forecasts) along the line in the conditions card, each with its time and age: detections within 25 mi with the nearest and the latest, the worst AQI category on the line in its official colour with EPA's advice, and the forecast for each reporting area crossed. Map layers for hotspots (red within 6 hours) and air quality, each tappable. One failing source no longer stops the others. APK: `dist\session-21d-debug.apk`. |
+| 22. Live Locator | 🔶 Built (Dec 6, 2026); backend live, email-code and Google sign-in verified on a phone; the share page isn't deployed yet and the test walk is still to do | Accounts (email code; Google once its client ID is set), trip plans with a return time and an emailed overdue alert (free), and a live track while recording (Pro, checked on the server). The contact's page at share.ridgelinegps.com shows the status, route, trailhead, instructions and last position, refreshing every minute, with a GPX download. Supabase (Postgres with row-level security, pg_cron every 5 minutes, Edge Functions) and Resend; plans are deleted 7 days after their return time. Account deletion in the app. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1865,7 +1866,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - [x] Dashboard **Environment** panel, and a weather row on trail pages
 - [x] **Freshness by feed:** define how long each feed (forecast, alerts, UV and, as they arrive, the 21B and 21D feeds) stays valid offline and when it expires; distinguish **no active alerts** from **alerts unavailable** and always show when data was fetched
 - [x] **Backend decision:** Supabase (decided Dec 5; see the notes). Costs to be recorded when Session 22 sets it up.
-- [ ] **Pro/Free decision** (before Session 22): settle which features are Pro, so the backend, billing and entitlements are built for the real split
+- [ ] **Pro/Free decision** (before Session 22): settle which features are Pro, so the backend, billing and entitlements are built for the real split. Partly decided Dec 5: trip plans and overdue alerts are free; the live track (Session 22) is Pro. The rest is still open.
 
 **Delivers:** weather and alerts for your hike, honest about their age.
 **Done when:** a trail page shows its NWS forecast and any active alerts, and the saved forecast still shows (with its time) in flight mode.
@@ -2060,19 +2061,77 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 
 **Goal:** share your position with people at home.
 
-- [ ] Backend: a share session with a private link and an expiry
-- [ ] App posts positions at an interval when there is signal; queues them when there isn't
-- [ ] Simple web viewer page showing the live track and last-seen time
-- [ ] Clear on/off control and an auto-stop when the hike ends
-- [ ] Shareable trip plan with a return deadline, sent before departure:
+- [x] Backend: a share session with a private link and an expiry
+- [x] App posts positions at an interval when there is signal; queues them when there isn't
+- [x] Simple web viewer page showing the live track and last-seen time
+- [x] Clear on/off control and an auto-stop when the hike ends
+- [x] Shareable trip plan with a return deadline, sent before departure:
   - planned route, trailhead, expected return time and instructions for the trusted contact (e.g. who to call and when)
   - the contact can open the plan even if the hike produces no location updates; if live sharing is on, the same page also shows the track
   - shared through the phone's share sheet (text, email) with a plain-text summary in the message, so it goes out while there's signal and the essentials reach the contact even if our server is down
   - the planned route is also available as GPX from the plan page
-- [ ] Update the privacy policy and Play data safety answers: trip plans and contact instructions are stored on our server, kept only until the plan expires.
-- [ ] **Overdue alert** (added Dec 2), no longer a follow-on: return check-in. The contact is alerted if the hiker hasn't checked in by the deadline. It needs a reliable server-side timer, easy "I'm back" and "extend" options to avoid false alarms, and clear wording that it isn't a rescue service.
-- [ ] **Accounts move here** (from Session 23): sign-in on the Supabase backend chosen in Session 21A, because live sharing and trip plans need a user and authentication
+- [x] Update the privacy policy and Play data safety answers: trip plans and contact instructions are stored on our server, kept only until the plan expires.
+- [x] **Overdue alert** (added Dec 2), no longer a follow-on: return check-in. The contact is alerted if the hiker hasn't checked in by the deadline. It needs a reliable server-side timer, easy "I'm back" and "extend" options to avoid false alarms, and clear wording that it isn't a rescue service.
+- [x] **Accounts move here** (from Session 23): sign-in on the Supabase backend chosen in Session 21A, because live sharing and trip plans need a user and authentication
 - [ ] On the shared page, show when the last fix was recorded, even when it uploads later; test the viewer through signal loss, reconnection, and link expiry or revocation
+
+**Decisions (Dec 5, owner):**
+- Trip plans with overdue alerts are free. The live track is Pro, checked on the server as well as in the app.
+- Backend: a free hosted Supabase project in the owner's name for development. There's no Docker on the build machine, so the local Supabase stack isn't used.
+- Sign-in: an email code and Google sign-in, both from the start.
+- Overdue alerts go by email first. SMS can come later: it needs US carrier registration, which takes weeks.
+
+**Built (Dec 6):**
+- **Backend** (`supabase/`, set up by the owner per `supabase/README.md`): project `qnvpwiercwyguxycrchz`.
+  - Tables `trip_plans`, `positions`, `entitlements` and `outbox`. Every table starts with no grants, and row-level security lets each user see only their own rows.
+  - The hiker changes a plan only through functions: `check_in`, `extend_plan`, `cancel_plan` and `set_live`.
+  - The live track needs Pro on the server: `is_pro()` reads `entitlements`, granted by hand for testers until Play Billing (Session 27).
+  - `shared_plan(token, since)` is all the page can read. It never returns the contact's email, and returns nothing once a plan is cancelled or 7 days past its return time.
+  - pg_cron queues overdue emails every 5 minutes and calls the `send-alerts` Edge Function. That function sends through Resend from `alerts@ridgelinegps.com`, with an idempotency key so a retry never sends twice.
+  - A daily job deletes old plans.
+  - `delete-account` deletes the user and everything of theirs.
+  - The email text is in `functions/_shared/alert_email.mjs` (7 tests with `node --test`).
+- **Contact's page** (`tools/share-worker`, a Worker at `share.ridgelinegps.com`; deploying needs the owner's approval):
+  - Shows the status (out, past the return time, alert sent, back), the times in the plan's time zone, the trailhead with coordinates, the instructions, and the last position with its age.
+  - Draws the route and live track on the Outdoors map, read a byte range at a time from R2 by our own PMTiles reader (checked against the live 7.8 GB US archive). It uses the app's MapLibre and fonts, so nothing loads from other sites.
+  - Refreshes every minute. Offers a GPX download. Shows an "ended" page for a cancelled or expired link.
+  - No request logs, no Referer, noindex, a strict content security policy. 15 tests.
+- **App:**
+  - Profile → Trip plan and check-in: sign in with an emailed 6-digit code (Google too once `RIDGELINE_GOOGLE_WEB_CLIENT_ID` is set).
+  - The plan form: a saved route or none (the trailhead is then the current position), back by with quick +2/4/6/8 h or a date and time, the contact's name and email, the alert delay (right away to 4 h), instructions, and live track (Pro).
+  - Saving opens the share sheet with a plain-text summary and the link, so the essentials reach the contact even if our server is down.
+  - The open plan shows "I'm back", extend by 30 min, 1 h or 2 h, share again, open the page, live on or off, and cancel.
+  - Sign out and delete account are on the same screen.
+  - The session is encrypted with the Keystore and kept out of backups, and renewed before it runs out.
+- **Live track:**
+  - While a recording runs and the plan is live, one kept point a minute is queued in the no-backup folder (at most 1,500) and sent by WorkManager when there's a connection, in batches of 200.
+  - Positions the server refuses (plan closed, no Pro) are dropped.
+  - Stopping the recording, checking in, turning live off, or the return time passing by 12 hours stops it.
+- **Tests:** locator client 9 (MockWebServer: sign-in, renewal, creating, check-in, refresh, the queue, uploads), trip plan model 7.
+- **Privacy:** `docs/privacy-policy.md` and `docs/play-data-safety.md` cover the account, trip plans, the live track, retention, the processors and deletion.
+
+**Set up (Dec 6, owner):**
+- Resend: domain verified; Supabase sends sign-in emails through it.
+- Email-code templates.
+- Google OAuth: the web client is the one the app and Supabase use; the Android debug client is only matched by package and SHA-1. Putting the Android client's ID in the app gives `[28444] Developer console is not set up correctly`.
+- Schema pushed (`db push --remote`: this CLI targets a local Docker database without it). Checked from outside: signed-out callers can reach only `shared_plan`.
+- The Vault URL, `RESEND_API_KEY`, and both functions deployed (`--use-api`, no Docker). Pro granted to the owner's account.
+- Email-code and Google sign-in work on the owner's phone.
+- Debug builds show Google's error in a dialog, because toasts are cut to two lines on Android 12 and later.
+
+**Still to do:**
+- **Deploy the share Worker** (owner's approval): `npm run assets`, then `npx wrangler deploy` in `tools/share-worker`.
+- **The walk:** "Done when" below, on a real phone. Also test the page through signal loss, reconnection, and link expiry or cancellation.
+- **Known limits:**
+  - The trailhead is the route's start or the current position; it can't yet be picked on the map.
+  - The plan's time zone is the phone's.
+  - The live track runs only while recording.
+
+**Next (decided Dec 6, owner):** sign-in is offered at first launch, after the welcome screen (Google or email code), but it's **optional**: "Continue without an account" stays, so the app works offline from the first open, and features that need an account ask when used. The profile comes with it:
+- On the account: display name, picture, bio, and the plan level (Free, Pro, Lifetime).
+- Open question: whether body stats (birth year, sex, height, weight) stay on the phone with optional sync (recommended: they're health data) or go to the server.
+
+To plan as its own short session after 22, or with Session 23's accounts and sync.
 
 **Delivers:** a shareable live link.
 **Done when:** a contact's browser shows your position updating during a test walk.
@@ -2088,7 +2147,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - [ ] **Search all your things** (idea, Dec 2): one search across saved routes, saved trails and lists, imported GPX files, places and recordings
 - [ ] Accounts and sync for routes, recordings and lists
 - [ ] Optional backup to a folder the user picks with Android's file picker, with scheduled automatic backups. Google Drive, Dropbox, OneDrive, Nextcloud or any app that offers an Android document provider works this way, with no separate integration. Off by default; the app never needs it.
-- [ ] **Account and data deletion** (Google Play requirement): delete the account and its data from inside the app and from a web page, with what's kept (if anything) and for how long stated in the privacy policy
+- [ ] **Account and data deletion** (Google Play requirement): delete the account and its data from inside the app (done in Session 22) and from a web page, with what's kept (if anything) and for how long stated in the privacy policy
 - [ ] **Backup contents:** list what a backup includes, and define what happens when it's restored twice or into an account that already has data
 - [ ] **Saved trails screen** (added Dec 2): Wishlist and Done (saved since 12A) listed on the Profile tab, with sorting and a map of them
 - [ ] **Community water reports** (added Dec 2): "flowing", "low" or "dry", with the date, on water sources and springs, shown in the POI sheet, "Along this trail" and on long-distance stages; reports age out

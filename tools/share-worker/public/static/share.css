@@ -1,0 +1,34 @@
+/* Ridgeline GPS shared trip plan page. */
+:root { color-scheme: light; --ink: #1B1F1D; --muted: #5B625E; --line: #DAD6CC; --green: #2F6B4F; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #F7F5F0; }
+#app { display: flex; flex-direction: column; min-height: 100%; }
+#panel { padding: 16px 18px 8px; max-width: 640px; }
+#map { flex: 1; min-height: 55vh; border-top: 1px solid var(--line); }
+#map[hidden] { display: none; }
+.brand { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--green); }
+h1 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
+h2 { margin: 0 0 4px; font-size: 15px; }
+.status { border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; border: 1px solid var(--line); background: #FFFFFF; }
+.status strong { font-size: 17px; }
+.status p { margin: 2px 0 0; }
+.status.good { background: #E7F4EA; border-color: #A9D3B2; }
+.status.warn { background: #FFF5DA; border-color: #E9CB7A; }
+.status.alert { background: #FDE7E4; border-color: #E59C92; }
+.emergency { margin: 0 0 12px; font-weight: 600; color: #9B2C1F; }
+dl { margin: 0 0 12px; }
+.row { display: grid; grid-template-columns: 8.5em 1fr; gap: 8px; padding: 4px 0; border-bottom: 1px solid #ECE8DF; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 14px; }
+.instructions { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--green); background: #FFFFFF; }
+.instructions p { margin: 0; white-space: pre-wrap; }
+.actions { margin: 0 0 8px; }
+.button { display: inline-block; padding: 8px 16px; border-radius: 6px; background: var(--green); color: #FFFFFF; text-decoration: none; font-weight: 600; }
+.small { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+@media (min-width: 900px) {
+  #app { flex-direction: row; height: 100%; }
+  #panel { width: 400px; flex: none; overflow-y: auto; }
+  #map { min-height: 0; border-top: 0; border-left: 1px solid var(--line); }
+}

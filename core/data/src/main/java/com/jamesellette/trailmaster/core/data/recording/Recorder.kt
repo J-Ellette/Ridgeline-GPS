@@ -74,6 +74,7 @@ class Recorder @Inject constructor(
     private val clock: Clock,
     private val finishedListeners: Set<@JvmSuppressWildcards RecordingFinishedListener>,
     private val preferences: UserPreferencesRepository,
+    private val pointListeners: Set<@JvmSuppressWildcards KeptPointListener>,
 ) {
     private val _state = MutableStateFlow<RecorderState>(RecorderState.Idle)
     val state: StateFlow<RecorderState> = _state.asStateFlow()
@@ -238,6 +239,7 @@ class Recorder @Inject constructor(
                 cadence = physical.stats.cadence?.let { (it + 1) / 2 },
             )
             recordings.addTrackPoint(kept)
+            pointListeners.forEach { runCatching { it.onKeptPoint(kept) } }
             physical.point(kept)
             stats.add(fix.time, point, alt, fix.accuracyMeters, newSegment)
             if (++keptSinceSave >= SAVE_EVERY) {

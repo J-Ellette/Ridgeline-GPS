@@ -20,9 +20,20 @@ fun interface RecordingFinishedListener {
     fun onRecordingFinished(recordingId: Long)
 }
 
+/**
+ * Told about each point the recording keeps (Session 22: the live track sends some of them). Called with
+ * the recorder's lock held: return at once and do any work elsewhere.
+ */
+fun interface KeptPointListener {
+    fun onKeptPoint(point: com.jamesellette.trailmaster.core.model.TrackPoint)
+}
+
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RecordingListenersModule {
     @Multibinds
     abstract fun listeners(): Set<RecordingFinishedListener>
+
+    @Multibinds
+    abstract fun pointListeners(): Set<KeptPointListener>
 }

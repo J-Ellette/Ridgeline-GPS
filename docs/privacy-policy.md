@@ -82,6 +82,25 @@ Ridgeline GPS can send your hikes to Strava if you switch Strava on in **Profile
 
 What Strava does with your hikes is covered by [Strava's privacy policy](https://www.strava.com/legal/privacy). Ridgeline GPS doesn't use anything from Strava for advertising, analytics or AI, and doesn't share it with anyone.
 
+## Your account, trip plans and the live track
+
+These are optional. Nothing here is used unless you sign in and make a trip plan.
+
+- **Your account:** you sign in with a code sent to your email address, or with Google. We keep your email address (and, with Google, the name on your Google account as Google sends it) to sign you in. We don't use it for marketing and don't share it.
+- **A trip plan:** what you enter is stored on our server so we can show it to your contact and send the alert:
+  - your name as you give it, the trip's name and the trailhead (name and coordinates)
+  - the planned route, if you choose one
+  - when you start and plan to be back
+  - your contact's name and email address
+  - your instructions for them
+- **Who sees it:** anyone with the plan's private link. That's the people you send it to, and anyone they pass it on to. The page never shows your contact's email address. Links are long random codes that can't be guessed, and the page asks search engines not to list it.
+- **The alert:** if you haven't checked in by your return time plus the delay you chose, we email your contact. If you then check in, extend the plan or cancel it, they get a short follow-up email. Emails are sent through Resend, our email provider. It processes the contact's address and the message only to deliver them.
+- **The live track (Pro):** while you record a hike with live tracking on, your phone sends your position about once a minute when it has signal. Each position has its time and accuracy, and anyone with the link sees it on the plan's page. Sending stops when you stop recording, check in, turn live tracking off, or 12 hours after your return time. Positions waiting for signal are kept on your phone until they're sent.
+- **How long it's kept:** a plan, its positions and its emails are deleted 7 days after the plan's return time. A cancelled plan's link stops working at once and is deleted on the same schedule.
+- **Where it's kept:** with Supabase, our database and sign-in provider, in the United States. The shared page is served by Cloudflare (share.ridgelinegps.com) and stores nothing.
+- **Deleting your account:** in the app, Profile → Trip plan and check-in → Delete account. It deletes your account, plans and positions from our server immediately. Hikes on your phone aren't affected.
+- **Ridgeline GPS isn't a rescue service.** An alert reaches help only if your contact reads their email and acts on it.
+
 ## Children
 
 Ridgeline GPS is not directed at children under 13, and we do not knowingly collect personal information from them.

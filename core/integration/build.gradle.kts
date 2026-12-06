@@ -28,6 +28,13 @@ android {
         // Strava's API; overridable only to point a debug build at a local fake for testing.
         val stravaApiBase = providers.gradleProperty("RIDGELINE_STRAVA_API_BASE").orElse("https://www.strava.com/api/v3").get().trimEnd('/')
         buildConfigField("String", "STRAVA_API_BASE", "\"$stravaApiBase\"")
+        // Session 22: the Live Locator backend (Supabase). The URL and publishable key are public by design;
+        // row-level security on the server decides what each signed-in user can reach. No URL, no trip plans.
+        fun publicSetting(name: String) = providers.environmentVariable(name).orElse(providers.gradleProperty(name)).orNull.orEmpty().trim()
+        val supabaseUrl = publicSetting("RIDGELINE_SUPABASE_URL").trimEnd('/')
+        require(supabaseUrl.isEmpty() || supabaseUrl.matches(Regex("https://[a-z0-9.-]+"))) { "RIDGELINE_SUPABASE_URL must be an https origin" }
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"${publicSetting("RIDGELINE_SUPABASE_KEY").filter { it.isLetterOrDigit() || it in "_-." }}\"")
     }
 
     buildFeatures {

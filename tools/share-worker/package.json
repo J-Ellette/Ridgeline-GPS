@@ -1,0 +1,10 @@
+{
+  "name": "ridgeline-share-worker",
+  "private": true,
+  "type": "module",
+  "description": "Ridgeline GPS shared trip plan page (share.ridgelinegps.com) on Cloudflare Workers",
+  "scripts": {
+    "assets": "node scripts/copy-assets.js",
+    "test": "node --test test/"
+  }
+}

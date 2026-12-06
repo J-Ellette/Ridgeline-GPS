@@ -1,0 +1,62 @@
+// Sends the queued emails to trusted contacts through Resend. Called every 5 minutes by pg_cron (see
+// migrations/20261206000100_alert_timers.sql); deployed with --no-verify-jwt, since all it can do is send
+// what the database has already queued.
+//
+// Secrets (set by the owner with `supabase secrets set`): RESEND_API_KEY, and optionally ALERT_FROM.
+// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+
+import { alertEmail } from "../_shared/alert_email.mjs";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const FROM = Deno.env.get("ALERT_FROM") ?? "Ridgeline GPS <alerts@ridgelinegps.com>";
+
+async function rpc(name: string, args: Record<string, unknown>): Promise<unknown> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method: "POST",
+    headers: {
+      apikey: SERVICE_KEY,
+      Authorization: `Bearer ${SERVICE_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(args),
+  });
+  if (!response.ok) throw new Error(`${name}: HTTP ${response.status} ${await response.text()}`);
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function send(job: Record<string, unknown>): Promise<void> {
+  const { subject, text, html } = alertEmail(job);
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+      // Resend drops a repeat within 24 hours, so a retry after a lost reply never sends twice.
+      "Idempotency-Key": `ridgeline-outbox-${job.job_id}`,
+    },
+    body: JSON.stringify({ from: FROM, to: [job.contact_email], subject, text, html }),
+  });
+  if (!response.ok) throw new Error(`Resend: HTTP ${response.status} ${await response.text()}`);
+}
+
+Deno.serve(async () => {
+  if (!RESEND_API_KEY) return new Response("RESEND_API_KEY is not set", { status: 500 });
+  const jobs = (await rpc("claim_outbox", { max_jobs: 20 })) as Record<string, unknown>[];
+  let sent = 0;
+  let failed = 0;
+  for (const job of jobs) {
+    try {
+      await send(job);
+      await rpc("finish_outbox", { job: job.job_id, ok: true });
+      sent++;
+    } catch (error) {
+      failed++;
+      console.error(`Outbox ${job.job_id} (try ${job.attempts}):`, error);
+      await rpc("finish_outbox", { job: job.job_id, ok: false, error: String(error) }).catch(() => {});
+    }
+  }
+  return Response.json({ sent, failed });
+});

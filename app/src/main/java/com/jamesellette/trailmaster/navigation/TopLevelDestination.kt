@@ -60,6 +60,9 @@ import kotlinx.serialization.Serializable
 /** Profile → Connected apps (Session 14B). */
 @Serializable data object ConnectedAppsRoute
 
+/** Trip plan, check-in and live track (Session 22). */
+@Serializable data object TripPlanRoute
+
 /** Choosing layers and zooms for an offline download; the area comes from the offline repository's draft. */
 @Serializable data object OfflineNewRoute
 

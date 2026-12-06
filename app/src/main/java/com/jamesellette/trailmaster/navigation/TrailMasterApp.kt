@@ -236,8 +236,14 @@ fun TrailMasterApp(
                     onShowOnMap = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },
                 )
             }
-            composable<ProfileRoute> { ProfileScreen(onConnectedApps = { navController.navigate(ConnectedAppsRoute) }) }
+            composable<ProfileRoute> {
+                ProfileScreen(
+                    onConnectedApps = { navController.navigate(ConnectedAppsRoute) },
+                    onTripPlan = { navController.navigate(TripPlanRoute) },
+                )
+            }
             composable<ConnectedAppsRoute> { ConnectedAppsScreen(onBack = { navController.popBackStack() }) }
+            composable<TripPlanRoute> { com.jamesellette.trailmaster.feature.safety.TripPlanScreen(onBack = { navController.popBackStack() }) }
         }
     }
 }

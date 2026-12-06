@@ -59,6 +59,18 @@ abstract class IntegrationModule {
     @Binds
     abstract fun scheduler(scheduler: WorkManagerSyncScheduler): SyncScheduler
 
+    // Session 22: the live track sends some of each recording's kept points while a live trip plan is out.
+    @Binds
+    @IntoSet
+    abstract fun liveTrack(
+        sender: com.jamesellette.trailmaster.core.integration.locator.LiveTrackSender,
+    ): com.jamesellette.trailmaster.core.data.recording.KeptPointListener
+
+    @Binds
+    abstract fun liveUploads(
+        scheduler: com.jamesellette.trailmaster.core.integration.locator.WorkManagerLiveUploadScheduler,
+    ): com.jamesellette.trailmaster.core.integration.locator.LiveUploadScheduler
+
     companion object {
         @Provides
         fun secretBox(): SecretBox = KeystoreSecretBox()

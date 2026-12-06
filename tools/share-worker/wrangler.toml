@@ -1,0 +1,31 @@
+# Ridgeline GPS shared trip plan page (Session 22). Deploying needs the owner's approval.
+# Run `npm run assets` first: it copies MapLibre and the map fonts from the app into public/static.
+name = "ridgeline-share"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Served at share.ridgelinegps.com (a Worker custom domain on the same Cloudflare account as maps.ridgelinegps.com).
+routes = [
+  { pattern = "share.ridgelinegps.com", custom_domain = true }
+]
+
+# MapLibre, fonts, share.js and share.css. Requests that match no file (the page, the API, tiles) go to the Worker.
+[assets]
+directory = "./public"
+not_found_handling = "none"
+
+# The Outdoors map archives, read a byte range at a time.
+[[r2_buckets]]
+binding = "MAPS"
+bucket_name = "ridgeline-maps"
+
+[vars]
+# Both public: the project's URL and publishable key. Row-level security decides what they can reach;
+# the shared page can call only shared_plan.
+SUPABASE_URL = "https://qnvpwiercwyguxycrchz.supabase.co"
+SUPABASE_KEY = "sb_publishable_XqIfg-ycM0HiqsezD2WU2g_2v0WbJp2"
+
+[observability]
+# Request logs would carry link tokens in their URLs, so they're off.
+enabled = false

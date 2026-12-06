@@ -58,6 +58,7 @@ const val PROFILE_SCREEN_TAG = "screen:profile"
 fun ProfileScreen(
     modifier: Modifier = Modifier,
     onConnectedApps: () -> Unit = {},
+    onTripPlan: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -73,6 +74,7 @@ fun ProfileScreen(
         onOffRoute = viewModel::setOffRoute,
         onNavigation = viewModel::setNavigation,
         onConnectedApps = onConnectedApps,
+        onTripPlan = onTripPlan,
         modifier = modifier,
     )
 }
@@ -91,6 +93,7 @@ internal fun ProfileContent(
     onOffRoute: (OffRouteSettings) -> Unit = {},
     onNavigation: (com.jamesellette.trailmaster.core.model.NavigationSettings) -> Unit = {},
     onConnectedApps: () -> Unit = {},
+    onTripPlan: () -> Unit = {},
 ) {
     var editingOffRoute by rememberSaveable { mutableStateOf(false) }
     var editingWeight by rememberSaveable { mutableStateOf(false) }
@@ -242,6 +245,25 @@ internal fun ProfileContent(
         HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
 
         SectionHeader(stringResource(R.string.profile_accounts))
+        // Session 22: trip plan, check-in and the live track.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = TouchTarget.large)
+                .clickable(onClick = onTripPlan)
+                .testTag(TRIP_PLAN_ROW_TAG)
+                .padding(horizontal = Spacing.l),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.trip_plan_row_title), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.trip_plan_row_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -278,6 +300,7 @@ internal fun ProfileContent(
 }
 
 const val CONNECTED_APPS_ROW_TAG = "profile:connected-apps"
+const val TRIP_PLAN_ROW_TAG = "profile:trip-plan"
 
 @Composable
 private fun SectionHeader(text: String) {

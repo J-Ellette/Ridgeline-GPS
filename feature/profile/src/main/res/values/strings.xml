@@ -15,6 +15,8 @@
     <string name="settings_high_contrast">High contrast</string>
     <string name="settings_high_contrast_summary">Sunlight mode: stronger colours for bright light</string>
     <string name="profile_accounts">Accounts</string>
+    <string name="trip_plan_row_title">Trip plan and check-in</string>
+    <string name="trip_plan_row_summary">Tell someone where you\'re going. They\'re emailed if you don\'t check in.</string>
     <string name="connected_apps_title">Connected apps</string>
     <string name="connected_apps_summary">Bring hikes in from other apps and services</string>
     <string name="connected_apps_back">Back</string>

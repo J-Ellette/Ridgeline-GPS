@@ -1,0 +1,5 @@
+# Copied from the app's assets by `npm run assets`.
+public/static/maplibre-gl/
+public/static/glyphs/
+.wrangler/
+node_modules/
