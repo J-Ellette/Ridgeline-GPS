@@ -230,12 +230,16 @@ class TrailMapController internal constructor() {
         }
     }
 
-    /** The `id` of the fire perimeter or avalanche zone drawn under [point], and which layer it's on. */
-    internal fun areaAt(point: PointF, layers: List<MapLayer>): Pair<MapLayer, String>? {
+    /**
+     * The `id` of the area (fire perimeter, avalanche zone, air quality) or hotspot drawn under [point], and
+     * which layer it's on. Hotspots are small dots, so they're found within [slop] pixels.
+     */
+    internal fun areaAt(point: PointF, layers: List<MapLayer>, slop: Float = 1f): Pair<MapLayer, String>? {
         val map = map ?: return null
-        val box = RectF(point.x - 1, point.y - 1, point.x + 1, point.y + 1)
-        // Fires sit above avalanche zones: a tap on a fire is about the fire.
+        // The top layer first: a tap on a fire inside an avalanche zone is about the fire.
         for (layer in layers.reversed()) {
+            val r = if (layer.id == MapLayers.HOTSPOTS.id) slop else 1f
+            val box = RectF(point.x - r, point.y - r, point.x + r, point.y + r)
             val id = map.queryRenderedFeatures(box, "${layer.id}-fill")
                 .firstNotNullOfOrNull { runCatching { it.getStringProperty("id") }.getOrNull() } ?: continue
             return layer to id

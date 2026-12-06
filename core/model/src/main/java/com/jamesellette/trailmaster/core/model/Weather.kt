@@ -141,6 +141,15 @@ enum class Feed(
 
     /** Daily satellite imagery and snow cover, by the date they show (a few days behind). */
     IMAGERY(Duration.ofDays(4), Duration.ofDays(8)),
+
+    /** Session 21D: satellite fire hotspots arrive within hours of each pass; a fire can start any time. */
+    HOTSPOTS(Duration.ofHours(3), Duration.ofHours(24)),
+
+    /** Session 21D: air quality is reported hourly, and smoke can arrive within hours. */
+    AIR_QUALITY(Duration.ofHours(2), Duration.ofHours(6)),
+
+    /** Session 21D: air quality forecasts, issued each afternoon for today and tomorrow (also checked by date). */
+    AIR_FORECAST(Duration.ofHours(12), Duration.ofHours(30)),
 }
 
 /** How old saved data is (Session 21A's freshness rules). */

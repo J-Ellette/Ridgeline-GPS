@@ -1,0 +1,4 @@
+latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,confidence,version,bright_ti5,frp,daynight
+28.77515,-81.54501,324.13,0.57,0.43,2026-12-04,0648,N21,nominal,2.0NRT,266.14,3.87,N
+28.67756,-82.02079,297.39,0.4,0.44,2026-12-04,0650,N21,nominal,2.0NRT,283.41,0.65,N
+28.97247,-88.62713,347.5,0.51,0.66,2026-12-04,0650,N21,nominal,2.0NRT,288.35,9.27,N

@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,9 +41,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.jamesellette.trailmaster.core.data.hazards.HazardsRepository
 import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.AirAndHotspots
+import com.jamesellette.trailmaster.core.model.AqiArea
+import com.jamesellette.trailmaster.core.model.AqiCategory
 import com.jamesellette.trailmaster.core.model.AvalancheDanger
 import com.jamesellette.trailmaster.core.model.AvalancheZone
 import com.jamesellette.trailmaster.core.model.Feed
+import com.jamesellette.trailmaster.core.model.FireHotspot
 import com.jamesellette.trailmaster.core.model.FirePerimeter
 import com.jamesellette.trailmaster.core.model.FlowLevel
 import com.jamesellette.trailmaster.core.model.FlowNormals
@@ -67,6 +72,8 @@ import java.util.Locale
 const val LIVE_LABELS_TAG = "live-layer-labels"
 const val FIRE_SHEET_TAG = "fire-sheet"
 const val AVALANCHE_SHEET_TAG = "avalanche-sheet"
+const val HOTSPOT_SHEET_TAG = "hotspot-sheet"
+const val AIR_SHEET_TAG = "air-sheet"
 const val CONDITIONS_CARD_TAG = "conditions-card"
 
 private fun timeText(at: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
@@ -114,6 +121,18 @@ internal fun LiveLayerLabels(
             (areas.avalancheAt?.let { stringResource(R.string.live_avalanche_age, ago(it, now)) }
                 ?: stringResource(R.string.live_not_loaded, stringResource(R.string.layer_avalanche_name))) to ageColor(Feed.AVALANCHE, areas.avalancheAt, now),
         )
+        if (MapLayers.HOTSPOTS.id in on) add(
+            (areas.hotspotsAt?.let { stringResource(R.string.live_hotspots_age, ago(it, now)) }
+                ?: stringResource(R.string.live_not_loaded, stringResource(R.string.layer_hotspots_name))) to ageColor(Feed.HOTSPOTS, areas.hotspotsAt, now),
+        )
+        if (MapLayers.AIR_QUALITY.id in on) {
+            // The hour the contours are for; coloured by when they were fetched.
+            val hour = areas.air.mapNotNull { it.observedAt }.maxOrNull()
+            add(
+                (if (areas.airAt != null && hour != null) stringResource(R.string.live_air_time, timeText(hour))
+                else stringResource(R.string.live_not_loaded, stringResource(R.string.layer_air_name))) to ageColor(Feed.AIR_QUALITY, areas.airAt, now),
+            )
+        }
     }
     if (rows.isEmpty()) return
     Surface(
@@ -158,6 +177,95 @@ internal fun FireSheet(fire: FirePerimeter, fetchedAt: Instant?, onDismiss: () -
 }
 
 private const val INCIWEB_URL = "https://inciweb.wildfire.gov/"
+private const val AIRNOW_URL = "https://www.airnow.gov/"
+
+/** A satellite hotspot's sheet (Session 21D): when and by which satellite it was seen, and what it may be. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun HotspotSheet(spot: FireHotspot, fetchedAt: Instant?, onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    val now = rememberNow()
+    val number = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
+    TrailMasterBottomSheet(onDismissRequest = onDismiss) {
+        BottomSheetBody(title = stringResource(R.string.hotspot_sheet_title)) {
+            Column(Modifier.testTag(HOTSPOT_SHEET_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text(stringResource(R.string.hotspot_sheet_seen, ago(spot.detectedAt, now), dateTimeText(spot.detectedAt)), style = MaterialTheme.typography.titleMedium)
+                val details = listOfNotNull(
+                    spot.satellite.takeIf { it.isNotBlank() }?.let { stringResource(R.string.hotspot_sheet_satellite, it) },
+                    spot.confidence?.let { stringResource(R.string.hotspot_sheet_confidence, it) },
+                    spot.frpMw?.let { stringResource(R.string.hotspot_sheet_power, number.format(it)) },
+                )
+                if (details.isNotEmpty()) Text(details.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+                fetchedAt?.let {
+                    Text(stringResource(R.string.hotspot_sheet_fetched, ago(it, now)), style = MaterialTheme.typography.bodySmall, color = ageColor(Feed.HOTSPOTS, it, now))
+                }
+                Text(stringResource(R.string.hotspot_sheet_caution), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { uriHandler.openUri(INCIWEB_URL) }) { Text(stringResource(R.string.fire_sheet_inciweb)) }
+                Text(stringResource(R.string.attribution_firms_title), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun aqiName(category: AqiCategory): String = stringResource(
+    when (category) {
+        AqiCategory.GOOD -> R.string.aqi_good
+        AqiCategory.MODERATE -> R.string.aqi_moderate
+        AqiCategory.SENSITIVE -> R.string.aqi_sensitive
+        AqiCategory.UNHEALTHY -> R.string.aqi_unhealthy
+        AqiCategory.VERY_UNHEALTHY -> R.string.aqi_very_unhealthy
+        AqiCategory.HAZARDOUS -> R.string.aqi_hazardous
+    },
+)
+
+@Composable
+private fun aqiAdvice(category: AqiCategory): String = stringResource(
+    when (category) {
+        AqiCategory.GOOD -> R.string.aqi_advice_good
+        AqiCategory.MODERATE -> R.string.aqi_advice_moderate
+        AqiCategory.SENSITIVE -> R.string.aqi_advice_sensitive
+        AqiCategory.UNHEALTHY -> R.string.aqi_advice_unhealthy
+        AqiCategory.VERY_UNHEALTHY -> R.string.aqi_advice_very_unhealthy
+        AqiCategory.HAZARDOUS -> R.string.aqi_advice_hazardous
+    },
+)
+
+/** The AQI category as its official colour with its name on it. */
+@Composable
+private fun AqiChip(category: AqiCategory) {
+    Surface(color = hex(category.color), shape = RoundedCornerShape(6.dp)) {
+        Text(
+            aqiName(category),
+            modifier = Modifier.padding(horizontal = Spacing.s, vertical = 2.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = hex(category.textColor),
+        )
+    }
+}
+
+/** An air quality area's sheet (Session 21D): the category, its time, and what it means for exertion. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun AirQualitySheet(area: AqiArea, fetchedAt: Instant?, onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    val now = rememberNow()
+    TrailMasterBottomSheet(onDismissRequest = onDismiss) {
+        BottomSheetBody(title = stringResource(R.string.air_sheet_title)) {
+            Column(Modifier.testTag(AIR_SHEET_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                AqiChip(area.category)
+                Text(aqiAdvice(area.category), style = MaterialTheme.typography.bodyMedium)
+                area.observedAt?.let { Text(stringResource(R.string.air_hour, dateTimeText(it)), style = MaterialTheme.typography.bodySmall) }
+                fetchedAt?.let {
+                    Text(stringResource(R.string.air_fetched, ago(it, now)), style = MaterialTheme.typography.bodySmall, color = ageColor(Feed.AIR_QUALITY, it, now))
+                }
+                Text(stringResource(R.string.air_preliminary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { uriHandler.openUri(AIRNOW_URL) }) { Text(stringResource(R.string.air_more)) }
+                Text(stringResource(R.string.attribution_airnow_title), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
 
 @Composable
 private fun dangerName(danger: AvalancheDanger): String = stringResource(
@@ -335,7 +443,70 @@ fun ConditionsCard(conditions: RouteConditions?, modifier: Modifier = Modifier) 
                 }
             }
             FeedAge(Feed.FIRE, conditions.firesFetchedAt, now)
+
+            // Satellite hotspots (Session 21D): fires seen from space, often before they're mapped.
+            Text(stringResource(R.string.layer_hotspots_name), style = MaterialTheme.typography.titleSmall)
+            val spots = conditions.hotspots
+            when {
+                conditions.hotspotsFetchedAt == null -> Unit
+                spots == null -> Text(
+                    stringResource(R.string.conditions_hotspots_none, units.distance(AirAndHotspots.HOTSPOT_NEAR_METERS).toString()),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                else -> {
+                    val close = spots.nearestMeters <= RouteConditions.FIRE_WARN_METERS
+                    Text(
+                        pluralStringResource(
+                            R.plurals.conditions_hotspots_row, spots.count, spots.count,
+                            units.distance(AirAndHotspots.HOTSPOT_NEAR_METERS).toString(),
+                            units.distance(spots.nearestMeters).toString(), ago(spots.latest, now),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (close) FontWeight.SemiBold else null,
+                        color = if (close) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+            FeedAge(Feed.HOTSPOTS, conditions.hotspotsFetchedAt, now)
             Text(stringResource(R.string.conditions_restrictions), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+            // Air quality (Session 21D): the worst along the line now, and the forecast for its areas.
+            Text(stringResource(R.string.conditions_air_title), style = MaterialTheme.typography.titleSmall)
+            val air = conditions.air
+            when {
+                conditions.airFetchedAt == null -> Unit
+                air == null -> Text(stringResource(R.string.conditions_air_none), style = MaterialTheme.typography.bodyMedium)
+                else -> {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        Text(stringResource(R.string.conditions_air_now), style = MaterialTheme.typography.bodyMedium)
+                        AqiChip(air.category)
+                        air.observedAt?.let { Text(timeText(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                    if (air.category.warns) {
+                        Text(aqiAdvice(air.category), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+            FeedAge(Feed.AIR_QUALITY, conditions.airFetchedAt, now)
+            if (conditions.airForecasts.isNotEmpty()) {
+                val dayFormat = DateTimeFormatter.ofPattern("EEE MMM d", Locale.getDefault())
+                conditions.airForecasts.forEach { f ->
+                    val category = f.category?.let { c -> f.pollutant?.takeIf { c != AqiCategory.GOOD }?.let { stringResource(R.string.conditions_air_pollutant, aqiName(c), it) } ?: aqiName(c) }
+                        ?: stringResource(R.string.conditions_air_no_forecast)
+                    Text(
+                        stringResource(R.string.conditions_air_forecast, dayFormat.format(f.date), f.area, category),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (f.category?.warns == true) FontWeight.SemiBold else null,
+                        color = if (f.category?.warns == true) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (f.actionDay) Text(stringResource(R.string.conditions_air_action_day), style = MaterialTheme.typography.bodySmall, color = CAUTION_COLOR)
+                }
+                FeedAge(Feed.AIR_FORECAST, conditions.airForecastFetchedAt, now)
+            } else if (conditions.airForecastFetchedAt != null) {
+                // Checked: AirNow forecasts cover cities and some parks, not everywhere.
+                Text(stringResource(R.string.conditions_air_no_area_forecast), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(stringResource(R.string.air_preliminary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             // Avalanche: only where the line crosses a forecast zone.
             if (conditions.avalanche.isNotEmpty()) {

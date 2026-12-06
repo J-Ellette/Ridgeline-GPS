@@ -150,6 +150,16 @@ internal val MapLayer.ui: LayerUi
             R.string.attribution_nifc_title, R.string.attribution_nifc_body,
             "https://data-nifc.opendata.arcgis.com/" to R.string.attribution_open_source,
         )
+        MapLayers.HOTSPOTS.id -> LayerUi(
+            R.string.layer_hotspots_name, R.string.layer_hotspots_description, R.drawable.map_layer_preview_hotspots,
+            R.string.attribution_firms_title, R.string.attribution_firms_body,
+            "https://firms.modaps.eosdis.nasa.gov/" to R.string.attribution_open_source,
+        )
+        MapLayers.AIR_QUALITY.id -> LayerUi(
+            R.string.layer_air_name, R.string.layer_air_description, R.drawable.map_layer_preview_air,
+            R.string.attribution_airnow_title, R.string.attribution_airnow_body,
+            "https://www.airnow.gov/" to R.string.attribution_open_source,
+        )
         MapLayers.TRAILS.id -> LayerUi(
             R.string.layer_trails_name, R.string.layer_trails_description, R.drawable.map_layer_preview_trails,
             R.string.attribution_osm_title, R.string.attribution_osm_body,

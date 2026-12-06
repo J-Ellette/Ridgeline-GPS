@@ -6,8 +6,12 @@
  */
 package com.jamesellette.trailmaster.core.data.hazards
 
+import com.jamesellette.trailmaster.core.model.AirForecast
+import com.jamesellette.trailmaster.core.model.AqiArea
+import com.jamesellette.trailmaster.core.model.AqiCategory
 import com.jamesellette.trailmaster.core.model.AvalancheDanger
 import com.jamesellette.trailmaster.core.model.AvalancheZone
+import com.jamesellette.trailmaster.core.model.FireHotspot
 import com.jamesellette.trailmaster.core.model.FirePerimeter
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.SnotelReading
@@ -23,7 +27,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 
-/** Reading the NIFC, avalanche.org and NRCS answers (Session 21B). Pure, so it's unit-tested. */
+/** Reading the NIFC, avalanche.org and NRCS answers (Session 21B), and FIRMS and AirNow (21D). Pure, so it's unit-tested. */
 internal object HazardParsing {
     /** WFIGS current interagency perimeters, as GeoJSON. */
     fun fires(json: JsonElement): List<FirePerimeter> =
@@ -104,6 +108,84 @@ internal object HazardParsing {
                 fetchedAt = fetchedAt,
             )
         }
+
+    /**
+     * NASA FIRMS active fire text files (Session 21D), VIIRS or MODIS: columns found by name, since the two
+     * differ. Times are UTC (`acq_date`, `acq_time` as HHMM).
+     */
+    fun hotspots(csv: String): List<FireHotspot> {
+        val lines = csv.lineSequence().filter { it.isNotBlank() }.toList()
+        val header = lines.firstOrNull()?.split(',')?.map { it.trim() } ?: return emptyList()
+        fun col(name: String) = header.indexOf(name)
+        val lat = col("latitude"); val lon = col("longitude"); val date = col("acq_date"); val time = col("acq_time")
+        val sat = col("satellite"); val conf = col("confidence"); val frp = col("frp")
+        if (lat < 0 || lon < 0 || date < 0 || time < 0) return emptyList()
+        return lines.drop(1).mapNotNull { line ->
+            val c = line.split(',')
+            val at = runCatching {
+                val hhmm = c[time].trim().padStart(4, '0')
+                LocalDateTime.of(LocalDate.parse(c[date].trim()), java.time.LocalTime.of(hhmm.take(2).toInt(), hhmm.drop(2).toInt()))
+                    .atZone(java.time.ZoneOffset.UTC).toInstant()
+            }.getOrNull() ?: return@mapNotNull null
+            FireHotspot(
+                point = GeoPoint(c.getOrNull(lat)?.toDoubleOrNull() ?: return@mapNotNull null, c.getOrNull(lon)?.toDoubleOrNull() ?: return@mapNotNull null),
+                detectedAt = at,
+                satellite = satelliteName(c.getOrNull(sat)?.trim()),
+                confidence = c.getOrNull(conf)?.trim()?.takeIf { it.isNotEmpty() },
+                frpMw = c.getOrNull(frp)?.toDoubleOrNull(),
+            )
+        }
+    }
+
+    private fun satelliteName(code: String?): String = when (code) {
+        "N", "1" -> "Suomi NPP"
+        "N20" -> "NOAA-20"
+        "N21" -> "NOAA-21"
+        "T", "Terra" -> "Terra"
+        "A", "Aqua" -> "Aqua"
+        else -> code.orEmpty()
+    }
+
+    /** AirNow's latest-hour AQI contours (EPA's public layer), as GeoJSON: `gridcode` is the category. */
+    fun airAreas(json: JsonElement): List<AqiArea> =
+        features(json).mapNotNull { f ->
+            val p = f.obj("properties") ?: return@mapNotNull null
+            val category = AqiCategory.of(p.num("gridcode")?.toInt()) ?: return@mapNotNull null
+            val rings = rings(f["geometry"]).takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            AqiArea(category, p.num("Unixtime")?.let { Instant.ofEpochSecond(it.toLong()) }, rings)
+        }
+
+    /**
+     * AirNow's forecast layer (EPA's public layer), as GeoJSON for one day: each reporting area's worst
+     * category and the pollutant behind it. Only the areas whose polygon holds a point of [line].
+     */
+    fun airForecasts(json: JsonElement, date: LocalDate, line: List<GeoPoint>): List<AirForecast> =
+        features(json).mapNotNull { f ->
+            val p = f.obj("properties") ?: return@mapNotNull null
+            val rings = rings(f["geometry"])
+            if (line.isNotEmpty() && line.none { pt -> rings.any { com.jamesellette.trailmaster.core.model.Hazards.inside(it, pt) } }) return@mapNotNull null
+            val category = AqiCategory.named(p.str("MaxAQICat"))
+            val pollutant = POLLUTANTS.firstOrNull { (key, _) -> category != null && AqiCategory.named(p.str(key)) == category }?.second
+            AirForecast(
+                area = p.str("RAName")?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null,
+                agency = p.str("RAAgency")?.trim().orEmpty(),
+                date = date,
+                category = category,
+                pollutant = pollutant,
+                actionDay = p.str("ActionDay")?.trim().let { it == "1" || it.equals("true", ignoreCase = true) || it.equals("yes", ignoreCase = true) },
+            )
+        }.distinctBy { it.area }
+
+    private val POLLUTANTS = listOf("PM25AQICat" to "PM2.5", "O3AQICat" to "Ozone", "PM10AQICat" to "PM10", "NO2AQICat" to "NO2", "COAQICat" to "CO")
+
+    /** When each layer of an ArcGIS feature service last changed (`layers?f=json`), by layer id. */
+    fun layerEdits(json: JsonElement): Map<Int, Instant> =
+        ((json as? JsonObject)?.get("layers") as? JsonArray).orEmpty().mapNotNull { e ->
+            val o = e as? JsonObject ?: return@mapNotNull null
+            val id = o.num("id")?.toInt() ?: return@mapNotNull null
+            val at = o.obj("editingInfo")?.let { it.num("dataLastEditDate") ?: it.num("lastEditDate") } ?: return@mapNotNull null
+            id to Instant.ofEpochMilli(at.toLong())
+        }.toMap()
 
     /** Outer rings of a Polygon or MultiPolygon, as points. Holes don't matter at this scale. */
     fun rings(geometry: JsonElement?): List<List<GeoPoint>> {

@@ -89,25 +89,35 @@ class ExploreViewModel @Inject constructor(
     private val streamGauges: StreamGauges,
 ) : ViewModel() {
 
-    /** The fire perimeters and avalanche zones saved on the phone, with when each was fetched (Session 21B). */
+    /**
+     * The fire perimeters and avalanche zones (Session 21B), and the fire hotspots and air quality (21D),
+     * saved on the phone, with when each was fetched.
+     */
     data class AreaLayers(
         val firesAt: Instant? = null,
         val fires: List<FirePerimeter> = emptyList(),
         val avalancheAt: Instant? = null,
         val zones: List<AvalancheZone> = emptyList(),
+        val hotspotsAt: Instant? = null,
+        val hotspots: List<com.jamesellette.trailmaster.core.model.FireHotspot> = emptyList(),
+        val airAt: Instant? = null,
+        val air: List<com.jamesellette.trailmaster.core.model.AqiArea> = emptyList(),
     )
 
     val areaLayers: StateFlow<AreaLayers> = hazards.changes
         .mapLatest {
             val (firesAt, fires) = hazards.fires()
             val (avyAt, zones) = hazards.avalancheZones()
-            AreaLayers(firesAt, fires, avyAt, zones)
+            val (spotsAt, spots) = hazards.hotspots()
+            val (airAt, air) = hazards.airAreas()
+            AreaLayers(firesAt, fires, avyAt, zones, spotsAt, spots, airAt, air)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AreaLayers())
 
-    /** Fetches the US fire perimeters and avalanche zones if they're more than half an hour old. */
-    fun refreshAreaLayers() {
-        viewModelScope.launch { hazards.refreshNational() }
+    /** Fetches the US-wide layers in [which] if they're more than half an hour old. */
+    fun refreshAreaLayers(which: Set<HazardsRepository.National>) {
+        if (which.isEmpty()) return
+        viewModelScope.launch { hazards.refreshNational(which) }
     }
 
     /** The time of the snow depth analysis, as its layer shows it. (The satellite day follows a fixed rule.) */

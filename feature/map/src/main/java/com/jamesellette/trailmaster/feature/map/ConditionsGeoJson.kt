@@ -6,7 +6,10 @@
  */
 package com.jamesellette.trailmaster.feature.map
 
+import com.jamesellette.trailmaster.core.model.AqiArea
 import com.jamesellette.trailmaster.core.model.AvalancheZone
+import com.jamesellette.trailmaster.core.model.FireHotspot
+import java.time.Duration
 import com.jamesellette.trailmaster.core.model.FirePerimeter
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import java.time.Instant
@@ -33,6 +36,20 @@ internal object ConditionsGeoJson {
             )
         },
     )
+
+    /** Hotspots as points; `id` is the index in [spots], `recent` within the last 6 hours. */
+    fun hotspots(spots: List<FireHotspot>, now: Instant): String = collection(
+        spots.mapIndexed { i, s ->
+            val recent = Duration.between(s.detectedAt, now) < HOTSPOT_RECENT
+            """{"type":"Feature","properties":{"id":"h$i","recent":$recent},"geometry":{"type":"Point","coordinates":[${s.point.longitude},${s.point.latitude}]}}"""
+        },
+    )
+
+    /** Air quality areas filled with their AQI colour; `id` is the index in [areas]. */
+    fun air(areas: List<AqiArea>): String =
+        collection(areas.mapIndexed { i, a -> feature("a$i", a.rings, mapOf("fill" to jsonString(a.category.color))) })
+
+    private val HOTSPOT_RECENT: Duration = Duration.ofHours(6)
 
     private fun collection(features: List<String>) = """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
 

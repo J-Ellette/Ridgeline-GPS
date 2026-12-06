@@ -9,7 +9,13 @@ package com.jamesellette.trailmaster.core.data.hazards
 import android.content.Context
 import com.jamesellette.trailmaster.core.data.offline.TileNetwork
 import com.jamesellette.trailmaster.core.data.pois.StreamGauges
+import com.jamesellette.trailmaster.core.data.weather.WeatherRepository
+import com.jamesellette.trailmaster.core.model.AirAndHotspots
+import com.jamesellette.trailmaster.core.model.AirForecast
+import com.jamesellette.trailmaster.core.model.AqiArea
+import com.jamesellette.trailmaster.core.model.AqiCategory
 import com.jamesellette.trailmaster.core.model.AvalancheZone
+import com.jamesellette.trailmaster.core.model.FireHotspot
 import com.jamesellette.trailmaster.core.model.FireNear
 import com.jamesellette.trailmaster.core.model.FirePerimeter
 import com.jamesellette.trailmaster.core.model.FlowLevel
@@ -27,6 +33,8 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -53,13 +61,16 @@ import okhttp3.Request
 /**
  * Fire, snow and water (Session 21B): active wildfire perimeters (NIFC, US-wide), avalanche forecast
  * zones (avalanche.org), SNOTEL stations (NRCS) and stream gauges against their normal flow (USGS), saved
- * on the phone with when each was fetched. Nothing about the user is sent: only the areas asked about.
+ * on the phone with when each was fetched. Session 21D adds satellite fire hotspots (NASA FIRMS, US-wide),
+ * the latest hour's air quality (AirNow, US-wide) and the air quality forecast along the line. All free
+ * and keyless. Nothing about the user is sent: only the areas asked about.
  */
 @Singleton
 class HazardsRepository @Inject constructor(
     @ApplicationContext context: Context,
     private val network: TileNetwork,
     private val gauges: StreamGauges,
+    private val weather: WeatherRepository,
     private val clock: Clock,
 ) {
     private val dir = File(context.filesDir, "hazards")
@@ -71,6 +82,28 @@ class HazardsRepository @Inject constructor(
 
     @Volatile private var firesMemo: Pair<Long, List<FirePerimeter>>? = null
     @Volatile private var avalancheMemo: Pair<Long, List<AvalancheZone>>? = null
+    @Volatile private var hotspotsMemo: Pair<Long, List<FireHotspot>>? = null
+    @Volatile private var airMemo: Pair<Long, List<AqiArea>>? = null
+
+    /** The saved fire hotspots (the last 24 hours when fetched) and when they were fetched. */
+    suspend fun hotspots(): Pair<Instant?, List<FireHotspot>> = withContext(Dispatchers.IO) {
+        val f = File(dir, HOTSPOTS)
+        if (!f.exists()) return@withContext null to emptyList()
+        val memo = hotspotsMemo?.takeIf { it.first == f.lastModified() }
+        val list = memo?.second ?: runCatching { HazardParsing.hotspots(f.readText()) }.getOrDefault(emptyList())
+            .also { hotspotsMemo = f.lastModified() to it }
+        Instant.ofEpochMilli(f.lastModified()) to list
+    }
+
+    /** The saved air quality contours (the latest hour when fetched) and when they were fetched. */
+    suspend fun airAreas(): Pair<Instant?, List<AqiArea>> = withContext(Dispatchers.IO) {
+        val f = File(dir, AIR)
+        if (!f.exists()) return@withContext null to emptyList()
+        val memo = airMemo?.takeIf { it.first == f.lastModified() }
+        val list = memo?.second ?: runCatching { HazardParsing.airAreas(Json.parseToJsonElement(f.readText())) }.getOrDefault(emptyList())
+            .also { airMemo = f.lastModified() to it }
+        Instant.ofEpochMilli(f.lastModified()) to list
+    }
 
     /** The saved fire perimeters and when they were fetched (null: never). */
     suspend fun fires(): Pair<Instant?, List<FirePerimeter>> = withContext(Dispatchers.IO) {
@@ -101,7 +134,10 @@ class HazardsRepository @Inject constructor(
         if (line.isEmpty()) return@withContext RouteConditions()
         val (firesAt, fires) = fires()
         val (avyAt, zones) = avalancheZones()
+        val (spotsAt, spots) = hotspots()
+        val (airAt, air) = airAreas()
         val near = readNear(line.first())
+        val today = LocalDate.now(clock.withZone(zoneFor(line.first())))
         RouteConditions(
             firesFetchedAt = firesAt,
             fires = fires.map { FireNear(it, it.distanceTo(line)) }
@@ -113,8 +149,18 @@ class HazardsRepository @Inject constructor(
             snotel = near?.snotel.orEmpty(),
             gaugesFetchedAt = near?.gaugesAt,
             gauges = near?.gauges.orEmpty(),
+            hotspotsFetchedAt = spotsAt,
+            hotspots = AirAndHotspots.hotspotsNear(spots, line),
+            airFetchedAt = airAt,
+            air = AirAndHotspots.airAlong(air, line),
+            airForecastFetchedAt = near?.forecastAt,
+            airForecasts = AirAndHotspots.forecastsFor(near?.forecasts.orEmpty(), today),
         )
     }
+
+    /** The place's own time zone, as the weather saved for it gives it; else the phone's. */
+    private suspend fun zoneFor(p: GeoPoint): ZoneId =
+        runCatching { weather.cached(p)?.timeZone?.let(ZoneId::of) }.getOrNull() ?: clock.zone
 
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     private val inFlight = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -152,8 +198,10 @@ class HazardsRepository @Inject constructor(
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: IOException) {
-                android.util.Log.w(TAG, "Hazard fetch failed (offline?)", e)
-                offline = true
+                // Only a failed connection means no signal. One slow or failing server (NRCS often times out
+                // or answers 504) isn't: the other sources still get their turn.
+                if (e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.NoRouteToHostException) offline = true
+                android.util.Log.w(TAG, "Hazard fetch failed", e)
             } catch (e: Exception) {
                 // A changed answer from one source shouldn't stop the others.
                 android.util.Log.w(TAG, "Hazard fetch failed", e)
@@ -161,13 +209,17 @@ class HazardsRepository @Inject constructor(
         }
         if (older(File(dir, FIRES))) attempt { save(FIRES, firesText()) }
         if (!offline && older(File(dir, AVALANCHE))) attempt { save(AVALANCHE, get(AVALANCHE_URL)) }
+        if (!offline && older(File(dir, HOTSPOTS))) attempt { save(HOTSPOTS, hotspotsText()) }
+        if (!offline && older(File(dir, AIR))) attempt { save(AIR, get(airUrl())) }
         val nearFile = nearFile(line.first())
         if (!offline && older(nearFile)) {
             val old = readNear(line.first())
             var snotel: List<SnotelReading>? = null
             var gaugeList: List<GaugeCondition>? = null
+            var forecasts: List<AirForecast>? = null
             attempt { snotel = fetchSnotel(line) }
             if (!offline) attempt { gaugeList = gauges.along(line).map { r -> GaugeCondition(r, gauges.level(r)?.first) } }
+            if (!offline) attempt { forecasts = fetchForecasts(line) }
             val now = clock.instant()
             writeNear(
                 line.first(),
@@ -176,27 +228,42 @@ class HazardsRepository @Inject constructor(
                     snotel = snotel ?: old?.snotel.orEmpty(),
                     gaugesAt = if (gaugeList != null) now else old?.gaugesAt,
                     gauges = gaugeList ?: old?.gauges.orEmpty(),
+                    forecastAt = if (forecasts != null) now else old?.forecastAt,
+                    forecasts = forecasts ?: old?.forecasts.orEmpty(),
                 ),
             )
+            // A part that failed is tried again next time, not half an hour later.
+            if (snotel == null || gaugeList == null || forecasts == null) nearFile.setLastModified(0)
         }
         if (any) _changes.value++
         any
     }
 
+    /** The US-wide layers, each its own file. */
+    enum class National { FIRES, AVALANCHE, HOTSPOTS, AIR }
+
     /**
-     * Fetches the US-wide fire perimeters and avalanche zones if older than [maxAge], for the map layers.
-     * False when nothing could be fetched.
+     * Fetches the US-wide layers in [which] if older than [maxAge], for the map layers. False when nothing
+     * could be fetched.
      */
-    suspend fun refreshNational(maxAge: Duration = REFRESH_AGE): Boolean = withContext(Dispatchers.IO) {
+    suspend fun refreshNational(which: Set<National> = National.entries.toSet(), maxAge: Duration = REFRESH_AGE): Boolean = withContext(Dispatchers.IO) {
         fun older(file: File) = !file.exists() || Duration.between(Instant.ofEpochMilli(file.lastModified()), clock.instant()) >= maxAge
         var any = false
         try {
-            if (older(File(dir, FIRES))) {
+            if (National.FIRES in which && older(File(dir, FIRES))) {
                 save(FIRES, firesText())
                 any = true
             }
-            if (older(File(dir, AVALANCHE))) {
+            if (National.AVALANCHE in which && older(File(dir, AVALANCHE))) {
                 save(AVALANCHE, get(AVALANCHE_URL))
+                any = true
+            }
+            if (National.HOTSPOTS in which && older(File(dir, HOTSPOTS))) {
+                save(HOTSPOTS, hotspotsText())
+                any = true
+            }
+            if (National.AIR in which && older(File(dir, AIR))) {
+                save(AIR, get(airUrl()))
                 any = true
             }
         } catch (e: IOException) {
@@ -206,10 +273,77 @@ class HazardsRepository @Inject constructor(
         any
     }
 
-    /** When the saved fire perimeters and avalanche zones were fetched (null: never). */
-    fun nationalFetchedAt(): Pair<Instant?, Instant?> {
-        fun at(name: String) = File(dir, name).takeIf { it.exists() }?.let { Instant.ofEpochMilli(it.lastModified()) }
-        return at(FIRES) to at(AVALANCHE)
+    /**
+     * The FIRMS 24-hour files for the US (contiguous and Hawaii, and Alaska) from each satellite, merged into
+     * one file of our own columns. All or nothing: a missing satellite would read as fewer fires.
+     */
+    private fun hotspotsText(): String {
+        val spots = HOTSPOT_FILES.flatMap { HazardParsing.hotspots(get("$FIRMS/$it")) }
+        return buildString {
+            append("latitude,longitude,acq_date,acq_time,satellite,confidence,frp\n")
+            spots.forEach { s ->
+                val t = s.detectedAt.atOffset(ZoneOffset.UTC)
+                append(String.format(Locale.ROOT, "%.5f,%.5f,%s,%02d%02d,", s.point.latitude, s.point.longitude, t.toLocalDate(), t.hour, t.minute))
+                append(s.satellite.replace(",", " ")).append(',').append(s.confidence?.replace(",", " ").orEmpty()).append(',')
+                append(s.frpMw?.let { String.format(Locale.ROOT, "%.1f", it) }.orEmpty()).append('\n')
+            }
+        }
+    }
+
+    /** AirNow's latest-hour contours, US-wide, simplified to about 1 km (about 120 KB). */
+    private fun airUrl(): String = AIR_NOW_URL.toHttpUrl().newBuilder()
+        .addQueryParameter("where", "1=1")
+        .addQueryParameter("outFields", "gridcode,Unixtime")
+        .addQueryParameter("returnGeometry", "true")
+        .addQueryParameter("maxAllowableOffset", "0.01")
+        .addQueryParameter("geometryPrecision", "3")
+        .addQueryParameter("outSR", "4326")
+        .addQueryParameter("f", "geojson")
+        .build().toString()
+
+    /**
+     * Today's and tomorrow's forecasts for the reporting areas [line] passes through. The layer gives no
+     * date: "today" is the area's own date when the layer was last updated, so a forecast from yesterday
+     * is never shown as today's. Layers not updated for over a day are left out.
+     */
+    private suspend fun fetchForecasts(line: List<GeoPoint>): List<AirForecast> {
+        val edits = HazardParsing.layerEdits(Json.parseToJsonElement(get("$AIR_FORECAST_URL/layers?f=json")))
+        val zone = zoneFor(line.first())
+        val points = sample(line)
+        val pad = 0.02
+        val envelope = String.format(
+            Locale.ROOT, "%.4f,%.4f,%.4f,%.4f",
+            points.minOf { it.longitude } - pad, points.minOf { it.latitude } - pad, points.maxOf { it.longitude } + pad, points.maxOf { it.latitude } + pad,
+        )
+        return (0..1).flatMap { layer ->
+            val edited = edits[layer] ?: return@flatMap emptyList()
+            if (Duration.between(edited, clock.instant()) > FORECAST_MAX_AGE) return@flatMap emptyList()
+            val date = edited.atZone(zone).toLocalDate().plusDays(layer.toLong())
+            val url = "$AIR_FORECAST_URL/$layer/query".toHttpUrl().newBuilder()
+                .addQueryParameter("where", "1=1")
+                .addQueryParameter("geometry", envelope)
+                .addQueryParameter("geometryType", "esriGeometryEnvelope")
+                .addQueryParameter("inSR", "4326")
+                .addQueryParameter("spatialRel", "esriSpatialRelIntersects")
+                .addQueryParameter("outFields", "MaxAQICat,PM25AQICat,O3AQICat,PM10AQICat,NO2AQICat,COAQICat,ActionDay,RAName,RAAgency")
+                .addQueryParameter("returnGeometry", "true")
+                .addQueryParameter("maxAllowableOffset", "0.005")
+                .addQueryParameter("outSR", "4326")
+                .addQueryParameter("f", "geojson")
+                .build()
+            HazardParsing.airForecasts(Json.parseToJsonElement(get(url.toString())), date, points)
+        }
+    }
+
+    /** When each US-wide layer was fetched (null: never). */
+    fun nationalFetchedAt(layer: National): Instant? {
+        val name = when (layer) {
+            National.FIRES -> FIRES
+            National.AVALANCHE -> AVALANCHE
+            National.HOTSPOTS -> HOTSPOTS
+            National.AIR -> AIR
+        }
+        return File(dir, name).takeIf { it.exists() }?.let { Instant.ofEpochMilli(it.lastModified()) }
     }
 
     private fun firesText(): String {
@@ -259,7 +393,14 @@ class HazardsRepository @Inject constructor(
 
     // --- Saved results near a line's start ---
 
-    private data class Near(val snotelAt: Instant?, val snotel: List<SnotelReading>, val gaugesAt: Instant?, val gauges: List<GaugeCondition>)
+    private data class Near(
+        val snotelAt: Instant?,
+        val snotel: List<SnotelReading>,
+        val gaugesAt: Instant?,
+        val gauges: List<GaugeCondition>,
+        val forecastAt: Instant? = null,
+        val forecasts: List<AirForecast> = emptyList(),
+    )
 
     private fun nearFile(p: GeoPoint) = File(dir, String.format(Locale.ROOT, "near/%.2f_%.2f.json", p.latitude, p.longitude))
 
@@ -285,6 +426,16 @@ class HazardsRepository @Inject constructor(
                         r.dischargeCfs?.let { put("cfs", it) }; r.gaugeHeightFeet?.let { put("ft", it) }
                         put("observedAt", r.observedAt.toString()); put("fetchedAt", r.fetchedAt.toString())
                         g.level?.let { put("level", it.name) }
+                    })
+                }
+            })
+            near.forecastAt?.let { put("forecastAt", it.toString()) }
+            put("forecasts", buildJsonArray {
+                near.forecasts.forEach { f ->
+                    add(buildJsonObject {
+                        put("area", f.area); put("agency", f.agency); put("date", f.date.toString())
+                        f.category?.let { put("category", it.name) }; f.pollutant?.let { put("pollutant", it) }
+                        put("actionDay", f.actionDay)
                     })
                 }
             })
@@ -323,7 +474,18 @@ class HazardsRepository @Inject constructor(
                 x.s("level")?.let { runCatching { FlowLevel.valueOf(it) }.getOrNull() },
             )
         }
-        return Near(o.s("snotelAt")?.let(Instant::parse), snotel, o.s("gaugesAt")?.let(Instant::parse), gaugeList)
+        val forecasts = (o["forecasts"] as? JsonArray).orEmpty().mapNotNull { e ->
+            val x = e as? JsonObject ?: return@mapNotNull null
+            AirForecast(
+                area = x.s("area") ?: return@mapNotNull null,
+                agency = x.s("agency").orEmpty(),
+                date = x.s("date")?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return@mapNotNull null,
+                category = x.s("category")?.let { runCatching { AqiCategory.valueOf(it) }.getOrNull() },
+                pollutant = x.s("pollutant"),
+                actionDay = x.s("actionDay") == "true",
+            )
+        }
+        return Near(o.s("snotelAt")?.let(Instant::parse), snotel, o.s("gaugesAt")?.let(Instant::parse), gaugeList, o.s("forecastAt")?.let(Instant::parse), forecasts)
     }
 
     private suspend fun save(name: String, text: String) = lock.withLock { saveRaw(name, text) }
@@ -354,6 +516,9 @@ class HazardsRepository @Inject constructor(
         private val STATIONS_AGE: Duration = Duration.ofDays(30)
         private const val FIRES = "fires.geojson"
         private const val AVALANCHE = "avalanche.geojson"
+        private const val HOTSPOTS = "hotspots.csv"
+        private const val AIR = "air-now.geojson"
+        private val FORECAST_MAX_AGE: Duration = Duration.ofHours(30)
         private const val SNOTEL_STATIONS = "snotel-stations.json"
         private const val MAX_SNOTEL = 3
         private const val MAX_SAMPLES = 300
@@ -364,5 +529,16 @@ class HazardsRepository @Inject constructor(
         private const val SNOTEL_STATIONS_URL =
             "$AWDB/stations?stationTriplets=*:*:SNTL&returnForecastPointMetadata=false&returnReservoirMetadata=false&returnStationElements=false&activeOnly=true"
         private const val SNOTEL_DATA = "$AWDB/data"
+
+        /** NASA FIRMS's public 24-hour files (no key needed), per satellite. */
+        const val FIRMS = "https://firms.modaps.eosdis.nasa.gov/data/active_fire"
+        private val HOTSPOT_FILES = listOf(
+            "noaa-20-viirs-c2/csv/J1_VIIRS_C2", "noaa-21-viirs-c2/csv/J2_VIIRS_C2", "suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2", "modis-c6.1/csv/MODIS_C6_1",
+        ).flatMap { listOf("${it}_USA_contiguous_and_Hawaii_24h.csv", "${it}_Alaska_24h.csv") }
+
+        /** EPA's public AirNow layers (ArcGIS Online, no key): the latest hour's contours and the forecast. */
+        private const val EPA_SERVICES = "https://services.arcgis.com/cJ9YHowT8TU7DUyn/ArcGIS/rest/services"
+        const val AIR_NOW_URL = "$EPA_SERVICES/AirNowLatestContoursCombined/FeatureServer/0/query"
+        const val AIR_FORECAST_URL = "$EPA_SERVICES/AirNow_National_Air_Quality_Index_(AQI)_Forecast/FeatureServer"
     }
 }

@@ -448,7 +448,56 @@
     <string name="conditions_never">Not checked yet. Needs a signal.</string>
     <string name="conditions_none_nearby">None near the route.</string>
     <string name="conditions_restrictions">Fire restrictions and campfire bans aren\'t published nationally: check with the forest, BLM office or park before you go.</string>
-    <string name="conditions_sources">NIFC, avalanche.org, NRCS SNOTEL and USGS.</string>
+    <string name="conditions_sources">NIFC, NASA FIRMS, AirNow (US EPA), avalanche.org, NRCS SNOTEL and USGS.</string>
+
+    <!-- Session 21D: fire hotspots and air quality -->
+    <string name="layer_hotspots_name">Fire hotspots</string>
+    <string name="layer_hotspots_description">Fires seen by satellite in about the last day (NASA FIRMS), often before they\'re mapped. Tap one for when it was seen.</string>
+    <string name="layer_air_name">Air quality</string>
+    <string name="layer_air_description">Air quality in the latest hour (AirNow), on the AQI colours, smoke included. Tap for what it means.</string>
+    <string name="attribution_firms_title">NASA FIRMS fire hotspots</string>
+    <string name="attribution_firms_body">Active fire detections from the VIIRS (375 m) and MODIS (1 km) satellite instruments, from NASA\'s Fire Information for Resource Management System. A hotspot is a hot pixel, not a mapped fire. Public domain.</string>
+    <string name="attribution_airnow_title">AirNow air quality</string>
+    <string name="attribution_airnow_body">Air quality contours and forecasts from AirNow, run by the US EPA with state, local and tribal air agencies. The data are preliminary and not fully verified. Public domain.</string>
+    <string name="live_hotspots_age">Fire hotspots: updated %1$s</string>
+    <string name="live_air_time">Air quality: as of %1$s</string>
+    <string name="hotspot_sheet_title">Satellite fire detection</string>
+    <string name="hotspot_sheet_seen">Seen %1$s (%2$s)</string>
+    <string name="hotspot_sheet_satellite">%1$s satellite</string>
+    <string name="hotspot_sheet_confidence">confidence %1$s</string>
+    <string name="hotspot_sheet_power">%1$s MW</string>
+    <string name="hotspot_sheet_caution">A hotspot is a hot pixel seen from space, 375 m across (1 km for MODIS): often a wildfire, sometimes a prescribed burn, a flare or industry. Check with the land manager and InciWeb before you go.</string>
+    <string name="hotspot_sheet_fetched">Hotspots fetched %1$s</string>
+    <string name="air_sheet_title">Air quality</string>
+    <string name="air_hour">As of %1$s</string>
+    <string name="air_fetched">Fetched %1$s</string>
+    <string name="air_preliminary">AirNow data are preliminary and not fully verified.</string>
+    <string name="air_more">AirNow</string>
+    <string name="aqi_good">Good</string>
+    <string name="aqi_moderate">Moderate</string>
+    <string name="aqi_sensitive">Unhealthy for sensitive groups</string>
+    <string name="aqi_unhealthy">Unhealthy</string>
+    <string name="aqi_very_unhealthy">Very unhealthy</string>
+    <string name="aqi_hazardous">Hazardous</string>
+    <string name="aqi_advice_good">Air quality is satisfactory.</string>
+    <string name="aqi_advice_moderate">Unusually sensitive people should consider less long or heavy exertion.</string>
+    <string name="aqi_advice_sensitive">People with heart or lung disease, older adults, children and teens should reduce long or heavy exertion.</string>
+    <string name="aqi_advice_unhealthy">Everyone should reduce long or heavy exertion; sensitive groups should avoid it.</string>
+    <string name="aqi_advice_very_unhealthy">Everyone should avoid long or heavy exertion; sensitive groups should avoid all physical activity outdoors.</string>
+    <string name="aqi_advice_hazardous">Everyone should avoid all physical activity outdoors.</string>
+    <string name="conditions_hotspots_none">No satellite fire detections within %1$s in the last day.</string>
+    <plurals name="conditions_hotspots_row">
+        <item quantity="one">%1$d satellite fire detection within %2$s: %3$s away, seen %4$s</item>
+        <item quantity="other">%1$d satellite fire detections within %2$s: the nearest %3$s away, the latest seen %4$s</item>
+    </plurals>
+    <string name="conditions_air_title">Air quality</string>
+    <string name="conditions_air_now">Now</string>
+    <string name="conditions_air_none">No air quality monitors near this line.</string>
+    <string name="conditions_air_forecast">%1$s, %2$s: %3$s</string>
+    <string name="conditions_air_pollutant">%1$s (%2$s)</string>
+    <string name="conditions_air_no_forecast">no forecast</string>
+    <string name="conditions_air_action_day">Air quality action day</string>
+    <string name="conditions_air_no_area_forecast">No air quality forecast is issued for this area.</string>
 
     <string name="flow_much_below">Much below normal for today</string>
     <string name="flow_below">Below normal for today</string>

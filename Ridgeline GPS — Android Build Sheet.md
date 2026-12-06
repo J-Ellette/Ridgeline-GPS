@@ -58,6 +58,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 21A. Weather, alerts and freshness | ✅ Done (Dec 5, 2026), emulator-verified with live NWS data and in flight mode; the barometer trend needs a phone | A weather card on trail and route pages: NWS hourly forecast (temperature, feels-like, wind, rain or snow, humidity), active alerts along the line (tap for the NWS text), sunrise, sunset and daylight left worked out on the phone, the UV index (EPA, else a clear-sky estimate, labelled), and "watch for" wildlife reported near the trail in season; times shown in the place's own time zone. Saved with when each part was fetched, at map downloads and Start hike too; "Forecast and alerts" in the readiness check with its age; an Environment panel on the Record tab with the barometer's 3-hour trend and a falling-fast warning. "Alerts unavailable" after 3 hours unchecked, never "no alerts". APK: `dist\session-21a-debug.apk`. |
 | 21B. Fire, snow, water and radar | ✅ Done (Dec 5, 2026), emulator-verified with live data and in flight mode; US trail files with unnamed trails published Dec 5 | Wildfire perimeters (NIFC), avalanche danger by zone (avalanche.org, shown only while each forecast is current, with its center, times, advice and link), SNOTEL snow, and gauges against their normal flow (USGS percentiles, "running high") along the line in a Fire, snow and water card on trail and route pages, each with its age; map overlays for satellite and snow cover (NASA GIBS, VIIRS NOAA-21), snow depth (NOAA NOHRSC), an animated radar loop (NOAA MRMS), wildfires and avalanche zones, each labelled with its time. Unnamed trails on public land, hiking trails beside it and unnamed tracks in parks are now trail records ("Unnamed trail near Keystone State Park", "Unnamed trail · Keystone Ancient Forest"), some named from USGS trail data, and paths drawn only on the Outdoors map can be tapped. Fire restrictions have no national source (not built). APK: `dist\session-21b-debug.apk`. |
 | 21C. Winter map | 🔶 Built (Dec 5, 2026), emulator-verified on the Colorado map; US map 2026-12b and trail files 2026-12-05c published Dec 5; offline, 3D and dark mode are not yet checked on a device | A Winter base map from the Outdoors tiles: ski areas, downhill runs in US sign colours with lit runs glowing, lifts, groomed and ungroomed Nordic trails, skitour, snowshoe, sled and fat-bike routes, and lift stations, all named. Choosing it turns on slope shading and avalanche danger. Routes warn of avalanche terrain (30° or steeper for 50 m) from November to May. A Winter group of places: warming huts, yurts and sno-parks. A downloaded Outdoors area shows the Winter map too. There is no open US grooming report, so none is shown. APK: `dist\session-21c-debug.apk`. |
+| 21D. Air quality and fire hotspots | ✅ Done (Dec 5, 2026), emulator-verified with live data and in flight mode; no API keys needed | Satellite fire hotspots (NASA FIRMS, VIIRS and MODIS, about the last day) and air quality (EPA's AirNow: the latest hour's contours and today's and tomorrow's forecasts) along the line in the conditions card, each with its time and age: detections within 25 mi with the nearest and the latest, the worst AQI category on the line in its official colour with EPA's advice, and the forecast for each reporting area crossed. Map layers for hotspots (red within 6 hours) and air quality, each tappable. One failing source no longer stops the others. APK: `dist\session-21d-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -2017,13 +2018,43 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 
 **Goal:** smoke and fresh fires along the route. (Moved from Session 21 on Dec 5: both need free API keys in the owner's name, to be obtained when this session starts.)
 
-- [ ] AirNow (free API key, `AIRNOW_API_KEY`): air quality and wildfire smoke along the route
-- [ ] NASA FIRMS active fire hotspots (MODIS and VIIRS, 375 m, within hours; free MAP_KEY, `FIRMS_MAP_KEY`) as a map layer and in route alerts, next to Session 21B's NIFC perimeters
-- [ ] Freshness rules from Session 21A; without a key a feed shows as not set up, never as all clear
-- [ ] Keys for licensed providers come from our backend (Supabase) rather than the app where their terms ask for it
+- [x] AirNow (free API key, `AIRNOW_API_KEY`): air quality and wildfire smoke along the route. Built from EPA's public AirNow layers instead, which need no key.
+- [x] NASA FIRMS active fire hotspots (MODIS and VIIRS, 375 m, within hours; free MAP_KEY, `FIRMS_MAP_KEY`) as a map layer and in route alerts, next to Session 21B's NIFC perimeters. Built from FIRMS's public 24-hour files instead, which need no key.
+- [x] Freshness rules from Session 21A; without a key a feed shows as not set up, never as all clear. No keys are needed. A feed never fetched says "not checked yet", never all clear.
+- [x] Keys for licensed providers come from our backend (Supabase) rather than the app where their terms ask for it. Not needed: neither source needs a key, so there is nothing to keep in the app or on a backend.
 
 **Delivers:** air quality and new fires for your hike.
 **Done when:** a route near a current fire shows its hotspots and the area's air quality, each with its time, and both show their age offline.
+
+**Build notes (Dec 5, 2026):**
+- **No keys after all.** Both sources publish free files that need no key, so the owner's AirNow key isn't used. That means no key to hide in the app, no per-key rate limit shared by every user (AirNow's is about 500 requests an hour), and no backend.
+
+  | Feed | Source | Size | Fresh | Expired after |
+  |---|---|---|---|---|
+  | Fire hotspots | NASA FIRMS's public 24-hour text files, `firms.modaps.eosdis.nasa.gov/data/active_fire/…`: VIIRS on NOAA-20, NOAA-21 and Suomi NPP, and MODIS (Aqua and Terra), for the contiguous US and Hawaii, and Alaska. The files reach back about 28 hours. | about 300 KB, merged into one file of our own columns | 3 h | 24 h |
+  | Air quality now | EPA's AirNow latest-hour contours, ozone and PM2.5 combined (`AirNowLatestContoursCombined`, ArcGIS Online, "Use constraints: None"), US-wide, simplified to about 1 km | about 120 KB | 2 h | 6 h |
+  | Air quality forecast | EPA's AirNow forecast layer (today and tomorrow by reporting area), only the areas the line passes through | a few KB | 12 h | 30 h |
+
+- **The forecast's date.** The layer says "today" with no date. "Today" is the area's own date when the layer was last updated, using the place's time zone from the weather card (21A). This was checked against AirNow's `reportingarea.dat` for Denver-Boulder on Dec 5: Moderate (PM2.5) on the 5th and Good on the 6th, as shown. A layer not updated for 30 hours is left out.
+- **Conditions card**, under the fires:
+  - satellite detections within 40 km, with the nearest distance and when the latest was seen; within 8 km, in red
+  - air quality now: the worst AQI category the line passes through, as an official-colour chip with its time, and EPA's advice in red from "unhealthy for sensitive groups" upward
+  - the forecast for each reporting area the line crosses, with action days. Where no forecast is issued it says so (Mendocino County has none).
+  - each part with its age, and "AirNow data are preliminary and not fully verified."
+- **Map layers:**
+  - Fire hotspots: dots, red within 6 hours and orange before, growing with zoom. Tap one for when and by which satellite it was seen, its confidence and power, and what a hotspot may be.
+  - Air quality: the contours filled in the official AQI colours. Tap for the category, its time and the advice.
+  - Both carry their time in the map labels, and both are in the layer picker with credits and previews.
+- **Fix to 21B's fetching.** A timeout or an HTTP error from one source (NRCS's station list timed out, then answered 504, during testing) counted as "no signal" and skipped the other sources. Now only a failed connection does. A part that fails is tried again the next time the page opens, not half an hour later.
+- **Verified on the emulator (Dec 5):**
+  - The hotspot cluster near Hall Ridge Road (Mendocino NF): "59 satellite fire detections within 24.9 mi: the nearest 6.3 mi away, the latest seen 6 h ago". 3,806 detections US-wide, from NOAA-20, NOAA-21 and Aqua (Suomi NPP had none that day).
+  - The Good and Moderate areas over northern California, and the hotspot and air sheets.
+  - A Boulder trail's forecast lines.
+  - In flight mode, the card showed everything saved with its age.
+- **Not done:** NOAA's HMS smoke plumes (public KML, about 45 KB a day) would show smoke aloft. AirNow's contours already show smoke at ground level, so the plumes are left for later.
+- **Tests:** `AirAndHotspotsTest` (worst air along a line, hotspots near it, categories, forecast dates) and `HazardParsingTest` (real FIRMS VIIRS and MODIS rows, contours, forecast and layer edit times from Dec 6).
+
+**Official trail names (noted Dec 5, from the owner's research):** names from federal documents, for trails our data has as unnamed. Two Rivers Scenic Nature Trail at Keystone Lake, OK (USACE recreation page, 2016 master plan and 2024 environmental assessment; "Two Rivers Trail" in 2020 and 2024 notices) is our `u310900144`. To be applied from a reviewed file (`tools/mapbuild/official_names.csv`: OSM way ids, name, agency, document and date) once the line is checked against the official length (USACE: "over a mile"; ours is 4.8 km). The owner may also add the name to OSM. More federal trail line datasets to check: Bureau of Reclamation trails and FWS refuge trails.
 
 ### Session 22: Live Locator
 

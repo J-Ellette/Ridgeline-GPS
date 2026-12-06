@@ -212,6 +212,8 @@ internal object MapStyle {
 
     const val FIRE_FILL = "#E53935"
     const val FIRE_OUTLINE = "#8E0000"
+    const val HOTSPOT_RECENT = "#FF1744"
+    const val HOTSPOT_OLDER = "#FF9100"
 
     /**
      * Areas from GeoJSON: wildfire perimeters in red; avalanche zones with each feature's own `fill`
@@ -219,6 +221,25 @@ internal object MapStyle {
      */
     private fun areaLayers(layer: MapLayer, visibility: String): List<String> {
         val src = jsonString(geoJsonSource(layer))
+        if (layer.id == MapLayers.HOTSPOTS.id) {
+            // A dot per detection: bright red in the last 6 hours, orange before; growing with zoom.
+            val radius = """["interpolate", ["linear"], ["zoom"], 4, 2.5, 8, 4, 12, 6, 16, 9]"""
+            return listOf(
+                """{ "id": "${layer.id}-fill", "type": "circle", "source": $src, "layout": { "visibility": "$visibility" }, """ +
+                    """"paint": { "circle-radius": $radius, "circle-color": ["case", ["get", "recent"], "$HOTSPOT_RECENT", "$HOTSPOT_OLDER"], """ +
+                    """"circle-opacity": ${layer.opacity} } }""",
+                """{ "id": "${layer.id}-line", "type": "circle", "source": $src, "layout": { "visibility": "$visibility" }, """ +
+                    """"paint": { "circle-radius": $radius, "circle-opacity": 0, "circle-stroke-color": "$FIRE_OUTLINE", "circle-stroke-width": 1 } }""",
+            )
+        }
+        if (layer.id == MapLayers.AIR_QUALITY.id) {
+            return listOf(
+                """{ "id": "${layer.id}-fill", "type": "fill", "source": $src, "layout": { "visibility": "$visibility" }, """ +
+                    """"paint": { "fill-color": ["get", "fill"], "fill-opacity": ${layer.opacity} } }""",
+                """{ "id": "${layer.id}-line", "type": "line", "source": $src, "layout": { "visibility": "$visibility", "line-join": "round" }, """ +
+                    """"paint": { "line-color": ["get", "fill"], "line-width": 0.8, "line-opacity": 0.7 } }""",
+            )
+        }
         val fire = layer.id == MapLayers.FIRES.id
         val fillColor = if (fire) "\"$FIRE_FILL\"" else """["coalesce", ["get", "fill"], "#000000"]"""
         val fillOpacity = if (fire) "${layer.opacity}" else """["case", ["has", "fill"], ${layer.opacity}, 0]"""

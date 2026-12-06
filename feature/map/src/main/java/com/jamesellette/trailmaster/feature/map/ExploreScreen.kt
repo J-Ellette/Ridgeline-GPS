@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.map
 
+import com.jamesellette.trailmaster.core.data.hazards.HazardsRepository
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import android.widget.Toast
 import android.provider.OpenableColumns
@@ -220,9 +221,26 @@ fun ExploreScreen(
     val overlaysOn = layers?.overlayIds.orEmpty()
     val firesOn = MapLayers.FIRES.id in overlaysOn
     val avalancheOn = MapLayers.AVALANCHE.id in overlaysOn
+    val hotspotsOn = MapLayers.HOTSPOTS.id in overlaysOn
+    val airOn = MapLayers.AIR_QUALITY.id in overlaysOn
     val radarOn = MapLayers.RADAR.id in overlaysOn
     val now = rememberNow()
-    LaunchedEffect(firesOn, avalancheOn) { if (firesOn || avalancheOn) viewModel.refreshAreaLayers() }
+    LaunchedEffect(firesOn, avalancheOn, hotspotsOn, airOn) {
+        viewModel.refreshAreaLayers(
+            buildSet {
+                if (firesOn) add(HazardsRepository.National.FIRES)
+                if (avalancheOn) add(HazardsRepository.National.AVALANCHE)
+                if (hotspotsOn) add(HazardsRepository.National.HOTSPOTS)
+                if (airOn) add(HazardsRepository.National.AIR)
+            },
+        )
+    }
+    LaunchedEffect(areaLayers.hotspots, style, hotspotsOn, now) {
+        if (style != null && hotspotsOn) controller.setAreaGeoJson(MapLayers.HOTSPOTS, ConditionsGeoJson.hotspots(areaLayers.hotspots, now))
+    }
+    LaunchedEffect(areaLayers.air, style, airOn) {
+        if (style != null && airOn) controller.setAreaGeoJson(MapLayers.AIR_QUALITY, ConditionsGeoJson.air(areaLayers.air))
+    }
     LaunchedEffect(overlaysOn) { viewModel.loadLiveTimes(overlaysOn) }
     LaunchedEffect(areaLayers.fires, style, firesOn) {
         if (style != null && firesOn) controller.setAreaGeoJson(MapLayers.FIRES, ConditionsGeoJson.fires(areaLayers.fires))
@@ -244,6 +262,8 @@ fun ExploreScreen(
     }
     var tappedFire by remember { mutableStateOf<String?>(null) }
     var tappedZone by remember { mutableStateOf<String?>(null) }
+    var tappedHotspot by remember { mutableStateOf<String?>(null) }
+    var tappedAir by remember { mutableStateOf<String?>(null) }
 
     // On the Winter map, hiking trails take one colour of their own, so they never read as ski runs (Session 21C).
     val winterMap = layers?.baseId == MapLayers.WINTER.id
@@ -336,10 +356,20 @@ fun ExploreScreen(
                     selected != null -> viewModel.select(null)
                 }
                 if (id != null) return@TrailMap true
-                // A fire or an avalanche zone (Session 21B).
-                val areas = listOfNotNull(MapLayers.AVALANCHE.takeIf { avalancheOn }, MapLayers.FIRES.takeIf { firesOn })
-                controller.areaAt(point, areas)?.let { (layer, areaId) ->
-                    if (layer.id == MapLayers.FIRES.id) tappedFire = areaId else tappedZone = areaId
+                // A fire, an avalanche zone (Session 21B), a hotspot or an air quality area (21D); the top one wins.
+                val areas = listOfNotNull(
+                    MapLayers.AIR_QUALITY.takeIf { airOn },
+                    MapLayers.AVALANCHE.takeIf { avalancheOn },
+                    MapLayers.FIRES.takeIf { firesOn },
+                    MapLayers.HOTSPOTS.takeIf { hotspotsOn },
+                )
+                controller.areaAt(point, areas, tapSlop)?.let { (layer, areaId) ->
+                    when (layer.id) {
+                        MapLayers.FIRES.id -> tappedFire = areaId
+                        MapLayers.HOTSPOTS.id -> tappedHotspot = areaId
+                        MapLayers.AIR_QUALITY.id -> tappedAir = areaId
+                        else -> tappedZone = areaId
+                    }
                     return@TrailMap true
                 }
                 // A path the Outdoors map draws but the trail list doesn't have (Session 21B).
@@ -554,6 +584,16 @@ fun ExploreScreen(
     tappedFire?.let { fireId ->
         areaLayers.fires.firstOrNull { it.id == fireId }?.let { fire ->
             FireSheet(fire, areaLayers.firesAt, onDismiss = { tappedFire = null })
+        }
+    }
+    tappedHotspot?.let { id ->
+        areaLayers.hotspots.getOrNull(id.removePrefix("h").toIntOrNull() ?: -1)?.let { spot ->
+            HotspotSheet(spot, areaLayers.hotspotsAt, onDismiss = { tappedHotspot = null })
+        }
+    }
+    tappedAir?.let { id ->
+        areaLayers.air.getOrNull(id.removePrefix("a").toIntOrNull() ?: -1)?.let { area ->
+            AirQualitySheet(area, areaLayers.airAt, onDismiss = { tappedAir = null })
         }
     }
     tappedZone?.let { zoneId ->

@@ -86,4 +86,53 @@ class HazardParsingTest {
         assertEquals(FlowLevel.VERY_HIGH, dec5.level(120.0))
         assertEquals(FlowLevel.MUCH_BELOW, dec5.level(2.0))
     }
+
+    // Session 21D: FIRMS and AirNow, real answers from Dec 6, 2026 (UTC).
+
+    @Test
+    fun firmsViirsAndModis() {
+        val viirs = HazardParsing.hotspots(text("firms-viirs.csv"))
+        assertEquals(3, viirs.size)
+        val first = viirs.first()
+        assertEquals(GeoPoint(28.77515, -81.54501), first.point)
+        assertEquals(Instant.parse("2026-12-04T06:48:00Z"), first.detectedAt)
+        assertEquals("NOAA-21", first.satellite)
+        assertEquals("nominal", first.confidence)
+        assertEquals(3.87, first.frpMw!!, 0.001)
+        // MODIS has other columns (brightness, a 0-100 confidence); found by name.
+        val modis = HazardParsing.hotspots(text("firms-modis.csv"))
+        assertEquals(2, modis.size)
+        assertEquals("Aqua", modis[1].satellite)
+        assertEquals("87", modis[1].confidence)
+        assertEquals(Instant.parse("2026-12-04T12:40:00Z"), modis[1].detectedAt)
+        // A header alone (no fires in Alaska today), or nothing, is no hotspots.
+        assertTrue(HazardParsing.hotspots(text("firms-viirs.csv").lines().first()).isEmpty())
+        assertTrue(HazardParsing.hotspots("").isEmpty())
+    }
+
+    @Test
+    fun airNowContoursAndForecast() {
+        val areas = HazardParsing.airAreas(fixture("air-now.json"))
+        assertEquals(1, areas.size)
+        assertEquals(com.jamesellette.trailmaster.core.model.AqiCategory.GOOD, areas.single().category)
+        assertEquals(Instant.ofEpochSecond(1796526000), areas.single().observedAt)
+        assertTrue(areas.single().contains(GeoPoint(40.015, -105.27)))
+
+        // Boulder is in the Denver-Boulder reporting area, not Rocky Mountain National Park's.
+        val date = LocalDate.of(2026, 12, 5)
+        val forecasts = HazardParsing.airForecasts(fixture("air-forecast.json"), date, listOf(GeoPoint(40.015, -105.27)))
+        val boulder = forecasts.single()
+        assertEquals("Denver-Boulder", boulder.area)
+        assertEquals("Colorado Department of Public Health and Environment", boulder.agency)
+        assertEquals(com.jamesellette.trailmaster.core.model.AqiCategory.MODERATE, boulder.category)
+        assertEquals("PM2.5", boulder.pollutant)
+        assertFalse(boulder.actionDay)
+        assertEquals(date, boulder.date)
+        // With no line, every area in the answer.
+        assertEquals(2, HazardParsing.airForecasts(fixture("air-forecast.json"), date, emptyList()).size)
+
+        val edits = HazardParsing.layerEdits(fixture("forecast-layers.json"))
+        assertEquals(setOf(0, 1), edits.keys)
+        assertEquals(Instant.ofEpochMilli(1796528771573), edits[0])
+    }
 }

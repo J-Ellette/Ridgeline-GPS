@@ -210,6 +210,15 @@ data class RouteConditions(
     val snotel: List<SnotelReading> = emptyList(),
     val gaugesFetchedAt: Instant? = null,
     val gauges: List<GaugeCondition> = emptyList(),
+    /** Session 21D: satellite hotspots near the line (null with a fetch time: none). */
+    val hotspotsFetchedAt: Instant? = null,
+    val hotspots: HotspotsNear? = null,
+    /** Session 21D: the worst air quality along the line in the latest hour (null: no monitors near it). */
+    val airFetchedAt: Instant? = null,
+    val air: AirNow? = null,
+    /** Session 21D: the forecasts for the reporting areas the line passes through, from today on. */
+    val airForecastFetchedAt: Instant? = null,
+    val airForecasts: List<AirForecast> = emptyList(),
 ) {
     companion object {
         /** Fires this close to the line are listed; within [FIRE_WARN_METERS], warned about. */

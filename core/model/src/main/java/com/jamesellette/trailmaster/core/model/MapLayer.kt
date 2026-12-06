@@ -385,11 +385,43 @@ object MapLayers {
         feed = Feed.FIRE,
     )
 
+    /**
+     * Fires seen by satellite in about the last day (Session 21D; FIRMS's 24-hour files reach back about 28 hours): NASA FIRMS's VIIRS (375 m) and MODIS (1 km)
+     * detections, often before a fire is mapped. Public domain.
+     */
+    val HOTSPOTS = MapLayer(
+        id = "fire-hotspots",
+        kind = LayerKind.OVERLAY,
+        bands = emptyList(),
+        attribution = "NASA FIRMS",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = false,
+        opacity = 0.9f,
+        geoJson = true,
+        feed = Feed.HOTSPOTS,
+    )
+
+    /**
+     * Air quality in the latest hour (Session 21D): AirNow's contours for ozone and PM2.5 combined, on the
+     * AQI scale's colours. US EPA, public domain.
+     */
+    val AIR_QUALITY = MapLayer(
+        id = "air-quality",
+        kind = LayerKind.OVERLAY,
+        bands = emptyList(),
+        attribution = "AirNow (US EPA)",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = false,
+        opacity = 0.3f,
+        geoJson = true,
+        feed = Feed.AIR_QUALITY,
+    )
+
     /** Turned on with the Winter map: slope angle and avalanche danger, read together. */
     val WINTER_OVERLAYS: Set<String> get() = setOf(SLOPE.id, AVALANCHE.id)
 
-    /** The live conditions layers (Session 21B), in drawing order. */
-    val conditions: List<MapLayer> = listOf(TRUE_COLOR, SNOW_COVER, SNOW_DEPTH, RADAR, AVALANCHE, FIRES)
+    /** The live conditions layers (Sessions 21B and 21D), in drawing order. */
+    val conditions: List<MapLayer> = listOf(TRUE_COLOR, SNOW_COVER, SNOW_DEPTH, AIR_QUALITY, RADAR, AVALANCHE, FIRES, HOTSPOTS)
 
     /** Layers the phone draws itself (slope from elevation, the grid): nothing of theirs to download. */
     fun drawnOnPhone(layer: MapLayer): Boolean = layer.id == SLOPE.id || layer.id == GRID.id
