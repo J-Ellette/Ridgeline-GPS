@@ -95,12 +95,13 @@ object OfflinePlanner {
     private const val CORRIDOR_STEP_METERS = 250.0
 
     fun plan(spec: OfflineRegionSpec): OfflinePlan {
-        val sources = buildList {
+        val sources = buildList<PlannedSource> {
             spec.layerIds.mapNotNull { MapLayers.byId(it) }
                 .filter { it.offlineAllowed && it.bands.isNotEmpty() && !MapLayers.drawnOnPhone(it) }
                 .sortedBy { MapLayers.all.indexOf(it) }
                 .forEach { layer ->
-                    layer.bands.forEach { band ->
+                    // The Winter map shares the Outdoors tiles: with both chosen, they're downloaded once.
+                    layer.bands.filter { band -> none { s: PlannedSource -> s.urlTemplate == band.url } }.forEach { band ->
                         val zooms = zoomsFor(band, spec)
                         val count = zooms?.sumOf { tileCount(spec.area, it) } ?: 0L
                         add(PlannedSource(layer.id, band.url, zooms, count, count * band.typicalTileBytes))
@@ -108,7 +109,7 @@ object OfflinePlanner {
                 }
             // Slope, and the Outdoors map's hillshade and contours, come from elevation on the phone,
             // so choosing them means downloading elevation.
-            if (spec.includeElevation || MapLayers.SLOPE.id in spec.layerIds || MapLayers.OUTDOORS.id in spec.layerIds) {
+            if (spec.includeElevation || MapLayers.SLOPE.id in spec.layerIds || spec.layerIds.any(MapLayers::usesOutdoorsTiles)) {
                 val top = min(spec.maxZoom, MapLayers.DEM_MAX_ZOOM)
                 val zooms = if (spec.minZoom <= top) spec.minZoom..top else null
                 val count = zooms?.sumOf { tileCount(spec.area, it) } ?: 0L

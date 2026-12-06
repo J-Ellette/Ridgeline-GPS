@@ -97,4 +97,32 @@ class RouteWarningsTest {
         val flat = ElevationProfile(profile.points.map { it.copy(elevationMeters = 2000.0) })
         assertTrue(RouteWarnings.find(draft, flat, emptyList()).isEmpty())
     }
+
+    @Test
+    fun avalancheTerrainInTheSnowSeasonOnly() {
+        // A flat line past a 100 m stretch of 34° slope beside it, and a single steep sample (a road cut) later.
+        val profile = ElevationProfile(
+            (0..40).map { k ->
+                val d = k * 25.0
+                val slope = when {
+                    d in 300.0..400.0 -> 34.0
+                    d == 700.0 -> 41.0
+                    else -> 12.0
+                }
+                ProfilePoint(d, GeoPoint(40.0 + d / 111_320.0, -105.3), 3000.0, slope)
+            },
+        )
+        val draft = RouteDraft(listOf(profile.points.first().point, profile.points.last().point), listOf(PlannedLeg.straight(profile.points.first().point, profile.points.last().point, RoutingMode.STRAIGHT_LINE)))
+        val found = RouteWarnings.find(draft, profile, emptyList(), avalancheTerrain = true).single()
+        assertEquals(RouteHazard.AVALANCHE_TERRAIN, found.hazard)
+        assertEquals(300.0, found.fromMeters, 0.1)
+        assertEquals(400.0, found.toMeters, 0.1)
+        assertEquals(34.0, found.steepestDegrees!!, 0.01)
+        // Out of season, or with no slopes measured, nothing.
+        assertTrue(RouteWarnings.find(draft, profile, emptyList()).isEmpty())
+        val unmeasured = ElevationProfile(profile.points.map { it.copy(slopeDegrees = null) })
+        assertTrue(RouteWarnings.find(draft, unmeasured, emptyList(), avalancheTerrain = true).isEmpty())
+        assertTrue(RouteWarnings.avalancheSeason(1) && RouteWarnings.avalancheSeason(11) && RouteWarnings.avalancheSeason(5))
+        assertTrue(!RouteWarnings.avalancheSeason(7) && !RouteWarnings.avalancheSeason(9))
+    }
 }

@@ -25,6 +25,12 @@ enum class RouteHazard {
 
     /** A stream crossing (from the downloaded POIs) on the line. */
     STREAM_CROSSING,
+
+    /**
+     * Avalanche terrain (Session 21C): ground of [RouteWarnings.AVALANCHE_SLOPE_DEGREES] or steeper on or right
+     * beside the line for at least [RouteWarnings.AVALANCHE_MIN_METERS], from elevation. Listed in the snow season.
+     */
+    AVALANCHE_TERRAIN,
 }
 
 /**
@@ -99,6 +105,8 @@ data class RouteWarning(
     val grade: Int? = null,
     /** The steepest grade, percent, for a steep stretch. */
     val steepestPercent: Double? = null,
+    /** The steepest slope, degrees, for avalanche terrain. */
+    val steepestDegrees: Double? = null,
 )
 
 /** The difficult sections of a route, in order along it (Session 16B). */
@@ -106,14 +114,24 @@ object RouteWarnings {
     const val STEEP_MIN_METERS = 50.0
     const val CROSSING_METERS = 25.0
 
+    /** Most slab avalanches start on slopes of 30° to 45°; 30° is where avalanche courses draw the line. */
+    const val AVALANCHE_SLOPE_DEGREES = 30.0
+    const val AVALANCHE_MIN_METERS = 50.0
+
+    /** November to May: when avalanche terrain is worth listing in the US (snow lingers into June up high, but then it's in the forecast). */
+    fun avalancheSeason(month: Int): Boolean = month >= 11 || month <= 5
+
+    /** Whether it's the snow season now, on the phone's calendar. */
+    fun avalancheSeasonNow(): Boolean = avalancheSeason(java.time.LocalDate.now().monthValue)
+
     /** Pieces of one hazard this close together count as one section. */
     private const val JOIN_METERS = 30.0
 
     /**
      * From the legs' way tags, the elevation [profile] (very steep stretches; null if not measured) and
-     * stream [crossings] near the line.
+     * stream [crossings] near the line; with [avalancheTerrain] (in the snow season), slopes avalanches start on.
      */
-    fun find(draft: RouteDraft, profile: ElevationProfile?, crossings: List<GeoPoint>): List<RouteWarning> {
+    fun find(draft: RouteDraft, profile: ElevationProfile?, crossings: List<GeoPoint>, avalancheTerrain: Boolean = false): List<RouteWarning> {
         val line = draft.line
         if (line.size < 2) return emptyList()
         val along = DoubleArray(line.size)
@@ -130,6 +148,7 @@ object RouteWarnings {
             offset += (leg.points.size - 1).coerceAtLeast(0)
         }
         if (profile != null) found += steep(profile)
+        if (profile != null && avalancheTerrain) found += avalancheTerrain(profile)
         found += crossingsOn(line, along, crossings)
         // A ford the way already flags needn't be listed again as a crossing.
         val fords = found.filter { it.hazard == RouteHazard.FORD }
@@ -146,6 +165,30 @@ object RouteWarnings {
                     .maxOfOrNull { abs(grades[it]) * 100 }
                 RouteWarning(RouteHazard.STEEP, run.fromMeters, run.toMeters, run.points.first(), steepestPercent = steepest)
             }
+    }
+
+    /** Runs of samples on ground of 30° or more, at least [AVALANCHE_MIN_METERS] long. */
+    internal fun avalancheTerrain(profile: ElevationProfile): List<RouteWarning> {
+        val out = mutableListOf<RouteWarning>()
+        var start = -1
+        val pts = profile.points
+        fun close(end: Int) {
+            val run = pts.subList(start, end + 1)
+            if (run.last().distanceMeters - run.first().distanceMeters >= AVALANCHE_MIN_METERS) {
+                out += RouteWarning(
+                    RouteHazard.AVALANCHE_TERRAIN, run.first().distanceMeters, run.last().distanceMeters, run.first().point,
+                    steepestDegrees = run.mapNotNull { it.slopeDegrees }.maxOrNull(),
+                )
+            }
+            start = -1
+        }
+        pts.forEachIndexed { i, p ->
+            val steep = (p.slopeDegrees ?: 0.0) >= AVALANCHE_SLOPE_DEGREES
+            if (steep && start < 0) start = i
+            if (!steep && start >= 0) close(i - 1)
+        }
+        if (start >= 0) close(pts.lastIndex)
+        return out
     }
 
     private fun crossingsOn(line: List<GeoPoint>, along: DoubleArray, crossings: List<GeoPoint>): List<RouteWarning> = crossings.mapNotNull { c ->
@@ -173,6 +216,7 @@ object RouteWarnings {
                 out[i] = prev.copy(
                     toMeters = maxOf(prev.toMeters, w.toMeters),
                     steepestPercent = listOfNotNull(prev.steepestPercent, w.steepestPercent).maxOrNull(),
+                    steepestDegrees = listOfNotNull(prev.steepestDegrees, w.steepestDegrees).maxOrNull(),
                 )
             } else {
                 out += w

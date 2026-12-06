@@ -41,6 +41,7 @@ object PoiIcons {
         PoiGroup.SERVICES -> 0xFFE65100.toInt()
         PoiGroup.TOWNS -> 0xFFAD1457.toInt()
         PoiGroup.AROUND_TOWN -> 0xFF5D4037.toInt()
+        PoiGroup.WINTER -> 0xFF1565C0.toInt()
     }
 
     fun group(category: PoiCategory): PoiGroup = PoiGroup.entries.first { category in it.categories }
@@ -118,6 +119,20 @@ object PoiIcons {
             PoiCategory.RESTAURANT -> letters(c, "R", 11f)
             PoiCategory.BUS_STOP -> letters(c, "B", 11f)
             PoiCategory.PARK -> letters(c, "P", 11f)
+            // Winter places (Session 21C): a hut with a stove pipe, a domed yurt, and parking with a snowflake bar.
+            PoiCategory.WARMING_HUT -> {
+                c.drawPath(Path().apply { moveTo(12f, 5.5f); lineTo(18.5f, 11f); lineTo(5.5f, 11f); close() }, white)
+                c.drawRect(7.5f, 11f, 16.5f, 17.5f, white)
+                c.drawRect(14.6f, 5.2f, 16.2f, 9f, white)
+            }
+            PoiCategory.YURT -> {
+                c.drawPath(Path().apply { moveTo(5.5f, 17.5f); lineTo(5.5f, 12.5f); quadTo(12f, 4.5f, 18.5f, 12.5f); lineTo(18.5f, 17.5f); close() }, white)
+                c.drawRect(10.6f, 13.5f, 13.4f, 17.5f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = color(PoiGroup.WINTER) })
+            }
+            PoiCategory.SNO_PARK -> {
+                letters(c, "P", 11f)
+                c.drawLine(7f, 18.2f, 17f, 18.2f, line)
+            }
         }
     }
 

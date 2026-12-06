@@ -28,8 +28,14 @@ object TrailElevation {
     /** Above this share of points without elevation, there's no useful profile. */
     private const val MAX_MISSING = 0.1
 
-    /** The profile of [line] from its first point, or null if the elevation isn't available (offline, not downloaded). */
-    suspend fun profile(context: Context, line: List<GeoPoint>): ElevationProfile? = withContext(Dispatchers.IO) {
+    /** Slope is measured at this zoom (pixels about 15 m across in the US's latitudes), or the next coarser. */
+    private const val SLOPE_ZOOM = 13
+
+    /**
+     * The profile of [line] from its first point, or null if the elevation isn't available (offline, not downloaded).
+     * With [slopes] (for avalanche terrain, Session 21C), each point also gets the steepest ground within a pixel of it.
+     */
+    suspend fun profile(context: Context, line: List<GeoPoint>, slopes: Boolean = false): ElevationProfile? = withContext(Dispatchers.IO) {
         if (line.size < 2) return@withContext null
         val network = MapHttp.client(context)
         val positions = ProfileSampling.positions(line)
@@ -42,9 +48,35 @@ object TrailElevation {
             ensureActive()
             val elevation = (zoom downTo (zoom - FALLBACK_LEVELS).coerceAtLeast(0)).firstNotNullOfOrNull { z -> sample(point, z, ::tile) }
             if (elevation == null) missing++
-            elevation?.let { ProfilePoint(distance, point, it) }
+            elevation?.let {
+                val slope = if (slopes) (SLOPE_ZOOM downTo SLOPE_ZOOM - 1).firstNotNullOfOrNull { z -> slopeAt(point, z, ::tile) } else null
+                ProfilePoint(distance, point, it, slope)
+            }
         }
         if (points.size < 2 || missing > positions.size * MAX_MISSING) null else ElevationProfile(points)
+    }
+
+    /**
+     * The steepest slope, degrees, at the pixel holding [point] and its eight neighbours in the zoom-[z] tile: the
+     * ground on and right beside the line. Null if that tile is unavailable.
+     */
+    private fun slopeAt(point: GeoPoint, z: Int, tile: (SlopeTiles.Tile) -> FloatArray?): Double? {
+        val size = SlopeShader.TILE_SIZE
+        val (px, py) = ProfileSampling.pixel(point, z)
+        val tx = floor(px / size).toInt()
+        val ty = floor(py / size).toInt()
+        val grid = tile(SlopeTiles.Tile(z, tx, ty)) ?: return null
+        val col = (px - tx * size).toInt().coerceIn(0, size - 1)
+        val row = (py - ty * size).toInt().coerceIn(0, size - 1)
+        var steepest = 0.0
+        for (r in row - 1..row + 1) {
+            for (c in col - 1..col + 1) {
+                val rr = r.coerceIn(0, size - 1)
+                val cc = c.coerceIn(0, size - 1)
+                steepest = maxOf(steepest, SlopeShader.slopeDegrees(grid, size, rr, cc, SlopeShader.metersPerPixel(z, ty, rr, size)))
+            }
+        }
+        return steepest
     }
 
     /** Bilinear elevation at [point] from the zoom-[z] tile, or null if that tile is unavailable. */

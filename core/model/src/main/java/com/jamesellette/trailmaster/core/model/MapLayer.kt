@@ -113,6 +113,26 @@ object MapLayers {
         offlineAllowed = true,
     )
 
+    /**
+     * Ridgeline Winter (Session 21C): the Outdoors map's own tiles drawn for snow travel, with ski runs, lifts,
+     * Nordic, skitour, snowshoe and sled trails, ski areas and winter places. It shares the Outdoors tiles,
+     * so a downloaded area shows both.
+     */
+    val WINTER = MapLayer(
+        id = "ridgeline-winter",
+        kind = LayerKind.BASE,
+        bands = OUTDOORS.bands,
+        attribution = "© OpenStreetMap contributors",
+        license = LayerLicense.ODBL,
+        offlineAllowed = true,
+    )
+
+    /** Base maps drawn from the Outdoors tiles (and their elevation, for relief and contours). */
+    fun usesOutdoorsTiles(id: String): Boolean = id == OUTDOORS.id || id == WINTER.id
+
+    /** The layer a download stores for [id]: the Winter map is downloaded as the Outdoors tiles it's drawn from. */
+    fun downloadedAs(id: String): String = if (id == WINTER.id) OUTDOORS.id else id
+
     val TOPO = MapLayer(
         id = "usgs-topo",
         kind = LayerKind.BASE,
@@ -365,6 +385,9 @@ object MapLayers {
         feed = Feed.FIRE,
     )
 
+    /** Turned on with the Winter map: slope angle and avalanche danger, read together. */
+    val WINTER_OVERLAYS: Set<String> get() = setOf(SLOPE.id, AVALANCHE.id)
+
     /** The live conditions layers (Session 21B), in drawing order. */
     val conditions: List<MapLayer> = listOf(TRUE_COLOR, SNOW_COVER, SNOW_DEPTH, RADAR, AVALANCHE, FIRES)
 
@@ -372,7 +395,7 @@ object MapLayers {
     fun drawnOnPhone(layer: MapLayer): Boolean = layer.id == SLOPE.id || layer.id == GRID.id
 
     /** The layers the app ships with, in drawing order. */
-    val builtIn: List<MapLayer> = listOf(OUTDOORS, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + conditions + listOf(TRAILS, GRID)
+    val builtIn: List<MapLayer> = listOf(OUTDOORS, WINTER, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + conditions + listOf(TRAILS, GRID)
 
     /** Our host answers this reserved host on the device, from the user's MBTiles files. */
     const val USER_MAPS_HOST = "mbtiles.ridgeline.invalid"
@@ -397,7 +420,7 @@ object MapLayers {
     val all: List<MapLayer>
         get() {
             val user = _userMaps.value
-            return listOf(OUTDOORS, TOPO, AERIAL) + user.filter { it.kind == LayerKind.BASE } +
+            return listOf(OUTDOORS, WINTER, TOPO, AERIAL) + user.filter { it.kind == LayerKind.BASE } +
                 listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + conditions + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
         }
     val bases: List<MapLayer> get() = all.filter { it.kind == LayerKind.BASE }
@@ -432,7 +455,15 @@ data class LayerSelection(val baseId: String, val overlayIds: Set<String>) {
     val layers: List<MapLayer>
         get() = MapLayers.all.filter { it.id == baseId || it.id in overlayIds }
 
-    fun withBase(id: String) = copy(baseId = id)
+    /**
+     * The selection with base map [id]. Switching to the Winter map turns on slope angle and avalanche danger
+     * (Session 21C), the two things to read with it; they can be turned off again.
+     */
+    fun withBase(id: String) = if (id == MapLayers.WINTER.id && baseId != id) {
+        copy(baseId = id, overlayIds = overlayIds + MapLayers.WINTER_OVERLAYS)
+    } else {
+        copy(baseId = id)
+    }
 
     fun toggle(overlayId: String) =
         copy(overlayIds = if (overlayId in overlayIds) overlayIds - overlayId else overlayIds + overlayId)

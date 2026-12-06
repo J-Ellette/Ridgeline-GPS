@@ -58,6 +58,7 @@ internal val PoiGroup.label: Int
         PoiGroup.SERVICES -> R.string.poi_group_services
         PoiGroup.TOWNS -> R.string.poi_group_towns
         PoiGroup.AROUND_TOWN -> R.string.poi_group_around_town
+        PoiGroup.WINTER -> R.string.poi_group_winter
     }
 
 @get:StringRes
@@ -82,6 +83,9 @@ val PoiCategory.label: Int
         PoiCategory.RESTAURANT -> R.string.poi_restaurant
         PoiCategory.BUS_STOP -> R.string.poi_bus_stop
         PoiCategory.PARK -> R.string.poi_park
+        PoiCategory.WARMING_HUT -> R.string.poi_warming_hut
+        PoiCategory.YURT -> R.string.poi_yurt
+        PoiCategory.SNO_PARK -> R.string.poi_sno_park
     }
 
 /** One chip per POI group, with its symbol, to show or hide that kind of POI on the map. */

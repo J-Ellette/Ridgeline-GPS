@@ -22,6 +22,9 @@ enum class PoiGroup(val categories: Set<PoiCategory>) {
 
     /** Everyday places for town walks and generated loops (Session 17D). */
     AROUND_TOWN(setOf(PoiCategory.CONVENIENCE_STORE, PoiCategory.RESTAURANT, PoiCategory.BUS_STOP, PoiCategory.PARK)),
+
+    /** Warming huts, yurts and sno-parks (Session 21C). */
+    WINTER(setOf(PoiCategory.WARMING_HUT, PoiCategory.YURT, PoiCategory.SNO_PARK)),
     ;
 
     companion object {

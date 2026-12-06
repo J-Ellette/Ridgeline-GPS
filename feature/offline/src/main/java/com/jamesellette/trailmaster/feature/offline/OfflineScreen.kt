@@ -313,7 +313,7 @@ private fun contentsText(region: OfflineRegion): String {
 @Composable
 internal fun layerName(id: String): String = stringResource(
     when (id) {
-        MapLayers.OUTDOORS.id -> R.string.offline_layer_outdoors
+        MapLayers.OUTDOORS.id, MapLayers.WINTER.id -> R.string.offline_layer_outdoors
         MapLayers.TOPO.id -> R.string.offline_layer_topo
         MapLayers.AERIAL.id -> R.string.offline_layer_aerial
         MapLayers.HISTORIC.id -> R.string.offline_layer_historic

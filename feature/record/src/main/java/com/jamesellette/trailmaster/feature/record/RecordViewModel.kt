@@ -15,6 +15,7 @@ import com.jamesellette.trailmaster.core.data.navigation.RouteFollower
 import com.jamesellette.trailmaster.core.model.Announcement
 import com.jamesellette.trailmaster.core.model.Announcer
 import com.jamesellette.trailmaster.core.model.ElevationProfile
+import com.jamesellette.trailmaster.core.model.RouteWarnings
 import com.jamesellette.trailmaster.core.model.NavigationSettings
 import com.jamesellette.trailmaster.core.model.UnitFormatter
 import com.jamesellette.trailmaster.core.data.navigation.TimedPosition
@@ -184,7 +185,7 @@ class RecordViewModel @Inject constructor(
         viewModelScope.launch {
             follower.line.collectLatest { line ->
                 if (line == null || line.points.size < 2) return@collectLatest
-                val profile = runCatching { TrailElevation.profile(context, line.points) }.getOrNull()
+                val profile = runCatching { TrailElevation.profile(context, line.points, slopes = RouteWarnings.avalancheSeasonNow()) }.getOrNull()
                 follower.setProfile(line, profile)
             }
         }

@@ -151,8 +151,9 @@ class RouteEditorViewModel @Inject constructor(
         profileJob = viewModelScope.launch {
             delay(PROFILE_DELAY_MS)
             if (_state.value.profile == null || _state.value.profile == ProfileState.Unavailable) _state.update { it.copy(profile = ProfileState.Loading) }
-            val measured = TrailElevation.profile(context, line)
-            val warnings = RouteWarnings.find(history.current, measured, streamCrossingsNear(pois, line))
+            val winter = RouteWarnings.avalancheSeasonNow()
+            val measured = TrailElevation.profile(context, line, slopes = winter)
+            val warnings = RouteWarnings.find(history.current, measured, streamCrossingsNear(pois, line), avalancheTerrain = winter)
             _state.update {
                 it.copy(profile = if (measured == null) ProfileState.Unavailable else ProfileState.Loaded(measured), cursor = null, warnings = warnings)
             }

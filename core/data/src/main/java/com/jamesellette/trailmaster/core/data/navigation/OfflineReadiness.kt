@@ -120,7 +120,7 @@ class OfflineReadiness @Inject constructor(
         val tier = entitlements.tier.value
         val shown = preferences.preferences.first().mapLayers.layers
             .filter { it.offlineAllowed && it.bands.isNotEmpty() && it.availableTo(tier) && !MapLayers.drawnOnPhone(it) && !it.isUserMap }
-            .map { it.id }
+            .map { MapLayers.downloadedAs(it.id) }
             .toSet()
         val layers = shown.ifEmpty { setOf(MapLayers.TOPO.id) }
         var started = 0

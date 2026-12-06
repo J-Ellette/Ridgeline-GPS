@@ -303,7 +303,8 @@ class RouteFollower @Inject constructor(
         val route = if (line.target.kind == FollowKind.ROUTE) routes.observeRoute(line.target.id.toLong()).first() else null
         val draft = route?.let { r -> RouteDrafts.of(r).let { if (line.target.reversed) it.reversed() else it } }?.takeIf { it.line.size >= 2 }
             ?: RouteDraft(listOf(points.first(), points.last()), listOf(PlannedLeg(RoutingMode.STRAIGHT_LINE, points, LegSource.ROUTED)))
-        val found = RouteWarnings.find(draft, measured, crossings)
+        // Avalanche terrain only where the profile carries slopes (measured in the snow season).
+        val found = RouteWarnings.find(draft, measured, crossings, avalancheTerrain = RouteWarnings.avalancheSeasonNow())
         // The saved route's line and the followed one can differ a little in length: scale onto the followed one.
         val scale = draft.lengthMeters.takeIf { it > 0 }?.let { length / it } ?: 1.0
         return found.map { it.copy(fromMeters = it.fromMeters * scale, toMeters = it.toMeters * scale) }

@@ -91,6 +91,11 @@ internal val MapLayer.ui: LayerUi
             R.string.attribution_outdoors_title, R.string.attribution_outdoors_body,
             "https://www.openstreetmap.org/copyright" to R.string.attribution_osm_link,
         )
+        MapLayers.WINTER.id -> LayerUi(
+            R.string.layer_winter_name, R.string.layer_winter_description, R.drawable.map_layer_preview_winter,
+            R.string.attribution_outdoors_title, R.string.attribution_outdoors_body,
+            "https://www.openstreetmap.org/copyright" to R.string.attribution_osm_link,
+        )
         MapLayers.TOPO.id -> LayerUi(
             R.string.layer_topo_name, R.string.layer_topo_description, R.drawable.map_layer_preview_usgs_topo,
             R.string.attribution_usgs_title, R.string.attribution_usgs_body,

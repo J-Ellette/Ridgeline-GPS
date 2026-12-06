@@ -328,6 +328,162 @@ layers:
         tolerance: 0.4
         buffer: 4
 
+  # --- Winter (Session 21C): drawn by the Winter map only ---------------------------------------
+  # Ski areas: their outline and name.
+  - id: winter_area
+    features:
+      - source: osm
+        geometry: polygon
+        min_size: 2
+        include_when:
+          landuse: winter_sports
+        min_zoom:
+          default_value: 10
+          overrides:
+            7: '${ feature.area("km2") >= 5.0 }'
+        attributes:
+          - *name
+
+  - id: winter_area_label
+    features:
+      - source: osm
+        geometry: polygon_point_on_surface
+        include_when:
+          __all__:
+            - landuse: winter_sports
+            - name: __any__
+        min_zoom:
+          default_value: 10
+          overrides:
+            8: '${ feature.area("km2") >= 2.0 }'
+        attributes:
+          - *name
+
+  # Runs and winter trails. type is the first winter use listed ("nordic;hike" is nordic); downhill
+  # runs drawn as areas (glades, bowls) come as polygons with area=true.
+  - id: piste
+    features:
+      - source: osm
+        geometry: line
+        include_when:
+          piste:type: __any__
+        exclude_when:
+          __any__:
+            - area: "yes"
+            - piste:type: [ice_skate, connection, ski_jump, "no"]
+            - piste:abandoned: "yes"
+        min_zoom:
+          default_value: 12
+          overrides:
+            11: { piste:type: ["downhill%", "nordic%"] }
+        attributes:
+          - key: type
+            value:
+              downhill: { piste:type: "downhill%" }
+              nordic: { piste:type: "nordic%" }
+              skitour: { piste:type: ["skitour%", backcountry, uphill] }
+              snowshoe: { piste:type: ["snowshoe%", "hike%"] }
+              sled: { piste:type: ["sled%", "sleigh%"] }
+              fatbike: { piste:type: "fatbike%" }
+              snow_park: { piste:type: snow_park }
+              other: otherwise
+          - key: difficulty
+            tag_value: piste:difficulty
+          - key: grooming
+            tag_value: piste:grooming
+          - key: lit
+            value: true
+            include_when:
+              __any__:
+                - piste:lit: "yes"
+                - lit: "yes"
+          - key: name
+            coalesce:
+              - tag_value: piste:name
+              - tag_value: name
+          - key: ref
+            coalesce:
+              - tag_value: piste:ref
+              - tag_value: ref
+      - source: osm
+        geometry: polygon
+        min_size: 1
+        include_when:
+          __all__:
+            - piste:type: "downhill%"
+            - area: "yes"
+        min_zoom: 12
+        attributes:
+          - key: area
+            value: true
+          - key: type
+            value: downhill
+          - key: difficulty
+            tag_value: piste:difficulty
+          - key: name
+            coalesce:
+              - tag_value: piste:name
+              - tag_value: name
+    tile_post_process:
+      merge_line_strings:
+        min_length: 0.5
+        tolerance: 0.4
+        buffer: 4
+
+  # Lifts. Not zip lines or goods lines.
+  - id: aerialway
+    features:
+      - source: osm
+        geometry: line
+        include_when:
+          aerialway: [cable_car, gondola, mixed_lift, chair_lift, drag_lift, t-bar, j-bar, platter, rope_tow, magic_carpet]
+        min_zoom: 11
+        attributes:
+          - key: class
+            value:
+              gondola: { aerialway: [cable_car, gondola, mixed_lift] }
+              chair_lift: { aerialway: chair_lift }
+              surface: otherwise
+          - *name
+
+  # Winter places: lift stations, warming huts, yurts, sno-parks and ski rental. Found by tag where OSM has
+  # one, else by name (warming huts and sno-parks have no tag of their own).
+  - id: winter_poi
+    features:
+      - &winter_poi
+        source: osm
+        geometry: point
+        include_when:
+          __any__:
+            - aerialway: station
+            - building: [yurt, ger]
+            - name: ["%Yurt%", "%yurt%", "%Warming Hut%", "%Warming hut%", "%warming hut%", "%Warming House%",
+                     "%Sno-Park%", "%Sno-park%", "%Sno Park%", "%SnoPark%", "%Snopark%"]
+            - shop: ski
+            - amenity: ski_rental
+        exclude_when:
+          __any__:
+            - access: [private, "no"]
+            - highway: __any__
+            - amenity: [restaurant, cafe, fast_food, bar]
+        min_zoom:
+          default_value: 14
+          overrides:
+            12: '${ feature.tags.has("name") }'
+        attributes:
+          - key: class
+            value:
+              lift_station: { aerialway: station }
+              sno_park: { name: ["%Sno-Park%", "%Sno-park%", "%Sno Park%", "%SnoPark%", "%Snopark%"] }
+              warming_hut: { name: ["%Warming Hut%", "%Warming hut%", "%warming hut%", "%Warming House%"] }
+              yurt: { building: [yurt, ger], name: ["%Yurt%", "%yurt%"] }
+              ski_rental: otherwise
+          - *name
+          - *ele
+      # Huts and car parks drawn as areas: at a point inside.
+      - <<: *winter_poi
+        geometry: polygon_point_on_surface
+
   # --- Points --------------------------------------------------------------------------------
   - id: poi
     features:

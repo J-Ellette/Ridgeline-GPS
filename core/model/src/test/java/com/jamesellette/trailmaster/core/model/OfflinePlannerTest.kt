@@ -87,6 +87,15 @@ class OfflinePlannerTest {
     }
 
     @Test
+    fun outdoorsAndWinterShareOneDownload() {
+        val both = OfflinePlanner.plan(spec(layers = setOf(MapLayers.OUTDOORS.id, MapLayers.WINTER.id), zooms = 10..16))
+        assertEquals(listOf(MapLayers.OUTDOORS.id, ELEVATION_SOURCE_ID), both.sources.map { it.layerId })
+        val winter = OfflinePlanner.plan(spec(layers = setOf(MapLayers.WINTER.id), zooms = 10..16))
+        assertEquals(listOf(MapLayers.WINTER.id, ELEVATION_SOURCE_ID), winter.sources.map { it.layerId })
+        assertEquals(both.tileCount, winter.tileCount)
+    }
+
+    @Test
     fun urlsMatchTheCount() {
         val s = spec(layers = setOf(MapLayers.TOPO.id, MapLayers.HILLSHADE.id), elevation = true, zooms = 11..13)
         val urls = OfflinePlanner.urls(s).toList()

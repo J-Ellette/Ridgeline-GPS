@@ -138,7 +138,7 @@ class OfflineDownloadWorker @AssistedInject constructor(
         regions.setCounts(regionId, tiles.doneCount(regionId), tiles.regionBytes(regionId))
         return when {
             remaining == 0 -> {
-                if (MapLayers.OUTDOORS.id in region.layerIds) {
+                if (region.layerIds.any(MapLayers::usesOutdoorsTiles)) {
                     regions.setMapVersion(regionId, withContext(Dispatchers.IO) { network.outdoorsMapVersion() })
                 }
                 regions.setStatus(regionId, DownloadStatus.COMPLETE, null, clock.instant())

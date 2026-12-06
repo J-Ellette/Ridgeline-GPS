@@ -66,6 +66,7 @@ internal object MapStyle {
     fun styleLayerIds(layer: MapLayer): List<String> = when {
         layer.geoJson -> listOf("${layer.id}-fill", "${layer.id}-line")
         layer.bands.isEmpty() -> listOf(TRAILS_CASING_LAYER, TRAILS_LAYER)
+        layer.id == MapLayers.WINTER.id -> OutdoorsStyle.layerIds(layer.id) + WinterStyle.layerIds(layer.id)
         layer.bands.first().vector -> OutdoorsStyle.layerIds(layer.id)
         else -> layer.bands.indices.flatMap { i -> (0 until layer.frames).map { f -> rasterId(layer, i, f) } }
     }
@@ -157,8 +158,13 @@ internal object MapStyle {
             add("""{ "id": "background", "type": "background", "paint": { "background-color": "$backgroundColor" } }""")
             layers.forEach { layer ->
                 if (layer.bands.firstOrNull()?.vector == true) {
-                    addAll(OutdoorsStyle.base(layer.id, "${layer.id}-0", DEM_SOURCE, CONTOUR_SOURCE, visibility(layer), palette))
-                    labelLayers += OutdoorsStyle.labels(layer.id, "${layer.id}-0", CONTOUR_SOURCE, visibility(layer), units, palette)
+                    val winter = layer.id == MapLayers.WINTER.id
+                    val p = if (winter) OutdoorsPalette.winter(palette) else palette
+                    addAll(OutdoorsStyle.base(layer.id, "${layer.id}-0", DEM_SOURCE, CONTOUR_SOURCE, visibility(layer), p))
+                    if (winter) addAll(WinterStyle.base(layer.id, "${layer.id}-0", visibility(layer), WinterStyle.colorsFor(p)))
+                    // Winter labels under the Outdoors ones, so place and peak names win where they collide.
+                    labelLayers += OutdoorsStyle.labels(layer.id, "${layer.id}-0", CONTOUR_SOURCE, visibility(layer), units, p)
+                    if (winter) labelLayers += WinterStyle.labels(layer.id, "${layer.id}-0", visibility(layer), p, WinterStyle.colorsFor(p))
                 } else if (layer.geoJson) {
                     addAll(areaLayers(layer, visibility(layer)))
                 } else if (layer.bands.isEmpty()) {

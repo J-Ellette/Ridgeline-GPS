@@ -54,6 +54,7 @@
     <string name="nav_hazard_faint">Faint path</string>
     <string name="nav_hazard_ford">Ford</string>
     <string name="nav_hazard_steep">Very steep stretch</string>
+    <string name="nav_hazard_avalanche_terrain">Avalanche terrain</string>
     <string name="nav_hazard_crossing">Stream crossing</string>
     <!-- Spoken: "Off route. The line is 250 feet to the northwest." -->
     <string name="nav_said_off_route">Off route. The line is %1$s to the %2$s.</string>

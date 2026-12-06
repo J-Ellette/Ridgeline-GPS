@@ -74,8 +74,8 @@ class NewDownloadViewModel @Inject constructor(
         // Start from the layers the map is showing, so the download looks like the map.
         viewModelScope.launch {
             val shown = preferences.preferences.first().mapLayers.layers
-                .filter { it in offerable }
-                .map { it.id }
+                .map { MapLayers.downloadedAs(it.id) }
+                .filter { id -> offerable.any { it.id == id } }
                 .toSet()
             if (shown.isNotEmpty()) _choices.update { it.copy(layerIds = shown) }
         }
@@ -112,7 +112,10 @@ class NewDownloadViewModel @Inject constructor(
         const val LOWEST_ZOOM = 6
         private const val MAX_NAME = 60
 
-        /** Tile layers that may be stored offline. Slope is shaded from elevation, so it's offered as part of that. */
-        val offerableLayers = MapLayers.all.filter { it.bands.isNotEmpty() && it.offlineAllowed && !MapLayers.drawnOnPhone(it) }
+        /**
+         * Tile layers that may be stored offline. Slope is shaded from elevation, so it's offered as part of that, and the
+         * Winter map shares the Outdoors tiles, so it comes with Outdoors.
+         */
+        val offerableLayers = MapLayers.all.filter { it.bands.isNotEmpty() && it.offlineAllowed && !MapLayers.drawnOnPhone(it) && it.id != MapLayers.WINTER.id }
     }
 }

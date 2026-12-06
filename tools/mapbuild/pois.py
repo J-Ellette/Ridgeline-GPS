@@ -10,6 +10,7 @@ long-distance trail), peaks and fire lookouts anywhere. Each POI keeps a few OSM
 detail sheet explains (seasonal, opening hours, fee, bear box, ...).
 """
 import json
+import re
 import sqlite3
 import time
 from pathlib import Path
@@ -45,6 +46,10 @@ NEAR_TRAIL_M = {
     "CONVENIENCE_STORE": 400,
     "RESTAURANT": 300,
     "PARK": 200,
+    # Winter places (Session 21C): few, and used from ski and snowshoe trails the state files don't hold.
+    "WARMING_HUT": None,
+    "YURT": None,
+    "SNO_PARK": None,
 }
 
 # Long-distance resupply (Sessions 17C and 17D): towns, lodging, post offices and groceries belong to the
@@ -57,8 +62,33 @@ PARKING_NEAR_END_M = 150
 NOT_HIKER_SHELTERS = {"public_transport", "picnic_shelter", "field_shelter", "parking", "changing_rooms"}
 
 
+# Winter places have no OSM tag of their own beyond building=yurt: they're found by name (Session 21C).
+SNO_PARK_NAME = re.compile(r"\bsno[- ]?park\b", re.I)
+WARMING_HUT_NAME = re.compile(r"\bwarming (hut|house|shelter|cabin)\b", re.I)
+YURT_NAME = re.compile(r"\byurts?\b", re.I)
+NOT_WINTER_PLACES = {"restaurant", "cafe", "fast_food", "bar", "pub"}
+
+
+def winter_category(t: dict) -> str | None:
+    """WARMING_HUT, YURT or SNO_PARK, or None. Restaurants and shops named for a yurt or hut, trails and ski
+    runs named for one, and private yurts (a building with no name or tourism tag: usually someone's home) aren't."""
+    if t.get("amenity") in NOT_WINTER_PLACES or t.get("shop") or t.get("highway") or t.get("piste:type") \
+            or t.get("access") in ("private", "no"):
+        return None
+    name = t.get("name", "")
+    if SNO_PARK_NAME.search(name) and t.get("amenity") in (None, "parking"):
+        return "SNO_PARK"
+    if WARMING_HUT_NAME.search(name):
+        return "WARMING_HUT"
+    if YURT_NAME.search(name) or (t.get("building") in ("yurt", "ger") and (name or t.get("tourism"))):
+        return "YURT"
+    return None
+
+
 def category(t: dict) -> str | None:
     """The app's PoiCategory for a feature's OSM tags, or None. Car parks are "PARKING" until proven trailheads."""
+    if winter := winter_category(t):
+        return winter
     amenity, tourism, natural = t.get("amenity"), t.get("tourism"), t.get("natural")
     highway, man_made, place = t.get("highway"), t.get("man_made"), t.get("place")
     if amenity in ("drinking_water", "water_point") or (man_made == "water_tap" and t.get("drinking_water") != "no") \
@@ -107,8 +137,12 @@ def category(t: dict) -> str | None:
     return None
 
 
+# Raised when the candidates change, so an older store is read again (v2: winter places, Session 21C).
+STORE_VERSION = 3
+
+
 def store_path(pbf: Path) -> Path:
-    return T.WORK / f"pois-{pbf.name.removesuffix('.osm.pbf')}.sqlite"
+    return T.WORK / f"pois-v{STORE_VERSION}-{pbf.name.removesuffix('.osm.pbf')}.sqlite"
 
 
 def extract(pbf: Path) -> Path:
@@ -124,7 +158,7 @@ def extract(pbf: Path) -> Path:
     con = duckdb.connect()
     con.execute(f"INSTALL spatial; LOAD spatial; SET memory_limit='6GB'; SET temp_directory='{tmp.as_posix()}'")
     src = f"ST_ReadOSM('{pbf.as_posix()}')"
-    wanted = """(
+    wanted = r"""(
         tags['amenity'] IN ('drinking_water', 'water_point', 'shelter', 'ranger_station', 'parking', 'toilets')
         OR tags['man_made'] IN ('water_tap', 'water_well', 'tower')
         OR tags['natural'] IN ('spring', 'peak', 'volcano')
@@ -136,7 +170,9 @@ def extract(pbf: Path) -> Path:
         OR tags['shop'] IN ('supermarket', 'grocery', 'greengrocer', 'convenience', 'general')
         OR tags['highway'] = 'bus_stop'
         OR (tags['public_transport'] = 'platform' AND tags['bus'] = 'yes')
-        OR tags['leisure'] = 'park')"""
+        OR tags['leisure'] = 'park'
+        OR tags['building'] IN ('yurt', 'ger')
+        OR regexp_matches(coalesce(tags['name'], ''), '(?i)\b(sno[- ]?park|warming (hut|house|shelter|cabin)|yurts?)\b'))"""
     T.log(f"Reading POIs from {pbf.name}")
     con.execute(f"CREATE TABLE pn AS SELECT id, tags, lon, lat FROM {src} WHERE kind = 'node' AND {wanted}")
     con.execute(f"CREATE TABLE pw AS SELECT id, tags, refs FROM {src} WHERE kind = 'way' AND {wanted}")
@@ -220,6 +256,7 @@ class Pois:
                 if not near(tree, i, limit):
                     continue
             kept.append((pid, cat, name, lon, lat, json.loads(tags)))
+        kept = drop_twins(kept, proj)
 
         # Elevation: OSM's ele tag where there is one, else the elevation tiles (zoom 13, as for trails).
         tagged = [_metres(k[5].get("ele")) for k in kept]
@@ -243,6 +280,28 @@ class Pois:
             })
         out.sort(key=lambda r: r["poi"])
         return out
+
+
+# A winter place mapped twice (a point and its building) within this distance, under one name, is kept once.
+TWIN_M = 200
+WINTER = {"WARMING_HUT", "YURT", "SNO_PARK"}
+
+
+def drop_twins(kept: list[tuple], proj) -> list[tuple]:
+    """[kept] without a second copy of a winter place: same category and name within TWIN_M (the point wins)."""
+    import shapely
+    out, seen = [], {}
+    # Points ("n...") first, so a hut's point is kept over its building.
+    for k in sorted(kept, key=lambda k: (k[0][0] != "n", k[0])):
+        pid, cat, name, lon, lat, _ = k
+        if cat in WINTER and name:
+            here = proj.geoms(shapely.points(np.array([[lon, lat]])))[0]
+            twins = seen.setdefault((cat, name.lower()), [])
+            if any(shapely.distance(here, o) <= TWIN_M for o in twins):
+                continue
+            twins.append(here)
+        out.append(k)
+    return out
 
 
 def _metres(value) -> float | None:

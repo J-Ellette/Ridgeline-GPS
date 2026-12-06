@@ -30,6 +30,8 @@
     <string name="map_layers_scale_aware">Switches to detailed data from zoom %1$d.</string>
     <string name="map_layer_locked">%1$s (Pro)</string>
     <string name="layer_outdoors_name">Outdoors</string>
+    <string name="layer_winter_name">Winter</string>
+    <string name="layer_winter_description">The Outdoors map for snow: ski runs by difficulty (lit runs glow), lifts, groomed and backcountry Nordic trails, skitour, snowshoe and sled routes, warming huts and yurts. Turns on slope angle and avalanche danger.</string>
     <string name="layer_outdoors_description">Ridgeline\'s own map: trails coloured by difficulty, peaks with elevations, water sources, campsites and public land.</string>
     <string name="layer_topo_name">Topo</string>
     <string name="layer_topo_description">USGS US Topo: contours, trails, streams and place names.</string>
@@ -199,6 +201,9 @@
     <string name="poi_restaurant">Restaurant or café</string>
     <string name="poi_bus_stop">Bus stop</string>
     <string name="poi_park">Park</string>
+    <string name="poi_warming_hut">Warming hut</string>
+    <string name="poi_yurt">Yurt</string>
+    <string name="poi_sno_park">Sno-park</string>
     <string name="poi_zoom_in">Zoom in to see water, campsites and shelters.</string>
     <string name="poi_note_unreliable">Water may be unreliable: springs and seasonal sources can run dry. Carry enough to reach the next one.</string>
     <string name="poi_note_treat">Filter or treat this water before drinking it.</string>
@@ -266,10 +271,12 @@
     <string name="warning_faint">Faint path, hard to follow</string>
     <string name="warning_ford">Ford: wade across</string>
     <string name="warning_steep">Very steep, up to %1$d%%</string>
+    <string name="warning_avalanche_terrain">Avalanche terrain: slopes up to %1$d°. Check the avalanche forecast.</string>
     <string name="warning_crossing">Stream crossing</string>
     <string name="poi_generate_hike">Loop from here</string>
     <string name="explore_route_at_mile">Mile %1$s</string>
     <string name="poi_group_around_town">Around town</string>
+    <string name="poi_group_winter">Winter</string>
     <!-- Session 20A: Start hike on trail and route pages -->
     <string name="start_hike">Start hike</string>
     <string name="start_hike_away_title">You\'re not at the start</string>

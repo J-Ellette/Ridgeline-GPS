@@ -23,8 +23,25 @@ class MapLayersTest {
                 assertTrue(band.url, band.minZoom <= band.maxZoom)
             }
         }
-        assertEquals(listOf(MapLayers.OUTDOORS, MapLayers.TOPO, MapLayers.AERIAL), MapLayers.bases)
+        assertEquals(listOf(MapLayers.OUTDOORS, MapLayers.WINTER, MapLayers.TOPO, MapLayers.AERIAL), MapLayers.bases)
         assertTrue(MapLayers.OUTDOORS.bands.single().vector)
+    }
+
+    @Test
+    fun theWinterMapIsTheOutdoorsTilesAndBringsSlopeAndAvalanche() {
+        // Same tiles: a downloaded Outdoors area shows the Winter map too.
+        assertEquals(MapLayers.OUTDOORS.bands, MapLayers.WINTER.bands)
+        assertTrue(MapLayers.usesOutdoorsTiles(MapLayers.WINTER.id))
+        assertEquals(MapLayers.OUTDOORS.id, MapLayers.downloadedAs(MapLayers.WINTER.id))
+        assertEquals(MapLayers.TOPO.id, MapLayers.downloadedAs(MapLayers.TOPO.id))
+        // Choosing Winter turns on slope and avalanche danger, with what was on already.
+        val winter = MapLayers.DEFAULT_SELECTION.withBase(MapLayers.WINTER.id)
+        assertEquals(setOf(MapLayers.TRAILS.id, MapLayers.SLOPE.id, MapLayers.AVALANCHE.id), winter.overlayIds)
+        // Turned off on the Winter map, they stay off when Winter is chosen again.
+        val off = winter.toggle(MapLayers.SLOPE.id)
+        assertEquals(off, off.withBase(MapLayers.WINTER.id))
+        // Leaving the Winter map leaves the overlays as they are.
+        assertEquals(winter.overlayIds, winter.withBase(MapLayers.TOPO.id).overlayIds)
     }
 
     @Test
@@ -85,7 +102,7 @@ class MapLayersTest {
             val base = userMap("user-base", LayerKind.BASE)
             val overlay = userMap("user-over", LayerKind.OVERLAY)
             MapLayers.setUserMaps(listOf(overlay, base))
-            assertEquals(listOf(MapLayers.OUTDOORS, MapLayers.TOPO, MapLayers.AERIAL, base), MapLayers.bases)
+            assertEquals(listOf(MapLayers.OUTDOORS, MapLayers.WINTER, MapLayers.TOPO, MapLayers.AERIAL, base), MapLayers.bases)
             // Over our overlays, under the trail lines (and the grid, on top of everything; Session 20B).
             assertEquals(listOf(overlay, MapLayers.TRAILS, MapLayers.GRID), MapLayers.overlays.takeLast(3))
             assertEquals(base, MapLayers.byId("user-base"))

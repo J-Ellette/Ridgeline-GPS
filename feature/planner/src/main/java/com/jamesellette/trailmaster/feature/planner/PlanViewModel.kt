@@ -177,13 +177,14 @@ class LibraryItemViewModel @Inject constructor(
         val line = _item.value?.lines?.maxByOrNull { it.size }?.takeIf { it.size >= 2 } ?: return run { _profile.value = ProfileState.Unavailable }
         _profile.value = ProfileState.Loading
         viewModelScope.launch {
-            val measured = TrailElevation.profile(context, line)
+            val winter = com.jamesellette.trailmaster.core.model.RouteWarnings.avalancheSeasonNow()
+            val measured = TrailElevation.profile(context, line, slopes = winter && kind == LibraryKind.ROUTE)
             _profile.value = if (measured == null) ProfileState.Unavailable else ProfileState.Loaded(measured)
             if (kind == LibraryKind.ROUTE) {
                 val route = routes.observeRoute(id).first()
                 _warnings.value = route?.let {
                     val draft = RouteDrafts.of(it)
-                    com.jamesellette.trailmaster.core.model.RouteWarnings.find(draft, measured, streamCrossingsNear(pois, draft.line))
+                    com.jamesellette.trailmaster.core.model.RouteWarnings.find(draft, measured, streamCrossingsNear(pois, draft.line), avalancheTerrain = winter)
                 }
                 measuredProfile = measured
                 refreshDays()

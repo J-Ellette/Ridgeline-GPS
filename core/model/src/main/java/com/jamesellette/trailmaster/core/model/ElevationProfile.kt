@@ -13,8 +13,11 @@ import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.tan
 
-/** One sample of a profile: how far along the line, where, and how high (metres). */
-data class ProfilePoint(val distanceMeters: Double, val point: GeoPoint, val elevationMeters: Double)
+/**
+ * One sample of a profile: how far along the line, where, and how high (metres). [slopeDegrees] is the
+ * steepest ground on or right beside the line there (Session 21C, for avalanche terrain), when measured.
+ */
+data class ProfilePoint(val distanceMeters: Double, val point: GeoPoint, val elevationMeters: Double, val slopeDegrees: Double? = null)
 
 /**
  * Elevation along a line, sampled at even spacing. Climb and descent use the trail pipeline's

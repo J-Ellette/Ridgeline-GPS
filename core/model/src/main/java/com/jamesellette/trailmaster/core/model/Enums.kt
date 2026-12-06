@@ -47,6 +47,11 @@ enum class PoiCategory {
     RESTAURANT,
     BUS_STOP,
     PARK,
+
+    // Winter places (Session 21C), found by name in OSM: warming huts, backcountry yurts and sno-parks.
+    WARMING_HUT,
+    YURT,
+    SNO_PARK,
 }
 
 enum class RoutingMode { SNAP_TO_TRAILS, SNAP_TO_ROADS, STRAIGHT_LINE }

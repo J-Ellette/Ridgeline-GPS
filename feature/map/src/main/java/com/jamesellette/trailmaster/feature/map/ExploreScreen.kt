@@ -245,7 +245,9 @@ fun ExploreScreen(
     var tappedFire by remember { mutableStateOf<String?>(null) }
     var tappedZone by remember { mutableStateOf<String?>(null) }
 
-    val difficultyHex = Difficulty.entries.associateWith { it.color.toHex() }
+    // On the Winter map, hiking trails take one colour of their own, so they never read as ski runs (Session 21C).
+    val winterMap = layers?.baseId == MapLayers.WINTER.id
+    val difficultyHex = Difficulty.entries.associateWith { if (winterMap) WinterStyle.HIKING_TRAIL else it.color.toHex() }
     LaunchedEffect(trails, style, difficultyHex) {
         if (style != null) controller.setTrailsGeoJson(trailsGeoJson(trails) { difficultyHex.getValue(it.difficulty) })
     }

@@ -100,4 +100,5 @@ private fun label(w: RouteWarning): String = when (w.hazard) {
     RouteHazard.FORD -> stringResource(R.string.warning_ford)
     RouteHazard.STEEP -> stringResource(R.string.warning_steep, (w.steepestPercent ?: 30.0).roundToInt())
     RouteHazard.STREAM_CROSSING -> stringResource(R.string.warning_crossing)
+    RouteHazard.AVALANCHE_TERRAIN -> stringResource(R.string.warning_avalanche_terrain, (w.steepestDegrees ?: 30.0).roundToInt())
 }

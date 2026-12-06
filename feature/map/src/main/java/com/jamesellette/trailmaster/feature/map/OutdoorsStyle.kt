@@ -88,10 +88,51 @@ internal data class OutdoorsPalette(
             waterPoi = "#0B5CA8", campPoi = "#1B5E20", trailheadPoi = "#9A2A00", otherPoi = "#222222", peakMark = "#3E2410",
         )
 
+        /**
+         * The Winter map (Session 21C): snow-white ground, cool blue relief, and summer trails muted so ski
+         * runs and winter trails stand out.
+         */
+        val WINTER_LIGHT = LIGHT.copy(
+            land = "#F8FAFC",
+            wood = "#D2DDD6", scrub = "#E3EAE6", grass = "#F4F7F9", rock = "#E6E9EE", ice = "#FFFFFF", wetland = "#E4EEF2", sand = "#F1F0EA",
+            residential = "#ECECEE", commercial = "#EEE9EA", industrial = "#EAE8EE", farmland = "#F4F6F7", greenUse = "#E6EEE8",
+            hillshadeShadow = "#2E3F5C", hillshadeHighlight = "#FFFFFF", hillshadeAccent = "#40537A", hillshadeStrength = 1.15,
+            contour = "#7F95AE", contourOpacity = 0.45, contourIndex = "#6A819C", contourIndexOpacity = 0.7, contourText = "#4F6582",
+            water = "#BFD9EE", waterLine = "#8DB8DD",
+            trailEasy = "#9A8F86", trailMountain = "#9A8F86", trailDemanding = "#9A8F86", trailAlpine = "#7D746D",
+            trailHaloOpacity = 0.4, trailWidth = 0.8, routeOpacity = 0.2,
+            trailText = "#6F655E",
+        )
+
+        val WINTER_DARK = DARK.copy(
+            land = "#1C2129",
+            wood = "#25302D", scrub = "#262E31", grass = "#222830", rock = "#2C3038", ice = "#3A4452", wetland = "#22303A", sand = "#2E2E2C",
+            hillshadeShadow = "#000000", hillshadeHighlight = "#6F7F99", hillshadeAccent = "#0A0E16",
+            contour = "#7F93AD", contourIndex = "#98ABC4", contourText = "#AFC2DA",
+            trailEasy = "#8E857D", trailMountain = "#8E857D", trailDemanding = "#8E857D", trailAlpine = "#A59C94",
+            trailHaloOpacity = 0.3, trailWidth = 0.8, routeOpacity = 0.2,
+            trailText = "#B5ABA2",
+        )
+
+        val WINTER_SUNLIGHT = WINTER_LIGHT.copy(
+            land = "#FFFFFF",
+            hillshadeStrength = 1.3,
+            contour = "#4F6A8A", contourOpacity = 0.7, contourIndex = "#344E6E", contourIndexOpacity = 0.95, contourText = "#1F3550",
+            trailEasy = "#6E645C", trailMountain = "#6E645C", trailDemanding = "#6E645C", trailAlpine = "#4A423C", trailWidth = 1.1,
+            text = "#000000", roadText = "#1A1A1A", trailText = "#3E3630", parkText = "#0E4A12", peakText = "#000000",
+        )
+
         fun of(dark: Boolean, highContrast: Boolean): OutdoorsPalette = when {
             highContrast && !dark -> SUNLIGHT
             dark -> DARK
             else -> LIGHT
+        }
+
+        /** The Winter map's look to go with [p], one of [LIGHT], [DARK] or [SUNLIGHT]. */
+        fun winter(p: OutdoorsPalette): OutdoorsPalette = when (p) {
+            DARK -> WINTER_DARK
+            SUNLIGHT -> WINTER_SUNLIGHT
+            else -> WINTER_LIGHT
         }
     }
 }

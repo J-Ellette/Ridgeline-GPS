@@ -159,7 +159,7 @@ object RegionCoverage {
 
     /** The region holds elevation: chosen, or brought in by slope or the Outdoors map (as [OfflinePlanner] does). */
     fun hasElevation(region: OfflineRegion): Boolean =
-        region.includeElevation || MapLayers.SLOPE.id in region.layerIds || MapLayers.OUTDOORS.id in region.layerIds
+        region.includeElevation || MapLayers.SLOPE.id in region.layerIds || region.layerIds.any(MapLayers::usesOutdoorsTiles)
 
     /** The region holds map tiles (any layer but the ones drawn on the phone). */
     fun hasMaps(region: OfflineRegion): Boolean = region.layerIds.any { id -> id != MapLayers.SLOPE.id && id != MapLayers.GRID.id }
