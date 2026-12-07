@@ -25,3 +25,7 @@ __pycache__/
 
 # Trail name suggestion review sheets (Session 22C): hikers' notes and photo links, not for the repo
 name-suggestions*.csv
+
+# Owner's working files for reviewing trail names (not for the repo)
+/unnamed-trails-*.csv
+/tools/mapbuild/names/unnamed-trails.csv
