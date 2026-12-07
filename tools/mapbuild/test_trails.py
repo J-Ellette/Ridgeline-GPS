@@ -5,7 +5,7 @@ import numpy as np
 import shapely
 
 from trails import (clip_to_parks, is_track_candidate, is_unnamed_candidate, keep_unnamed, pick_official_name,
-                    place_name, title_case, trail_name, walking_park)
+                    place_name, reviewed_names, title_case, trail_name, walking_park)
 
 
 class UnnamedTest(unittest.TestCase):
@@ -85,6 +85,31 @@ class UnnamedTest(unittest.TestCase):
         self.assertIsNone(place_name("B. L. I. P. Ii"))
         self.assertIsNone(place_name("Abbey, Benedictine"))
         self.assertIsNone(place_name(None))
+
+    def test_reviewed_names_by_trail_id(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "official_names.csv"
+            path.write_text("﻿trail_id,name,state\nu310900144,Two Rivers Trail ,OK\nk1,,OK\n", encoding="utf-8")
+            self.assertEqual({"u310900144": "Two Rivers Trail"}, reviewed_names(path))  # a blank name is skipped
+            self.assertEqual({}, reviewed_names(Path(d) / "none.csv"))
+
+
+class ReviewListTest(unittest.TestCase):
+    def test_tidy_and_problems(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).parent / "names"))
+        from make_official_names import problem, tidy
+        self.assertEqual("Corbett's Glen Trail", tidy("corbett's glen  Trail"))
+        self.assertEqual("Trail of the Cedars", tidy("trail of the cedars"))
+        self.assertEqual("", problem("Lake Creek Trail", "Tongass National Forest"))
+        self.assertEqual("a label, not a name", problem("Unmaintained Track", "Wekiwa Springs State Park"))
+        self.assertEqual("only the land's name", problem("Black Creek Park Trail", "Black Creek Park"))
+        self.assertEqual("only a park's name", problem("Forbes State Forest Trail", ""))
+        self.assertTrue(problem("Appalachian Trail", "").startswith("long-distance"))
+        self.assertTrue(problem("Falls Creek", "Bridger National Forest").startswith("no trail word"))
 
 
 if __name__ == "__main__":

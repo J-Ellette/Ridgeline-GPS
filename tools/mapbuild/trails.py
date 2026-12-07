@@ -108,6 +108,19 @@ def pick_official_name(names_at: list[set[str]], points: int) -> str | None:
     return title_case(name) if ok else None
 
 
+REVIEWED_NAMES = HERE / "official_names.csv"
+
+
+def reviewed_names(path: Path = REVIEWED_NAMES) -> dict[str, str]:
+    """Names for unnamed trails, by trail ID, checked by hand (official_names.csv, made by
+    names/make_official_names.py). Empty when there's no file."""
+    if not path.exists():
+        return {}
+    import csv
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        return {r["trail_id"]: r["name"].strip() for r in csv.DictReader(fh) if r.get("name", "").strip()}
+
+
 def title_case(name: str) -> str:
     """Names agencies keep in capitals ("DOCTOR PARK", Forest Service) as written on a sign; others unchanged."""
     if not name.isupper():
@@ -1025,6 +1038,8 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     dem.fetch(tiles)
 
     agency = AgencyTrails(name, proj)
+    names_checked = reviewed_names()
+    log(f"  {sum(1 for t in trails if t[0] in names_checked)} unnamed trails named from official_names.csv")
     wild = None
     if observations is not None:
         import wildlife
@@ -1063,9 +1078,14 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
             up, down = up + u, down + d
 
         fraction, agency_dogs = agency.match(parts)
-        official = agency.official_name(parts) if tags.get("unnamed") == "yes" and fraction > 0 else None
-        if official:
-            tname = official  # USGS National Digital Trails' name (public domain)
+        reviewed = names_checked.get(tid) if tags.get("unnamed") == "yes" else None
+        official = None
+        if reviewed:
+            tname = reviewed  # checked by hand (official_names.csv)
+        else:
+            official = agency.official_name(parts) if tags.get("unnamed") == "yes" and fraction > 0 else None
+            if official:
+                tname = official  # USGS National Digital Trails' name (public domain)
         manager = land.manager(parts)
         verified = fraction >= VERIFIED_FRACTION
         dog = tags.get("dog")
@@ -1097,7 +1117,9 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
             "agency_match": round(fraction, 2),
             "sources": ["osm"] + (["usgs-ndt"] if fraction > 0 else []),
         }
-        if official:
+        if reviewed:
+            rec["name_source"] = "reviewed"  # unnamed in OSM; named from official_names.csv
+        elif official:
             rec["name_source"] = "usgs-ndt"  # unnamed in OSM; named from the agency's trail data
         elif tags.get("unnamed") == "yes":
             rec["unnamed"] = True  # no name in OSM yet: "Name this trail" (Session 23)
