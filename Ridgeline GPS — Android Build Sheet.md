@@ -20,7 +20,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 
 ## Progress
 
-**Phone testing:** after each session, James installed and tested that session's debug APK (`dist\session-…-debug.apk`) on his phone. "Emulator-verified" in a row means it was checked on the emulator too, before the phone test.
+**Phone testing:** after each session, James installed and tested that session's debug APK (`dist\session-…-debug.apk`) on a real phone. "Emulator-verified" in a row means it was checked on the emulator too, before the phone test.
 
 | Session | Status | Notes |
 | --- | --- | --- |
