@@ -92,6 +92,7 @@ const val RECENTER_BUTTON_TAG = "map:recenter"
 const val ATTRIBUTION_BUTTON_TAG = "map:attribution"
 const val LAYERS_BUTTON_TAG = "map:layers"
 const val OPEN_3D_BUTTON_TAG = "map:3d"
+const val FIRST_AID_BUTTON_TAG = "map:first-aid"
 const val AREA_FRAME_TAG = "map:area:frame"
 const val AREA_CONTINUE_TAG = "map:area:continue"
 
@@ -126,6 +127,8 @@ fun ExploreScreen(
     onOpenRoute: (String) -> Unit,
     /** A "mile 702" search result: the route's page at that trail mile (Session 17C). */
     onOpenRouteAtMile: (String, Double) -> Unit = { id, _ -> onOpenRoute(id) },
+    /** First aid (Session 23B): emergency number, position, nearest help and guides. */
+    onOpenFirstAid: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
     hazards: HazardsViewModel = hiltViewModel(),
@@ -472,6 +475,14 @@ fun ExploreScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Spacing.m),
                 ) {
+                    SmallFloatingActionButton(
+                        onClick = onOpenFirstAid,
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.testTag(FIRST_AID_BUTTON_TAG),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_first_aid), contentDescription = stringResource(R.string.map_first_aid))
+                    }
                     SmallFloatingActionButton(
                         onClick = { showLayers = true },
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,

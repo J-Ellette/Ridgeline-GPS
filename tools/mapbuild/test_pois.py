@@ -20,6 +20,18 @@ class WinterPlacesTest(unittest.TestCase):
         self.assertIsNone(category({"name": "Yurt Loop", "highway": "path"}))
         self.assertIsNone(category({"building": "yurt"}))  # no name or tourism tag: usually someone's home
         self.assertIsNone(category({"name": "Snoqualmie Park"}))
+
+    def test_help_in_an_emergency(self):
+        self.assertEqual("HOSPITAL", category({"amenity": "hospital", "name": "Hillcrest Hospital"}))
+        self.assertEqual("HOSPITAL", category({"healthcare": "hospital", "emergency": "yes"}))
+        self.assertIsNone(category({"amenity": "hospital", "emergency": "no", "name": "Rehab Center"}))
+        self.assertEqual("URGENT_CARE", category({"amenity": "clinic", "name": "Cleveland Urgent Care"}))
+        self.assertEqual("URGENT_CARE", category({"healthcare": "clinic", "healthcare:speciality": "urgent_care"}))
+        self.assertEqual("URGENT_CARE", category({"amenity": "doctors", "urgent_care": "yes"}))
+        self.assertIsNone(category({"amenity": "clinic", "name": "Family Dental"}))
+        self.assertEqual("RESCUE_BASE", category({"emergency": "mountain_rescue", "name": "Alpine Rescue Team"}))
+        self.assertEqual("RESCUE_BASE", category({"emergency": "ambulance_station", "name": "County Search and Rescue"}))
+        self.assertIsNone(category({"name": "Search and Rescue Dog Park", "leisure": "dog_park"}))
         self.assertIsNone(category({"name": "Private Yurt", "access": "private"}))
         self.assertEqual("SHELTER", category({"amenity": "shelter"}))  # an ordinary shelter is still one
         # Bear Valley's Nordic trail to its hut, and San Francisco's café named Warming Hut.

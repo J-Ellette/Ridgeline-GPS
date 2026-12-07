@@ -165,4 +165,5 @@
     <string name="record_pressure_steady">Steady</string>
     <string name="record_pressure_falling">Falling</string>
     <string name="record_pressure_falling_fast">Falling fast</string>
+    <string name="record_first_aid">First aid</string>
 </resources>

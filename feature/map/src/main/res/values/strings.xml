@@ -563,4 +563,11 @@
     <string name="hazard_take_down_body">It disappears from the map for everyone.</string>
     <string name="hazard_disclaimer">Reported by hikers, not checked by Ridgeline GPS or the land manager. Conditions change: use your own judgment.</string>
     <string name="hazard_along">%1$s along · reported %2$s</string>
+
+    <!-- Session 23B: help in an emergency -->
+    <string name="poi_group_emergency">Emergency</string>
+    <string name="poi_hospital">Hospital</string>
+    <string name="poi_urgent_care">Urgent care</string>
+    <string name="poi_rescue_base">Search and rescue</string>
+    <string name="map_first_aid">First aid</string>
 </resources>

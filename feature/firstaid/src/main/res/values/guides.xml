@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  First aid guides (Session 23B). Written for Ridgeline GPS from widely taught lay first aid; not copied from
+  any course or manual. DRAFT: must be reviewed by a qualified medical professional before release (see the
+  build sheet). Each guide: a title, "call for help if", "what to do" and "don't".
+-->
+<resources>
+
+    <!-- Check first -->
+    <string name="fa_check_title">Check first</string>
+    <string name="fa_check_summary">What to do first for anyone hurt or ill</string>
+    <string-array name="fa_check_call">
+        <item>They don\'t respond, or aren\'t breathing normally</item>
+        <item>There\'s heavy bleeding, a head, neck or back injury, or a broken bone you can\'t splint</item>
+        <item>You\'re unsure: call, and say where you are (the coordinates are on this screen)</item>
+    </string-array>
+    <string-array name="fa_check_steps">
+        <item>Make sure it\'s safe for you: rockfall, water, traffic, lightning, an animal. Don\'t become a second patient.</item>
+        <item>Tap their shoulder and ask loudly, \"Are you OK?\"</item>
+        <item>Call for help, or send someone with the coordinates. If you\'re alone with someone not breathing, call first, then start CPR.</item>
+        <item>Look, listen and feel for normal breathing for up to 10 seconds. Not breathing, or only gasping: start CPR.</item>
+        <item>Stop heavy bleeding next: press hard on the wound.</item>
+        <item>If they\'re breathing but not awake, roll them onto their side (the recovery position) so they don\'t choke, unless you suspect a neck or back injury.</item>
+        <item>Keep them warm and off cold ground, even in summer.</item>
+        <item>Ask what happened, where it hurts, about allergies, medicines and conditions. Check from head to toe.</item>
+        <item>Write down times and changes. Stay with them and keep checking breathing.</item>
+    </string-array>
+    <string-array name="fa_check_dont">
+        <item>Don\'t move someone who may have a neck or back injury unless they\'re in danger where they are.</item>
+        <item>Don\'t give food or drink to someone who isn\'t fully awake.</item>
+    </string-array>
+
+    <!-- CPR -->
+    <string name="fa_cpr_title">CPR</string>
+    <string name="fa_cpr_summary">Not responding and not breathing normally</string>
+    <string-array name="fa_cpr_call">
+        <item>Always: call, or have someone call, before or while you start. Ask them to bring a defibrillator (AED) if there is one.</item>
+    </string-array>
+    <string-array name="fa_cpr_steps">
+        <item>Lay them on their back on a firm surface.</item>
+        <item>Put the heel of one hand in the center of the chest, the other hand on top, arms straight.</item>
+        <item>Push hard and fast: about 2 inches (5 cm) deep, 100 to 120 times a minute, the beat of \"Stayin\' Alive\". Let the chest come all the way back up each time.</item>
+        <item>If you\'re trained and willing, give 2 rescue breaths after every 30 pushes. If not, keep pushing without breaks (hands-only CPR).</item>
+        <item>If an AED arrives, turn it on and follow its voice.</item>
+        <item>Keep going until they start breathing, help takes over, or you\'re too exhausted to go on. Swap with someone every 2 minutes if you can.</item>
+        <item>Children: push about 2 inches (5 cm) with one or two hands. Babies: two fingers, about 1.5 inches (4 cm).</item>
+    </string-array>
+    <string-array name="fa_cpr_dont">
+        <item>Don\'t stop to check for a pulse; pause only if they wake or breathe normally.</item>
+    </string-array>
+
+    <!-- Choking -->
+    <string name="fa_choking_title">Choking</string>
+    <string name="fa_choking_summary">Can\'t breathe, speak or cough</string>
+    <string-array name="fa_choking_call">
+        <item>They can\'t breathe or speak, or become unresponsive</item>
+        <item>Afterwards, if they had abdominal thrusts: they need to be checked by a doctor</item>
+    </string-array>
+    <string-array name="fa_choking_steps">
+        <item>If they can cough or speak, encourage them to keep coughing.</item>
+        <item>If they can\'t: stand behind them, lean them forward and give up to 5 firm blows between the shoulder blades with the heel of your hand.</item>
+        <item>Then give up to 5 abdominal thrusts: a fist just above the navel, your other hand over it, pull sharply in and up.</item>
+        <item>Keep alternating 5 back blows and 5 thrusts until the object comes out or they become unresponsive.</item>
+        <item>If they become unresponsive: lower them to the ground, call for help and start CPR. Look in the mouth before breaths and remove the object only if you can see it.</item>
+        <item>Pregnant or very large person: push on the middle of the chest instead of the abdomen.</item>
+        <item>Babies under 1: back blows face down along your forearm, then chest pushes with two fingers.</item>
+    </string-array>
+    <string-array name="fa_choking_dont">
+        <item>Don\'t sweep the mouth blindly with your fingers.</item>
+        <item>Never give abdominal thrusts to a baby.</item>
+    </string-array>
+
+    <!-- Bleeding -->
+    <string name="fa_bleeding_title">Severe bleeding</string>
+    <string name="fa_bleeding_summary">Spurting, pooling or soaking through</string>
+    <string-array name="fa_bleeding_call">
+        <item>Bleeding is spurting, won\'t stop, or soaks through dressings</item>
+        <item>They\'re pale, cold, sweaty, confused or faint (shock)</item>
+    </string-array>
+    <string-array name="fa_bleeding_steps">
+        <item>Wear gloves or put a plastic bag over your hand if you can, but don\'t delay.</item>
+        <item>Press hard and directly on the wound with a cloth or dressing, and keep pressing. Use your body weight.</item>
+        <item>If blood soaks through, add more cloth on top and keep pressing. Don\'t lift it to look.</item>
+        <item>For a deep wound, pack cloth into it and press.</item>
+        <item>On an arm or leg, if pressing doesn\'t stop life-threatening bleeding, use a tourniquet 2 to 3 inches (5 to 8 cm) above the wound, not on a joint. Tighten until the bleeding stops and write down the time.</item>
+        <item>Once it stops, bandage firmly. Lay them down and keep them warm.</item>
+    </string-array>
+    <string-array name="fa_bleeding_dont">
+        <item>Don\'t loosen or remove a tourniquet once it\'s on.</item>
+        <item>Don\'t pull out anything stuck in the wound: pad around it.</item>
+    </string-array>
+
+    <!-- Fractures and sprains -->
+    <string name="fa_fracture_title">Fractures and sprains</string>
+    <string name="fa_fracture_summary">Pain, swelling, a bad shape or can\'t bear weight</string>
+    <string-array name="fa_fracture_call">
+        <item>The limb is bent wrong, or bone shows through the skin</item>
+        <item>Below the injury is numb, cold, pale or blue</item>
+        <item>A possible head, neck, back, hip or thigh injury</item>
+        <item>They can\'t walk out</item>
+    </string-array>
+    <string-array name="fa_fracture_steps">
+        <item>Keep the injured part still, in the position you found it.</item>
+        <item>Check fingers or toes beyond the injury: warmth, color, feeling and movement.</item>
+        <item>Splint it with padding: trekking poles, sticks, a rolled sleeping pad or a jacket. Include the joint above and below.</item>
+        <item>Check fingers or toes again after splinting; loosen it if they go numb, cold or pale.</item>
+        <item>An open wound over a break: cover it with a clean dressing.</item>
+        <item>Sprains: rest it, cool it for 20 minutes at a time (cold water or snow wrapped in cloth), wrap it snugly but not tight, and raise it.</item>
+    </string-array>
+    <string-array name="fa_fracture_dont">
+        <item>Don\'t try to straighten a badly bent limb or push a bone back in.</item>
+        <item>Don\'t put ice or snow directly on skin.</item>
+    </string-array>
+
+    <!-- Burns -->
+    <string name="fa_burns_title">Burns</string>
+    <string name="fa_burns_summary">From a stove, campfire, hot water or the sun</string>
+    <string-array name="fa_burns_call">
+        <item>The burn is bigger than their palm, or deep (white, leathery or charred)</item>
+        <item>It\'s on the face, hands, feet, groin or a joint</item>
+        <item>It\'s electrical or chemical, or they breathed in smoke or hot air</item>
+        <item>A child or older person is burned</item>
+    </string-array>
+    <string-array name="fa_burns_steps">
+        <item>Cool it with cool, clean water (not ice) for 20 minutes, as soon as you can.</item>
+        <item>Take off rings, watches and tight things near it before it swells. Leave clothing that\'s stuck.</item>
+        <item>Cover loosely with a clean, non-fluffy dressing or plastic wrap.</item>
+        <item>Keep the rest of them warm while you cool the burn.</item>
+    </string-array>
+    <string-array name="fa_burns_dont">
+        <item>Don\'t use ice, butter, oil or creams.</item>
+        <item>Don\'t pop blisters.</item>
+    </string-array>
+
+    <!-- Hypothermia -->
+    <string name="fa_cold_title">Hypothermia</string>
+    <string name="fa_cold_summary">Too cold: shivering, stumbling, confused</string>
+    <string-array name="fa_cold_call">
+        <item>They\'re confused, very drowsy or unresponsive</item>
+        <item>They\'re cold but have stopped shivering</item>
+    </string-array>
+    <string-array name="fa_cold_steps">
+        <item>Watch for the \"umbles\": they stumble, mumble, fumble and grumble.</item>
+        <item>Get them out of the wind and wet, into shelter.</item>
+        <item>Replace wet clothes with dry ones. Insulate them from the ground.</item>
+        <item>Wrap them in a sleeping bag or blankets, with a waterproof layer outside, and cover the head and neck.</item>
+        <item>If they\'re alert and can swallow, give warm sweet drinks and food.</item>
+        <item>Put warm water bottles or heat packs, wrapped in cloth, on the chest, armpits and neck.</item>
+        <item>Handle someone severely cold gently and keep them lying down.</item>
+    </string-array>
+    <string-array name="fa_cold_dont">
+        <item>Don\'t rub their arms and legs, and don\'t give alcohol.</item>
+        <item>Don\'t put heat packs straight on skin.</item>
+    </string-array>
+
+    <!-- Heat -->
+    <string name="fa_heat_title">Heat illness</string>
+    <string name="fa_heat_summary">Heat exhaustion and heat stroke</string>
+    <string-array name="fa_heat_call">
+        <item>Heat stroke: confused, odd behavior, collapse or seizure, with hot skin. This is an emergency.</item>
+        <item>Heat exhaustion that isn\'t better after 30 minutes of cooling</item>
+    </string-array>
+    <string-array name="fa_heat_steps">
+        <item>Heat exhaustion (heavy sweating, weakness, dizziness, headache, nausea, cramps): move to shade, lie down, loosen clothing.</item>
+        <item>Cool them: wet their skin and fan them. If they\'re alert, give sips of water or an electrolyte drink.</item>
+        <item>Heat stroke: call for help and cool them fast. Soak them with water, cover with wet cloths and fan, put cold packs on the neck, armpits and groin.</item>
+        <item>If safe and you can hold them, sitting them in a cool stream or lake cools fastest. Stay with them.</item>
+    </string-array>
+    <string-array name="fa_heat_dont">
+        <item>Don\'t give drinks to someone confused or not fully awake.</item>
+    </string-array>
+
+    <!-- Altitude -->
+    <string name="fa_altitude_title">Altitude sickness</string>
+    <string name="fa_altitude_summary">Above about 8,000 ft (2,500 m)</string>
+    <string-array name="fa_altitude_call">
+        <item>Confusion, stumbling (can\'t walk heel to toe in a straight line) or extreme drowsiness</item>
+        <item>Breathless at rest, a wet cough or crackly breathing</item>
+    </string-array>
+    <string-array name="fa_altitude_steps">
+        <item>Mild (headache with nausea, tiredness, dizziness or poor sleep): stop going up. Rest, drink water, take a pain reliever.</item>
+        <item>If it isn\'t better in a day, or gets worse, go down.</item>
+        <item>Danger signs (above): go down now, at least 1,000 to 3,000 ft (300 to 1,000 m), and get help. Give oxygen if you have it.</item>
+        <item>Never leave them alone.</item>
+    </string-array>
+    <string-array name="fa_altitude_dont">
+        <item>Don\'t go higher with symptoms.</item>
+    </string-array>
+
+    <!-- Allergic reactions -->
+    <string name="fa_allergy_title">Allergic reaction</string>
+    <string name="fa_allergy_summary">From stings, food or plants; anaphylaxis</string>
+    <string-array name="fa_allergy_call">
+        <item>Trouble breathing, wheezing, a tight throat or hoarse voice</item>
+        <item>Swelling of the lips, tongue or face</item>
+        <item>Dizziness or fainting, or hives all over</item>
+        <item>Anyone who used an epinephrine injector, even if they feel better</item>
+    </string-array>
+    <string-array name="fa_allergy_steps">
+        <item>Mild (an itchy rash or hives in one area): an antihistamine if they have one. Watch them closely.</item>
+        <item>Severe (any sign above): help them use their epinephrine auto-injector in the outer thigh, through clothing if needed, as the device says. Note the time.</item>
+        <item>Lay them down with legs raised. If breathing is hard, let them sit up.</item>
+        <item>If they\'re no better after 5 to 15 minutes and there\'s a second injector, use it.</item>
+        <item>Symptoms can come back hours later: they need medical care.</item>
+    </string-array>
+    <string-array name="fa_allergy_dont">
+        <item>Don\'t make them stand or walk.</item>
+    </string-array>
+
+    <!-- Snake bites -->
+    <string name="fa_snake_title">Snake bite</string>
+    <string name="fa_snake_summary">Any bite from a snake you can\'t be sure is harmless</string>
+    <string-array name="fa_snake_call">
+        <item>Every bite from a venomous or unknown snake</item>
+    </string-array>
+    <string-array name="fa_snake_steps">
+        <item>Move away from the snake. A photo from a safe distance helps, but don\'t try to catch or kill it.</item>
+        <item>Keep them calm and still. Keep the bitten limb still, at about heart level; splint it if you can.</item>
+        <item>Take off rings, watches and tight things before it swells.</item>
+        <item>Mark the edge of the swelling with a pen and the time, every 15 to 30 minutes.</item>
+        <item>Walk out slowly only if help can\'t reach you.</item>
+    </string-array>
+    <string-array name="fa_snake_dont">
+        <item>Don\'t cut the bite, suck it or use a suction device.</item>
+        <item>Don\'t use a tourniquet, ice or alcohol.</item>
+    </string-array>
+
+    <!-- Low blood sugar -->
+    <string name="fa_sugar_title">Low blood sugar</string>
+    <string name="fa_sugar_summary">Diabetes, or not eating on a long day</string>
+    <string-array name="fa_sugar_call">
+        <item>They can\'t swallow safely, become unresponsive or have a seizure</item>
+        <item>They don\'t improve after two doses of sugar</item>
+    </string-array>
+    <string-array name="fa_sugar_steps">
+        <item>Signs: shaky, sweaty, pale, hungry, irritable, confused, or acting drunk.</item>
+        <item>If they can swallow safely, give fast sugar: glucose tablets or gel, half a cup (120 mL) of juice or regular soda, a tablespoon of sugar or honey, or sweets.</item>
+        <item>Wait 15 minutes. If they\'re no better, give the same again.</item>
+        <item>Once better, give a snack with starch and protein.</item>
+        <item>If they become unresponsive: roll them onto their side and call for help. Use their glucagon if they carry it and you know how.</item>
+    </string-array>
+    <string-array name="fa_sugar_dont">
+        <item>Don\'t put food or drink in the mouth of someone who isn\'t fully awake.</item>
+    </string-array>
+
+    <!-- Seizures -->
+    <string name="fa_seizure_title">Seizure</string>
+    <string name="fa_seizure_summary">Shaking, stiffening or staring and not responding</string>
+    <string-array name="fa_seizure_call">
+        <item>It lasts more than 5 minutes, or another one follows</item>
+        <item>It\'s their first seizure, or they\'re hurt, pregnant, diabetic or in water</item>
+        <item>They don\'t wake up or breathe normally afterwards</item>
+    </string-array>
+    <string-array name="fa_seizure_steps">
+        <item>Note the time it starts.</item>
+        <item>Move hard and sharp things away, and put something soft under their head.</item>
+        <item>Loosen anything tight around the neck.</item>
+        <item>When the shaking stops, roll them onto their side and check their breathing.</item>
+        <item>Stay with them and talk calmly: they may be confused for a while.</item>
+    </string-array>
+    <string-array name="fa_seizure_dont">
+        <item>Don\'t hold them down.</item>
+        <item>Don\'t put anything in their mouth.</item>
+    </string-array>
+</resources>

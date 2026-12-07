@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="first_aid_title">First aid</string>
+    <string name="first_aid_back">Back</string>
+    <string name="first_aid_draft">Draft: these guides haven\'t been reviewed by a medical professional yet. Not for release.</string>
+    <string name="first_aid_call">Call %1$s</string>
+    <string name="first_aid_where">Where you are</string>
+    <string name="first_aid_no_fix">Finding your position… Allow location and step into the open for a GPS fix. GPS works without signal.</string>
+    <string name="first_aid_accuracy">Within %1$s</string>
+    <string name="first_aid_elevation">Elevation %1$s</string>
+    <string name="first_aid_fix_age">%1$d min ago</string>
+    <string name="first_aid_copy">Copy</string>
+    <string name="first_aid_share">Share</string>
+    <string name="first_aid_share_text">I need help. My position: %1$s (%2$s) %3$s</string>
+    <string name="first_aid_nearest">Nearest help</string>
+    <string name="first_aid_searching">Looking in the trail files on this phone…</string>
+    <string name="first_aid_none_near">No hospitals, urgent care, ranger stations or rescue bases within about 110 km in the trail files on this phone.</string>
+    <string name="first_aid_nearest_note">Straight-line distances from OpenStreetMap. Opening hours and services aren\'t known: call ahead if you can.</string>
+    <string name="first_aid_help_line">%1$s · %2$s away</string>
+    <string name="first_aid_directions">Directions</string>
+    <string name="first_aid_call_place">Call %1$s</string>
+    <string name="first_aid_guides">Guides</string>
+    <string name="first_aid_call_if">Call for help if</string>
+    <string name="first_aid_steps">What to do</string>
+    <string name="first_aid_dont">Don\'t</string>
+    <string name="first_aid_notice">These guides are reminders, not a substitute for first aid training or for a doctor\'s advice. In an emergency, call for help first.</string>
+    <string name="first_aid_open">First aid</string>
+</resources>

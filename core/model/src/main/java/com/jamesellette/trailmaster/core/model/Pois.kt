@@ -25,6 +25,9 @@ enum class PoiGroup(val categories: Set<PoiCategory>) {
 
     /** Warming huts, yurts and sno-parks (Session 21C). */
     WINTER(setOf(PoiCategory.WARMING_HUT, PoiCategory.YURT, PoiCategory.SNO_PARK)),
+
+    /** Hospitals, urgent care and search-and-rescue bases (Session 23B); also listed on the First aid screen. */
+    EMERGENCY(setOf(PoiCategory.HOSPITAL, PoiCategory.URGENT_CARE, PoiCategory.RESCUE_BASE)),
     ;
 
     companion object {

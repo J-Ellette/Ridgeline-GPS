@@ -42,6 +42,7 @@ object PoiIcons {
         PoiGroup.TOWNS -> 0xFFAD1457.toInt()
         PoiGroup.AROUND_TOWN -> 0xFF5D4037.toInt()
         PoiGroup.WINTER -> 0xFF1565C0.toInt()
+        PoiGroup.EMERGENCY -> 0xFFC62828.toInt()
     }
 
     fun group(category: PoiCategory): PoiGroup = PoiGroup.entries.first { category in it.categories }
@@ -133,6 +134,13 @@ object PoiIcons {
                 letters(c, "P", 11f)
                 c.drawLine(7f, 18.2f, 17f, 18.2f, line)
             }
+            // Help in an emergency (Session 23B), on red: a cross, "UC" and "SAR".
+            PoiCategory.HOSPITAL -> {
+                c.drawRect(10.2f, 6f, 13.8f, 18f, white)
+                c.drawRect(6f, 10.2f, 18f, 13.8f, white)
+            }
+            PoiCategory.URGENT_CARE -> letters(c, "UC", 8.5f)
+            PoiCategory.RESCUE_BASE -> letters(c, "SAR", 6.5f)
         }
     }
 

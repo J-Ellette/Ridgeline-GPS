@@ -124,6 +124,7 @@ fun TrailMasterApp(
                     onOpenTrail = { navController.navigate(TrailRoute(it)) },
                     onOpenRoute = { navController.navigate(RoutePageRoute(it)) },
                     onOpenRouteAtMile = { id, mile -> navController.navigate(RoutePageRoute(id, mile)) },
+                    onOpenFirstAid = { navController.navigate(FirstAidRoute) },
                 )
             }
             composable<GenerateHikeRoute> {
@@ -224,6 +225,7 @@ fun TrailMasterApp(
                 RecordScreen(
                     onOpenRecording = { id -> navController.navigate(LibraryItemRoute("RECORDING", id)) },
                     onOpenCompass = { navController.navigate(CompassRoute) },
+                    onOpenFirstAid = { navController.navigate(FirstAidRoute) },
                     startRequested = startRecord || startHike,
                     onStartHandled = {
                         startHike = false
@@ -232,6 +234,7 @@ fun TrailMasterApp(
                 )
             }
             composable<CompassRoute> { CompassScreen(onBack = { navController.popBackStack() }) }
+            composable<FirstAidRoute> { com.jamesellette.trailmaster.feature.firstaid.FirstAidScreen(onBack = { navController.popBackStack() }) }
             composable<OfflineRoute> {
                 OfflineScreen(
                     onPickArea = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },

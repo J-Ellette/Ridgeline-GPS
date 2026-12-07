@@ -24,6 +24,8 @@ DETAIL_TAGS = (
     "description", "opening_hours", "seasonal", "fee", "drinking_water", "intermittent", "backcountry",
     "reservation", "capacity", "bear_box", "food_storage", "shelter_type", "operator", "access",
     "toilets:disposal", "fireplace", "website", "wikipedia", "ele",
+    # Help in an emergency (Session 23B): how to call, and whether a hospital takes emergencies.
+    "phone", "contact:phone", "emergency:phone", "emergency",
 )
 
 # How far from a trail each kind is kept, in metres (None: anywhere in the state).
@@ -50,6 +52,10 @@ NEAR_TRAIL_M = {
     "WARMING_HUT": None,
     "YURT": None,
     "SNO_PARK": None,
+    # Help in an emergency (Session 23B): wherever they are, so the nearest is always on the phone.
+    "HOSPITAL": None,
+    "URGENT_CARE": None,
+    "RESCUE_BASE": None,
 }
 
 # Long-distance resupply (Sessions 17C and 17D): towns, lodging, post offices and groceries belong to the
@@ -85,8 +91,28 @@ def winter_category(t: dict) -> str | None:
     return None
 
 
+URGENT_CARE_NAME = re.compile(r"\b(urgent|immediate|walk[- ]in|express) ?care\b", re.I)
+RESCUE_NAME = re.compile(r"\b(search (and|&) rescue|mountain rescue|SAR (team|base|unit))\b", re.I)
+
+
+def emergency_category(t: dict) -> str | None:
+    """HOSPITAL (one that takes emergencies, or doesn't say), URGENT_CARE or RESCUE_BASE (Session 23B), or None."""
+    amenity, healthcare = t.get("amenity"), t.get("healthcare")
+    if (amenity == "hospital" or healthcare == "hospital") and t.get("emergency") != "no":
+        return "HOSPITAL"
+    if (amenity in ("clinic", "doctors") or healthcare in ("clinic", "doctor")) and (
+            t.get("urgent_care") == "yes" or "urgent" in t.get("healthcare:speciality", "")
+            or URGENT_CARE_NAME.search(t.get("name", ""))):
+        return "URGENT_CARE"
+    if t.get("emergency") == "mountain_rescue" or (t.get("emergency") and RESCUE_NAME.search(t.get("name", ""))):
+        return "RESCUE_BASE"
+    return None
+
+
 def category(t: dict) -> str | None:
     """The app's PoiCategory for a feature's OSM tags, or None. Car parks are "PARKING" until proven trailheads."""
+    if help_ := emergency_category(t):
+        return help_
     if winter := winter_category(t):
         return winter
     amenity, tourism, natural = t.get("amenity"), t.get("tourism"), t.get("natural")
@@ -137,8 +163,9 @@ def category(t: dict) -> str | None:
     return None
 
 
-# Raised when the candidates change, so an older store is read again (v2: winter places, Session 21C).
-STORE_VERSION = 3
+# Raised when the candidates change, so an older store is read again (v2: winter places, Session 21C;
+# v4: hospitals, urgent care and rescue bases, Session 23B).
+STORE_VERSION = 4
 
 
 def store_path(pbf: Path) -> Path:
@@ -172,6 +199,10 @@ def extract(pbf: Path) -> Path:
         OR (tags['public_transport'] = 'platform' AND tags['bus'] = 'yes')
         OR tags['leisure'] = 'park'
         OR tags['building'] IN ('yurt', 'ger')
+        OR tags['amenity'] IN ('hospital', 'clinic', 'doctors')
+        OR tags['healthcare'] IN ('hospital', 'clinic', 'doctor')
+        OR tags['emergency'] = 'mountain_rescue'
+        OR (tags['emergency'] IS NOT NULL AND regexp_matches(coalesce(tags['name'], ''), '(?i)search (and|&) rescue|mountain rescue'))
         OR regexp_matches(coalesce(tags['name'], ''), '(?i)\b(sno[- ]?park|warming (hut|house|shelter|cabin)|yurts?)\b'))"""
     T.log(f"Reading POIs from {pbf.name}")
     con.execute(f"CREATE TABLE pn AS SELECT id, tags, lon, lat FROM {src} WHERE kind = 'node' AND {wanted}")

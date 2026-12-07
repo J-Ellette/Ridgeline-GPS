@@ -34,6 +34,7 @@ include(
     ":feature:account",
     ":feature:safety",
     ":feature:profile",
+    ":feature:firstaid",
     ":wear",
 )
 

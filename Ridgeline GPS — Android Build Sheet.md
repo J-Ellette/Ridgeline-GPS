@@ -63,6 +63,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 22B. Profile and first-launch sign-in | 🔶 Built (Dec 6, 2026); backend updated, and picture, name, bio and Pro work on a phone (Dec 6); the rest of the phone checks are still to do | Sign-in offered after the welcome, with "Continue without an account". Account and profile screen: picture, display name, bio, plan level (Free, Pro until a date, Lifetime), opt-in body stats backup, sign out, delete. Birth year, sex and height join weight and max heart rate on the Profile tab (on the phone). Also: "Plan a hike from here" on an unlisted path follows that path; downloaded trail files update daily on Wi-Fi. APK: `dist\session-22b-debug.apk`. |
 | 22C. Trail name suggestions | 🔶 Built (Dec 6, 2026); needs the backend update (migration and delete-account redeploy, owner) and a check on a phone | "Suggest a name" on unnamed trails and "Suggest a name change" on named ones: the name, where it was seen, an optional link, note and sign photo; signed in only, 20 a day. Owner reviews with `names/suggestions.py`; accepted names go into `official_names.csv` and ship with the next trail build. APK: `dist\session-22c-debug.apk`. |
 | 23. Hazard reports | 🔶 Built (Dec 6, 2026); needs the backend update (migration, delete-account and send-alerts redeploy, owner) and a check on two phones | Press and hold the Explore map → "Report a hazard here": washout, closed, trees down, snow or ice, bear activity, fire or something else, how long it lasts (1 day to 1 month), a note and a photo. Amber "!" markers for everyone (no account needed to see them); tap for details, "Still there" / "It's cleared", report a problem, or take your own down. Reported hazards on trail pages. Works offline: a report waits on the phone and goes up with signal. 15 a day; 3 flags or 2 more clears than confirms hide a report. NPS closure alerts moved to 23F. APK: `dist\session-23-debug.apk`. |
+| 23B. First aid | 🔶 Built (Dec 6, 2026); guides need medical review before release; trail rebuild needed for hospitals, urgent care and rescue bases | One tap from the map or the Record tab: a "Call 911" button (the right number by country, 112 elsewhere), your coordinates with copy and share, the nearest hospitals, urgent care, ranger stations and rescue bases with directions and call, and 13 offline guides. Works without signal. APK: `dist\session-23b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -2224,13 +2225,21 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 
 **Goal:** help in an emergency, with or without a signal. (Idea, Dec 2.)
 
-- [ ] A First aid screen reachable in one tap from the map and the recording screen
-- [ ] Call emergency services: 911 in the US (and the right number when the app reaches other countries), using the phone's dialer
-- [ ] Your coordinates, large and in the chosen format, with one-tap share or copy (from Session 20A's last known position)
-- [ ] The nearest help: hospitals, urgent care, ranger stations and search-and-rescue bases (POI kinds added to Session 13's pipeline), with distance, directions and "call"
-- [ ] Offline instructions for assessing someone and for common emergencies: bleeding, fractures and sprains, burns, hypothermia, heat illness, altitude sickness, allergic reactions, snake bites, choking, low blood sugar, seizures, and CPR
-  - the text must come from a licensed or public-domain source suitable for a commercial app, or be written for the app, and be reviewed by a qualified medical professional before release
-  - a clear notice that it's not a substitute for training or professional care
+**Status:** 🔶 Built (Dec 6, 2026). Before release, the guide text needs review by a qualified medical professional. The new places need a trail rebuild and publish. APK: `dist\session-23b-debug.apk`.
+
+- [x] A First aid screen one tap from the Explore map (red cross button above Layers) and the Record tab (idle and while recording)
+- [x] A big "Call 911" button that opens the phone's dialer with the number filled in. The number comes from the network's country, then the SIM's, then the phone's region: 911 across North America, 999, 000, 111, 119 and others where they're well established, and 112 everywhere else (`EmergencyNumbers` in `core/model/FirstAid.kt`)
+- [x] Your position, large, in the chosen coordinate format plus decimal degrees, with accuracy, elevation and the fix's age. Copy and Share buttons; Share sends "I need help. My position: …" with an OpenStreetMap link. GPS works without signal.
+- [x] The nearest help: the 3 nearest hospitals, urgent care, ranger stations and search-and-rescue bases within about 110 km, from the trail files on the phone. Each has a straight-line distance, Directions (the maps app) and Call (when OpenStreetMap has a phone number).
+  - The pipeline adds the HOSPITAL, URGENT_CARE and RESCUE_BASE kinds (`emergency_category` in `tools/mapbuild/pois.py`, store version 4) and keeps the `phone`, `contact:phone` and `emergency:phone` tags. They show on the map under a new "Emergency" group.
+  - **They appear only after the next trail rebuild and publish.** Until then, only ranger stations are listed.
+- [x] 13 offline guides: Check first, CPR, Bleeding, Choking, Allergic reaction, Hypothermia, Heat illness, Fractures and sprains, Burns, Altitude sickness, Snake bite, Low blood sugar and Seizures. Each has "Call for help if", "What to do" and "Don't" (`feature/firstaid/src/main/res/values/guides.xml`).
+  - The text was written for the app from widely taught lay first aid. It wasn't copied from any course or manual.
+  - Debug builds show a "Draft: not medically reviewed" banner.
+  - Every screen carries the notice that this is not a substitute for training or professional care.
+- [ ] **Before release:** have a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) review and sign off every guide in `guides.xml`. Record who reviewed it and when here.
+- [ ] **Owner:** rebuild and publish the trail files, so hospitals, urgent care and rescue bases reach phones.
+- [ ] Check on a phone in flight mode: the coordinates, every guide, and the nearest ranger station for a downloaded area. Hospitals follow after the rebuild.
 
 **Delivers:** an offline first aid companion.
 **Done when:** in flight mode, the screen shows coordinates and every guide, and the nearest hospital and ranger station for a downloaded area.

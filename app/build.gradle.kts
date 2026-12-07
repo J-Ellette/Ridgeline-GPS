@@ -123,6 +123,7 @@ dependencies {
     implementation(project(":feature:account"))
     implementation(project(":feature:safety"))
     implementation(project(":feature:profile"))
+    implementation(project(":feature:firstaid"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

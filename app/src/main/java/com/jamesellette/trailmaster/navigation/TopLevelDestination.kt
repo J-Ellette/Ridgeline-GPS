@@ -58,6 +58,9 @@ import kotlinx.serialization.Serializable
 /** The compass tool (Session 18B), from the Record tab. */
 @Serializable data object CompassRoute
 
+/** First aid (Session 23B), from the Explore map and the Record tab. */
+@Serializable data object FirstAidRoute
+
 /** Profile → Connected apps (Session 14B). */
 @Serializable data object ConnectedAppsRoute
 

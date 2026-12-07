@@ -52,6 +52,11 @@ enum class PoiCategory {
     WARMING_HUT,
     YURT,
     SNO_PARK,
+
+    // Help in an emergency (Session 23B): hospitals with an emergency room, urgent care and search-and-rescue bases.
+    HOSPITAL,
+    URGENT_CARE,
+    RESCUE_BASE,
 }
 
 enum class RoutingMode { SNAP_TO_TRAILS, SNAP_TO_ROADS, STRAIGHT_LINE }
