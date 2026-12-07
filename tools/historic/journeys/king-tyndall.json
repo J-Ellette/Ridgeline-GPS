@@ -1,0 +1,34 @@
+{
+  "id": "king-tyndall",
+  "title": "Clarence King's Mount Tyndall",
+  "source": "king-sierra",
+  "travelled": "July 1864",
+  "year": 1864,
+  "method": "foot",
+  "categories": ["CALIFORNIA"],
+  "summary": "In 1864 the California Geological Survey camped below Mount Brewer, and William Brewer came down from its summit to report higher peaks farther east. Clarence King, 22, and the packer Richard Cotter set out with a few days' food and a lasso, crossed the Mount Brewer wall, let themselves down the Kings–Kern Divide on the rope, and climbed the peak King named for the physicist John Tyndall. From its top they saw that Mount Whitney was higher still.",
+  "stops": [
+    {"id": "brewer-camp", "name": "The camp below Mount Brewer", "date": "July 1864", "lat": 36.7150, "lon": -118.5100, "placed": "Approximate: the survey's camp in the glacial basin west of Mount Brewer", "chapter": "III. The Ascent of Mount Tyndall",
+     "passage": "Morning dawned brightly upon our bivouac among a cluster of dark firs in the mountain corridor opened by an ancient glacier of King’s River into the heart of the Sierras."},
+    {"id": "brewer-crest", "name": "The crest of the western ridge", "date": "July 1864", "lat": 36.7150, "lon": -118.4700, "placed": "Approximate: where they crossed the ridge running south from Mount Brewer", "chapter": "III. The Ascent of Mount Tyndall",
+     "passage": "The Sierras are here two parallel summit ranges. We were upon the crest of the western ridge,"},
+    {"id": "divide", "name": "The Kings–Kern Divide", "date": "July 1864", "lat": 36.6900, "lon": -118.4100, "placed": "Approximate: their crossing of the divide", "chapter": "III. The Ascent of Mount Tyndall",
+     "passage": "Hastening to step upon the crest of the divide, which was never more than ten feet wide, frequently sharpened to a mere blade,"},
+    {"id": "tyndall", "name": "Mount Tyndall", "date": "July 1864", "lat": 36.6552, "lon": -118.3372, "placed": "The summit", "chapter": "III. The Ascent of Mount Tyndall",
+     "passage": "We had now an easy slope to the summit, and hurried up over rocks and ice, reaching the crest at exactly twelve o’clock. I rang my hammer upon the topmost rock; we grasped hands, and I reverently named the grand peak MOUNT TYNDALL."}
+  ],
+  "segments": [
+    {"to": "brewer-crest", "tier": "approximate", "why": "Up the basin toward Mount Brewer; King gives directions, not a line."},
+    {"to": "divide", "tier": "approximate", "why": "Down into the trough between the ranges and up to the divide."},
+    {"to": "tyndall", "tier": "approximate", "why": "Down the Kern side and up the peak's ridges; historians still debate the details.", "via": [[36.6700, -118.3700]]}
+  ],
+  "walk_today": {
+    "name": "Shepherd Pass, below Mount Tyndall",
+    "note": "The Shepherd Pass Trail climbs from Owens Valley to the pass just north of Mount Tyndall. The summit is off-trail scrambling, beyond where this route ends. The trail is long and steep, with a big climb and no water low down; a wilderness permit is needed to stay overnight.",
+    "differs": "King came from the west, over the Mount Brewer wall and the Kings–Kern Divide; there's no trail that way, so today's walk comes from the east.",
+    "points": [
+      {"name": "Symmes Creek trailhead", "lat": 36.7488, "lon": -118.2780},
+      {"name": "Shepherd Pass", "lat": 36.6722, "lon": -118.3457}
+    ]
+  }
+}

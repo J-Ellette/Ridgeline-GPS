@@ -93,6 +93,7 @@ const val ATTRIBUTION_BUTTON_TAG = "map:attribution"
 const val LAYERS_BUTTON_TAG = "map:layers"
 const val OPEN_3D_BUTTON_TAG = "map:3d"
 const val FIRST_AID_BUTTON_TAG = "map:first-aid"
+const val HISTORIC_BUTTON_TAG = "map:historic"
 const val AREA_FRAME_TAG = "map:area:frame"
 const val AREA_CONTINUE_TAG = "map:area:continue"
 
@@ -129,6 +130,8 @@ fun ExploreScreen(
     onOpenRouteAtMile: (String, Double) -> Unit = { id, _ -> onOpenRoute(id) },
     /** First aid (Session 23B): emergency number, position, nearest help and guides. */
     onOpenFirstAid: () -> Unit = {},
+    /** Historical Hikes and Treks (Session 23C). */
+    onOpenHistoric: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
     hazards: HazardsViewModel = hiltViewModel(),
@@ -482,6 +485,13 @@ fun ExploreScreen(
                         modifier = Modifier.testTag(FIRST_AID_BUTTON_TAG),
                     ) {
                         Icon(painterResource(R.drawable.ic_first_aid), contentDescription = stringResource(R.string.map_first_aid))
+                    }
+                    SmallFloatingActionButton(
+                        onClick = onOpenHistoric,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.testTag(HISTORIC_BUTTON_TAG),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_historic), contentDescription = stringResource(R.string.map_historic))
                     }
                     SmallFloatingActionButton(
                         onClick = { showLayers = true },

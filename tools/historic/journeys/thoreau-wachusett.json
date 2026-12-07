@@ -1,0 +1,40 @@
+{
+  "id": "thoreau-wachusett",
+  "title": "Thoreau's Walk to Wachusett",
+  "source": "thoreau-excursions",
+  "travelled": "July 1842",
+  "year": 1842,
+  "method": "foot",
+  "categories": ["APPALACHIAN"],
+  "summary": "On a July morning in 1842, Thoreau and a friend set out from Concord with walking staves to climb Mount Wachusett, about thirty miles west. They passed through Acton, Stow and the valley of Lancaster, crossed the Nashua, slept at Stillwater in Sterling, climbed through Princeton, and pitched their tent on the summit.",
+  "stops": [
+    {"id": "concord", "name": "Concord, Massachusetts", "date": "July 1842", "lat": 42.4604, "lon": -71.3489, "placed": "The town", "chapter": "A Walk to Wachusett",
+     "passage": "At a cool and early hour on a pleasant morning in July, my companion and I passed rapidly through Acton and Stow,"},
+    {"id": "stow", "name": "A stream in Stow", "date": "July 1842", "lat": 42.4370, "lon": -71.5056, "placed": "Approximate: a tributary of the Assabet in Stow", "chapter": "A Walk to Wachusett",
+     "passage": "stopping to rest and refresh us on the bank of a small stream, a tributary of the Assabet, in the latter town."},
+    {"id": "lancaster-hill", "name": "Above the valley of Lancaster", "date": "July 1842", "lat": 42.4400, "lon": -71.6300, "placed": "Approximate: a hilltop looking west over the Nashua valley", "chapter": "A Walk to Wachusett",
+     "passage": "and there, on the top of a hill, in the shade of some oaks, near to where a spring bubbled out from a leaden pipe, we rested during the heat of the day, reading Virgil, and enjoying the scenery."},
+    {"id": "nashua", "name": "The south branch of the Nashua", "date": "July 1842", "lat": 42.4300, "lon": -71.6880, "placed": "Approximate: the river crossing in Lancaster", "chapter": "A Walk to Wachusett",
+     "passage": "a couple of miles brought us to the southern branch of the Nashua, a shallow but rapid stream, flowing between high and gravelly banks."},
+    {"id": "stillwater", "name": "Stillwater, Sterling", "date": "July 1842", "lat": 42.4420, "lon": -71.8070, "placed": "Approximate: the village on the Stillwater River", "chapter": "A Walk to Wachusett",
+     "passage": "Passing through Sterling, we reached the banks of the Stillwater, in the western part of the town, at evening,"},
+    {"id": "wachusett-summit", "name": "The summit of Wachusett", "date": "July 1842", "lat": 42.4889, "lon": -71.8867, "placed": "The summit", "chapter": "A Walk to Wachusett",
+     "passage": "We at length pitched our tent on the summit."}
+  ],
+  "segments": [
+    {"to": "stow", "tier": "reconstructed", "why": "Through Acton, which he names, on the roads of the day.", "via": [[42.4851, -71.4328]]},
+    {"to": "lancaster-hill", "tier": "approximate", "why": "West toward the Nashua valley; the hill isn't named."},
+    {"to": "nashua", "tier": "approximate", "why": "Down into the valley."},
+    {"to": "stillwater", "tier": "reconstructed", "why": "Through Sterling, which he names."},
+    {"to": "wachusett-summit", "tier": "reconstructed", "why": "Up through Princeton to the mountain.", "via": [[42.4500, -71.8770]]}
+  ],
+  "walk_today": {
+    "name": "Up Wachusett",
+    "note": "Wachusett Mountain State Reservation has trails from the visitor center to the summit, where Thoreau and his friend camped.",
+    "differs": "They climbed by the road through Princeton; there's a road and a ski area on the mountain today, and camping on the summit isn't allowed.",
+    "points": [
+      {"name": "Wachusett Mountain visitor center", "lat": 42.4745, "lon": -71.8935},
+      {"name": "The summit", "lat": 42.4889, "lon": -71.8867, "stop": "wachusett-summit"}
+    ]
+  }
+}

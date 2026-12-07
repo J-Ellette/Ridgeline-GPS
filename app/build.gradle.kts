@@ -124,6 +124,7 @@ dependencies {
     implementation(project(":feature:safety"))
     implementation(project(":feature:profile"))
     implementation(project(":feature:firstaid"))
+    implementation(project(":feature:historic"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

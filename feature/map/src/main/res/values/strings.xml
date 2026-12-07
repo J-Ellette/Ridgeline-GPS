@@ -570,4 +570,5 @@
     <string name="poi_urgent_care">Urgent care</string>
     <string name="poi_rescue_base">Search and rescue</string>
     <string name="map_first_aid">First aid</string>
+    <string name="map_historic">Historical Hikes and Treks</string>
 </resources>

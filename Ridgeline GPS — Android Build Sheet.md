@@ -66,6 +66,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 22C. Trail name suggestions | 🔶 Built (Dec 6, 2026); backend live (migration and delete-account redeploy done Dec 6); needs a check on a phone | "Suggest a name" on unnamed trails and "Suggest a name change" on named ones: the name, where it was seen, an optional link, note and sign photo; signed in only, 20 a day. Owner reviews with `names/suggestions.py`; accepted names go into `official_names.csv` and ship with the next trail build. APK: `dist\session-22c-debug.apk`. |
 | 23. Hazard reports | 🔶 Built (Dec 6, 2026); backend live (hazards migration, delete-account and send-alerts redeployed Dec 6); needs a check on two phones | Press and hold the Explore map → "Report a hazard here": washout, closed, trees down, snow or ice, bear activity, fire or something else, how long it lasts (1 day to 1 month), a note and a photo. Amber "!" markers for everyone (no account needed to see them); tap for details, "Still there" / "It's cleared", report a problem, or take your own down. Reported hazards on trail pages. Works offline: a report waits on the phone and goes up with signal. 15 a day; 3 flags or 2 more clears than confirms hide a report. NPS closure alerts moved to 23F. APK: `dist\session-23-debug.apk`. |
 | 23B. First aid | 🔶 Built (Dec 6, 2026); guides need medical review before release; trail rebuild needed for hospitals, urgent care and rescue bases | One tap from the map or the Record tab: a "Call 911" button (the right number by country, 112 elsewhere), your coordinates with copy and share, the nearest hospitals, urgent care, ranger stations and rescue bases with directions and call, and 13 offline guides. Works without signal. APK: `dist\session-23b-debug.apk`. |
+| 23C. Historical Hikes and Treks | 🔶 Built (Dec 7, 2026); the owner's review of the 9 journeys and a phone check are still to do | An open-book button on the Explore map opens the collection: 9 real journeys from public-domain books under the eight categories they cover, searchable by title, author or place and filtered by how they travelled. Each journey's page has a map of the historic line (solid, dashed or dotted by how sure it is) with numbered story stops, the writer's dated passages with their chapters, a legend and the reason for each stretch, whose land it was, the source and its public-domain status, and "Walk it today": a route on today's trails, made on the phone and saved to your routes with the story stops as named waypoints, ready for Start hike. Every passage is checked word for word against the book by `tools/historic/build.py`. The journeys ship inside the app, so they work offline from the first launch. APK: `dist\session-23c-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -2246,13 +2247,17 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 **Delivers:** an offline first aid companion.
 **Done when:** in flight mode, the screen shows coordinates and every guide, and the nearest hospital and ranger station for a downloaded area.
 
-### Session 23C: Historical Hikes and Treks (the feature and 10 journeys)
+### Session 23C: Historical Hikes and Treks (the feature and 9 journeys)
 
 **Goal:** walk where people in public-domain books actually walked, on the map where it happened. "Historical Hikes and Treks", a Ridgeline GPS exclusive. (Idea, Dec 5; research list in `Historic_trails.md`.)
 
-**Scope (owner, Dec 7):** v1 builds the whole feature and launches with the 10 journeys below. The rest of `Historic_trails.md` moves to Version 2 (Sessions H01–H15, after Phase 7), so the other v1 sessions come first.
+**Status:** 🔶 Built (Dec 7, 2026). The owner still needs to review the 9 journeys and check them on a phone. APK: `dist\session-23c-debug.apk`.
 
-**The 10 journeys for v1:** each has a strong public-domain source, a route that can be placed with confidence, and some part a hiker can walk today. Together they cover eight of the list's categories.
+**Scope (owner, Dec 7):** v1 builds the whole feature and launches with the 9 journeys below. The rest of `Historic_trails.md` moves to Version 2 (Sessions H01–H15, after Phase 7), so the other v1 sessions come first.
+
+**The 9 journeys for v1:** each has a strong public-domain source, a route that can be placed with confidence, and a "walk it today" route a hiker can follow. Together they cover eight of the list's categories.
+
+**Only journeys someone can walk today (owner, Dec 7).** A journey is mapped only if it gets a "walk it today" route, so every page has the Make this route button. Washington Irving's *A Tour on the Prairies* was dropped from v1 for this reason: most of the 1832 route is private land or under Keystone Lake. `tools/historic/build.py` refuses a journey without a route.
 
 | # | Journey | Source | Category (in the app) | Walk it today |
 | --- | --- | --- | --- | --- |
@@ -2264,18 +2269,19 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 | 6 | The Washburn expedition in Yellowstone (1870) | Langford's *The Discovery of Yellowstone Park* (1905) | Rocky Mountains and Continental Divide | Mount Washburn (named for the expedition, which climbed it) and park trails along the route |
 | 7 | Clarence King's Mount Tyndall (1864) | *Mountaineering in the Sierra Nevada* (1872) | California and Sierra Nevada | The Shepherd Pass Trail; the summit is marked as off-trail scrambling |
 | 8 | Lewis and Clark's Lolo Trail crossing (Sept. 1805) | Thwaites's *Original Journals* (1904–05) | Early American Exploration Expeditions; Pacific Northwest | The Lolo Trail and the Lolo Motorway (Forest Road 500), with daily camps |
-| 9 | The Grand Canyon's rim-to-river trails around 1900 | George Wharton James's *In and Around the Grand Canyon* (1900) | Southwest, Grand Canyon and Desert Treks | The Bright Angel and Grandview trails |
-| 10 | Washington Irving's tour on the prairies (1832) | *A Tour on the Prairies* (1835) | Historic Overland and Pioneer Trails; Great Plains, Midwest and Great Lakes | Short public pieces only (most of the route is private land or under Keystone Lake). It's in Oklahoma, so it's handy for testing close to home. |
+| 9 | Down the Bright Angel Trail around 1910 | George Wharton James's *The Grand Canyon of Arizona: How to See It* (1910). *In and Around the Grand Canyon* (1900) isn't on Project Gutenberg, so it waits for Version 2. | Southwest, Grand Canyon and Desert Treks | The Bright Angel Trail to Havasupai Gardens and Plateau Point |
 
 For each journey, the session's work is:
 
-- [ ] **Research:** confirm the edition, its public-domain status and a digitized copy.
-- [ ] **Extract:** list the dated stops and short passages, each with chapter and page.
-- [ ] **Place:** put each known point on the map, with a note of how it was placed.
-- [ ] **Reconstruct:** draw the line between the points and give each segment a confidence tier.
-- [ ] **Walk it today:** add a "walk it today" route.
-- [ ] **Review:** the owner reviews the journey.
-- [ ] **Publish:** it goes out in the historic file (the same R2 publishing as the trail files, with the owner's go-ahead).
+- [x] **Research:** confirm the edition, its public-domain status and a digitized copy. All 9 are Project Gutenberg texts, listed in `tools/historic/sources.json`. The pipeline can also check passages against Internet Archive scans (fuzzy matching for OCR), avoiding Google scans, since Google asks that they not be used commercially.
+- [x] **Extract:** list the dated stops and short passages, each with its chapter: 65 stops in all. Gutenberg texts have no page numbers, so a passage carries its chapter and the link to the book. Passages are 70 words or fewer, and were chosen to avoid demeaning period language.
+- [x] **Place:** put each known point on the map, with a note of how it was placed. Coordinates were checked against OpenStreetMap's place search. A stop nobody can place is listed on the page but not drawn.
+- [x] **Reconstruct:** draw the line between the points and give each segment a confidence tier and its reason.
+- [x] **Walk it today:** add a "walk it today" route. Every journey must have one.
+- [ ] **Review:** the owner reviews each journey: the passages, places, tiers and the "walk it today" notes (the files in `tools/historic/journeys/`).
+- [x] **Publish:** the journeys ship inside the app (`core/data/src/main/assets/historic/journeys.json`, about 50 KB), so they work offline from the first launch with nothing to download. Version 2 can move them to R2 with the trail files once the collection grows.
+
+**How to rebuild the journeys file:** edit a journey in `tools/historic/journeys/` and run `python tools/historic/build.py`. It downloads each book once into `tools/historic/cache/` (gitignored), refuses any passage that isn't in the book word for word (OCR scans must match at least 88%), any book published in 1931 or later, and any passage over 70 words, then writes the app's file. Its tests: `python -m unittest tools/historic/test_build.py`.
 
 Any journey that doesn't hold up goes to Version 2 with the reason, and the next-best candidate from that category takes its place.
 
@@ -2297,40 +2303,51 @@ Any journey that doesn't hold up goes to Version 2 with the reason, and the next
   13. Camping, Tramping and General Wilderness Travel
 - Version 2 adds "Historic Routes" and "Periodicals and Government Publications" after them.
 - A journey shows under every category its book is listed in, not just one. For example, Muir's Thousand-Mile Walk is under both John Muir and Southern United States and Florida.
-- A category lists only journeys that are on the map. A category with none yet doesn't show, so v1 shows the eight categories the 10 journeys cover.
+- A category lists only journeys that are on the map. A category with none yet doesn't show, so v1 shows the eight categories the 9 journeys cover.
 - Each journey keeps its category list in the data, so changing `Historic_trails.md` and rebuilding updates the app. Version 2 adds journeys without changing the app.
 
 **Content rules (v1 and Version 2):**
 
+- **Walkable today.** Only journeys with a "walk it today" route on today's public trails and roads are mapped.
 - **Real journeys only.** They come from public-domain books, diaries and reports: no fiction, and nothing projected or moved to where the hiker is.
 - **Public domain, checked and recorded.** Each source's public-domain status is checked and recorded with its edition and digitized copy (Project Gutenberg, Internet Archive, HathiTrust). In the US that means published before 1931. Later editions, introductions and notes can have their own copyright, so the text comes from the original edition.
 - **Everything is sourced.** Every place and every passage carries its source: book, chapter, page and link. Passages are short quotations.
-- **Written in their time.** Period writers often describe Native peoples, enslaved people and others in ways that are wrong or demeaning. Passages are chosen to avoid that language. A journey's page says when its source reflects its time. Ethnographic works by outsiders aren't used as journeys. This applies in v1 to Irving's tour and to Lewis and Clark's crossing of Nez Perce country: the page notes whose land it was, and that the Nez Perce fed and guided the expedition.
+- **Written in their time.** Period writers often describe Native peoples, enslaved people and others in ways that are wrong or demeaning. Passages are chosen to avoid that language. A journey's page says when its source reflects its time. Ethnographic works by outsiders aren't used as journeys. This applies in v1 to Lewis and Clark's crossing of Nez Perce country: the page notes whose land it was, and that the Nez Perce fed and guided the expedition.
 - **Removals and atrocities** (the Trail of Tears, the Long Walk, the Nez Perce flight, and others the sources touch on) are presented as memorials. They get no progress, badges or "completed", and they're written with the nations' own sources. Tragedies such as the Donner Party are handled with the same care.
 - **Disputed or doubtful accounts** (Pattie, Beckwourth, Carver, Hennepin) are marked as such on the page and get lower confidence. Claims shown to be false aren't mapped.
 - **Period methods aren't advice.** Cutting boughs for beds, building fires anywhere, hunting for the pot and ascents without today's gear are shown as history. A note points to Leave No Trace and to today's rules.
 
 **Build the feature:**
 
-- [ ] **Route reconstruction (a data pipeline, like Session 10A's, in `tools/historic/`):**
+- [x] **Route reconstruction (a data pipeline, like Session 10A's, in `tools/historic/`):**
   - The data format holds the fields in `Historic_trails.md` section 17, plus each journey's categories.
   - The known points come from the text (towns, summits, rivers, fords, camps, dates). Each is placed on the map with a note of how.
   - **Between known points, the most logical path.** First choice is a route documented elsewhere: a period map, or for the big overland trails the National Park Service's National Historic Trails maps (licence to be checked). Otherwise it follows the way people went then (old roads, river valleys, passes), not today's trails.
   - **Confidence.** Each segment gets one of the tiers from `Historic_trails.md`: verified, high confidence, reconstructed or approximate. Unlocated stops are listed but not drawn. The map shows the tiers as solid, dashed and dotted lines, with a legend and the reasoning for each.
-  - The output is a historic file, downloaded with the app's other data.
-- [ ] **On the map:**
-  - A "Historical Hikes and Treks" collection in Explore and on the map, browsed by the categories above. It can also be filtered by author, region and travel method (on foot, horseback, wagon, boat, sled).
-  - Each journey has a page with the story, the dates, distance and climb, how it was travelled, the confidence, its categories and the sources, plus a sources screen.
-  - Session 9C's historic topo maps can go underneath, to see the land as it was mapped then.
-- [ ] **Story stops:** dated passages at the places they describe ("Sept. 2, 1867: …"). They show as Next on the follow card and are announced as you reach them (Sessions 20A and 20B). They're in the download, so they work offline.
-- [ ] **Walk it today:** the historic line is for looking at, because much of it now crosses private land, highways and reservoirs.
+  - The output is a historic file. In v1 it ships inside the app (see Publish above).
+  - The National Park Service trail maps weren't needed for the 9 v1 journeys. Their licence is still to be checked before Version 2's overland trails.
+- [x] **On the map:**
+  - An open-book button on the Explore map (between First aid and Layers) opens the "Historical Hikes and Treks" collection, browsed by the categories above. Search finds a journey by title, author, book or place, and chips filter by travel method (only the methods the journeys use show).
+  - Each journey has a page with its map, the story, the dates, the distance, how it was travelled, the confidence, its categories, the context and the source with its edition and public-domain status, plus a link to the book. The source is on the page itself, not a separate screen.
+  - Not done: the climb (the historic line has no elevation yet), and Session 9C's historic topo maps underneath (the page's still map can't show the compare divider). Both move to Session 23G.
+- [x] **Story stops:** dated passages at the places they describe ("Sept. 2, 1867: …"). They show as Next on the follow card and are announced as you reach them (Sessions 20A and 20B). They're in the download, so they work offline.
+  - Built: on a "walk it today" route, each story stop is a named waypoint, so the follow card shows it as Next, offline. Not done: spoken announcements on reaching a stop (follow mode doesn't speak waypoints yet), which moves to Session 23G, and stops that aren't on today's route, which moves to Version 2.
+- [x] **Walk it today:** the historic line is for looking at, because much of it now crosses private land, highways and reservoirs.
   - A separate "walk it today" route follows today's public trails and roads as closely as it can (Session 15's snapping).
   - Only that route can be followed with Start hike. It gets the readiness check, cues and warnings.
   - Where the two lines part ways, the page says why ("the 1832 crossing is now under Keystone Lake").
-- [ ] **Long journeys:** split into sections (Session 17A's stages) that can be walked one at a time. Progress adds up across hikes ("212 of 1,000 miles of Muir's walk"), and Session 23G's completion tracking counts it.
+- [x] **Long journeys:** split into sections that can be picked on the page to show on the map (Muir's walk has four, from Kentucky to Florida; the Washburn expedition three; Lewis and Clark two).
+  - Not done: progress across hikes ("212 of 1,000 miles of Muir's walk"). It moves to Session 23G with trail completion.
+
+**How it was built:**
+
+- `core/model/Historic.kt`: the journey, stop, segment, section and "walk it today" types, the categories in `Historic_trails.md` order and the confidence tiers.
+- `core/data/historic/HistoricRepository.kt`: reads the file and makes the "walk it today" route. It routes each leg on the phone with Session 15's router, fetching the area's routing data first if there's a signal. A leg with no path is drawn straight, as in the route editor. The route is saved to the user's routes with each story stop as a named waypoint, which the follow card shows as Next. The app then opens the route's page, which has Start hike, the readiness check, cues and warnings.
+- `feature/map`: a historic source with solid, dashed and dotted layers in `MapStyle`, and a `HistoricMap` still map.
+- `feature/historic`: the collection and journey screens.
 
 **Delivers:** real historic journeys, honestly reconstructed, that you can read on the map and walk where it's still possible.
-**Done when:** all 10 journeys are listed under their categories. Muir's Thousand-Mile Walk shows from Louisville to Cedar Key with each segment's confidence and sources, its passages appear at their places, and a "walk it today" section can be followed in flight mode.
+**Done when:** all 9 journeys are listed under their categories. Muir's Thousand-Mile Walk shows from Louisville to Cedar Key with each segment's confidence and sources, its passages appear at their places, and a "walk it today" section can be followed in flight mode.
 
 ## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H and 24B)
 
@@ -2383,8 +2400,14 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] **Where haven't I been?** The opposite view: nearby trails you've never hiked, highlighted on the map and listed by distance from you. Use it to find something new close to home.
 - [ ] **Trail completion:** a trail counts as done when your recordings cover most of it (matched to the trail's line, such as 90% within 30 m). Progress shows on long-distance routes ("23% of the Colorado Trail", "15 of 29 PCT sections") and by area ("87 Boulder-area trails"). Done trails join the Done list (12A) with the hike that did it. Hikes from imported files (Session 14) count too.
 
+- [ ] **Historical Hikes follow-ups (moved from Session 23C, owner, Dec 7):**
+  - **Spoken story stops:** when following a "walk it today" route, reaching a story stop speaks its date and name, and the passage if the hiker turns that on ("September 2, 1867. Cumberland Mountains."). Follow mode shows named waypoints as Next but doesn't speak them yet, so this adds waypoint announcements to Session 20B's spoken cues for every route, not just historic ones.
+  - **Climb on journey pages:** the historic line's climb and descent and an elevation profile, from the same elevation data trail pages use (Session 16). If the elevation data can't cover a long journey well, show the climb for the "walk it today" route instead.
+  - **Old topo maps underneath:** Session 9C's historic USGS topo maps under the journey's line, so you see the land as it was mapped then, with the map's year. The journey map needs to become a live map (pan, zoom and the compare divider) for this.
+  - **Progress across hikes:** a journey's progress adds up from the hiker's recordings, using the same matching as trail completion above ("212 of 1,000 miles of Muir's walk", "2 of 4 sections"). It shows on the journey's page and in the collection.
+
 **Delivers:** a private record of your hiking life.
-**Done when:** a hike with photos shows them on the track and as a timeline; the heatmap and "haven't been" views work in flight mode; walking part of a long-distance route raises its completion.
+**Done when:** a hike with photos shows them on the track and as a timeline; the heatmap and "haven't been" views work in flight mode; walking part of a long-distance route raises its completion; following a historic walk speaks each story stop, and walking a section of Muir's walk adds to its progress.
 
 ### Session 23H: Smarter planning and getting back
 
@@ -2640,7 +2663,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ## Version 2: the full Historical Hikes collection (Sessions H01–H15)
 
-**Moved from v1 (owner, Dec 7):** v1's Session 23C builds the Historical Hikes feature and launches with 10 journeys. These sessions add the rest of `Historic_trails.md` after v1 ships, so the other v1 sessions come first. When they run relative to Phase 7 is decided after v1. The feature, categories and content rules are all in Session 23C; these sessions only add journeys.
+**Moved from v1 (owner, Dec 7):** v1's Session 23C builds the Historical Hikes feature and launches with 9 journeys. Like those, a journey is added only if it gets a "walk it today" route. These sessions add the rest of `Historic_trails.md` after v1 ships, so the other v1 sessions come first. When they run relative to Phase 7 is decided after v1. The feature, categories and content rules are all in Session 23C; these sessions only add journeys.
 
 **How the sessions run:**
 
@@ -2828,7 +2851,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - **Mormon and Salt Lake trails:** Lambourne's *The Pioneer Trail* (1866), with Inman and Cody's *The Great Salt Lake Trail* for the context
   - **Stage routes:** Root and Connelley's *The Overland Stage to California* (the stations), and Bowles's *Across the Continent* (1865) and *Our New West*
   - **Fort Smith to Santa Fe:** Marcy's *Thirty Years of Army Life on the Border* (the 1849 road, and the Red River in 1852)
-  - **Oklahoma and Arkansas:** Irving's *A Tour on the Prairies* (1832) and Nuttall's *A Journal of Travels into the Arkansas Territory* (1819), also listed under Great Plains, Midwest and Great Lakes (part done in v1, Session 23C)
+  - **Oklahoma and Arkansas:** Irving's *A Tour on the Prairies* (1832) and Nuttall's *A Journal of Travels into the Arkansas Territory* (1819), also listed under Great Plains, Midwest and Great Lakes. Irving's tour was dropped from v1 because it can't be walked today (most of it is private land or under Keystone Lake); it's mapped only if a walkable route is found.
   - **Pattie:** *Personal Narrative* (marked as a doubtful account)
   - **Marcy's guidebook:** *The Prairie Traveler* (the period routes and their stages, and quotations on how it was done)
 - [ ] **Built elsewhere, listed here too:**

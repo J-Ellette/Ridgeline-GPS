@@ -1,0 +1,42 @@
+{
+  "id": "james-bright-angel",
+  "title": "Down the Bright Angel Trail in 1910",
+  "source": "james-grand-canyon",
+  "travelled": "About 1910",
+  "year": 1910,
+  "method": "mule and foot",
+  "categories": ["SOUTHWEST"],
+  "summary": "George Wharton James knew the Grand Canyon's trails as well as anyone in his day. In his 1910 guide he takes the reader down the Bright Angel Trail from El Tovar: down the zigzags, past the cut steps of Jacob's Ladder, through Indian Garden to the edge of the inner gorge, and on down Pipe Creek to the Colorado River.",
+  "context": "The canyon is the homeland of the Havasupai, Hualapai, Hopi, Navajo, Paiute, Zuni and other nations. The Bright Angel route was a Havasupai trail long before it was improved for visitors, and in 2022 Indian Garden was renamed Havasupai Gardens at the Havasupai Tribe's request.",
+  "stops": [
+    {"id": "el-tovar", "name": "El Tovar", "date": "About 1910", "lat": 36.0577, "lon": -112.1371, "placed": "The hotel on the South Rim", "chapter": "VIII. From El Tovar Down the Bright Angel Trail",
+     "passage": "Leaving El Tovar promptly at 8:30 A. M., fortified with a good breakfast, and suitably clothed, the trail party in a few minutes reaches the head of Bright Angel Trail near Bright Angel Camp."},
+    {"id": "trailhead", "name": "The head of the trail", "date": "About 1910", "lat": 36.0571, "lon": -112.1439, "placed": "Today's Bright Angel trailhead", "chapter": "VIII. From El Tovar Down the Bright Angel Trail",
+     "passage": "For three-quarters of a mile this trail descends, zigzagging back and forth until the top of the cross-bedded sandstone is reached."},
+    {"id": "jacobs-ladder", "name": "Jacob's Ladder", "date": "About 1910", "lat": 36.0720, "lon": -112.1290, "placed": "Approximate: the switchbacks through the Redwall above Havasupai Gardens", "chapter": "VIII. From El Tovar Down the Bright Angel Trail",
+     "passage": "one may study a fine piece of real canyon trail-making, locally called Jacob's Ladder. Here steps have been cut in the slippery and solid rocks,"},
+    {"id": "indian-garden", "name": "Indian Garden (Havasupai Gardens)", "date": "About 1910", "lat": 36.0784, "lon": -112.1269, "placed": "The spring and campground, renamed Havasupai Gardens in 2022", "chapter": "VIII. From El Tovar Down the Bright Angel Trail",
+     "passage": "The spring at Indian Garden is large enough to irrigate a small tract of ground."},
+    {"id": "plateau-edge", "name": "The edge of the plateau", "date": "About 1910", "lat": 36.0933, "lon": -112.1161, "placed": "Plateau Point", "chapter": "VIII. From El Tovar Down the Bright Angel Trail",
+     "passage": "For two miles after leaving the Garden, we ride over a fairly level plateau to its edge, where it overlooks the Granite Gorge."},
+    {"id": "river", "name": "The Colorado River", "date": "About 1910", "lat": 36.0975, "lon": -112.1040, "placed": "The river at the foot of Pipe Creek", "chapter": "VIII. From El Tovar Down the Bright Angel Trail",
+     "passage": "At last the Colorado River is reached, and we are but two thousand four hundred and thirty-six feet above the sea."}
+  ],
+  "segments": [
+    {"to": "trailhead", "tier": "verified", "why": "Along the rim to the trailhead."},
+    {"to": "jacobs-ladder", "tier": "verified", "why": "The Bright Angel Trail, which still follows the old route.", "via": [[36.0610, -112.1430], [36.0660, -112.1370]]},
+    {"to": "indian-garden", "tier": "verified", "why": "The Bright Angel Trail."},
+    {"to": "plateau-edge", "tier": "verified", "why": "The Plateau Point Trail across the Tonto Platform."},
+    {"to": "river", "tier": "high", "why": "Back toward the garden and down Pipe Creek to the river, today's lower Bright Angel Trail.", "via": [[36.0800, -112.1240], [36.0880, -112.1130]]}
+  ],
+  "walk_today": {
+    "name": "Bright Angel Trail to Plateau Point",
+    "note": "The same trail James described, down to Havasupai Gardens and out to Plateau Point. It's 12 miles round trip with about 3,000 feet of climb back out; the park strongly advises against going to the river and back in one day, especially in summer heat.",
+    "differs": "Mules and riders shared the trail in 1910; today hikers do too, so give mules the inside of the trail.",
+    "points": [
+      {"name": "Bright Angel trailhead", "lat": 36.0571, "lon": -112.1439, "stop": "trailhead"},
+      {"name": "Havasupai Gardens", "lat": 36.0784, "lon": -112.1269, "stop": "indian-garden"},
+      {"name": "Plateau Point", "lat": 36.0933, "lon": -112.1161, "stop": "plateau-edge"}
+    ]
+  }
+}

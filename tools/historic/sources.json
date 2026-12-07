@@ -1,0 +1,92 @@
+{
+  "muir-thousand-mile": {
+    "book": "A Thousand-Mile Walk to the Gulf",
+    "author": "John Muir",
+    "published": 1916,
+    "edition": "Houghton Mifflin, Boston and New York, 1916 (edited by William Frederic Badè)",
+    "public_domain": "Published in the US in 1916, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/60749",
+    "text_url": "https://www.gutenberg.org/cache/epub/60749/pg60749.txt",
+    "ocr": false
+  },
+  "muir-first-summer": {
+    "book": "My First Summer in the Sierra",
+    "author": "John Muir",
+    "published": 1911,
+    "edition": "Houghton Mifflin, Boston and New York, 1911",
+    "public_domain": "Published in the US in 1911, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/32540",
+    "text_url": "https://www.gutenberg.org/cache/epub/32540/pg32540.txt",
+    "ocr": false
+  },
+  "thoreau-maine-woods": {
+    "book": "The Maine Woods",
+    "author": "Henry David Thoreau",
+    "published": 1864,
+    "edition": "The Writings of Henry David Thoreau, vol. 3, Houghton Mifflin, Boston, 1906 (first published by Ticknor and Fields, 1864)",
+    "public_domain": "First published in the US in 1864; the 1906 edition is also before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/42500",
+    "text_url": "https://www.gutenberg.org/cache/epub/42500/pg42500.txt",
+    "ocr": false
+  },
+  "thoreau-excursions": {
+    "book": "Excursions (\"A Walk to Wachusett\")",
+    "author": "Henry David Thoreau",
+    "published": 1863,
+    "edition": "Ticknor and Fields, Boston, 1863 (the essay first appeared in The Boston Miscellany, 1843)",
+    "public_domain": "Published in the US in 1863, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/9846",
+    "text_url": "https://www.gutenberg.org/cache/epub/9846/pg9846.txt",
+    "ocr": false
+  },
+  "bird-rocky-mountains": {
+    "book": "A Lady's Life in the Rocky Mountains",
+    "author": "Isabella L. Bird",
+    "published": 1879,
+    "edition": "John Murray, London, 1879; G. P. Putnam's Sons, New York, 1879-80",
+    "public_domain": "Published in 1879, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/755",
+    "text_url": "https://www.gutenberg.org/cache/epub/755/pg755.txt",
+    "ocr": false
+  },
+  "langford-yellowstone": {
+    "book": "The Discovery of Yellowstone Park",
+    "author": "Nathaniel Pitt Langford",
+    "published": 1905,
+    "edition": "Privately printed, St. Paul, 1905 (his diary of the 1870 Washburn expedition)",
+    "public_domain": "Published in the US in 1905, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/11145",
+    "text_url": "https://www.gutenberg.org/cache/epub/11145/pg11145.txt",
+    "ocr": false
+  },
+  "king-sierra": {
+    "book": "Mountaineering in the Sierra Nevada",
+    "author": "Clarence King",
+    "published": 1872,
+    "edition": "James R. Osgood and Company, Boston, 1872 (Gutenberg's text follows a later Scribner printing of the same chapters)",
+    "public_domain": "First published in the US in 1872, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/54046",
+    "text_url": "https://www.gutenberg.org/cache/epub/54046/pg54046.txt",
+    "ocr": false
+  },
+  "lewis-clark-journals": {
+    "book": "The Journals of Lewis and Clark, 1804-1806",
+    "author": "Meriwether Lewis and William Clark",
+    "published": 1905,
+    "edition": "From Original Journals of the Lewis and Clark Expedition, edited by Reuben Gold Thwaites, Dodd, Mead and Company, New York, 1904-05 (Gutenberg's transcription, with the editors' notes removed)",
+    "public_domain": "The journals were written in 1804-06; Thwaites's edition was published in the US in 1904-05, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/8419",
+    "text_url": "https://www.gutenberg.org/cache/epub/8419/pg8419.txt",
+    "ocr": false
+  },
+  "james-grand-canyon": {
+    "book": "The Grand Canyon of Arizona: How to See It",
+    "author": "George Wharton James",
+    "published": 1910,
+    "edition": "Little, Brown, and Company, Boston, 1910",
+    "public_domain": "Published in the US in 1910, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/2394",
+    "text_url": "https://www.gutenberg.org/cache/epub/2394/pg2394.txt",
+    "ocr": false
+  }
+}

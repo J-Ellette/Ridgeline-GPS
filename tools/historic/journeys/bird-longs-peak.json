@@ -1,0 +1,38 @@
+{
+  "id": "bird-longs-peak",
+  "title": "Isabella Bird on Longs Peak",
+  "source": "bird-rocky-mountains",
+  "travelled": "Autumn 1873 (her letter is dated October)",
+  "year": 1873,
+  "method": "horseback and foot",
+  "categories": ["ROCKIES"],
+  "summary": "Isabella Bird, an English traveller, spent the autumn of 1873 riding alone through Colorado. From Griffith Evans's ranch in Estes Park she rode with two young men and the trapper \"Mountain Jim\" Nugent past the Lake of the Lilies to a camp near timberline, and the next day was hauled, pushed and talked up Longs Peak by way of the Notch (today's Keyhole). Her letter home describing it is one of the best accounts of an early ascent.",
+  "stops": [
+    {"id": "estes-park", "name": "Estes Park", "date": "1873", "lat": 40.3720, "lon": -105.5300, "placed": "Approximate: Evans's ranch in the park", "chapter": "Letter VII",
+     "passage": "Long's Peak, 14,700 feet high, blocks up one end of Estes Park, and dwarfs all the surrounding mountains."},
+    {"id": "lily-lake", "name": "The Lake of the Lilies", "date": "1873", "lat": 40.3064, "lon": -105.5383, "placed": "Lily Lake", "chapter": "Letter VII",
+     "passage": "named “The Lake of the Lilies.” Ah, how magical its beauty was,"},
+    {"id": "camp", "name": "The camping ground", "date": "1873", "lat": 40.2700, "lon": -105.5800, "placed": "Approximate: a grove near timberline below the peak", "chapter": "Letter VII",
+     "passage": "Hereafter, when I call up memories of the glorious, the view from this camping ground will come up."},
+    {"id": "notch", "name": "The Notch", "date": "1873", "lat": 40.2604, "lon": -105.6212, "placed": "The Keyhole, which she calls the Notch", "chapter": "Letter VII",
+     "passage": "On arriving at the “Notch” (a literal gate of rock), we found ourselves absolutely on the knifelike ridge or backbone of Long’s Peak,"},
+    {"id": "summit", "name": "The summit of Longs Peak", "date": "1873", "lat": 40.2549, "lon": -105.6160, "placed": "The summit", "chapter": "Letter VII",
+     "passage": "but at last the Peak was won. A grand, well-defined mountain top it is, a nearly level acre of boulders,"}
+  ],
+  "segments": [
+    {"to": "lily-lake", "tier": "reconstructed", "why": "South from the park to the lake she names."},
+    {"to": "camp", "tier": "approximate", "why": "Through the forest to timberline; the camp is placed from her description."},
+    {"to": "notch", "tier": "reconstructed", "why": "Up to the Boulder Field and the Notch, the way the Keyhole Route goes now.", "via": [[40.2620, -105.6100]]},
+    {"to": "summit", "tier": "high", "why": "Round the west and south sides by ledges to the top: the line of today's Keyhole Route.", "via": [[40.2560, -105.6215], [40.2530, -105.6180]]}
+  ],
+  "walk_today": {
+    "name": "The Keyhole Route on Longs Peak",
+    "note": "Today's Keyhole Route follows Bird's way from the Boulder Field through the Notch and round to the summit. It's a long, exposed scramble: start before dawn, and turn back for weather.",
+    "differs": "Bird rode from Estes Park and camped high; hikers today start at the Longs Peak trailhead.",
+    "points": [
+      {"name": "Longs Peak trailhead", "lat": 40.2721, "lon": -105.5568},
+      {"name": "The Keyhole (Bird's Notch)", "lat": 40.2604, "lon": -105.6212, "stop": "notch"},
+      {"name": "The summit", "lat": 40.2549, "lon": -105.6160, "stop": "summit"}
+    ]
+  }
+}

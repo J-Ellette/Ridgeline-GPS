@@ -1,0 +1,68 @@
+{
+  "id": "muir-thousand-mile-walk",
+  "title": "Muir's Thousand-Mile Walk",
+  "source": "muir-thousand-mile",
+  "travelled": "Sept. 2 – Oct. 23, 1867",
+  "year": 1867,
+  "method": "foot",
+  "categories": ["JOHN_MUIR", "SOUTH"],
+  "summary": "At 29, John Muir set out from Louisville with a plant press and a map, meaning to walk to the Gulf of Mexico by \"the wildest, leafiest, and least trodden way I could find.\" He crossed Kentucky, the Cumberland Mountains and the Georgia hills, camped a week in Savannah's Bonaventure graveyard while he waited for money from home, then crossed the Florida swamps to Cedar Keys. There he fell ill with malaria, and later sailed for Cuba. His journal became this book, published after his death.",
+  "context": "Muir walked through the South two years after the Civil War. Some of his entries describe the people he met in the language of his time; the passages here are chosen from what he wrote about the land and the walk.",
+  "stops": [
+    {"id": "louisville", "name": "Louisville, Kentucky", "date": "Sept. 2, 1867", "lat": 38.2570, "lon": -85.7590, "placed": "Where he crossed the Ohio into the city", "chapter": "I. Kentucky Forests and Caves",
+     "passage": "Crossing the Ohio at Louisville [September 2], I steered through the big city by compass without speaking a word to any one."},
+    {"id": "burkesville", "name": "Burkesville, Kentucky", "date": "Sept. 8, 1867", "lat": 36.7903, "lon": -85.3705, "placed": "The town, on the Cumberland River", "chapter": "I. Kentucky Forests and Caves",
+     "passage": "Burkesville, in beautiful location, is embosomed in a glorious array of verdant flowing hills. The Cumberland must be a happy stream."},
+    {"id": "cumberland-ascent", "name": "Climbing the Cumberland Mountains", "date": "Sept. 10, 1867", "lat": 36.5600, "lon": -85.0400, "placed": "Approximate: the climb north of Jamestown on the road from Kentucky", "chapter": "I. Kentucky Forests and Caves",
+     "passage": "I began the ascent of the Cumberland Mountains, the first real mountains that my foot ever touched or eyes beheld."},
+    {"id": "jamestown", "name": "Jamestown, Tennessee", "date": "Sept. 10, 1867", "lat": 36.4276, "lon": -84.9319, "placed": "The town", "chapter": "II. Crossing the Cumberland Mountains",
+     "passage": "Passed the poor, rickety, thrice-dead village of Jamestown, an incredibly dreary place."},
+    {"id": "kingston", "name": "Kingston, Tennessee", "date": "Sept. 12, 1867", "lat": 35.8809, "lon": -84.5085, "placed": "The town", "chapter": "II. Crossing the Cumberland Mountains",
+     "passage": "Forded the Clinch, a beautiful clear stream, that knows many of the dearest mountain retreats that ever heard the music of running water. Reached Kingston before dark."},
+    {"id": "murphy", "name": "Murphy, North Carolina", "date": "Sept. 19, 1867", "lat": 35.0876, "lon": -84.0213, "placed": "The town", "chapter": "II. Crossing the Cumberland Mountains",
+     "passage": "In Murphy [North Carolina] I was hailed by the sheriff who could not determine by my colors and rigging to what country or craft I belonged."},
+    {"id": "blairsville", "name": "Blairsville, Georgia", "date": "Sept. 21, 1867", "lat": 34.8762, "lon": -83.9582, "placed": "The town", "chapter": "III. Through the River Country of Georgia",
+     "passage": "Most luxuriant forest. Many brooks running across the road. Blairsville [Georgia], which I passed in the forenoon, seems a shapeless and insignificant village, but grandly encircled with banded hills."},
+    {"id": "gainesville-ga", "name": "Gainesville and the Chattahoochee", "date": "Sept. 23, 1867", "lat": 34.2979, "lon": -83.8241, "placed": "The town, near the river", "chapter": "III. Through the River Country of Georgia",
+     "passage": "Passed the comfortable, finely shaded little town of Gainesville. The Chattahoochee River is richly embanked with massive, bossy, dark green water oaks, and wreathed with a dense growth of muscadine grapevines,"},
+    {"id": "athens", "name": "Athens, Georgia", "date": "Sept. 26, 1867", "lat": 33.9519, "lon": -83.3576, "placed": "The town", "chapter": "III. Through the River Country of Georgia",
+     "passage": "This is the most beautiful town I have seen on the journey, so far,"},
+    {"id": "augusta", "name": "Augusta, Georgia", "date": "Sept. 30, 1867", "lat": 33.4735, "lon": -82.0105, "placed": "The town", "chapter": "III. Through the River Country of Georgia",
+     "passage": "Traveled to-day more than forty miles without dinner or supper. No family would receive me, so I had to push on to Augusta."},
+    {"id": "bonaventure", "name": "Bonaventure, Savannah", "date": "Oct. 9, 1867", "lat": 32.0453, "lon": -81.0457, "placed": "Bonaventure Cemetery, where he camped for a week", "chapter": "IV. Camping among the Tombs",
+     "passage": "It is only three or four miles from Savannah, and is reached by a smooth white shell road."},
+    {"id": "fernandina", "name": "Fernandina, Florida", "date": "Oct. 15, 1867", "lat": 30.6697, "lon": -81.4626, "placed": "The town, where his steamer landed", "chapter": "V. Through Florida Swamps and Forests",
+     "passage": "To-day, at last, I reached Florida, the so-called “Land of Flowers,” that I had so long waited for,"},
+    {"id": "cedar-keys", "name": "Cedar Keys, Florida", "date": "Oct. 23, 1867", "lat": 29.1386, "lon": -83.0351, "placed": "The town, at the end of the railroad", "chapter": "VI. Cedar Keys",
+     "passage": "To-day I reached the sea. While I was yet many miles back in the palmy woods, I caught the scent of the salt sea breeze"}
+  ],
+  "segments": [
+    {"to": "burkesville", "tier": "approximate", "why": "He walked south by compass and pocket map; the towns are known, the roads between are not."},
+    {"to": "cumberland-ascent", "tier": "approximate", "why": "The road from Burkesville toward Jamestown, as it probably ran."},
+    {"to": "jamestown", "tier": "approximate", "why": "Between named places only."},
+    {"to": "kingston", "tier": "approximate", "why": "Across the plateau to the Clinch River; the exact road isn't known."},
+    {"to": "murphy", "tier": "approximate", "why": "Through Philadelphia and Madisonville to the state line, by roads he doesn't name.", "via": [[35.5945, -84.3363], [35.5203, -84.3633]]},
+    {"to": "blairsville", "tier": "approximate", "why": "Between named towns."},
+    {"to": "gainesville-ga", "tier": "approximate", "why": "Between named towns."},
+    {"to": "athens", "tier": "approximate", "why": "Between named towns."},
+    {"to": "augusta", "tier": "approximate", "why": "Through Thomson, which he names.", "via": [[33.4707, -82.5046]]},
+    {"to": "bonaventure", "tier": "reconstructed", "why": "He followed the Savannah River down to Savannah.", "via": [[33.1690, -81.7870], [32.6980, -81.3580], [32.0809, -81.0912]]},
+    {"to": "fernandina", "tier": "approximate", "why": "By steamship along the coast, so the line is only a sketch of the sea route.", "via": [[31.1000, -81.2500]]},
+    {"to": "cedar-keys", "tier": "high", "why": "He walked beside the Florida Railroad from Fernandina to Cedar Keys, whose line is known.", "via": [[30.3030, -81.9750], [29.6516, -82.3248], [29.5291, -82.5190], [29.4480, -82.6420], [29.3230, -82.7740]]}
+  ],
+  "sections": [
+    {"name": "Kentucky and the Cumberland Mountains", "from": "louisville", "to": "kingston"},
+    {"name": "Into the Blue Ridge and Georgia", "from": "kingston", "to": "athens"},
+    {"name": "Down the Savannah River", "from": "athens", "to": "bonaventure"},
+    {"name": "Across Florida", "from": "fernandina", "to": "cedar-keys"}
+  ],
+  "walk_today": {
+    "name": "Savannah to Bonaventure",
+    "note": "Muir walked out of Savannah on the shell road to Bonaventure, where he slept among the graves for a week. Today's walk follows city streets from the old town to the cemetery, which is open to visitors in the daytime.",
+    "differs": "The shell road is now paved streets, and camping in the cemetery isn't allowed.",
+    "points": [
+      {"name": "Johnson Square, Savannah", "lat": 32.0800, "lon": -81.0912},
+      {"name": "Bonaventure Cemetery", "lat": 32.0453, "lon": -81.0457, "stop": "bonaventure"}
+    ]
+  }
+}

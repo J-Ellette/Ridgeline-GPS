@@ -29,3 +29,7 @@ name-suggestions*.csv
 # Owner's working files for reviewing trail names (not for the repo)
 /unnamed-trails-*.csv
 /tools/mapbuild/names/unnamed-trails.csv
+/autolookup.py
+
+# Historical Hikes source texts, downloaded by tools/historic/build.py
+/tools/historic/cache/

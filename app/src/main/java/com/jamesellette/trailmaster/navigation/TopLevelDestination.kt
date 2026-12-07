@@ -61,6 +61,12 @@ import kotlinx.serialization.Serializable
 /** First aid (Session 23B), from the Explore map and the Record tab. */
 @Serializable data object FirstAidRoute
 
+/** Historical Hikes and Treks (Session 23C), from the Explore map. */
+@Serializable data object HistoricRoute
+
+/** One historic journey's page. */
+@Serializable data class JourneyRoute(val id: String)
+
 /** Profile → Connected apps (Session 14B). */
 @Serializable data object ConnectedAppsRoute
 

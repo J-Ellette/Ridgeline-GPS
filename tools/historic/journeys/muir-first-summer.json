@@ -1,0 +1,50 @@
+{
+  "id": "muir-first-summer",
+  "title": "Muir's First Summer in the Sierra",
+  "source": "muir-first-summer",
+  "travelled": "June 3 – Sept. 22, 1869",
+  "year": 1869,
+  "method": "foot",
+  "categories": ["JOHN_MUIR", "CALIFORNIA"],
+  "summary": "In 1869 Muir signed on to help drive Pat Delaney's flock of sheep from the Tuolumne River foothills up to the high meadows. While the sheep grazed, he climbed and sketched: the rim of Yosemite Valley, North Dome, Lake Tenaya, Tuolumne Meadows, over Bloody Canyon to Mono Lake, and up Cathedral Peak. His journal of the summer became this book forty years later.",
+  "context": "The Sierra Miwok and Mono Lake Paiute peoples lived in and travelled through this country long before 1869. A few of Muir's entries use words for them that are offensive today; they aren't quoted here.",
+  "stops": [
+    {"id": "french-bar", "name": "Delaney's ranch, Tuolumne River", "date": "June 3, 1869", "lat": 37.6640, "lon": -120.4620, "placed": "Approximate: near French Bar, below La Grange", "chapter": "I. Through the Foothills with a Flock of Sheep",
+     "passage": "The home ranch from which we set out is on the south side of the Tuolumne River near French Bar, where the foothills of metamorphic gold-bearing slates dip below the stratified deposits of the Central Valley."},
+    {"id": "hazel-green", "name": "Hazel Green", "date": "July 1869", "lat": 37.7460, "lon": -119.8530, "placed": "Approximate: on the old Coulterville road west of Crane Flat", "chapter": "IV. To the High Mountains",
+     "passage": "Toward sundown we reached Hazel Green, a charming spot on the summit of the dividing ridge between the basins of the Merced and Tuolumne,"},
+    {"id": "yosemite-creek", "name": "Yosemite Creek at the Mono Trail", "date": "July 1869", "lat": 37.8150, "lon": -119.5850, "placed": "Approximate: where the old Mono Trail crossed the creek", "chapter": "IV. To the High Mountains",
+     "passage": "In an hour or two we came to Yosemite Creek, the stream that makes the greatest of all the Yosemite falls."},
+    {"id": "indian-canyon", "name": "Above Indian Canyon", "date": "July 15, 1869", "lat": 37.7620, "lon": -119.5750, "placed": "Approximate: the ridge west of Indian Canyon, on the valley's north rim", "chapter": "V. The Yosemite",
+     "passage": "from the top of the ridge on the west side of Indian Cañon gained the noblest view of the summit peaks I have ever yet enjoyed."},
+    {"id": "north-dome", "name": "North Dome", "date": "July 1869", "lat": 37.7569, "lon": -119.5599, "placed": "The summit of North Dome", "chapter": "V. The Yosemite",
+     "passage": "Sketching on the North Dome. It commands views of nearly all the valley"},
+    {"id": "lake-tenaya", "name": "Lake Tenaya", "date": "Aug. 8, 1869", "lat": 37.8290, "lon": -119.4750, "placed": "The west end of the lake, where they camped", "chapter": "VIII. The Tuolumne Camp",
+     "passage": "Camp at the west end of Lake Tenaya. Arriving early, I took a walk on the glacier-polished pavements along the north shore,"},
+    {"id": "tuolumne-meadows", "name": "Tuolumne Meadows", "date": "Aug. 1869", "lat": 37.8735, "lon": -119.3600, "placed": "The meadows by the river", "chapter": "VIII. The Tuolumne Camp",
+     "passage": "The big Tuolumne Meadows are flowery lawns, lying along the south fork of the Tuolumne River at a height of about eighty-five hundred to nine thousand feet above the sea,"},
+    {"id": "bloody-canyon", "name": "Bloody Canyon and Mono Pass", "date": "Aug. 21, 1869", "lat": 37.8536, "lon": -119.2111, "placed": "Mono Pass, at the head of Bloody Canyon", "chapter": "IX. Bloody Cañon and Mono Lake",
+     "passage": "Have just returned from a fine wild excursion across the range to Mono Lake, by way of the Mono or Bloody Cañon Pass."},
+    {"id": "cathedral-peak", "name": "Cathedral Peak", "date": "Sept. 7, 1869", "lat": 37.8476, "lon": -119.4058, "placed": "The summit", "chapter": "X. The Tuolumne Camp",
+     "passage": "Left camp at daybreak and made direct for Cathedral Peak,"}
+  ],
+  "segments": [
+    {"to": "hazel-green", "tier": "approximate", "why": "Up through the foothills by Coulterville; the flock's daily route isn't known exactly.", "via": [[37.7110, -120.1980], [37.7180, -119.9500]]},
+    {"to": "yosemite-creek", "tier": "reconstructed", "why": "Along the Mono Trail, by Crane Flat and Cascade Creek, as Muir describes it.", "via": [[37.7520, -119.7990], [37.7700, -119.7200]]},
+    {"to": "indian-canyon", "tier": "reconstructed", "why": "He describes leaving the Mono Trail southward to the valley's edge."},
+    {"to": "north-dome", "tier": "reconstructed", "why": "Along the north rim, east of the camp."},
+    {"to": "lake-tenaya", "tier": "reconstructed", "why": "Back to the Mono Trail and east to the lake.", "via": [[37.8000, -119.5200]]},
+    {"to": "tuolumne-meadows", "tier": "high", "why": "The Mono Trail from Lake Tenaya to the meadows; today's Tioga Road runs near it.", "via": [[37.8450, -119.4300]]},
+    {"to": "bloody-canyon", "tier": "high", "why": "Up the Dana Fork and over Mono Pass, the old Mono Trail.", "via": [[37.8780, -119.3000], [37.8620, -119.2450]]},
+    {"to": "cathedral-peak", "tier": "approximate", "why": "Back over the pass and across the meadows; his route to the peak is described only loosely.", "via": [[37.8620, -119.2450], [37.8735, -119.3600]]}
+  ],
+  "walk_today": {
+    "name": "To Cathedral Peak from Tuolumne Meadows",
+    "note": "Muir crossed the Tuolumne meadows and climbed the slope south of them to Cathedral Peak. The Cathedral Lakes Trail climbs the same slope to the lakes beneath the peak. The summit itself is a technical climb.",
+    "differs": "Muir went cross-country; the trail is the practical way today, and it stops at Upper Cathedral Lake below the peak.",
+    "points": [
+      {"name": "Cathedral Lakes trailhead", "lat": 37.8735, "lon": -119.3830},
+      {"name": "Upper Cathedral Lake, below Cathedral Peak", "lat": 37.8396, "lon": -119.4110, "stop": "cathedral-peak"}
+    ]
+  }
+}

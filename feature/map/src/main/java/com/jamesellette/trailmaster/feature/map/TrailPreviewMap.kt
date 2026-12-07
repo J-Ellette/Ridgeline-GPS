@@ -131,6 +131,50 @@ fun LinesPreviewMap(
     )
 }
 
+/**
+ * A still map of a historic journey (Session 23C): its line in sepia, solid, dashed or dotted by how sure
+ * it is, each placed stop numbered as on the page, and [highlight] (a stop picked on the page) in blue.
+ * Framed on [focus], a section or the whole journey.
+ */
+@Composable
+fun HistoricMap(
+    segments: List<Pair<List<GeoPoint>, String>>,
+    stops: List<Pair<GeoPoint, String>>,
+    focus: BoundingBox,
+    layers: LayerSelection?,
+    modifier: Modifier = Modifier,
+    highlight: GeoPoint? = null,
+) {
+    val json = remember(segments) { tieredLinesGeoJson(segments) }
+    PreviewMap(
+        linesJson = EMPTY_COLLECTION,
+        bounds = focus,
+        markers = stops.map { (p, label) -> PreviewMarker(p, MapStyle.HISTORIC_COLOR, label) } +
+            listOfNotNull(highlight?.let { PreviewMarker(it, MapStyle.ROUTE_COLOR) }),
+        layers = layers,
+        modifier = modifier,
+        historicJson = json,
+    )
+}
+
+private const val EMPTY_COLLECTION = """{"type":"FeatureCollection","features":[]}"""
+
+/** Lines with a `tier` each, for the historic layers. */
+internal fun tieredLinesGeoJson(lines: List<Pair<List<GeoPoint>, String>>): String = buildString {
+    append("""{"type":"FeatureCollection","features":[""")
+    lines.filter { it.first.size >= 2 }.forEachIndexed { i, (line, tier) ->
+        if (i > 0) append(',')
+        append("""{"type":"Feature","properties":{"tier":""").append(jsonString(tier))
+        append("""},"geometry":{"type":"LineString","coordinates":[""")
+        line.forEachIndexed { j, p ->
+            if (j > 0) append(',')
+            append('[').append(p.longitude).append(',').append(p.latitude).append(']')
+        }
+        append("]}}")
+    }
+    append("]}")
+}
+
 private fun coloredLinesGeoJson(lines: List<Pair<List<GeoPoint>, String>>): String = buildString {
     append("""{"type":"FeatureCollection","features":[""")
     lines.forEachIndexed { i, (line, color) ->
@@ -168,6 +212,8 @@ private fun PreviewMap(
     markers: List<PreviewMarker>,
     layers: LayerSelection?,
     modifier: Modifier,
+    /** A historic journey's tiered line (Session 23C), drawn by its own layers. */
+    historicJson: String? = null,
 ) {
     val controller = rememberTrailMapController()
     val style = controller.style
@@ -178,6 +224,7 @@ private fun PreviewMap(
         casingColor = "#FFFFFF",
         units = TrailTheme.units.unitSystem,
         palette = OutdoorsPalette.of(appearance.dark, appearance.highContrast),
+        historic = historicJson != null,
     )
     val initialCamera = remember { CameraSnapshot(bounds.center.latitude, bounds.center.longitude, 12.0) }
 
@@ -191,6 +238,9 @@ private fun PreviewMap(
     }
     LaunchedEffect(bounds, style) {
         if (style != null) controller.showBounds(bounds, with(density) { 32.dp.roundToPx() })
+    }
+    LaunchedEffect(historicJson, style) {
+        if (style != null && historicJson != null) controller.setHistoricGeoJson(historicJson)
     }
     LaunchedEffect(markers, style) {
         if (style != null) controller.setMarkersGeoJson(markersGeoJson(markers))

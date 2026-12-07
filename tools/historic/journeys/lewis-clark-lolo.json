@@ -1,0 +1,48 @@
+{
+  "id": "lewis-clark-lolo",
+  "title": "Lewis and Clark on the Lolo Trail",
+  "source": "lewis-clark-journals",
+  "travelled": "Sept. 9 – 22, 1805",
+  "year": 1805,
+  "method": "foot and horseback",
+  "categories": ["EXPLORATION", "PACIFIC_NORTHWEST"],
+  "summary": "In September 1805 the Corps of Discovery crossed the Bitterroot Mountains on the Lolo Trail, the Nez Perce road to the buffalo country. From Travelers' Rest they climbed past the hot springs to Packer Meadows, then followed the ridges west through snow and fallen timber with almost nothing to eat. Clark went ahead with six hunters and came down to the Weippe Prairie, where the Nez Perce fed the starving party. The crossing nearly ended the expedition.",
+  "context": "The Lolo Trail was the Nez Perce (Nimiipuu) people's road across the mountains, and the Salish people guided travellers on its eastern end. The Nez Perce saved the expedition at Weippe and kept its horses through the winter. The spellings below are the journal writers' own.",
+  "stops": [
+    {"id": "travelers-rest", "name": "Travelers' Rest", "date": "Sept. 9, 1805", "lat": 46.7508, "lon": -114.0917, "placed": "The camp at the mouth of Lolo Creek (Travelers' Rest State Park)", "chapter": "Lewis, September 9, 1805",
+     "passage": "Set out at 7 A M. this morning and proceeded down the Flathead river leaving it on our left,"},
+    {"id": "hot-springs", "name": "Lolo Hot Springs", "date": "Sept. 13, 1805", "lat": 46.7238, "lon": -114.5324, "placed": "The springs", "chapter": "Clark, September 13, 1805",
+     "passage": "I tasted this water and found it hot & not bad tasted"},
+    {"id": "packer-meadows", "name": "Packer Meadows", "date": "Sept. 13–14, 1805", "lat": 46.6300, "lon": -114.5640, "placed": "Approximate: the meadows just southeast of Lolo Pass, where they camped", "chapter": "Clark, September 14, 1805",
+     "passage": "on the top of the mountains Some Snow fell"},
+    {"id": "fishing-place", "name": "The old fishing place on the Lochsa", "date": "Sept. 15, 1805", "lat": 46.5100, "lon": -114.7000, "placed": "Approximate: near Powell, where they left the river to climb the ridge", "chapter": "Clark, September 15, 1805",
+     "passage": "for 4 miles to an old Indian fishing place, here the road leaves the river to the left and assends a mountain winding in every direction"},
+    {"id": "snow", "name": "Snow on the ridge", "date": "Sept. 16, 1805", "lat": 46.5000, "lon": -115.0000, "placed": "Approximate: the ridge west of Spring Hill", "chapter": "Clark, September 16, 1805",
+     "passage": "began to Snow about 3 hours before Day and Continud all day"},
+    {"id": "clark-ahead", "name": "Clark goes ahead", "date": "Sept. 18, 1805", "lat": 46.4400, "lon": -115.3500, "placed": "Approximate: the ridge where the party split", "chapter": "Lewis, September 18, 1805",
+     "passage": "Cap Clark set out this morning to go a head with six hunters. there being no game in these mountains"},
+    {"id": "weippe", "name": "Weippe Prairie", "date": "Sept. 20, 1805", "lat": 46.3729, "lon": -115.9369, "placed": "The prairie, where Clark met the Nez Perce", "chapter": "Clark, September 20, 1805",
+     "passage": "proceeded on through a butifull Countrey for three miles to a Small Plain in which I found maney Indian lodges,"}
+  ],
+  "segments": [
+    {"to": "hot-springs", "tier": "high", "why": "Up Lolo Creek, which fixes the route; the camps are well studied.", "via": [[46.7480, -114.3000]]},
+    {"to": "packer-meadows", "tier": "high", "why": "Over the low pass to the meadows."},
+    {"to": "fishing-place", "tier": "reconstructed", "why": "Down Pack Creek to the Lochsa River.", "via": [[46.5900, -114.6400]]},
+    {"to": "snow", "tier": "reconstructed", "why": "Up Wendover Ridge to the Lolo Trail's ridges.", "via": [[46.4900, -114.7700], [46.5100, -114.9000]]},
+    {"to": "clark-ahead", "tier": "reconstructed", "why": "West along the main ridge, near today's Lolo Motorway (Forest Road 500).", "via": [[46.4700, -115.1500]]},
+    {"to": "weippe", "tier": "reconstructed", "why": "Off the ridges and down to the prairie.", "via": [[46.4000, -115.6000]]}
+  ],
+  "sections": [
+    {"name": "Travelers' Rest to Lolo Pass", "from": "travelers-rest", "to": "packer-meadows"},
+    {"name": "The ridges", "from": "packer-meadows", "to": "weippe"}
+  ],
+  "walk_today": {
+    "name": "Lolo Pass to Packer Meadows",
+    "note": "The expedition camped at Packer Meadows on Sept. 13, 1805. A short walk from the Lolo Pass Visitor Center reaches the meadows. Farther west, the Lolo Motorway follows the ridges: it's a rough, single-lane dirt road, usually open only from July to September.",
+    "differs": "The expedition came up from the Montana side and went on west along the ridges, a trip of days.",
+    "points": [
+      {"name": "Lolo Pass Visitor Center", "lat": 46.6346, "lon": -114.5777},
+      {"name": "Packer Meadows", "lat": 46.6300, "lon": -114.5640, "stop": "packer-meadows"}
+    ]
+  }
+}

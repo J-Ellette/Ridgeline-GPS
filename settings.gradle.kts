@@ -35,6 +35,7 @@ include(
     ":feature:safety",
     ":feature:profile",
     ":feature:firstaid",
+    ":feature:historic",
     ":wear",
 )
 

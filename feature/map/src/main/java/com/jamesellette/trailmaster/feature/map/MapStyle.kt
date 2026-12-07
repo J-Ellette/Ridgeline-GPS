@@ -54,6 +54,17 @@ internal object MapStyle {
     const val FOLLOW_SOURCE = "follow"
     const val FOLLOW_LAYER = "follow-line"
     const val FOLLOW_COLOR = "#1E88E5"
+    /**
+     * Historical Hikes (Session 23C): a journey's line, solid where it's sure, dashed where it's worked out
+     * from the text and dotted where only the corridor is known. Each feature gives its `tier`.
+     */
+    const val HISTORIC_SOURCE = "historic"
+    const val HISTORIC_HALO_LAYER = "historic-halo"
+    const val HISTORIC_SOLID_LAYER = "historic-solid"
+    const val HISTORIC_DASHED_LAYER = "historic-dashed"
+    const val HISTORIC_DOTTED_LAYER = "historic-dotted"
+    /** A sepia brown, like ink on an old map, apart from every trail and route colour. */
+    const val HISTORIC_COLOR = "#7B4B2A"
     const val DEM_SOURCE = "terrain-dem"
     const val ROUTE_SOURCE = "route"
     const val CONTOUR_SOURCE = "contours"
@@ -103,6 +114,8 @@ internal object MapStyle {
         editor: Boolean = false,
         /** Add follow mode's line (Session 20A). */
         follow: Boolean = false,
+        /** Add a historic journey's tiered line (Session 23C). */
+        historic: Boolean = false,
     ): String {
         fun visibility(layer: MapLayer) =
             if (selection != null && (layer.id == selection.baseId || layer.id in selection.overlayIds)) "visible" else "none"
@@ -154,6 +167,7 @@ internal object MapStyle {
                 add(""""$ROUTE_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             }
             if (follow) add(""""$FOLLOW_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+            if (historic) add(""""$HISTORIC_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             if (editor) {
                 add(""""$EDIT_LEG_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
                 add(""""$EDIT_POINT_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
@@ -198,6 +212,7 @@ internal object MapStyle {
             // A feature may give its own halo (white under steepness colours, so yellow doesn't read as a band).
             add(trailLayer(SELECTED_HALO_LAYER, SELECTED_SOURCE, "[\"coalesce\", [\"get\", \"halo\"], \"$SELECTED_HALO_COLOR\"]", "8, 8, 14, 16, 18, 24", "visible", opacity = 0.8))
             add(trailLayer(SELECTED_LAYER, SELECTED_SOURCE, """["get", "color"]""", "8, 3, 14, 6, 18, 10", "visible"))
+            if (historic) addAll(historicLayers())
             add(markerLayer())
             add(markerLabelLayer())
             if (pois) addAll(poiLayers())
@@ -394,6 +409,30 @@ internal object MapStyle {
         }
         """.trimIndent(),
     )
+
+    /** A white halo under the whole line, then one layer per look: dash patterns can't vary by feature safely. */
+    private fun historicLayers(): List<String> {
+        val width = """["interpolate", ["linear"], ["zoom"], 6, 2, 12, 4, 18, 7]"""
+        fun line(id: String, tiers: String, dash: String?, cap: String) = """
+            {
+              "id": "$id", "type": "line", "source": "$HISTORIC_SOURCE", "filter": ["in", ["get", "tier"], ["literal", [$tiers]]],
+              "layout": { "line-join": "round", "line-cap": "$cap" },
+              "paint": { "line-color": "$HISTORIC_COLOR", "line-width": $width${dash?.let { """, "line-dasharray": $it""" }.orEmpty()} }
+            }
+        """.trimIndent()
+        return listOf(
+            """
+            {
+              "id": "$HISTORIC_HALO_LAYER", "type": "line", "source": "$HISTORIC_SOURCE",
+              "layout": { "line-join": "round", "line-cap": "round" },
+              "paint": { "line-color": "#FFFFFF", "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 5, 12, 8, 18, 12] }
+            }
+            """.trimIndent(),
+            line(HISTORIC_SOLID_LAYER, "\"verified\", \"high\"", null, "round"),
+            line(HISTORIC_DASHED_LAYER, "\"reconstructed\"", "[2.5, 1.5]", "butt"),
+            line(HISTORIC_DOTTED_LAYER, "\"approximate\"", "[0, 2]", "round"),
+        )
+    }
 
     /** Circles for [MARKER_SOURCE]: each feature gives its own `color`. */
     private fun markerLayer() = """

@@ -298,6 +298,10 @@ class TrailMapController internal constructor() {
     }
 
     /** Reported hazards (Session 23), as made by [hazardsGeoJson]. */
+    internal fun setHistoricGeoJson(json: String) {
+        style?.getSourceAs<GeoJsonSource>(MapStyle.HISTORIC_SOURCE)?.setGeoJson(json)
+    }
+
     internal fun setHazardsGeoJson(json: String) {
         style?.getSourceAs<GeoJsonSource>(MapStyle.HAZARD_SOURCE)?.setGeoJson(json)
     }

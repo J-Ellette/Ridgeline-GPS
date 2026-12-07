@@ -1,0 +1,52 @@
+{
+  "id": "washburn-yellowstone",
+  "title": "The Washburn Expedition in Yellowstone",
+  "source": "langford-yellowstone",
+  "travelled": "Aug. 22 – Sept. 1870",
+  "year": 1870,
+  "method": "horseback",
+  "categories": ["ROCKIES"],
+  "summary": "In 1870 a party of Montana men led by Henry Washburn, with a small cavalry escort under Lieutenant Gustavus Doane, rode from Fort Ellis up the Yellowstone to see whether the rumoured wonders were real. Nathaniel Langford kept a diary: Tower Fall, Mount Washburn, the Grand Canyon and falls, the mud springs, the great lake, and the geysers of the Firehole, where they named Old Faithful. Their reports helped make Yellowstone the first national park in 1872.",
+  "context": "This country was home and hunting ground to the Crow, Shoshone, Bannock and other nations, and the Tukudika (Sheepeater) people lived in its mountains. The expedition followed their trails.",
+  "stops": [
+    {"id": "fort-ellis", "name": "Fort Ellis", "date": "Aug. 22, 1870", "lat": 45.6700, "lon": -110.9700, "placed": "Approximate: the fort's site east of Bozeman", "chapter": "Diary, August 22",
+     "passage": "We left Fort Ellis at 11 o'clock this forenoon with an escort consisting of five men under command of Lieut. Gustavus C. Doane of the Second U.S. Cavalry."},
+    {"id": "devils-slide", "name": "The Devil's Slide", "date": "Aug. 25, 1870", "lat": 45.0922, "lon": -110.7997, "placed": "The rock formation on Cinnabar Mountain", "chapter": "Diary, August 25",
+     "passage": "a singular formation which we named “The Devil's Slide,”"},
+    {"id": "tower-fall", "name": "Tower Fall", "date": "Aug. 27–28, 1870", "lat": 44.8934, "lon": -110.3875, "placed": "The fall", "chapter": "Diary, August 28",
+     "passage": "this decision has been reconsidered, and we have decided to substitute the name “Tower” for “Minaret,” and call it “Tower Fall.”"},
+    {"id": "mount-washburn", "name": "Mount Washburn", "date": "Aug. 29, 1870", "lat": 44.7976, "lon": -110.4342, "placed": "The summit", "chapter": "Diary, August 29",
+     "passage": "Hauser, Gillette, Stickney, Trumbull and myself rode out to the summit of Mount Washburn, which is probably the highest peak on the west side of the river."},
+    {"id": "grand-canyon", "name": "The Grand Canyon and Lower Falls", "date": "Aug. 31, 1870", "lat": 44.7177, "lon": -110.4964, "placed": "The Lower Falls", "chapter": "Diary, August 31",
+     "passage": "This has been a “red-letter” day with me, and one which I shall not soon forget, for my mind is clogged and my memory confused by what I have to-day seen."},
+    {"id": "mud-springs", "name": "The mud springs", "date": "Sept. 2, 1870", "lat": 44.6253, "lon": -110.4339, "placed": "The Mud Volcano area", "chapter": "Diary, September 2",
+     "passage": "At the base of the foot-hills adjoining our camp are three large springs of thick boiling mud, the largest of which resembles an immense cauldron."},
+    {"id": "yellowstone-lake", "name": "Yellowstone Lake", "date": "Sept. 5, 1870", "lat": 44.4700, "lon": -110.2800, "placed": "Approximate: a camp on the lake's eastern shore", "chapter": "Diary, September 5",
+     "passage": "We came to camp on the shore of the lake, after having marched fifteen miles in a southerly direction. We have a most beautiful view of the lake from our camp."},
+    {"id": "old-faithful", "name": "Old Faithful", "date": "Sept. 18–19, 1870", "lat": 44.4605, "lon": -110.8281, "placed": "The geyser", "chapter": "Diary, September 19",
+     "passage": "The one I have just described General Washburn has named “Old Faithful,” because of the regularity of its eruptions,"}
+  ],
+  "segments": [
+    {"to": "devils-slide", "tier": "reconstructed", "why": "Over the pass to the Yellowstone and up the valley.", "via": [[45.6600, -110.5600], [45.3000, -110.6700]]},
+    {"to": "tower-fall", "tier": "reconstructed", "why": "Up the river and across to Tower Creek, following the trails of the day.", "via": [[45.0300, -110.7000], [44.9400, -110.4200]]},
+    {"to": "mount-washburn", "tier": "reconstructed", "why": "Langford describes leaving the trail and crossing the ridges."},
+    {"to": "grand-canyon", "tier": "reconstructed", "why": "Down to the canyon rim."},
+    {"to": "mud-springs", "tier": "high", "why": "Up the Yellowstone River, whose course fixes the route."},
+    {"to": "yellowstone-lake", "tier": "approximate", "why": "Along the north and east shores; the camps are placed from the diary's distances.", "via": [[44.5500, -110.3900], [44.5400, -110.3000]]},
+    {"to": "old-faithful", "tier": "approximate", "why": "Round the south of the lake and across to the Firehole, through country the party struggled to find a way through.", "via": [[44.3200, -110.3000], [44.3300, -110.5000], [44.4200, -110.5700], [44.4200, -110.7400]]}
+  ],
+  "sections": [
+    {"name": "Fort Ellis to Tower Fall", "from": "fort-ellis", "to": "tower-fall"},
+    {"name": "Mount Washburn and the canyon", "from": "tower-fall", "to": "mud-springs"},
+    {"name": "The lake and the geysers", "from": "mud-springs", "to": "old-faithful"}
+  ],
+  "walk_today": {
+    "name": "Mount Washburn from Dunraven Pass",
+    "note": "The expedition rode to the top of the mountain later named for Washburn. The trail from Dunraven Pass climbs to the summit lookout. Bears are common: carry bear spray.",
+    "differs": "The party came up from Tower Creek on the north; the trail starts on the south side at Dunraven Pass.",
+    "points": [
+      {"name": "Dunraven Pass trailhead", "lat": 44.7849, "lon": -110.4540},
+      {"name": "Mount Washburn summit", "lat": 44.7976, "lon": -110.4342, "stop": "mount-washburn"}
+    ]
+  }
+}

@@ -125,6 +125,19 @@ fun TrailMasterApp(
                     onOpenRoute = { navController.navigate(RoutePageRoute(it)) },
                     onOpenRouteAtMile = { id, mile -> navController.navigate(RoutePageRoute(id, mile)) },
                     onOpenFirstAid = { navController.navigate(FirstAidRoute) },
+                    onOpenHistoric = { navController.navigate(HistoricRoute) },
+                )
+            }
+            composable<HistoricRoute> {
+                com.jamesellette.trailmaster.feature.historic.HistoricScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenJourney = { navController.navigate(JourneyRoute(it)) },
+                )
+            }
+            composable<JourneyRoute> {
+                com.jamesellette.trailmaster.feature.historic.JourneyScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenRoute = { navController.navigate(LibraryItemRoute("ROUTE", it)) },
                 )
             }
             composable<GenerateHikeRoute> {

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="historic_title">Historical Hikes and Treks</string>
+    <string name="historic_intro">Real journeys from public-domain books, on the map where they happened, with the writers\' own words at the places they describe.</string>
+    <string name="historic_back">Back</string>
+    <string name="historic_search">Search by title, author or place</string>
+    <string name="historic_all_methods">Any way</string>
+    <string name="historic_none_match">No journeys match.</string>
+    <string name="historic_none">The journeys couldn\'t be read.</string>
+    <string name="historic_row_detail">%1$s · %2$s · %3$s</string>
+    <string name="historic_by">%1$s, %2$s (%3$d)</string>
+    <string name="historic_missing">This journey isn\'t in the app any more.</string>
+
+    <string name="method_foot">On foot</string>
+    <string name="method_horseback">Horseback</string>
+    <string name="method_mule">Mule</string>
+    <string name="method_boat">Boat</string>
+    <string name="method_wagon">Wagon</string>
+    <string name="method_sled">Sled</string>
+
+    <string name="category_john_muir">John Muir</string>
+    <string name="category_appalachian">Appalachian Mountains and Eastern United States</string>
+    <string name="category_rockies">Rocky Mountains and Continental Divide</string>
+    <string name="category_california">California and Sierra Nevada</string>
+    <string name="category_pacific_northwest">Pacific Northwest</string>
+    <string name="category_southwest">Southwest, Grand Canyon and Desert Treks</string>
+    <string name="category_alaska">Alaska and Arctic Wilderness</string>
+    <string name="category_overland">Historic Overland and Pioneer Trails</string>
+    <string name="category_exploration">Early American Exploration Expeditions</string>
+    <string name="category_plains">Great Plains, Midwest and Great Lakes</string>
+    <string name="category_south">Southern United States and Florida</string>
+    <string name="category_hawaii">Hawaii</string>
+    <string name="category_camping">Camping, Tramping and General Wilderness Travel</string>
+    <string name="category_routes">Historic Routes</string>
+    <string name="category_periodicals">Periodicals and Government Publications</string>
+
+    <string name="journey_facts">%1$s · %2$s · about %3$s of historic line</string>
+    <string name="journey_context">Whose land, and about the source</string>
+    <string name="journey_whole">Whole journey</string>
+    <string name="journey_sections">Sections</string>
+    <string name="journey_stops">Story stops</string>
+    <string name="journey_stop_source">Ch. %1$s</string>
+    <string name="journey_stop_unplaced">Not on the map: %1$s</string>
+    <string name="journey_show_on_map">Show %1$s on the map</string>
+
+    <string name="walk_title">Walk it today</string>
+    <string name="walk_line_note">The historic line is for looking at: much of it now crosses private land, roads or water. This route follows today\'s public trails and roads as closely as it can, and only it can be followed with Start hike.</string>
+    <string name="walk_differs">Where it differs</string>
+    <string name="walk_make">Make this route</string>
+    <string name="walk_working">Routing on today\'s trails…</string>
+    <string name="walk_downloading">Getting the area\'s routing data…</string>
+    <string name="walk_offline">The routing data for this area isn\'t on the phone. Try again with a signal.</string>
+    <string name="walk_failed">The route couldn\'t be made. Try again.</string>
+    <string name="walk_straight">%1$d stretch(es) had no path and are drawn straight; check them on the route\'s map.</string>
+
+    <string name="confidence_title">How sure the line is</string>
+    <string name="confidence_verified">Verified: an established trail that follows the old route</string>
+    <string name="confidence_high">High confidence: fixed by period maps, rivers, passes or landmarks</string>
+    <string name="confidence_reconstructed">Reconstructed: worked out from the text and the lie of the land</string>
+    <string name="confidence_approximate">Approximate: only the general corridor is known</string>
+    <string name="confidence_segments">How each stretch was drawn</string>
+    <string name="confidence_segment">%1$s to %2$s</string>
+    <string name="confidence_tier_verified">Verified</string>
+    <string name="confidence_tier_high">High confidence</string>
+    <string name="confidence_tier_reconstructed">Reconstructed</string>
+    <string name="confidence_tier_approximate">Approximate</string>
+
+    <string name="source_title">Source</string>
+    <string name="source_book">%1$s, by %2$s (%3$d)</string>
+    <string name="source_edition">Edition used: %1$s</string>
+    <string name="source_public_domain">Public domain: %1$s</string>
+    <string name="source_open">Read the book</string>
+    <string name="history_not_advice">Period methods are shown as history, not advice: cutting boughs for beds, fires anywhere and hunting for the pot aren\'t how we travel now. Follow Leave No Trace and the rules where you walk.</string>
+</resources>
