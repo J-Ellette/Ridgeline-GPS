@@ -4,7 +4,7 @@ Nov 27, 2026 · @James
 
 ## Overview
 
-We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 53 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own). Phase 7 adds 8 more after v1, for 61 in all, with Session 31 repeated as one country pack per country. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS v1 launches in the United States only, on free data sources. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform), opens the app to every country with worldwide data ("global basic"), adds a Pro Pilgrimages collection, then adds full country packs one at a time, starting with Canada.
+We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 67 sessions across 6 phases (Sessions 1–27, counting lettered and numbered parts such as 9A–9C, 23B–23H and 23C01–23C15 as sessions of their own). Phase 7 adds 8 more after v1, for 75 in all, with Session 31 repeated as one country pack per country. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS v1 launches in the United States only, on free data sources. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform), opens the app to every country with worldwide data ("global basic"), adds a Pro Pilgrimages collection, then adds full country packs one at a time, starting with Canada.
 
 **v1 scope (Android phone + Wear OS):**
 
@@ -1478,7 +1478,7 @@ Requested Dec 3, 2026. **Status: ✅ Done (Dec 4, 2026), emulator-verified.**
   - **The other two checks hold by construction:** lodging and towns are no longer in any state file, and the PCT's towns are in the routes file, which this publish didn't change.
 - **Icons:** letters for now (B, S, R, P), like WC; proper icons are on Session 25's list.
 
-## Phase 5: Tracking, health and safety (Sessions 18–23C)
+## Phase 5: Tracking, health and safety (Sessions 18–23C15)
 
 By the end of Phase 5 you can record a full day on the hill with the phone in your pack, with your heart rate and the weather alongside your track, and the people at home can see where you are.
 
@@ -2246,39 +2246,380 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 **Delivers:** an offline first aid companion.
 **Done when:** in flight mode, the screen shows coordinates and every guide, and the nearest hospital and ranger station for a downloaded area.
 
-### Session 23C: Historical Hikes and Treks
+### Session 23C: Historical Hikes and Treks (overview of 23C01–23C15)
 
-**Goal:** walk where people in public-domain books actually walked, on the map where it happened. "Historical Hikes and Treks", a Ridgeline GPS exclusive. (Idea, Dec 5; research list in `Historic_trails.md`.)
+**Goal:** walk where people in public-domain books actually walked, on the map where it happened. "Historical Hikes and Treks", a Ridgeline GPS exclusive. (Idea, Dec 5; research list in `Historic_trails.md`. Split by the owner on Dec 6 into one session per category of that list, 23C01 to 23C13, then two for its route and periodical lists.)
 
-- [ ] **Content rules:**
-  - Real journeys only, from public-domain books, diaries and reports: no fiction, and nothing projected or moved to where the hiker is.
-  - Each source's public-domain status is checked and recorded with its edition and digitized copy (Project Gutenberg, Internet Archive, HathiTrust). In the US that means published before 1931; the passages shown in the app are short and quoted from that edition.
-  - Every place and every passage carries its source: book, chapter, page and link.
-- [ ] **Route reconstruction (a data pipeline, like Session 10A's):**
-  - The known points come from the text (towns, summits, rivers, fords, camps, dates), each placed on the map with a note of how.
-  - **Between known points, the most logical path:** a route documented elsewhere (a period map; for the big overland trails, the National Park Service's National Historic Trails maps, licence to be checked) first; otherwise the way people went then (old roads, river valleys, passes), not today's trails.
-  - Each segment gets the confidence tiers from `Historic_trails.md` (verified, high confidence, reconstructed, approximate). The map shows them as solid, dashed and dotted lines, with a legend and the reasoning for each.
-- [ ] **On the map:** a "Historical Hikes and Treks" collection in Explore and on the map, each with a page: the story, the dates, distance and climb, how it was travelled, the confidence, and the sources. Session 9C's historic topo maps can go underneath, to see the land as it was mapped then.
-- [ ] **Story stops:** dated passages at the places they describe ("Sept. 2, 1867: …"), shown as Next on the follow card and announced as you reach them (Session 20A/20B). They're in the download, so they work offline.
-- [ ] **Walk it today:** the historic line is for looking at. Much of it now crosses private land, highways and reservoirs.
-  - A separate "walk it today" route follows today's public trails and roads as closely as it can (Session 15's snapping). Only that route can be followed with Start hike, and it gets the readiness check, cues and warnings.
-  - Where the two part ways, the page says why ("the 1867 road is now under Lake X").
-- [ ] **Long journeys:**
-  - Split into sections (Session 17A's stages) that can be walked one at a time.
-  - Progress adds up across hikes ("212 of 1,000 miles of Muir's walk").
-- [ ] **A launch set of about ten, chosen for good sources and walkable country:**
-  - Muir's Thousand-Mile Walk (Louisville to Cedar Key, 1867)
-  - Muir's first summer in the Sierra (1869)
-  - Isabella Bird's Longs Peak ascent (1873)
-  - Thoreau's Ktaadn ascent (1846), his Cape Cod walks (1849) and his walk to Wachusett (1842)
-  - Clarence King's Mount Tyndall (1864)
-  - The Washburn expedition in Yellowstone (1870)
-  - Lummis's tramp across the continent (1884)
-  - Lewis and Clark's Lolo Trail crossing (1805)
-- [ ] **Removals and atrocities** (the Trail of Tears, the Long Walk, the Nez Perce flight): not in the launch set. If added later, they're presented as memorials, with no progress, badges or "completed", and written with the nations' own sources.
+**How the sessions run:**
 
-**Delivers:** real historic journeys, honestly reconstructed, that you can read on the map and walk where it's still possible.
-**Done when:** Muir's Thousand-Mile Walk shows from Louisville to Cedar Key with each segment's confidence and sources, its passages appear at their places, and a "walk it today" section can be followed in flight mode.
+- **23C01 builds the feature as well as the John Muir category.** It covers the data format, the pipeline, the map layer, journey pages, story stops, "walk it today", sections and progress. Every later session only adds content.
+- **Each category session maps as many of that category's listed works as it can.** Each work is in one of three groups:
+  - **Map:** real journeys, built in that session.
+  - **Built elsewhere:** works listed under more than one category are built once, in the category that fits their route best. The app still lists them under every category they belong to (see "Categories in the app").
+  - **Left out:** fiction, journeys outside the US (they wait for the country packs, Session 31), works that aren't journeys, unverified leads, and claims shown to be false. The session records the reason for each.
+- **Any work the session can't finish goes on a "deferred" list with the reason,** such as no public-domain edition found or a route that can't be placed.
+- **Each session's steps:**
+  1. **Research:** confirm the edition, its public-domain status and a digitized copy.
+  2. **Extract:** list the journeys, their dated stops and short passages, each with chapter and page.
+  3. **Place:** put each known point on the map, with a note of how it was placed.
+  4. **Reconstruct:** draw the line between the points and give each segment a confidence tier.
+  5. **Walk it today:** add a "walk it today" route where one is possible.
+  6. **Review:** the owner reviews the journeys.
+  7. **Publish:** the journeys go out in the historic file (the same R2 publishing as the trail files, with the owner's go-ahead).
+
+**Categories in the app (owner, Dec 6):**
+
+- The collection is organised under the same categories, names and order as `Historic_trails.md`:
+  1. John Muir
+  2. Appalachian Mountains and Eastern United States
+  3. Rocky Mountains and Continental Divide
+  4. California and Sierra Nevada
+  5. Pacific Northwest
+  6. Southwest, Grand Canyon and Desert Treks
+  7. Alaska and Arctic Wilderness
+  8. Historic Overland and Pioneer Trails
+  9. Early American Exploration Expeditions
+  10. Great Plains, Midwest and Great Lakes
+  11. Southern United States and Florida
+  12. Hawaii
+  13. Camping, Tramping and General Wilderness Travel
+- Then "Historic Routes" (from 23C14) and "Periodicals and Government Publications" (from 23C15).
+- A journey shows under every category its book is listed in, not just the one it was built in. For example, Muir's *Travels in Alaska* is under both John Muir and Alaska and Arctic Wilderness, and Parkman's *The Oregon Trail* is under California, Pacific Northwest and Overland.
+- A category lists only journeys that are on the map. A category with none yet doesn't show.
+- Each journey keeps its category list in the data, so changing `Historic_trails.md` and rebuilding updates the app.
+
+**Content rules (every session):**
+
+- **Real journeys only.** They come from public-domain books, diaries and reports: no fiction, and nothing projected or moved to where the hiker is.
+- **Public domain, checked and recorded.** Each source's public-domain status is checked and recorded with its edition and digitized copy (Project Gutenberg, Internet Archive, HathiTrust). In the US that means published before 1931. Later editions, introductions and notes can have their own copyright, so the text comes from the original edition.
+- **Everything is sourced.** Every place and every passage carries its source: book, chapter, page and link. Passages are short quotations.
+- **Written in their time.** Period writers often describe Native peoples, enslaved people and others in ways that are wrong or demeaning. Passages are chosen to avoid that language. A journey's page says when its source reflects its time. Ethnographic works by outsiders aren't used as journeys.
+- **Removals and atrocities** (the Trail of Tears, the Long Walk, the Nez Perce flight, and others the sources touch on) are presented as memorials. They get no progress, badges or "completed", and they're written with the nations' own sources. Tragedies such as the Donner Party are handled with the same care.
+- **Disputed or doubtful accounts** (Pattie, Beckwourth, Carver, Hennepin) are marked as such on the page and get lower confidence. Claims shown to be false aren't mapped.
+- **Period methods aren't advice.** Cutting boughs for beds, building fires anywhere, hunting for the pot and ascents without today's gear are shown as history. A note points to Leave No Trace and to today's rules.
+
+**Shared by every session (built in 23C01):**
+
+- **Route reconstruction (a data pipeline, like Session 10A's, in `tools/historic/`):**
+  - The known points come from the text (towns, summits, rivers, fords, camps, dates). Each is placed on the map with a note of how.
+  - **Between known points, the most logical path.** First choice is a route documented elsewhere: a period map, or for the big overland trails the National Park Service's National Historic Trails maps (licence to be checked). Otherwise it follows the way people went then (old roads, river valleys, passes), not today's trails.
+  - **Confidence.** Each segment gets one of the tiers from `Historic_trails.md`: verified, high confidence, reconstructed or approximate. Unlocated stops are listed but not drawn. The map shows the tiers as solid, dashed and dotted lines, with a legend and the reasoning for each.
+- **On the map:**
+  - A "Historical Hikes and Treks" collection in Explore and on the map, browsed by the categories above. It can also be filtered by author, region and travel method (on foot, horseback, wagon, boat, sled).
+  - Each journey has a page with the story, the dates, distance and climb, how it was travelled, the confidence, its categories and the sources.
+  - Session 9C's historic topo maps can go underneath, to see the land as it was mapped then.
+- **Story stops:** dated passages at the places they describe ("Sept. 2, 1867: …"). They show as Next on the follow card and are announced as you reach them (Sessions 20A and 20B). They're in the download, so they work offline.
+- **Walk it today:** the historic line is for looking at, because much of it now crosses private land, highways and reservoirs.
+  - A separate "walk it today" route follows today's public trails and roads as closely as it can (Session 15's snapping).
+  - Only that route can be followed with Start hike. It gets the readiness check, cues and warnings.
+  - Where the two lines part ways, the page says why ("the 1867 road is now under Lake X").
+  - Boat, sled and wagon journeys may have no "walk it today" at all, or only short walkable pieces.
+- **Long journeys:** split into sections (Session 17A's stages) that can be walked one at a time. Progress adds up across hikes ("212 of 1,000 miles of Muir's walk"), and Session 23G's completion tracking counts it.
+
+### Session 23C01: John Muir, and the Historical Hikes feature
+
+**Goal:** the feature itself (everything under "Shared by every session" and "Categories in the app" above), with Muir's journeys outside Alaska as its first content.
+
+- [ ] **Build the feature:**
+  - the pipeline and data format (the fields in `Historic_trails.md` section 17, plus each journey's categories)
+  - the historic file and its download
+  - the map layer and collection, with the category list
+  - journey pages and story stops
+  - "walk it today", sections and progress
+  - the sources screen
+- [ ] **Map:**
+  - *A Thousand-Mile Walk to the Gulf* (1867, Louisville to Cedar Key, Florida, and on to Cuba; the US part is mapped)
+  - *My First Summer in the Sierra* (1869, the sheep drive from the San Joaquin foothills to Tuolumne Meadows)
+  - *The Mountains of California* (his Sierra excursions, such as the Mount Ritter ascent of 1872)
+  - *The Yosemite* (his Yosemite trips, such as Tenaya Canyon)
+  - *Steep Trails* (Mount Shasta ascents, Utah, Nevada and the Grand Canyon)
+  - *Our National Parks* (only the essays that describe a dated trip)
+  - *Studies in the Sierra*, from the original 1874–1875 Overland Monthly articles, not the 1950 compilation (only where an article describes a trip)
+- [ ] **Built elsewhere, listed under John Muir too:** *Travels in Alaska*, *Stickeen* and *The Cruise of the Corwin* are built in 23C07, where the other Alaska journeys and the glacier-change notes are. *The Story of My Boyhood and Youth* is built in 23C10, with Wisconsin.
+
+**Done when:** Muir's Thousand-Mile Walk shows under John Muir and on the map from Louisville to Cedar Key, with each segment's confidence and sources. Its passages appear at their places, and a "walk it today" section can be followed in flight mode.
+
+### Session 23C02: Appalachian Mountains and Eastern United States
+
+- [ ] **Map:**
+  - **Thoreau:**
+    - *A Walk to Wachusett* (1842, Concord to Mount Wachusett)
+    - *The Maine Woods* (Ktaadn 1846, Chesuncook 1853, the Allegash and East Branch 1857)
+    - *Cape Cod* (his walks of 1849, 1850 and 1855)
+    - *A Week on the Concord and Merrimack Rivers* (1839, by boat, with the walk up to the White Mountains)
+    - *Excursions* (the pieces that are dated trips)
+    - *Walden* (the pond and his walks from it, as a place story)
+  - **Torrey:** *The Foot-Path Way*, *A World of Green Hills* (the southern Blue Ridge) and *Spring Notes from Tennessee* (Chattanooga, Lookout Mountain)
+  - **White Mountains:** Starr King's *The White Hills*, Drake's *The Heart of the White Mountains*, and the trails as they were then, from Sweetser's handbook and the early AMC guides
+  - **Adirondacks:** Headley's *The Adirondack*, Murray's *Adventures in the Wilderness*, Stoddard's *The Adirondacks: Illustrated*, and Longstreth's *The Adirondacks*
+  - **Catskills:** Longstreth's *The Catskills*
+  - **Burroughs:** the Catskills trips in *Locusts and Wild Honey*, *A Year in the Fields* and *In the Catskills* (Slide Mountain and the Neversink), and the dated trips in *Wake-Robin* and *Winter Sunshine*
+  - **Kephart:** *Our Southern Highlanders* (the Hazel Creek and Smokies country, as a place story)
+- [ ] **Built elsewhere, listed here too:**
+  - *Camping and Tramping with Roosevelt* is built in 23C03 (its trips are Yellowstone and Yosemite in 1903).
+  - *A Florida Sketch-Book* is built in 23C11.
+  - *Camping and Woodcraft* is built in 23C13.
+- [ ] **Left out:**
+  - *Walking* (an essay, with no route; quotations only)
+  - *Fresh Fields* (England)
+  - *Winter Sunshine*'s English chapters
+  - *The Land of the Sky* (a novel framed around real travel)
+  - *The Southern Highlander and His Homeland* (a social study, not a journey)
+  - the "Mountains of New England" and Blue Ridge search leads, until a source is found
+
+**Done when:** Thoreau's Ktaadn ascent and Wachusett walk, a White Mountains route as the 1870s handbooks gave it, and a Catskills or Adirondacks trip are on the map with their stops.
+
+### Session 23C03: Rocky Mountains and Continental Divide
+
+- [ ] **Map:**
+  - **Isabella Bird:** *A Lady's Life in the Rocky Mountains* (1873: Estes Park, the Longs Peak ascent and her Colorado ride)
+  - **Enos Mills:** the dated trips in *The Rocky Mountain Wonderland*, *Wild Life on the Rockies* (his snow-survey crossings of the Divide), *The Spell of the Rockies*, *The Story of Estes Park* and *The Adventures of a Nature Guide*
+  - **Yellowstone:**
+    - Langford's *The Discovery of Yellowstone Park* (the Washburn expedition of 1870)
+    - Raynolds's *The Exploration of the Yellowstone River* (1859–60)
+    - Dunraven's *The Great Divide* (1874)
+    - Chittenden's *The Yellowstone National Park* (for the period roads and the context)
+    - Burroughs's *Camping and Tramping with Roosevelt* (1903)
+  - **Fur trade and Astorians:**
+    - Irving's *The Adventures of Captain Bonneville* (1832–35) and *Astoria* (the overland Astorians, 1811–12)
+    - Osborne Russell's *Journal of a Trapper* (1834–43, the 1914 edition)
+    - Ferris's *Life in the Rocky Mountains*, from the original 1842–44 Western Literary Messenger serial (the later book edition isn't used)
+    - Beckwourth's *Life and Adventures* (marked as a doubtful account)
+- [ ] **Built elsewhere, listed here too:** *The Mountain That Was God* is built in 23C05 (it's about Mount Rainier).
+- [ ] **Left out:**
+  - *Your National Parks* (a park overview; quotations only)
+  - *The Grizzly* (natural history)
+  - the Colorado Mountain Club publications, which go to 23C15
+  - the Robert H. Bates lead (not public domain)
+
+**Done when:** Bird's Longs Peak ascent and the Washburn expedition are on the map. "Walk it today" on Longs Peak follows the Keyhole Route, shown as a separate line where it differs from Bird's.
+
+### Session 23C04: California and Sierra Nevada
+
+- [ ] **Map:**
+  - Clarence King's *Mountaineering in the Sierra Nevada* (Mount Tyndall in 1864, and his Whitney attempts)
+  - Whitney's *The Yosemite Book* and *The Yosemite Guide-Book* (the survey's routes and the trails of 1868–69)
+  - Hutchings's *In the Heart of the Sierras*
+  - Kneeland's *The Wonders of the Yosemite Valley*
+  - Galen Clark's *The Yosemite Valley* and *The Big Trees of California* (the Mariposa Grove, as a place story)
+  - Palmer's *The Mountain Trail and Its Message* (a 1911 Sierra Club outing, if its dates and places can be placed)
+  - Jeffers's *The Call of the Mountains* (its California trips)
+  - George Wharton James's *The Lake of the Sky* (Tahoe trips)
+  - Stevenson's *The Silverado Squatters* (1880, Mount St. Helena)
+  - Mary Austin's *The Land of Little Rain* (Owens Valley and the desert edge, as a place story) and *The Flock* (the sheep routes)
+- [ ] **Built elsewhere, listed here too:** *The California and Oregon Trail* is Parkman's *The Oregon Trail* under another title, built in 23C08.
+- [ ] **Left out:**
+  - *Indians of the Yosemite Valley and Vicinity* (an ethnography by an outsider, not a journey)
+  - *California Romantic and Beautiful* (description; quotations only)
+  - *In and Out of the Old Missions of California* (mission visits; considered for 23C14's El Camino Real only if it adds dated travel)
+  - the Sierra Club Bulletin, which goes to 23C15
+
+**Done when:** King's Mount Tyndall ascent and a Yosemite trail as Whitney's guide gave it are on the map, and Stevenson's Mount St. Helena shows as a place story.
+
+### Session 23C05: Pacific Northwest
+
+- [ ] **Map:**
+  - Winthrop's *The Canoe and the Saddle* (1853, Puget Sound over Naches Pass to The Dalles)
+  - Williams's *The Mountain That Was God* (the historic Rainier ascents, such as Stevens and Van Trump in 1870) and *The Guardians of the Columbia* (Hood, Adams and St. Helens)
+  - Lyman's *The Columbia River* (only where it describes dated travel)
+  - *The Journal of John Work* (Hudson's Bay Company brigades of the 1820s and 1830s, from a pre-1931 edition, once one is confirmed)
+- [ ] **Built elsewhere, listed here too:**
+  - *The Oregon Trail* is built in 23C08.
+  - *The Journals of Lewis and Clark* are built in 23C09, including their Columbia River section.
+- [ ] **Left out:**
+  - *The Bridge of the Gods* (fiction)
+  - *Myths and Legends of the Pacific Northwest* (the nations' stories, not journeys, and not ours to map)
+  - Mazama and The Mountaineer, which go to 23C15
+
+**Done when:** Winthrop's crossing of Naches Pass and the 1870 Rainier ascent are on the map.
+
+### Session 23C06: Southwest, Grand Canyon and Desert Treks
+
+- [ ] **Map:**
+  - **The Colorado River:**
+    - Powell's *The Exploration of the Colorado River and Its Canyons* (1869, by boat)
+    - Dellenbaugh's *A Canyon Voyage* (1871–72, the second expedition)
+    - Dellenbaugh's *The Romance of the Colorado River* (for the context and the earlier parties)
+  - **The Grand Canyon:** George Wharton James's *The Grand Canyon of Arizona: How to See It* and *In and Around the Grand Canyon* (the rim-to-river trails as they were around 1900, such as Bright Angel, Hance and Grandview)
+  - **The desert:** James's *The Wonders of the Colorado Desert*, Manly's *Death Valley in '49* (handled with the care of a tragedy), and Van Dyke's *The Desert* (as a place story; its places are vague, so low confidence)
+  - **Zane Grey's own trips:** *Tales of Lonely Trails* (1913, Rainbow Bridge, and others) and *The Last of the Plainsmen* (1907, the North Rim with Buffalo Jones)
+  - **Lummis:** *A Tramp Across the Continent* (1884, Ohio to Los Angeles on foot), *The Land of Poco Tiempo* and *Some Strange Corners of Our Country* (New Mexico places)
+- [ ] **Built elsewhere, listed here too:** *The Land of Little Rain* is built in 23C04.
+- [ ] **Left out:**
+  - *The Desert Trail* (fiction)
+  - the Charles G. D. Roberts lead (not found)
+  - *The Enchanted Desert* (not confirmed as a pre-1931 work by Julius Stone; mapped only if it's confirmed)
+  - *The Indians of the Painted Desert Region* (ethnography by an outsider)
+  - *The Cliff Dwellers of the Mesa Verde* (an excavation that removed the Pueblo peoples' ancestral belongings; not presented as a journey)
+
+**Done when:** Powell's 1869 river route, a historic Grand Canyon trail and Lummis's tramp are on the map. Lummis's tramp is split into sections, with "walk it today" where roads allow.
+
+### Session 23C07: Alaska and Arctic Wilderness
+
+- [ ] **Map:**
+  - **Muir** (also listed under John Muir):
+    - *Travels in Alaska* (the 1879, 1880 and 1890 trips, by canoe and on foot, including Glacier Bay)
+    - *Stickeen* (the 1880 glacier crossing)
+    - *The Cruise of the Corwin* (1881; only the landings in Alaska)
+    - Young's *Alaska Days with John Muir*, used as a second source for the same trips
+  - **Glacier change:** where the ice has gone back, the page shows where it stood then, against today's shoreline.
+  - **Hudson Stuck:**
+    - *The Ascent of Denali* (1913, the first ascent, by the Muldrow Glacier)
+    - *Ten Thousand Miles with a Dog Sled*
+    - *Voyages on the Yukon and Its Tributaries*
+    - *A Winter Circuit of Our Arctic Coast*
+  - **Mount St. Elias:** De Filippi's *The Ascent of Mount St. Elias* (1897, the Duke of the Abruzzi's party)
+  - **The Gold Rush:** Adney's *The Klondike Stampede* and Heilprin's *Alaska and the Klondike* (1897–98, over the Chilkoot and White Pass; the Alaska side now, and the Canadian side with the Canada pack)
+  - **Survey and travel:**
+    - Spurr's *Through the Yukon Gold Diggings* (the 1896 survey)
+    - Scidmore's *Alaska: Its Southern Coast and the Sitkan Archipelago* (the 1883–84 steamer route)
+    - Elliott's *Our Arctic Province* (the Pribilofs and the coast)
+    - the Harriman Alaska Expedition reports (1899; the landings)
+    - Higginson's *Alaska: The Great Country* (only its dated travel)
+- [ ] **Left out:**
+  - *In the Heart of the Canadian Rockies* (Canada)
+  - *To the Top of the Continent* (Cook's Denali summit claim was shown to be false)
+  - "The Alaskan" lead (not verified)
+
+**Done when:** Stuck's Denali ascent and Muir's Glacier Bay trips are on the map, with the 1879 ice front shown against today's.
+
+### Session 23C08: Historic Overland and Pioneer Trails
+
+- [ ] **Map:**
+  - **Oregon and California trails:**
+    - Parkman's *The Oregon Trail* (1846; his real route, Westport to Fort Laramie and back by the Santa Fe Trail)
+    - Meeker's *Ox-Team Days on the Oregon Trail*, *The Ox Team* and *The Busy Life of Eighty-Five Years* (his 1852 crossing, and his 1906 retracing, shown together)
+    - Townsend's *Narrative of a Journey Across the Rocky Mountains* (1834)
+    - Farnham's *Travels in the Great Western Prairies* (1839)
+    - Bryant's *What I Saw in California* (1846)
+    - Knower's *The Adventures of a Forty-Niner*
+    - Catherine Sager's account of 1844, from a pre-1931 printing once one is confirmed
+  - **The Donner Party:** Eliza Donner Houghton's *The Expedition of the Donner Party* and McGlashan's *History of the Donner Party* (handled as a tragedy, with no "completed" on its final sections)
+  - **The Santa Fe Trail:** Gregg's *Commerce of the Prairies* (1831–40), with Inman's *The Old Santa Fe Trail* and Duffus's *The Santa Fe Trail* (1930) for the context and stations
+  - **Mormon and Salt Lake trails:** Lambourne's *The Pioneer Trail* (1866), with Inman and Cody's *The Great Salt Lake Trail* for the context
+  - **Stage routes:** Root and Connelley's *The Overland Stage to California* (the stations), and Bowles's *Across the Continent* (1865) and *Our New West*
+  - **Fort Smith to Santa Fe:** Marcy's *Thirty Years of Army Life on the Border* (the 1849 road, and the Red River in 1852)
+  - **Oklahoma and Arkansas:** Irving's *A Tour on the Prairies* (1832) and Nuttall's *A Journal of Travels into the Arkansas Territory* (1819), also listed under Great Plains, Midwest and Great Lakes
+  - **Pattie:** *Personal Narrative* (marked as a doubtful account)
+  - **Marcy's guidebook:** *The Prairie Traveler* (the period routes and their stages, and quotations on how it was done)
+- [ ] **Built elsewhere, listed here too:**
+  - *The Adventures of Captain Bonneville* and *Astoria* are built in 23C03.
+  - Frémont's report is built in 23C09.
+- [ ] **Left out:**
+  - *Across the Plains* (Stevenson's 1879 crossing was by train)
+  - *The Vigilantes of Montana* (not a journey)
+  - modern compilations of emigrant diaries (their copyright can't be assumed)
+- [ ] **The National Historic Trails' lines** (from the NPS, if the licence allows) are the backbone where the sources agree with them.
+
+**Done when:** Parkman's route, Meeker's 1852 crossing with his 1906 retracing, Gregg's Santa Fe Trail and Irving's tour across Oklahoma are on the map.
+
+### Session 23C09: Early American Exploration Expeditions
+
+- [ ] **Map:**
+  - **Lewis and Clark:** the Thwaites *Original Journals* (1904–05), with Biddle's 1814 *History*. The whole route out and back, 1804–06, is split into sections, with the Lolo Trail crossing (1805) first.
+  - **Pike:** the 1806–07 expedition (the Pikes Peak attempt, the Colorado mountains, and the Rio Grande)
+  - **Long's expedition:** Edwin James's *Account of an Expedition from Pittsburgh to the Rocky Mountains* (1820, including the first recorded ascent of Pikes Peak)
+  - **Frémont:** the 1842 and 1843–44 expeditions, from the 1845 *Report*
+  - **On the rivers:**
+    - Bradbury's *Travels in the Interior of America* (1809–11, up the Missouri)
+    - Maximilian of Wied's *Travels in the Interior of North America* (1832–34, by Missouri River steamboat)
+    - Ives's *Report Upon the Colorado River of the West* (1857–58)
+  - **The Southwest:** Macomb's *Report* (1859, to the junction of the Green and Grand) and Emory's *Boundary Survey* (1849–55, the US side)
+  - **The Southeast:** Bartram's *Travels* (1773–77; also listed under Southern United States and Florida)
+  - **The upper Mississippi and Great Lakes:** Carver's *Travels Through the Interior Parts of North America* (1766–67) and Hennepin's *A New Discovery* (1680; the 1698 English edition). Both are marked as doubtful accounts.
+  - **Henry and Thompson:** Coues's edition of *The Journals of Alexander Henry and David Thompson* (only the US parts: the Red River, Montana and Idaho; the rest goes with the Canada pack)
+
+**Done when:** Lewis and Clark's Lolo Trail crossing has its daily stops, and Long's expedition shows the 1820 Pikes Peak ascent.
+
+### Session 23C10: Great Plains, Midwest and Great Lakes
+
+- [ ] **Map:**
+  - Muir's *The Story of My Boyhood and Youth* (Fountain Lake and Hickory Hill farms in Wisconsin, and his walks from them, as a place story; also listed under John Muir)
+  - Twain's *Life on the Mississippi* (the 1882 river trip, by boat)
+  - Chambers's *The Mississippi River and Its Wonderful Valley* (his upper Mississippi canoe trip, if its dates and places hold up)
+  - Stewart Edward White's *The Forest* (only its US trips, if any are confirmed)
+  - Curwood's *The Great Lakes* (only its dated travel, if any)
+  - Eastman's *Indian Boyhood* (his own account, in his words, only where he describes travel; his family's flight after the 1862 Dakota War is a memorial, not a hike)
+- [ ] **Built elsewhere, listed here too:**
+  - Irving's *A Tour on the Prairies* and Nuttall's *Journal* are built in 23C08.
+  - *The Adventures of a Nature Guide* is built in 23C03.
+- [ ] **Left out:**
+  - *The Silent Places* (fiction)
+  - *The Land of Footprints* (Africa)
+  - *The Long Labrador Trail* (Canada; for the Canada pack)
+  - *The Story of the Great Lakes* (a history, not a journey)
+  - *The Indian Today* and *Indian Scout Talks* (not journeys)
+  - the "Song of the Prairie" lead
+
+**Done when:** Muir's boyhood places and Twain's 1882 river trip are on the map.
+
+### Session 23C11: Southern United States and Florida
+
+- [ ] **Map:**
+  - Bartram's *Travels* (from 23C09, with its Southern stops filled in here)
+  - Torrey's *A Florida Sketch-Book* (also listed under Appalachian Mountains and Eastern United States)
+  - **Olmsted's journeys through the South:** *A Journey in the Seaboard Slave States* (1853), *A Journey Through Texas* (1854) and *A Journey in the Back Country* (1854; *The Cotton Kingdom* is their 1861 condensation, used only to cross-check)
+    - These are journeys on horseback through a slave society. They're presented with that context, from the passages that describe the land and the route, and never lightly.
+  - Barbour's *Florida for Tourists, Invalids, and Settlers* and Davidson's *The Florida of Today* (the routes and places travellers used then)
+- [ ] **Built elsewhere, listed here too:**
+  - Muir's Thousand-Mile Walk is built in 23C01.
+  - *Our Southern Highlanders* is built in 23C02.
+- [ ] **Left out:**
+  - *The Seminole Indians of Florida* (a government ethnography, not a journey)
+  - *The Gulf and Inland Waters* (naval history)
+  - the "In the Everglades" and Frank Stoneman leads, until verified
+
+**Done when:** Bartram's Southern travels and Olmsted's Texas journey are on the map.
+
+### Session 23C12: Hawaii
+
+- [ ] **Map:**
+  - Isabella Bird's *Six Months in the Sandwich Islands* (1873: Kīlauea, the Mauna Loa summit, Waipiʻo and her rides)
+  - Twain's Hawaii chapters in *Roughing It* (1866: Kīlauea and the ride around the island)
+  - early Kīlauea and Mauna Loa reports and Hawaii National Park guides (1916–1930), once found
+- [ ] Hawaiian place names are written with their diacritics. The pages respect sacred and restricted places: no "walk it today" where access is closed or unwelcome.
+- [ ] **Left out:**
+  - *The Hawaiian Islands* (Jarves; a history)
+  - *Natural History of Hawaii* (not a journey)
+  - the "Hawaiian Yesterdays" lead (attribution not verified)
+
+**Done when:** Bird's Mauna Loa ascent and her Kīlauea visit are on the map.
+
+### Session 23C13: Camping, Tramping and General Wilderness Travel
+
+Most of this category is manuals, not journeys, so it adds more passages than routes.
+
+- [ ] **Map:**
+  - Stewart Edward White's *The Mountains* (1904, a summer pack trip through the Sierra) and *The Cabin* (a Sierra summer, as a place story)
+  - Nessmuk's Adirondack canoe cruises, where *Woodcraft* describes them (his Forest and Stream letters go to 23C15)
+- [ ] **"How they did it":** short passages from the manuals, linked to the journeys they suit, such as Nessmuk on a light canoe for the Adirondack trips and Kephart on a Smokies camp. The manuals are White's *Camp and Trail*, Kephart's *Camping and Woodcraft*, Nessmuk's *Woodcraft*, Beard's handbooks, Seton's woodcraft books, Cave's scout books, Evans's *The Camper's Own Book* and the Beards' *On the Trail*.
+  - Each is marked as history, with the Leave No Trace note.
+  - In the app, this category lists White's and Nessmuk's journeys and the journeys that carry these passages.
+- [ ] **Built elsewhere, listed here too:** *The Forest* is built in 23C10.
+- [ ] **Left out:**
+  - *The Outdoor Girls* (fiction)
+  - Hornibrook's *Camp and Trail* (to be checked; left out if it's fiction)
+  - *The American Boys' Book of Bugs, Butterflies and Beetles* (not about travel)
+
+**Done when:** White's Sierra pack trip is on the map and three journeys show "How they did it" passages.
+
+### Session 23C14: Historic routes
+
+**Goal:** the routes in `Historic_trails.md` section 14 that the category sessions didn't already cover, from the sources found so far. They're listed in the app under "Historic Routes", and under any category their sources belong to.
+
+- [ ] Map the remaining routes, using the National Historic Trails lines where the licence allows. Examples include the Natchez Trace, the Wilderness Road, the Great Wagon Road, the Old Spanish Trail, the Bozeman Trail, the cattle trails, El Camino Real, the Anza Trail and the historic ascent routes on Rainier, Hood, Whitney, Katahdin and Denali.
+- [ ] Present the Trail of Tears and the other removals as memorials (see the content rules).
+
+**Done when:** every route in section 14 is on the map, deferred with a reason, or handled as a memorial.
+
+### Session 23C15: Periodicals and government reports
+
+**Goal:** the journeys inside `Historic_trails.md` section 15's journals, such as the Sierra Club Bulletin, Appalachia, Mazama, The Mountaineer, Colorado Mountain Club publications and Forest and Stream, and the government reports. They're listed under "Periodicals and Government Publications" and under the category of their region.
+
+- [ ] Each issue is checked one at a time: a pre-1931 issue can still carry a renewed copyright on a single article.
+- [ ] Start with the outings and first ascents that fill gaps the books left.
+
+**Done when:** at least one journey each from the Sierra Club Bulletin, Appalachia and Mazama is on the map.
 
 ## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H and 24B)
 

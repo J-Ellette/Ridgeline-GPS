@@ -412,7 +412,7 @@ Search leads: early Kilauea and Mauna Loa geological reports; Hawaii National Pa
 
 ## 17. Ridgeline GPS Integration
 
-Feature name: **Historical Hikes and Treks**, a Ridgeline GPS exclusive. The plan is Session 23C of the build sheet.
+Feature name: **Historical Hikes and Treks**, a Ridgeline GPS exclusive. The plan is Sessions 23C01–23C15 of the build sheet: one session per category above (1–13), then the routes (14) and the periodicals (15). In the app, the journeys are listed under these same categories, in this order.
 
 ### Proposed database fields
 
