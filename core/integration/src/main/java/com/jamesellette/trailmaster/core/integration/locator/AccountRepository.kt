@@ -21,11 +21,11 @@ import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 
 /** Who's signed in, as the UI shows it. */
-data class Account(val userId: String, val email: String?)
+data class Account(val userId: String, val email: String?, val name: String? = null)
 
 /**
  * The Ridgeline account (Session 22): sign-in with an emailed code or Google, kept encrypted on the phone
- * (never in backups), renewed as needed. Only trip plans and the live track use it so far.
+ * (never in backups), renewed as needed. Trip plans, the live track and the profile (Session 22B) use it.
  */
 @Singleton
 class AccountRepository internal constructor(
@@ -39,7 +39,7 @@ class AccountRepository internal constructor(
 
     private val lock = Mutex()
     private var session: Session? = load()
-    private val _account = MutableStateFlow(session?.let { Account(it.userId, it.email) })
+    private val _account = MutableStateFlow(session?.let { Account(it.userId, it.email, it.name) })
 
     /** Null when signed out. */
     val account: StateFlow<Account?> = _account.asStateFlow()
@@ -92,7 +92,7 @@ class AccountRepository internal constructor(
 
     private suspend fun keep(new: Session): Account = lock.withLock {
         save(new)
-        Account(new.userId, new.email)
+        Account(new.userId, new.email, new.name)
     }
 
     private fun save(new: Session) {
@@ -106,10 +106,11 @@ class AccountRepository internal constructor(
                     put("expires_at", new.expiresAt.epochSecond.toString())
                     put("user_id", new.userId)
                     new.email?.let { put("email", it) }
+                    new.name?.let { put("name", it) }
                 },
             ),
         )
-        _account.value = Account(new.userId, new.email)
+        _account.value = Account(new.userId, new.email, new.name)
     }
 
     private fun forget() {
@@ -127,6 +128,7 @@ class AccountRepository internal constructor(
                 expiresAt = Instant.ofEpochSecond(v.getValue("expires_at").toLong()),
                 userId = v.getValue("user_id"),
                 email = v["email"],
+                name = v["name"],
             )
         }.getOrNull()
     }

@@ -15,12 +15,6 @@ android {
 
     defaultConfig {
         minSdk = 26
-        // Session 22: Google sign-in. The web client ID is public (Google puts it in every sign-in); without
-        // one, only the email code is offered.
-        val googleWebClientId = providers.environmentVariable("RIDGELINE_GOOGLE_WEB_CLIENT_ID")
-            .orElse(providers.gradleProperty("RIDGELINE_GOOGLE_WEB_CLIENT_ID"))
-            .orNull.orEmpty().filter { it.isLetterOrDigit() || it in "-._" }
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
     buildFeatures {
@@ -54,7 +48,5 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play.services)
-    implementation(libs.googleid)
+    implementation(project(":feature:account"))
 }

@@ -28,6 +28,7 @@ import com.jamesellette.trailmaster.core.data.routing.RoutingData
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.DayPlanning
 import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.PolylineCodec
 import com.jamesellette.trailmaster.core.model.HikingPace
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.Poi
@@ -96,6 +97,10 @@ class GenerateHikeViewModel @Inject constructor(
     val state: StateFlow<GenerateHikeState> = _state.asStateFlow()
     private var job: Job? = null
 
+    /** A path tapped on the map that isn't in the trail list (Session 22B): the loop follows it. */
+    private val path: List<GeoPoint>? = savedState.get<String>(PATH_KEY)?.takeIf { it.isNotEmpty() }
+        ?.let { runCatching { PolylineCodec.decode(it) }.getOrNull() }?.takeIf { it.size >= 2 }
+
     val pace: StateFlow<HikingPace> = preferences.preferences.map { it.hikingPace }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HikingPace.AVERAGE)
 
@@ -144,7 +149,7 @@ class GenerateHikeViewModel @Inject constructor(
         job?.cancel()
         job = viewModelScope.launch {
             _state.update { it.copy(busy = true, failed = false, missing = null, offline = false) }
-            var outcome = generator.generate(start, s.lengthMeters, s.activity.mode, s.attempt)
+            var outcome = generator.generate(start, s.lengthMeters, s.activity.mode, s.attempt, path)
             if (outcome is LoopOutcome.NeedsData) {
                 // Like the route planner: fetch the area's routing data if there's a signal, then try again.
                 if (!online()) {
@@ -159,7 +164,7 @@ class GenerateHikeViewModel @Inject constructor(
                     return@launch
                 }
                 _state.update { it.copy(missing = null) }
-                outcome = generator.generate(start, s.lengthMeters, s.activity.mode, s.attempt)
+                outcome = generator.generate(start, s.lengthMeters, s.activity.mode, s.attempt, path)
             }
             when (outcome) {
                 is LoopOutcome.Made -> {
@@ -232,6 +237,7 @@ class GenerateHikeViewModel @Inject constructor(
     companion object {
         const val LAT_KEY = "lat"
         const val LON_KEY = "lon"
+        const val PATH_KEY = "path"
         const val POI_METERS = 100.0
 
         /** The hiker POIs worth listing along a loop. */

@@ -16,10 +16,12 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -50,6 +52,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 
@@ -224,6 +227,57 @@ class TrailRegionWorker @AssistedInject constructor(
         private const val CHANNEL = "offline-downloads"
         private const val NOTIFICATION_ID = 4100
         private const val MAX_ATTEMPTS = 5
+    }
+}
+
+/**
+ * Keeps downloaded states' trails current (Session 22B): once a day, on Wi-Fi with the battery not low,
+ * reads the host's list and queues a download for every state on the phone that has a newer file. The
+ * download itself is the usual [TrailRegionWorker], which keeps the old trails until the new ones check out.
+ */
+@HiltWorker
+class TrailUpdateWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val files: TrailFiles,
+    private val dao: TrailRegionDao,
+    private val scheduler: TrailRegionScheduler,
+) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result {
+        val manifest = try {
+            files.refresh() ?: return Result.retry()
+        } catch (e: IOException) {
+            return Result.retry()
+        }
+        val installed = dao.observeAll().first()
+        outdated(manifest, installed).forEach { scheduler.start(it, wifiOnly = true) }
+        return Result.success()
+    }
+
+    companion object {
+        private const val WORK = "trail-updates"
+
+        /** The states on the phone with a newer file on the host. */
+        internal fun outdated(manifest: TrailManifest, installed: List<TrailRegionEntity>): List<String> {
+            val latest = manifest.regions.associate { it.code to it.version }
+            return installed.filter { local -> latest[local.code]?.let { it != local.version } == true }.map { it.code }
+        }
+
+        /** Daily, on an unmetered connection; kept if already scheduled. */
+        fun schedule(context: Context) {
+            val request = PeriodicWorkRequestBuilder<TrailUpdateWorker>(1, TimeUnit.DAYS)
+                .setConstraints(
+                    Constraints.Builder()
+                        .setRequiredNetworkType(NetworkType.UNMETERED)
+                        .setRequiresBatteryNotLow(true)
+                        .setRequiresStorageNotLow(true)
+                        .build(),
+                )
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.MINUTES)
+                .build()
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+        }
     }
 }
 

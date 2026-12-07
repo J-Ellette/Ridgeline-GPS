@@ -31,6 +31,7 @@ include(
     ":feature:planner",
     ":feature:record",
     ":feature:offline",
+    ":feature:account",
     ":feature:safety",
     ":feature:profile",
     ":wear",

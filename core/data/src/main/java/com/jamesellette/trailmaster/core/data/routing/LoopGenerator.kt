@@ -8,6 +8,9 @@ package com.jamesellette.trailmaster.core.data.routing
 
 import com.jamesellette.trailmaster.core.data.repository.TrailRepository
 import com.jamesellette.trailmaster.core.model.BoundingBox
+import com.jamesellette.trailmaster.core.model.DayPlanning
+import com.jamesellette.trailmaster.core.model.Difficulty
+import com.jamesellette.trailmaster.core.model.TrailShape
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.LoopPlanning
 import com.jamesellette.trailmaster.core.model.PlannedLeg
@@ -56,7 +59,11 @@ class LoopGenerator @Inject constructor(
     private val planner: RoutePlanner,
     private val trails: TrailRepository,
 ) {
-    suspend fun generate(start: GeoPoint, targetMeters: Double, mode: RoutingMode, attempt: Int): LoopOutcome {
+    /**
+     * [path] is a path the user tapped on the map that isn't in the trail list (Session 22B): it's tried
+     * first, as if it were a trail, so the loop follows it rather than the nearest listed trail or a road.
+     */
+    suspend fun generate(start: GeoPoint, targetMeters: Double, mode: RoutingMode, attempt: Int, path: List<GeoPoint>? = null): LoopOutcome {
         var closest: GeneratedLoop? = null
         fun score(l: GeneratedLoop) = abs(l.lengthMeters - targetMeters) / targetMeters + l.retraced
         fun keep(l: GeneratedLoop) {
@@ -65,7 +72,10 @@ class LoopGenerator @Inject constructor(
         fun good(l: GeneratedLoop) = abs(l.lengthMeters - targetMeters) <= targetMeters * FITS && l.retraced <= MAX_RETRACED
 
         // A trail within reach first: each trail each way along it and home on each side, starting where [attempt] says.
-        val reach = trailsWithinReach(start, targetMeters)
+        val tapped = path?.takeIf { it.size >= 2 }?.let { line ->
+            LoopPlanning.trailsWithinReach(start, listOf(pathAsTrail(line)), targetMeters * MAX_ACCESS_SHARE, minTrailMeters = MIN_PATH)
+        }.orEmpty()
+        val reach = tapped + trailsWithinReach(start, targetMeters)
         val options = reach.flatMap { a -> listOf(true, false).flatMap { forward -> listOf(1, -1).map { side -> Triple(a, forward, side) } } }
         for (k in 0 until minOf(options.size, MAX_TRAIL_TRIES)) {
             val (access, forward, side) = options[(attempt + k) % options.size]
@@ -86,6 +96,21 @@ class LoopGenerator @Inject constructor(
         return closest?.let { LoopOutcome.Made(it) } ?: LoopOutcome.None
     }
 
+    /** A tapped path as a trail the loop can walk along. */
+    private fun pathAsTrail(line: List<GeoPoint>) = Trail(
+        id = TAPPED_PATH_ID,
+        name = "",
+        lengthMeters = DayPlanning.cumulative(line).last(),
+        ascentMeters = 0.0,
+        descentMeters = 0.0,
+        shape = TrailShape.POINT_TO_POINT,
+        difficulty = Difficulty.MODERATE,
+        start = line.first(),
+        bounds = BoundingBox(line.minOf { it.latitude }, line.minOf { it.longitude }, line.maxOf { it.latitude }, line.maxOf { it.longitude }),
+        geometry = line,
+        updatedAt = java.time.Instant.EPOCH,
+    )
+
     /** Trails close enough that walking there and back leaves room for some of the trail. */
     private suspend fun trailsWithinReach(start: GeoPoint, targetMeters: Double): List<TrailAccess> {
         val maxAccess = targetMeters * MAX_ACCESS_SHARE
@@ -101,8 +126,10 @@ class LoopGenerator @Inject constructor(
     private suspend fun trailLoop(start: GeoPoint, access: TrailAccess, forward: Boolean, side: Int, targetMeters: Double, mode: RoutingMode): LoopOutcome {
         val line = access.trail.geometry
         val room = LoopPlanning.roomAlong(line, access.entryAlongMeters, forward)
-        if (room < MIN_ON_TRAIL) return LoopOutcome.None
-        var onTrail = (targetMeters - 2.4 * access.accessMeters).coerceIn(MIN_ON_TRAIL, room)
+        // A tapped path may be short; a listed trail needs some length to be worth walking to.
+        val minOnTrail = if (access.trail.id == TAPPED_PATH_ID) minOf(MIN_ON_TRAIL, room) else MIN_ON_TRAIL
+        if (room < minOnTrail || room < MIN_PATH / 2) return LoopOutcome.None
+        var onTrail = (targetMeters - 2.4 * access.accessMeters).coerceIn(minOnTrail, room)
         var bulge = START_BULGE
         var best: GeneratedLoop? = null
         repeat(ITERATIONS) {
@@ -126,7 +153,7 @@ class LoopGenerator @Inject constructor(
                 error < 0 -> bulge += BULGE_STEP
                 // Too long: a narrower way home first, then less of the trail.
                 bulge > MIN_BULGE + 1e-6 -> bulge = (bulge - BULGE_STEP).coerceAtLeast(MIN_BULGE)
-                else -> onTrail = (onTrail - error * 0.8).coerceAtLeast(MIN_ON_TRAIL)
+                else -> onTrail = (onTrail - error * 0.8).coerceAtLeast(minOnTrail)
             }
             // A way home that runs back along the way out: push it further out.
             if (loop.retraced > MAX_RETRACED) bulge += BULGE_STEP
@@ -217,6 +244,9 @@ class LoopGenerator @Inject constructor(
         private const val MAX_ACCESS_SHARE = 0.3
         private const val MAX_TRAILS = 4
         private const val MIN_ON_TRAIL = 300.0
+        /** A tapped path shorter than this isn't worth building the loop around. */
+        private const val MIN_PATH = 150.0
+        const val TAPPED_PATH_ID = "tapped-path"
         private const val START_BULGE = 0.35
         private const val MIN_BULGE = 0.15
         private const val BULGE_STEP = 0.25

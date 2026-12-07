@@ -32,6 +32,7 @@ data class ProfileUiState(
 class ProfileViewModel @Inject constructor(
     recordingRepository: RecordingRepository,
     private val preferencesRepository: UserPreferencesRepository,
+    private val profiles: com.jamesellette.trailmaster.core.integration.locator.ProfileRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<ProfileUiState> = combine(
@@ -62,8 +63,20 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setCoordinateFormat(format) }
     }
 
-    fun setBodyWeight(kg: Double?) {
-        viewModelScope.launch { preferencesRepository.setBodyWeight(kg) }
+    fun setBodyWeight(kg: Double?) = bodyStat { preferencesRepository.setBodyWeight(kg) }
+
+    fun setBirthYear(year: Int?) = bodyStat { preferencesRepository.setBirthYear(year) }
+
+    fun setSex(sex: com.jamesellette.trailmaster.core.model.Sex?) = bodyStat { preferencesRepository.setSex(sex) }
+
+    fun setHeight(cm: Double?) = bodyStat { preferencesRepository.setHeight(cm) }
+
+    /** Saves a body stat, then copies the stats to the account if the hiker has that on (Session 22B). */
+    private fun bodyStat(save: suspend () -> Unit) {
+        viewModelScope.launch {
+            save()
+            profiles.bodyStatsChanged()
+        }
     }
 
     fun setOffRoute(settings: com.jamesellette.trailmaster.core.model.OffRouteSettings) {
@@ -74,9 +87,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setNavigationSettings(settings) }
     }
 
-    fun setMaxHeartRate(bpm: Int?) {
-        viewModelScope.launch { preferencesRepository.setMaxHeartRate(bpm) }
-    }
+    fun setMaxHeartRate(bpm: Int?) = bodyStat { preferencesRepository.setMaxHeartRate(bpm) }
 
     fun setNorthReference(north: com.jamesellette.trailmaster.core.model.NorthReference) {
         viewModelScope.launch { preferencesRepository.setNorthReference(north) }

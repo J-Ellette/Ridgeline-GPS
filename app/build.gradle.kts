@@ -120,6 +120,7 @@ dependencies {
     implementation(project(":feature:planner"))
     implementation(project(":feature:record"))
     implementation(project(":feature:offline"))
+    implementation(project(":feature:account"))
     implementation(project(":feature:safety"))
     implementation(project(":feature:profile"))
 

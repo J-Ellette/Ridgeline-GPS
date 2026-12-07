@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.planner
 
+import com.jamesellette.trailmaster.core.data.routing.LoopGenerator
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -167,8 +168,10 @@ fun GenerateHikeScreen(
                 }
                 if (loop != null) {
                     Text(
-                        loop.trail?.let { t -> stringResource(R.string.generate_uses_trail, t.name, units.distance(loop.trailMeters).toString()) }
-                            ?: stringResource(R.string.generate_neighbourhood),
+                        loop.trail?.let { t ->
+                            if (t.id == LoopGenerator.TAPPED_PATH_ID) stringResource(R.string.generate_uses_path, units.distance(loop.trailMeters).toString())
+                            else stringResource(R.string.generate_uses_trail, t.name, units.distance(loop.trailMeters).toString())
+                        } ?: stringResource(R.string.generate_neighbourhood),
                         style = MaterialTheme.typography.bodyLarge,
                         color = if (state.busy) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.testTag(LOOP_SUMMARY_TAG),
@@ -182,7 +185,8 @@ fun GenerateHikeScreen(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         OutlinedButton(onClick = viewModel::tryAnother, enabled = !state.busy, modifier = Modifier.testTag(LOOP_ANOTHER_TAG)) { Text(stringResource(R.string.generate_another)) }
-                        val name = loop.trail?.let { stringResource(R.string.generate_name_trail, it.name, units.distance(loop.lengthMeters).toString()) }
+                        val name = loop.trail?.takeIf { it.id != LoopGenerator.TAPPED_PATH_ID }
+                            ?.let { stringResource(R.string.generate_name_trail, it.name, units.distance(loop.lengthMeters).toString()) }
                             ?: stringResource(R.string.generate_name, units.distance(loop.lengthMeters).toString())
                         Button(onClick = { viewModel.save(name) }, enabled = !state.busy, modifier = Modifier.testTag(LOOP_SAVE_TAG)) { Text(stringResource(R.string.generate_save)) }
                     }

@@ -117,4 +117,43 @@ class LoopPlanningTest {
         val corner = RouteDraft(listOf(a, junction, b), listOf(PlannedLeg(RoutingMode.SNAP_TO_TRAILS, line(a, junction, 10), LegSource.ROUTED), PlannedLeg(RoutingMode.SNAP_TO_TRAILS, line(junction, b, 10), LegSource.ROUTED)))
         assertEquals(corner, LoopPlanning.trimSpurs(corner))
     }
+
+    // --- Session 22B: a tapped path's pieces, as map tiles cut them ---------------------------------------
+
+    private fun east(from: GeoPoint, meters: Double) = LoopPlanning.destination(from, meters, 90.0)
+
+    @Test
+    fun `pieces cut by tiles, overlapping at the edges, join into one line`() {
+        val a = GeoPoint(36.137, -96.256)
+        // Three pieces along an east-west path, each running 20 m into the next tile.
+        val p1 = listOf(a, east(a, 500.0), east(a, 1020.0))
+        val p2 = listOf(east(a, 1000.0), east(a, 1500.0), east(a, 2020.0))
+        val p3 = listOf(east(a, 2000.0), east(a, 2600.0))
+        val line = LoopPlanning.stitch(listOf(p3, p1, p2), near = east(a, 1200.0))
+        assertEquals(a.latitude, line.first().latitude, 1e-9)
+        assertEquals(east(a, 2600.0).longitude, line.last().longitude, 1e-9)
+        assertEquals(2600.0, DayPlanning.cumulative(line).last(), 30.0)
+        // Running one way: longitudes only increase.
+        assertTrue(line.zipWithNext().all { (p, q) -> q.longitude > p.longitude })
+    }
+
+    @Test
+    fun `a piece drawn the other way round is turned, and an unconnected one left out`() {
+        val a = GeoPoint(36.137, -96.256)
+        val p1 = listOf(a, east(a, 520.0))
+        val p2 = listOf(east(a, 1000.0), east(a, 500.0)) // runs west
+        val far = listOf(east(a, 5000.0), east(a, 5500.0))
+        val line = LoopPlanning.stitch(listOf(p1, p2, far), near = a)
+        assertEquals(1000.0, DayPlanning.cumulative(line).last(), 30.0)
+        assertTrue(line.zipWithNext().all { (p, q) -> q.longitude > p.longitude })
+        assertTrue(LoopPlanning.stitch(emptyList(), a).isEmpty())
+    }
+
+    @Test
+    fun `age from birth year`() {
+        assertEquals(40, BodyStats(birthYear = 1986).age(2026))
+        assertEquals(null, BodyStats().age(2026))
+        assertEquals(null, BodyStats(birthYear = 2030).age(2026))
+        assertTrue(BodyStats().isEmpty)
+    }
 }

@@ -74,13 +74,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.jamesellette.trailmaster.core.integration.locator.LocatorException
 import com.jamesellette.trailmaster.core.model.TripPlan
 import com.jamesellette.trailmaster.core.model.TripPlanProblem
 import com.jamesellette.trailmaster.core.model.TripPlanStatus
 import com.jamesellette.trailmaster.core.model.TripPlans
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
+import com.jamesellette.trailmaster.feature.account.AccountErrorCard
+import com.jamesellette.trailmaster.feature.account.R as AccountR
+import com.jamesellette.trailmaster.feature.account.SignInPanel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -136,10 +138,10 @@ fun TripPlanScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            state.error?.let { ErrorCard(it, onDismiss = viewModel::dismissError) }
+            state.error?.let { AccountErrorCard(it, onDismiss = viewModel::dismissError) }
             when {
                 !state.available -> Text(stringResource(R.string.trip_plan_unavailable), style = MaterialTheme.typography.bodyMedium)
-                state.account == null -> SignIn(state, viewModel)
+                state.account == null -> SignIn()
                 state.plan != null -> OpenPlan(state.plan!!, state.canGoLive, state.busy, viewModel, context)
                 else -> NewPlan(state, viewModel)
             }
@@ -156,81 +158,10 @@ fun TripPlanScreen(
 // --- Sign-in --------------------------------------------------------------------------------------------
 
 @Composable
-private fun SignIn(state: TripPlanUiState, viewModel: TripPlanViewModel) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var email by rememberSaveable { mutableStateOf("") }
-    var code by rememberSaveable { mutableStateOf("") }
-    var googleError by remember { mutableStateOf<String?>(null) }
+private fun SignIn() {
     Text(stringResource(R.string.trip_plan_intro), style = MaterialTheme.typography.bodyMedium)
     Text(stringResource(R.string.sign_in_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    val sentTo = state.codeSentTo
-    if (sentTo == null) {
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it.trim() },
-            label = { Text(stringResource(R.string.sign_in_email)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Button(
-            onClick = { viewModel.sendCode(email) },
-            enabled = !state.busy && email.contains('@') && email.contains('.'),
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.sign_in_send_code)) }
-        if (GoogleSignIn.available) {
-            OutlinedButton(
-                onClick = {
-                    scope.launch {
-                        try {
-                            val (token, nonce) = GoogleSignIn.idToken(context)
-                            viewModel.signInWithGoogle(token, nonce)
-                        } catch (_: GetCredentialCancellationException) {
-                            // They closed Google's sheet.
-                        } catch (e: Exception) {
-                            // Google's reason (e.g. "[28444] Developer console is not set up correctly") goes to the
-                            // log, and on debug builds into the dialog too, so a setup problem can be found. (A toast
-                            // would cut it off: Android 12 and later show only two lines.)
-                            android.util.Log.w("RidgelineSignIn", "Google sign-in failed", e)
-                            googleError = if (BuildConfig.DEBUG) "${e.javaClass.simpleName}: ${e.message}" else ""
-                        }
-                    }
-                },
-                enabled = !state.busy,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.sign_in_google)) }
-        }
-        googleError?.let { detail ->
-            AlertDialog(
-                onDismissRequest = { googleError = null },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        Text(stringResource(R.string.sign_in_google_failed))
-                        if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall)
-                    }
-                },
-                confirmButton = { TextButton(onClick = { googleError = null }) { Text(stringResource(R.string.trip_plan_ok)) } },
-            )
-        }
-    } else {
-        Text(stringResource(R.string.sign_in_code_sent, sentTo), style = MaterialTheme.typography.bodyMedium)
-        OutlinedTextField(
-            value = code,
-            onValueChange = { code = it.filter(Char::isDigit).take(10) },
-            label = { Text(stringResource(R.string.sign_in_code)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Button(onClick = { viewModel.verifyCode(code) }, enabled = !state.busy && code.length >= 6, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.sign_in_verify))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            TextButton(onClick = { viewModel.sendCode(sentTo) }, enabled = !state.busy) { Text(stringResource(R.string.sign_in_resend)) }
-            TextButton(onClick = { code = ""; viewModel.changeEmail() }) { Text(stringResource(R.string.sign_in_other_email)) }
-        }
-    }
+    SignInPanel()
 }
 
 // --- A new plan -----------------------------------------------------------------------------------------
@@ -504,60 +435,37 @@ private fun AccountSection(state: TripPlanUiState, viewModel: TripPlanViewModel)
     var confirmDelete by remember { mutableStateOf(false) }
     HorizontalDivider()
     Text(
-        stringResource(R.string.account_signed_in, state.account?.email ?: stringResource(R.string.account_google)),
+        stringResource(AccountR.string.account_signed_in, state.account?.email ?: stringResource(AccountR.string.account_google)),
         style = MaterialTheme.typography.bodyMedium,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        TextButton(onClick = { confirmSignOut = true }, enabled = !state.busy) { Text(stringResource(R.string.account_sign_out)) }
+        TextButton(onClick = { confirmSignOut = true }, enabled = !state.busy) { Text(stringResource(AccountR.string.account_sign_out)) }
         TextButton(onClick = { confirmDelete = true }, enabled = !state.busy) {
-            Text(stringResource(R.string.account_delete), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(AccountR.string.account_delete), color = MaterialTheme.colorScheme.error)
         }
     }
     val openPlan = state.plan?.status == TripPlanStatus.PLANNED
     if (confirmSignOut) {
         AlertDialog(
             onDismissRequest = { confirmSignOut = false },
-            title = { Text(stringResource(R.string.account_sign_out)) },
-            text = { Text(stringResource(if (openPlan) R.string.account_sign_out_open_plan else R.string.account_sign_out_text)) },
-            confirmButton = { TextButton(onClick = { confirmSignOut = false; viewModel.signOut() }) { Text(stringResource(R.string.account_sign_out)) } },
+            title = { Text(stringResource(AccountR.string.account_sign_out)) },
+            text = { Text(stringResource(if (openPlan) R.string.account_sign_out_open_plan else AccountR.string.account_sign_out_text)) },
+            confirmButton = { TextButton(onClick = { confirmSignOut = false; viewModel.signOut() }) { Text(stringResource(AccountR.string.account_sign_out)) } },
             dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text(stringResource(R.string.trip_plan_cancel_dialog)) } },
         )
     }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.account_delete_title)) },
-            text = { Text(stringResource(R.string.account_delete_text)) },
+            title = { Text(stringResource(AccountR.string.account_delete_title)) },
+            text = { Text(stringResource(AccountR.string.account_delete_text)) },
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; viewModel.deleteAccount() }) {
-                    Text(stringResource(R.string.account_delete_confirm), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(AccountR.string.account_delete_confirm), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.trip_plan_cancel_dialog)) } },
         )
-    }
-}
-
-@Composable
-private fun ErrorCard(reason: LocatorException.Reason, onDismiss: () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer), modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(
-                    when (reason) {
-                        LocatorException.Reason.OFFLINE -> R.string.error_offline
-                        LocatorException.Reason.SIGNED_OUT -> R.string.error_signed_out
-                        LocatorException.Reason.BAD_CODE -> R.string.error_bad_code
-                        LocatorException.Reason.RATE_LIMITED -> R.string.error_rate_limited
-                        LocatorException.Reason.REFUSED -> R.string.error_refused
-                        LocatorException.Reason.SERVER -> R.string.error_server
-                    },
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.trip_plan_ok)) }
-        }
     }
 }
 

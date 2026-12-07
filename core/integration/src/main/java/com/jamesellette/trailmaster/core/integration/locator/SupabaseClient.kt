@@ -32,6 +32,8 @@ data class Session(
     val expiresAt: Instant,
     val userId: String,
     val email: String?,
+    /** The name the sign-in provider knows (Google's), if any. */
+    val name: String? = null,
 )
 
 /** Why a call failed, as the UI tells it. */
@@ -119,6 +121,67 @@ class SupabaseClient(private val config: LocatorConfig, private val http: OkHttp
     suspend fun select(accessToken: String, query: String): JSONArray =
         call(Request.Builder().url(config.url + "/rest/v1/$query").get().bearer(accessToken)) as? JSONArray ?: JSONArray()
 
+    /** Inserts [row] into [table], or updates the existing row with the same primary key (Session 22B). */
+    suspend fun upsert(accessToken: String, table: String, row: JSONObject) {
+        val request = Request.Builder()
+            .url(config.url + "/rest/v1/$table")
+            .header("Prefer", "resolution=merge-duplicates,return=minimal")
+            .post(row.toString().toRequestBody(JSON))
+            .bearer(accessToken)
+        call(request)
+    }
+
+    /** Deletes the rows a PostgREST filter picks, e.g. "body_stats?user_id=eq.<id>". */
+    suspend fun delete(accessToken: String, query: String) {
+        call(Request.Builder().url(config.url + "/rest/v1/$query").delete().bearer(accessToken))
+    }
+
+    // --- Storage (Session 22B: the profile picture) -------------------------------------------------------
+
+    /** Stores [bytes] as [name] in [bucket], replacing what's there. */
+    suspend fun putObject(accessToken: String, bucket: String, name: String, bytes: ByteArray, type: String) {
+        val request = Request.Builder()
+            .url(config.url + "/storage/v1/object/$bucket/$name")
+            .header("x-upsert", "true")
+            .header("Cache-Control", "no-cache")
+            .post(bytes.toRequestBody(type.toMediaType()))
+            .bearer(accessToken)
+        call(request)
+    }
+
+    /** An object's bytes, read with the owner's token; null if it isn't there. */
+    suspend fun getObject(accessToken: String, bucket: String, name: String): ByteArray? = withContext(Dispatchers.IO) {
+        if (!config.configured) throw LocatorException(LocatorException.Reason.SERVER, "Accounts aren't set up in this build")
+        val request = Request.Builder()
+            .url(config.url + "/storage/v1/object/authenticated/$bucket/$name")
+            .header("apikey", config.key)
+            .header("User-Agent", USER_AGENT)
+            .get()
+            .bearer(accessToken)
+            .build()
+        val response = try {
+            http.newCall(request).execute()
+        } catch (e: IOException) {
+            throw LocatorException(LocatorException.Reason.OFFLINE, "No connection", e)
+        }
+        response.use {
+            when {
+                it.isSuccessful -> it.body?.bytes()
+                it.code == 400 || it.code == 404 -> null
+                else -> read(it, auth = false) as? ByteArray
+            }
+        }
+    }
+
+    suspend fun deleteObject(accessToken: String, bucket: String, name: String) {
+        call(
+            Request.Builder()
+                .url(config.url + "/storage/v1/object/$bucket")
+                .delete(JSONObject().put("prefixes", JSONArray().put(name)).toString().toRequestBody(JSON))
+                .bearer(accessToken),
+        )
+    }
+
     // --- Plumbing ------------------------------------------------------------------------------------------
 
     private fun post(path: String, body: JSONObject) =
@@ -178,6 +241,10 @@ class SupabaseClient(private val config: LocatorConfig, private val http: OkHttp
             expiresAt = expiresAt,
             userId = user.optString("id"),
             email = user.optString("email").takeIf { it.isNotEmpty() },
+            // Google gives the account's name: offered as the profile's display name (Session 22B).
+            name = user.optJSONObject("user_metadata")?.let { m ->
+                m.optString("full_name").ifEmpty { m.optString("name") }
+            }?.takeIf { it.isNotBlank() },
         )
     }
 

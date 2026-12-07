@@ -116,6 +116,9 @@ fun TrailMasterApp(
             composable<ExploreRoute> {
                 ExploreScreen(
                     onGenerateHike = { navController.navigate(GenerateHikeRoute(it.latitude, it.longitude)) },
+                    onHikePath = { at, line ->
+                        navController.navigate(GenerateHikeRoute(at.latitude, at.longitude, com.jamesellette.trailmaster.core.model.PolylineCodec.encode(line)))
+                    },
                     onOpen3D = { navController.navigate(Terrain3DRoute(it.lat, it.lon, it.zoom, it.bearing)) },
                     onDownloadArea = { navController.navigate(OfflineNewRoute) },
                     onOpenTrail = { navController.navigate(TrailRoute(it)) },
@@ -240,10 +243,12 @@ fun TrailMasterApp(
                 ProfileScreen(
                     onConnectedApps = { navController.navigate(ConnectedAppsRoute) },
                     onTripPlan = { navController.navigate(TripPlanRoute) },
+                    onAccount = { navController.navigate(AccountRoute) },
                 )
             }
             composable<ConnectedAppsRoute> { ConnectedAppsScreen(onBack = { navController.popBackStack() }) }
             composable<TripPlanRoute> { com.jamesellette.trailmaster.feature.safety.TripPlanScreen(onBack = { navController.popBackStack() }) }
+            composable<AccountRoute> { com.jamesellette.trailmaster.feature.account.AccountScreen(onBack = { navController.popBackStack() }) }
         }
     }
 }

@@ -45,7 +45,40 @@ data class UserPreferences(
     val offRoute: OffRouteSettings = OffRouteSettings(),
     /** Junction cues, spoken cues and the battery-saving screen (Session 20B). */
     val navigation: NavigationSettings = NavigationSettings(),
-)
+    /** Body stats (Session 22B), each null until entered. Kept on the phone. */
+    val birthYear: Int? = null,
+    val sex: Sex? = null,
+    val heightCm: Double? = null,
+    /** "Back up to my account": the body stats are copied to the account while this is on (Session 22B). */
+    val bodyStatsSync: Boolean = false,
+    /** When a body stat last changed on this phone (epoch ms), to tell which copy is newer; null if never. */
+    val bodyStatsChangedAt: Long? = null,
+) {
+    val bodyStats: BodyStats get() = BodyStats(birthYear, sex, heightCm, bodyWeightKg, maxHeartRate)
+}
+
+enum class Sex { FEMALE, MALE, OTHER }
+
+/** The hiker's body stats (Session 22B): health data, on the phone unless they choose to sync them. */
+data class BodyStats(
+    val birthYear: Int? = null,
+    val sex: Sex? = null,
+    val heightCm: Double? = null,
+    val weightKg: Double? = null,
+    val maxHeartRate: Int? = null,
+) {
+    val isEmpty: Boolean get() = this == BodyStats()
+
+    /** Age this year, for "220 minus your age" (a rough guide to max heart rate). */
+    fun age(year: Int): Int? = birthYear?.let { year - it }?.takeIf { it in 5..120 }
+
+    companion object {
+        val YEARS = 1900..2100
+        val HEIGHTS_CM = 50.0..260.0
+        val WEIGHTS_KG = 20.0..350.0
+        val MAX_HEART_RATES = 100..230
+    }
+}
 
 /** A Bluetooth sensor the user paired: its address and the name it advertised. */
 data class PairedSensor(val address: String, val name: String)

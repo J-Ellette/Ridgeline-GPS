@@ -51,6 +51,7 @@ import com.jamesellette.trailmaster.core.ui.component.StatTile
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TouchTarget
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
+import com.jamesellette.trailmaster.feature.account.ProfileHeader
 
 const val PROFILE_SCREEN_TAG = "screen:profile"
 
@@ -59,6 +60,7 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
     onConnectedApps: () -> Unit = {},
     onTripPlan: () -> Unit = {},
+    onAccount: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -71,11 +73,15 @@ fun ProfileScreen(
         onNorthReference = viewModel::setNorthReference,
         onBodyWeight = viewModel::setBodyWeight,
         onMaxHeartRate = viewModel::setMaxHeartRate,
+        onBirthYear = viewModel::setBirthYear,
+        onSex = viewModel::setSex,
+        onHeight = viewModel::setHeight,
         onOffRoute = viewModel::setOffRoute,
         onNavigation = viewModel::setNavigation,
         onConnectedApps = onConnectedApps,
         onTripPlan = onTripPlan,
         modifier = modifier,
+        header = { ProfileHeader(onOpen = onAccount) },
     )
 }
 
@@ -90,10 +96,14 @@ internal fun ProfileContent(
     onNorthReference: (NorthReference) -> Unit = {},
     onBodyWeight: (Double?) -> Unit = {},
     onMaxHeartRate: (Int?) -> Unit = {},
+    onBirthYear: (Int?) -> Unit = {},
+    onSex: (com.jamesellette.trailmaster.core.model.Sex?) -> Unit = {},
+    onHeight: (Double?) -> Unit = {},
     onOffRoute: (OffRouteSettings) -> Unit = {},
     onNavigation: (com.jamesellette.trailmaster.core.model.NavigationSettings) -> Unit = {},
     onConnectedApps: () -> Unit = {},
     onTripPlan: () -> Unit = {},
+    header: @Composable () -> Unit = {},
 ) {
     var editingOffRoute by rememberSaveable { mutableStateOf(false) }
     var editingWeight by rememberSaveable { mutableStateOf(false) }
@@ -114,6 +124,8 @@ internal fun ProfileContent(
                 .padding(horizontal = Spacing.l)
                 .semantics { heading() },
         )
+        // Session 22B: the account's picture, name and plan, or an invitation to sign in.
+        header()
         Row(Modifier.padding(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             StatTile(
                 label = stringResource(R.string.profile_finished_hikes),
@@ -165,8 +177,11 @@ internal fun ProfileContent(
         }
         HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
 
-        // Session 19A: for calorie estimates; never leaves the phone.
+        // Session 22B: body stats, kept on the phone (copied to the account only if the hiker turns that on).
+        SectionHeader(stringResource(R.string.body_section))
         val imperial = state.preferences.unitSystem == UnitSystem.IMPERIAL
+        BodyStatsRows(state.preferences, imperial, onBirthYear, onSex, onHeight)
+        // Session 19A: for calorie estimates.
         val weightText = state.preferences.bodyWeightKg?.let { kg ->
             if (imperial) stringResource(R.string.settings_weight_lb, Math.round(kg / KG_PER_LB).toInt()) else stringResource(R.string.settings_weight_kg, Math.round(kg).toInt())
         } ?: stringResource(R.string.settings_weight_none)
@@ -184,7 +199,7 @@ internal fun ProfileContent(
                 Text(weightText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        // Session 19B: for heart-rate zones; never leaves the phone.
+        // Session 19B: for heart-rate zones.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -295,7 +310,12 @@ internal fun ProfileContent(
         OffRouteDialog(state.preferences.offRoute, onSave = onOffRoute, onDismiss = { editingOffRoute = false })
     }
     if (editingMaxHr) {
-        MaxHeartRateDialog(bpm = state.preferences.maxHeartRate, onSave = onMaxHeartRate, onDismiss = { editingMaxHr = false })
+        MaxHeartRateDialog(
+            bpm = state.preferences.maxHeartRate,
+            age = state.preferences.bodyStats.age(java.time.Year.now().value),
+            onSave = onMaxHeartRate,
+            onDismiss = { editingMaxHr = false },
+        )
     }
 }
 
@@ -374,7 +394,7 @@ private fun WeightDialog(kg: Double?, imperial: Boolean, onSave: (Double?) -> Un
 
 /** Maximum heart rate, for zones; blank clears it. */
 @Composable
-private fun MaxHeartRateDialog(bpm: Int?, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
+private fun MaxHeartRateDialog(bpm: Int?, age: Int?, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(bpm?.toString().orEmpty()) }
     val value = text.trim().toIntOrNull()
     val valid = text.isBlank() || (value != null && value in 100..230)
@@ -392,6 +412,12 @@ private fun MaxHeartRateDialog(bpm: Int?, onSave: (Int?) -> Unit, onDismiss: () 
                     isError = !valid,
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                 )
+                // Session 22B: with a birth year, the rough guide worked out.
+                age?.let { 220 - it }?.takeIf { it in 100..230 }?.let { guide ->
+                    androidx.compose.material3.TextButton(onClick = { text = guide.toString() }) {
+                        Text(stringResource(R.string.settings_max_hr_guide, guide))
+                    }
+                }
             }
         },
         confirmButton = {

@@ -4,7 +4,7 @@
  * Proprietary and confidential. Unauthorized copying, modification, distribution,
  * or use of this file, via any medium, is strictly prohibited.
  */
-package com.jamesellette.trailmaster.feature.safety
+package com.jamesellette.trailmaster.feature.account
 
 import android.content.Context
 import androidx.credentials.CredentialManager

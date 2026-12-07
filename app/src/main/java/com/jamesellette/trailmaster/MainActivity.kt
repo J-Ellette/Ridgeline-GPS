@@ -7,6 +7,10 @@
 package com.jamesellette.trailmaster
 
 import com.jamesellette.trailmaster.navigation.WelcomeScreen
+import com.jamesellette.trailmaster.feature.account.FirstSignInScreen
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.core.content.IntentCompat
@@ -91,7 +95,13 @@ class MainActivity : ComponentActivity() {
             TrailMasterTheme(prefs) {
                 if (!prefs.onboardingDone) {
                     // First run (Session 18A): a welcome before anything else; permissions are asked later, where they're needed.
-                    WelcomeScreen(onStart = viewModel::finishOnboarding)
+                    // Then (Session 22B) sign-in is offered, with "Continue without an account".
+                    var welcomed by rememberSaveable { mutableStateOf(false) }
+                    if (!welcomed) {
+                        WelcomeScreen(onStart = { welcomed = true })
+                    } else {
+                        FirstSignInScreen(onDone = viewModel::finishOnboarding)
+                    }
                 } else {
                     TrailMasterApp(
                         incomingFile = incoming,

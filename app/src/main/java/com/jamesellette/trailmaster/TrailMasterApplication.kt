@@ -9,6 +9,7 @@ package com.jamesellette.trailmaster
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.jamesellette.trailmaster.core.data.trails.TrailUpdateWorker
 import com.jamesellette.trailmaster.core.data.usermaps.UserMaps
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -29,5 +30,7 @@ class TrailMasterApplication : Application(), Configuration.Provider {
         super.onCreate()
         // The user's MBTiles maps join the layer list before any screen reads the saved layer choice.
         userMaps.load()
+        // Session 22B: downloaded states' trail files update themselves, daily on Wi-Fi.
+        TrailUpdateWorker.schedule(this)
     }
 }

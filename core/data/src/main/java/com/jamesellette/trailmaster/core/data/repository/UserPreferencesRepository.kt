@@ -14,9 +14,12 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.jamesellette.trailmaster.core.model.BodyStats
 import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.Sex
 import com.jamesellette.trailmaster.core.model.PairedSensor
 import com.jamesellette.trailmaster.core.model.FollowKind
 import com.jamesellette.trailmaster.core.model.FollowTarget
@@ -71,6 +74,15 @@ interface UserPreferencesRepository {
 
     /** Junction cues, spoken cues and the battery-saving screen (Session 20B). */
     suspend fun setNavigationSettings(settings: NavigationSettings)
+
+    suspend fun setBirthYear(year: Int?)
+    suspend fun setSex(sex: Sex?)
+    suspend fun setHeight(cm: Double?)
+
+    /** Replaces all body stats at once, e.g. with the account's copy; [changedAt] is when they last changed. */
+    suspend fun setBodyStats(stats: BodyStats, changedAt: Long?)
+
+    suspend fun setBodyStatsSync(enabled: Boolean)
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -97,6 +109,11 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 healthConnectRoutes = prefs[HEALTH_CONNECT_ROUTES] ?: false,
                 heartRateStrap = prefs[HR_STRAP_ADDRESS]?.let { PairedSensor(it, prefs[HR_STRAP_NAME].orEmpty()) },
                 maxHeartRate = prefs[MAX_HEART_RATE]?.takeIf { it > 0 },
+                birthYear = prefs[BIRTH_YEAR]?.takeIf { it > 0 },
+                sex = prefs[SEX]?.let { v -> Sex.entries.firstOrNull { it.name == v } },
+                heightCm = prefs[HEIGHT_CM]?.takeIf { it > 0 },
+                bodyStatsSync = prefs[BODY_STATS_SYNC] ?: false,
+                bodyStatsChangedAt = prefs[BODY_STATS_CHANGED_AT],
                 following = prefs.following(),
                 offRoute = OffRouteSettings(
                     enabled = prefs[OFF_ROUTE_ON] ?: true,
@@ -165,7 +182,10 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
     }
 
     override suspend fun setBodyWeight(kg: Double?) {
-        dataStore.edit { if (kg == null || kg <= 0) it.remove(BODY_WEIGHT) else it[BODY_WEIGHT] = kg }
+        dataStore.edit {
+            if (kg == null || kg <= 0) it.remove(BODY_WEIGHT) else it[BODY_WEIGHT] = kg
+            it[BODY_STATS_CHANGED_AT] = System.currentTimeMillis()
+        }
     }
 
     override suspend fun setHealthConnectRoutes(enabled: Boolean) {
@@ -184,8 +204,40 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         }
     }
 
+    override suspend fun setBirthYear(year: Int?) = editStat { if (year == null || year <= 0) it.remove(BIRTH_YEAR) else it[BIRTH_YEAR] = year }
+
+    override suspend fun setSex(sex: Sex?) = editStat { if (sex == null) it.remove(SEX) else it[SEX] = sex.name }
+
+    override suspend fun setHeight(cm: Double?) = editStat { if (cm == null || cm <= 0) it.remove(HEIGHT_CM) else it[HEIGHT_CM] = cm }
+
+    override suspend fun setBodyStats(stats: BodyStats, changedAt: Long?) {
+        dataStore.edit {
+            fun <T> put(key: Preferences.Key<T>, value: T?) { if (value == null) it.remove(key) else it[key] = value }
+            put(BIRTH_YEAR, stats.birthYear)
+            put(SEX, stats.sex?.name)
+            put(HEIGHT_CM, stats.heightCm)
+            put(BODY_WEIGHT, stats.weightKg)
+            put(MAX_HEART_RATE, stats.maxHeartRate)
+            put(BODY_STATS_CHANGED_AT, changedAt)
+        }
+    }
+
+    override suspend fun setBodyStatsSync(enabled: Boolean) {
+        dataStore.edit { it[BODY_STATS_SYNC] = enabled }
+    }
+
+    private suspend fun editStat(change: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
+        dataStore.edit {
+            change(it)
+            it[BODY_STATS_CHANGED_AT] = System.currentTimeMillis()
+        }
+    }
+
     override suspend fun setMaxHeartRate(bpm: Int?) {
-        dataStore.edit { if (bpm == null || bpm <= 0) it.remove(MAX_HEART_RATE) else it[MAX_HEART_RATE] = bpm }
+        dataStore.edit {
+            if (bpm == null || bpm <= 0) it.remove(MAX_HEART_RATE) else it[MAX_HEART_RATE] = bpm
+            it[BODY_STATS_CHANGED_AT] = System.currentTimeMillis()
+        }
     }
 
     override suspend fun setFollowing(target: FollowTarget?) {
@@ -252,6 +304,11 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         val HR_STRAP_NAME = stringPreferencesKey("hr_strap_name")
         val MAX_HEART_RATE = intPreferencesKey("max_heart_rate")
         val BODY_WEIGHT = doublePreferencesKey("body_weight_kg")
+        val BIRTH_YEAR = intPreferencesKey("birth_year")
+        val SEX = stringPreferencesKey("sex")
+        val HEIGHT_CM = doublePreferencesKey("height_cm")
+        val BODY_STATS_SYNC = booleanPreferencesKey("body_stats_sync")
+        val BODY_STATS_CHANGED_AT = longPreferencesKey("body_stats_changed_at")
         val HEALTH_CONNECT_ROUTES = booleanPreferencesKey("health_connect_routes")
         val COORDINATE_FORMAT = stringPreferencesKey("coordinate_format")
         val NORTH_REFERENCE = stringPreferencesKey("north_reference")

@@ -11,7 +11,8 @@ What's here:
 | `migrations/20261206000000_live_locator.sql` | Tables, row-level security, the hiker's functions (check in, extend, cancel, live on/off) and `shared_plan` for the shared page |
 | `migrations/20261206000100_alert_timers.sql` | pg_cron: queue overdue alerts and call `send-alerts` every 5 minutes; delete plans 7 days after their return time |
 | `functions/send-alerts` | Sends queued emails through Resend |
-| `functions/delete-account` | Deletes the signed-in user and everything of theirs |
+| `migrations/20261206000200_profiles.sql` | Session 22B: profiles (name, bio, picture), opt-in body stats, the private `avatars` bucket and its per-user folder rules |
+| `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs |
 | `functions/_shared/alert_email.mjs` | The email text; tested with `node --test supabase/functions/_shared` |
 
 **Secrets never go in this repo or to Claude.** The service-role key, database password, Google client
@@ -71,6 +72,19 @@ public by design.
    select id, now() + interval '1 year' from auth.users where email = '<tester email>'
    on conflict (user_id) do update set pro_until = excluded.pro_until, updated_at = now();
    ```
+
+## Session 22B update (profile)
+
+From the repo root, once (owner's approval):
+
+```sh
+npx supabase db push --remote
+npx supabase functions deploy delete-account --no-verify-jwt --use-api
+```
+
+The first adds the profile tables and the `avatars` bucket; the second redeploys account deletion so it removes the
+picture first (Supabase won't delete a user who still owns storage objects). Lifetime Pro for a tester is
+`pro_until = 'infinity'` in step 9's SQL.
 
 ## Checking it works
 

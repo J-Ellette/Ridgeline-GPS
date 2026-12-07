@@ -42,6 +42,46 @@ object LoopPlanning {
         return (1..count).map { i -> destination(centre, radius, startAngle + 360.0 * i / (count + 1)) }
     }
 
+    /**
+     * One line from the pieces of a path the map drew (Session 22B). Map tiles cut a path at their edges
+     * and each tile keeps a margin, so neighbouring pieces overlap a little: a piece joins the line when an
+     * end of the line lies within [joinMeters] of it, and only its part beyond that end is added. Starts
+     * from the piece nearest [near]; pieces that don't join are left out.
+     */
+    fun stitch(pieces: List<List<GeoPoint>>, near: GeoPoint, joinMeters: Double = 25.0): List<GeoPoint> {
+        val left = pieces.filter { it.size >= 2 }.toMutableList()
+        if (left.isEmpty()) return emptyList()
+        val first = left.minBy { Sketches.distanceToLine(near, it) }
+        left.remove(first)
+        var line = first
+        while (left.isNotEmpty()) {
+            val next = left.firstNotNullOfOrNull { piece -> extend(line, piece, joinMeters)?.let { piece to it } } ?: break
+            left.remove(next.first)
+            line = next.second
+        }
+        return line
+    }
+
+    /** [line] carried on along [piece], if one of its ends touches it; null if neither does. */
+    private fun extend(line: List<GeoPoint>, piece: List<GeoPoint>, joinMeters: Double): List<GeoPoint>? {
+        fun nearestIndex(p: GeoPoint) = piece.indices.minBy { distanceMeters(piece[it], p) }
+        // The piece's end that's further from the line is where the line goes on to.
+        val firstFar = Sketches.distanceToLine(piece.first(), line) > Sketches.distanceToLine(piece.last(), line)
+        val tail = line.last()
+        if (Sketches.distanceToLine(tail, piece) <= joinMeters) {
+            val k = nearestIndex(tail)
+            val beyond = if (firstFar) piece.subList(0, k).reversed() else piece.subList(k + 1, piece.size)
+            if (beyond.isNotEmpty()) return line + beyond
+        }
+        val head = line.first()
+        if (Sketches.distanceToLine(head, piece) <= joinMeters) {
+            val k = nearestIndex(head)
+            val before = if (firstFar) piece.subList(0, k) else piece.subList(k + 1, piece.size).reversed()
+            if (before.isNotEmpty()) return before + line
+        }
+        return null
+    }
+
     /** Trails whose nearest point is within [maxAccessMeters] of [start], nearest first. */
     fun trailsWithinReach(start: GeoPoint, trails: List<Trail>, maxAccessMeters: Double, minTrailMeters: Double = 300.0): List<TrailAccess> =
         trails.mapNotNull { t ->

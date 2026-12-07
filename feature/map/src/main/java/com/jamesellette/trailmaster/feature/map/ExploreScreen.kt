@@ -118,6 +118,8 @@ internal fun Context.locationAccess(): LocationAccess = when {
 fun ExploreScreen(
     /** Generate a Hike from a point (Session 17B): a long-press on the map, or a POI's sheet. */
     onGenerateHike: (GeoPoint) -> Unit = {},
+    /** "Plan a hike from here" on a path the trail list doesn't have: where, and the path's line (Session 22B). */
+    onHikePath: (GeoPoint, List<GeoPoint>) -> Unit = { at, _ -> onGenerateHike(at) },
     onOpen3D: (CameraSnapshot) -> Unit,
     onDownloadArea: () -> Unit,
     onOpenTrail: (String) -> Unit,
@@ -312,7 +314,7 @@ fun ExploreScreen(
     val pois by viewModel.pois.collectAsStateWithLifecycle()
     val poiGroups by viewModel.poiGroups.collectAsStateWithLifecycle()
     val selectedPoi by viewModel.selectedPoi.collectAsStateWithLifecycle()
-    var basemapPath by remember { mutableStateOf<GeoPoint?>(null) }
+    var basemapPath by remember { mutableStateOf<BasemapPath?>(null) }
     val poiIconPx = with(density) { 26.dp.roundToPx() }
     LaunchedEffect(style) { if (style != null) controller.addPoiImages(poiIconPx) }
     LaunchedEffect(userMapEvent) {
@@ -572,12 +574,12 @@ fun ExploreScreen(
             onDismiss = { showFilters = false },
         )
     }
-    basemapPath?.let { at ->
+    basemapPath?.let { tapped ->
         BasemapPathSheet(
             onDismiss = { basemapPath = null },
             onGenerateHike = {
                 basemapPath = null
-                onGenerateHike(at)
+                if (tapped.line.size >= 2) onHikePath(tapped.at, tapped.line) else onGenerateHike(tapped.at)
             },
         )
     }

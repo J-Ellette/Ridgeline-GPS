@@ -34,6 +34,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.LoopPlanning
 import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayer
@@ -324,13 +325,21 @@ class TrailMapController internal constructor() {
      * Whether a path drawn by the Outdoors map (not the trail list) is under [point] (Session 21B): an
      * unnamed or short path the trail files leave out. Where on the map it is, or null.
      */
-    internal fun basemapPathAt(point: PointF, slopPx: Float): GeoPoint? {
+    internal fun basemapPathAt(point: PointF, slopPx: Float): BasemapPath? {
         val map = map ?: return null
         val layers = style?.layers?.map { it.id }?.filter { id -> BASEMAP_PATH_SUFFIXES.any { id.endsWith(it) } }.orEmpty()
         if (layers.isEmpty()) return null
         val box = RectF(point.x - slopPx, point.y - slopPx, point.x + slopPx, point.y + slopPx)
-        if (map.queryRenderedFeatures(box, *layers.toTypedArray()).isEmpty()) return null
-        return geoPoint(point)
+        val hit = map.queryRenderedFeatures(box, *layers.toTypedArray())
+        if (hit.isEmpty()) return null
+        val at = geoPoint(point) ?: return null
+        // Session 22B: the path's whole line on screen, for "Plan a hike from here" to follow. Tiles cut it
+        // into pieces: the same feature's pieces elsewhere in view are joined to the tapped one.
+        val ids = hit.mapNotNull { it.id() }.toSet()
+        val view = RectF(0f, 0f, map.width, map.height).takeIf { it.width() > 0 && it.height() > 0 }
+        val pieces = (if (ids.isNotEmpty() && view != null) map.queryRenderedFeatures(view, *layers.toTypedArray()).filter { it.id() in ids } else hit)
+            .flatMap { lines(it.geometry()) }
+        return BasemapPath(at, LoopPlanning.stitch(pieces, at))
     }
 }
 
@@ -491,3 +500,13 @@ internal sealed interface PoiTap {
 
 /** The Outdoors map's path lines (OutdoorsStyle): "<layer>-trail" and "<layer>-trail-faint". */
 private val BASEMAP_PATH_SUFFIXES = listOf("-trail", "-trail-faint")
+
+/** A path on the Outdoors map that isn't in the trail list: where it was tapped, and its line in view. */
+data class BasemapPath(val at: GeoPoint, val line: List<GeoPoint>)
+
+/** The lines of a rendered feature's geometry, as points. */
+private fun lines(geometry: org.maplibre.geojson.Geometry?): List<List<GeoPoint>> = when (geometry) {
+    is org.maplibre.geojson.LineString -> listOf(geometry.coordinates().map { GeoPoint(it.latitude(), it.longitude()) })
+    is org.maplibre.geojson.MultiLineString -> geometry.coordinates().map { line -> line.map { GeoPoint(it.latitude(), it.longitude()) } }
+    else -> emptyList()
+}

@@ -59,7 +59,8 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 21B. Fire, snow, water and radar | ✅ Done (Dec 5, 2026), emulator-verified with live data and in flight mode; US trail files with unnamed trails published Dec 5 | Wildfire perimeters (NIFC), avalanche danger by zone (avalanche.org, shown only while each forecast is current, with its center, times, advice and link), SNOTEL snow, and gauges against their normal flow (USGS percentiles, "running high") along the line in a Fire, snow and water card on trail and route pages, each with its age; map overlays for satellite and snow cover (NASA GIBS, VIIRS NOAA-21), snow depth (NOAA NOHRSC), an animated radar loop (NOAA MRMS), wildfires and avalanche zones, each labelled with its time. Unnamed trails on public land, hiking trails beside it and unnamed tracks in parks are now trail records ("Unnamed trail near Keystone State Park", "Unnamed trail · Keystone Ancient Forest"), some named from USGS trail data, and paths drawn only on the Outdoors map can be tapped. Fire restrictions have no national source (not built). APK: `dist\session-21b-debug.apk`. |
 | 21C. Winter map | 🔶 Built (Dec 5, 2026), emulator-verified on the Colorado map; US map 2026-12b and trail files 2026-12-05c published Dec 5; offline, 3D and dark mode are not yet checked on a device | A Winter base map from the Outdoors tiles: ski areas, downhill runs in US sign colours with lit runs glowing, lifts, groomed and ungroomed Nordic trails, skitour, snowshoe, sled and fat-bike routes, and lift stations, all named. Choosing it turns on slope shading and avalanche danger. Routes warn of avalanche terrain (30° or steeper for 50 m) from November to May. A Winter group of places: warming huts, yurts and sno-parks. A downloaded Outdoors area shows the Winter map too. There is no open US grooming report, so none is shown. APK: `dist\session-21c-debug.apk`. |
 | 21D. Air quality and fire hotspots | ✅ Done (Dec 5, 2026), emulator-verified with live data and in flight mode; no API keys needed | Satellite fire hotspots (NASA FIRMS, VIIRS and MODIS, about the last day) and air quality (EPA's AirNow: the latest hour's contours and today's and tomorrow's forecasts) along the line in the conditions card, each with its time and age: detections within 25 mi with the nearest and the latest, the worst AQI category on the line in its official colour with EPA's advice, and the forecast for each reporting area crossed. Map layers for hotspots (red within 6 hours) and air quality, each tappable. One failing source no longer stops the others. APK: `dist\session-21d-debug.apk`. |
-| 22. Live Locator | 🔶 Built (Dec 6, 2026); backend live, email-code and Google sign-in verified on a phone; the share page isn't deployed yet and the test walk is still to do | Accounts (email code; Google once its client ID is set), trip plans with a return time and an emailed overdue alert (free), and a live track while recording (Pro, checked on the server). The contact's page at share.ridgelinegps.com shows the status, route, trailhead, instructions and last position, refreshing every minute, with a GPX download. Supabase (Postgres with row-level security, pg_cron every 5 minutes, Edge Functions) and Resend; plans are deleted 7 days after their return time. Account deletion in the app. |
+| 22. Live Locator | 🔶 Built (Dec 6, 2026); backend live, email-code and Google sign-in verified on a phone; share page live at share.ridgelinegps.com (Dec 6); the test walk is still to do | Accounts (email code; Google once its client ID is set), trip plans with a return time and an emailed overdue alert (free), and a live track while recording (Pro, checked on the server). The contact's page at share.ridgelinegps.com shows the status, route, trailhead, instructions and last position, refreshing every minute, with a GPX download. Supabase (Postgres with row-level security, pg_cron every 5 minutes, Edge Functions) and Resend; plans are deleted 7 days after their return time. Account deletion in the app. |
+| 22B. Profile and first-launch sign-in | 🔶 Built (Dec 6, 2026); needs the backend update (migration and delete-account redeploy, owner) and a check on a phone | Sign-in offered after the welcome, with "Continue without an account". Account and profile screen: picture, display name, bio, plan level (Free, Pro until a date, Lifetime), opt-in body stats backup, sign out, delete. Birth year, sex and height join weight and max heart rate on the Profile tab (on the phone). Also: "Plan a hike from here" on an unlisted path follows that path; downloaded trail files update daily on Wi-Fi. APK: `dist\session-22b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -2117,10 +2118,10 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - Schema pushed (`db push --remote`: this CLI targets a local Docker database without it). Checked from outside: signed-out callers can reach only `shared_plan`.
 - The Vault URL, `RESEND_API_KEY`, and both functions deployed (`--use-api`, no Docker). Pro granted to the owner's account.
 - Email-code and Google sign-in work on the owner's phone.
+- Share Worker deployed to `share.ridgelinegps.com` (`npx wrangler deploy` in `tools/share-worker`; Wrangler needs Node 22.12 or later). Checked from outside: the page and its strict headers (CSP, no-referrer, noindex, no-store), `/api/map` on the current US map, script and glyphs, and tiles (data at z14, an empty 204 below zoom 4). Unknown or malformed links give 404.
 - Debug builds show Google's error in a dialog, because toasts are cut to two lines on Android 12 and later.
 
 **Still to do:**
-- **Deploy the share Worker** (owner's approval): `npm run assets`, then `npx wrangler deploy` in `tools/share-worker`.
 - **The walk:** "Done when" below, on a real phone. Also test the page through signal loss, reconnection, and link expiry or cancellation.
 - **Known limits:**
   - The trailhead is the route's start or the current position; it can't yet be picked on the map.
@@ -2135,6 +2136,34 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 
 **Delivers:** a shareable live link.
 **Done when:** a contact's browser shows your position updating during a test walk.
+
+### Session 22B: Profile and first-launch sign-in
+
+**Goal:** an account with a profile, offered at first launch but never required (decided Dec 6, owner).
+
+**Built (Dec 6):**
+- **First launch:** after the welcome, "Sign in to Ridgeline GPS" (Google or an email code) with "Continue without an account". Signed in, a short "Your profile" step (name and picture, both optional). Existing installs don't see it; they sign in from the Profile tab.
+- **New module `feature/account`:** the sign-in panel (moved from the trip plan screen and shared by first launch, the Profile tab and the trip plan), Google sign-in, the Account and profile screen, the Profile tab's header, the picture maker.
+- **Account and profile screen** (Profile tab header → it):
+  - picture from Android's photo picker (no permission), turned upright, cut square, 512 px JPEG without EXIF
+  - display name (filled from Google's name on first sign-in) and bio; only the owner sees them
+  - plan: Free, Pro until a date, or Lifetime (`entitlements.pro_until = 'infinity'`)
+  - "Back up my body stats to my account" (off by default): the newer of the phone's and the account's copy wins; turning it off deletes the server row first; a new phone with no stats takes the account's and turns syncing on
+  - sign out (forgets the profile on the phone; body stats stay) and delete account
+- **Body stats on the Profile tab, under "About you":** birth year (shows the age; the max heart rate dialog offers 220 minus age), sex (female, male, another, rather not say), height (ft/in or cm), with weight and max heart rate.
+- **Trip plan:** the hiker's name is filled from the profile when the form has none.
+- **Backend (`supabase/migrations/20261206000200_profiles.sql`):** `profiles` and `body_stats` (own rows only, column grants), a private `avatars` bucket (JPEG, 1 MB, each user's own folder). `delete-account` removes the user's pictures before the user.
+- **Fix: "Plan a hike from here" on an unlisted path** (found Dec 6 by the owner near Keystone: the loop went out to the road). The map now hands over the tapped path's line (its pieces in view, joined across tile edges) and the loop generator tries it first, as a trail, even when it's short.
+- **Fix: trail files update themselves.** A daily WorkManager job (Wi-Fi, battery not low) queues a download for every state on the phone with a newer file. Before, a new file (like 21B's unnamed trails, Two Rivers among them) arrived only if the user tapped Update.
+- **Tests:** path joining (overlapping tile pieces, reversed pieces, unconnected ones), which states the update fetches, age from birth year; locator 9 and loop planning still pass.
+- **Privacy:** `docs/privacy-policy.md` and `docs/play-data-safety.md` cover the profile, picture, plan level and opt-in body stats.
+
+**Still to do:**
+- **Backend update (owner):** `npx supabase db push --remote`, then `npx supabase functions deploy delete-account --no-verify-jwt --use-api`.
+- **On a phone:** fresh install shows welcome → sign-in → profile; skipping works offline; picture, name and bio save and survive sign-out/sign-in; Pro/Lifetime shows; body stats sync to a second install; delete account removes the picture; "Plan a hike from here" on an unlisted path follows it; trail files update overnight on Wi-Fi.
+
+**Delivers:** an optional account with a profile, from the first launch.
+**Done when:** a new install can sign in or skip, set a profile picture and name, and see them again after signing in on another phone.
 
 ### Session 23: Hazard reports, history and backup
 

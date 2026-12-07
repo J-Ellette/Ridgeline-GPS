@@ -176,6 +176,7 @@
     <string name="generate_another">Try another</string>
     <string name="generate_save">Save as a route</string>
     <string name="generate_save_hint">Saved, it opens as a route: edit it (drag the line to change it), share it, or download it for offline.</string>
+    <string name="generate_uses_path">Follows the path you chose for %1$s, and comes back another way where there is one.</string>
     <string name="generate_name_trail">%1$s loop (%2$s)</string>
     <string name="generate_name">Loop (%1$s)</string>
     <string name="generate_pois">Along the loop</string>

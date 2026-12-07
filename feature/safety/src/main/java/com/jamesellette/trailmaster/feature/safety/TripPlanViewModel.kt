@@ -17,7 +17,9 @@ import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.RouteRepository
 import com.jamesellette.trailmaster.core.integration.locator.Account
+import com.jamesellette.trailmaster.core.integration.locator.AccountActions
 import com.jamesellette.trailmaster.core.integration.locator.AccountRepository
+import com.jamesellette.trailmaster.core.integration.locator.ProfileRepository
 import com.jamesellette.trailmaster.core.integration.locator.LocatorException
 import com.jamesellette.trailmaster.core.integration.locator.TripPlanRepository
 import com.jamesellette.trailmaster.core.model.AccessTier
@@ -71,8 +73,6 @@ data class TripPlanUiState(
     val noTrailhead: Boolean = false,
     val busy: Boolean = false,
     val error: LocatorException.Reason? = null,
-    /** The email a sign-in code was sent to; null before one is asked for. */
-    val codeSentTo: String? = null,
 )
 
 /** Something for the screen to do once: open the share sheet with the plan just made. */
@@ -82,6 +82,8 @@ data class ShareRequest(val plan: TripPlan)
 class TripPlanViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val accounts: AccountRepository,
+    private val actions: AccountActions,
+    private val profiles: ProfileRepository,
     private val plans: TripPlanRepository,
     private val routes: RouteRepository,
     entitlements: EntitlementRepository,
@@ -95,7 +97,6 @@ class TripPlanViewModel @Inject constructor(
     private data class Transient(
         val busy: Boolean = false,
         val error: LocatorException.Reason? = null,
-        val codeSentTo: String? = null,
         val problems: List<TripPlanProblem> = emptyList(),
         val noTrailhead: Boolean = false,
         /** "Plan another trip" after checking in: the form shows instead of the closed plan. */
@@ -119,7 +120,6 @@ class TripPlanViewModel @Inject constructor(
             noTrailhead = t.noTrailhead,
             busy = t.busy,
             error = t.error,
-            codeSentTo = t.codeSentTo,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TripPlanUiState(accounts.available, accounts.account.value, null, false, form = form.value))
 
@@ -127,40 +127,22 @@ class TripPlanViewModel @Inject constructor(
 
     init {
         refresh()
+        // The name the contact knows comes from the profile when the form has none (Session 22B).
+        viewModelScope.launch {
+            profiles.profile.collect { p ->
+                val name = p?.displayName.orEmpty()
+                if (name.isNotEmpty()) form.update { f -> if (f.hikerName.isBlank()) f.copy(hikerName = name) else f }
+            }
+        }
     }
 
     fun refresh() = run(quiet = true) { plans.refresh() }
 
-    // --- Sign-in ----------------------------------------------------------------------------------------
+    // --- The account (sign-in itself is the account module's SignInPanel) ----------------------------------
 
-    fun sendCode(email: String) = run {
-        accounts.sendEmailCode(email)
-        transient.update { it.copy(codeSentTo = email.trim()) }
-    }
+    fun signOut() = run { actions.signOut() }
 
-    fun verifyCode(code: String) = run {
-        val email = transient.value.codeSentTo ?: return@run
-        accounts.verifyEmailCode(email, code)
-        transient.update { it.copy(codeSentTo = null) }
-        plans.refresh()
-    }
-
-    fun changeEmail() = transient.update { it.copy(codeSentTo = null, error = null) }
-
-    fun signInWithGoogle(idToken: String, nonce: String) = run {
-        accounts.signInWithGoogle(idToken, nonce)
-        plans.refresh()
-    }
-
-    fun signOut() = run {
-        accounts.signOut()
-        plans.clearLocal()
-    }
-
-    fun deleteAccount() = run {
-        accounts.deleteAccount()
-        plans.clearLocal()
-    }
+    fun deleteAccount() = run { actions.deleteAccount() }
 
     // --- The form ---------------------------------------------------------------------------------------
 
@@ -261,7 +243,7 @@ class TripPlanViewModel @Inject constructor(
         }
         val last = plans.lastPlan()?.draft
         return PlanForm(
-            hikerName = last?.hikerName.orEmpty(),
+            hikerName = last?.hikerName ?: profiles.profile.value?.displayName.orEmpty(),
             startsAt = now,
             returnBy = back,
             graceMinutes = last?.alertAfterMinutes ?: 60,

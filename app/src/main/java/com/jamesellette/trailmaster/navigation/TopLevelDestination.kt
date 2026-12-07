@@ -43,7 +43,8 @@ import kotlinx.serialization.Serializable
 @Serializable data class ImportRoute(val uri: String)
 
 /** Generate a Hike (Session 17B) from a point; without one (the defaults, out of range) from the user's location. */
-@Serializable data class GenerateHikeRoute(val lat: Double = 999.0, val lon: Double = 999.0)
+/** [path]: a tapped path's line, polyline-encoded, for the loop to follow (Session 22B); empty for none. */
+@Serializable data class GenerateHikeRoute(val lat: Double = 999.0, val lon: Double = 999.0, val path: String = "")
 
 /** A saved route or recording in the Plan tab's library ([kind] is ROUTE or RECORDING). */
 @Serializable data class LibraryItemRoute(val kind: String, val id: Long)
@@ -62,6 +63,9 @@ import kotlinx.serialization.Serializable
 
 /** Trip plan, check-in and live track (Session 22). */
 @Serializable data object TripPlanRoute
+
+/** Account and profile (Session 22B). */
+@Serializable data object AccountRoute
 
 /** Choosing layers and zooms for an offline download; the area comes from the offline repository's draft. */
 @Serializable data object OfflineNewRoute
