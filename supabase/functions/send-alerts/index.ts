@@ -1,6 +1,6 @@
 // Sends the queued emails to trusted contacts through Resend. Called every 5 minutes by pg_cron (see
 // migrations/20261206000100_alert_timers.sql); deployed with --no-verify-jwt, since all it can do is send
-// what the database has already queued.
+// what the database has already queued. It also removes photos of deleted hazard reports (Session 23).
 //
 // Secrets (set by the owner with `supabase secrets set`): RESEND_API_KEY, and optionally ALERT_FROM.
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
@@ -42,7 +42,27 @@ async function send(job: Record<string, unknown>): Promise<void> {
   if (!response.ok) throw new Error(`Resend: HTTP ${response.status} ${await response.text()}`);
 }
 
+/**
+ * Removes photos of deleted hazard reports (Session 23): the database queues them in storage_trash, since
+ * storage objects must go through the Storage API. Best effort: what fails stays queued for next time.
+ */
+async function emptyTrash(): Promise<void> {
+  const items = (await rpc("claim_storage_trash", { max_items: 100 })) as { bucket: string; path: string }[];
+  const byBucket = new Map<string, string[]>();
+  for (const { bucket, path } of items) byBucket.set(bucket, [...(byBucket.get(bucket) ?? []), path]);
+  for (const [bucket, paths] of byBucket) {
+    const removed = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}`, {
+      method: "DELETE",
+      headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: paths }),
+    });
+    if (removed.ok) await rpc("done_storage_trash", { bucket, paths });
+    else console.error(`Emptying ${bucket} trash: HTTP ${removed.status} ${await removed.text()}`);
+  }
+}
+
 Deno.serve(async () => {
+  await emptyTrash().catch((error) => console.error("Emptying the storage trash:", error));
   if (!RESEND_API_KEY) return new Response("RESEND_API_KEY is not set", { status: 500 });
   const jobs = (await rpc("claim_outbox", { max_jobs: 20 })) as Record<string, unknown>[];
   let sent = 0;

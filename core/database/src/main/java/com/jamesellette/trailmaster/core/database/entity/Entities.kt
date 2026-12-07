@@ -317,6 +317,10 @@ data class HazardEntity(
     val confirmations: Int,
     @ColumnInfo(name = "photo_url") val photoUrl: String?,
     val synced: Boolean,
+    // Added in version 18 (Session 23): community reports.
+    @ColumnInfo(defaultValue = "0") val clears: Int = 0,
+    @ColumnInfo(defaultValue = "0") val mine: Boolean = false,
+    @ColumnInfo(name = "my_vote") val myVote: String? = null,
 )
 
 /** Something the user searched for on Explore, newest first; the same text is kept once. */

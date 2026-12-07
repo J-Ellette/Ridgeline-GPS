@@ -1,7 +1,8 @@
 // Deletes the signed-in user's account and everything tied to it. Trip plans, positions, queued emails, the
-// Pro record, the profile and synced body stats cascade from auth.users; the profile picture is a storage
-// object, so it's removed first (Supabase won't delete a user who still owns objects). Called from the app's
-// Account screen with the user's own access token; Google Play requires in-app account deletion.
+// Pro record, the profile, synced body stats, trail name suggestions and hazard reports cascade from
+// auth.users; the profile picture and photos of trail signs and hazards are storage objects, so they're
+// removed first (Supabase won't delete a user who still owns objects). Called from the app's Account screen
+// with the user's own access token; Google Play requires in-app account deletion.
 //
 // Deployed with --no-verify-jwt: the token is checked here, by asking Supabase Auth who it belongs to.
 
@@ -9,25 +10,33 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ADMIN = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
 
-/** Removes everything in the user's folder of the avatars bucket. */
+/** Removes everything in the user's folder of each bucket that holds their pictures. */
 async function deletePictures(userId: string): Promise<boolean> {
-  const listed = await fetch(`${SUPABASE_URL}/storage/v1/object/list/avatars`, {
+  for (const bucket of ["avatars", "name-photos", "hazard-photos"]) {
+    if (!await deleteFolder(bucket, userId)) return false;
+  }
+  return true;
+}
+
+/** Removes everything in the user's folder of [bucket] (up to 1,000 objects: the daily limits keep it small). */
+async function deleteFolder(bucket: string, userId: string): Promise<boolean> {
+  const listed = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${bucket}`, {
     method: "POST",
     headers: { ...ADMIN, "Content-Type": "application/json" },
-    body: JSON.stringify({ prefix: `${userId}/`, limit: 100 }),
+    body: JSON.stringify({ prefix: `${userId}/`, limit: 1000 }),
   });
   if (!listed.ok) {
-    console.error(`Listing pictures of ${userId}: HTTP ${listed.status} ${await listed.text()}`);
+    console.error(`Listing ${bucket} of ${userId}: HTTP ${listed.status} ${await listed.text()}`);
     return false;
   }
   const names = (await listed.json() as { name: string }[]).map((o) => `${userId}/${o.name}`);
   if (names.length === 0) return true;
-  const removed = await fetch(`${SUPABASE_URL}/storage/v1/object/avatars`, {
+  const removed = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}`, {
     method: "DELETE",
     headers: { ...ADMIN, "Content-Type": "application/json" },
     body: JSON.stringify({ prefixes: names }),
   });
-  if (!removed.ok) console.error(`Deleting pictures of ${userId}: HTTP ${removed.status} ${await removed.text()}`);
+  if (!removed.ok) console.error(`Deleting ${bucket} of ${userId}: HTTP ${removed.status} ${await removed.text()}`);
   return removed.ok;
 }
 

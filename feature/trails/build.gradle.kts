@@ -35,6 +35,9 @@ dependencies {
     implementation(project(":core:ui"))
     // The trail page's map, elevation profile and flyover hand-off come from the map feature.
     implementation(project(":feature:map"))
+    // Trail name suggestions (Session 22C): the account, sign-in panel and photo maker.
+    implementation(project(":core:integration"))
+    implementation(project(":feature:account"))
     implementation(libs.kotlinx.coroutines.android)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

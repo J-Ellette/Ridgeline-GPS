@@ -37,6 +37,12 @@ internal object MapStyle {
     const val POI_CLUSTER_COUNT_LAYER = "pois-cluster-count"
     /** Clusters break up into single POIs from here. */
     const val POI_CLUSTER_MAX_ZOOM = 13
+    /** Hazards hikers reported (Session 23), with the POIs: a warning disc and "!" (Explore only). */
+    const val HAZARD_SOURCE = "hazards"
+    const val HAZARD_LAYER = "hazards-circle"
+    const val HAZARD_MARK_LAYER = "hazards-mark"
+    /** The hazard disc's colour: a warning amber that no trail or POI uses. */
+    const val HAZARD_COLOR = "#F9A825"
     /** The route editor (Session 15): legs and numbered waypoints. */
     const val EDIT_LEG_SOURCE = "edit-legs"
     const val EDIT_POINT_SOURCE = "edit-points"
@@ -128,6 +134,7 @@ internal object MapStyle {
                     """"$POI_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] }, """ +
                         """"cluster": true, "clusterRadius": 42, "clusterMaxZoom": $POI_CLUSTER_MAX_ZOOM }""",
                 )
+                add(""""$HAZARD_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             }
             // Elevation feeds 3D terrain and the Outdoors map's hillshade; contours are traced from it on the phone.
             val outdoors = layers.any { it.bands.firstOrNull()?.vector == true }
@@ -194,6 +201,7 @@ internal object MapStyle {
             add(markerLayer())
             add(markerLabelLayer())
             if (pois) addAll(poiLayers())
+            if (pois) addAll(hazardLayers())
             if (editor) addAll(editorLayers())
             addAll(labelLayers)
             if (terrain) {
@@ -286,6 +294,33 @@ internal object MapStyle {
             "text-offset": [0, 1.3], "text-anchor": "top", "text-optional": true, "text-max-width": 8
           },
           "paint": { "text-color": "#263238", "text-halo-color": "#FFFFFF", "text-halo-width": 1.4 }
+        }
+        """.trimIndent(),
+    )
+
+    /**
+     * Reported hazards (Session 23) above the POIs: an amber disc with a dark "!", outlined in white; a
+     * report waiting to be sent (`waiting`) is drawn hollow.
+     */
+    private fun hazardLayers() = listOf(
+        """
+        {
+          "id": "$HAZARD_LAYER", "type": "circle", "source": "$HAZARD_SOURCE",
+          "paint": {
+            "circle-color": "$HAZARD_COLOR",
+            "circle-opacity": ["case", ["get", "waiting"], 0.35, 1.0],
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 7, 14, 11],
+            "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2
+          }
+        }
+        """.trimIndent(),
+        """
+        {
+          "id": "$HAZARD_MARK_LAYER", "type": "symbol", "source": "$HAZARD_SOURCE",
+          "layout": { "text-field": "!", "text-font": ["${OutdoorsStyle.FONT_BOLD}"],
+                      "text-size": ["interpolate", ["linear"], ["zoom"], 8, 10, 14, 15],
+                      "text-allow-overlap": true, "text-ignore-placement": true },
+          "paint": { "text-color": "#212121" }
         }
         """.trimIndent(),
     )

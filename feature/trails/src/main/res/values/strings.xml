@@ -115,4 +115,48 @@
     <string name="route_town_off">%1$s off trail</string>
     <string name="route_alternates">Alternates</string>
     <string name="route_alternate_where">%1$s · leaves at mile %2$s, rejoins at mile %3$s</string>
+
+    <!-- Session 22C: trail name suggestions -->
+    <string name="trail_name_suggest">Suggest a name</string>
+    <string name="trail_name_suggest_change">Suggest a name change</string>
+    <string name="trail_name_mine_pending">You suggested “%1$s” · waiting for review</string>
+    <string name="trail_name_mine_accepted">You suggested “%1$s” · accepted, thank you</string>
+    <string name="trail_name_mine_declined">You suggested “%1$s” · we couldn\'t confirm it</string>
+    <string name="trail_name_title_unnamed">What\'s this trail called?</string>
+    <string name="trail_name_title_named">What should this trail be called?</string>
+    <string name="trail_name_intro">Tell us where the name comes from, like a sign or the park\'s map. We check every name before it goes on the map.</string>
+    <string name="trail_name_now">Now called: %1$s</string>
+    <string name="trail_name_sign_in">Sign in to send a name, so you can see what happens to it.</string>
+    <string name="trail_name_field">Trail name</string>
+    <string name="trail_name_source">Where did you see this name?</string>
+    <string name="trail_name_source_sign">A sign at the trail</string>
+    <string name="trail_name_source_map">The park\'s map</string>
+    <string name="trail_name_source_website">A website</string>
+    <string name="trail_name_source_local">What locals call it</string>
+    <string name="trail_name_source_other">Somewhere else</string>
+    <string name="trail_name_not_google">Please don\'t copy names from Google Maps or AllTrails: we\'re not allowed to use them.</string>
+    <string name="trail_name_link">Link to the source (optional)</string>
+    <string name="trail_name_note">Anything else we should know (optional)</string>
+    <string name="trail_name_photo_add">Add a photo of the sign</string>
+    <string name="trail_name_photo_added">Photo added</string>
+    <string name="trail_name_photo_remove">Remove</string>
+    <string name="trail_name_photo_failed">That photo couldn\'t be read. Try another, or send without one.</string>
+    <string name="trail_name_send">Send</string>
+    <string name="trail_name_cancel">Cancel</string>
+    <string name="trail_name_privacy">The name, source, link, note and photo go to Ridgeline GPS for review. The photo is sent without its location.</string>
+    <string name="trail_name_problem_none">Type the trail\'s name.</string>
+    <string name="trail_name_problem_long">That\'s longer than a trail name can be.</string>
+    <string name="trail_name_problem_same">That\'s already its name.</string>
+    <string name="trail_name_problem_source">Choose where you saw the name.</string>
+    <string name="trail_name_problem_link">That doesn\'t look like a web link (https://…).</string>
+    <string name="trail_name_problem_note">The note is too long.</string>
+    <string name="trail_name_sent_title">Thanks!</string>
+    <string name="trail_name_sent">We\'ll check it. If it\'s right, the new name will show up with a trail update.</string>
+    <string name="trail_name_osm_why">Do you map on OpenStreetMap? Adding the name there helps every map that uses it.</string>
+    <string name="trail_name_osm">Add it to OpenStreetMap</string>
+    <string name="trail_name_done">Done</string>
+
+    <!-- Session 23: hazard reports along the trail -->
+    <string name="trail_hazards">Reported hazards</string>
+    <string name="trail_hazards_how">Reported by hikers. To report one, press and hold the spot on the Explore map.</string>
 </resources>

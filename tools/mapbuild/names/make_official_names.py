@@ -69,6 +69,9 @@ TRAIL_WORD = re.compile(r"\b(?:trail|trails|loop|path|paths|trace|way|route|cuto
                         r"walk|boardwalk|run|ridge|pass|rails?)\b", re.I)
 
 
+FIELDS = ["trail_id", "name", "state", "land", "source", "evidence", "osm_way", "approved_by_hand"]
+
+
 def main(src: str, out_dir: str) -> None:
     out = Path(out_dir)
     applied_path = out / "official_names.csv"
@@ -80,11 +83,13 @@ def main(src: str, out_dir: str) -> None:
     with open(src, encoding="utf-8-sig", newline="") as fh:
         rows = list(csv.DictReader(fh))
     applied, check = [], []
+    seen = set()
     for r in rows:
         raw = (r.get("New Official Name") or "").strip()
         if not raw:
             continue
         name = tidy(raw)
+        seen.add(r["trail_id"])
         base = {"trail_id": r["trail_id"], "name": name, "state": r["state"], "land": r["land"],
                 "source": r.get("auto_from") or "owner", "evidence": r.get("edit_comment", ""),
                 "osm_way": r["osm_way"]}
@@ -96,9 +101,11 @@ def main(src: str, out_dir: str) -> None:
             check.append({**base, "reason": why})
         else:
             applied.append({**base, "approved_by_hand": ""})
+    # Approved names not in this sheet (hikers' suggestions from names/suggestions.py) stay as they are.
+    applied += [{f: r.get(f, "") for f in FIELDS} for tid, r in kept.items() if tid not in seen]
     applied.sort(key=lambda r: (r["state"], r["land"], r["name"]))
     check.sort(key=lambda r: (r["reason"], r["name"]))
-    fields = ["trail_id", "name", "state", "land", "source", "evidence", "osm_way", "approved_by_hand"]
+    fields = FIELDS
     with open(applied_path, "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()

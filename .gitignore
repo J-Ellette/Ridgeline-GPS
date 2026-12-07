@@ -22,3 +22,6 @@ tools/mapbuild/data/
 # Python bytecode and Kotlin compiler sessions
 __pycache__/
 .kotlin/
+
+# Trail name suggestion review sheets (Session 22C): hikers' notes and photo links, not for the repo
+name-suggestions*.csv

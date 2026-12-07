@@ -297,6 +297,19 @@ class TrailMapController internal constructor() {
         }
     }
 
+    /** Reported hazards (Session 23), as made by [hazardsGeoJson]. */
+    internal fun setHazardsGeoJson(json: String) {
+        style?.getSourceAs<GeoJsonSource>(MapStyle.HAZARD_SOURCE)?.setGeoJson(json)
+    }
+
+    /** The ID of the hazard under a tap, within a finger's width; null if none. */
+    internal fun hazardAt(point: PointF, slopPx: Float): String? {
+        val map = map ?: return null
+        val box = RectF(point.x - slopPx, point.y - slopPx, point.x + slopPx, point.y + slopPx)
+        return map.queryRenderedFeatures(box, MapStyle.HAZARD_LAYER, MapStyle.HAZARD_MARK_LAYER)
+            .firstNotNullOfOrNull { runCatching { it.getStringProperty("id") }.getOrNull() }
+    }
+
     /** Zooms in on [point] by [steps] levels (opening a cluster). */
     internal fun zoomInAt(point: GeoPoint, steps: Double) {
         val map = map ?: return

@@ -163,6 +163,10 @@ data class OfflineRegion(
     val progress: Float get() = if (tileCount <= 0) 0f else (tilesDone.toFloat() / tileCount).coerceIn(0f, 1f)
 }
 
+/**
+ * A hazard hikers reported (Session 23): a washout, closure, blowdown, snow, bear activity, a fire or
+ * something else, at a point, until it expires. Others say whether it's still there.
+ */
 data class Hazard(
     val id: String,
     val type: HazardType,
@@ -170,11 +174,30 @@ data class Hazard(
     val description: String = "",
     val reportedAt: Instant,
     val expiresAt: Instant,
+    /** Hikers who said it's still there. */
     val confirmations: Int = 0,
+    /** The photo's public address on the server, or (before it's sent) null. */
     val photoUrl: String? = null,
     /** False until the report has been uploaded to the backend. */
     val synced: Boolean = false,
+    /** Hikers who said it's gone. */
+    val clears: Int = 0,
+    /** Reported from this account (it can be taken down; it can't be voted on). */
+    val mine: Boolean = false,
+    /** What this account said about it, if anything. */
+    val myVote: HazardVote? = null,
 )
+
+/** "Still there" or "It's cleared". */
+enum class HazardVote(val code: String) {
+    CONFIRM("confirm"),
+    CLEAR("clear"),
+    ;
+
+    companion object {
+        fun of(code: String?): HazardVote? = entries.firstOrNull { it.code == code }
+    }
+}
 
 /** A place the user saved or imported (a GPX or KML waypoint): a spring, a campsite, the car. */
 data class Place(

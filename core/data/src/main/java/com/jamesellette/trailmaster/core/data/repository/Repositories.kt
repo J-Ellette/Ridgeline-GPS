@@ -155,8 +155,18 @@ interface OfflineRegionRepository {
     fun showOnMap(bounds: BoundingBox?)
 }
 
+/** Hazard reports kept on the phone (Session 23): fetched ones, and the hiker's own until they're sent. */
 interface HazardRepository {
     fun activeHazards(bounds: BoundingBox): Flow<List<Hazard>>
     suspend fun report(hazard: Hazard)
     suspend fun deleteExpired(): Int
+    fun observe(id: String): Flow<Hazard?>
+    suspend fun get(id: String): Hazard?
+    suspend fun delete(id: String)
+    /** Reports made here and not yet sent, oldest first. */
+    suspend fun unsent(): List<Hazard>
+    /** What the server lists for [bounds] replaces what was fetched there before; unsent reports stay. */
+    suspend fun replaceArea(bounds: BoundingBox, fetched: List<Hazard>)
+    /** Signing out: this account's reports (sent or not) leave the phone. */
+    suspend fun forgetMine()
 }

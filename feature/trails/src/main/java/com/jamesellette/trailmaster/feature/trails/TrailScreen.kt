@@ -115,6 +115,7 @@ fun TrailScreen(
     onStartHike: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: TrailViewModel = hiltViewModel(),
+    nameViewModel: TrailNameViewModel = hiltViewModel(),
 ) {
     val state by viewModel.trail.collectAsStateWithLifecycle()
     val title = (state as? TrailState.Loaded)?.trail?.name.orEmpty()
@@ -139,7 +140,7 @@ fun TrailScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.align(Alignment.Center).padding(Spacing.xl),
                 )
-                is TrailState.Loaded -> TrailPage(s.trail, viewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute, onGenerateHike, onStartHike)
+                is TrailState.Loaded -> TrailPage(s.trail, viewModel, nameViewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute, onGenerateHike, onStartHike)
             }
         }
     }
@@ -149,6 +150,7 @@ fun TrailScreen(
 private fun TrailPage(
     trail: Trail,
     viewModel: TrailViewModel,
+    nameViewModel: TrailNameViewModel,
     onDownload: () -> Unit,
     onOpenOffline: () -> Unit,
     onFlyover: (Trail) -> Unit,
@@ -163,12 +165,19 @@ private fun TrailPage(
     val species by viewModel.species.collectAsStateWithLifecycle()
     val partOf by viewModel.partOf.collectAsStateWithLifecycle()
     val along by viewModel.alongTrail.collectAsStateWithLifecycle()
+    val hazardsAlong by viewModel.hazardsAlong.collectAsStateWithLifecycle()
+    var openHazard by remember { mutableStateOf<String?>(null) }
+    openHazard?.let { id -> com.jamesellette.trailmaster.feature.map.HazardSheet(id, onDismiss = { openHazard = null }) }
     var cursor by remember(trail.id) { mutableStateOf<GeoPoint?>(null) }
     var gaps by remember(trail.id) { mutableStateOf<List<List<GeoPoint>>>(emptyList()) }
     var exporting by remember { mutableStateOf(false) }
     if (exporting) {
         ExportSheet(title = trail.name, onDismiss = { exporting = false }) { format -> viewModel.export(trail, format) }
     }
+    // Session 22C: "Suggest a name" / "Suggest a name change".
+    val naming by nameViewModel.state.collectAsStateWithLifecycle()
+    var nameSheet by remember { mutableStateOf(false) }
+    if (nameSheet) TrailNameSheet(trail, naming, nameViewModel, onDismiss = { nameSheet = false })
     val context = LocalContext.current
     LaunchedEffect(trail) { viewModel.loadProfile(trail) }
 
@@ -182,7 +191,7 @@ private fun TrailPage(
                 modifier = Modifier.fillMaxWidth().height(240.dp),
             )
         }
-        item { Header(trail) }
+        item { Header(trail, naming, onSuggestName = { nameSheet = true }) }
         item {
             com.jamesellette.trailmaster.feature.map.StartHikeButton(
                 target = com.jamesellette.trailmaster.core.model.FollowTarget(com.jamesellette.trailmaster.core.model.FollowKind.TRAIL, trail.id, trail.name),
@@ -219,6 +228,19 @@ private fun TrailPage(
                 hazards = viewModel.startHike.hazards,
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             )
+        }
+        if (hazardsAlong.isNotEmpty()) {
+            // Session 23: what hikers reported along it, near the top, where it decides the day.
+            item {
+                Section(stringResource(R.string.trail_hazards)) {
+                    com.jamesellette.trailmaster.feature.map.HazardsAlong(hazardsAlong, onOpen = { openHazard = it })
+                    Text(
+                        stringResource(R.string.trail_hazards_how),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
         if (partOf.isNotEmpty()) {
             item {
@@ -269,7 +291,7 @@ private fun TrailPage(
 }
 
 @Composable
-private fun Header(trail: Trail) {
+private fun Header(trail: Trail, naming: TrailNameUiState, onSuggestName: () -> Unit) {
     Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(trail.name, style = MaterialTheme.typography.headlineSmall)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -280,6 +302,7 @@ private fun Header(trail: Trail) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        SuggestNameRow(trail, naming, onOpen = onSuggestName)
     }
 }
 

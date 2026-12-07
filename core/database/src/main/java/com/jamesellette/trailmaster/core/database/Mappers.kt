@@ -323,6 +323,9 @@ fun HazardEntity.asModel() = Hazard(
     confirmations = confirmations,
     photoUrl = photoUrl,
     synced = synced,
+    clears = clears,
+    mine = mine,
+    myVote = com.jamesellette.trailmaster.core.model.HazardVote.of(myVote),
 )
 
 fun Hazard.asEntity() = HazardEntity(
@@ -336,6 +339,9 @@ fun Hazard.asEntity() = HazardEntity(
     confirmations = confirmations,
     photoUrl = photoUrl,
     synced = synced,
+    clears = clears,
+    mine = mine,
+    myVote = myVote?.code,
 )
 
 fun TrailSpeciesRow.asModel() = TrailSpecies(

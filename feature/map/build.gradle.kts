@@ -33,6 +33,9 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:model"))
     implementation(project(":core:ui"))
+    // Hazard reports (Session 23): the account, sign-in panel and photo maker.
+    implementation(project(":core:integration"))
+    implementation(project(":feature:account"))
     implementation(libs.maplibre.android)
     implementation(libs.okhttp)
     implementation(libs.androidx.webkit)

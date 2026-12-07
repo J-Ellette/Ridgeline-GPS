@@ -77,6 +77,10 @@ class TrailViewModel @Inject constructor(
     private val exports: Exports,
     /** "Start hike" (Session 20A). */
     val startHike: com.jamesellette.trailmaster.core.data.navigation.StartHike,
+    /** Hazards hikers reported along it (Session 23). */
+    private val hazardStore: com.jamesellette.trailmaster.core.data.repository.HazardRepository,
+    private val hazardReports: com.jamesellette.trailmaster.core.integration.locator.HazardReportRepository,
+    private val clock: java.time.Clock,
 ) : ViewModel() {
     val trailId: String = checkNotNull(savedState.get<String>(TRAIL_ID_KEY)) { "TrailViewModel needs a trailId" }
 
@@ -107,6 +111,28 @@ class TrailViewModel @Inject constructor(
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Reports within 150 m of the trail (Session 23), in order from its start; read from the server once per visit. */
+    val hazardsAlong: StateFlow<List<com.jamesellette.trailmaster.core.model.HazardNear>> = trails.observeTrail(trailId)
+        .flatMapLatest { trail ->
+            if (trail == null || trail.geometry.size < 2) return@flatMapLatest flowOf(emptyList())
+            val b = trail.bounds
+            val pad = 0.003 // about 300 m
+            val area = BoundingBox(b.south - pad, b.west - pad, b.north + pad, b.east + pad)
+            if (hazardsFetched != trail.id) {
+                hazardsFetched = trail.id
+                viewModelScope.launch { runCatching { hazardReports.refreshArea(area) } }
+            }
+            hazardStore.activeHazards(area).map { list ->
+                (listOf(trail.geometry) + trail.branches)
+                    .flatMap { line -> com.jamesellette.trailmaster.core.model.HazardReports.along(line, list, clock.instant()) }
+                    .groupBy { it.hazard.id }.values.map { same -> same.minBy { it.offMeters } }
+                    .sortedBy { it.alongMeters }
+            }
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    private var hazardsFetched: String? = null
 
     /** Long-distance routes this trail is a section of. */
     val partOf: StateFlow<List<LongDistanceSummary>> = longDistance.observeRoutesWithSection(trailId)

@@ -198,4 +198,22 @@ internal class RoomHazardRepository @Inject constructor(
 
     override suspend fun report(hazard: Hazard) = dao.upsert(listOf(hazard.asEntity()))
     override suspend fun deleteExpired() = dao.deleteExpired(clock.instant())
+    override fun observe(id: String) = dao.observe(id).map { it?.asModel() }
+    override suspend fun get(id: String) = dao.get(id)?.asModel()
+    override suspend fun delete(id: String) = dao.delete(id)
+    override suspend fun unsent() = dao.unsynced().map { it.asModel() }.sortedBy { it.reportedAt }
+    override suspend fun forgetMine() {
+        dao.deleteMine()
+    }
+
+    override suspend fun replaceArea(bounds: BoundingBox, fetched: List<Hazard>) {
+        // Never overwrite a report still waiting to be sent with the server's copy.
+        val waiting = dao.unsynced().map { it.id }.toSet()
+        dao.upsert(fetched.filter { it.id !in waiting }.map { it.copy(synced = true).asEntity() })
+        // SQLite caps a query's arguments; past that, keep everything (it'll expire).
+        val keep = fetched.map { it.id }
+        if (keep.size < 900) {
+            dao.deleteSyncedInAreaExcept(bounds.south, bounds.west, bounds.north, bounds.east, keep.ifEmpty { listOf("") })
+        }
+    }
 }

@@ -1,7 +1,7 @@
 # Google Play: Data safety and declarations
 
 Answers for the Play Console forms, kept next to the [privacy policy](privacy-policy.md). Update both together.
-Last updated: Dec 6, 2026 (Session 22B: profile, picture and opt-in body stats sync).
+Last updated: Dec 6, 2026 (Session 23: hazard reports; 22C: trail name suggestions; 22B: profile, picture and opt-in body stats sync).
 
 ## Data safety
 
@@ -11,13 +11,13 @@ Last updated: Dec 6, 2026 (Session 22B: profile, picture and opt-in body stats s
 | --- | --- | --- | --- | --- |
 | App info and performance: crash logs, diagnostics | Yes | No | App functionality (analytics: crash and performance) | Sentry; no IP address stored |
 | Device or other IDs | Yes | No | Analytics | Sentry's random installation ID |
-| Location (precise) | Yes (optional) | No | App functionality | A hike's GPS track sent to Strava when connected; a trip plan's trailhead and route; live track positions while recording with live tracking on (Session 22). Deleted 7 days after the plan's return time |
+| Location (precise) | Yes (optional) | No | App functionality | A hike's GPS track sent to Strava when connected; a trip plan's trailhead and route; live track positions while recording with live tracking on (Session 22). Deleted 7 days after the plan's return time. A hazard report's location (Session 23), shown publicly without the account; deleted a month after it expires |
 | Health and fitness: fitness info | Yes (optional) | No | App functionality | Heart rate and cadence in a hike sent to Strava. Health Connect data stays on the device |
 | Health and fitness: health info | Yes (optional) | No | App functionality | Body stats (birth year, sex, height, weight, max heart rate) only when the user turns on "Back up my body stats to my account" (Session 22B); deleted when they turn it off or delete the account |
 | Personal info: email address | Yes (optional) | No | Account management, app functionality | The account's sign-in email (Session 22) |
 | Personal info: name | Yes (optional) | No | App functionality | The profile's display name (Session 22B); the hiker's name as typed in a trip plan, and the contact's name |
-| Personal info: other info | Yes (optional) | No | App functionality | The trusted contact's email address and the hiker's instructions in a trip plan, used only to email the alert; the profile's bio (Session 22B) |
-| Photos and videos: photos | Yes (optional) | No | App functionality | The profile picture the user picks (Session 22B): a 512-pixel square made on the phone, without EXIF; private storage, readable only by the account |
+| Personal info: other info | Yes (optional) | No | App functionality | The trusted contact's email address and the hiker's instructions in a trip plan, used only to email the alert; the profile's bio (Session 22B); a trail name suggestion's name, source, link and note (Session 22C); a hazard report's type and note, shown publicly without the account, and the account's votes and flags on reports (Session 23) |
+| Photos and videos: photos | Yes (optional) | No | App functionality | The profile picture the user picks (Session 22B): a 512-pixel square made on the phone, without EXIF; private storage, readable only by the account. An optional photo of a trail sign with a name suggestion (Session 22C): at most 1600 pixels, without EXIF; private storage, read by the account and the owner's review. An optional hazard photo (Session 23): at most 1600 pixels, without EXIF; public, shown with the report, without the account |
 | Financial info, messages, contacts, files | No | No | — | The contact is typed in, not read from the phone's contacts. The picture is chosen with Android's photo picker, which needs no permission |
 
 "Collected" in Play's sense means sent off the device. Location and fitness data are processed on the device, except a hike the user sends to Strava. That transfer is started by the user (they connect Strava and are told every finished hike goes there), which Play exempts from "shared"; it's declared as optional collection. Recheck against Play's definitions when filling in the form.
@@ -28,7 +28,7 @@ Last updated: Dec 6, 2026 (Session 22B: profile, picture and opt-in body stats s
 
 - **Encrypted in transit:** yes (HTTPS to Sentry, Strava, the sign-in service, Supabase and the share page).
 - **Shared?** Not in Play's sense. The trip plan page is shown to the people the user sends the link to, at the user's own request; Supabase, Resend and Cloudflare are service providers acting for us.
-- **Users can request deletion:** yes. Delete account is in the app (Profile → Account and profile, and Trip plan and check-in). It deletes the account, profile, picture, synced body stats, trip plans and positions on the server at once. Before release, also give a web page for deletion requests (Play asks for a URL). Data on the device goes when the app is uninstalled. Sentry reports expire after the plan's retention period.
+- **Users can request deletion:** yes. Delete account is in the app (Profile → Account and profile, and Trip plan and check-in). It deletes the account, profile, picture, synced body stats, trail name suggestions and sign photos, hazard reports, votes and photos, trip plans and positions on the server at once. Before release, also give a web page for deletion requests (Play asks for a URL). Data on the device goes when the app is uninstalled. Sentry reports expire after the plan's retention period.
 - **Account creation:** email code or Google sign-in, offered at first launch but optional (Session 22B); needed only for the profile and trip plans.
 
 ## Strava (before release)

@@ -102,6 +102,12 @@ class SupabaseClient(private val config: LocatorConfig, private val http: OkHttp
     suspend fun rpc(accessToken: String, name: String, args: JSONObject): Any? =
         call(post("/rest/v1/rpc/$name", args).bearer(accessToken))
 
+    /** Calls a database function open to everyone, signed in or not (Session 23: hazards in an area). */
+    suspend fun publicRpc(name: String, args: JSONObject): Any? = call(post("/rest/v1/rpc/$name", args))
+
+    /** The address of [name] in a public bucket, for anyone to fetch (Session 23: hazard photos). */
+    fun publicObjectUrl(bucket: String, name: String): String = config.url + "/storage/v1/object/public/$bucket/$name"
+
     /** Inserts [rows] into [table] and returns the inserted rows, or nothing with [returning] false. */
     suspend fun insert(accessToken: String, table: String, rows: JSONArray, returning: String? = "*", ignoreDuplicates: Boolean = false): JSONArray? {
         val prefer = listOfNotNull(

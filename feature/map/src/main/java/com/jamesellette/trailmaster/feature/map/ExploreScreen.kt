@@ -128,6 +128,7 @@ fun ExploreScreen(
     onOpenRouteAtMile: (String, Double) -> Unit = { id, _ -> onOpenRoute(id) },
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
+    hazards: HazardsViewModel = hiltViewModel(),
 ) {
     val selectingArea by viewModel.selectingArea.collectAsStateWithLifecycle()
     val focus by viewModel.focus.collectAsStateWithLifecycle()
@@ -329,6 +330,12 @@ fun ExploreScreen(
         if (userMapEvent != null) viewModel.consumeUserMapEvent()
     }
     LaunchedEffect(pois, style) { if (style != null) controller.setPoisGeoJson(poisGeoJson(pois)) }
+    // Hazards hikers reported (Session 23): the long-press menu, the report form and a tapped report.
+    val hazardsInView by hazards.inView.collectAsStateWithLifecycle()
+    LaunchedEffect(hazardsInView, style) { if (style != null) controller.setHazardsGeoJson(hazardsGeoJson(hazardsInView)) }
+    var here by remember { mutableStateOf<GeoPoint?>(null) }
+    var reportAt by remember { mutableStateOf<GeoPoint?>(null) }
+    var tappedHazard by remember { mutableStateOf<String?>(null) }
 
     Box(modifier.fillMaxSize().testTag(EXPLORE_SCREEN_TAG)) {
         TrailMap(
@@ -336,10 +343,16 @@ fun ExploreScreen(
             styleJson = styleJson,
             initialCamera = restoredCamera,
             onCameraIdle = {
-                controller.snapshot()?.let { viewModel.onCameraIdle(it, controller.visibleBounds()) }
+                val bounds = controller.visibleBounds()
+                controller.snapshot()?.let { viewModel.onCameraIdle(it, bounds) }
+                bounds?.let(hazards::onArea)
             },
             compassTopMarginPx = compassTop,
             onTap = { point ->
+                controller.hazardAt(point, tapSlop)?.let { id ->
+                    tappedHazard = id
+                    return@TrailMap true
+                }
                 when (val hit = controller.poiAt(point, tapSlop)) {
                     is PoiTap.Poi -> {
                         viewModel.select(null)
@@ -382,7 +395,7 @@ fun ExploreScreen(
                 false
             },
             onLongPress = { p ->
-                controller.geoPoint(p)?.let(onGenerateHike)
+                here = controller.geoPoint(p)
                 true
             },
             modifier = Modifier.fillMaxSize(),
@@ -574,6 +587,21 @@ fun ExploreScreen(
             onDismiss = { showFilters = false },
         )
     }
+    here?.let { at ->
+        HereSheet(
+            onDismiss = { here = null },
+            onGenerateHike = {
+                here = null
+                onGenerateHike(at)
+            },
+            onReportHazard = {
+                here = null
+                reportAt = at
+            },
+        )
+    }
+    reportAt?.let { at -> HazardReportSheet(at, onDismiss = { reportAt = null }, viewModel = hazards) }
+    tappedHazard?.let { id -> HazardSheet(id, onDismiss = { tappedHazard = null }, viewModel = hazards) }
     basemapPath?.let { tapped ->
         BasemapPathSheet(
             onDismiss = { basemapPath = null },

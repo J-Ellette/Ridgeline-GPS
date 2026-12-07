@@ -60,7 +60,9 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 21C. Winter map | 🔶 Built (Dec 5, 2026), emulator-verified on the Colorado map; US map 2026-12b and trail files 2026-12-05c published Dec 5; offline, 3D and dark mode are not yet checked on a device | A Winter base map from the Outdoors tiles: ski areas, downhill runs in US sign colours with lit runs glowing, lifts, groomed and ungroomed Nordic trails, skitour, snowshoe, sled and fat-bike routes, and lift stations, all named. Choosing it turns on slope shading and avalanche danger. Routes warn of avalanche terrain (30° or steeper for 50 m) from November to May. A Winter group of places: warming huts, yurts and sno-parks. A downloaded Outdoors area shows the Winter map too. There is no open US grooming report, so none is shown. APK: `dist\session-21c-debug.apk`. |
 | 21D. Air quality and fire hotspots | ✅ Done (Dec 5, 2026), emulator-verified with live data and in flight mode; no API keys needed | Satellite fire hotspots (NASA FIRMS, VIIRS and MODIS, about the last day) and air quality (EPA's AirNow: the latest hour's contours and today's and tomorrow's forecasts) along the line in the conditions card, each with its time and age: detections within 25 mi with the nearest and the latest, the worst AQI category on the line in its official colour with EPA's advice, and the forecast for each reporting area crossed. Map layers for hotspots (red within 6 hours) and air quality, each tappable. One failing source no longer stops the others. APK: `dist\session-21d-debug.apk`. |
 | 22. Live Locator | 🔶 Built (Dec 6, 2026); backend live, email-code and Google sign-in verified on a phone; share page live at share.ridgelinegps.com (Dec 6); the test walk is still to do | Accounts (email code; Google once its client ID is set), trip plans with a return time and an emailed overdue alert (free), and a live track while recording (Pro, checked on the server). The contact's page at share.ridgelinegps.com shows the status, route, trailhead, instructions and last position, refreshing every minute, with a GPX download. Supabase (Postgres with row-level security, pg_cron every 5 minutes, Edge Functions) and Resend; plans are deleted 7 days after their return time. Account deletion in the app. |
-| 22B. Profile and first-launch sign-in | 🔶 Built (Dec 6, 2026); needs the backend update (migration and delete-account redeploy, owner) and a check on a phone | Sign-in offered after the welcome, with "Continue without an account". Account and profile screen: picture, display name, bio, plan level (Free, Pro until a date, Lifetime), opt-in body stats backup, sign out, delete. Birth year, sex and height join weight and max heart rate on the Profile tab (on the phone). Also: "Plan a hike from here" on an unlisted path follows that path; downloaded trail files update daily on Wi-Fi. APK: `dist\session-22b-debug.apk`. |
+| 22B. Profile and first-launch sign-in | 🔶 Built (Dec 6, 2026); backend updated, and picture, name, bio and Pro work on a phone (Dec 6); the rest of the phone checks are still to do | Sign-in offered after the welcome, with "Continue without an account". Account and profile screen: picture, display name, bio, plan level (Free, Pro until a date, Lifetime), opt-in body stats backup, sign out, delete. Birth year, sex and height join weight and max heart rate on the Profile tab (on the phone). Also: "Plan a hike from here" on an unlisted path follows that path; downloaded trail files update daily on Wi-Fi. APK: `dist\session-22b-debug.apk`. |
+| 22C. Trail name suggestions | 🔶 Built (Dec 6, 2026); needs the backend update (migration and delete-account redeploy, owner) and a check on a phone | "Suggest a name" on unnamed trails and "Suggest a name change" on named ones: the name, where it was seen, an optional link, note and sign photo; signed in only, 20 a day. Owner reviews with `names/suggestions.py`; accepted names go into `official_names.csv` and ship with the next trail build. APK: `dist\session-22c-debug.apk`. |
+| 23. Hazard reports | 🔶 Built (Dec 6, 2026); needs the backend update (migration, delete-account and send-alerts redeploy, owner) and a check on two phones | Press and hold the Explore map → "Report a hazard here": washout, closed, trees down, snow or ice, bear activity, fire or something else, how long it lasts (1 day to 1 month), a note and a photo. Amber "!" markers for everyone (no account needed to see them); tap for details, "Still there" / "It's cleared", report a problem, or take your own down. Reported hazards on trail pages. Works offline: a report waits on the phone and goes up with signal. 15 a day; 3 flags or 2 more clears than confirms hide a report. NPS closure alerts moved to 23F. APK: `dist\session-23-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -2165,32 +2167,58 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 **Delivers:** an optional account with a profile, from the first launch.
 **Done when:** a new install can sign in or skip, set a profile picture and name, and see them again after signing in on another phone.
 
-### Session 23: Hazard reports, history and backup
+### Session 22C: Trail name suggestions
 
-**Goal:** community safety info, a log of your hikes, and a backup you control.
+**Goal:** hikers help name the unnamed trails and fix wrong names (asked Dec 6, owner). Builds on 21B's unnamed trails, 22B's accounts and the reviewed-names file (`tools/mapbuild/official_names.csv`).
 
-- [ ] Report a hazard on the map (washout, closure, blowdown, snow, bear activity) with photo and expiry
-- [ ] Show nearby hazards on the map and on trail pages; others can confirm or clear them. Overlay official wildfire perimeters (NIFC) and NPS closure alerts
-- [ ] Moderation basics: report abuse, auto-expire old reports
-- [ ] Recordings history: list, stats, map, export (GPX, FIT, TCX, KML, CSV), turn a recording into a route
-- [ ] **Search all your things** (idea, Dec 2): one search across saved routes, saved trails and lists, imported GPX files, places and recordings
-- [ ] Accounts and sync for routes, recordings and lists
-- [ ] Optional backup to a folder the user picks with Android's file picker, with scheduled automatic backups. Google Drive, Dropbox, OneDrive, Nextcloud or any app that offers an Android document provider works this way, with no separate integration. Off by default; the app never needs it.
-- [ ] **Account and data deletion** (Google Play requirement): delete the account and its data from inside the app (done in Session 22) and from a web page, with what's kept (if anything) and for how long stated in the privacy policy
-- [ ] **Backup contents:** list what a backup includes, and define what happens when it's restored twice or into an account that already has data
-- [ ] **Saved trails screen** (added Dec 2): Wishlist and Done (saved since 12A) listed on the Profile tab, with sorting and a map of them
-- [ ] **Community water reports** (added Dec 2): "flowing", "low" or "dry", with the date, on water sources and springs, shown in the POI sheet, "Along this trail" and on long-distance stages; reports age out
-- [ ] **Permit links** (added Dec 2) (12B deferred permit data): a "Check permits on Recreation.gov" link on trails on federal land, until a proper permit source is found
-- [ ] **Name this trail** (added Dec 5; builds on 21B's unnamed trails): on an unnamed trail's page, a hiker suggests a name
-  - suggestions go to a queue on the Supabase backend (Session 22's accounts)
-  - a name is accepted when it matches an open or official source (USGS National Digital Trails, PAD-US, or the land manager's own map, website or signage, checked by a server-side search plus review; the owner approves the first ones), or when two or more hikers suggest the same name independently
-  - **not** from Google Maps or AllTrails: their terms forbid copying their data, and our trail files are ODbL (OSM-derived), which can't take names from Google; they can only hint that a name exists
-  - accepted names go into our own corrections table, which the pipeline applies on every rebuild, so they ship with the next trail update and survive OSM refreshes
-  - the page also offers "Add this name to OpenStreetMap", opening the OSM editor at the path, so the fix goes upstream
-- [ ] **Shareable trail and route links** (added Dec 2): a link that opens the trail or route in the app (Android App Links), or a simple web page with the map and stats for people without it
+**Built (Dec 6):**
+- **Trail page, under the name:** "Suggest a name" (a button) on an unnamed trail, "Suggest a name change" (a text button) on a named one; below it, the hiker's latest suggestion for the trail and whether it's waiting, accepted or couldn't be confirmed. An unnamed trail is one whose name starts "Unnamed trail" (the build's label), so no database change on the phone.
+- **The form** (a bottom sheet): "What's this trail called?" or "What should this trail be called?"; the name; where it was seen (a sign, the park's map, a website, what locals call it, somewhere else); an optional link, note and photo of the sign (photo picker, no permission; whole photo at most 1600 px, upright, no EXIF); the Google Maps / AllTrails warning. Signed out, the sign-in panel shows instead. After sending: thanks, and "Add it to OpenStreetMap" (the editor at the way or relation).
+- **Checks** (`core/model/TrailNames.kt`, the server checks the same): a name of 1 to 80 characters that isn't the current one, a source, a web link if any, a note of 300 at most.
+- **Backend (`supabase/migrations/20261206000300_trail_names.sql`):** `trail_name_suggestions` (own rows only; insert and read, delete while pending; 20 a day per account, HTTP 429 after), and a private `name-photos` bucket (JPEG, 2 MB). `delete-account` removes sign photos too; suggestions cascade with the account.
+- **Review (`tools/mapbuild/names/suggestions.py`, owner, with the service-role key in their own terminal):** `pull` writes pending suggestions to a sheet (name, current name, source, link, note, a 7-day photo link, how many hikers sent the same name independently, the OSM editor link; no account IDs or emails); fill "decision" with accept or decline; `apply` adds accepted names to `official_names.csv` (source `hiker`, approved by hand) and marks every decided row on the server.
+- **Trail build:** reviewed names still name unnamed trails; an approved hiker row (source `hiker`) can now also replace a name OSM has. `make_official_names.py` keeps hand-approved rows that aren't in the owner's sheet, so rerunning it doesn't drop hikers' names.
+- **Tests:** suggestion rules, unnamed detection and editor links (5); the review script's counting and merge (3); hiker renames in the build (trail tests 11).
+- **Privacy:** `docs/privacy-policy.md` and `docs/play-data-safety.md` cover suggestions and sign photos.
 
-**Delivers:** hazards and history, synced across devices, with optional cloud backup.
-**Done when:** a hazard posted on one phone appears on another; a recording exports as GPX; a backup to Google Drive restores on a fresh install.
+**Still to do:**
+- **Backend update (owner):** `npx supabase db push --remote`, then `npx supabase functions deploy delete-account --no-verify-jwt --use-api`.
+- **On a phone:** both buttons show on the right trails; signed out shows sign-in; a suggestion with a photo sends and shows "waiting for review"; the 21st in a day is refused; `suggestions.py pull` lists it with its photo; `apply` marks it and the trail page says accepted; after a trail build and publish the new name shows.
+
+**How to review suggestions (owner, any time):** full steps in `supabase/README.md`, "Reviewing trail name suggestions".
+1. Service key: Supabase dashboard → project → Project Settings → API Keys → the secret key (or Legacy API keys → `service_role`). Never paste it into a chat, file or the app.
+2. In PowerShell at the repo root: `$env:SUPABASE_SERVICE_ROLE_KEY = "the key"` (this window only).
+3. `python tools/mapbuild/names/suggestions.py pull name-suggestions.csv`
+4. In the sheet, `decision` = `accept` or `decline` (blank = later); fix spelling in `name` if needed.
+5. `python tools/mapbuild/names/suggestions.py apply name-suggestions.csv`
+6. The names show on phones after the next trail build and publish.
+
+**Delivers:** names for unnamed trails from the people who hike them.
+**Done when:** a name sent from a phone shows up in the review sheet, and once approved it appears on the trail after the next trail update.
+
+### Session 23: Hazard reports
+
+**Goal:** hikers warn each other about what's on the trail now. Session 23 was split on Dec 6 (owner): hazards here; your hikes and saved things in 23D; backup and sync in 23E; water reports, permits, links and NPS alerts in 23F.
+
+**Built (Dec 6):**
+- **Report** (signed in): press and hold the Explore map → "This spot" sheet → "Report a hazard here" (or "Plan a hike from here", which the long-press used to do directly). The form: washout, closed, trees down, snow or ice, bear activity, fire, something else (needs a note); how long it lasts (1, 2, 3 days, 1 week, 2 weeks, 1 month, each kind with its own default); a note (300 characters); a photo (whole photo at most 1600 px, upright, no EXIF). Signed out, the sign-in panel shows.
+- **Offline:** a report is kept on the phone at once (the hazards table from Session 2, now version 18 with clears, mine and my vote) and sent then, or by a WorkManager job when there's signal; it shows hollow on the map until sent. One that expires before it's sent is dropped. Sending twice (a lost reply) is ignored by the server.
+- **See** (anyone, no account): amber "!" markers on the Explore map for active reports in view, fetched when the map stops (with a margin, at most every 3 minutes per area) and kept for offline. Tap: what, when, how long it's up, the note and photo, how many said still there / cleared, and the reminder that hikers, not Ridgeline GPS, reported it.
+- **Respond** (signed in): "Still there" / "It's cleared" (one vote each, changeable; not on your own), "Report a problem with this" (wrong, offensive, spam, shows a person or private details), and "Take it down" on your own.
+- **Trail pages:** "Reported hazards" (within 150 m of the trail or a branch, in order along it, with distance and age), above the long-distance routes; tap one for its sheet.
+- **Moderation:** 15 reports a day per account (HTTP 429 after); 3 flags hide a report; 2 more clears than confirms (the reporter counting as one) hide it; reports end within 30 days and are deleted a month later (daily pg_cron), photos with them via `storage_trash`, emptied by `send-alerts`. Flagged reports: SQL in `supabase/README.md`.
+- **Backend (`supabase/migrations/20261206000400_hazards.sql`):** `hazards` (own rows only, IDs made on the phone), `hazard_votes`, `hazard_flags`, `hazards_in_area()` (public; never returns who reported), `vote_hazard()`, `flag_hazard()`, the public `hazard-photos` bucket (2 MB JPEG, own folder to write), `storage_trash`, `purge_old_hazards()`. `delete-account` removes hazard photos; sign-out forgets your reports on the phone.
+- **Already there:** official wildfire perimeters (NIFC) came with 21B.
+- **Tests:** report rules, defaults, showing and hazards along a line (6); sending a report made offline with its photo, reading an area signed out, voting, taking down and forgetting (3); database 18 (all DAO and migration tests pass).
+- **Privacy:** `docs/privacy-policy.md` and `docs/play-data-safety.md` say reports, notes and photos are public without the account, and how long they're kept.
+
+**Still to do:**
+- **Backend update (owner):** `npx supabase db push --remote`, then redeploy `delete-account` and `send-alerts` (commands in `supabase/README.md`, "Session 23 update").
+- **On two phones:** a hazard posted on one appears on the other (signed out too); a report made in flight mode shows hollow, then goes up with signal; still there / cleared change the counts; 3 flags hide it; taking one down removes it from both; the trail page lists one on its trail; the photo shows; account deletion removes it.
+- Optional: "Report a hazard" on the Record screen at your position, and on the 3D map.
+
+**Delivers:** hazards hikers see on the map and trail pages, from the people out there.
+**Done when:** a hazard posted on one phone appears on another.
 
 ### Session 23B: First aid
 
@@ -2244,6 +2272,40 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 ## Phase 6: Wear OS, polish and release (Sessions 24–27, with 24B)
 
 By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
+
+### Session 23D: Your hikes and saved things
+
+**Goal:** everything you've done and saved, easy to find (split from Session 23, Dec 6).
+
+- [ ] Recordings history: list, stats, map, export (GPX, FIT, TCX, KML, CSV), turn a recording into a route
+- [ ] **Search all your things** (idea, Dec 2): one search across saved routes, saved trails and lists, imported GPX files, places and recordings
+- [ ] **Saved trails screen** (added Dec 2): Wishlist and Done (saved since 12A) listed on the Profile tab, with sorting and a map of them
+
+**Done when:** a recording exports as GPX and becomes a route; a saved trail is found by one search.
+
+### Session 23E: Backup and sync
+
+**Goal:** a backup you control, and your things on every phone you sign in to (split from Session 23, Dec 6).
+
+- [ ] Accounts and sync for routes, recordings and lists
+- [ ] Optional backup to a folder the user picks with Android's file picker, with scheduled automatic backups. Google Drive, Dropbox, OneDrive, Nextcloud or any app that offers an Android document provider works this way, with no separate integration. Off by default; the app never needs it.
+- [ ] **Backup contents:** list what a backup includes, and define what happens when it's restored twice or into an account that already has data
+- [ ] **Account and data deletion** (Google Play requirement): delete the account and its data from inside the app (done in Session 22) and from a web page, with what's kept (if anything) and for how long stated in the privacy policy
+
+**Done when:** a backup to Google Drive restores on a fresh install; a route saved on one phone appears on another.
+
+### Session 23F: Water reports, permits, links and park alerts
+
+**Goal:** smaller community and official extras (split from Session 23, Dec 6).
+
+- [ ] **Community water reports** (added Dec 2): "flowing", "low" or "dry", with the date, on water sources and springs, shown in the POI sheet, "Along this trail" and on long-distance stages; reports age out (can reuse Session 23's votes and moderation)
+- [ ] **Permit links** (added Dec 2) (12B deferred permit data): a "Check permits on Recreation.gov" link on trails on federal land, until a proper permit source is found
+- [ ] **Shareable trail and route links** (added Dec 2): a link that opens the trail or route in the app (Android App Links), or a simple web page with the map and stats for people without it
+- [ ] **NPS closure alerts** (moved from Session 23, Dec 6): park alerts (closures, danger, caution) on trail pages in national parks. The NPS API needs a free key (developer.nps.gov) and limits each key to 1,000 requests an hour, so fetch through our server (a cached Supabase Edge Function or Cloudflare Worker), not from each phone with one shared key.
+- [ ] **Hazard notices** (owner, Dec 6; builds on Session 23): a notification when a hazard is reported on a trail on your Wishlist ("Washout reported on Two Rivers Trail"), and while following a route or trail, when one is reported along it ahead of you. Checked in the background now and then with signal (WorkManager) and while following; one notice per hazard; on/off in settings. Today hazards only appear when someone looks at that spot or opens the trail.
+- [x] **Name this trail**: done in Session 22C (Dec 6), with "Suggest a name change" for named trails
+
+**Done when:** a water report shows on a spring for others; a shared trail link opens the trail in the app; a hazard reported on a Wishlist trail brings a notice on another phone.
 
 ### Session 24: Wear OS companion
 

@@ -324,6 +324,31 @@ interface HazardDao {
 
     @Query("DELETE FROM hazards WHERE expires_at <= :now")
     suspend fun deleteExpired(now: Instant): Int
+
+    // --- Community reports (Session 23) ---
+
+    @Query("SELECT * FROM hazards WHERE id = :id")
+    fun observe(id: String): Flow<HazardEntity?>
+
+    @Query("SELECT * FROM hazards WHERE id = :id")
+    suspend fun get(id: String): HazardEntity?
+
+    @Query("DELETE FROM hazards WHERE id = :id")
+    suspend fun delete(id: String)
+
+    /** Sent reports in an area the server no longer lists (taken down, cleared or hidden). */
+    @Query(
+        """
+        DELETE FROM hazards WHERE synced = 1
+        AND lat BETWEEN :south AND :north AND lon BETWEEN :west AND :east
+        AND id NOT IN (:keep)
+        """,
+    )
+    suspend fun deleteSyncedInAreaExcept(south: Double, west: Double, north: Double, east: Double, keep: List<String>): Int
+
+    /** Everything reported from this account, e.g. to forget on sign-out. */
+    @Query("DELETE FROM hazards WHERE mine = 1 OR synced = 0")
+    suspend fun deleteMine(): Int
 }
 
 @Dao

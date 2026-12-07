@@ -12,6 +12,8 @@ What's here:
 | `migrations/20261206000100_alert_timers.sql` | pg_cron: queue overdue alerts and call `send-alerts` every 5 minutes; delete plans 7 days after their return time |
 | `functions/send-alerts` | Sends queued emails through Resend |
 | `migrations/20261206000200_profiles.sql` | Session 22B: profiles (name, bio, picture), opt-in body stats, the private `avatars` bucket and its per-user folder rules |
+| `migrations/20261206000300_trail_names.sql` | Session 22C: hikers' trail name suggestions (own rows only, 20 a day), the private `name-photos` bucket for sign photos |
+| `migrations/20261206000400_hazards.sql` | Session 23: hazard reports (public through `hazards_in_area`, never showing who), votes, flags (3 hide a report), 15 a day, the public `hazard-photos` bucket, `storage_trash` for photos of deleted reports, a daily purge |
 | `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs |
 | `functions/_shared/alert_email.mjs` | The email text; tested with `node --test supabase/functions/_shared` |
 
@@ -85,6 +87,87 @@ npx supabase functions deploy delete-account --no-verify-jwt --use-api
 The first adds the profile tables and the `avatars` bucket; the second redeploys account deletion so it removes the
 picture first (Supabase won't delete a user who still owns storage objects). Lifetime Pro for a tester is
 `pro_until = 'infinity'` in step 9's SQL.
+
+## Session 22C update (trail name suggestions)
+
+From the repo root, once (owner's approval):
+
+```sh
+npx supabase db push --remote
+npx supabase functions deploy delete-account --no-verify-jwt --use-api
+```
+
+The first adds `trail_name_suggestions` and the `name-photos` bucket; the second redeploys account deletion so
+it also removes sign photos.
+
+### Reviewing trail name suggestions (owner)
+
+**1. Get the service key.** Supabase dashboard (supabase.com/dashboard) → the Ridgeline GPS project →
+Project Settings (gear, bottom left) → API Keys. Copy the secret key (`sb_secret_…`, under "Secret keys":
+Reveal), or on the Legacy API keys tab the `service_role` key. If the new secret key gives an error, use the
+legacy one.
+
+This key reads and changes everything and skips row-level security: never paste it into a chat, a file in
+the repo or the app. If it leaks, make a new one on the same page; the old one stops working.
+
+**2. Set it for this PowerShell window only** (it's gone when the window closes), from the repo root:
+
+```powershell
+$env:SUPABASE_SERVICE_ROLE_KEY = "paste-the-key-here"
+```
+
+**3. Pull the waiting suggestions into a sheet:**
+
+```powershell
+python tools/mapbuild/names/suggestions.py pull name-suggestions.csv
+```
+
+Each row: the suggested name, the trail's current name, where the hiker saw it, their link and note, a
+link to the sign photo (works for 7 days), `same_from` (how many different hikers sent the same name for
+that trail), the OpenStreetMap editor link and the trail ID. No emails or account IDs.
+
+**4. Decide.** Open `name-suggestions.csv` and type `accept` or `decline` in the `decision` column. Leave it
+blank to decide later (it stays waiting and comes back next pull). Fix a name's spelling in `name` before
+accepting. Accept at most one name per trail. Check against the sign photo, the link, or the park's own
+map or website; never Google Maps or AllTrails. Two or more hikers sending the same name is a good sign.
+
+**5. Apply:**
+
+```powershell
+python tools/mapbuild/names/suggestions.py apply name-suggestions.csv
+```
+
+Accepted names go into `tools/mapbuild/official_names.csv` (source `hiker`, approved by hand); every decided
+row is marked on the server, and the hiker's trail page shows "accepted" or "we couldn't confirm it".
+
+Accepted names reach phones with the next trail build and publish.
+
+## Session 23 update (hazard reports)
+
+From the repo root, once (owner's approval):
+
+```sh
+npx supabase db push --remote
+npx supabase functions deploy delete-account --no-verify-jwt --use-api
+npx supabase functions deploy send-alerts --no-verify-jwt --use-api
+```
+
+The first adds the hazard tables, functions, the `hazard-photos` bucket and the daily purge; the second makes
+account deletion remove hazard photos; the third makes the 5-minute job also remove photos of deleted reports.
+
+**Looking at flagged reports** (SQL editor in the dashboard). Three flags hide a report at once; to see what
+was flagged and why:
+
+```sql
+select h.id, h.type, h.note, h.photo_path, h.flags, h.hidden, h.reported_at,
+       array_agg(f.reason) as reasons
+from public.hazards h join public.hazard_flags f on f.hazard_id = h.id
+group by h.id order by h.flags desc, h.reported_at desc;
+```
+
+A photo is at `https://<project>.supabase.co/storage/v1/object/public/hazard-photos/<photo_path>`. To put a
+wrongly hidden report back: `update public.hazards set hidden = false where id = '<id>';`. To remove one for
+good: `delete from public.hazards where id = '<id>';` (its photo is removed within 5 minutes).
 
 ## Checking it works
 

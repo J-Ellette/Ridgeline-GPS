@@ -95,6 +95,20 @@ class UnnamedTest(unittest.TestCase):
             self.assertEqual({"u310900144": "Two Rivers Trail"}, reviewed_names(path))  # a blank name is skipped
             self.assertEqual({}, reviewed_names(Path(d) / "none.csv"))
 
+    def test_only_approved_hiker_names_rename_a_named_trail(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "official_names.csv"
+            path.write_text(
+                "trail_id,name,source,approved_by_hand\n"
+                "w1,Ridge Loop,hiker,yes\n"   # a hiker's change, approved: applies
+                "w2,Creek Path,hiker,\n"      # not approved yet
+                "w3,Old Mill Trail,owner,yes\n",  # not a rename
+                encoding="utf-8")
+            self.assertEqual({"w1": "Ridge Loop"}, reviewed_names(path, renames=True))
+            self.assertEqual(3, len(reviewed_names(path)))
+
 
 class ReviewListTest(unittest.TestCase):
     def test_tidy_and_problems(self):

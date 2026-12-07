@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.ByteArrayOutputStream
 import java.io.File
+import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -45,16 +46,40 @@ import kotlinx.coroutines.withContext
  */
 object PictureMaker {
     const val SIZE = 512
+    const val PHOTO_SIZE = 1600
     private const val QUALITY = 85
 
-    suspend fun fromUri(context: Context, uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
+    suspend fun fromUri(context: Context, uri: Uri): ByteArray? = decode(context, uri, SIZE) { bitmap, degrees -> square(bitmap, degrees) }
+
+    /**
+     * A photo of a trail sign (Session 22C): the whole photo, turned upright, at most [PHOTO_SIZE] pixels on
+     * its long side, as JPEG with no EXIF (so no location).
+     */
+    suspend fun photoFromUri(context: Context, uri: Uri): ByteArray? = decode(context, uri, PHOTO_SIZE, byShortSide = false) { bitmap, degrees ->
+        val scale = min(1f, PHOTO_SIZE.toFloat() / max(bitmap.width, bitmap.height))
+        val matrix = Matrix().apply {
+            postScale(scale, scale)
+            postRotate(degrees)
+        }
+        jpeg(Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true))
+    }
+
+    /** Decodes [uri] at about [target] pixels (on the short side, or the long one) and hands it over with its EXIF turn. */
+    private suspend fun decode(
+        context: Context,
+        uri: Uri,
+        target: Int,
+        byShortSide: Boolean = true,
+        make: (Bitmap, Float) -> ByteArray,
+    ): ByteArray? = withContext(Dispatchers.IO) {
         runCatching {
             val resolver = context.contentResolver
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+            val side = if (byShortSide) min(bounds.outWidth, bounds.outHeight) else max(bounds.outWidth, bounds.outHeight)
             var sample = 1
-            while (min(bounds.outWidth, bounds.outHeight) / (sample * 2) >= SIZE) sample *= 2
+            while (side / (sample * 2) >= target) sample *= 2
             val decoded = resolver.openInputStream(uri)?.use {
                 BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
             } ?: return@runCatching null
@@ -66,7 +91,7 @@ object PictureMaker {
                     else -> 0f
                 }
             } ?: 0f
-            square(decoded, rotation)
+            make(decoded, rotation)
         }.getOrNull()
     }
 
@@ -78,11 +103,12 @@ object PictureMaker {
             postScale(scale, scale)
             postRotate(degrees)
         }
-        val cut = Bitmap.createBitmap(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, matrix, true)
-        return ByteArrayOutputStream().use { out ->
-            cut.compress(Bitmap.CompressFormat.JPEG, QUALITY, out)
-            out.toByteArray()
-        }
+        return jpeg(Bitmap.createBitmap(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, matrix, true))
+    }
+
+    private fun jpeg(bitmap: Bitmap): ByteArray = ByteArrayOutputStream().use { out ->
+        bitmap.compress(Bitmap.CompressFormat.JPEG, QUALITY, out)
+        out.toByteArray()
     }
 }
 
