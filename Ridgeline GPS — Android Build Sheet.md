@@ -4,7 +4,7 @@ Nov 27, 2026 · @James
 
 ## Overview
 
-We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app in 27 sessions across 6 phases. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS v1 launches in the United States only, on free data sources. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform), opens the app to every country with worldwide data ("global basic"), adds a Pro Pilgrimages collection, then adds full country packs one at a time, starting with Canada.
+We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 53 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own). Phase 7 adds 8 more after v1, for 61 in all, with Session 31 repeated as one country pack per country. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS v1 launches in the United States only, on free data sources. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform), opens the app to every country with worldwide data ("global basic"), adds a Pro Pilgrimages collection, then adds full country packs one at a time, starting with Canada.
 
 **v1 scope (Android phone + Wear OS):**
 
@@ -19,6 +19,8 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 **Product principle:** offline is never behind a paywall. Every session's acceptance criteria include "works in flight mode" wherever it applies.
 
 ## Progress
+
+**Phone testing:** after each session, James installed and tested that session's debug APK (`dist\session-…-debug.apk`) on his phone. "Emulator-verified" in a row means it was checked on the emulator too, before the phone test.
 
 | Session | Status | Notes |
 | --- | --- | --- |
@@ -2278,7 +2280,7 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 **Delivers:** real historic journeys, honestly reconstructed, that you can read on the map and walk where it's still possible.
 **Done when:** Muir's Thousand-Mile Walk shows from Louisville to Cedar Key with each segment's confidence and sources, its passages appear at their places, and a "walk it today" section can be followed in flight mode.
 
-## Phase 6: Wear OS, polish and release (Sessions 24–27, with 24B)
+## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H and 24B)
 
 By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
 
@@ -2289,8 +2291,9 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Recordings history: list, stats, map, export (GPX, FIT, TCX, KML, CSV), turn a recording into a route
 - [ ] **Search all your things** (idea, Dec 2): one search across saved routes, saved trails and lists, imported GPX files, places and recordings
 - [ ] **Saved trails screen** (added Dec 2): Wishlist and Done (saved since 12A) listed on the Profile tab, with sorting and a map of them
+- [ ] **Collections** (owner, Dec 6): put routes, trails, recordings and places in named collections ("Colorado 2027", "AT thru-hike prep", "Oklahoma trails", "Weekend trips"). One item can be in several collections. Each collection has a list, a map of everything in it, its totals, and download-for-offline. Collections are searchable and exportable (a zip of GPX files). Power users collect hundreds of routes, so lists need sorting, filters and select-many.
 
-**Done when:** a recording exports as GPX and becomes a route; a saved trail is found by one search.
+**Done when:** a recording exports as GPX and becomes a route; a saved trail is found by one search; a collection of routes shows on one map and downloads for offline.
 
 ### Session 23E: Backup and sync
 
@@ -2308,13 +2311,39 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Goal:** smaller community and official extras (split from Session 23, Dec 6).
 
 - [ ] **Community water reports** (added Dec 2): "flowing", "low" or "dry", with the date, on water sources and springs, shown in the POI sheet, "Along this trail" and on long-distance stages; reports age out (can reuse Session 23's votes and moderation)
+  - **From a field marker** (owner, Dec 6): after a hike, a recording's Water dry markers (Session 18B) near a mapped water source offer "Share as a water report?". The report keeps the marker's original time, not the time it was shared, and goes up only when the hiker says yes. Markers stay private otherwise. Old markers past the report's age-out aren't offered.
+- [ ] **Trail conditions summary** (owner, Dec 6): one card on trail and route pages that sums up what the app already knows. For example: "Reported in the last 7 days: 2 trees down, a crossing running high. Patchy snow above 8,500 ft. No closures reported in the app." It draws on hazards (Session 23), water reports, snow (21B), fires and smoke (21B, 21D), weather alerts (21A) and NPS alerts. Each line names its source and date and links to the details. The card says "none reported", never "none", because missing reports don't mean the trail is clear.
 - [ ] **Permit links** (added Dec 2) (12B deferred permit data): a "Check permits on Recreation.gov" link on trails on federal land, until a proper permit source is found
 - [ ] **Shareable trail and route links** (added Dec 2): a link that opens the trail or route in the app (Android App Links), or a simple web page with the map and stats for people without it
 - [ ] **NPS closure alerts** (moved from Session 23, Dec 6): park alerts (closures, danger, caution) on trail pages in national parks. The NPS API needs a free key (developer.nps.gov) and limits each key to 1,000 requests an hour, so fetch through our server (a cached Supabase Edge Function or Cloudflare Worker), not from each phone with one shared key.
 - [ ] **Hazard notices** (owner, Dec 6; builds on Session 23): a notification when a hazard is reported on a trail on your Wishlist ("Washout reported on Two Rivers Trail"), and while following a route or trail, when one is reported along it ahead of you. Checked in the background now and then with signal (WorkManager) and while following; one notice per hazard; on/off in settings. Today hazards only appear when someone looks at that spot or opens the trail.
 - [x] **Name this trail**: done in Session 22C (Dec 6), with "Suggest a name change" for named trails
 
-**Done when:** a water report shows on a spring for others; a shared trail link opens the trail in the app; a hazard reported on a Wishlist trail brings a notice on another phone.
+**Done when:** a water report shows on a spring for others, and a Water dry marker becomes one after the hike; the conditions summary lists a hazard and the snow line on a trail page; a shared trail link opens the trail in the app; a hazard reported on a Wishlist trail brings a notice on another phone.
+
+### Session 23G: Your hiking story
+
+**Goal:** relive your hikes and see where you've been, all on the phone and private (owner ideas, Dec 6).
+
+- [ ] **Photo journal:** take a photo while recording (from the Record tab, or any photo taken during the hike with location in it), and it appears on the track at the spot where it was taken. Photos stay in the app's private storage or the gallery, and nothing is uploaded. Later, export the GPX with geotagged photos (a zip). When shared, a photo's location is removed unless the hiker chooses to keep it.
+- [ ] **Hike timeline:** after a hike, a story built automatically from what the app already has: "Started 7:12 AM · Reached the first creek 8:01 · Summit 10:22 (photo) · Snow patch · Back 2:14". It draws on the track, markers, photos, passes over named places (peaks, water, junctions, from Session 13's POIs), the weather recorded at the time and the elevation profile. Tap a moment to see it on the map. It can be shared as a trip report: an image or a simple page with the map, stats, photos and timeline.
+- [ ] **Your map (personal heatmap):** every recording drawn on the map as a heatmap, along with trails completed and roads walked, plus lifetime totals. It's built on the phone from the user's own recordings, works offline, and never leaves the phone unless the user backs it up (23E).
+- [ ] **Where haven't I been?** The opposite view: nearby trails you've never hiked, highlighted on the map and listed by distance from you. Use it to find something new close to home.
+- [ ] **Trail completion:** a trail counts as done when your recordings cover most of it (matched to the trail's line, such as 90% within 30 m). Progress shows on long-distance routes ("23% of the Colorado Trail", "15 of 29 PCT sections") and by area ("87 Boulder-area trails"). Done trails join the Done list (12A) with the hike that did it. Hikes from imported files (Session 14) count too.
+
+**Delivers:** a private record of your hiking life.
+**Done when:** a hike with photos shows them on the track and as a timeline; the heatmap and "haven't been" views work in flight mode; walking part of a long-distance route raises its completion.
+
+### Session 23H: Smarter planning and getting back
+
+**Goal:** choose between routes and pick a good day, and get back the way you came (owner ideas, Dec 6).
+
+- [ ] **Retrace today's recording:** next to Back to start (Session 20A), "Follow my track back" follows the breadcrumb in reverse with the same off-route alerts and cues. This helps after an unplanned hike or a detour. Gaps in the recording (paused, or no GPS) show as dashed lines with "Track gap: 0.3 mi" so the hiker knows where the breadcrumb ends.
+- [ ] **Compare routes:** pick 2 to 4 routes or trails and see them side by side, with distance, climb and descent, steepest grade, time estimate, scrambles and difficulty, water sources and camps along the way, current hazards and conditions (23F's summary), and how much is downloaded. Show elevation profiles on one chart, with the best value in each row marked. Backpackers do this constantly.
+- [ ] **Good today:** for saved and nearby trails, a short "Looks good today" or "Check first" with its reasons ("snow-free, no closures reported, dry and 62°F, air quality good"). It's built from snow, fires, smoke, weather, alerts and hazards, plus the hiker's chosen difficulty, and works offline from the last refresh with its age shown. This is a summary of the data with reasons, never a safety guarantee. The wording and a short note say so, in line with the release disclaimer (Session 27).
+
+**Delivers:** route comparison, daily trail suggestions and retracing your own track.
+**Done when:** three routes compare in one table; a trail with fresh snow shows "Check first" with the reason; a recording with a gap retraces back to the start with the gap shown.
 
 ### Session 24: Wear OS companion
 
