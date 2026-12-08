@@ -78,6 +78,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jamesellette.trailmaster.core.model.Difficulty
+import com.jamesellette.trailmaster.core.model.ExplorePanel
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.ui.component.BottomSheetBody
@@ -94,6 +95,10 @@ const val LAYERS_BUTTON_TAG = "map:layers"
 const val OPEN_3D_BUTTON_TAG = "map:3d"
 const val FIRST_AID_BUTTON_TAG = "map:first-aid"
 const val HISTORIC_BUTTON_TAG = "map:historic"
+const val TOOLS_PANEL_TAG = "map:panel:tools"
+const val PLACES_PANEL_TAG = "map:panel:places"
+const val TRAILS_PANEL_TAG = "map:panel:trails"
+const val ZOOM_PANEL_TAG = "map:panel:zoom"
 const val AREA_FRAME_TAG = "map:area:frame"
 const val AREA_CONTINUE_TAG = "map:area:continue"
 
@@ -320,6 +325,7 @@ fun ExploreScreen(
     // Hiker POIs: their symbols go into each new style, then the POIs in view.
     val pois by viewModel.pois.collectAsStateWithLifecycle()
     val poiGroups by viewModel.poiGroups.collectAsStateWithLifecycle()
+    val hiddenPanels by viewModel.hiddenPanels.collectAsStateWithLifecycle()
     val selectedPoi by viewModel.selectedPoi.collectAsStateWithLifecycle()
     var basemapPath by remember { mutableStateOf<BasemapPath?>(null) }
     val poiIconPx = with(density) { 26.dp.roundToPx() }
@@ -425,7 +431,17 @@ fun ExploreScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 // Where POIs come from is explained in the Offline tab's Trails section, not over the map.
-                PoiChipRow(groups = poiGroups, onToggle = viewModel::togglePoiGroup)
+                // Session 23C3: the place chips slide away to a tab, like the tools.
+                SlideAwayPanel(
+                    hidden = ExplorePanel.PLACES in hiddenPanels,
+                    onHidden = { viewModel.setPanelHidden(ExplorePanel.PLACES, it) },
+                    showLabel = stringResource(R.string.map_places_show),
+                    hideLabel = stringResource(R.string.map_places_hide),
+                    tag = PLACES_PANEL_TAG,
+                    edgeInset = Spacing.l,
+                    // The chips scroll sideways, so only the grip slides the row.
+                    dragBody = false,
+                ) { PoiChipRow(groups = poiGroups, onToggle = viewModel::togglePoiGroup) }
                 if (access == LocationAccess.APPROXIMATE) {
                     PreciseLocationBanner(onEnable = { permissionLauncher.launch(LOCATION_PERMISSIONS) })
                 }
@@ -462,7 +478,63 @@ fun ExploreScreen(
                     modifier = Modifier.weight(1f).padding(end = Spacing.l),
                     verticalArrangement = Arrangement.spacedBy(Spacing.s),
                 ) {
-                    if (selected == null) AreaListButton(count = trails.size, onClick = { showList = true }, fetching = fetchingTrails)
+                    // Session 23C3: the tools moved from the right to a see-through panel on the left that
+                    // slides away to a tab, leaving the right edge for the zoom slider.
+                    SlideAwayPanel(
+                        hidden = ExplorePanel.TOOLS in hiddenPanels,
+                        onHidden = { viewModel.setPanelHidden(ExplorePanel.TOOLS, it) },
+                        showLabel = stringResource(R.string.map_tools_show),
+                        hideLabel = stringResource(R.string.map_tools_hide),
+                        tag = TOOLS_PANEL_TAG,
+                        edgeInset = Spacing.l,
+                    ) {
+                        ToolsColumn {
+                            SmallFloatingActionButton(
+                                onClick = onOpenFirstAid,
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.testTag(FIRST_AID_BUTTON_TAG),
+                            ) {
+                                Icon(painterResource(R.drawable.ic_first_aid), contentDescription = stringResource(R.string.map_first_aid))
+                            }
+                            SmallFloatingActionButton(
+                                onClick = onOpenHistoric,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.testTag(HISTORIC_BUTTON_TAG),
+                            ) {
+                                Icon(painterResource(R.drawable.ic_historic), contentDescription = stringResource(R.string.map_historic))
+                            }
+                            SmallFloatingActionButton(
+                                onClick = { showLayers = true },
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.testTag(LAYERS_BUTTON_TAG),
+                            ) {
+                                Icon(painterResource(R.drawable.ic_layers), contentDescription = stringResource(R.string.map_layers_open))
+                            }
+                            SmallFloatingActionButton(
+                                onClick = {
+                                    val camera = controller.snapshot()
+                                        ?: viewModel.camera
+                                        ?: CameraSnapshot(MapStyle.DEFAULT_LAT, MapStyle.DEFAULT_LON, MapStyle.DEFAULT_ZOOM)
+                                    onOpen3D(camera)
+                                },
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.testTag(OPEN_3D_BUTTON_TAG),
+                            ) {
+                                Icon(painterResource(R.drawable.ic_terrain), contentDescription = stringResource(R.string.map_open_3d))
+                            }
+                        }
+                    }
+                    if (selected == null) {
+                        SlideAwayPanel(
+                            hidden = ExplorePanel.TRAILS in hiddenPanels,
+                            onHidden = { viewModel.setPanelHidden(ExplorePanel.TRAILS, it) },
+                            showLabel = stringResource(R.string.map_trails_show),
+                            hideLabel = stringResource(R.string.map_trails_hide),
+                            tag = TRAILS_PANEL_TAG,
+                            edgeInset = Spacing.l,
+                        ) { AreaListButton(count = trails.size, onClick = { showList = true }, fetching = fetchingTrails) }
+                    }
                     ScaleBar(metersPerPixel = controller.metersPerPixel, unitSystem = TrailTheme.units.unitSystem)
                     layers?.let { selection -> LiveLayerLabels(selection, { radarFrame }, liveTimes, areaLayers, now) }
                     layers?.let { selection ->
@@ -474,69 +546,31 @@ fun ExploreScreen(
                     }
                 }
 
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Spacing.m),
-                ) {
-                    SmallFloatingActionButton(
-                        onClick = onOpenFirstAid,
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.testTag(FIRST_AID_BUTTON_TAG),
-                    ) {
-                        Icon(painterResource(R.drawable.ic_first_aid), contentDescription = stringResource(R.string.map_first_aid))
-                    }
-                    SmallFloatingActionButton(
-                        onClick = onOpenHistoric,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.testTag(HISTORIC_BUTTON_TAG),
-                    ) {
-                        Icon(painterResource(R.drawable.ic_historic), contentDescription = stringResource(R.string.map_historic))
-                    }
-                    SmallFloatingActionButton(
-                        onClick = { showLayers = true },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.testTag(LAYERS_BUTTON_TAG),
-                    ) {
-                        Icon(painterResource(R.drawable.ic_layers), contentDescription = stringResource(R.string.map_layers_open))
-                    }
-                    SmallFloatingActionButton(
-                        onClick = {
-                            val camera = controller.snapshot()
-                                ?: viewModel.camera
-                                ?: CameraSnapshot(MapStyle.DEFAULT_LAT, MapStyle.DEFAULT_LON, MapStyle.DEFAULT_ZOOM)
-                            onOpen3D(camera)
-                        },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.testTag(OPEN_3D_BUTTON_TAG),
-                    ) {
-                        Icon(painterResource(R.drawable.ic_terrain), contentDescription = stringResource(R.string.map_open_3d))
-                    }
-                    FloatingActionButton(
-                        onClick = {
-                            when {
-                                access != LocationAccess.NONE -> controller.recenter()
-                                // Denied before and Android won't ask again: only settings can change it.
-                                viewModel.locationDenied && activity != null &&
-                                    !activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) ->
-                                    context.startActivity(
-                                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                    )
-                                else -> permissionLauncher.launch(LOCATION_PERMISSIONS)
-                            }
-                        },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = if (controller.isTracking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.testTag(RECENTER_BUTTON_TAG),
-                    ) {
-                        val (icon, label) = when {
-                            access == LocationAccess.NONE -> R.drawable.ic_location_disabled to R.string.map_location_enable
-                            controller.isTracking -> R.drawable.ic_my_location to R.string.map_following
-                            else -> R.drawable.ic_location_searching to R.string.map_recenter
+                // Center on me stays on its own, always in reach: it's used all the time.
+                FloatingActionButton(
+                    onClick = {
+                        when {
+                            access != LocationAccess.NONE -> controller.recenter()
+                            // Denied before and Android won't ask again: only settings can change it.
+                            viewModel.locationDenied && activity != null &&
+                                !activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) ->
+                                context.startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            else -> permissionLauncher.launch(LOCATION_PERMISSIONS)
                         }
-                        Icon(painterResource(icon), contentDescription = stringResource(label))
+                    },
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = if (controller.isTracking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag(RECENTER_BUTTON_TAG),
+                ) {
+                    val (icon, label) = when {
+                        access == LocationAccess.NONE -> R.drawable.ic_location_disabled to R.string.map_location_enable
+                        controller.isTracking -> R.drawable.ic_my_location to R.string.map_following
+                        else -> R.drawable.ic_location_searching to R.string.map_recenter
                     }
+                    Icon(painterResource(icon), contentDescription = stringResource(label))
                 }
             }
             selected?.let { trail ->
@@ -548,6 +582,19 @@ fun ExploreScreen(
                 )
             }
         }
+
+        // The one-thumb zoom slider (Session 23C3) on the right edge.
+        // It slides away to the right edge like the left panels (owner, Dec 7).
+        SlideAwayPanel(
+            hidden = ExplorePanel.ZOOM in hiddenPanels,
+            onHidden = { viewModel.setPanelHidden(ExplorePanel.ZOOM, it) },
+            showLabel = stringResource(R.string.map_zoom_show),
+            hideLabel = stringResource(R.string.map_zoom_hide),
+            tag = ZOOM_PANEL_TAG,
+            edgeInset = Spacing.m,
+            fromRight = true,
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = Spacing.m),
+        ) { ZoomSlider(onZoom = { steps, animate -> controller.zoomBy(steps, animate) }) }
 
         if (showSearch) {
             val query by viewModel.query.collectAsStateWithLifecycle()

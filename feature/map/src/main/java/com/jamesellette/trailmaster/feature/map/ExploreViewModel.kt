@@ -258,6 +258,14 @@ class ExploreViewModel @Inject constructor(
     val poiGroups: StateFlow<Set<PoiGroup>> = preferences.preferences.map { it.poiGroups }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PoiGroup.DEFAULT)
 
+    /** The side panels slid away to a tab (Session 23C3), kept between launches. */
+    val hiddenPanels: StateFlow<Set<com.jamesellette.trailmaster.core.model.ExplorePanel>> = preferences.preferences.map { it.hiddenPanels }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun setPanelHidden(panel: com.jamesellette.trailmaster.core.model.ExplorePanel, hidden: Boolean) {
+        viewModelScope.launch { preferences.setPanelHidden(panel, hidden) }
+    }
+
     fun togglePoiGroup(group: PoiGroup) {
         viewModelScope.launch { preferences.updatePoiGroups { if (group in it) it - group else it + group } }
     }

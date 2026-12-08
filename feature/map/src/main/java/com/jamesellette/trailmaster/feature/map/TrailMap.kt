@@ -315,6 +315,17 @@ class TrailMapController internal constructor() {
     }
 
     /** Zooms in on [point] by [steps] levels (opening a cluster). */
+    /**
+     * Zooms by [steps] about the middle of the map, or about the user while following them (Session 23C3's
+     * zoom slider). [animate] for a tap; without it, for the slider's continuous zoom.
+     */
+    fun zoomBy(steps: Double, animate: Boolean = false) {
+        val map = map ?: return
+        val zoom = (map.cameraPosition.zoom + steps).coerceIn(map.minZoomLevel, map.maxZoomLevel)
+        val update = CameraUpdateFactory.zoomTo(zoom)
+        if (animate) map.easeCamera(update, 250) else map.moveCamera(update)
+    }
+
     internal fun zoomInAt(point: GeoPoint, steps: Double) {
         val map = map ?: return
         map.easeCamera(CameraUpdateFactory.newLatLngZoom(LatLng(point.latitude, point.longitude), map.cameraPosition.zoom + steps), 500)

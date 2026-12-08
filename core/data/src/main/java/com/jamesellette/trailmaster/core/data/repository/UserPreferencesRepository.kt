@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import com.jamesellette.trailmaster.core.model.CoordinateFormat
+import com.jamesellette.trailmaster.core.model.ExplorePanel
 import com.jamesellette.trailmaster.core.model.HikeStat
 import com.jamesellette.trailmaster.core.model.HikingPace
 import com.jamesellette.trailmaster.core.model.NorthReference
@@ -63,6 +64,9 @@ interface UserPreferencesRepository {
 
     /** The stats shown at the sheet's Peek height, in order (Session 23C2). */
     suspend fun setPeekStats(stats: List<HikeStat>)
+
+    /** Slides an Explore panel away to its tab, or back (Session 23C3). */
+    suspend fun setPanelHidden(panel: ExplorePanel, hidden: Boolean)
 
     suspend fun setBatteryPromptShown()
     suspend fun setCoordinateFormat(format: CoordinateFormat)
@@ -124,6 +128,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 bodyStatsChangedAt = prefs[BODY_STATS_CHANGED_AT],
                 hikeSheet = prefs[HIKE_SHEET].toEnum(defaults.hikeSheet),
                 peekStats = HikeStat.parse(prefs[PEEK_STATS]),
+                hiddenPanels = prefs[HIDDEN_PANELS]?.mapNotNullTo(HashSet()) { n -> ExplorePanel.entries.firstOrNull { it.name == n } }.orEmpty(),
                 following = prefs.following(),
                 offRoute = OffRouteSettings(
                     enabled = prefs[OFF_ROUTE_ON] ?: true,
@@ -185,6 +190,13 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
 
     override suspend fun setPeekStats(stats: List<HikeStat>) {
         dataStore.edit { it[PEEK_STATS] = HikeStat.format(stats) }
+    }
+
+    override suspend fun setPanelHidden(panel: ExplorePanel, hidden: Boolean) {
+        dataStore.edit {
+            val now = it[HIDDEN_PANELS].orEmpty()
+            it[HIDDEN_PANELS] = if (hidden) now + panel.name else now - panel.name
+        }
     }
 
     override suspend fun setBatteryPromptShown() {
@@ -336,6 +348,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         val BATTERY_PROMPT = booleanPreferencesKey("battery_prompt_shown")
         val HIKE_SHEET = stringPreferencesKey("hike_sheet")
         val PEEK_STATS = stringPreferencesKey("peek_stats")
+        val HIDDEN_PANELS = stringSetPreferencesKey("explore_hidden_panels")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")

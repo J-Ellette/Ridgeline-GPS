@@ -573,4 +573,15 @@
     <string name="poi_rescue_base">Search and rescue</string>
     <string name="map_first_aid">First aid</string>
     <string name="map_historic">Historical Hikes and Treks</string>
+    <string name="map_tools_show">Show tools</string>
+    <string name="map_tools_hide">Hide tools</string>
+    <string name="map_places_show">Show place filters</string>
+    <string name="map_places_hide">Hide place filters</string>
+    <string name="map_trails_show">Show the trail list button</string>
+    <string name="map_trails_hide">Hide the trail list button</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_show">Show the zoom slider</string>
+    <string name="map_zoom_hide">Hide the zoom slider</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_zoom_slider">Zoom slider: push up to zoom in, down to zoom out</string>
 </resources>

@@ -10,6 +10,9 @@ enum class UnitSystem { IMPERIAL, METRIC }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** The Explore map's panels that slide away to a tab (Session 23C3). */
+enum class ExplorePanel { TOOLS, PLACES, TRAILS, ZOOM }
+
 data class UserPreferences(
     val unitSystem: UnitSystem = UnitSystem.IMPERIAL,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -57,6 +60,8 @@ data class UserPreferences(
     val hikeSheet: SheetHeight = SheetHeight.PEEK,
     /** The stats the sheet shows at Peek height, in order (Session 23C2). */
     val peekStats: List<HikeStat> = HikeStat.DEFAULT_PEEK,
+    /** The Explore map's side panels slid away to a tab (Session 23C3). */
+    val hiddenPanels: Set<ExplorePanel> = emptySet(),
 ) {
     val bodyStats: BodyStats get() = BodyStats(birthYear, sex, heightCm, bodyWeightKg, maxHeartRate)
 }
