@@ -1479,7 +1479,7 @@ Requested Dec 3, 2026. **Status: ✅ Done (Dec 4, 2026), emulator-verified.**
   - **The other two checks hold by construction:** lodging and towns are no longer in any state file, and the PCT's towns are in the routes file, which this publish didn't change.
 - **Icons:** letters for now (B, S, R, P), like WC; proper icons are on Session 25's list.
 
-## Phase 5: Tracking, health and safety (Sessions 18–23C)
+## Phase 5: Tracking, health and safety (Sessions 18–23C4)
 
 By the end of Phase 5 you can record a full day on the hill with the phone in your pack, with your heart rate and the weather alongside your track, and the people at home can see where you are.
 
@@ -2349,6 +2349,75 @@ Any journey that doesn't hold up goes to Version 2 with the reason, and the next
 **Delivers:** real historic journeys, honestly reconstructed, that you can read on the map and walk where it's still possible.
 **Done when:** all 9 journeys are listed under their categories. Muir's Thousand-Mile Walk shows from Louisville to Cedar Key with each segment's confidence and sources, its passages appear at their places, and a "walk it today" section can be followed in flight mode.
 
+### Session 23C1: Start hike and readiness fixes
+
+**Goal:** fix the bug the owner found on Dec 7, where Start hike seems to do nothing after Stop and save.
+
+- [ ] **Start hike always opens the Record screen.** After Stop and save, the saved hike's page opens on the Record tab. Start hike there switches to the Record tab, and the tab brings back the page that was on top, so the screen doesn't change while recording and following start in the background. Start hike should clear the tab back to the Record screen.
+- [ ] **No second hike by accident.** While a hike is recording, Start hike on any trail or route page reads "Hike in progress, open it" and opens the Record screen, instead of starting again.
+- [ ] **The readiness check never hangs.** "Checking what's on the phone…" can spin for a long time with weak signal. Until the trail list has been read, the check downloads it first and waits, even though a saved copy is on the phone. Each background forecast refresh after a hike restarts the check, so the download starts over. The fix:
+  - Use the saved trail list straight away and refresh it in the background.
+  - Give up after a few seconds with "Couldn't check everything" rather than spinning.
+  - The same fix applies to Start hike's own check before it starts.
+
+**Done when:** Stop and save, then Start hike on the saved hike's page, opens the Record screen recording; a second Start hike during a hike opens that hike; in flight mode with weak or no signal, the readiness card shows its answer within a few seconds.
+
+### Session 23C2: Map-first hiking screen
+
+**Goal:** more map while hiking. Today the stats cover more than half the screen during a recording or while following a route (owner, Dec 7).
+
+- [ ] **A stats sheet you drag up and down,** used on the Record screen and in follow mode. It snaps to three heights:
+  - **Full:** everything shown now: all the stats, the elevation chart and the controls.
+  - **Peek (the default):** a strip about a quarter of the screen high, with 3 or 4 chosen stats (such as time, distance, climb and pace) and Pause and Stop.
+  - **Map only:** a thin bar with time and distance, and a handle to pull it back up.
+- [ ] It remembers the last height. Stop is never more than two taps away. In follow mode the next cue (turn, Next waypoint, off-route warning) stays on screen at every height.
+- [ ] **Choose your stats:** pick which stats Peek shows, from the ones the Record screen already has. The setting goes under Settings > Customize (Session 23C4).
+- [ ] TalkBack can move the sheet between heights with actions, not only by dragging.
+
+**Done when:** during a recording the sheet drags between Full, Peek and Map only, and the map fills nearly the whole screen at Map only; following a route, the next cue shows at every height; the chosen Peek stats come back after a restart.
+
+### Session 23C3: Explore side panels and the zoom slider
+
+**Goal:** a less crowded Explore map, with room on the right for the one-thumb zoom slider (owner, Dec 7).
+
+- [ ] **Tools panel:** First aid, Historical Hikes, Layers and Flyover move from the right-hand column into a see-through vertical panel on the left, above "1 trail here".
+  - Swipe the panel left and it slides almost off the screen, leaving a small tab with an arrow. Tap or drag the tab to bring it back.
+  - Center on me stays as its own small button, always visible near the bottom, because it's used constantly.
+- [ ] **Places panel:** the quick filters for water, camping, shelters and the rest go on a second panel that hides the same way.
+- [ ] **"1 trail here"** slides away to a tab too.
+- [ ] Each panel's position is remembered.
+- [ ] TalkBack gets "Show tools" and "Hide tools" actions (and the same for the other panels).
+- [ ] **Android's Back gesture:** a swipe from the left edge is Back. The tabs sit a little in from the edge and are excluded from the Back gesture, so pulling a panel out doesn't leave the screen.
+- [ ] **One-thumb zoom slider** (requested Dec 2, moved from Session 25): a tab on the right edge of the map; slide it up or down to zoom in and out without pinching.
+
+**Done when:** each panel hides to a tab and comes back with a drag or a tap, and stays hidden after a restart; pulling a tab never triggers Back; the zoom slider zooms the map smoothly with one thumb; TalkBack can show and hide every panel.
+
+### Session 23C4: Profile, Settings and a fuller theme
+
+**Goal:** separate the Profile from Settings and give the app a fuller look of its own. HiiKER's screens are inspiration only (owner, Dec 7): use our own layout, icons, wording and colours.
+
+- [ ] **Profile becomes "You":**
+  - The hiker's photo, name and home area.
+  - Stats for this year and all time: distance, climb, hikes and hours.
+  - Shortcuts to your hikes, saved trails and collections (Session 23D), and later Your map (Session 23G).
+- [ ] **Settings, behind a gear icon on the Profile,** in groups:
+  - **Customize:** units, light, dark or system theme, the default map style, the stats on the hiking screen (Session 23C2) and voice cues.
+  - **Maps and storage:** downloads, space used and Wi-Fi only.
+  - **Navigation and alerts.**
+  - **Account:** sign-in, connected apps (remove the debug Test Service here) and delete account.
+  - **Privacy.**
+  - **Help and feedback.**
+  - **Legal and about.**
+- [ ] **The theme:**
+  - A proper dark mode.
+  - One style for cards and section headers across the app.
+  - An icon on each settings row.
+  - Ridgeline's own earthy palette.
+- [ ] **Your location sheet:** tap your location dot to see your coordinates in several formats (latitude and longitude, degrees-minutes-seconds, UTM and MGRS) and your elevation, with Copy and Share.
+- [ ] **Quick actions:** press and hold the map for a menu with Route here, Save a place, Coordinates and Report a hazard (Session 23).
+
+**Done when:** the Profile shows the hiker's stats and saved things, and every setting is under Settings and nowhere else; dark mode covers every screen; tapping your location dot shows your coordinates in all four formats and copies them; Test Service is gone.
+
 ## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H and 24B)
 
 By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
@@ -2467,7 +2536,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] **Offline storage tools** (deferred from Session 8): a storage overview and delete all
 - [ ] **Offline maps update themselves** (idea, Dec 2): downloaded map areas, trail files and routing data refresh automatically when a new monthly build is out (on Wi-Fi and charging by default, with a setting), instead of a reminder
 - [ ] Proper POI icons for the Outdoors map (deferred from 9B), replacing the font shapes
-- [ ] **One-thumb zoom slider** (requested Dec 2): a tab on the right edge of the map; slide it up or down to zoom in and out without pinching
+- [ ] ~~**One-thumb zoom slider** (requested Dec 2)~~: moved to Session 23C3, with the Explore side panels that make room for it
 - [ ] **Red-light night mode** (added Dec 2): a red-on-black theme and map style that keeps night vision for pre-dawn starts and camp
 
 **Delivers:** a tuned app.
