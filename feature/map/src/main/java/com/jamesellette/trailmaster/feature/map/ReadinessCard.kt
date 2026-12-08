@@ -71,7 +71,15 @@ fun ReadinessCard(
         if (line.size < 2) return@produceState
         readiness.observe(line).collect { value = it }
     }
+    // No line, nothing to check (Session 23C1): without this the card waited for ever.
+    if (line.size < 2) return
     val r = state
+    // Never spin for ever (Session 23C1): after a few seconds without an answer, say so.
+    val slow by produceState(false, line) {
+        value = false
+        kotlinx.coroutines.delay(CHECK_TIMEOUT_MS)
+        value = true
+    }
     LaunchedEffect(r) { onGaps(r?.gaps?.map { it.points }.orEmpty()) }
     Card(
         modifier.fillMaxWidth().testTag(READINESS_TAG),
@@ -79,7 +87,9 @@ fun ReadinessCard(
     ) {
         Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(stringResource(R.string.readiness_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-            if (r == null) {
+            if (r == null && slow) {
+                Text(stringResource(R.string.readiness_slow), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (r == null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     Text(stringResource(R.string.readiness_checking), style = MaterialTheme.typography.bodySmall)

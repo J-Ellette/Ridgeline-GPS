@@ -32,6 +32,8 @@
     <string name="library_stat_date">Date</string>
     <string name="library_waypoints">Waypoints</string>
     <string name="library_missing">This was deleted.</string>
+    <string name="library_too_few_points">Too few GPS points were recorded to draw this hike or follow it again. Outdoors with a clear view of the sky, the phone records a point every few seconds.</string>
+    <string name="library_no_line">This has no line on the map yet, so it can\'t be followed.</string>
 
     <!-- Import -->
     <string name="import_title">Import</string>

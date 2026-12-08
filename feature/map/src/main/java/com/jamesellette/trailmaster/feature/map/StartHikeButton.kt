@@ -39,7 +39,9 @@ import com.jamesellette.trailmaster.core.model.ReadinessStatus
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 import java.util.Locale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 const val START_HIKE_TAG = "startHike"
 const val START_HIKE_HERE_TAG = "startHike:here"
@@ -48,6 +50,9 @@ const val START_HIKE_DIRECTIONS_TAG = "startHike:directions"
 const val START_HIKE_ANYWAY_TAG = "startHike:anyway"
 const val START_HIKE_DOWNLOAD_TAG = "startHike:download"
 const val START_HIKE_GO_ANYWAY_TAG = "startHike:notReadyGo"
+
+/** How long Start hike and the readiness card wait for the check before going on without it (Session 23C1). */
+const val CHECK_TIMEOUT_MS = 6_000L
 
 /**
  * "Start hike" (Session 20A): one tap starts recording and following [target]'s [line]. First (Session
@@ -82,16 +87,22 @@ fun StartHikeButton(
             if (w == null || w.atStart) go(target) else asking = w
         }
     }
+    val hiking by startHike.hiking.collectAsStateWithLifecycle()
     Button(
         onClick = {
-            scope.launch {
-                val r = runCatching { startHike.readiness.check(line) }.getOrNull()
+            // A hike already recording (Session 23C1): open it rather than start another.
+            if (hiking) onStarted()
+            else scope.launch {
+                // The check is a warning, never a blocker: if it can't answer quickly, go on without it.
+                val r = withTimeoutOrNull(CHECK_TIMEOUT_MS) { runCatching { startHike.readiness.check(line) }.getOrNull() }
                 if (r == null || r.ready) whereNext() else notReady = r
             }
         },
-        enabled = line.size >= 2,
+        enabled = hiking || line.size >= 2,
         modifier = modifier.fillMaxWidth().height(52.dp).testTag(START_HIKE_TAG),
-    ) { Text(stringResource(R.string.start_hike), style = MaterialTheme.typography.titleMedium) }
+    ) {
+        Text(stringResource(if (hiking) R.string.start_hike_in_progress else R.string.start_hike), style = MaterialTheme.typography.titleMedium)
+    }
 
     notReady?.let { r ->
         AlertDialog(

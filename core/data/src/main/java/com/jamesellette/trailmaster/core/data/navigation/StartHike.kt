@@ -8,6 +8,8 @@ package com.jamesellette.trailmaster.core.data.navigation
 
 import com.jamesellette.trailmaster.core.data.weather.WeatherRepository
 import com.jamesellette.trailmaster.core.data.hazards.HazardsRepository
+import com.jamesellette.trailmaster.core.data.recording.Recorder
+import com.jamesellette.trailmaster.core.data.recording.RecorderState
 import com.jamesellette.trailmaster.core.model.FollowTarget
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.alongLine
@@ -17,6 +19,10 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -34,8 +40,14 @@ class StartHike @Inject constructor(
     val weather: WeatherRepository,
     /** Saved fire, snow and water for the line (Session 21B), for the page's conditions card. */
     val hazards: HazardsRepository,
+    private val recorder: Recorder,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** True while a hike is recording (Session 23C1): Start hike then opens it instead of starting again. */
+    val hiking: StateFlow<Boolean> = recorder.state
+        .map { it is RecorderState.Active }
+        .stateIn(scope, SharingStarted.Eagerly, recorder.state.value is RecorderState.Active)
 
     /** Where the hiker is: [awayMeters] from the start, [offMeters] from the line, nearest it [alongMeters] along. */
     data class Where(

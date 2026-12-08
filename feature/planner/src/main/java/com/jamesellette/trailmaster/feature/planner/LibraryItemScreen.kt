@@ -165,19 +165,30 @@ fun LibraryItemScreen(
                     )
                     Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                         Text(it.name, style = MaterialTheme.typography.headlineSmall)
-                        com.jamesellette.trailmaster.feature.map.StartHikeButton(
-                            target = viewModel.followTarget(it.name),
-                            line = it.lines.flatten(),
-                            startHike = viewModel.startHike,
-                            onStarted = onStartHike,
-                        )
-                        // Session 20B: whether it all works with no signal, again after every edit.
-                        com.jamesellette.trailmaster.feature.map.ReadinessCard(
-                            name = it.name,
-                            line = it.lines.flatten(),
-                            readiness = viewModel.startHike.readiness,
-                            onGaps = { g -> gaps = g },
-                        )
+                        val line = remember(it.lines) { it.lines.flatten() }
+                        if (line.size < 2) {
+                            // A recording with almost no GPS points (Session 23C1: a short test indoors): there's
+                            // no line to follow, so no Start hike or readiness check, which can't run without one.
+                            Text(
+                                stringResource(if (it.kind == LibraryKind.RECORDING) R.string.library_too_few_points else R.string.library_no_line),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            com.jamesellette.trailmaster.feature.map.StartHikeButton(
+                                target = viewModel.followTarget(it.name),
+                                line = line,
+                                startHike = viewModel.startHike,
+                                onStarted = onStartHike,
+                            )
+                            // Session 20B: whether it all works with no signal, again after every edit.
+                            com.jamesellette.trailmaster.feature.map.ReadinessCard(
+                                name = it.name,
+                                line = line,
+                                readiness = viewModel.startHike.readiness,
+                                onGaps = { g -> gaps = g },
+                            )
+                        }
                         // Session 21A: the forecast, alerts, sun and UV along it.
                         com.jamesellette.trailmaster.feature.map.WeatherCard(
                             line = it.lines.flatten(),

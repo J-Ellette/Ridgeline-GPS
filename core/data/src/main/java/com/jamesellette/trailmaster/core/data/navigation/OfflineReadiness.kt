@@ -37,8 +37,11 @@ import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -63,10 +66,13 @@ class OfflineReadiness @Inject constructor(
     private val weather: WeatherRepository,
     private val clock: Clock,
 ) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val fetchingManifest = java.util.concurrent.atomic.AtomicBoolean(false)
+
     /** The check for [line], again whenever downloads finish or start (so a tap on "download" shows). */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observe(line: List<GeoPoint>): Flow<Readiness> =
-        combine(regions.observeRegions(), routing.installed, trailRegions.observeAll(), weather.changes) { _, _, _, _ -> Unit }
+        combine(regions.observeRegions(), routing.installed, trailRegions.observeAll(), weather.changes, trailFiles.manifest) { _, _, _, _, _ -> Unit }
             .mapLatest { check(line) }
 
     suspend fun check(line: List<GeoPoint>): Readiness = withContext(Dispatchers.Default) {
@@ -80,8 +86,13 @@ class OfflineReadiness @Inject constructor(
         val maps = complete.filter { RegionCoverage.hasMaps(it) }
         val elevation = complete.filter { RegionCoverage.hasElevation(it) }
         val installed = trailRegions.observeAll().first().map { it.code }.toSet()
-        // The saved copy of the trail list is enough to know the states' outlines: no signal needed.
-        val manifest = trailFiles.manifest.value ?: runCatching { trailFiles.refresh() }.getOrNull()
+        // The saved copy of the trail list is enough to know the states' outlines: no signal needed, and
+        // never wait on the network here (Session 23C1: with weak signal the card spun for minutes). With
+        // no saved copy yet, fetch it in the background; the check runs again when it arrives.
+        val manifest = trailFiles.local()
+        if (manifest == null && fetchingManifest.compareAndSet(false, true)) {
+            scope.launch { try { runCatching { trailFiles.refresh() } } finally { fetchingManifest.set(false) } }
+        }
         val states = manifest?.regions.orEmpty().filter { !it.isLongDistance && it.code in installed }.map { it.bounds }
         val routingTiles = HashMap<String, Boolean>()
         val report = weather.cached(line.first())

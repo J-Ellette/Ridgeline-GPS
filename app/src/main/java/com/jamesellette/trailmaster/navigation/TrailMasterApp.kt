@@ -83,6 +83,10 @@ fun TrailMasterApp(
     val onStartHike = {
         startHike = true
         navController.navigateToTab(TopLevelDestination.entries.first { it.route == RecordRoute })
+        // The Record tab may come back with a page on top (Session 23C1: Stop and save opens the saved
+        // hike there, and Start hike on that page then seemed to do nothing): always show the Record screen.
+        navController.popBackStack(RecordRoute, inclusive = false)
+        Unit
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination

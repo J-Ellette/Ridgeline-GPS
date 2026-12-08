@@ -84,6 +84,16 @@ class TrailFiles @Inject constructor(
     /** The latest manifest read (null until [refresh] has run, or if there's none). */
     val manifest: StateFlow<TrailManifest?> = current.asStateFlow()
 
+    /**
+     * The manifest without going to the network (Session 23C1): the one already read, or the copy saved
+     * last time. Null only before the first successful [refresh] on this phone.
+     */
+    suspend fun local(): TrailManifest? = current.value ?: withContext(Dispatchers.IO) {
+        runCatching { TrailFileReader.manifest(saved.readText()) }.getOrNull()?.also { read ->
+            current.compareAndSet(null, read)
+        }
+    }
+
     /** Fetches the manifest; with no connection, uses the copy saved last time. */
     suspend fun refresh(): TrailManifest? = withContext(Dispatchers.IO) {
         val fetched = if (baseUrl.isBlank()) null else runCatching {
