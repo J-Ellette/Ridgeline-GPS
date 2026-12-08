@@ -591,4 +591,28 @@
     <string name="map_zoom_hide">Hide the zoom slider</string>
     <string name="map_zoom_out">Zoom out</string>
     <string name="map_zoom_slider">Zoom slider: push up to zoom in, down to zoom out</string>
+    <!-- Session 23D: collections, Save a place and Route here. -->
+    <string name="collections_add_one">Add to a collection</string>
+    <plurals name="collections_add_many">
+        <item quantity="one">Add %d thing to a collection</item>
+        <item quantity="other">Add %d things to a collection</item>
+    </plurals>
+    <string name="collections_none_yet">No collections yet. Name one below to start it.</string>
+    <plurals name="collections_items">
+        <item quantity="one">%d thing</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <string name="collections_new_name">New collection</string>
+    <string name="collections_create">Create</string>
+    <string name="collections_added">Added to %1$s</string>
+    <string name="save_place_title">Save a place</string>
+    <string name="save_place_name">Name</string>
+    <string name="save_place_note">Note (optional)</string>
+    <string name="save_place_save">Save</string>
+    <string name="save_place_cancel">Cancel</string>
+    <string name="save_place_saved">Saved %1$s to your places</string>
+    <string name="here_route">Route here</string>
+    <string name="here_save_place">Save a place</string>
+    <string name="location_save">Save this place</string>
 </resources>
+

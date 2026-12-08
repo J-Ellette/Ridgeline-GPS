@@ -36,6 +36,7 @@ import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 const val LOCATION_SHEET_TAG = "map:location"
 fun locationFormatTag(format: CoordinateFormat) = "map:location:${format.name}"
 const val LOCATION_SHARE_TAG = "map:location:share"
+const val LOCATION_SAVE_TAG = "map:location:save"
 
 /** A spot to show the coordinates of: the hiker's own position (with the GPS's elevation) or a long-pressed point. */
 data class Spot(val point: GeoPoint, val elevationMeters: Double? = null, val mine: Boolean = false)
@@ -46,7 +47,7 @@ data class Spot(val point: GeoPoint, val elevationMeters: Double? = null, val mi
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun LocationSheet(spot: Spot, onDismiss: () -> Unit) {
+fun LocationSheet(spot: Spot, onDismiss: () -> Unit, onSave: (() -> Unit)? = null) {
     val context = LocalContext.current
     val units = TrailTheme.units
     val preferred = TrailTheme.coordinates(spot.point)
@@ -81,6 +82,8 @@ internal fun LocationSheet(spot: Spot, onDismiss: () -> Unit) {
                     },
                     modifier = Modifier.testTag(LOCATION_SHARE_TAG),
                 ) { Text(shareTitle) }
+                // Session 23D: keep the spot among your places.
+                onSave?.let { save -> androidx.compose.material3.OutlinedButton(onClick = save, modifier = Modifier.testTag(LOCATION_SAVE_TAG)) { Text(stringResource(R.string.location_save)) } }
             }
         }
     }

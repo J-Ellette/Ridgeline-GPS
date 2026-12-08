@@ -683,6 +683,37 @@ class DaoTest {
     }
 
     @Test
+    fun collections_holdThingsOnceKeepTheirTrailsAndFollowMergedOnes() = runTest {
+        val dao = db.collectionDao()
+        val trip = dao.insert(com.jamesellette.trailmaster.core.database.entity.CollectionEntity(name = "Colorado 2027", createdAt = now, updatedAt = now))
+        val weekend = dao.insert(com.jamesellette.trailmaster.core.database.entity.CollectionEntity(name = "Weekend trips", createdAt = now, updatedAt = now))
+        val trail = com.jamesellette.trailmaster.core.model.ItemKind.TRAIL
+        val route = com.jamesellette.trailmaster.core.model.ItemKind.ROUTE
+        dao.add(trip, listOf(trail to "w2", route to "5"), now)
+        // Adding again changes nothing; one thing can be in several collections.
+        dao.add(trip, listOf(route to "5"), now.plusSeconds(1))
+        dao.setMembership(route, "5", setOf(trip, weekend), now.plusSeconds(2))
+        assertEquals(2, dao.observeItems(trip).first().size)
+        assertEquals(setOf(trip, weekend), dao.observeMembership(route, "5").first().toSet())
+        assertEquals(listOf(2, 1), dao.observeAll().first().sortedBy { it.collection.id }.map { it.itemCount })
+
+        // A trail in a collection survives its region being updated, and follows the trail it was merged into.
+        val regions = db.trailRegionDao()
+        regions.install(region("ME", "v1"), listOf(trail("r1", "Precipice Trail"), trail("w2", "The Precipice Trail")).map { it.asEntity() })
+        regions.install(region("ME", "v2"), listOf(trail("r1", "Precipice Trail").asEntity()), aliases = listOf(TrailAliasEntity("w2", "r1")))
+        assertEquals(listOf("r1"), dao.observeItems(trip).first().filter { it.kind == trail }.map { it.itemId })
+        regions.install(region("ME", "v3"), emptyList())
+        assertNotNull(db.trailDao().observe("r1").first())
+
+        // A deleted route leaves every collection; deleting a collection leaves the others alone.
+        dao.forget(route, "5")
+        assertEquals(emptyList<Long>(), dao.observeMembership(route, "5").first())
+        dao.delete(trip)
+        assertEquals(listOf(weekend), dao.observeAll().first().map { it.collection.id })
+        assertEquals(0, dao.observeItems(trip).first().size)
+    }
+
+    @Test
     fun integrations_disconnectWithdrawsConsentAndClearsTheQueue() = runTest {
         val dao = db.integrationDao()
         dao.upsertConsent(IntegrationConsentEntity("strava", now, null, 1, null, null))

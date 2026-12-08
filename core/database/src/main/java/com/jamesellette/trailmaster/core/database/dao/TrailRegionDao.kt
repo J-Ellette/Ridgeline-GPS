@@ -54,6 +54,7 @@ abstract class TrailRegionDao {
         // Trails the file merged into others: saved lists and offline maps follow them to the merged trail.
         aliases.chunked(CHUNK).forEach { upsertAliases(it) }
         moveSavedToAliasTargets()
+        moveCollectedToAliasTargets()
         moveOfflineToAliasTargets()
         trails.chunked(CHUNK).forEach { upsertTrails(it) }
         species.chunked(CHUNK).forEach { upsertSpecies(it) }
@@ -92,6 +93,15 @@ abstract class TrailRegionDao {
         """,
     )
     protected abstract suspend fun moveSavedToAliasTargets()
+
+    /** Trails in collections (Session 23D) follow their merged trail the same way. */
+    @Query(
+        """
+        UPDATE OR REPLACE collection_items SET item_id = (SELECT trail_id FROM trail_aliases WHERE alias_id = collection_items.item_id)
+        WHERE kind = 'TRAIL' AND item_id IN (SELECT alias_id FROM trail_aliases)
+        """,
+    )
+    protected abstract suspend fun moveCollectedToAliasTargets()
 
     @Query(
         """
@@ -154,6 +164,7 @@ abstract class TrailRegionDao {
         AND id NOT IN (SELECT trail_id FROM trail_region_members)
         AND id NOT IN (SELECT trail_id FROM offline_regions WHERE trail_id IS NOT NULL)
         AND id NOT IN (SELECT trail_id FROM saved_trails)
+        AND id NOT IN (SELECT item_id FROM collection_items WHERE kind = 'TRAIL')
         """,
     )
     protected abstract suspend fun deleteUnused(ids: List<String>)

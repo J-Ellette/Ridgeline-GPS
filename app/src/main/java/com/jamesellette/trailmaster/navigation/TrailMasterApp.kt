@@ -88,6 +88,14 @@ fun TrailMasterApp(
         navController.popBackStack(RecordRoute, inclusive = false)
         Unit
     }
+    // Profile's shortcuts (Session 23D): the Plan tab, on one of its lists.
+    var planTab by rememberSaveable { mutableStateOf<Int?>(null) }
+    val openPlan = { tab: Int ->
+        planTab = tab
+        navController.navigateToTab(TopLevelDestination.entries.first { it.route == PlanRoute })
+        navController.popBackStack(PlanRoute, inclusive = false)
+        Unit
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
@@ -130,6 +138,10 @@ fun TrailMasterApp(
                     onOpenRouteAtMile = { id, mile -> navController.navigate(RoutePageRoute(id, mile)) },
                     onOpenFirstAid = { navController.navigate(FirstAidRoute) },
                     onOpenHistoric = { navController.navigate(HistoricRoute) },
+                    // Session 23D: Route here, from your position when the map has one.
+                    onRouteHere = { from, to ->
+                        navController.navigate(RouteEditorRoute(fromLat = from?.latitude ?: 999.0, fromLon = from?.longitude ?: 999.0, toLat = to.latitude, toLon = to.longitude))
+                    },
                 )
             }
             composable<HistoricRoute> {
@@ -207,6 +219,20 @@ fun TrailMasterApp(
                     onSwitchingGuide = { navController.navigate(SwitchingGuideRoute) },
                     onNewRoute = { navController.navigate(RouteEditorRoute()) },
                     onGenerateHike = { navController.navigate(GenerateHikeRoute()) },
+                    onOpenTrail = { navController.navigate(TrailRoute(it)) },
+                    onOpenCollection = { navController.navigate(CollectionRoute(it)) },
+                    requestedTab = planTab,
+                    onTabShown = { planTab = null },
+                )
+            }
+            // Session 23D: a collection's page.
+            composable<CollectionRoute> {
+                com.jamesellette.trailmaster.feature.planner.CollectionScreen(
+                    onBack = { navController.popBackStack() },
+                    onDownload = { navController.navigate(OfflineNewRoute) },
+                    onOpenRoute = { navController.navigate(LibraryItemRoute("ROUTE", it)) },
+                    onOpenRecording = { navController.navigate(LibraryItemRoute("RECORDING", it)) },
+                    onOpenTrail = { navController.navigate(TrailRoute(it)) },
                 )
             }
             composable<ImportRoute> {
@@ -263,7 +289,9 @@ fun TrailMasterApp(
                 ProfileScreen(
                     onSettings = { navController.navigate(SettingsRoute()) },
                     onAccount = { navController.navigate(AccountRoute) },
-                    onYourHikes = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == PlanRoute }) },
+                    onYourHikes = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_ROUTES) },
+                    onSavedTrails = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_TRAILS) },
+                    onCollections = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_COLLECTIONS) },
                     onHistoric = { navController.navigate(HistoricRoute) },
                     onTripPlan = { navController.navigate(TripPlanRoute) },
                 )

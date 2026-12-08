@@ -86,6 +86,7 @@ import com.jamesellette.trailmaster.feature.map.R as MapR
 
 const val TRAIL_SCREEN_TAG = "screen:trail"
 const val TRAIL_WISHLIST_TAG = "trail:wishlist"
+const val TRAIL_COLLECT_TAG = "trail:collect"
 const val TRAIL_DONE_TAG = "trail:done"
 const val TRAIL_DOWNLOAD_TAG = "trail:download"
 const val TRAIL_DIRECTIONS_TAG = "trail:directions"
@@ -171,6 +172,11 @@ private fun TrailPage(
     var cursor by remember(trail.id) { mutableStateOf<GeoPoint?>(null) }
     var gaps by remember(trail.id) { mutableStateOf<List<List<GeoPoint>>>(emptyList()) }
     var exporting by remember { mutableStateOf(false) }
+    // Session 23D: which collections the trail is in.
+    var collecting by remember { mutableStateOf(false) }
+    if (collecting) {
+        com.jamesellette.trailmaster.feature.map.CollectionPickerSheet(listOf(com.jamesellette.trailmaster.core.model.ItemRef.trail(trail.id)), onDismiss = { collecting = false })
+    }
     if (exporting) {
         ExportSheet(title = trail.name, onDismiss = { exporting = false }) { format -> viewModel.export(trail, format) }
     }
@@ -269,6 +275,7 @@ private fun TrailPage(
                 onFlyover = { onFlyover(trail) },
                 onExport = { exporting = true },
                 onLoop = { onGenerateHike(trail.start) },
+                onCollect = { collecting = true },
             )
         }
         item { HikeStats(trail, (profile as? ProfileState.Loaded)?.profile?.maxElevation) }
@@ -317,6 +324,7 @@ private fun Actions(
     onFlyover: () -> Unit,
     onExport: () -> Unit,
     onLoop: () -> Unit,
+    onCollect: () -> Unit = {},
 ) {
     FlowRow(
         Modifier
@@ -354,6 +362,7 @@ private fun Actions(
         ActionButton(MapR.drawable.ic_terrain, stringResource(R.string.trail_flyover), selected = false, onClick = onFlyover, tag = TRAIL_FLYOVER_TAG)
         ActionButton(R.drawable.ic_open_in_new, stringResource(R.string.trail_export), selected = false, onClick = onExport, tag = TRAIL_EXPORT_TAG)
         ActionButton(MapR.drawable.ic_replay, stringResource(R.string.trail_loop), selected = false, onClick = onLoop, tag = TRAIL_LOOP_TAG)
+        ActionButton(MapR.drawable.ic_add, stringResource(MapR.string.collections_add_one), selected = false, onClick = onCollect, tag = TRAIL_COLLECT_TAG)
     }
 }
 

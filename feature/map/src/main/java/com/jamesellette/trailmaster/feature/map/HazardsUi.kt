@@ -80,6 +80,8 @@ import java.time.Instant
 const val HERE_SHEET_TAG = "map:here"
 const val HERE_REPORT_TAG = "map:here-report"
 const val HERE_COORDINATES_TAG = "map:here-coordinates"
+const val HERE_ROUTE_TAG = "map:here-route"
+const val HERE_SAVE_TAG = "map:here-save"
 const val HAZARD_FORM_TAG = "hazard:form"
 const val HAZARD_SEND_TAG = "hazard:send"
 const val HAZARD_SHEET_TAG = "hazard:sheet"
@@ -115,13 +117,23 @@ private fun lastsLabel(d: Duration): String = when (val days = d.toDays()) {
     else -> stringResource(R.string.hazard_lasts_days, days)
 }
 
-/** A long-press on the map (Session 23): plan a hike from the spot, report a hazard there, or (23C4) see its coordinates. */
+/** A long-press on the map (Session 23): plan a hike from the spot, route to it or save it (23D), report a hazard there, or (23C4) see its coordinates. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun HereSheet(onDismiss: () -> Unit, onGenerateHike: () -> Unit, onReportHazard: () -> Unit, onCoordinates: () -> Unit = {}) {
+internal fun HereSheet(
+    onDismiss: () -> Unit,
+    onGenerateHike: () -> Unit,
+    onReportHazard: () -> Unit,
+    onCoordinates: () -> Unit = {},
+    /** Session 23D: the route editor from your position to the spot, and keeping the spot as a place. */
+    onRouteHere: () -> Unit = {},
+    onSavePlace: () -> Unit = {},
+) {
     TrailMasterBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         BottomSheetBody(title = stringResource(R.string.here_title), modifier = Modifier.testTag(HERE_SHEET_TAG)) {
             FilledTonalButton(onClick = onGenerateHike, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.basemap_path_hike)) }
+            OutlinedButton(onClick = onRouteHere, modifier = Modifier.fillMaxWidth().testTag(HERE_ROUTE_TAG)) { Text(stringResource(R.string.here_route)) }
+            OutlinedButton(onClick = onSavePlace, modifier = Modifier.fillMaxWidth().testTag(HERE_SAVE_TAG)) { Text(stringResource(R.string.here_save_place)) }
             OutlinedButton(onClick = onReportHazard, modifier = Modifier.fillMaxWidth().testTag(HERE_REPORT_TAG)) {
                 Text(stringResource(R.string.hazard_report_here))
             }

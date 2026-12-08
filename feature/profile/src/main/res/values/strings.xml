@@ -9,7 +9,11 @@
     <string name="profile_hours_unit">h</string>
     <string name="profile_shortcuts">Your things</string>
     <string name="profile_your_hikes">Your hikes and routes</string>
-    <string name="profile_your_hikes_summary">Recordings, planned routes and imported files</string>
+    <string name="profile_your_hikes_summary">Recordings, planned routes, places and imported files</string>
+    <string name="profile_saved_trails">Saved trails</string>
+    <string name="profile_saved_trails_summary">Your Wishlist and Done trails, with a map of them</string>
+    <string name="profile_collections">Collections</string>
+    <string name="profile_collections_summary">Routes, hikes, places and trails kept together</string>
     <string name="profile_historic">Historical Hikes and Treks</string>
     <string name="profile_historic_summary">Real journeys from old books, and walks that follow them today</string>
 

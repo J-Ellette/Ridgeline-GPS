@@ -500,6 +500,9 @@ interface PlaceDao {
 
     @Query("DELETE FROM places WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Insert
+    suspend fun insert(place: PlaceEntity): Long
 }
 
 /** One imported route with its waypoints, or one recording with its points. */
@@ -525,6 +528,14 @@ abstract class ImportDao {
         }
         if (places.isNotEmpty()) insertPlaces(places)
         return ImportCounts(routes.size, recordings.size, places.size)
+    }
+
+    /** Saves one route with its waypoints (Session 23D: a recording kept as a route). Returns its ID. */
+    @Transaction
+    open suspend fun saveRoute(route: ImportedRoute): Long {
+        val id = insertRoute(route.route)
+        insertWaypoints(route.waypoints.map { it.copy(routeId = id) })
+        return id
     }
 
     /** Recordings that started within [slackSeconds] of [start] (a likely duplicate of an imported track). */

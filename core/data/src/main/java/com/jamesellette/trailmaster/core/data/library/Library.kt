@@ -79,6 +79,12 @@ interface LibraryRepository {
     suspend fun deleteRoute(id: Long)
     suspend fun deleteRecording(id: Long)
     suspend fun deletePlace(id: Long)
+
+    /** Keeps a spot from the map (Session 23D: Save a place). Returns its ID. */
+    suspend fun savePlace(name: String, point: GeoPoint, description: String? = null): Long
+
+    /** A route that follows a recording's track (Session 23D), kept exactly as walked. Null if it has under two points. */
+    suspend fun recordingToRoute(id: Long, name: String): Long?
 }
 
 internal class RoomLibraryRepository @Inject constructor(
@@ -88,6 +94,7 @@ internal class RoomLibraryRepository @Inject constructor(
     private val imports: ImportDao,
     private val clock: Clock,
     private val pois: com.jamesellette.trailmaster.core.database.dao.PoiDao,
+    private val collections: com.jamesellette.trailmaster.core.database.dao.CollectionDao,
 ) : LibraryRepository {
     override fun observeRoutes() = routes.observeAll().map { list -> list.map { it.asModel() } }
     override fun observeRecordings() = recordings.observeAll().map { list -> list.map { it.asModel() } }
@@ -290,9 +297,31 @@ internal class RoomLibraryRepository @Inject constructor(
         )
     }
 
-    override suspend fun deleteRoute(id: Long) = routes.delete(id)
-    override suspend fun deleteRecording(id: Long) = recordings.delete(id)
-    override suspend fun deletePlace(id: Long) = places.delete(id)
+    // A deleted thing leaves every collection too (Session 23D).
+    override suspend fun deleteRoute(id: Long) {
+        routes.delete(id)
+        collections.forget(com.jamesellette.trailmaster.core.model.ItemKind.ROUTE, id.toString())
+    }
+
+    override suspend fun deleteRecording(id: Long) {
+        recordings.delete(id)
+        collections.forget(com.jamesellette.trailmaster.core.model.ItemKind.RECORDING, id.toString())
+    }
+
+    override suspend fun deletePlace(id: Long) {
+        places.delete(id)
+        collections.forget(com.jamesellette.trailmaster.core.model.ItemKind.PLACE, id.toString())
+    }
+
+    override suspend fun savePlace(name: String, point: GeoPoint, description: String?): Long = places.insert(
+        PlaceEntity(0, name.trim().take(80).ifBlank { "Place" }, point.latitude, point.longitude, point.elevationMeters, description?.ifBlank { null }, null, null, clock.instant()),
+    )
+
+    override suspend fun recordingToRoute(id: Long, name: String): Long? {
+        val line = recordings.observeTrackPoints(id).first().sortedBy { it.timestamp }.map { GeoPoint(it.lat, it.lon, it.elevationMeters) }
+        val route = lineRoute(name.trim().take(80).ifBlank { "Route" }, line, clock.instant()) ?: return null
+        return imports.saveRoute(route)
+    }
 
     companion object {
         private const val DUPLICATE_SLACK_S = 60L

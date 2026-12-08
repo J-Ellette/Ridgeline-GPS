@@ -305,4 +305,23 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun version18To19_keepsRecordingsAndAddsCollections() {
+        helper.createDatabase(18).use { db ->
+            db.execSQL("INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m, route_id) VALUES (1, 'Hike', 'FINISHED', 0, 1000, 120, 60000, 5, 0, NULL)")
+        }
+        helper.runMigrationsAndValidate(19).use { db ->
+            db.execSQL("INSERT INTO collections (id, name, created_at, updated_at) VALUES (1, 'Colorado 2027', 0, 0)")
+            db.execSQL("INSERT INTO collection_items (collection_id, kind, item_id, added_at) VALUES (1, 'RECORDING', '1', 0)")
+            // Deleting a collection takes its rows with it; the recording stays.
+            db.execSQL("PRAGMA foreign_keys = ON")
+            db.execSQL("DELETE FROM collections WHERE id = 1")
+            db.prepare("SELECT (SELECT COUNT(*) FROM collection_items), (SELECT name FROM recordings WHERE id = 1)").use { c ->
+                assertEquals(true, c.step())
+                assertEquals(0L, c.getLong(0))
+                assertEquals("Hike", c.getText(1))
+            }
+        }
+    }
 }

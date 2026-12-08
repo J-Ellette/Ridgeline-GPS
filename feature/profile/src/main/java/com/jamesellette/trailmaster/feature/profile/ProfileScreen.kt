@@ -77,6 +77,9 @@ fun ProfileScreen(
     onSettings: () -> Unit = {},
     onAccount: () -> Unit = {},
     onYourHikes: () -> Unit = {},
+    /** Session 23D: the Plan tab's saved trails and collections. */
+    onSavedTrails: () -> Unit = {},
+    onCollections: () -> Unit = {},
     onHistoric: () -> Unit = {},
     onTripPlan: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
@@ -107,6 +110,8 @@ fun ProfileScreen(
         SectionHeader(stringResource(R.string.profile_shortcuts))
         Column {
             LinkRow(R.drawable.ic_hiking, stringResource(R.string.profile_your_hikes), stringResource(R.string.profile_your_hikes_summary), onYourHikes)
+            LinkRow(R.drawable.ic_heart, stringResource(R.string.profile_saved_trails), stringResource(R.string.profile_saved_trails_summary), onSavedTrails)
+            LinkRow(R.drawable.ic_map, stringResource(R.string.profile_collections), stringResource(R.string.profile_collections_summary), onCollections)
             LinkRow(R.drawable.ic_book, stringResource(R.string.profile_historic), stringResource(R.string.profile_historic_summary), onHistoric)
             LinkRow(R.drawable.ic_trip, stringResource(R.string.trip_plan_row_title), stringResource(R.string.trip_plan_row_summary), onTripPlan, tag = TRIP_PLAN_ROW_TAG)
         }

@@ -182,6 +182,12 @@ class RouteEditorViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
+        // Route here (Session 23D): a new route from your position (when known) to the long-pressed spot.
+        val to = point(savedState, TO_LAT_KEY, TO_LON_KEY)
+        if (routeId == 0L && to != null) {
+            point(savedState, FROM_LAT_KEY, FROM_LON_KEY)?.let(::add)
+            add(to)
+        }
         if (routeId != 0L) {
             viewModelScope.launch {
                 val route = routes.observeRoute(routeId).first() ?: return@launch _state.update { it.copy(loaded = true) }
@@ -416,6 +422,17 @@ class RouteEditorViewModel @Inject constructor(
 
     companion object {
         const val ROUTE_ID_KEY = "routeId"
+        const val FROM_LAT_KEY = "fromLat"
+        const val FROM_LON_KEY = "fromLon"
+        const val TO_LAT_KEY = "toLat"
+        const val TO_LON_KEY = "toLon"
+
+        /** A point from the navigation arguments; null when absent or out of range (999 means none). */
+        private fun point(savedState: SavedStateHandle, latKey: String, lonKey: String): GeoPoint? {
+            val lat = savedState.get<Double>(latKey) ?: return null
+            val lon = savedState.get<Double>(lonKey) ?: return null
+            return if (lat in -90.0..90.0 && lon in -180.0..180.0) GeoPoint(lat, lon) else null
+        }
         private const val PROFILE_DELAY_MS = 700L
         private const val MAX_NAME = 80
 

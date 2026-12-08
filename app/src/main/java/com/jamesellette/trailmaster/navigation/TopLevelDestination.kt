@@ -55,8 +55,18 @@ import kotlinx.serialization.Serializable
 /** Settings (Session 23C4): the list of groups, or one group's page. */
 @Serializable data class SettingsRoute(val group: String = "")
 
-/** The route editor (Session 15): a new route when [routeId] is 0. */
-@Serializable data class RouteEditorRoute(val routeId: Long = 0)
+/** The route editor (Session 15): a new route when [routeId] is 0. Route here (Session 23D) starts a new one
+ * from ([fromLat], [fromLon]) to ([toLat], [toLon]); out-of-range values (the defaults) mean none. */
+@Serializable data class RouteEditorRoute(
+    val routeId: Long = 0,
+    val fromLat: Double = 999.0,
+    val fromLon: Double = 999.0,
+    val toLat: Double = 999.0,
+    val toLon: Double = 999.0,
+)
+
+/** A collection (Session 23D). */
+@Serializable data class CollectionRoute(val id: Long)
 
 /** The compass tool (Session 18B), from the Record tab. */
 @Serializable data object CompassRoute

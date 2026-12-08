@@ -71,13 +71,34 @@ import kotlinx.coroutines.withContext
 class PlanViewModel @Inject constructor(
     private val library: LibraryRepository,
     private val exports: Exports,
+    private val collections: com.jamesellette.trailmaster.core.data.library.CollectionsRepository,
+    preferences: UserPreferencesRepository,
+    entitlements: EntitlementRepository,
 ) : ViewModel() {
     val routes: StateFlow<List<Route>> = library.observeRoutes().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val recordings: StateFlow<List<Recording>> = library.observeRecordings().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val places: StateFlow<List<Place>> = library.observePlaces().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Everything kept, as one list (Session 23D): what search looks through and the Trails tab lists. */
+    val entries: StateFlow<List<com.jamesellette.trailmaster.core.model.LibraryEntry>> = collections.observeLibrary()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val collectionList: StateFlow<List<com.jamesellette.trailmaster.core.model.ItemCollection>> = collections.observeCollections()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val layers: StateFlow<LayerSelection?> = combine(preferences.preferences, entitlements.tier) { prefs, tier ->
+        prefs.mapLayers.allowedFor(tier)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     suspend fun statsCsv(): File = exports.writeCsv(library.recordingStats(), "Ridgeline GPS hikes")
     suspend fun placesFile(format: GeoFormat): File = exports.write(library.placesFile(), format, "My places")
+
+    /** The lines and pins of [refs] (the saved trails' map). */
+    suspend fun mapOf(refs: List<com.jamesellette.trailmaster.core.model.ItemRef>) = collections.mapContents(refs)
+
+    fun createCollection(name: String, onDone: (Long) -> Unit) {
+        viewModelScope.launch { onDone(collections.create(name)) }
+    }
 }
 
 /** What a library item page shows: a route or a recording, as lines, waypoints and numbers. */
@@ -147,6 +168,15 @@ class LibraryItemViewModel @Inject constructor(
 
     /** The route's ID when this is a route (it can be edited); null for a recording. */
     val editableRouteId: Long? = id.takeIf { kind == LibraryKind.ROUTE }
+
+    /** This route or recording, for collections (Session 23D). */
+    val ref: com.jamesellette.trailmaster.core.model.ItemRef =
+        if (kind == LibraryKind.ROUTE) com.jamesellette.trailmaster.core.model.ItemRef.route(id) else com.jamesellette.trailmaster.core.model.ItemRef.recording(id)
+
+    /** Keeps this recording's track as a route named [name] (Session 23D), then hands back the route's ID. */
+    fun saveAsRoute(name: String, onDone: (Long) -> Unit) {
+        viewModelScope.launch { library.recordingToRoute(id, name)?.let(onDone) }
+    }
 
     private val _item = MutableStateFlow<LibraryItem?>(null)
     val item: StateFlow<LibraryItem?> = _item.asStateFlow()

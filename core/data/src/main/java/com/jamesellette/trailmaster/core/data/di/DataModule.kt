@@ -47,6 +47,7 @@ internal abstract class DataModule {
     @Binds @Singleton abstract fun trailRegions(impl: DefaultTrailRegionRepository): TrailRegionRepository
     @Binds @Singleton abstract fun longDistance(impl: RoomLongDistanceRepository): LongDistanceRepository
     @Binds @Singleton abstract fun library(impl: RoomLibraryRepository): LibraryRepository
+    @Binds @Singleton abstract fun collections(impl: com.jamesellette.trailmaster.core.data.library.RoomCollectionsRepository): com.jamesellette.trailmaster.core.data.library.CollectionsRepository
 
     companion object {
         /** Injectable so tests can fix the time. */

@@ -39,6 +39,26 @@ class Exports @Inject constructor(@param:ApplicationContext private val context:
         out
     }
 
+    /** Each of [files] as its own GPX file, in one zip (Session 23D: exporting a collection). */
+    suspend fun writeZip(files: List<GeoFile>, baseName: String): File = withContext(Dispatchers.IO) {
+        val out = target(baseName, "zip")
+        val used = HashSet<String>()
+        java.util.zip.ZipOutputStream(out.outputStream()).use { zip ->
+            files.forEachIndexed { i, file ->
+                val stem = safeName(file.name ?: "Item ${i + 1}")
+                var name = "$stem.gpx"
+                var n = 2
+                while (!used.add(name.lowercase())) name = "$stem (${n++}).gpx"
+                zip.putNextEntry(java.util.zip.ZipEntry(name))
+                // GeoFiles.write may close what it's given; the zip must stay open for the next file.
+                val bytes = java.io.ByteArrayOutputStream().also { GeoFiles.write(file, GeoFormat.GPX, it) }.toByteArray()
+                zip.write(bytes)
+                zip.closeEntry()
+            }
+        }
+        out
+    }
+
     private fun target(baseName: String, extension: String): File {
         dir.mkdirs()
         dir.listFiles()?.forEach { it.delete() }

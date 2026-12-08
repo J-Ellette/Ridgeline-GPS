@@ -137,6 +137,8 @@ fun ExploreScreen(
     onOpenFirstAid: () -> Unit = {},
     /** Historical Hikes and Treks (Session 23C). */
     onOpenHistoric: () -> Unit = {},
+    /** Route here (Session 23D): the route editor from [from] (your position, when known) to [to]. */
+    onRouteHere: (from: GeoPoint?, to: GeoPoint) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
     hazards: HazardsViewModel = hiltViewModel(),
@@ -347,6 +349,8 @@ fun ExploreScreen(
     LaunchedEffect(hazardsInView, style) { if (style != null) controller.setHazardsGeoJson(hazardsGeoJson(hazardsInView)) }
     var here by remember { mutableStateOf<GeoPoint?>(null) }
     var spot by remember { mutableStateOf<Spot?>(null) }
+    // Save a place (Session 23D): the spot being named.
+    var savingPlace by remember { mutableStateOf<GeoPoint?>(null) }
     var reportAt by remember { mutableStateOf<GeoPoint?>(null) }
     var tappedHazard by remember { mutableStateOf<String?>(null) }
 
@@ -680,9 +684,27 @@ fun ExploreScreen(
                 here = null
                 spot = Spot(at)
             },
+            onRouteHere = {
+                here = null
+                onRouteHere(controller.userFix()?.point, at)
+            },
+            onSavePlace = {
+                here = null
+                savingPlace = at
+            },
         )
     }
-    spot?.let { s -> LocationSheet(s, onDismiss = { spot = null }) }
+    spot?.let { s ->
+        LocationSheet(s, onDismiss = { spot = null }, onSave = {
+            spot = null
+            savingPlace = s.point
+        })
+    }
+    savingPlace?.let { p ->
+        SavePlaceDialog(p, onDismiss = { savingPlace = null }, onSaved = { name ->
+            Toast.makeText(context, context.getString(R.string.save_place_saved, name), Toast.LENGTH_SHORT).show()
+        })
+    }
     reportAt?.let { at -> HazardReportSheet(at, onDismiss = { reportAt = null }, viewModel = hazards) }
     tappedHazard?.let { id -> HazardSheet(id, onDismiss = { tappedHazard = null }, viewModel = hazards) }
     basemapPath?.let { tapped ->

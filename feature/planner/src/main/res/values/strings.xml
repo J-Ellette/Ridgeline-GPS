@@ -11,9 +11,9 @@
     <string name="library_places">Places</string>
     <string name="library_import">Import a file</string>
     <string name="library_switching">Switching from another app?</string>
-    <string name="library_empty_routes">No routes yet. Import a GPX, KML, KMZ or GeoJSON file from another app, or plan one (coming in Session 15).</string>
-    <string name="library_empty_recordings">No recordings yet. Import a GPX, FIT or TCX file of a hike you\'ve done, or record one (coming in Session 18).</string>
-    <string name="library_empty_places">No places yet. Waypoints from imported files appear here.</string>
+    <string name="library_empty_routes">No routes yet. Tap New route to draw one, Generate a Hike, or import a GPX, KML, KMZ or GeoJSON file from another app.</string>
+    <string name="library_empty_recordings">No recordings yet. Record a hike on the Record tab, or import a GPX, FIT or TCX file of one you\'ve done.</string>
+    <string name="library_empty_places">No places yet. Press and hold the map and choose Save a place, or import a file with waypoints.</string>
     <string name="library_route_row">%1$s · climbs %2$s</string>
     <string name="library_recording_row">%1$s · %2$s · %3$s</string>
     <string name="library_export_stats">Export statistics (CSV)</string>
@@ -193,4 +193,62 @@
     <string name="library_send_to">Send to %1$s</string>
     <string name="library_send_again">Try %1$s again</string>
     <string name="library_send_failed">%1$s didn\'t take this hike: %2$s</string>
+    <!-- Session 23D: search, saved trails, collections and picking several. -->
+    <string name="library_trails">Trails</string>
+    <string name="library_collections">Collections</string>
+    <string name="library_empty_trails">No saved trails yet. On a trail\'s page, tap Wishlist or Done.</string>
+    <string name="library_empty_collections">No collections yet. A collection keeps routes, hikes, places and trails together, like \"Colorado 2027\" or \"Weekend trips\".</string>
+    <string name="plan_search_hint">Search your routes, hikes, places and trails</string>
+    <string name="plan_search_clear">Clear search</string>
+    <string name="plan_search_none">Nothing you\'ve kept matches \"%1$s\".</string>
+    <string name="plan_kind_route">Route</string>
+    <string name="plan_kind_recording">Hike</string>
+    <string name="plan_kind_place">Place</string>
+    <string name="plan_kind_trail">Trail</string>
+    <string name="plan_kind_collection">Collection</string>
+    <string name="plan_sort">Sort: %1$s</string>
+    <string name="plan_sort_recent">Newest</string>
+    <string name="plan_sort_name">Name</string>
+    <string name="plan_sort_distance">Longest</string>
+    <string name="plan_trails_all">All</string>
+    <string name="plan_trails_wishlist">Wishlist</string>
+    <string name="plan_trails_done">Done</string>
+    <string name="plan_trails_show_map">Show on map</string>
+    <string name="plan_trails_hide_map">Hide map</string>
+    <plurals name="plan_selected">
+        <item quantity="one">%d picked</item>
+        <item quantity="other">%d picked</item>
+    </plurals>
+    <string name="plan_selected_one">Picked</string>
+    <string name="plan_select">Pick</string>
+    <string name="plan_selection_clear">Stop picking</string>
+    <string name="plan_add_to_collection">Add to collection</string>
+    <string name="plan_new_collection">New collection</string>
+    <string name="plan_collection_name">Name</string>
+    <string name="plan_collection_updated">changed %1$s</string>
+    <string name="collection_things">Things</string>
+    <string name="collection_export">Export (zip of GPX files)</string>
+    <string name="collection_delete">Delete collection</string>
+    <string name="collection_delete_body">The routes, hikes, places and trails in it stay in your library.</string>
+    <string name="collection_remove">Remove from collection</string>
+    <string name="collection_hold_hint">Press and hold to pick several</string>
+    <string name="collection_empty">Nothing here yet. Add routes, hikes and trails from their pages, or press and hold rows on the Plan tab to add several at once.</string>
+    <plurals name="collection_routes">
+        <item quantity="one">%d route</item>
+        <item quantity="other">%d routes</item>
+    </plurals>
+    <plurals name="collection_recordings">
+        <item quantity="one">%d hike</item>
+        <item quantity="other">%d hikes</item>
+    </plurals>
+    <plurals name="collection_places">
+        <item quantity="one">%d place</item>
+        <item quantity="other">%d places</item>
+    </plurals>
+    <plurals name="collection_trails">
+        <item quantity="one">%d trail</item>
+        <item quantity="other">%d trails</item>
+    </plurals>
+    <string name="library_save_as_route">Save as a route</string>
 </resources>
+

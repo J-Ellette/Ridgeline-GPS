@@ -76,6 +76,8 @@ private const val DAY_OTHER_COLOR = "#90A4AE"
 const val LIBRARY_RENAME_TAG = "library:rename"
 const val LIBRARY_DUPLICATE_TAG = "library:duplicate"
 const val LIBRARY_REVERSE_TAG = "library:reverse"
+const val LIBRARY_COLLECT_TAG = "library:collect"
+const val LIBRARY_AS_ROUTE_TAG = "library:as-route"
 
 @Composable
 fun LibraryItemScreen(
@@ -106,6 +108,8 @@ fun LibraryItemScreen(
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     var exporting by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var collecting by rememberSaveable { mutableStateOf(false) }
+    var savingRoute by rememberSaveable { mutableStateOf(false) }
     val units = TrailTheme.units
     Scaffold(
         modifier = modifier.testTag(LIBRARY_ITEM_TAG),
@@ -244,6 +248,11 @@ fun LibraryItemScreen(
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                             FilledTonalButton(onClick = { exporting = true }, modifier = Modifier.testTag(LIBRARY_EXPORT_TAG)) { Text(stringResource(R.string.library_export)) }
                             OutlinedButton(onClick = { if (viewModel.prepareDownload()) onDownload() }) { Text(stringResource(R.string.library_download)) }
+                            // Session 23D: collections, and a hike kept as a route to follow or edit.
+                            OutlinedButton(onClick = { collecting = true }, modifier = Modifier.testTag(LIBRARY_COLLECT_TAG)) { Text(stringResource(R.string.plan_add_to_collection)) }
+                            if (it.kind == LibraryKind.RECORDING && line.size >= 2) {
+                                OutlinedButton(onClick = { savingRoute = true }, modifier = Modifier.testTag(LIBRARY_AS_ROUTE_TAG)) { Text(stringResource(R.string.library_save_as_route)) }
+                            }
                             OutlinedButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.library_delete)) }
                         }
                         val named = it.waypoints.filter { w -> !w.first.isNullOrBlank() }
@@ -279,6 +288,17 @@ fun LibraryItemScreen(
             text = { OutlinedTextField(value = name, onValueChange = { v -> name = v.take(80) }, singleLine = true) },
             confirmButton = { TextButton(onClick = { renaming = false; viewModel.rename(name) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.library_rename_save)) } },
             dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.library_cancel)) } },
+        )
+    }
+    if (collecting) {
+        com.jamesellette.trailmaster.feature.map.CollectionPickerSheet(listOf(viewModel.ref), onDismiss = { collecting = false })
+    }
+    if (savingRoute && current != null) {
+        NameDialog(
+            title = stringResource(R.string.library_save_as_route),
+            initial = current.name,
+            onDismiss = { savingRoute = false },
+            onSave = { name -> savingRoute = false; viewModel.saveAsRoute(name, onOpenRoute) },
         )
     }
     if (confirmDelete && current != null) {

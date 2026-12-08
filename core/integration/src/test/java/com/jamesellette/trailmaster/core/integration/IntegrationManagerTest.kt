@@ -357,5 +357,7 @@ class IntegrationManagerTest {
         override suspend fun deleteRoute(id: Long) = throw NotImplementedError()
         override suspend fun deleteRecording(id: Long) = throw NotImplementedError()
         override suspend fun deletePlace(id: Long) = throw NotImplementedError()
+        override suspend fun savePlace(name: String, point: com.jamesellette.trailmaster.core.model.GeoPoint, description: String?): Long = throw NotImplementedError()
+        override suspend fun recordingToRoute(id: Long, name: String): Long? = throw NotImplementedError()
     }
 }
