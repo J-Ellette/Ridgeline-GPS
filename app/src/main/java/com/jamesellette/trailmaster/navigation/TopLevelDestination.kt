@@ -52,6 +52,9 @@ import kotlinx.serialization.Serializable
 /** How to export from other hiking apps. */
 @Serializable data object SwitchingGuideRoute
 
+/** Settings (Session 23C4): the list of groups, or one group's page. */
+@Serializable data class SettingsRoute(val group: String = "")
+
 /** The route editor (Session 15): a new route when [routeId] is 0. */
 @Serializable data class RouteEditorRoute(val routeId: Long = 0)
 

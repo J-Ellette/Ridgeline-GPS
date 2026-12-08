@@ -160,6 +160,13 @@ class TrailMapController internal constructor() {
         return GeoPoint(location.latitude, location.longitude)
     }
 
+    /** The user's last fix and its GPS elevation, if any (Session 23C4's location sheet). */
+    internal fun userFix(): Spot? {
+        val component = map?.locationComponent?.takeIf { it.isLocationComponentActivated } ?: return null
+        val location = component.lastKnownLocation ?: return null
+        return Spot(GeoPoint(location.latitude, location.longitude), location.altitude.takeIf { location.hasAltitude() }, mine = true)
+    }
+
     /** Moves the camera to [point] at [zoom]. */
     internal fun showPoint(point: GeoPoint, zoom: Double) {
         val map = map ?: return

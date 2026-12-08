@@ -20,7 +20,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -33,7 +38,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.jamesellette.trailmaster.core.model.HikeTotals
+import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -54,268 +63,102 @@ import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 import com.jamesellette.trailmaster.feature.account.ProfileHeader
 
 const val PROFILE_SCREEN_TAG = "screen:profile"
+const val SETTINGS_BUTTON_TAG = "profile:settings"
+const val PROFILE_THIS_YEAR_TAG = "profile:this-year"
+const val PROFILE_ALL_TIME_TAG = "profile:all-time"
 
+/**
+ * The Profile tab (Session 23C4): the hiker, not the settings. The account, what this year's and all
+ * hikes add up to, and shortcuts to their hikes and journeys; every setting is behind the gear icon.
+ */
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
-    onConnectedApps: () -> Unit = {},
-    onTripPlan: () -> Unit = {},
+    onSettings: () -> Unit = {},
     onAccount: () -> Unit = {},
+    onYourHikes: () -> Unit = {},
+    onHistoric: () -> Unit = {},
+    onTripPlan: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ProfileContent(
-        state = state,
-        onUnitSystem = viewModel::setUnitSystem,
-        onThemeMode = viewModel::setThemeMode,
-        onHighContrast = viewModel::setHighContrast,
-        onCoordinateFormat = viewModel::setCoordinateFormat,
-        onNorthReference = viewModel::setNorthReference,
-        onBodyWeight = viewModel::setBodyWeight,
-        onMaxHeartRate = viewModel::setMaxHeartRate,
-        onBirthYear = viewModel::setBirthYear,
-        onSex = viewModel::setSex,
-        onHeight = viewModel::setHeight,
-        onOffRoute = viewModel::setOffRoute,
-        onNavigation = viewModel::setNavigation,
-        onConnectedApps = onConnectedApps,
-        onTripPlan = onTripPlan,
-        modifier = modifier,
-        header = { ProfileHeader(onOpen = onAccount) },
-    )
-}
-
-@Composable
-internal fun ProfileContent(
-    state: ProfileUiState,
-    onUnitSystem: (UnitSystem) -> Unit,
-    onThemeMode: (ThemeMode) -> Unit,
-    onHighContrast: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    onCoordinateFormat: (CoordinateFormat) -> Unit = {},
-    onNorthReference: (NorthReference) -> Unit = {},
-    onBodyWeight: (Double?) -> Unit = {},
-    onMaxHeartRate: (Int?) -> Unit = {},
-    onBirthYear: (Int?) -> Unit = {},
-    onSex: (com.jamesellette.trailmaster.core.model.Sex?) -> Unit = {},
-    onHeight: (Double?) -> Unit = {},
-    onOffRoute: (OffRouteSettings) -> Unit = {},
-    onNavigation: (com.jamesellette.trailmaster.core.model.NavigationSettings) -> Unit = {},
-    onConnectedApps: () -> Unit = {},
-    onTripPlan: () -> Unit = {},
-    header: @Composable () -> Unit = {},
-) {
-    var editingOffRoute by rememberSaveable { mutableStateOf(false) }
-    var editingWeight by rememberSaveable { mutableStateOf(false) }
-    var editingMaxHr by rememberSaveable { mutableStateOf(false) }
-    val units = TrailTheme.units
     Column(
         modifier = modifier
             .fillMaxSize()
             .testTag(PROFILE_SCREEN_TAG)
             .verticalScroll(rememberScrollState())
             .padding(vertical = Spacing.l),
-        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        Text(
-            stringResource(R.string.profile_title),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier
-                .padding(horizontal = Spacing.l)
-                .semantics { heading() },
-        )
+        Row(Modifier.padding(start = Spacing.l, end = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.profile_title),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            IconButton(onClick = onSettings, modifier = Modifier.testTag(SETTINGS_BUTTON_TAG)) {
+                Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings_title))
+            }
+        }
         // Session 22B: the account's picture, name and plan, or an invitation to sign in.
-        header()
-        Row(Modifier.padding(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            StatTile(
-                label = stringResource(R.string.profile_finished_hikes),
-                value = Measurement(state.finishedHikes.toString(), ""),
-                modifier = Modifier.weight(1f),
-            )
-            StatTile(
-                label = stringResource(R.string.profile_total_distance),
-                value = units.distance(state.totalDistanceMeters),
-                modifier = Modifier.weight(1f),
-            )
+        ProfileHeader(onOpen = onAccount)
+        TotalsCard(stringResource(R.string.profile_this_year, state.year), state.thisYear, Modifier.testTag(PROFILE_THIS_YEAR_TAG))
+        TotalsCard(stringResource(R.string.profile_all_time), state.allTime, Modifier.testTag(PROFILE_ALL_TIME_TAG))
+        SectionHeader(stringResource(R.string.profile_shortcuts))
+        Column {
+            LinkRow(R.drawable.ic_hiking, stringResource(R.string.profile_your_hikes), stringResource(R.string.profile_your_hikes_summary), onYourHikes)
+            LinkRow(R.drawable.ic_book, stringResource(R.string.profile_historic), stringResource(R.string.profile_historic_summary), onHistoric)
+            LinkRow(R.drawable.ic_trip, stringResource(R.string.trip_plan_row_title), stringResource(R.string.trip_plan_row_summary), onTripPlan, tag = TRIP_PLAN_ROW_TAG)
         }
+    }
+}
 
-        SectionHeader(stringResource(R.string.settings_units))
-        Column(Modifier.selectableGroup()) {
-            OptionRow(stringResource(R.string.settings_units_imperial), state.preferences.unitSystem == UnitSystem.IMPERIAL) {
-                onUnitSystem(UnitSystem.IMPERIAL)
+/** A year's (or all) hikes: how many, how far, how much climb and how long on the move. */
+@Composable
+private fun TotalsCard(title: String, totals: HikeTotals, modifier: Modifier = Modifier) {
+    val units = TrailTheme.units
+    Card(
+        modifier.padding(horizontal = Spacing.l).fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                StatTile(stringResource(R.string.profile_hikes), Measurement(totals.hikes.toString(), ""), Modifier.weight(1f))
+                StatTile(stringResource(R.string.profile_distance), units.distance(totals.distanceMeters), Modifier.weight(1f))
             }
-            OptionRow(stringResource(R.string.settings_units_metric), state.preferences.unitSystem == UnitSystem.METRIC) {
-                onUnitSystem(UnitSystem.METRIC)
-            }
-        }
-        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
-
-        // Session 18B: how coordinates are shown and copied, with an example of each.
-        SectionHeader(stringResource(R.string.settings_coordinates))
-        Column(Modifier.selectableGroup()) {
-            CoordinateFormat.entries.forEach { format ->
-                OptionRow(
-                    stringResource(format.labelRes),
-                    state.preferences.coordinateFormat == format,
-                    detail = Coordinates.format(COORDINATE_EXAMPLE, format),
-                    tag = "$COORDINATE_FORMAT_TAG:${format.name}",
-                ) { onCoordinateFormat(format) }
-            }
-        }
-        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
-
-        SectionHeader(stringResource(R.string.settings_north))
-        Column(Modifier.selectableGroup()) {
-            OptionRow(stringResource(R.string.settings_north_true), state.preferences.northReference == NorthReference.TRUE) {
-                onNorthReference(NorthReference.TRUE)
-            }
-            OptionRow(
-                stringResource(R.string.settings_north_magnetic),
-                state.preferences.northReference == NorthReference.MAGNETIC,
-                detail = stringResource(R.string.settings_north_magnetic_detail),
-            ) { onNorthReference(NorthReference.MAGNETIC) }
-        }
-        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
-
-        // Session 22B: body stats, kept on the phone (copied to the account only if the hiker turns that on).
-        SectionHeader(stringResource(R.string.body_section))
-        val imperial = state.preferences.unitSystem == UnitSystem.IMPERIAL
-        BodyStatsRows(state.preferences, imperial, onBirthYear, onSex, onHeight)
-        // Session 19A: for calorie estimates.
-        val weightText = state.preferences.bodyWeightKg?.let { kg ->
-            if (imperial) stringResource(R.string.settings_weight_lb, Math.round(kg / KG_PER_LB).toInt()) else stringResource(R.string.settings_weight_kg, Math.round(kg).toInt())
-        } ?: stringResource(R.string.settings_weight_none)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = TouchTarget.large)
-                .clickable { editingWeight = true }
-                .testTag(BODY_WEIGHT_TAG)
-                .padding(horizontal = Spacing.l),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_weight), style = MaterialTheme.typography.bodyLarge)
-                Text(weightText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        // Session 19B: for heart-rate zones.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = TouchTarget.large)
-                .clickable { editingMaxHr = true }
-                .testTag(MAX_HEART_RATE_TAG)
-                .padding(horizontal = Spacing.l),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_max_hr), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    state.preferences.maxHeartRate?.let { stringResource(R.string.settings_max_hr_value, it) } ?: stringResource(R.string.settings_max_hr_none),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
-
-        // Session 20A: follow mode's alerts.
-        OffRouteRow(state.preferences.offRoute, onClick = { editingOffRoute = true })
-        NavigationSettingsRows(state.preferences.navigation, onChange = onNavigation)
-        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
-
-        SectionHeader(stringResource(R.string.settings_theme))
-        Column(Modifier.selectableGroup()) {
-            OptionRow(stringResource(R.string.settings_theme_system), state.preferences.themeMode == ThemeMode.SYSTEM) {
-                onThemeMode(ThemeMode.SYSTEM)
-            }
-            OptionRow(stringResource(R.string.settings_theme_light), state.preferences.themeMode == ThemeMode.LIGHT) {
-                onThemeMode(ThemeMode.LIGHT)
-            }
-            OptionRow(stringResource(R.string.settings_theme_dark), state.preferences.themeMode == ThemeMode.DARK) {
-                onThemeMode(ThemeMode.DARK)
-            }
-        }
-        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = TouchTarget.large)
-                .toggleable(value = state.preferences.highContrast, role = Role.Switch, onValueChange = onHighContrast)
-                .padding(horizontal = Spacing.l),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_high_contrast), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    stringResource(R.string.settings_high_contrast_summary),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = state.preferences.highContrast, onCheckedChange = null)
-        }
-        HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
-
-        SectionHeader(stringResource(R.string.profile_accounts))
-        // Session 22: trip plan, check-in and the live track.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = TouchTarget.large)
-                .clickable(onClick = onTripPlan)
-                .testTag(TRIP_PLAN_ROW_TAG)
-                .padding(horizontal = Spacing.l),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.trip_plan_row_title), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    stringResource(R.string.trip_plan_row_summary),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = TouchTarget.large)
-                .clickable(onClick = onConnectedApps)
-                .testTag(CONNECTED_APPS_ROW_TAG)
-                .padding(horizontal = Spacing.l),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.connected_apps_title), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    stringResource(R.string.connected_apps_summary),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                StatTile(stringResource(R.string.profile_climb), units.elevation(totals.climbMeters), Modifier.weight(1f))
+                val hours = totals.movingMillis / 3_600_000.0
+                StatTile(
+                    stringResource(R.string.profile_hours),
+                    Measurement(if (hours < 10) "%.1f".format(hours) else hours.roundToInt().toString(), stringResource(R.string.profile_hours_unit)),
+                    Modifier.weight(1f),
                 )
             }
         }
     }
-    if (editingWeight) {
-        WeightDialog(
-            kg = state.preferences.bodyWeightKg,
-            imperial = state.preferences.unitSystem == UnitSystem.IMPERIAL,
-            onSave = onBodyWeight,
-            onDismiss = { editingWeight = false },
-        )
-    }
-    if (editingOffRoute) {
-        OffRouteDialog(state.preferences.offRoute, onSave = onOffRoute, onDismiss = { editingOffRoute = false })
-    }
-    if (editingMaxHr) {
-        MaxHeartRateDialog(
-            bpm = state.preferences.maxHeartRate,
-            age = state.preferences.bodyStats.age(java.time.Year.now().value),
-            onSave = onMaxHeartRate,
-            onDismiss = { editingMaxHr = false },
-        )
+}
+
+/** A row that opens something: an icon, a title and a line about it (Session 23C4's look for lists). */
+@Composable
+internal fun LinkRow(icon: Int, title: String, summary: String?, onClick: () -> Unit, tag: String? = null) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = TouchTarget.large)
+            .clickable(onClick = onClick)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -323,7 +166,7 @@ const val CONNECTED_APPS_ROW_TAG = "profile:connected-apps"
 const val TRIP_PLAN_ROW_TAG = "profile:trip-plan"
 
 @Composable
-private fun SectionHeader(text: String) {
+internal fun SectionHeader(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleMedium,
@@ -336,7 +179,7 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun OptionRow(label: String, selected: Boolean, detail: String? = null, tag: String? = null, onClick: () -> Unit) {
+internal fun OptionRow(label: String, selected: Boolean, detail: String? = null, tag: String? = null, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -358,11 +201,11 @@ private fun OptionRow(label: String, selected: Boolean, detail: String? = null, 
 const val COORDINATE_FORMAT_TAG = "profile:coordinates"
 const val BODY_WEIGHT_TAG = "profile:weight"
 const val MAX_HEART_RATE_TAG = "profile:max-hr"
-private const val KG_PER_LB = 0.45359237
+internal const val KG_PER_LB = 0.45359237
 
 /** Body weight in the user's units; blank clears it. */
 @Composable
-private fun WeightDialog(kg: Double?, imperial: Boolean, onSave: (Double?) -> Unit, onDismiss: () -> Unit) {
+internal fun WeightDialog(kg: Double?, imperial: Boolean, onSave: (Double?) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(kg?.let { (if (imperial) Math.round(it / KG_PER_LB) else Math.round(it)).toString() }.orEmpty()) }
     val value = text.trim().replace(',', '.').toDoubleOrNull()
     val valid = text.isBlank() || (value != null && value in (if (imperial) 50.0..700.0 else 20.0..320.0))
@@ -394,7 +237,7 @@ private fun WeightDialog(kg: Double?, imperial: Boolean, onSave: (Double?) -> Un
 
 /** Maximum heart rate, for zones; blank clears it. */
 @Composable
-private fun MaxHeartRateDialog(bpm: Int?, age: Int?, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
+internal fun MaxHeartRateDialog(bpm: Int?, age: Int?, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(bpm?.toString().orEmpty()) }
     val value = text.trim().toIntOrNull()
     val valid = text.isBlank() || (value != null && value in 100..230)
@@ -431,4 +274,4 @@ private fun MaxHeartRateDialog(bpm: Int?, age: Int?, onSave: (Int?) -> Unit, onD
 }
 
 /** Boulder's Chautauqua trailhead, to show what each format looks like. */
-private val COORDINATE_EXAMPLE = GeoPoint(39.99862, -105.28156)
+internal val COORDINATE_EXAMPLE = GeoPoint(39.99862, -105.28156)

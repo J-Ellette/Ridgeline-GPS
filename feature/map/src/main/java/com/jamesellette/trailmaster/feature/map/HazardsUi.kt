@@ -79,6 +79,7 @@ import java.time.Instant
 
 const val HERE_SHEET_TAG = "map:here"
 const val HERE_REPORT_TAG = "map:here-report"
+const val HERE_COORDINATES_TAG = "map:here-coordinates"
 const val HAZARD_FORM_TAG = "hazard:form"
 const val HAZARD_SEND_TAG = "hazard:send"
 const val HAZARD_SHEET_TAG = "hazard:sheet"
@@ -114,15 +115,18 @@ private fun lastsLabel(d: Duration): String = when (val days = d.toDays()) {
     else -> stringResource(R.string.hazard_lasts_days, days)
 }
 
-/** A long-press on the map (Session 23): plan a hike from the spot, or report a hazard there. */
+/** A long-press on the map (Session 23): plan a hike from the spot, report a hazard there, or (23C4) see its coordinates. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun HereSheet(onDismiss: () -> Unit, onGenerateHike: () -> Unit, onReportHazard: () -> Unit) {
+internal fun HereSheet(onDismiss: () -> Unit, onGenerateHike: () -> Unit, onReportHazard: () -> Unit, onCoordinates: () -> Unit = {}) {
     TrailMasterBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         BottomSheetBody(title = stringResource(R.string.here_title), modifier = Modifier.testTag(HERE_SHEET_TAG)) {
             FilledTonalButton(onClick = onGenerateHike, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.basemap_path_hike)) }
             OutlinedButton(onClick = onReportHazard, modifier = Modifier.fillMaxWidth().testTag(HERE_REPORT_TAG)) {
                 Text(stringResource(R.string.hazard_report_here))
+            }
+            OutlinedButton(onClick = onCoordinates, modifier = Modifier.fillMaxWidth().testTag(HERE_COORDINATES_TAG)) {
+                Text(stringResource(R.string.here_coordinates))
             }
         }
     }

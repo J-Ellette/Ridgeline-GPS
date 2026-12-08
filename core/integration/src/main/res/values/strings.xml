@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="integration_test_name">Test service</string>
-    <string name="integration_test_description">A pretend service for trying connected apps (debug builds only). Each sync brings in a sample hike.</string>
-    <string name="integration_test_consent">Ridgeline GPS will bring today\'s sample hike from the test service into your recordings. Nothing leaves your phone.</string>
     <!-- Health Connect (Session 19A) -->
     <string name="health_connect_name">Health Connect</string>
     <string name="health_connect_description">Your hikes in Samsung Health, Fitbit and other fitness apps, and your watch\'s heart rate and steps on your hikes</string>

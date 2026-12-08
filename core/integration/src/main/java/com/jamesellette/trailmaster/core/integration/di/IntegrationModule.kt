@@ -10,7 +10,6 @@ import com.jamesellette.trailmaster.core.integration.IntegrationProvider
 import com.jamesellette.trailmaster.core.integration.KeystoreSecretBox
 import com.jamesellette.trailmaster.core.integration.SecretBox
 import com.jamesellette.trailmaster.core.integration.SyncScheduler
-import com.jamesellette.trailmaster.core.integration.TestServiceProvider
 import com.jamesellette.trailmaster.core.integration.WorkManagerSyncScheduler
 import dagger.Binds
 import dagger.Module
@@ -22,17 +21,13 @@ import dagger.multibindings.Multibinds
 
 /**
  * Connected apps. Each provider is added to the set here; [com.jamesellette.trailmaster.core.integration.Providers]
- * keeps out of release builds any whose terms haven't been checked, and the debug-only test service.
+ * keeps out of release builds any whose terms haven't been checked, and any marked debug-only.
  */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class IntegrationModule {
     @Multibinds
     abstract fun providers(): Set<IntegrationProvider>
-
-    @Binds
-    @IntoSet
-    abstract fun testService(provider: TestServiceProvider): IntegrationProvider
 
     // Session 19A: Health Connect imports, and sending each finished hike there.
     @Binds

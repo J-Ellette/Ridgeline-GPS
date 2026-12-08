@@ -172,9 +172,9 @@ class IntegrationManagerTest {
     fun releaseBuildsOfferOnlyProvidersWithCheckedTerms() {
         val checked = FakeProvider("checked", TermsCheck("https://example.com/terms", LocalDate.of(2026, 12, 3), "Allowed"))
         val unchecked = FakeProvider("unchecked", null)
-        val debug = TestServiceProvider(clock)
+        val debug = FakeProvider("debug-only", null, debugOnly = true)
         assertEquals(listOf("checked"), Providers.shippable(listOf(unchecked, checked, debug), debugBuild = false).map { it.id })
-        assertEquals(listOf("checked", "test-service"), Providers.shippable(listOf(unchecked, checked, debug), debugBuild = true).map { it.id })
+        assertEquals(listOf("checked", "debug-only"), Providers.shippable(listOf(unchecked, checked, debug), debugBuild = true).map { it.id })
     }
 
     @Test
@@ -303,6 +303,7 @@ class IntegrationManagerTest {
     private class FakeProvider(
         override val id: String = "fake",
         override val termsCheck: TermsCheck? = TermsCheck("https://example.com/terms", LocalDate.of(2026, 12, 3), "Test"),
+        override val debugOnly: Boolean = false,
     ) : IntegrationProvider {
         override val name = 0
         override val description = 0

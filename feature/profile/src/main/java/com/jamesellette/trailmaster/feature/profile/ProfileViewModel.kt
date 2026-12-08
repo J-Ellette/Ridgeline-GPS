@@ -10,7 +10,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
-import com.jamesellette.trailmaster.core.model.RecordingStatus
+import com.jamesellette.trailmaster.core.model.ExplorePanel
+import com.jamesellette.trailmaster.core.model.HikeStat
+import com.jamesellette.trailmaster.core.model.HikeTotals
 import com.jamesellette.trailmaster.core.model.ThemeMode
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import com.jamesellette.trailmaster.core.model.UserPreferences
@@ -23,8 +25,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class ProfileUiState(
-    val finishedHikes: Int = 0,
-    val totalDistanceMeters: Double = 0.0,
+    /** Session 23C4: this year's hikes and all of them. */
+    val thisYear: HikeTotals = HikeTotals(),
+    val allTime: HikeTotals = HikeTotals(),
+    val year: Int = java.time.Year.now().value,
     val preferences: UserPreferences = UserPreferences(),
 )
 
@@ -39,10 +43,11 @@ class ProfileViewModel @Inject constructor(
         recordingRepository.observeRecordings(),
         preferencesRepository.preferences,
     ) { recordings, preferences ->
-        val finished = recordings.filter { it.status == RecordingStatus.FINISHED }
+        val year = java.time.Year.now().value
         ProfileUiState(
-            finishedHikes = finished.size,
-            totalDistanceMeters = finished.sumOf { it.distanceMeters },
+            thisYear = HikeTotals.of(recordings, year),
+            allTime = HikeTotals.of(recordings),
+            year = year,
             preferences = preferences,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileUiState())
@@ -88,6 +93,16 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun setMaxHeartRate(bpm: Int?) = bodyStat { preferencesRepository.setMaxHeartRate(bpm) }
+
+    /** The hiking screen's Peek stats (Session 23C2), also chosen in Settings > Customize (23C4). */
+    fun togglePeekStat(stat: HikeStat) {
+        viewModelScope.launch { preferencesRepository.setPeekStats(HikeStat.toggle(uiState.value.preferences.peekStats, stat)) }
+    }
+
+    /** Brings back every Explore panel slid away to a tab (Session 23C3). */
+    fun showAllPanels() {
+        viewModelScope.launch { ExplorePanel.entries.forEach { preferencesRepository.setPanelHidden(it, false) } }
+    }
 
     fun setNorthReference(north: com.jamesellette.trailmaster.core.model.NorthReference) {
         viewModelScope.launch { preferencesRepository.setNorthReference(north) }

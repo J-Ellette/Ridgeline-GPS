@@ -70,6 +70,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 23C1. Start hike and readiness fixes | ✅ Done (Dec 7, 2026), checked on the owner's phone | Start hike always opens the Record screen (after Stop and save it used to land back on the saved hike, recording out of sight). While a hike records, the button reads "Hike in progress, open it". The readiness check reads the saved trail list without the network and gives up after 6 seconds with a note. A recording with fewer than 2 GPS points shows a note instead of a greyed-out Start hike and an endless spinner. APK: `dist\session-23c1-debug.apk`. |
 | 23C2. Map-first hiking screen | ✅ Done (Dec 7, 2026), checked on the owner's phone | While recording or following, the map sits above a stats sheet dragged, flicked or tapped between Map only (time, distance and a one-line cue), Peek (status, the next cue, 4 chosen stats, Pause and Stop) and Full (everything, plus choosing Peek's stats). The height and the stats are kept between hikes; TalkBack can move the sheet. APK: `dist\session-23c2-debug.apk`. |
 | 23C3. Explore side panels and the zoom slider | ✅ Done (Dec 7, 2026), checked on the owner's phone | The Explore tools (First aid, Historical Hikes, Layers, Flyover) are a see-through panel on the left; it, the place chips and the trail list button each slide almost off the screen to a grip, tapped or dragged back, kept out of the Back gesture and remembered. Center on me stays bottom right. A one-thumb zoom slider on the right edge (push up to zoom in, down to zoom out, springs back; + and -) slides away to the right the same way. APK: `dist\session-23c3-debug.apk`. |
+| 23C4. Profile, Settings and a fuller theme | ✅ Done (Dec 7, 2026), checked on the owner's phone | Profile is now just you: account, this year's and all-time totals, and shortcuts; a gear opens Settings in eight groups (Customize, Your body, Navigation and alerts, Maps and storage, Account, Privacy, Help, About). Tapping your dot, or "Coordinates of this spot" when you press and hold, shows the spot in all four coordinate formats with Copy, the GPS elevation and Share. Test Service is gone from Connected apps. The Map data page credits each source once. Route here and Save a place moved to 23D; one card style app-wide moved to Session 25. APK: `dist\session-23c4-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -2406,25 +2407,29 @@ Any journey that doesn't hold up goes to Version 2 with the reason, and the next
 
 **Goal:** separate the Profile from Settings and give the app a fuller look of its own. HiiKER's screens are inspiration only (owner, Dec 7): use our own layout, icons, wording and colours.
 
-- [ ] **Profile becomes "You":**
+- [x] **The Profile page is the hiker's own** (kept the name "Profile", Dec 7):
   - The hiker's photo, name and home area.
   - Stats for this year and all time: distance, climb, hikes and hours.
-  - Shortcuts to your hikes, saved trails and collections (Session 23D), and later Your map (Session 23G).
-- [ ] **Settings, behind a gear icon on the Profile,** in groups:
-  - **Customize:** units, light, dark or system theme, the default map style, the stats on the hiking screen (Session 23C2) and voice cues.
-  - **Maps and storage:** downloads, space used and Wi-Fi only.
+  - Shortcuts to your hikes and routes, Historical Hikes and trip plans. Saved trails and collections (Session 23D) and Your map (Session 23G) join them when they're built.
+- [x] **Settings, behind a gear icon on the Profile,** in groups:
+  - **Customize:** units, light, dark or system theme, high contrast, the stats on the hiking screen (Session 23C2), coordinates and north. The map style is the one last picked on the map, and voice cues are under Navigation and alerts.
+  - **Your body:** age, sex, height, weight and max heart rate.
+  - **Maps and storage:** downloads (the Offline tab, with the space used) and bringing back the Explore map's hidden panels. Wi-Fi only is chosen per download.
   - **Navigation and alerts.**
   - **Account:** sign-in, connected apps (remove the debug Test Service here) and delete account.
   - **Privacy.**
-  - **Help and feedback.**
-  - **Legal and about.**
-- [ ] **The theme:**
-  - A proper dark mode.
-  - One style for cards and section headers across the app.
-  - An icon on each settings row.
-  - Ridgeline's own earthy palette.
-- [ ] **Your location sheet:** tap your location dot to see your coordinates in several formats (latitude and longitude, degrees-minutes-seconds, UTM and MGRS) and your elevation, with Copy and Share.
-- [ ] **Quick actions:** press and hold the map for a menu with Route here, Save a place, Coordinates and Report a hazard (Session 23).
+  - **Help:** coming from another app, and first aid. Feedback waits for a support address (Session 27).
+  - **About:** the version, where the map credits are, and the copyright. The privacy policy is linked here once it's published (Session 27).
+- [ ] **The theme** (part done):
+  - [x] Dark mode: already there (system, light or dark), now under Customize.
+  - [ ] One style for cards and section headers across the app: the Profile and Settings use it (icon, title, a line about it); the other screens move to it in Session 25.
+  - [x] An icon on each settings row.
+  - [x] Ridgeline's own earthy palette: kept.
+- [x] **Your location sheet:** tap your location dot to see your coordinates in several formats (latitude and longitude, degrees-minutes-seconds, UTM and MGRS) and your elevation, with Copy and Share.
+- [x] **Quick actions:** press and hold the map for a menu with Plan a hike from here, Report a hazard (Session 23) and Coordinates of this spot. Route here and Save a place move to Session 23D: the route editor can't take a destination yet and there's no store for places.
+- [x] **Test Service removed** from Connected apps (owner, Dec 6).
+
+**How it was built (Dec 7):** `ProfileScreen` is the account header, two `TotalsCard`s (this year in the hiker's time zone, and all time, from `core/model/HikeTotals.kt`) and shortcut rows. `SettingsScreen` lists `SettingsGroup`s; each opens its own page (`SettingsRoute(group)`), reusing the old Profile sections. `LinkRow` is the new list row. The Peek stats are chosen in Customize too, through the same preference as the hiking screen. `LocationSheet` shows the four formats with Copy, the GPS elevation for your own position, and Share (the coordinates in your format and a map link); it opens from a tap on your dot or the long-press menu. `TestServiceProvider` and its strings are gone; the debug-only filter is still tested with a fake. The Map data page now credits each source once (Winter shares the Outdoors credit, Snow cover shares NASA GIBS with True colour). APK: `dist\session-23c4-debug.apk`. Checked on the owner's phone (Dec 7).
 
 **Done when:** the Profile shows the hiker's stats and saved things, and every setting is under Settings and nowhere else; dark mode covers every screen; tapping your location dot shows your coordinates in all four formats and copies them; Test Service is gone.
 
@@ -2440,6 +2445,8 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] **Search all your things** (idea, Dec 2): one search across saved routes, saved trails and lists, imported GPX files, places and recordings
 - [ ] **Saved trails screen** (added Dec 2): Wishlist and Done (saved since 12A) listed on the Profile tab, with sorting and a map of them
 - [ ] **Collections** (owner, Dec 6): put routes, trails, recordings and places in named collections ("Colorado 2027", "AT thru-hike prep", "Oklahoma trails", "Weekend trips"). One item can be in several collections. Each collection has a list, a map of everything in it, its totals, and download-for-offline. Collections are searchable and exportable (a zip of GPX files). Power users collect hundreds of routes, so lists need sorting, filters and select-many.
+
+- [ ] **Route here and Save a place** (moved from Session 23C4): two more actions in the map's press-and-hold menu. Route here opens the route editor from your position to the spot; Save a place keeps the spot, with a name, among your saved things.
 
 **Done when:** a recording exports as GPX and becomes a route; a saved trail is found by one search; a collection of routes shows on one map and downloads for offline.
 
@@ -2547,6 +2554,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] **Offline maps update themselves** (idea, Dec 2): downloaded map areas, trail files and routing data refresh automatically when a new monthly build is out (on Wi-Fi and charging by default, with a setting), instead of a reminder
 - [ ] Proper POI icons for the Outdoors map (deferred from 9B), replacing the font shapes
 - [ ] ~~**One-thumb zoom slider** (requested Dec 2)~~: moved to Session 23C3, with the Explore side panels that make room for it
+- [ ] **One style for cards and section headers** (moved from Session 23C4): the other screens move to the Profile and Settings look (an icon, a title and a line about it on each row).
 - [ ] **Red-light night mode** (added Dec 2): a red-on-black theme and map style that keeps night vision for pre-dawn starts and camp
 
 **Delivers:** a tuned app.

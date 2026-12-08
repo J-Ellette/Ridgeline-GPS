@@ -573,6 +573,13 @@
     <string name="poi_rescue_base">Search and rescue</string>
     <string name="map_first_aid">First aid</string>
     <string name="map_historic">Historical Hikes and Treks</string>
+    <string name="here_coordinates">Coordinates of this spot</string>
+    <string name="location_mine">Your location</string>
+    <string name="location_spot">This spot</string>
+    <string name="location_copy">Copy</string>
+    <string name="location_elevation">Elevation</string>
+    <string name="location_elevation_gps">%1$s (from the GPS)</string>
+    <string name="location_share">Share</string>
     <string name="map_tools_show">Show tools</string>
     <string name="map_tools_hide">Hide tools</string>
     <string name="map_places_show">Show place filters</string>

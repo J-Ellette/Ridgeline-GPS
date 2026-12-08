@@ -346,6 +346,7 @@ fun ExploreScreen(
     val hazardsInView by hazards.inView.collectAsStateWithLifecycle()
     LaunchedEffect(hazardsInView, style) { if (style != null) controller.setHazardsGeoJson(hazardsGeoJson(hazardsInView)) }
     var here by remember { mutableStateOf<GeoPoint?>(null) }
+    var spot by remember { mutableStateOf<Spot?>(null) }
     var reportAt by remember { mutableStateOf<GeoPoint?>(null) }
     var tappedHazard by remember { mutableStateOf<String?>(null) }
 
@@ -361,6 +362,15 @@ fun ExploreScreen(
             },
             compassTopMarginPx = compassTop,
             onTap = { point ->
+                // Session 23C4: a tap on the hiker's own dot shows where they are.
+                controller.userFix()?.let { fix ->
+                    controller.screenPoint(fix.point)?.let { dot ->
+                        if (kotlin.math.hypot((dot.x - point.x).toDouble(), (dot.y - point.y).toDouble()) <= tapSlop * 2) {
+                            spot = fix
+                            return@TrailMap true
+                        }
+                    }
+                }
                 controller.hazardAt(point, tapSlop)?.let { id ->
                     tappedHazard = id
                     return@TrailMap true
@@ -666,8 +676,13 @@ fun ExploreScreen(
                 here = null
                 reportAt = at
             },
+            onCoordinates = {
+                here = null
+                spot = Spot(at)
+            },
         )
     }
+    spot?.let { s -> LocationSheet(s, onDismiss = { spot = null }) }
     reportAt?.let { at -> HazardReportSheet(at, onDismiss = { reportAt = null }, viewModel = hazards) }
     tappedHazard?.let { id -> HazardSheet(id, onDismiss = { tappedHazard = null }, viewModel = hazards) }
     basemapPath?.let { tapped ->
@@ -863,7 +878,8 @@ private fun AttributionSheet(onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     TrailMasterBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         BottomSheetBody(title = stringResource(R.string.map_attribution_title), modifier = Modifier.verticalScroll(rememberScrollState())) {
-            MapLayers.all.forEach { layer ->
+            // Layers that share a source (Outdoors and Winter, the two NASA GIBS layers) are credited once.
+            MapLayers.all.distinctBy { if (it.isUserMap) it.id else it.ui.creditTitle to it.ui.creditBody }.forEach { layer ->
                 if (layer.isUserMap) {
                     AttributionEntry(layer.userName.orEmpty(), stringResource(R.string.attribution_user_map_body, layer.attribution))
                     return@forEach

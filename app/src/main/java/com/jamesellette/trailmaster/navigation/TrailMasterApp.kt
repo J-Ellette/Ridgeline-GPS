@@ -261,9 +261,26 @@ fun TrailMasterApp(
             }
             composable<ProfileRoute> {
                 ProfileScreen(
+                    onSettings = { navController.navigate(SettingsRoute()) },
+                    onAccount = { navController.navigate(AccountRoute) },
+                    onYourHikes = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == PlanRoute }) },
+                    onHistoric = { navController.navigate(HistoricRoute) },
+                    onTripPlan = { navController.navigate(TripPlanRoute) },
+                )
+            }
+            // Session 23C4: every setting, in groups, behind the Profile's gear icon.
+            composable<SettingsRoute> { entry ->
+                val route = entry.toRoute<SettingsRoute>()
+                com.jamesellette.trailmaster.feature.profile.SettingsScreen(
+                    group = com.jamesellette.trailmaster.feature.profile.SettingsGroup.of(route.group),
+                    onBack = { navController.popBackStack() },
+                    onOpenGroup = { g -> navController.navigate(SettingsRoute(g.name)) },
+                    onAccount = { navController.navigate(AccountRoute) },
                     onConnectedApps = { navController.navigate(ConnectedAppsRoute) },
                     onTripPlan = { navController.navigate(TripPlanRoute) },
-                    onAccount = { navController.navigate(AccountRoute) },
+                    onDownloads = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == OfflineRoute }) },
+                    onSwitchingGuide = { navController.navigate(SwitchingGuideRoute) },
+                    onFirstAid = { navController.navigate(FirstAidRoute) },
                 )
             }
             composable<ConnectedAppsRoute> { ConnectedAppsScreen(onBack = { navController.popBackStack() }) }
