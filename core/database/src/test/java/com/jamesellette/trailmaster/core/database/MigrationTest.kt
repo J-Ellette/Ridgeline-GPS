@@ -324,4 +324,19 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun version19To20_keepsCollectionsAndAddsSyncIds() {
+        helper.createDatabase(19).use { db ->
+            db.execSQL("INSERT INTO collections (id, name, created_at, updated_at) VALUES (1, 'Colorado 2027', 0, 0)")
+        }
+        helper.runMigrationsAndValidate(20).use { db ->
+            db.execSQL("INSERT INTO sync_ids (kind, local_id, uid, synced_fingerprint, server_updated) VALUES ('COLLECTION', '1', 'abc', NULL, NULL)")
+            db.prepare("SELECT (SELECT name FROM collections WHERE id = 1), (SELECT uid FROM sync_ids WHERE kind = 'COLLECTION' AND local_id = '1')").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("Colorado 2027", c.getText(0))
+                assertEquals("abc", c.getText(1))
+            }
+        }
+    }
 }

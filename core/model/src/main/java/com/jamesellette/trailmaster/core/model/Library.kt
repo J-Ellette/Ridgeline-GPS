@@ -9,8 +9,18 @@ package com.jamesellette.trailmaster.core.model
 import java.text.Normalizer
 import java.time.Instant
 
-/** The kinds of things a hiker keeps (Session 23D): what search finds and what collections hold. */
-enum class ItemKind { ROUTE, RECORDING, PLACE, TRAIL }
+/**
+ * The kinds of things a hiker keeps (Session 23D): what search finds and what collections hold. A collection
+ * itself is kept too (Session 23E: backup and sync) but is never inside one.
+ */
+enum class ItemKind {
+    ROUTE, RECORDING, PLACE, TRAIL, COLLECTION;
+
+    companion object {
+        /** What a collection can hold. */
+        val COLLECTABLE = listOf(ROUTE, RECORDING, PLACE, TRAIL)
+    }
+}
 
 /** One kept thing: a route, recording or place by its number, or a trail by its ID. */
 data class ItemRef(val kind: ItemKind, val id: String) {

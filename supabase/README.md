@@ -14,7 +14,8 @@ What's here:
 | `migrations/20261206000200_profiles.sql` | Session 22B: profiles (name, bio, picture), opt-in body stats, the private `avatars` bucket and its per-user folder rules |
 | `migrations/20261206000300_trail_names.sql` | Session 22C: hikers' trail name suggestions (own rows only, 20 a day), the private `name-photos` bucket for sign photos |
 | `migrations/20261206000400_hazards.sql` | Session 23: hazard reports (public through `hazards_in_area`, never showing who), votes, flags (3 hide a report), 15 a day, the public `hazard-photos` bucket, `storage_trash` for photos of deleted reports, a daily purge |
-| `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs |
+| `migrations/20261208000100_sync_items.sql` | Session 23E: routes, recordings, places, saved trails and collections kept with the account (own rows only; deletions kept as tombstones; the database stamps `updated_at`) |
+| `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs; also called by the web page at `share.ridgelinegps.com/delete-account` |
 | `functions/_shared/alert_email.mjs` | The email text; tested with `node --test supabase/functions/_shared` |
 
 **Secrets never go in this repo or to Claude.** The service-role key, database password, Google client
@@ -168,6 +169,28 @@ group by h.id order by h.flags desc, h.reported_at desc;
 A photo is at `https://<project>.supabase.co/storage/v1/object/public/hazard-photos/<photo_path>`. To put a
 wrongly hidden report back: `update public.hazards set hidden = false where id = '<id>';`. To remove one for
 good: `delete from public.hazards where id = '<id>';` (its photo is removed within 5 minutes).
+
+## Session 23E update (sync and the deletion web page)
+
+From the repo root, once (owner's approval):
+
+```sh
+npx supabase db push --remote
+npx supabase functions deploy delete-account --no-verify-jwt --use-api
+cd tools/share-worker && npx wrangler deploy
+```
+
+The first adds `sync_items`, which the app's "Sync with my account" switch (Settings → Backup and sync) reads
+and writes; until it's pushed, syncing shows an error and nothing else is affected. The second lets the
+deletion web page call `delete-account` from a browser (CORS) and mentions the synced things it removes. The
+third serves the page at `https://share.ridgelinegps.com/delete-account`; that's the URL to give in the Play
+Console's data deletion question.
+
+The page signs in with an email code and never creates an account, so **Auth → Providers → Email** must stay
+on (it is: the app uses it). The email template must show the code (`{{ .Token }}`), as it does for the app.
+
+To see how much someone has synced (SQL editor): `select kind, count(*), sum(octet_length(payload::text))
+from public.sync_items where user_id = '<id>' group by kind;`
 
 ## Checking it works
 

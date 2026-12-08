@@ -51,7 +51,7 @@
     <string name="settings_account_row">Your account</string>
     <string name="settings_account_row_summary">Sign in or out, your name and photo, and deleting your account</string>
     <string name="settings_privacy_phone">Your hikes, routes, saved trails, downloaded maps, body stats and settings are kept in the app\'s own storage on this phone.</string>
-    <string name="settings_privacy_shared">Your own things leave the phone only when you choose: a hike sent to an app you connect, body stats you back up to your account, a trip plan or live track you share, or a hazard report or trail name you send.</string>
+    <string name="settings_privacy_shared">Your own things leave the phone only when you choose: a backup you make, routes and hikes you sync to your account, a hike sent to an app you connect, body stats you back up to your account, a trip plan or live track you share, or a hazard report or trail name you send.</string>
     <string name="settings_privacy_services">To fetch maps, weather and conditions, the app asks those services about the area on the map, without your name or account.</string>
     <string name="settings_privacy_delete">You can delete your account, and what it holds, under Account.</string>
     <string name="settings_switching">Coming from another app</string>
@@ -194,4 +194,84 @@
     <string name="body_height_cm">%1$d cm</string>
     <string name="body_why">Optional. Kept on this phone; copied to your account only if you turn on \"Back up my body stats\" under Account and profile. Your birth year suggests a max heart rate.</string>
     <string name="settings_max_hr_guide">Use 220 minus your age: %1$d</string>
+    <!-- Session 23E: backup and sync. -->
+    <string name="settings_backup">Backup and sync</string>
+    <string name="settings_backup_summary">A backup you keep, and your things on every phone you sign in to</string>
+    <string name="backup_section">Backup</string>
+    <string name="backup_intro">A backup is one file with your routes, hikes, places, saved trails and collections. Keep it on this phone, on a computer, or in Google Drive, Dropbox, OneDrive or any storage app on this phone. It goes straight there, not through us.</string>
+    <string name="backup_folder">Backup folder: %1$s</string>
+    <string name="backup_no_folder">No backup folder yet. Choose one, such as a folder in Google Drive.</string>
+    <string name="backup_last">Last backup: %1$s</string>
+    <string name="backup_last_failed">The backup on %1$s didn\'t work: %2$s</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_choose_folder">Choose a folder</string>
+    <string name="backup_change_folder">Change folder</string>
+    <string name="backup_to_file">Save a backup file</string>
+    <string name="backup_automatic">Automatic backup to the folder</string>
+    <string name="backup_every_off">Off</string>
+    <string name="backup_every_daily">Daily</string>
+    <string name="backup_every_weekly">Weekly</string>
+    <plurals name="backup_keeps">
+        <item quantity="one">The folder keeps the newest backup and deletes older ones.</item>
+        <item quantity="other">The folder keeps the newest %d backups and deletes older ones. Other files there are left alone.</item>
+    </plurals>
+    <string name="backup_restore">Restore from a backup</string>
+    <string name="backup_contents">A backup holds your routes (with their days and waypoints), finished hikes (with their tracks, markers, heart rate, steps and calories), places, Wishlist and Done trails, and collections. It doesn\'t hold settings, offline maps, downloaded trail files, maps you added, body stats or sign-ins: those come back by downloading or signing in again.</string>
+    <string name="backup_restore_rules">Restoring adds what isn\'t on this phone and never deletes or changes what is. Saved trails and collections that are already here get what the backup adds to them. Restoring the same backup again adds nothing.</string>
+    <string name="backup_done_title">Backed up</string>
+    <string name="backup_done_empty">There was nothing to back up yet.</string>
+    <string name="backup_failed_title">That didn\'t work</string>
+    <string name="backup_failed_body">Try again, or choose another folder.</string>
+    <string name="backup_ok">OK</string>
+    <plurals name="backup_routes">
+        <item quantity="one">%d route</item>
+        <item quantity="other">%d routes</item>
+    </plurals>
+    <plurals name="backup_hikes">
+        <item quantity="one">%d hike</item>
+        <item quantity="other">%d hikes</item>
+    </plurals>
+    <plurals name="backup_places">
+        <item quantity="one">%d place</item>
+        <item quantity="other">%d places</item>
+    </plurals>
+    <plurals name="backup_trails">
+        <item quantity="one">%d saved trail</item>
+        <item quantity="other">%d saved trails</item>
+    </plurals>
+    <plurals name="backup_collections">
+        <item quantity="one">%d collection</item>
+        <item quantity="other">%d collections</item>
+    </plurals>
+    <string name="restore_title">Restore this backup?</string>
+    <string name="restore_made">Made %1$s.</string>
+    <string name="restore_empty">The backup is empty.</string>
+    <string name="restore_explain">What\'s already on this phone stays as it is; only what\'s missing is added.</string>
+    <string name="restore_go">Restore</string>
+    <string name="restore_cancel">Cancel</string>
+    <string name="restore_done_title">Restored</string>
+    <string name="restore_nothing_new">Everything in the backup was already here.</string>
+    <plurals name="restore_merged">
+        <item quantity="one">%d saved trail or collection got what the backup added to it.</item>
+        <item quantity="other">%d saved trails and collections got what the backup added to them.</item>
+    </plurals>
+    <plurals name="restore_already_here">
+        <item quantity="one">%d thing was already here and was left as it is.</item>
+        <item quantity="other">%d things were already here and were left as they are.</item>
+    </plurals>
+    <string name="sync_section">Sync with your account</string>
+    <string name="sync_intro">With sync on, your routes, finished hikes, places, saved trails and collections are kept with your account and appear on every phone you sign in to. They\'re stored with Supabase, our database provider, and only your account can read them. Body stats and settings aren\'t synced here.</string>
+    <string name="sync_sign_in">Sign in to sync</string>
+    <string name="sync_switch">Keep my things on my account</string>
+    <string name="sync_running">Syncing…</string>
+    <string name="sync_last">Last synced %1$s: %2$d in, %3$d out</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_delete">Delete my synced things from my account</string>
+    <string name="sync_delete_title">Delete your synced things?</string>
+    <string name="sync_delete_body">This deletes the copies of your routes, hikes, places, saved trails and collections kept with your account, and turns sync off. What\'s on this phone stays. Other phones keep what they have but stop getting changes.</string>
+    <string name="sync_delete_go">Delete</string>
+    <string name="sync_error_offline">Couldn\'t sync: no connection. It tries again when there is one.</string>
+    <string name="sync_error_signed_out">Couldn\'t sync: sign in again under Account.</string>
+    <string name="sync_error_server">Couldn\'t sync just now. It tries again later.</string>
 </resources>
+

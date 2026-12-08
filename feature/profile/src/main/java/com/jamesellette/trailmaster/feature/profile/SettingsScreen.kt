@@ -67,6 +67,7 @@ enum class SettingsGroup(val title: Int, val summary: Int, val icon: Int) {
     BODY(R.string.body_section, R.string.settings_body_summary, R.drawable.ic_heart),
     NAVIGATION(R.string.settings_navigation, R.string.settings_navigation_summary, R.drawable.ic_navigation),
     MAPS(R.string.settings_maps, R.string.settings_maps_summary, R.drawable.ic_map),
+    BACKUP(R.string.settings_backup, R.string.settings_backup_summary, R.drawable.ic_backup),
     ACCOUNT(R.string.settings_account, R.string.settings_account_summary, R.drawable.ic_account),
     PRIVACY(R.string.settings_privacy, R.string.settings_privacy_summary, R.drawable.ic_lock),
     HELP(R.string.settings_help, R.string.settings_help_summary, R.drawable.ic_help),
@@ -134,6 +135,7 @@ fun SettingsScreen(
                         Text(stringResource(R.string.settings_panels_show))
                     }
                 }
+                SettingsGroup.BACKUP -> BackupSettings(onAccount = onAccount)
                 SettingsGroup.ACCOUNT -> {
                     LinkRow(R.drawable.ic_account, stringResource(R.string.settings_account_row), stringResource(R.string.settings_account_row_summary), onAccount)
                     LinkRow(R.drawable.ic_link, stringResource(R.string.connected_apps_title), stringResource(R.string.connected_apps_summary), onConnectedApps, tag = CONNECTED_APPS_ROW_TAG)

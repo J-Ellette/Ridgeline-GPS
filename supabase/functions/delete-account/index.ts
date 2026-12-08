@@ -1,10 +1,12 @@
 // Deletes the signed-in user's account and everything tied to it. Trip plans, positions, queued emails, the
-// Pro record, the profile, synced body stats, trail name suggestions and hazard reports cascade from
-// auth.users; the profile picture and photos of trail signs and hazards are storage objects, so they're
-// removed first (Supabase won't delete a user who still owns objects). Called from the app's Account screen
-// with the user's own access token; Google Play requires in-app account deletion.
+// Pro record, the profile, synced body stats, synced routes, recordings, places, saved trails and
+// collections (sync_items), trail name suggestions and hazard reports cascade from auth.users; the profile
+// picture and photos of trail signs and hazards are storage objects, so they're removed first (Supabase won't
+// delete a user who still owns objects). Called with the user's own access token from the app's Account
+// screen and from the deletion web page at share.ridgelinegps.com/delete-account (Google Play requires both).
 //
 // Deployed with --no-verify-jwt: the token is checked here, by asking Supabase Auth who it belongs to.
+// CORS: the web page calls from the browser. Without a valid token a call does nothing, so any origin may ask.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -40,24 +42,34 @@ async function deleteFolder(bucket: string, userId: string): Promise<boolean> {
   return removed.ok;
 }
 
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Max-Age": "600",
+};
+
+const reply = (body: string | null, status: number) => new Response(body, { status, headers: CORS });
+
 Deno.serve(async (request) => {
-  if (request.method !== "POST") return new Response("POST only", { status: 405 });
+  if (request.method === "OPTIONS") return reply(null, 204);
+  if (request.method !== "POST") return reply("POST only", 405);
   const authorization = request.headers.get("Authorization") ?? "";
-  if (!authorization.startsWith("Bearer ")) return new Response("Sign in first", { status: 401 });
+  if (!authorization.startsWith("Bearer ")) return reply("Sign in first", 401);
 
   const who = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SERVICE_KEY, Authorization: authorization },
   });
-  if (!who.ok) return new Response("Sign in again", { status: 401 });
+  if (!who.ok) return reply("Sign in again", 401);
   const user = await who.json() as { id?: string };
-  if (!user.id) return new Response("Sign in again", { status: 401 });
+  if (!user.id) return reply("Sign in again", 401);
 
-  if (!await deletePictures(user.id)) return new Response("Couldn't delete the account", { status: 502 });
+  if (!await deletePictures(user.id)) return reply("Couldn't delete the account", 502);
 
   const deleted = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${user.id}`, { method: "DELETE", headers: ADMIN });
   if (!deleted.ok) {
     console.error(`Deleting ${user.id}: HTTP ${deleted.status} ${await deleted.text()}`);
-    return new Response("Couldn't delete the account", { status: 502 });
+    return reply("Couldn't delete the account", 502);
   }
-  return new Response(null, { status: 204 });
+  return reply(null, 204);
 });

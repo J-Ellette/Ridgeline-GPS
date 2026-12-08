@@ -141,6 +141,7 @@ internal class RoomCollectionsRepository @Inject constructor(
                 }
                 ItemKind.TRAIL -> trails.observeTrail(ref.id).first()?.let { t -> lines += t.geometry; lines += t.branches }
                 ItemKind.PLACE -> ref.id.toLongOrNull()?.let { id -> library.observePlaces().first().firstOrNull { it.id == id } }?.let { points += it.point }
+                ItemKind.COLLECTION -> Unit
             }
         }
         return MapContents(lines.filter { it.size >= 2 }, points)
@@ -154,6 +155,7 @@ internal class RoomCollectionsRepository @Inject constructor(
                 ItemKind.RECORDING -> ref.id.toLongOrNull()?.let { library.recordingFile(it) }
                 ItemKind.TRAIL -> trails.observeTrail(ref.id).first()?.let { LibraryFiles.trailFile(it) }
                 ItemKind.PLACE -> places[ref.id]?.let { p -> GeoFile(p.name, waypoints = listOf(FileWaypoint(p.name, p.point, p.description, p.time, p.symbol))) }
+                ItemKind.COLLECTION -> null
             }
         }
     }

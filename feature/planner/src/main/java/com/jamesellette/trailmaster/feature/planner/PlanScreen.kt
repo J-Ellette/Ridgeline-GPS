@@ -174,6 +174,7 @@ fun PlanScreen(
             ItemKind.RECORDING -> id.toLongOrNull()?.let(onOpenRecording)
             ItemKind.TRAIL -> onOpenTrail(id)
             ItemKind.PLACE -> placeShown = placesById[id]
+            ItemKind.COLLECTION -> id.toLongOrNull()?.let(onOpenCollection)
         }
     }
 
@@ -415,6 +416,7 @@ internal fun kindLabel(kind: ItemKind) = when (kind) {
     ItemKind.RECORDING -> R.string.plan_kind_recording
     ItemKind.PLACE -> R.string.plan_kind_place
     ItemKind.TRAIL -> R.string.plan_kind_trail
+    ItemKind.COLLECTION -> R.string.plan_kind_collection
 }
 
 private fun emptyText(kind: ItemKind) = when (kind) {
@@ -422,6 +424,7 @@ private fun emptyText(kind: ItemKind) = when (kind) {
     ItemKind.RECORDING -> R.string.library_empty_recordings
     ItemKind.PLACE -> R.string.library_empty_places
     ItemKind.TRAIL -> R.string.library_empty_trails
+    ItemKind.COLLECTION -> R.string.library_empty_collections
 }
 
 /** The line under a row's name: the numbers that matter for its kind. */
@@ -446,6 +449,7 @@ internal fun detailOf(e: LibraryEntry, recordings: Map<String, Recording>, place
             )
             (listOf(stringResource(R.string.library_route_row, units.distance(e.distanceMeters ?: 0.0).toString(), units.elevation(e.ascentMeters ?: 0.0).toString())) + lists).joinToString(" · ")
         }
+        ItemKind.COLLECTION -> ""
     }
 }
 

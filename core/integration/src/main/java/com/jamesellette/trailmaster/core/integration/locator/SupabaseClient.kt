@@ -137,6 +137,16 @@ class SupabaseClient(private val config: LocatorConfig, private val http: OkHttp
         call(request)
     }
 
+    /** Inserts or updates [rows] by primary key in one request, returning the [returning] columns (Session 23E: sync). */
+    suspend fun upsertRows(accessToken: String, table: String, rows: JSONArray, returning: String): JSONArray {
+        val request = Request.Builder()
+            .url(config.url + "/rest/v1/$table?select=$returning")
+            .header("Prefer", "resolution=merge-duplicates,return=representation")
+            .post(rows.toString().toRequestBody(JSON))
+            .bearer(accessToken)
+        return call(request) as? JSONArray ?: JSONArray()
+    }
+
     /** Deletes the rows a PostgREST filter picks, e.g. "body_stats?user_id=eq.<id>". */
     suspend fun delete(accessToken: String, query: String) {
         call(Request.Builder().url(config.url + "/rest/v1/$query").delete().bearer(accessToken))

@@ -331,6 +331,7 @@ fun CollectionScreen(
                                 ItemKind.RECORDING -> e.ref.id.toLongOrNull()?.let(onOpenRecording)
                                 ItemKind.TRAIL -> onOpenTrail(e.ref.id)
                                 ItemKind.PLACE -> placeShown = places[e.ref.id]
+                                ItemKind.COLLECTION -> Unit
                             }
                         },
                         onLongClick = { selected = selected + e.ref },
@@ -360,4 +361,6 @@ private fun kindCount(kind: ItemKind) = when (kind) {
     ItemKind.RECORDING -> R.plurals.collection_recordings
     ItemKind.PLACE -> R.plurals.collection_places
     ItemKind.TRAIL -> R.plurals.collection_trails
+    // A collection is never inside another.
+    ItemKind.COLLECTION -> R.plurals.collection_routes
 }

@@ -58,7 +58,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 19,
+    version = 20,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
@@ -93,6 +93,8 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         AutoMigration(from = 17, to = 18),
         // Session 23D: collections of routes, recordings, places and trails.
         AutoMigration(from = 18, to = 19),
+        // Session 23E: lasting IDs for backup and sync.
+        AutoMigration(from = 19, to = 20),
     ],
     entities = [
         TrailEntity::class,
@@ -124,6 +126,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         ExportEntity::class,
         com.jamesellette.trailmaster.core.database.entity.CollectionEntity::class,
         com.jamesellette.trailmaster.core.database.entity.CollectionItemEntity::class,
+        com.jamesellette.trailmaster.core.database.entity.SyncIdEntity::class,
     ],
 )
 @TypeConverters(Converters::class)
@@ -142,6 +145,7 @@ abstract class TrailMasterDatabase : RoomDatabase() {
     abstract fun hazardDao(): HazardDao
     abstract fun integrationDao(): IntegrationDao
     abstract fun collectionDao(): com.jamesellette.trailmaster.core.database.dao.CollectionDao
+    abstract fun backupDao(): com.jamesellette.trailmaster.core.database.dao.BackupDao
 
     companion object {
         const val NAME = "trailmaster.db"

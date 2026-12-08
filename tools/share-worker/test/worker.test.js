@@ -57,6 +57,21 @@ test("the page is a fixed shell with strict headers", async () => {
   assert.equal((await get("/p/not-a-token")).status, 404);
 });
 
+test("the deletion page talks only to Supabase, and never fetches anything itself", async () => {
+  const calls = [];
+  const response = await get("/delete-account", supabase({}, calls));
+  assert.equal(response.status, 200);
+  const csp = response.headers.get("Content-Security-Policy");
+  assert.match(csp, new RegExp(`connect-src ${new URL(env.SUPABASE_URL).origin};`));
+  assert.match(csp, /script-src 'self';/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  const html = await response.text();
+  assert.match(html, /\/static\/delete-account\.js/);
+  assert.match(html, new RegExp(`name="supabase-key" content="${env.SUPABASE_KEY}"`));
+  assert.equal(calls.length, 0);
+  assert.equal((await get("/delete-account/x")).status, 404);
+});
+
 test("the plan comes from shared_plan with the publishable key", async () => {
   const calls = [];
   const response = await get(`/api/plan/${TOKEN}?since=2026-12-06T16:30:00Z`, supabase(plan, calls));

@@ -10,6 +10,11 @@ from the app's share message or the overdue email and sees:
 
 The page refreshes every minute.
 
+It also serves `https://share.ridgelinegps.com/delete-account` (Session 23E): account deletion for someone
+without the app, as Google Play asks. The page signs in with an email code through Supabase Auth and calls
+the `delete-account` function from the browser; the Worker only serves the page (`src/deletion.js`,
+`public/static/delete-account.*`).
+
 The map is the Outdoors map, read a byte range at a time from the `ridgeline-maps` R2 bucket by
 `src/pmtiles.js`. The page uses the app's own MapLibre and Noto Sans fonts, so it loads nothing from other
 sites. Plan data comes from Supabase's `shared_plan` function using the project's publishable key. That

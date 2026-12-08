@@ -1,0 +1,14 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+body { margin: 0; background: Canvas; color: CanvasText; }
+main { max-width: 34rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+form { display: flex; flex-direction: column; gap: 0.6rem; margin: 1.5rem 0; }
+label { font-weight: 600; }
+label.check { font-weight: 400; display: flex; gap: 0.5rem; align-items: flex-start; }
+input[type="email"], input[inputmode] { font: inherit; padding: 0.6rem 0.7rem; border: 1px solid GrayText; border-radius: 8px; }
+button { font: inherit; font-weight: 600; padding: 0.7rem 1rem; border-radius: 999px; border: 0; background: #2f6b3b; color: #fff; cursor: pointer; }
+button.danger { background: #b3261e; }
+button.plain { background: none; color: inherit; text-decoration: underline; }
+button:disabled { opacity: 0.6; cursor: default; }
+#status { min-height: 1.5em; font-weight: 600; }
+.small { font-size: 0.9rem; opacity: 0.8; }

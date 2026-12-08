@@ -13,6 +13,7 @@
  *   GET /p/<token>/trip.gpx        the trailhead, planned route and live track as GPX
  *   GET /api/map                   which Outdoors archive to draw, and its zoom range
  *   GET /tiles/<archive>/z/x/y.mvt one Outdoors map tile, read from the R2 bucket
+ *   GET /delete-account            account deletion for someone without the app (Session 23E; see deletion.js)
  *   /static/*                      MapLibre, fonts, share.js and share.css (Workers static assets)
  *
  * Configuration: SUPABASE_URL and SUPABASE_KEY (the project's publishable key; public) and the MAPS R2
@@ -20,6 +21,7 @@
  * Referer headers.
  */
 
+import { deletionHeaders, deletionPageHtml } from "./deletion.js";
 import { Archive, COMPRESSION } from "./pmtiles.js";
 import { fetchPlan, gpxFileName, pageHtml, planGpx, validToken } from "./plan.js";
 
@@ -58,6 +60,10 @@ export async function route(request, env, ctx, fetchImpl = fetch) {
   const path = url.pathname.split("/").filter(Boolean);
 
   if (path.length === 0) return text("Ridgeline GPS shared trip plans.");
+
+  if (path[0] === "delete-account" && path.length === 1) {
+    return new Response(deletionPageHtml(env), { headers: deletionHeaders(env) });
+  }
 
   if (path[0] === "p" && path.length === 2) {
     if (!validToken(path[1])) return text("This link isn't valid.", 404);

@@ -21,6 +21,10 @@ class TrailMasterApplication : Application(), Configuration.Provider {
 
     @Inject lateinit var userMaps: UserMaps
 
+    @Inject lateinit var cloudSync: com.jamesellette.trailmaster.core.integration.sync.CloudSync
+
+    @Inject lateinit var backups: com.jamesellette.trailmaster.core.data.backup.Backups
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -32,5 +36,8 @@ class TrailMasterApplication : Application(), Configuration.Provider {
         userMaps.load()
         // Session 22B: downloaded states' trail files update themselves, daily on Wi-Fi.
         TrailUpdateWorker.schedule(this)
+        // Session 23E: the automatic backup's schedule, and a sync soon after start when it's on.
+        com.jamesellette.trailmaster.core.data.backup.BackupWorker.schedule(this, backups.state.value.every)
+        cloudSync.onAppStart()
     }
 }

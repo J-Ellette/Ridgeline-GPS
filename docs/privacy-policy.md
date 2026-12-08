@@ -16,7 +16,25 @@ The following are stored only in the app's private storage on your phone:
 - offline map regions you download
 - your settings, such as units, theme and high contrast
 
-We do not upload this data to any server. The only exception is a service you connect yourself, such as Strava (see below), which gets your hikes because you asked for them to be sent there. If you uninstall the app, Android deletes it. The app turns off Android's cloud backup for its data, so it is not copied to Google Drive either.
+We do not upload this data to any server unless you choose to: a backup you make goes where you put it, sync (if you turn it on) keeps a copy with your account, and a service you connect, such as Strava, gets your hikes because you asked for them to be sent there. All three are described below. If you uninstall the app, Android deletes what's on the phone. The app turns off Android's own cloud backup for its data, so it is not copied to Google Drive behind your back.
+
+## Backups you make
+
+In Settings → Backup and sync you can save a backup file, or choose a folder for backups and have them made daily or weekly (automatic backups are off until you turn them on). The folder can be on your phone or in any storage app on it, such as Google Drive, Dropbox or OneDrive.
+
+- **What's in a backup:** your routes (with their days and waypoints), finished hikes (with their tracks, markers, heart rate, steps and calories), places you saved, your Wishlist and Done trails, and your collections. Not your settings, offline maps, body stats or sign-ins.
+- **Where it goes:** straight from your phone to the place you chose. It doesn't pass through us and we can't read it. If you choose a cloud storage app, that company's privacy policy and retention apply to the file.
+- **How long it's kept:** automatic backups keep the 5 newest files in the folder and delete older Ridgeline backups there. Files you save yourself stay until you delete them. Deleting your account doesn't delete backup files: delete them where you keep them.
+- **Restoring** adds what isn't on the phone and never deletes or changes what is.
+
+## Sync with your account
+
+If you sign in and turn on "Keep my things on my account" in Settings → Backup and sync, the same things a backup holds (routes, finished hikes with their tracks and health numbers, places, saved trails and collections) are copied to our server with your account, so they appear on every phone you sign in to. Sync is off until you turn it on.
+
+- **Who can read them:** only your account. We don't look at them, share them, sell them or use them for advertising.
+- **Deletions:** when you delete something on one phone, we keep a short marker (what kind of thing it was and a random ID, not its contents) so your other phones delete it too.
+- **How long it's kept:** until you delete the thing, use "Delete my synced things from my account" (which deletes all of it at once and turns sync off), or delete your account. Turning sync off stops copying but leaves what's already there, so you can turn it back on later.
+- **Where it's kept:** with Supabase, our database provider, in the United States. Copies in our provider's own backups of the database are overwritten on their schedule; _[owner: confirm the Supabase plan's backup retention and state it here before release]_.
 
 ## Crash and performance reports
 
@@ -104,7 +122,7 @@ These are optional. The app offers to sign you in when you first open it, but ev
 - **How long it's kept:** a plan, its positions and its emails are deleted 7 days after the plan's return time. A cancelled plan's link stops working at once and is deleted on the same schedule.
 - **Where it's kept:** with Supabase, our database and sign-in provider, in the United States. The shared page is served by Cloudflare (share.ridgelinegps.com) and stores nothing.
 - **Signing out** removes your profile from your phone; it stays with your account. Your body stats stay on your phone.
-- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in). It deletes your account, profile, picture, synced body stats, trail name suggestions, hazard reports and votes, their photos, plans and positions from our server immediately. Hikes and settings on your phone aren't affected.
+- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, their photos, plans and positions from our server immediately. Hikes and settings on your phone, and backup files you saved, aren't affected.
 - **Ridgeline GPS isn't a rescue service.** An alert reaches help only if your contact reads their email and acts on it.
 
 ## Children
