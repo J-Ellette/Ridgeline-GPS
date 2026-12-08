@@ -390,3 +390,58 @@ private fun sharePosition(context: Context, point: GeoPoint, time: Instant, accu
 
 /** "Back to start" needs some track to walk back along. */
 private const val MIN_RETURN_METERS = 50.0
+
+/**
+ * The next thing to know while following (Session 23C2), for the stats sheet's smaller heights: off route
+ * with its arrow, the way to a point, or the next junction cue or named place. [oneLine] gives a single
+ * line of text for the Map only bar. Nothing when nothing is being followed.
+ */
+@Composable
+internal fun FollowCue(viewModel: RecordViewModel, north: NorthReference, oneLine: Boolean, modifier: Modifier = Modifier) {
+    val following by viewModel.following.collectAsStateWithLifecycle()
+    val guidance by viewModel.guidance.collectAsStateWithLifecycle()
+    val target = following ?: return
+    val g = guidance?.takeIf { it.target == target || target.kind == FollowKind.RETURN }
+    val units = TrailTheme.units
+    val nextLine = g?.let { gg ->
+        val next = gg.next
+        val meters = gg.nextMeters
+        if (next != null && meters != null && target.kind != FollowKind.POINT) {
+            stringResource(R.string.follow_next, next.name.ifBlank { stringResource(R.string.follow_finish) }, units.distance(meters).toString())
+        } else null
+    }
+    if (oneLine) {
+        val off = g?.offRoute == true
+        val text = when {
+            g == null -> stringResource(R.string.follow_waiting)
+            g.arrived -> stringResource(R.string.follow_arrived)
+            off -> stringResource(R.string.follow_off_route_short, units.distance(g.offMeters).toString())
+            target.kind == FollowKind.POINT -> g.bearingDegrees?.let { b ->
+                stringResource(R.string.follow_point_is, units.distance(g.remainingMeters).toString(), bearingText(b, g.nearest, north))
+            } ?: stringResource(R.string.follow_left_short, units.distance(g.remainingMeters).toString())
+            else -> viewModel.cueWords(g, units) ?: nextLine ?: stringResource(R.string.follow_left_short, units.distance(g.remainingMeters).toString())
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (off) FontWeight.Bold else null,
+            color = if (off) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = modifier,
+        )
+        return
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        when {
+            g == null -> Text(stringResource(R.string.follow_waiting), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            g.arrived -> Text(stringResource(R.string.follow_arrived), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            g.offRoute -> OffRoute(g, north)
+            target.kind == FollowKind.POINT -> PointerTo(g, north)
+            else -> {
+                CueRow(g, viewModel)
+                nextLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+    }
+}

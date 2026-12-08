@@ -12,6 +12,8 @@ import com.jamesellette.trailmaster.core.data.navigation.FollowLine
 import com.jamesellette.trailmaster.core.data.navigation.LastPosition
 import com.jamesellette.trailmaster.core.data.navigation.NavigationAlerts
 import com.jamesellette.trailmaster.core.data.navigation.RouteFollower
+import com.jamesellette.trailmaster.core.model.HikeStat
+import com.jamesellette.trailmaster.core.model.SheetHeight
 import com.jamesellette.trailmaster.core.model.Announcement
 import com.jamesellette.trailmaster.core.model.Announcer
 import com.jamesellette.trailmaster.core.model.ElevationProfile
@@ -198,6 +200,20 @@ class RecordViewModel @Inject constructor(
 
     val mode: StateFlow<RecordingMode> = preferences.preferences.map { it.recordingMode }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecordingMode.HIGH_ACCURACY)
+
+    /** The stats sheet's height and its Peek stats (Session 23C2), kept between hikes. */
+    val sheet: StateFlow<SheetHeight?> = preferences.preferences.map<_, SheetHeight?> { it.hikeSheet }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val peekStats: StateFlow<List<HikeStat>> = preferences.preferences.map { it.peekStats }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HikeStat.DEFAULT_PEEK)
+
+    fun setSheet(height: SheetHeight) {
+        viewModelScope.launch { preferences.setHikeSheet(height) }
+    }
+
+    fun togglePeekStat(stat: HikeStat) {
+        viewModelScope.launch { preferences.setPeekStats(HikeStat.toggle(peekStats.value, stat)) }
+    }
 
     val batteryPromptShown: StateFlow<Boolean> = preferences.preferences.map { it.batteryPromptShown }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)

@@ -53,6 +53,10 @@ data class UserPreferences(
     val bodyStatsSync: Boolean = false,
     /** When a body stat last changed on this phone (epoch ms), to tell which copy is newer; null if never. */
     val bodyStatsChangedAt: Long? = null,
+    /** The hiking screen's stats sheet height, as last left (Session 23C2). */
+    val hikeSheet: SheetHeight = SheetHeight.PEEK,
+    /** The stats the sheet shows at Peek height, in order (Session 23C2). */
+    val peekStats: List<HikeStat> = HikeStat.DEFAULT_PEEK,
 ) {
     val bodyStats: BodyStats get() = BodyStats(birthYear, sex, heightCm, bodyWeightKg, maxHeartRate)
 }

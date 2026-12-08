@@ -20,6 +20,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.jamesellette.trailmaster.core.model.BodyStats
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.Sex
+import com.jamesellette.trailmaster.core.model.SheetHeight
 import com.jamesellette.trailmaster.core.model.PairedSensor
 import com.jamesellette.trailmaster.core.model.FollowKind
 import com.jamesellette.trailmaster.core.model.FollowTarget
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import com.jamesellette.trailmaster.core.model.CoordinateFormat
+import com.jamesellette.trailmaster.core.model.HikeStat
 import com.jamesellette.trailmaster.core.model.HikingPace
 import com.jamesellette.trailmaster.core.model.NorthReference
 import com.jamesellette.trailmaster.core.model.RecordingMode
@@ -56,6 +58,12 @@ interface UserPreferencesRepository {
     suspend fun setHikingPace(pace: HikingPace)
     suspend fun setRecordingMode(mode: RecordingMode)
     suspend fun setOnboardingDone()
+    /** The hiking screen's stats sheet height (Session 23C2). */
+    suspend fun setHikeSheet(height: SheetHeight)
+
+    /** The stats shown at the sheet's Peek height, in order (Session 23C2). */
+    suspend fun setPeekStats(stats: List<HikeStat>)
+
     suspend fun setBatteryPromptShown()
     suspend fun setCoordinateFormat(format: CoordinateFormat)
     suspend fun setNorthReference(north: NorthReference)
@@ -114,6 +122,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 heightCm = prefs[HEIGHT_CM]?.takeIf { it > 0 },
                 bodyStatsSync = prefs[BODY_STATS_SYNC] ?: false,
                 bodyStatsChangedAt = prefs[BODY_STATS_CHANGED_AT],
+                hikeSheet = prefs[HIKE_SHEET].toEnum(defaults.hikeSheet),
+                peekStats = HikeStat.parse(prefs[PEEK_STATS]),
                 following = prefs.following(),
                 offRoute = OffRouteSettings(
                     enabled = prefs[OFF_ROUTE_ON] ?: true,
@@ -167,6 +177,14 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
 
     override suspend fun setOnboardingDone() {
         dataStore.edit { it[ONBOARDING_DONE] = true }
+    }
+
+    override suspend fun setHikeSheet(height: SheetHeight) {
+        dataStore.edit { it[HIKE_SHEET] = height.name }
+    }
+
+    override suspend fun setPeekStats(stats: List<HikeStat>) {
+        dataStore.edit { it[PEEK_STATS] = HikeStat.format(stats) }
     }
 
     override suspend fun setBatteryPromptShown() {
@@ -316,6 +334,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         val RECORDING_MODE = stringPreferencesKey("recording_mode")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val BATTERY_PROMPT = booleanPreferencesKey("battery_prompt_shown")
+        val HIKE_SHEET = stringPreferencesKey("hike_sheet")
+        val PEEK_STATS = stringPreferencesKey("peek_stats")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")

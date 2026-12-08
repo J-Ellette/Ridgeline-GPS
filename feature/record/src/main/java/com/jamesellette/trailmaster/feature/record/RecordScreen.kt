@@ -15,6 +15,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +62,8 @@ import com.jamesellette.trailmaster.core.data.recording.RecorderState
 import com.jamesellette.trailmaster.core.model.Compass
 import com.jamesellette.trailmaster.core.model.FixQuality
 import com.jamesellette.trailmaster.core.model.FollowKind
+import com.jamesellette.trailmaster.core.model.HikeStat
+import com.jamesellette.trailmaster.core.model.SheetHeight
 import com.jamesellette.trailmaster.core.model.LiveStats
 import com.jamesellette.trailmaster.core.model.MarkerKind
 import com.jamesellette.trailmaster.core.model.NorthReference
@@ -86,6 +89,10 @@ const val RECORD_COMPASS_TAG = "record:compass"
 const val RECORD_FIRST_AID_TAG = "record:first-aid"
 const val RECORD_POSITION_TAG = "record:position"
 const val FOLLOW_READY_TAG = "record:follow-ready"
+const val RECORD_PEEK_STATS_TAG = "record:peek-stats"
+const val RECORD_PEEK_CHOOSE_TAG = "record:peek-choose"
+const val RECORD_MAP_ONLY_TAG = "record:map-only"
+fun peekStatTag(stat: HikeStat) = "record:peek:${stat.name}"
 fun markerKindTag(kind: MarkerKind) = "record:marker:${kind.name}"
 fun recordModeTag(mode: RecordingMode) = "record:mode:${mode.name}"
 
@@ -290,27 +297,49 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
     // a difficult section or an off-route alert (the phone wakes it for those), and it times out between.
     val g = guidance
     KeepScreenOn(g != null && !s.paused && !g.arrived && (!navigation.batterySavingScreen || g.attention))
-    Column(Modifier.fillMaxSize()) {
-        RecordingMap(
-            segments = segments,
-            position = s.stats.position,
-            quality = s.quality,
-            layers = layers,
-            follow = true,
-            modifier = Modifier.fillMaxWidth().weight(0.42f),
-            markers = markers.map { it.point to it.label },
-            followLine = followLine?.points.orEmpty(),
-            // Off route: a dashed line back to the nearest point; heading for a point: straight to it.
-            wayTo = guidance?.let { g -> if (g.offRoute || g.target.kind == FollowKind.POINT) g.nearest else null },
-            target = followLine?.takeIf { it.target.kind == FollowKind.POINT }?.target?.let { t -> t.point?.let { it to t.name } },
-        )
-        Surface(Modifier.fillMaxWidth().weight(0.58f), tonalElevation = 2.dp) {
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l),
+    // Session 23C2: the map above a sheet the hiker drags between Map only, Peek and Full.
+    val sheet by viewModel.sheet.collectAsStateWithLifecycle()
+    val peekStats by viewModel.peekStats.collectAsStateWithLifecycle()
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    HikeSheetLayout(
+        level = sheet ?: SheetHeight.PEEK,
+        onLevel = viewModel::setSheet,
+        map = { m ->
+            RecordingMap(
+                segments = segments,
+                position = s.stats.position,
+                quality = s.quality,
+                layers = layers,
+                follow = true,
+                modifier = m,
+                markers = markers.map { it.point to it.label },
+                followLine = followLine?.points.orEmpty(),
+                // Off route: a dashed line back to the nearest point; heading for a point: straight to it.
+                wayTo = guidance?.let { g -> if (g.offRoute || g.target.kind == FollowKind.POINT) g.nearest else null },
+                target = followLine?.takeIf { it.target.kind == FollowKind.POINT }?.target?.let { t -> t.point?.let { it to t.name } },
+            )
+        },
+    ) { shown ->
+        when (shown) {
+            SheetHeight.MAP_ONLY -> MapOnlyBar(s, viewModel, north, onOpen = { viewModel.setSheet(SheetHeight.PEEK) })
+            SheetHeight.PEEK -> Column(
+                Modifier.fillMaxSize().padding(horizontal = Spacing.l),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
+                StatusLine(s)
+                FollowCue(viewModel, north, oneLine = false)
+                Row(Modifier.fillMaxWidth().testTag(RECORD_PEEK_STATS_TAG)) {
+                    peekStats.forEach { stat -> HikeStatCell(stat, s.stats, Modifier.weight(1f)) }
+                }
+                PauseStop(s, viewModel, height = 48, onStop = { confirmStop = true })
+            }
+            SheetHeight.FULL -> Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.l),
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
                 StatusLine(s)
                 Stats(s.stats)
+                TextButton(onClick = { choosing = true }, modifier = Modifier.testTag(RECORD_PEEK_CHOOSE_TAG)) { Text(stringResource(R.string.peek_choose)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     FilledTonalButton(
                         onClick = { markerSheet = true },
@@ -327,20 +356,11 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
                 Physical(s.stats, s.physical, physicalSetup, onStepsAllowed = viewModel::stepsAllowed)
                 val pressure by viewModel.pressure.collectAsStateWithLifecycle()
                 Environment(s.stats, pressure, viewModel.weather)
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    FilledTonalButton(
-                        onClick = { if (s.paused) viewModel.resume() else viewModel.pause() },
-                        modifier = Modifier.weight(1f).height(56.dp).testTag(RECORD_PAUSE_TAG),
-                    ) { Text(stringResource(if (s.paused) R.string.record_resume else R.string.record_pause)) }
-                    Button(
-                        onClick = { confirmStop = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                        modifier = Modifier.weight(1f).height(56.dp).testTag(RECORD_STOP_TAG),
-                    ) { Text(stringResource(R.string.record_stop)) }
-                }
+                PauseStop(s, viewModel, height = 56, onStop = { confirmStop = true })
             }
         }
     }
+    if (choosing) PeekChooser(peekStats, onToggle = viewModel::togglePeekStat, onDone = { choosing = false })
     if (markerSheet) {
         MarkerSheet(
             onDrop = { kind, label -> viewModel.dropMarker(kind, label) },
@@ -356,6 +376,95 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
             dismissButton = { TextButton(onClick = { confirmStop = false }) { Text(stringResource(R.string.record_stop_keep)) } },
         )
     }
+}
+
+/** Pause or resume, and Stop (which asks first). */
+@Composable
+private fun PauseStop(s: RecorderState.Active, viewModel: RecordViewModel, height: Int, onStop: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        FilledTonalButton(
+            onClick = { if (s.paused) viewModel.resume() else viewModel.pause() },
+            modifier = Modifier.weight(1f).height(height.dp).testTag(RECORD_PAUSE_TAG),
+        ) { Text(stringResource(if (s.paused) R.string.record_resume else R.string.record_pause)) }
+        Button(
+            onClick = onStop,
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.weight(1f).height(height.dp).testTag(RECORD_STOP_TAG),
+        ) { Text(stringResource(R.string.record_stop)) }
+    }
+}
+
+/** The Map only bar (Session 23C2): time and distance, and the next cue while following. */
+@Composable
+private fun MapOnlyBar(s: RecorderState.Active, viewModel: RecordViewModel, north: NorthReference, onOpen: () -> Unit) {
+    val units = TrailTheme.units
+    Column(Modifier.fillMaxSize().clickable(onClick = onOpen).padding(horizontal = Spacing.l).testTag(RECORD_MAP_ONLY_TAG)) {
+        Text(
+            stringResource(R.string.sheet_bar, clock(s.stats.elapsedMillis), units.distance(s.stats.distanceMeters).toString()) +
+                if (s.paused) " · " + stringResource(R.string.record_status_paused) else "",
+            style = MaterialTheme.typography.titleMedium,
+            color = if (s.paused) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
+        FollowCue(viewModel, north, oneLine = true)
+    }
+}
+
+/** One of the hiker's chosen stats, for Peek. */
+@Composable
+private fun HikeStatCell(stat: HikeStat, stats: LiveStats, modifier: Modifier) {
+    val units = TrailTheme.units
+    val value = when (stat) {
+        HikeStat.ELAPSED -> clock(stats.elapsedMillis)
+        HikeStat.MOVING -> clock(stats.movingMillis)
+        HikeStat.DISTANCE -> units.distance(stats.distanceMeters).toString()
+        HikeStat.PACE -> stats.paceSecondsPerKm?.let { units.pace(1000.0 / it).toString() } ?: "--"
+        HikeStat.CLIMB -> units.elevation(stats.ascentMeters).toString()
+        HikeStat.DESCENT -> units.elevation(stats.descentMeters).toString()
+        HikeStat.ALTITUDE -> stats.altitudeMeters?.let { units.elevation(it).toString() } ?: "--"
+        HikeStat.GRADE -> stats.gradePercent?.let { "${if (it > 0) "+" else ""}${it.roundToInt()}%" } ?: "--"
+    }
+    Stat(stringResource(statLabel(stat)), value, modifier)
+}
+
+private fun statLabel(stat: HikeStat): Int = when (stat) {
+    HikeStat.ELAPSED -> R.string.record_stat_elapsed
+    HikeStat.MOVING -> R.string.record_stat_moving
+    HikeStat.DISTANCE -> R.string.record_stat_distance
+    HikeStat.PACE -> R.string.record_stat_pace
+    HikeStat.CLIMB -> R.string.record_stat_climb
+    HikeStat.DESCENT -> R.string.record_stat_descent
+    HikeStat.ALTITUDE -> R.string.record_stat_altitude
+    HikeStat.GRADE -> R.string.record_stat_grade
+}
+
+/** Pick up to four stats for Peek, numbered in the order picked (Session 23C2). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PeekChooser(picked: List<HikeStat>, onToggle: (HikeStat) -> Unit, onDone: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDone,
+        title = { Text(stringResource(R.string.peek_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text(stringResource(R.string.peek_body), style = MaterialTheme.typography.bodyMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    HikeStat.entries.forEach { stat ->
+                        val at = picked.indexOf(stat)
+                        val name = stringResource(statLabel(stat))
+                        FilterChip(
+                            selected = at >= 0,
+                            onClick = { onToggle(stat) },
+                            enabled = at >= 0 || picked.size < HikeStat.MAX_PEEK,
+                            label = { Text(if (at >= 0) "${at + 1}. $name" else name) },
+                            modifier = Modifier.testTag(peekStatTag(stat)),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.peek_done)) } },
+    )
 }
 
 /** Recording / paused / auto-paused, and a plain warning when the GPS is poor or gone. */
@@ -418,8 +527,8 @@ private fun Navigation(stats: LiveStats, north: NorthReference, follow: @Composa
 }
 
 @Composable
-private fun Stat(label: String, value: String) {
-    Column(Modifier.width(96.dp)) {
+private fun Stat(label: String, value: String, modifier: Modifier = Modifier.width(96.dp)) {
+    Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleMedium)
     }
