@@ -1,6 +1,7 @@
-// Builds public/privacy.html from docs/privacy-policy.md, so the policy has one source (Session W1).
+// Builds public/privacy.html from docs/privacy-policy.md, and public/terms.html from docs/terms-of-service.md once it's
+// no longer a draft, so each has one source (Session W1).
 // The policy uses headings, paragraphs, lists (two levels), bold, italics and links; that's all this handles.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -84,7 +85,7 @@ export function page({ title, body }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)} · Ridgeline GPS</title>
-  <meta name="description" content="How Ridgeline GPS apps handle your data: what stays on your phone, what you choose to share, and how to delete it.">
+  <meta name="description" content="${escapeHtml(title)} for the Ridgeline GPS apps and ridgelinegps.com.">
   <link rel="icon" type="image/png" href="/img/favicon-64.png">
   <link rel="stylesheet" href="/site.css">
 </head>
@@ -114,8 +115,20 @@ ${body}
 `;
 }
 
+/** The terms are published only once their draft notice is gone (after a lawyer's review). */
+export const DRAFT_MARK = "DRAFT, not in effect";
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const md = readFileSync(join(here, "..", "..", "docs", "privacy-policy.md"), "utf8");
-  writeFileSync(join(here, "..", "public", "privacy.html"), page(toHtml(md)));
+  const docs = join(here, "..", "..", "docs");
+  const pub = join(here, "..", "public");
+  writeFileSync(join(pub, "privacy.html"), page(toHtml(readFileSync(join(docs, "privacy-policy.md"), "utf8"))));
   console.log("public/privacy.html written");
+  const terms = readFileSync(join(docs, "terms-of-service.md"), "utf8");
+  if (terms.includes(DRAFT_MARK)) {
+    rmSync(join(pub, "terms.html"), { force: true });
+    console.log("terms-of-service.md is still a draft: terms.html not published");
+  } else {
+    writeFileSync(join(pub, "terms.html"), page(toHtml(terms)));
+    console.log("public/terms.html written");
+  }
 }

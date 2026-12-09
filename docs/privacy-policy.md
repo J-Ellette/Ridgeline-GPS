@@ -1,7 +1,7 @@
 # Ridgeline GPS Privacy Policy
 
-**Effective date:** _to be set before the first Play Store release_
-**Contact:** _contact email to be added before the first Play Store release_
+**Effective date:** December 8, 2026
+**Contact:** [support@ridgelinegps.com](mailto:support@ridgelinegps.com)
 
 Ridgeline GPS: Outdoors ("Ridgeline GPS", "the app") is a hiking and navigation app. It is built to work offline, and your trail data stays on your device. This policy is also published at [ridgelinegps.com/privacy.html](https://ridgelinegps.com/privacy.html).
 
@@ -140,3 +140,7 @@ Ridgeline GPS is not directed at children under 13, and we do not knowingly coll
 ## Changes to this policy
 
 If this policy changes, we will update it here and change the effective date. Significant changes will also be noted in the app's release notes.
+
+## Contact us
+
+Questions about this policy or your data, or a request to see or delete it: [support@ridgelinegps.com](mailto:support@ridgelinegps.com).
