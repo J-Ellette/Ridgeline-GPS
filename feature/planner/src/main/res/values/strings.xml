@@ -298,5 +298,5 @@
     <string name="story_photo_unplaced">Photo (not on the track)</string>
     <string name="story_gap">Track gap: %1$s (%2$s)</string>
     <string name="story_weather">Forecast at the start: %1$s, %2$s</string>
-    <string name="story_report_footer">Recorded with Ridgeline GPS</string>
+    <string name="story_report_footer">Recorded with Ridgeline GPS: Outdoors · ridgelinegps.com</string>
 </resources>

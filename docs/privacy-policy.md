@@ -3,7 +3,7 @@
 **Effective date:** _to be set before the first Play Store release_
 **Contact:** _contact email to be added before the first Play Store release_
 
-Ridgeline GPS is a hiking and navigation app. It is built to work offline, and your trail data stays on your device.
+Ridgeline GPS: Outdoors ("Ridgeline GPS", "the app") is a hiking and navigation app. It is built to work offline, and your trail data stays on your device. This policy is also published at [ridgelinegps.com/privacy.html](https://ridgelinegps.com/privacy.html).
 
 ## What stays on your device
 

@@ -1,0 +1,10 @@
+{
+  "name": "ridgeline-site",
+  "private": true,
+  "type": "module",
+  "description": "ridgelinegps.com, the Ridgeline GPS product site, on Cloudflare Workers",
+  "scripts": {
+    "build": "node scripts/build-privacy.js",
+    "test": "node --test test/"
+  }
+}

@@ -60,7 +60,7 @@
     <string name="settings_switching_summary">How to bring your hikes and routes with you</string>
     <string name="settings_first_aid">First aid</string>
     <string name="settings_first_aid_summary">Emergency numbers, the nearest help and offline guides</string>
-    <string name="settings_version">Ridgeline GPS %1$s</string>
+    <string name="settings_version">Ridgeline GPS: Outdoors %1$s</string>
     <string name="settings_map_credits">Map data credits are on the Explore map\'s bottom line: tap it for the details.</string>
     <string name="settings_copyright">© 2026 Ridgeline GPS</string>
 

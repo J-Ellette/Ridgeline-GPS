@@ -1,0 +1,150 @@
+# Ridgeline GPS: Outdoors — features, Free or Pro
+
+Every feature of the app, built and planned, with what's Free and what's Pro. Proposals Dec 8, 2026; the owner's decisions Dec 8, 2026. **Open** rows are still to decide. The website's Pro section (`website/public/index.html`) and Play Billing (Session 27) follow this page.
+
+## Rules
+
+- **Offline is never behind a paywall** (product principle). Every map you can see, you can download and use in flight mode, on Free.
+- **Trip plans and overdue alerts are Free** (Dec 5). Safety stays free.
+- **The live track is Pro** (Dec 5), checked on the server.
+- **One membership covers every Ridgeline GPS app** (Outdoors, Offroad, MTB), tied to the account.
+- Licensing treats the whole app as commercial, Free tier included, so Free costs us nothing extra in licences.
+
+## How the proposals were made
+
+1. **Costs us money every time it's used** (our servers, storage, paid APIs) → Pro. That's what Pro pays for.
+2. **Safety, or the community depends on everyone taking part** (hazards, water reports, first aid) → Free.
+3. **The core hiking app** (maps, trails, planning, navigating, recording) → Free. A free app that's good is what gets people to Pro.
+4. **A premium extra** → Pro, but only a few, so Free never feels crippled.
+
+Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built feature decided as Pro needs a Pro check in the app (Session 27, with Play Billing).
+
+## Maps
+
+| Feature | Session | Status | Decision | Why |
+| --- | --- | --- | --- | --- |
+| USGS topo base map, location, compass, scale bar | 5 | ✅ | Free | Core |
+| Aerial imagery, hillshade, public lands, trails overlay, layer picker | 6 | ✅ | Free | Core; public-domain data |
+| Ridgeline Outdoors map (our own US vector map), light, dark and sunlight styles | 9A–9B | ✅ | Free | Core |
+| Contours and hillshade in the user's units | 9B | ✅ | Free | Made on the phone |
+| Offline downloads: area, trail corridor, route corridor, with pause and update | 8 | ✅ | Free | Product principle |
+| Historic USGS topo maps with the compare divider | 9C | ✅ | Free | Public domain; a showpiece that sells the app |
+| 3D terrain view and slope-angle overlay | 7 | ✅ | Free | Core for judging terrain |
+| Route and trail flyover in 3D | 7, 12A | ✅ | Free | A "wow" extra that shows off the app |
+| Winter map (ski runs, Nordic, snowshoe, avalanche terrain) | 21C | ✅ | Free | Safety around avalanche terrain |
+| Your own MBTiles maps as layers | 14B | ✅ | Free | Power users; no cost to us |
+| Grid lines (UTM, USNG) | 20B | ✅ | Free | Search and rescue use |
+| Licensed maps (e.g. Purple Lizard) | later | ⏳ | **Pro** | We pay per user |
+
+## Trails and places
+
+| Feature | Session | Status | Decision | Why |
+| --- | --- | --- | --- | --- |
+| Trail search and filters (length, time, climb, difficulty, dogs, permits…) | 11 | ✅ | Free | Core |
+| Trail pages: stats, elevation profile, facts, Along this trail | 12A, 13 | ✅ | Free | Core |
+| Wildlife seen near a trail, by month | 10B | ✅ | Free | Small extra, no cost |
+| Wishlist and Done lists, Trails tab | 12A, 23D | ✅ | Free | Core |
+| Long-distance routes (AT, PCT, CDT, JMT, Long Trail): stages, resupply towns, alternates | 12B, 17C | ✅ | Free | Draws thru-hikers in; free competitors have them |
+| Hiker places: water, camps, shelters, trailheads, peaks, towns, crossings with gauges | 13, 17D | ✅ | Free | Core and safety |
+| "Haven't been": nearby trails you haven't hiked | 23G | 🔶 | **Pro** | A discovery extra |
+| Suggest a trail name | 22C | ✅ | Free | Community improves our data |
+| Permit links (Recreation.gov) | 23F | ✅ | Free | A link |
+
+## Planning
+
+| Feature | Session | Status | Decision | Why |
+| --- | --- | --- | --- | --- |
+| Route planner: waypoints, snap to trail, undo, reverse | 15 | ✅ | Free | Core |
+| Routing offline on the phone | 15 | ✅ | Free | Product principle |
+| Draw a route with a finger | 15B | ✅ | **Open** (Pro proposed) | A Pro candidate since Dec 2; tapping waypoints stays free |
+| Elevation profile, pace, moving time | 16A | ✅ | Free | Core |
+| Difficult-section warnings (scrambles, fords, steep) | 16B | ✅ | Free | Safety |
+| Multi-day stages that end at camps, per-day GPX | 17A | ✅ | Free | Backpackers expect it |
+| Generate a Hike (loops of a chosen length) | 17B | ✅ | **Open** (Pro proposed) | A clever extra few free apps have |
+| Collections, with download and zip export | 23D | ✅ | Free | Organising your own things |
+| Compare routes side by side | 23H | ⏳ | **Open** (Pro proposed) | Planning power tool |
+| "Good today" suggestions | 23H | ⏳ | **Open** (Pro proposed) | Built from many sources; a convenience |
+
+## Navigating
+
+| Feature | Session | Status | Decision | Why |
+| --- | --- | --- | --- | --- |
+| Start hike, follow a route or trail, off-route alerts, Back to start | 20A | ✅ | Free | Safety |
+| Readiness check ("Ready for no signal?") | 20B | ✅ | Free | Safety |
+| Spoken junction cues and named waypoints | 20B, 23G | ✅🔶 | Free | Safety, screen-off navigation |
+| Battery-saving screen, map-first hiking screen | 20B, 23C2 | ✅ | Free | Core |
+| Go to a point, typed coordinates in any format | 20A | ✅ | Free | Safety |
+| Retrace today's track back | 23H | ⏳ | Free | Safety (getting back) |
+| Horizons: name the peaks you can see in the camera | 24B | ⏳ | **Pro** | A pure extra |
+
+## Recording and your hikes
+
+| Feature | Session | Status | Decision | Why |
+| --- | --- | --- | --- | --- |
+| GPS recorder, auto-pause, barometer climb, widget and tile | 18A–18B | ✅ | Free | Core |
+| Field markers, coordinates, compass | 18B | ✅ | Free | Core |
+| Photos on the track, timeline, trip report image | 23G | 🔶 | Free | On the phone, no cost to us |
+| Your map (heatmap, totals), trail completion, long-route progress | 23G | 🔶 | Free | On the phone; builds the habit that leads to Pro |
+| Import and export (GPX, KML, GeoJSON, FIT, TCX, CSV) | 14A, 19A | ✅ | Free | Never lock people's data in |
+| Health Connect, heart-rate straps, Physical panel | 19A–19B | ✅ | Free | No cost to us |
+| Strava | 19B | ✅ (not live) | Free | Expected; no cost per use |
+| Wear OS watch app | 24 | ⏳ | **Open** | Many apps make the watch Pro; it costs us nothing to run |
+
+## Conditions and safety
+
+| Feature | Session | Status | Decision | Why |
+| --- | --- | --- | --- | --- |
+| Weather, NWS alerts, sunrise and sunset, UV | 21A | ✅ | Free | Safety; free government data |
+| Wildfires, avalanche danger, snow, river flow | 21B | ✅ | Free | Safety |
+| Satellite, snow and radar map layers | 21B | ✅ | Free | Free government data |
+| Air quality and fire hotspots | 21D | ✅ | Free | Safety |
+| Conditions summary card, NPS park alerts | 23F | ✅ | Free | Safety |
+| Hazard reports and water reports (see and send) | 23, 23F | ✅ | Free | Only works if everyone takes part |
+| Hazard notices for Wishlist trails and ahead | 23F | ✅ | Free | Safety |
+| First aid: 911, nearest help, offline guides | 23B | ✅ | Free | Safety (guides need a medical review) |
+| Trip plans with overdue alerts by email | 22 | ✅ | Free | Safety |
+| Live track for your contact | 22 | ✅ | **Pro** | Our server and data every minute |
+
+## Account, backup and the web
+
+| Feature | Session | Status | Decision | Why |
+| --- | --- | --- | --- | --- |
+| Account, profile, picture | 22B | ✅ | Free | Needed for trip plans and reports |
+| Backup to a file or your own cloud drive | 23E | ✅ | Free | Goes to the user's own storage, no cost to us |
+| Sync of routes, hikes, places and lists with the account | 23E | ✅ | **Free up to a cap; Pro unlimited** | Our server; the cap is still to set |
+| Photo backup and sync | W3 | ⏳ | **Pro** | Real storage cost |
+| Web profile at ridgelinegps.com | W4 | ⏳ | **Free: a basic profile; Pro: the full profile** (hikes, stats, photos, Your map) | Our servers; reads synced data |
+| Trip report pages with photos, shared by link | W2 | ⏳ | **Pro** | Storage and hosting |
+| Trip report link without photos (nothing stored) | W2 | ⏳ | Free | Costs nothing, spreads the word |
+| Share links for trails and routes | 23F | ✅ | Free | Free marketing |
+| Community forum (bugs and ideas) | W5 | ⏳ | Free | Feedback from everyone |
+
+## Collections of journeys
+
+| Feature | Session | Status | Decision | Why |
+| --- | --- | --- | --- | --- |
+| Historical Hikes and Treks: the 9 v1 journeys | 23C | ✅ | Free | Showpiece; brings people in |
+| Historical Hikes: the full collection (Version 2, H01–H15) | H01–H15 | ⏳ | **Pro** | A big body of work |
+| Pilgrimages | 30 | ⏳ | **Pro** | Plain routes stay free; the pilgrimage layer is Pro |
+
+## Pro, in one list
+
+**Decided:** live track · unlimited sync · photo backup and sync · the full web profile · trip report pages with photos · "Haven't been" · Horizons · the full Historical Hikes collection · Pilgrimages · licensed maps · one membership for all Ridgeline GPS apps.
+
+**Open:** finger drawing, Generate a Hike, Compare routes, Good today (all proposed Pro), and the watch app.
+
+## Prices (decided Dec 8, 2026)
+
+| Plan | Price | Notes |
+| --- | --- | --- |
+| Yearly | $39.99 | The main plan, with a 7-day free trial. Just above AllTrails Plus ($35.99) and below Gaia GPS Premium ($59.90). |
+| Monthly | $5.99 | About $72 a year, so yearly is the better buy; suits a single thru-hiking season. |
+| Lifetime | $119.99 | 3 times yearly. |
+
+These cover Ridgeline GPS: Outdoors. When Offroad and MTB launch, the prices are expanded for the membership that covers all the apps (owner, Dec 8). Prices are compared against other hiking apps' late-2026 US prices; check the market again before release (Session 27).
+
+## Still to settle
+
+- **The sync cap for Free** (for example 100 hikes, or a storage size), and what the basic web profile shows (proposal: name, picture, lifetime totals and the Done list, with no hikes or photos).
+- **Whether lifetime members get a photo storage cap,** since photo storage costs us every year.
+- **Where Pro is bought:** proposed in the app only at launch (Play Billing, later Apple's), with the website linking to the Play listing. The server records Pro on the account, so it unlocks the web profile and the other Ridgeline GPS apps. Selling on the website (Stripe) can be added later as another way to set the same account flag.

@@ -1,0 +1,20 @@
+# ridgelinegps.com: the product site (Session W1). Deploying needs the owner's approval.
+# Run `npm run build` first: it makes public/privacy.html from docs/privacy-policy.md.
+name = "ridgeline-site"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# The apex and www, as Worker custom domains on the same Cloudflare account as share. and maps.
+routes = [
+  { pattern = "ridgelinegps.com", custom_domain = true },
+  { pattern = "www.ridgelinegps.com", custom_domain = true }
+]
+
+# The pages, styles and images. The Worker runs first so www. can redirect to the apex; everything else
+# is handed to the files.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = true
