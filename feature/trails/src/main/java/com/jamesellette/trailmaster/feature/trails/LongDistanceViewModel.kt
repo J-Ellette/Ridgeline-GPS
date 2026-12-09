@@ -35,6 +35,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -66,6 +70,11 @@ class LongDistanceViewModel @Inject constructor(
     trails: TrailRepository,
     preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
+    /** Session 23F: water sources and what hikers reported at them, for the picked stage. */
+    private val pois: com.jamesellette.trailmaster.core.data.repository.PoiRepository,
+    private val waterReports: com.jamesellette.trailmaster.core.integration.locator.WaterReportRepository,
+    /** Session 23G: how much of the route this phone's hikes have walked. */
+    private val trailProgress: com.jamesellette.trailmaster.core.data.story.TrailProgressRepository,
 ) : ViewModel() {
     val routeId: String = checkNotNull(savedState.get<String>(ROUTE_ID_KEY)) { "LongDistanceViewModel needs a routeId" }
 
@@ -86,6 +95,21 @@ class LongDistanceViewModel @Inject constructor(
         route?.sections.orEmpty().map { it.trailId }.distinct().filter { trails.observeTrail(it).first() != null }.toSet()
     }
 
+    /**
+     * How much of the route this phone's hikes have walked, and how many of its sections are done (90% within
+     * 30 m, as for trails). Null until worked out.
+     */
+    val progress: StateFlow<com.jamesellette.trailmaster.core.model.LineProgress?> = routes.observeRoute(routeId)
+        // Worked out once per routes file, not on every plan change.
+        .distinctUntilChangedBy { route -> route?.let { it.id to it.lengthMeters } }
+        .map { route ->
+            if (route == null) return@map null
+            runCatching {
+                trailProgress.lineProgress(route.sections.map { it.geometry to com.jamesellette.trailmaster.core.model.Coverage.WITHIN_METERS })
+            }.getOrNull()
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     val layers: StateFlow<LayerSelection?> = combine(preferences.preferences, entitlements.tier) { prefs, tier ->
         prefs.mapLayers.allowedFor(tier)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -96,6 +120,26 @@ class LongDistanceViewModel @Inject constructor(
     fun select(number: Int?) {
         selectedStage.value = number
     }
+
+    /** The latest water report on each source along the picked stage (Session 23F), in walking order. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val stageWater: StateFlow<List<com.jamesellette.trailmaster.core.model.WaterNear>> = combine(state, selectedStage) { s, n ->
+        val plan = (s as? LongDistanceState.Loaded)?.plan ?: return@combine null
+        plan.stages.firstOrNull { it.number == n }?.let { stageLine(plan, it) }
+    }.distinctUntilChanged().flatMapLatest { line ->
+        val box = line?.takeIf { it.size >= 2 }?.let { com.jamesellette.trailmaster.core.model.BoundingBox.of(it) } ?: return@flatMapLatest flowOf(emptyList())
+        val pad = 0.004
+        val area = com.jamesellette.trailmaster.core.model.BoundingBox(box.south - pad, box.west - pad, box.north + pad, box.east + pad)
+        viewModelScope.launch { runCatching { waterReports.refreshArea(area) } }
+        combine(pois.poisInArea(area, com.jamesellette.trailmaster.core.model.WaterReports.SOURCES), waterReports.reports(area)) { sources, reports ->
+            val latest = com.jamesellette.trailmaster.core.model.WaterReports.latest(sources, reports, java.time.Instant.now())
+            sources.mapNotNull { poi ->
+                val report = latest[poi.id] ?: return@mapNotNull null
+                val at = com.jamesellette.trailmaster.core.model.alongLine(line, poi.point)?.takeIf { it.offMeters <= 300.0 } ?: return@mapNotNull null
+                com.jamesellette.trailmaster.core.model.WaterNear(poi, at.alongMeters, report)
+            }.sortedBy { it.alongMeters }
+        }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun reverse() = edit { _, plan -> Stages.reverse(plan) }
     fun splitInHalf(number: Int) = edit { route, plan -> Stages.splitInHalf(route, plan, number) }

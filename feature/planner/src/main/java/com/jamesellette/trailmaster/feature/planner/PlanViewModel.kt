@@ -169,6 +169,18 @@ class LibraryItemViewModel @Inject constructor(
     /** The route's ID when this is a route (it can be edited); null for a recording. */
     val editableRouteId: Long? = id.takeIf { kind == LibraryKind.ROUTE }
 
+    /** The hike's ID, for its water report offers (Session 23F). */
+    val recordingId: Long? = id.takeIf { kind == LibraryKind.RECORDING }
+
+    /** The route as a share link (Session 23F), handed to [onLink]. */
+    fun shareLink(onLink: (String) -> Unit) {
+        if (kind != LibraryKind.ROUTE) return
+        viewModelScope.launch {
+            val route = library.observeRoutes().first().firstOrNull { it.id == id } ?: return@launch
+            if (route.geometry.size >= 2) onLink(com.jamesellette.trailmaster.core.model.ShareLinks.link(com.jamesellette.trailmaster.core.model.ShareLinks.route(route)))
+        }
+    }
+
     /** This route or recording, for collections (Session 23D). */
     val ref: com.jamesellette.trailmaster.core.model.ItemRef =
         if (kind == LibraryKind.ROUTE) com.jamesellette.trailmaster.core.model.ItemRef.route(id) else com.jamesellette.trailmaster.core.model.ItemRef.recording(id)

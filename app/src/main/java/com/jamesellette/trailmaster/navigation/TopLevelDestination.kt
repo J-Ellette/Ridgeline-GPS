@@ -49,6 +49,9 @@ import kotlinx.serialization.Serializable
 /** A saved route or recording in the Plan tab's library ([kind] is ROUTE or RECORDING). */
 @Serializable data class LibraryItemRoute(val kind: String, val id: Long)
 
+/** A trail or route share link opened in the app (Session 23F): the whole link, details in its "#" part. */
+@Serializable data class SharedLinkRoute(val url: String)
+
 /** How to export from other hiking apps. */
 @Serializable data object SwitchingGuideRoute
 
@@ -76,6 +79,9 @@ import kotlinx.serialization.Serializable
 
 /** Historical Hikes and Treks (Session 23C), from the Explore map. */
 @Serializable data object HistoricRoute
+
+/** Session 23G: Your map (every hike as a heatmap, and trails not hiked yet). */
+@Serializable data object YourMapRoute
 
 /** One historic journey's page. */
 @Serializable data class JourneyRoute(val id: String)

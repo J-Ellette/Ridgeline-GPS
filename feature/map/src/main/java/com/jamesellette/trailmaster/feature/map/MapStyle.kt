@@ -51,6 +51,12 @@ internal object MapStyle {
     const val EDIT_POINT_LAYER = "edit-points-circle"
     const val EDIT_POINT_LABEL_LAYER = "edit-points-label"
     /** Follow mode (Session 20A): the line being followed, under the recorded track, and a dashed line back to it. */
+    const val HEAT_SOURCE = "your-heat"
+    const val HEAT_LINES_SOURCE = "your-lines"
+    const val HEAT_LAYER = "your-heat"
+    const val HEAT_LINES_LAYER = "your-lines"
+    const val HEAT_LINE_COLOR = "#D84315"
+
     const val FOLLOW_SOURCE = "follow"
     const val FOLLOW_LAYER = "follow-line"
     const val FOLLOW_COLOR = "#1E88E5"
@@ -116,6 +122,8 @@ internal object MapStyle {
         follow: Boolean = false,
         /** Add a historic journey's tiered line (Session 23C). */
         historic: Boolean = false,
+        /** Add Your map's heatmap of every hike, turning into the hikes' lines close up (Session 23G). */
+        heat: Boolean = false,
     ): String {
         fun visibility(layer: MapLayer) =
             if (selection != null && (layer.id == selection.baseId || layer.id in selection.overlayIds)) "visible" else "none"
@@ -168,6 +176,10 @@ internal object MapStyle {
             }
             if (follow) add(""""$FOLLOW_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             if (historic) add(""""$HISTORIC_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+            if (heat) {
+                add(""""$HEAT_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+                add(""""$HEAT_LINES_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
+            }
             if (editor) {
                 add(""""$EDIT_LEG_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
                 add(""""$EDIT_POINT_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
@@ -209,6 +221,7 @@ internal object MapStyle {
                 }
             }
             if (follow) addAll(followLayers())
+            if (heat) addAll(heatLayers())
             // A feature may give its own halo (white under steepness colours, so yellow doesn't read as a band).
             add(trailLayer(SELECTED_HALO_LAYER, SELECTED_SOURCE, "[\"coalesce\", [\"get\", \"halo\"], \"$SELECTED_HALO_COLOR\"]", "8, 8, 14, 16, 18, 24", "visible", opacity = 0.8))
             add(trailLayer(SELECTED_LAYER, SELECTED_SOURCE, """["get", "color"]""", "8, 3, 14, 6, 18, 10", "visible"))
@@ -386,6 +399,37 @@ internal object MapStyle {
     )
 
     /** The followed line with a white casing; a feature with `dash` (the way back to the line) is dashed and thin. */
+    /**
+     * Your map (Session 23G): a heatmap of every hike's points far out, fading into the hikes' own lines close
+     * up, where single paths can be told apart.
+     */
+    private fun heatLayers() = listOf(
+        """
+        {
+          "id": "$HEAT_LAYER", "type": "heatmap", "source": "$HEAT_SOURCE", "maxzoom": 15,
+          "paint": {
+            "heatmap-weight": 1,
+            "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 0, 0.6, 9, 1.2, 14, 2.5],
+            "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 0, 3, 9, 6, 14, 14],
+            "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"],
+              0, "rgba(0,0,0,0)", 0.15, "rgba(41,98,255,0.55)", 0.4, "#00B8D4", 0.65, "#FFD600", 0.85, "#FF6D00", 1, "#D50000"],
+            "heatmap-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0.9, 14.5, 0]
+          }
+        }
+        """.trimIndent(),
+        """
+        {
+          "id": "$HEAT_LINES_LAYER", "type": "line", "source": "$HEAT_LINES_SOURCE", "minzoom": 12,
+          "layout": { "line-join": "round", "line-cap": "round" },
+          "paint": {
+            "line-color": "$HEAT_LINE_COLOR",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 12, 2, 16, 4],
+            "line-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0, 14, 0.85]
+          }
+        }
+        """.trimIndent(),
+    )
+
     private fun followLayers() = listOf(
         """
         {

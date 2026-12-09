@@ -614,5 +614,95 @@
     <string name="here_route">Route here</string>
     <string name="here_save_place">Save a place</string>
     <string name="location_save">Save this place</string>
+    <!-- Community water reports (Session 23F) -->
+    <string name="water_title">Water reports</string>
+    <string name="water_none">No one has reported on this water in the last %1$d days.</string>
+    <string name="water_flowing">Flowing</string>
+    <string name="water_low">Low</string>
+    <string name="water_dry">Dry</string>
+    <string name="water_badge">%1$s · %2$s</string>
+    <string name="water_seen_earlier">Seen then; shared %1$s</string>
+    <string name="water_waiting">On this phone; it goes up when there\'s signal.</string>
+    <string name="water_report">Report water here</string>
+    <string name="water_report_title">Water at %1$s</string>
+    <string name="water_sign_in">Sign in to report water. Reading reports needs no account.</string>
+    <string name="water_problem_status">Choose flowing, low or dry.</string>
+    <string name="water_problem_old">That\'s too long ago to report: reports last 30 days.</string>
+    <string name="water_seen_at">As you saw it %1$s.</string>
+    <string name="water_note">Note (optional), e.g. \"trickle, 2 minutes a litre\"</string>
+    <string name="water_send">Send report</string>
+    <string name="water_public">Reports are public, without your name. They help the next hiker plan their water, so report only what you saw.</string>
+    <string name="water_sent_title">Thanks</string>
+    <string name="water_sent">Your report is on the map for other hikers.</string>
+    <string name="water_disclaimer">Reported by hikers, not Ridgeline GPS. Water changes fast: carry enough to reach the next source.</string>
+    <string name="water_take_down">Take down</string>
+    <string name="water_flag">Report a problem</string>
+    <string name="water_flag_title">Report a problem with this?</string>
+    <string name="water_flag_body">If it\'s wrong, offensive or spam, it\'s hidden from you now, and from everyone once a few hikers agree.</string>
+    <string name="water_offer_title">Share as a water report?</string>
+    <string name="water_offer_row">You marked Water dry by %1$s %2$s.</string>
+    <string name="water_offer_share">Share</string>
+    <string name="water_offer_not_now">Not now</string>
+    <string name="water_offer_private">Markers stay private unless you share one. A shared report keeps the time you marked it.</string>
+    <!-- Trail conditions summary (Session 23F) -->
+    <string name="summary_title">Conditions at a glance</string>
+    <string name="summary_note">What the app knows, not a guarantee: missing reports don\'t mean the trail is clear. Tap a line for details.</string>
+    <string name="summary_closures">Closed: %1$s</string>
+    <string name="summary_closure_hiker">a closure reported by a hiker</string>
+    <string name="summary_no_closures">No closures reported in the app.</string>
+    <string name="summary_no_closures_park">No closures reported in the app or by the park.</string>
+    <string name="summary_reported">Reported in the last 7 days: %1$s</string>
+    <plurals name="summary_hazard_count">
+        <item quantity="one">%1$d %2$s</item>
+        <item quantity="other">%1$d %2$s</item>
+    </plurals>
+    <plurals name="summary_older">
+        <item quantity="one">, and %1$d earlier report still up</item>
+        <item quantity="other">, and %1$d earlier reports still up</item>
+    </plurals>
+    <string name="summary_none_reported">No hazards reported in the app in the last %1$d days.</string>
+    <string name="summary_water_dry">Dry: %1$s</string>
+    <string name="summary_water_low">Low: %1$s</string>
+    <string name="summary_water_flowing">Flowing: %1$s</string>
+    <plurals name="summary_more">
+        <item quantity="one"> and %1$d more</item>
+        <item quantity="other"> and %1$d more</item>
+    </plurals>
+    <string name="summary_snow_from">Snow on the ground at nearby stations from %1$s up (deepest %2$d in).</string>
+    <string name="summary_snow">Snow on the ground at nearby stations (deepest %1$d in).</string>
+    <plurals name="summary_no_snow">
+        <item quantity="one">No snow reported at the nearest SNOTEL station.</item>
+        <item quantity="other">No snow reported at the %1$d nearest SNOTEL stations.</item>
+    </plurals>
+    <string name="summary_fire_on">The %1$s fire crosses the line.</string>
+    <string name="summary_fire_near">The %1$s fire is %2$s away.</string>
+    <string name="summary_no_fire">No mapped fires reported within %1$s.</string>
+    <string name="summary_weather_alerts">In effect: %1$s</string>
+    <string name="summary_no_weather_alerts">No weather alerts in effect at the start.</string>
+    <string name="summary_park_alerts">%1$s: %2$s</string>
+    <string name="summary_no_park_alerts">No closure, danger or caution alerts from %1$s.</string>
+    <string name="summary_source_hikers">Hikers\' reports</string>
+    <string name="summary_source_nps">National Park Service</string>
+    <string name="summary_source_nws">National Weather Service</string>
+    <string name="summary_source_snotel">NRCS SNOTEL</string>
+    <string name="summary_source_nifc">NIFC fire perimeters</string>
+<!-- Session 23G: Your map -->
+    <string name="your_map_title">Your map</string>
+    <string name="your_map_back">Back</string>
+    <string name="your_map_been">Where I\'ve been</string>
+    <string name="your_map_not_yet">Haven\'t been yet</string>
+    <string name="your_map_lifetime">All your hikes</string>
+    <string name="your_map_hikes">Hikes</string>
+    <string name="your_map_distance">Distance</string>
+    <string name="your_map_climb">Climb</string>
+    <string name="your_map_time">Time moving</string>
+    <string name="your_map_trails_done">Trails done</string>
+    <string name="your_map_by_area">Trails done by area</string>
+    <string name="your_map_area_row">%1$s: %2$d of %3$d trails</string>
+    <string name="your_map_private">Built on this phone from your own hikes, including ones imported from files. A trail counts as done when your hikes cover 90%% of it. Nothing here leaves the phone unless you back up your hikes.</string>
+    <string name="your_map_no_position">Your location isn\'t known yet. Open the map or record a hike, then come back.</string>
+    <string name="your_map_none_left">You\'ve hiked every trail on the phone near here. Download more trails from the Offline tab to find new ones.</string>
+    <string name="your_map_not_yet_intro">Trails on the phone within %1$s of you that you haven\'t hiked, nearest first. Tap one to open it.</string>
+    <string name="your_map_trail_row">%1$s away · %2$s long</string>
+    <string name="your_map_unnamed">Unnamed trail</string>
 </resources>
-

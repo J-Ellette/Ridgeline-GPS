@@ -6,6 +6,8 @@
  */
 package com.jamesellette.trailmaster.feature.map
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.HistoricSheet
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.Trail
@@ -109,6 +112,8 @@ fun LinesPreviewMap(
     labelled: List<Pair<GeoPoint, String>> = emptyList(),
     /** Stretches missing a download (Session 20B's readiness check), in amber over the line. */
     gaps: List<List<GeoPoint>> = emptyList(),
+    /** Where a hike's photos were taken (Session 23G), numbered as on the page. */
+    photos: List<Pair<GeoPoint, String>> = emptyList(),
 ) {
     val all = lines.flatten() + points
     val bounds = remember(lines, points) { BoundingBox.of(all) ?: BoundingBox(24.5, -125.0, 49.5, -66.9) }
@@ -125,6 +130,7 @@ fun LinesPreviewMap(
         bounds = bounds,
         markers = warnings.map { PreviewMarker(it, WARNING_COLOR) } + points.map { PreviewMarker(it, START_COLOR) } +
             labelled.map { (p, label) -> PreviewMarker(p, FIELD_MARKER_COLOR, label) } +
+            photos.map { (p, label) -> PreviewMarker(p, PHOTO_COLOR, label) } +
             listOfNotNull(cursor?.let { PreviewMarker(it, MapStyle.ROUTE_COLOR) }),
         layers = layers,
         modifier = modifier,
@@ -157,7 +163,61 @@ fun HistoricMap(
     )
 }
 
+/**
+ * A journey's live map (Session 23G): pan and zoom along the historic line, and with [compare] on, the
+ * old topo maps left of a divider and today's map right of it (the same compare as the Explore map).
+ */
+@Composable
+fun HistoricJourneyMap(
+    segments: List<Pair<List<GeoPoint>, String>>,
+    stops: List<Pair<GeoPoint, String>>,
+    focus: BoundingBox,
+    layers: LayerSelection?,
+    compare: Boolean,
+    sheets: List<HistoricSheet>,
+    modifier: Modifier = Modifier,
+) {
+    val controller = rememberTrailMapController()
+    val style = controller.style
+    val density = LocalDensity.current
+    val appearance = TrailTheme.appearance
+    val styleJson = MapStyle.json(
+        backgroundColor = MaterialTheme.colorScheme.surfaceContainer.toHex(),
+        casingColor = "#FFFFFF",
+        units = TrailTheme.units.unitSystem,
+        palette = OutdoorsPalette.of(appearance.dark, appearance.highContrast),
+        historic = true,
+    )
+    val json = remember(segments) { tieredLinesGeoJson(segments) }
+    val markers = remember(stops) { markersGeoJson(stops.map { (p, label) -> PreviewMarker(p, MapStyle.HISTORIC_COLOR, label) }) }
+    val initialCamera = remember { CameraSnapshot(focus.center.latitude, focus.center.longitude, 10.0) }
+
+    LaunchedEffect(layers, style) {
+        val selection = layers ?: return@LaunchedEffect
+        if (style != null) controller.applyLayers(selection.copy(overlayIds = selection.overlayIds - MapLayers.HISTORIC.id))
+    }
+    LaunchedEffect(style) {
+        if (style != null) controller.showBounds(focus, with(density) { 48.dp.roundToPx() })
+    }
+    LaunchedEffect(json, style) { if (style != null) controller.setHistoricGeoJson(json) }
+    LaunchedEffect(markers, style) { if (style != null) controller.setMarkersGeoJson(markers) }
+
+    Box(modifier) {
+        TrailMap(
+            controller = controller,
+            styleJson = styleJson,
+            initialCamera = initialCamera,
+            onCameraIdle = {},
+            modifier = Modifier.fillMaxSize(),
+        )
+        if (compare && style != null) HistoricCompare(main = controller, sheets = sheets, modifier = Modifier.fillMaxSize())
+    }
+}
+
 private const val EMPTY_COLLECTION = """{"type":"FeatureCollection","features":[]}"""
+
+/** A hike's photo pins (Session 23G). */
+const val PHOTO_COLOR = "#00838F"
 
 /** Lines with a `tier` each, for the historic layers. */
 internal fun tieredLinesGeoJson(lines: List<Pair<List<GeoPoint>, String>>): String = buildString {

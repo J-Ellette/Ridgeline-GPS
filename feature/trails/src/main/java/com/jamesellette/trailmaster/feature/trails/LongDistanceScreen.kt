@@ -78,6 +78,8 @@ import com.jamesellette.trailmaster.feature.map.R as MapR
 const val ROUTE_SCREEN_TAG = "screen:route"
 const val ROUTE_REVERSE_TAG = "route:reverse"
 const val ROUTE_PROFILE_TITLE_TAG = "route:profile:title"
+const val ROUTE_PROGRESS_TAG = "route:progress"
+
 fun routeStageTag(number: Int) = "route:stage:$number"
 
 /** What a stage's buttons ask the app to do. */
@@ -140,7 +142,9 @@ private fun RoutePage(
     val units = TrailTheme.units
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     val selected by viewModel.selectedStage.collectAsStateWithLifecycle()
+    val stageWater by viewModel.stageWater.collectAsStateWithLifecycle()
     val installed by viewModel.installedSectionTrails.collectAsStateWithLifecycle(emptySet())
+    val walkedProgress by viewModel.progress.collectAsStateWithLifecycle()
     var cursor by remember(plan, selected) { mutableStateOf<GeoPoint?>(null) }
     var exportStage by remember { mutableStateOf<RouteStage?>(null) }
     exportStage?.let { s ->
@@ -213,6 +217,20 @@ private fun RoutePage(
                         Text(stringResource(R.string.route_reverse))
                     }
                 }
+                walkedProgress?.takeIf { it.walkedMeters > 0.0 }?.let { p ->
+                    Column(Modifier.testTag(ROUTE_PROGRESS_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        Text(
+                            stringResource(R.string.route_progress, (p.share * 100).roundToInt(), route.name),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        androidx.compose.material3.LinearProgressIndicator(progress = { p.share.toFloat() }, modifier = Modifier.fillMaxWidth())
+                        Text(
+                            stringResource(R.string.route_progress_sections, p.partsDone, p.parts, units.distance(p.walkedMeters).toString()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 if (miles != null) GoToMile(approximate = miles.approximate, onGo = ::goToMile)
             }
         }
@@ -275,6 +293,7 @@ private fun RoutePage(
                 },
                 onOpenSection = { sectionTrail?.let(onOpenTrail) },
                 onExport = { exportStage = s },
+                water = if (selected == s.number) stageWater else emptyList(),
             )
         }
         if (route.towns.isNotEmpty()) {
@@ -326,6 +345,7 @@ private fun StageCard(
     onDownload: () -> Unit,
     onOpenSection: () -> Unit,
     onExport: () -> Unit,
+    water: List<com.jamesellette.trailmaster.core.model.WaterNear> = emptyList(),
 ) {
     val formatter = TrailTheme.units
     val perUnit = if (units == UnitSystem.IMPERIAL) 1609.344 else 1000.0
@@ -367,6 +387,20 @@ private fun StageCard(
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )
+            // Session 23F: what hikers saw at the water on this stage.
+            if (selected && water.isNotEmpty()) {
+                Text(stringResource(R.string.route_stage_water), style = MaterialTheme.typography.titleSmall)
+                water.take(8).forEach { w ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        Text(
+                            stringResource(R.string.route_stage_water_row, w.poi.name.ifBlank { stringResource(w.poi.category.label) }, formatter.distance(w.alongMeters).toString()),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        com.jamesellette.trailmaster.feature.map.WaterBadge(w.report)
+                    }
+                }
+            }
             if (selected) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     AssistChip(onClick = onSplit, label = { Text(stringResource(R.string.route_stage_split)) })

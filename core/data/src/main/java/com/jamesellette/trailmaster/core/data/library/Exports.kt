@@ -59,6 +59,33 @@ class Exports @Inject constructor(@param:ApplicationContext private val context:
         out
     }
 
+    /**
+     * A hike with its photos (Session 23G): the GPX, and each photo in `photos/` beside it ([photos]: the name
+     * in the zip, and the prepared copy to put there).
+     */
+    suspend fun writeHikeZip(file: GeoFile, photos: List<Pair<String, File>>, baseName: String): File = withContext(Dispatchers.IO) {
+        val out = target(baseName, "zip")
+        java.util.zip.ZipOutputStream(out.outputStream()).use { zip ->
+            zip.putNextEntry(java.util.zip.ZipEntry("${safeName(baseName)}.gpx"))
+            zip.write(java.io.ByteArrayOutputStream().also { GeoFiles.write(file, GeoFormat.GPX, it) }.toByteArray())
+            zip.closeEntry()
+            for ((name, photo) in photos) {
+                zip.putNextEntry(java.util.zip.ZipEntry("photos/$name"))
+                photo.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
+        out
+    }
+
+    /** An empty file in the shared folder (cleared first), for something written elsewhere: a photo, a picture. */
+    suspend fun fresh(baseName: String, extension: String): File = withContext(Dispatchers.IO) { target(baseName, extension) }
+
+    /** A scratch folder for preparing copies before they're zipped; emptied each time. */
+    suspend fun staging(): File = withContext(Dispatchers.IO) {
+        File(context.cacheDir, "staging").apply { deleteRecursively(); mkdirs() }
+    }
+
     private fun target(baseName: String, extension: String): File {
         dir.mkdirs()
         dir.listFiles()?.forEach { it.delete() }

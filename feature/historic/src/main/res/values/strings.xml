@@ -71,4 +71,18 @@
     <string name="source_public_domain">Public domain: %1$s</string>
     <string name="source_open">Read the book</string>
     <string name="history_not_advice">Period methods are shown as history, not advice: cutting boughs for beds, fires anywhere and hunting for the pot aren\'t how we travel now. Follow Leave No Trace and the rules where you walk.</string>
+    <!-- Session 23G: progress, climb and the live map -->
+    <string name="journey_open_map">Open the map</string>
+    <string name="journey_old_maps">Old topo maps</string>
+    <string name="journey_progress_title">Your progress</string>
+    <string name="journey_progress_none">None of your hikes on this phone follow this journey yet.</string>
+    <string name="journey_progress_walked">%1$s of %2$s of %3$s walked</string>
+    <string name="journey_progress_sections">%1$d of %2$d sections walked</string>
+    <string name="journey_progress_note">From your hikes on this phone. Where the old line is less certain, a hike counts from further away.</string>
+    <string name="journey_climb_title">Climb</string>
+    <string name="journey_climb_loading">Measuring the climb…</string>
+    <string name="journey_climb_unavailable">The climb needs signal, or this area\'s elevation downloaded.</string>
+    <string name="journey_climb_retry">Try again</string>
+    <string name="journey_climb_coarse">This journey is long, so its elevation is sampled too far apart to add up the climb. The shape is right; the total isn\'t shown.</string>
+    <string name="journey_climb_note">Along the historic line as drawn, not today\'s trail.</string>
 </resources>

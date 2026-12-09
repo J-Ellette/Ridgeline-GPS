@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -100,12 +101,74 @@ class JourneyViewModel @Inject constructor(
     private val repository: HistoricRepository,
     preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
+    /** Progress across hikes (Session 23G). */
+    private val progressRepository: com.jamesellette.trailmaster.core.data.story.TrailProgressRepository,
+    /** The old topo sheets' list, for the live map's compare (Session 23G). */
+    private val tileNetwork: com.jamesellette.trailmaster.core.data.offline.TileNetwork,
 ) : ViewModel() {
     private val id: String = checkNotNull(savedState["id"])
 
     val journey: StateFlow<JourneyState> =
         flow { emit(repository.journey(id)?.let { JourneyState.Loaded(it) } ?: JourneyState.Missing) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, JourneyState.Loading)
+
+    private val _profile = MutableStateFlow<JourneyProfile>(JourneyProfile.Loading)
+
+    /** The historic line's climb and profile (Session 23G), from the same elevation data as trail pages. */
+    val profile: StateFlow<JourneyProfile> = _profile.asStateFlow()
+
+    private val _progress = MutableStateFlow<JourneyProgress?>(null)
+
+    /** How much of the journey the hiker's hikes have walked (Session 23G); null until worked out. */
+    val progress: StateFlow<JourneyProgress?> = _progress.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val j = (journey.first { it !is JourneyState.Loading } as? JourneyState.Loaded)?.journey ?: return@launch
+            launch { measureProfile(j) }
+            launch { _progress.value = runCatching { progressOf(j) }.getOrNull() }
+        }
+    }
+
+    /** Measures the line's elevation (needs signal, or the area's elevation downloaded). */
+    fun measureProfile(j: HistoricJourney? = (journey.value as? JourneyState.Loaded)?.journey) {
+        val journey = j ?: return
+        _profile.value = JourneyProfile.Loading
+        viewModelScope.launch {
+            val measured = com.jamesellette.trailmaster.feature.map.terrain.TrailElevation.profile(context, journey.line)
+            _profile.value = when {
+                measured == null -> JourneyProfile.Unavailable
+                // Sampled further apart than this, climbs between samples are missed: the shape is right, the sum isn't.
+                measured.lengthMeters / measured.points.size > JourneyProfile.MAX_CLIMB_SPACING_METERS -> JourneyProfile.Loaded(measured, climbCounted = false)
+                else -> JourneyProfile.Loaded(measured, climbCounted = true)
+            }
+        }
+    }
+
+    private suspend fun progressOf(j: HistoricJourney): JourneyProgress {
+        val parts = j.segments.map { it.line to com.jamesellette.trailmaster.core.model.LineProgresses.historicRadius(it.confidence) }
+        val tracks = progressRepository.tracksNear(parts)
+        val whole = com.jamesellette.trailmaster.core.model.LineProgresses.of(parts, tracks)
+        val sectionsDone = j.sections.count { s ->
+            val segs = HistoricJourneys.segments(j, s)
+            segs.isNotEmpty() && com.jamesellette.trailmaster.core.model.LineProgresses.of(
+                segs.map { it.line to com.jamesellette.trailmaster.core.model.LineProgresses.historicRadius(it.confidence) },
+                tracks,
+            ).share >= com.jamesellette.trailmaster.core.model.Coverage.DONE_SHARE
+        }
+        return JourneyProgress(whole, sectionsDone, j.sections.size)
+    }
+
+    private val _sheets = MutableStateFlow<List<com.jamesellette.trailmaster.core.model.HistoricSheet>>(emptyList())
+    val sheets: StateFlow<List<com.jamesellette.trailmaster.core.model.HistoricSheet>> = _sheets.asStateFlow()
+
+    /** Loads the old topo sheets' list for the compare, trying again now and then until there's signal. */
+    suspend fun loadSheets() {
+        while (_sheets.value.isEmpty()) {
+            val list = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { tileNetwork.historicSheets() }.getOrDefault(emptyList()) }
+            if (list.isNotEmpty()) _sheets.value = list else kotlinx.coroutines.delay(30_000L)
+        }
+    }
 
     val layers: StateFlow<LayerSelection?> = combine(preferences.preferences, entitlements.tier) { prefs, tier ->
         prefs.mapLayers.allowedFor(tier)
@@ -153,6 +216,24 @@ class JourneyViewModel @Inject constructor(
         return cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
     }
 }
+
+/** A journey's elevation (Session 23G). */
+sealed interface JourneyProfile {
+    data object Loading : JourneyProfile
+
+    /** No signal and the area's elevation isn't downloaded. */
+    data object Unavailable : JourneyProfile
+
+    /** [climbCounted] is false for a journey so long its samples are too far apart to sum the climb. */
+    data class Loaded(val profile: com.jamesellette.trailmaster.core.model.ElevationProfile, val climbCounted: Boolean) : JourneyProfile
+
+    companion object {
+        const val MAX_CLIMB_SPACING_METERS = 100.0
+    }
+}
+
+/** How much of a journey this phone's hikes have walked, and how many of its sections are done (Session 23G). */
+data class JourneyProgress(val whole: com.jamesellette.trailmaster.core.model.LineProgress, val sectionsDone: Int, val sections: Int)
 
 sealed interface JourneyState {
     data object Loading : JourneyState

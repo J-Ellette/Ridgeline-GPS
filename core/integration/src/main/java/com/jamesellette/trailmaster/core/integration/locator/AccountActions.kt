@@ -20,6 +20,7 @@ class AccountActions @Inject constructor(
     private val plans: TripPlanRepository,
     private val profiles: ProfileRepository,
     private val hazards: HazardReportRepository,
+    private val water: WaterReportRepository,
 ) {
     suspend fun sendEmailCode(email: String) = accounts.sendEmailCode(email)
 
@@ -47,6 +48,7 @@ class AccountActions @Inject constructor(
         plans.clearLocal()
         profiles.clear()
         hazards.forget()
+        water.forget()
     }
 
     /** Reads what the account has. Offline, the screens try again when they open. */
@@ -55,5 +57,6 @@ class AccountActions @Inject constructor(
         runCatching { profiles.refresh() }
         // Reports made while signed out can't exist, but one made before an expired session can wait here.
         runCatching { hazards.sendPending() }
+        runCatching { water.sendPending() }
     }
 }

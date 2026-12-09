@@ -77,6 +77,7 @@ const val LIBRARY_RENAME_TAG = "library:rename"
 const val LIBRARY_DUPLICATE_TAG = "library:duplicate"
 const val LIBRARY_REVERSE_TAG = "library:reverse"
 const val LIBRARY_COLLECT_TAG = "library:collect"
+const val LIBRARY_SHARE_TAG = "library:share"
 const val LIBRARY_AS_ROUTE_TAG = "library:as-route"
 
 @Composable
@@ -110,7 +111,13 @@ fun LibraryItemScreen(
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var collecting by rememberSaveable { mutableStateOf(false) }
     var savingRoute by rememberSaveable { mutableStateOf(false) }
+    var openHazard by remember { mutableStateOf<String?>(null) }
+    openHazard?.let { id -> com.jamesellette.trailmaster.feature.map.HazardSheet(id, onDismiss = { openHazard = null }) }
+    val shareContext = androidx.compose.ui.platform.LocalContext.current
     val units = TrailTheme.units
+    // Session 23G: a hike's photos and timeline (nothing for a route).
+    val storyModel: HikeStoryViewModel = hiltViewModel()
+    val story by storyModel.state.collectAsStateWithLifecycle()
     Scaffold(
         modifier = modifier.testTag(LIBRARY_ITEM_TAG),
         topBar = {
@@ -165,6 +172,7 @@ fun LibraryItemScreen(
                             ?: day?.let { d -> it.lines.map { l -> l to DAY_OTHER_COLOR } + listOf(d.day.line to DAY_COLOR) },
                         warnings = warnings.orEmpty().map { w -> w.at },
                         gaps = gaps,
+                        photos = story.photos.mapIndexedNotNull { i, p -> p.point?.let { pt -> pt to "${i + 1}" } },
                         modifier = Modifier.fillMaxWidth().height(260.dp),
                     )
                     Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -191,6 +199,15 @@ fun LibraryItemScreen(
                                 line = line,
                                 readiness = viewModel.startHike.readiness,
                                 onGaps = { g -> gaps = g },
+                            )
+                        }
+                        // Session 23F: hazards, water, snow, fire and alerts in one card.
+                        if (line.size >= 2) {
+                            com.jamesellette.trailmaster.feature.map.ConditionsSummaryCard(
+                                line = line,
+                                onDetail = { d ->
+                                    if (d is com.jamesellette.trailmaster.feature.map.SummaryDetail.Hazard) openHazard = d.id
+                                },
                             )
                         }
                         // Session 21A: the forecast, alerts, sun and UV along it.
@@ -243,6 +260,10 @@ fun LibraryItemScreen(
                             it.steps?.let { s -> StatTile(stringResource(R.string.library_stat_steps), com.jamesellette.trailmaster.core.model.Measurement(java.text.NumberFormat.getIntegerInstance().format(s), "")) }
                             it.caloriesKcal?.let { k -> StatTile(stringResource(R.string.library_stat_calories), com.jamesellette.trailmaster.core.model.Measurement(java.text.NumberFormat.getIntegerInstance().format(Math.round(k)), "kcal")) }
                         }
+                        // Session 23G: photos on the track, the hike's timeline, the trip report.
+                        if (it.kind == LibraryKind.RECORDING) HikeStorySection(onShow = { p -> cursor = p }, viewModel = storyModel)
+                        // Session 23F: Water dry markers by a mapped spring, offered once as water reports.
+                        viewModel.recordingId?.let { rid -> com.jamesellette.trailmaster.feature.map.MarkerWaterOffers(rid) }
                         // Session 19B: Strava (and any other app hikes are sent to).
                         sends.forEach { send -> HikeSendRow(send, onSend = { viewModel.sendTo(send.provider.id) }) }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -250,6 +271,12 @@ fun LibraryItemScreen(
                             OutlinedButton(onClick = { if (viewModel.prepareDownload()) onDownload() }) { Text(stringResource(R.string.library_download)) }
                             // Session 23D: collections, and a hike kept as a route to follow or edit.
                             OutlinedButton(onClick = { collecting = true }, modifier = Modifier.testTag(LIBRARY_COLLECT_TAG)) { Text(stringResource(R.string.plan_add_to_collection)) }
+                            // Session 23F: a link that opens the route in the app, or a web page with its map.
+                            if (it.kind == LibraryKind.ROUTE && line.size >= 2) {
+                                OutlinedButton(onClick = { viewModel.shareLink { link -> shareText(shareContext, it.name, link) } }, modifier = Modifier.testTag(LIBRARY_SHARE_TAG)) {
+                                    Text(stringResource(R.string.library_share_link))
+                                }
+                            }
                             if (it.kind == LibraryKind.RECORDING && line.size >= 2) {
                                 OutlinedButton(onClick = { savingRoute = true }, modifier = Modifier.testTag(LIBRARY_AS_ROUTE_TAG)) { Text(stringResource(R.string.library_save_as_route)) }
                             }
@@ -310,4 +337,12 @@ fun LibraryItemScreen(
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.library_cancel)) } },
         )
     }
+}
+
+/** Shares [link] with its name through the share sheet (Session 23F). */
+internal fun shareText(context: android.content.Context, name: String, link: String) {
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+        .putExtra(android.content.Intent.EXTRA_SUBJECT, name)
+        .putExtra(android.content.Intent.EXTRA_TEXT, "$name\n$link")
+    context.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
 }

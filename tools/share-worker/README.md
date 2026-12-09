@@ -15,6 +15,12 @@ without the app, as Google Play asks. The page signs in with an email code throu
 the `delete-account` function from the browser; the Worker only serves the page (`src/deletion.js`,
 `public/static/delete-account.*`).
 
+Session 23F adds shared trails and routes (`/t/<trail id>`, `/r`: everything shown rides in the link's `#` part,
+so nothing reaches or stays on the server; `src/line.js`, `public/static/line.js`), the App Links file
+`/.well-known/assetlinks.json` (from the `APP_LINKS` variable), and National Park Service alerts for a point
+(`/api/nps/alerts?lat=&lon=`, `src/nps.js`), cached so the NPS key's 1,000 requests an hour are plenty. The key
+is a Worker secret: `npx wrangler secret put NPS_API_KEY`.
+
 The map is the Outdoors map, read a byte range at a time from the `ridgeline-maps` R2 bucket by
 `src/pmtiles.js`. The page uses the app's own MapLibre and Noto Sans fonts, so it loads nothing from other
 sites. Plan data comes from Supabase's `shared_plan` function using the project's publishable key. That

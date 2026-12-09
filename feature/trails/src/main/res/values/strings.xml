@@ -159,4 +159,16 @@
     <!-- Session 23: hazard reports along the trail -->
     <string name="trail_hazards">Reported hazards</string>
     <string name="trail_hazards_how">Reported by hikers. To report one, press and hold the spot on the Explore map.</string>
+    <!-- Session 23F -->
+    <string name="trail_share">Share</string>
+    <string name="trail_permits_check">Check permits on Recreation.gov</string>
+    <string name="route_stage_water">Water reports on this stage</string>
+    <string name="route_stage_water_row">%1$s · %2$s in</string>
+    <!-- Session 23G: trail completion -->
+    <string name="trail_progress_share">You\'ve hiked %1$d%% of this trail</string>
+    <string name="trail_progress_done">Done · %1$s</string>
+    <string name="trail_progress_open_hike">Open the hike</string>
+    <!-- Session 23G: long-distance progress -->
+    <string name="route_progress">You\'ve walked %1$d%% of the %2$s</string>
+    <string name="route_progress_sections">%1$d of %2$d sections done · %3$s walked, from your hikes on this phone</string>
 </resources>

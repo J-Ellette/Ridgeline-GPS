@@ -141,6 +141,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                     turnCues = prefs[NAV_TURN_CUES] ?: true,
                     spoken = prefs[NAV_SPOKEN] ?: false,
                     batterySavingScreen = prefs[NAV_SAVING_SCREEN] ?: true,
+                    waypointCues = prefs[NAV_WAYPOINTS] ?: true,
+                    storyPassages = prefs[NAV_STORY_PASSAGES] ?: false,
                 ),
             )
         }
@@ -303,6 +305,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
             it[NAV_TURN_CUES] = settings.turnCues
             it[NAV_SPOKEN] = settings.spoken
             it[NAV_SAVING_SCREEN] = settings.batterySavingScreen
+            it[NAV_WAYPOINTS] = settings.waypointCues
+            it[NAV_STORY_PASSAGES] = settings.storyPassages
         }
     }
 
@@ -321,6 +325,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         val NAV_TURN_CUES = booleanPreferencesKey("nav_turn_cues")
         val NAV_SPOKEN = booleanPreferencesKey("nav_spoken")
         val NAV_SAVING_SCREEN = booleanPreferencesKey("nav_saving_screen")
+        val NAV_WAYPOINTS = booleanPreferencesKey("nav_waypoints")
+        val NAV_STORY_PASSAGES = booleanPreferencesKey("nav_story_passages")
 
         /** The followed target; an unknown kind (from a future version) or a broken point means none. */
         fun Preferences.following(): FollowTarget? {

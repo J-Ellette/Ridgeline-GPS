@@ -46,7 +46,8 @@ data class FollowTarget(
 )
 
 /** A named place along a followed line: a route's waypoints, a trail's water and camps, the finish. */
-data class NamedPoint(val name: String, val point: GeoPoint)
+/** A named place on a followed line; [story] is a historic stop's passage (Session 23G), read aloud if the hiker wants. */
+data class NamedPoint(val name: String, val point: GeoPoint, val story: String? = null)
 
 /** Off-route alerts (Session 20A): more than [distanceMeters] off the line for [delaySeconds]. */
 data class OffRouteSettings(
@@ -72,6 +73,10 @@ data class NavigationSettings(
     val spoken: Boolean = false,
     /** The screen goes off on straight stretches and wakes before a cue, a difficult section or an alert. */
     val batterySavingScreen: Boolean = true,
+    /** Named waypoints announced as they're reached (Session 23G), a historic walk's story stops with their date. */
+    val waypointCues: Boolean = true,
+    /** At a historic story stop, the passage from the book is read too (Session 23G). Off: they can be long. */
+    val storyPassages: Boolean = false,
 )
 
 /**
@@ -410,7 +415,9 @@ class Follower(
         }
         val section = warnings.firstOrNull { it.toMeters >= along }
         val sectionMeters = section?.let { (it.fromMeters - along).coerceAtLeast(0.0) }
-        val said = announcer.update(along, cue, cueMeters, section, sectionMeters, offRoute)
+        // Session 23G: a named waypoint reached (a historic walk's story stop among them).
+        val reached = stops.firstOrNull { kotlin.math.abs(it.second - along) <= WAYPOINT_SAY_METERS && match.offMeters <= WAYPOINT_OFF_METERS }
+        val said = announcer.update(along, cue, cueMeters, section, sectionMeters, offRoute, reached?.first, reached?.second)
         val guidance = Guidance(
             target = target,
             lengthMeters = tracker.lengthMeters,
@@ -486,6 +493,9 @@ class Follower(
 
         /** A waypoint is behind once this far past it. */
         const val PASSED_METERS = 20.0
+
+        /** A named waypoint is announced once the hiker is this near it along the line (Session 23G). */
+        const val WAYPOINT_SAY_METERS = 30.0
 
         /** Close enough to the end (or the point) to have arrived. */
         const val ARRIVED_METERS = 30.0

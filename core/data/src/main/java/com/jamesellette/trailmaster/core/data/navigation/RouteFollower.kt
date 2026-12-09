@@ -83,6 +83,8 @@ class RouteFollower @Inject constructor(
     private val cueFinder: TurnCueFinder,
     private val spoken: SpokenCues,
     private val waker: ScreenWaker,
+    /** A historic walk's story stops (Session 23G). */
+    private val historic: com.jamesellette.trailmaster.core.data.historic.HistoricRepository,
 ) : RecordingFinishedListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Mutex()
@@ -229,8 +231,11 @@ class RouteFollower @Inject constructor(
         }
         for (a in step.announcements) {
             if (a is Announcement.Junction && !nav.turnCues) continue
+            if (a is Announcement.Waypoint && !nav.waypointCues) continue
             alerts.cue(a, settings.unitSystem, settings.offRoute)
             if (say) spoken.say(alerts.words(a, UnitFormatter(settings.unitSystem), spoken = true))
+            // Session 23G: at a historic stop, the book's own words, if the hiker turned that on.
+            if (say && nav.storyPassages && a is Announcement.Waypoint) a.point.story?.takeIf { it.isNotBlank() }?.let(spoken::say)
             if (nav.batterySavingScreen) waker.wake()
         }
     }
@@ -325,7 +330,10 @@ class RouteFollower @Inject constructor(
     private suspend fun load(t: FollowTarget): FollowLine? = when (t.kind) {
         FollowKind.POINT -> t.point?.let { FollowLine(t, emptyList(), listOf(NamedPoint(t.name, it))) }
         FollowKind.ROUTE -> routes.observeRoute(t.id.toLong()).first()?.let { r ->
-            val named = r.waypoints.filter { !it.name.isNullOrBlank() }.map { NamedPoint(it.name!!, it.point) }
+            val named = r.waypoints.filter { !it.name.isNullOrBlank() }.map { w ->
+                val story = runCatching { historic.storyStop(r.name, w) }.getOrNull()
+                NamedPoint(w.name!!, w.point, story?.passage)
+            }
             line(t, r.geometry.ifEmpty { r.waypoints.sortedBy { it.order }.map { it.point } }, named)
         }
         FollowKind.TRAIL -> trails.observeTrail(t.id).first()?.let { trail ->

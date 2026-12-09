@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.trails
 
+import kotlinx.coroutines.launch
 import com.jamesellette.trailmaster.feature.map.ElevationProfileCard
 import com.jamesellette.trailmaster.feature.map.LoadedProfile
 import com.jamesellette.trailmaster.feature.map.ProfileState
@@ -87,6 +88,8 @@ import com.jamesellette.trailmaster.feature.map.R as MapR
 const val TRAIL_SCREEN_TAG = "screen:trail"
 const val TRAIL_WISHLIST_TAG = "trail:wishlist"
 const val TRAIL_COLLECT_TAG = "trail:collect"
+const val TRAIL_SHARE_TAG = "trail:share"
+const val TRAIL_PERMITS_TAG = "trail:permits"
 const val TRAIL_DONE_TAG = "trail:done"
 const val TRAIL_DOWNLOAD_TAG = "trail:download"
 const val TRAIL_DIRECTIONS_TAG = "trail:directions"
@@ -114,6 +117,8 @@ fun TrailScreen(
     onGenerateHike: (com.jamesellette.trailmaster.core.model.GeoPoint) -> Unit = {},
     /** Start hike (Session 20A): the trail is being followed; open the Record tab to start recording. */
     onStartHike: () -> Unit = {},
+    /** Opens the hike that finished this trail (Session 23G). */
+    onOpenRecording: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: TrailViewModel = hiltViewModel(),
     nameViewModel: TrailNameViewModel = hiltViewModel(),
@@ -141,7 +146,7 @@ fun TrailScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.align(Alignment.Center).padding(Spacing.xl),
                 )
-                is TrailState.Loaded -> TrailPage(s.trail, viewModel, nameViewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute, onGenerateHike, onStartHike)
+                is TrailState.Loaded -> TrailPage(s.trail, viewModel, nameViewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute, onGenerateHike, onStartHike, onOpenRecording)
             }
         }
     }
@@ -158,8 +163,10 @@ private fun TrailPage(
     onOpenRoute: (String) -> Unit,
     onGenerateHike: (com.jamesellette.trailmaster.core.model.GeoPoint) -> Unit,
     onStartHike: () -> Unit,
+    onOpenRecording: (Long) -> Unit,
 ) {
     val layers by viewModel.layers.collectAsStateWithLifecycle()
+    val progress by viewModel.progress.collectAsStateWithLifecycle()
     val profile by viewModel.profile.collectAsStateWithLifecycle()
     val saved by viewModel.savedLists.collectAsStateWithLifecycle()
     val download by viewModel.download.collectAsStateWithLifecycle()
@@ -167,6 +174,9 @@ private fun TrailPage(
     val partOf by viewModel.partOf.collectAsStateWithLifecycle()
     val along by viewModel.alongTrail.collectAsStateWithLifecycle()
     val hazardsAlong by viewModel.hazardsAlong.collectAsStateWithLifecycle()
+    val waterAlong by viewModel.waterAlong.collectAsStateWithLifecycle()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var openHazard by remember { mutableStateOf<String?>(null) }
     openHazard?.let { id -> com.jamesellette.trailmaster.feature.map.HazardSheet(id, onDismiss = { openHazard = null }) }
     var cursor by remember(trail.id) { mutableStateOf<GeoPoint?>(null) }
@@ -187,7 +197,7 @@ private fun TrailPage(
     val context = LocalContext.current
     LaunchedEffect(trail) { viewModel.loadProfile(trail) }
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), state = listState) {
         item {
             TrailPreviewMap(
                 trail = trail,
@@ -197,13 +207,37 @@ private fun TrailPage(
                 modifier = Modifier.fillMaxWidth().height(240.dp),
             )
         }
-        item { Header(trail, naming, onSuggestName = { nameSheet = true }) }
+        item {
+            Column {
+                Header(trail, naming, onSuggestName = { nameSheet = true })
+                // Session 23G: how much of it your hikes have walked, or the hike that finished it.
+                progress?.let { p -> TrailProgressLine(p, viewModel, onOpenRecording) }
+            }
+        }
         item {
             com.jamesellette.trailmaster.feature.map.StartHikeButton(
                 target = com.jamesellette.trailmaster.core.model.FollowTarget(com.jamesellette.trailmaster.core.model.FollowKind.TRAIL, trail.id, trail.name),
                 line = trail.geometry,
                 startHike = viewModel.startHike,
                 onStarted = onStartHike,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+            )
+        }
+        item {
+            // Session 23F: everything the app knows about conditions, in one card; lines open their details.
+            com.jamesellette.trailmaster.feature.map.ConditionsSummaryCard(
+                line = trail.geometry,
+                inNationalPark = trail.landManager == com.jamesellette.trailmaster.core.model.LandManager.NATIONAL_PARK,
+                hazardsAlong = hazardsAlong,
+                waterAlong = waterAlong,
+                onDetail = { d ->
+                    when (d) {
+                        is com.jamesellette.trailmaster.feature.map.SummaryDetail.Hazard -> openHazard = d.id
+                        com.jamesellette.trailmaster.feature.map.SummaryDetail.Weather -> scope.launch { listState.animateScrollToItem(WEATHER_ITEM) }
+                        com.jamesellette.trailmaster.feature.map.SummaryDetail.Conditions -> scope.launch { listState.animateScrollToItem(CONDITIONS_ITEM) }
+                        is com.jamesellette.trailmaster.feature.map.SummaryDetail.Link -> Unit
+                    }
+                },
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             )
         }
@@ -276,6 +310,7 @@ private fun TrailPage(
                 onExport = { exporting = true },
                 onLoop = { onGenerateHike(trail.start) },
                 onCollect = { collecting = true },
+                onShare = { shareTrail(context, trail) },
             )
         }
         item { HikeStats(trail, (profile as? ProfileState.Loaded)?.profile?.maxElevation) }
@@ -289,7 +324,7 @@ private fun TrailPage(
             }
         }
         if (along.isNotEmpty()) {
-            item { Section(stringResource(R.string.trail_along)) { AlongTrail(along) } }
+            item { Section(stringResource(R.string.trail_along)) { AlongTrail(along, waterAlong.associate { it.poi.id to it.report }) } }
         }
         item { Section(stringResource(R.string.trail_about)) { About(trail) } }
         item { Section(stringResource(R.string.trail_wildlife)) { WildlifeSection(species) } }
@@ -325,6 +360,7 @@ private fun Actions(
     onExport: () -> Unit,
     onLoop: () -> Unit,
     onCollect: () -> Unit = {},
+    onShare: () -> Unit = {},
 ) {
     FlowRow(
         Modifier
@@ -363,6 +399,7 @@ private fun Actions(
         ActionButton(R.drawable.ic_open_in_new, stringResource(R.string.trail_export), selected = false, onClick = onExport, tag = TRAIL_EXPORT_TAG)
         ActionButton(MapR.drawable.ic_replay, stringResource(R.string.trail_loop), selected = false, onClick = onLoop, tag = TRAIL_LOOP_TAG)
         ActionButton(MapR.drawable.ic_add, stringResource(MapR.string.collections_add_one), selected = false, onClick = onCollect, tag = TRAIL_COLLECT_TAG)
+        ActionButton(R.drawable.ic_open_in_new, stringResource(R.string.trail_share), selected = false, onClick = onShare, tag = TRAIL_SHARE_TAG)
     }
 }
 
@@ -450,6 +487,14 @@ private fun About(trail: Trail) {
                 null -> unknown
             },
         )
+        // Session 23F: until there's real permit data, a search on Recreation.gov for trails on federal land.
+        com.jamesellette.trailmaster.core.model.Permits.recreationGovUrl(trail)?.let { url ->
+            TextButton(onClick = { uriHandler.openUri(url) }, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding, modifier = Modifier.testTag(TRAIL_PERMITS_TAG)) {
+                Text(stringResource(R.string.trail_permits_check))
+                Spacer(Spacing.s)
+                Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            }
+        }
         val updated = remember(trail.updatedAt) {
             DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(trail.updatedAt.atZone(ZoneId.systemDefault()))
         }
@@ -510,7 +555,10 @@ private fun openDirections(context: Context, trail: Trail) {
 
 /** Water, campsites, shelters and crossings near the trail, with how far along it each one is. */
 @Composable
-private fun AlongTrail(items: List<Pair<com.jamesellette.trailmaster.core.model.Poi, com.jamesellette.trailmaster.core.model.AlongLine>>) {
+private fun AlongTrail(
+    items: List<Pair<com.jamesellette.trailmaster.core.model.Poi, com.jamesellette.trailmaster.core.model.AlongLine>>,
+    water: Map<String, com.jamesellette.trailmaster.core.model.WaterReport> = emptyMap(),
+) {
     val units = TrailTheme.units
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         items.take(ALONG_SHOWN).forEach { (poi, at) ->
@@ -523,6 +571,8 @@ private fun AlongTrail(items: List<Pair<com.jamesellette.trailmaster.core.model.
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    // Session 23F: what the last hiker saw there.
+                    water[poi.id]?.let { com.jamesellette.trailmaster.feature.map.WaterBadge(it) }
                 }
             }
         }
@@ -533,3 +583,38 @@ private fun AlongTrail(items: List<Pair<com.jamesellette.trailmaster.core.model.
 }
 
 private const val ALONG_SHOWN = 12
+
+/** The trail as a link (Session 23F): opens it in the app, or a web page with its map and stats. */
+private fun shareTrail(context: Context, trail: Trail) {
+    val link = com.jamesellette.trailmaster.core.model.ShareLinks.link(com.jamesellette.trailmaster.core.model.ShareLinks.trail(trail))
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, trail.name).putExtra(Intent.EXTRA_TEXT, "${trail.name}\n$link")
+    context.startActivity(Intent.createChooser(send, context.getString(R.string.trail_share)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+/** Where the weather and conditions cards sit in the page's list, for the summary's lines. */
+private const val WEATHER_ITEM = 5
+private const val CONDITIONS_ITEM = 6
+
+const val TRAIL_PROGRESS_TAG = "trail:progress"
+
+/** "You've hiked 64% of this trail", or "Done · Oct 3, 2026 · Open the hike" (Session 23G). */
+@Composable
+private fun TrailProgressLine(p: com.jamesellette.trailmaster.core.model.TrailProgress, viewModel: TrailViewModel, onOpenRecording: (Long) -> Unit) {
+    val percent = (p.share * 100).toInt().coerceIn(1, 100)
+    Row(
+        Modifier.padding(horizontal = Spacing.l).testTag(TRAIL_PROGRESS_TAG),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        val doneAt = p.doneAt
+        if (doneAt != null) {
+            val date = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withZone(java.time.ZoneId.systemDefault()).format(doneAt)
+            Text(stringResource(R.string.trail_progress_done, date), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            val hike = p.doneRecordingId
+            val exists by viewModel.recordingExists(hike).collectAsStateWithLifecycle(false)
+            if (hike != null && exists) TextButton(onClick = { onOpenRecording(hike) }) { Text(stringResource(R.string.trail_progress_open_hike)) }
+        } else {
+            Text(stringResource(R.string.trail_progress_share, percent), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}

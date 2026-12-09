@@ -85,6 +85,9 @@ interface LibraryRepository {
 
     /** A route that follows a recording's track (Session 23D), kept exactly as walked. Null if it has under two points. */
     suspend fun recordingToRoute(id: Long, name: String): Long?
+
+    /** A line from a share link (Session 23F) saved as a route; its ID, or null when there's no line. */
+    suspend fun lineToRoute(name: String, line: List<GeoPoint>): Long?
 }
 
 internal class RoomLibraryRepository @Inject constructor(
@@ -319,6 +322,11 @@ internal class RoomLibraryRepository @Inject constructor(
 
     override suspend fun recordingToRoute(id: Long, name: String): Long? {
         val line = recordings.observeTrackPoints(id).first().sortedBy { it.timestamp }.map { GeoPoint(it.lat, it.lon, it.elevationMeters) }
+        val route = lineRoute(name.trim().take(80).ifBlank { "Route" }, line, clock.instant()) ?: return null
+        return imports.saveRoute(route)
+    }
+
+    override suspend fun lineToRoute(name: String, line: List<GeoPoint>): Long? {
         val route = lineRoute(name.trim().take(80).ifBlank { "Route" }, line, clock.instant()) ?: return null
         return imports.saveRoute(route)
     }

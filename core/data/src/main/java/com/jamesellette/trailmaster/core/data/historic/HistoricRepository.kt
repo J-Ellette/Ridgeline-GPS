@@ -178,12 +178,32 @@ class HistoricRepository @Inject constructor(
                 routingMode = RoutingMode.SNAP_TO_TRAILS,
                 geometry = line,
                 distanceMeters = legs.sumOf { it.lengthMeters },
-                waypoints = pts.mapIndexed { i, p -> Waypoint(order = i, point = p.point, name = waypointName(journey, p), leg = legs.getOrNull(i - 1)) },
+                waypoints = pts.mapIndexed { i, p ->
+                    // Session 23G: a story stop keeps which one it is, so following can read its passage.
+                    Waypoint(order = i, point = p.point, name = waypointName(journey, p), poiId = p.stopId?.let { storyId(journey.id, it) }, leg = legs.getOrNull(i - 1))
+                },
                 createdAt = now,
                 updatedAt = now,
             ),
         )
         return WalkResult.Saved(id, straight)
+    }
+
+    /**
+     * The story stop a "walk it today" route's waypoint stands for (Session 23G), for its passage while
+     * following. Found by the ID the waypoint keeps, or for a route made before that, by the route's and the
+     * waypoint's names.
+     */
+    suspend fun storyStop(routeName: String, waypoint: Waypoint): StoryStop? {
+        val id = waypoint.poiId
+        if (id != null && id.startsWith(STORY_PREFIX)) {
+            val (journeyId, stopId) = id.removePrefix(STORY_PREFIX).split(':', limit = 2).takeIf { it.size == 2 } ?: return null
+            return journey(journeyId)?.stop(stopId)
+        }
+        val name = waypoint.name ?: return null
+        if (!name.contains(" · ")) return null
+        val journey = journeys().firstOrNull { it.walkToday.name == routeName } ?: return null
+        return journey.walkToday.points.firstOrNull { p -> p.stopId != null && waypointName(journey, p) == name }?.stopId?.let(journey::stop)
     }
 
     /** Downloads the routing data a walk needs. */
@@ -193,7 +213,12 @@ class HistoricRepository @Inject constructor(
     private fun waypointName(journey: HistoricJourney, p: WalkPoint): String =
         p.stopId?.let(journey::stop)?.let { "${it.date} · ${p.name}" } ?: p.name
 
-    private companion object {
-        const val ASSET = "historic/journeys.json"
+    companion object {
+        private const val ASSET = "historic/journeys.json"
+
+        /** A waypoint's `poiId` for a story stop: "historic:<journey>:<stop>". */
+        const val STORY_PREFIX = "historic:"
+
+        fun storyId(journeyId: String, stopId: String) = "$STORY_PREFIX$journeyId:$stopId"
     }
 }

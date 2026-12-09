@@ -14,6 +14,9 @@
  *   GET /api/map                   which Outdoors archive to draw, and its zoom range
  *   GET /tiles/<archive>/z/x/y.mvt one Outdoors map tile, read from the R2 bucket
  *   GET /delete-account            account deletion for someone without the app (Session 23E; see deletion.js)
+ *   GET /t/<trail id>, GET /r      a shared trail or route, all from the link's "#" part (Session 23F; line.js)
+ *   GET /.well-known/assetlinks.json  lets Android open those links in the app
+ *   GET /api/nps/alerts?lat=&lon=  park alerts for the national park at a point, cached (Session 23F; nps.js)
  *   /static/*                      MapLibre, fonts, share.js and share.css (Workers static assets)
  *
  * Configuration: SUPABASE_URL and SUPABASE_KEY (the project's publishable key; public) and the MAPS R2
@@ -22,6 +25,8 @@
  */
 
 import { deletionHeaders, deletionPageHtml } from "./deletion.js";
+import { assetLinks, linePageHtml, validTrailId } from "./line.js";
+import { npsAlerts } from "./nps.js";
 import { Archive, COMPRESSION } from "./pmtiles.js";
 import { fetchPlan, gpxFileName, pageHtml, planGpx, validToken } from "./plan.js";
 
@@ -63,6 +68,18 @@ export async function route(request, env, ctx, fetchImpl = fetch) {
 
   if (path[0] === "delete-account" && path.length === 1) {
     return new Response(deletionPageHtml(env), { headers: deletionHeaders(env) });
+  }
+
+  // Session 23F: shared trails and routes (the details ride in the link's "#" part), and App Links.
+  if ((path[0] === "t" && path.length === 2 && validTrailId(path[1])) || (path[0] === "r" && path.length === 1)) {
+    return new Response(linePageHtml(), { headers: { ...PAGE_HEADERS, "X-Robots-Tag": "noindex" } });
+  }
+  if (path[0] === ".well-known" && path[1] === "assetlinks.json" && path.length === 2) {
+    return json(assetLinks(env), 200, "public, max-age=3600");
+  }
+  if (path[0] === "api" && path[1] === "nps" && path[2] === "alerts" && path.length === 3) {
+    const result = await npsAlerts(url, env, ctx, fetchImpl);
+    return json(result.body, result.status, result.maxAge ? `public, max-age=${result.maxAge}` : "no-store");
   }
 
   if (path[0] === "p" && path.length === 2) {

@@ -82,6 +82,8 @@ fun ProfileScreen(
     onCollections: () -> Unit = {},
     onHistoric: () -> Unit = {},
     onTripPlan: () -> Unit = {},
+    /** Session 23G: every hike as a heatmap, and trails not hiked yet. */
+    onYourMap: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -112,6 +114,7 @@ fun ProfileScreen(
             LinkRow(R.drawable.ic_hiking, stringResource(R.string.profile_your_hikes), stringResource(R.string.profile_your_hikes_summary), onYourHikes)
             LinkRow(R.drawable.ic_heart, stringResource(R.string.profile_saved_trails), stringResource(R.string.profile_saved_trails_summary), onSavedTrails)
             LinkRow(R.drawable.ic_map, stringResource(R.string.profile_collections), stringResource(R.string.profile_collections_summary), onCollections)
+        LinkRow(R.drawable.ic_navigation, stringResource(R.string.profile_your_map), stringResource(R.string.profile_your_map_summary), onYourMap, tag = YOUR_MAP_ROW_TAG)
             LinkRow(R.drawable.ic_book, stringResource(R.string.profile_historic), stringResource(R.string.profile_historic_summary), onHistoric)
             LinkRow(R.drawable.ic_trip, stringResource(R.string.trip_plan_row_title), stringResource(R.string.trip_plan_row_summary), onTripPlan, tag = TRIP_PLAN_ROW_TAG)
         }
@@ -280,3 +283,5 @@ internal fun MaxHeartRateDialog(bpm: Int?, age: Int?, onSave: (Int?) -> Unit, on
 
 /** Boulder's Chautauqua trailhead, to show what each format looks like. */
 internal val COORDINATE_EXAMPLE = GeoPoint(39.99862, -105.28156)
+
+const val YOUR_MAP_ROW_TAG = "profile:your-map"

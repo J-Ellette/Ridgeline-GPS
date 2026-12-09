@@ -80,9 +80,23 @@ class TrailViewModel @Inject constructor(
     /** Hazards hikers reported along it (Session 23). */
     private val hazardStore: com.jamesellette.trailmaster.core.data.repository.HazardRepository,
     private val hazardReports: com.jamesellette.trailmaster.core.integration.locator.HazardReportRepository,
+    /** Community water reports along it (Session 23F). */
+    private val waterReports: com.jamesellette.trailmaster.core.integration.locator.WaterReportRepository,
     private val clock: java.time.Clock,
+    /** Trail completion (Session 23G). */
+    progressRepository: com.jamesellette.trailmaster.core.data.story.TrailProgressRepository,
+    private val recordings: com.jamesellette.trailmaster.core.data.repository.RecordingRepository,
 ) : ViewModel() {
     val trailId: String = checkNotNull(savedState.get<String>(TRAIL_ID_KEY)) { "TrailViewModel needs a trailId" }
+
+    /** How much of this trail this phone's hikes have walked (Session 23G); null if none of it. */
+    val progress: StateFlow<com.jamesellette.trailmaster.core.model.TrailProgress?> = progressRepository.observe(trailId)
+        .map { p -> p?.takeIf { it.share > 0 } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Whether the hike that finished the trail is still on the phone. */
+    fun recordingExists(id: Long?): kotlinx.coroutines.flow.Flow<Boolean> =
+        if (id == null) kotlinx.coroutines.flow.flowOf(false) else recordings.observeRecording(id).map { it != null }
 
     val trail: StateFlow<TrailState> = trails.observeTrail(trailId)
         .map { if (it == null) TrailState.Missing else TrailState.Loaded(it) }
@@ -133,6 +147,26 @@ class TrailViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     private var hazardsFetched: String? = null
+
+    /** The latest report on each water source along the trail (Session 23F), read from the server once per visit. */
+    val waterAlong: StateFlow<List<com.jamesellette.trailmaster.core.model.WaterNear>> = trails.observeTrail(trailId)
+        .flatMapLatest { trail ->
+            if (trail == null || trail.geometry.size < 2) return@flatMapLatest flowOf(emptyList())
+            val b = trail.bounds
+            val pad = 0.004
+            val area = BoundingBox(b.south - pad, b.west - pad, b.north + pad, b.east + pad)
+            if (waterFetched != trail.id) {
+                waterFetched = trail.id
+                viewModelScope.launch { runCatching { waterReports.refreshArea(area) } }
+            }
+            combine(alongTrail, waterReports.reports(area)) { along, reports ->
+                val latest = com.jamesellette.trailmaster.core.model.WaterReports.latest(along.map { it.first }, reports, clock.instant())
+                along.mapNotNull { (poi, at) -> latest[poi.id]?.let { com.jamesellette.trailmaster.core.model.WaterNear(poi, at.alongMeters, it) } }
+            }
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    private var waterFetched: String? = null
 
     /** Long-distance routes this trail is a section of. */
     val partOf: StateFlow<List<LongDistanceSummary>> = longDistance.observeRoutesWithSection(trailId)

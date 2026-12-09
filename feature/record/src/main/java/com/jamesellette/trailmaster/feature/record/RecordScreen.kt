@@ -348,6 +348,8 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
                     ) { Text(stringResource(R.string.record_marker)) }
                     OutlinedButton(onClick = onOpenCompass, modifier = Modifier.weight(1f).testTag(RECORD_COMPASS_TAG)) { Text(stringResource(R.string.record_compass)) }
                 }
+                // Session 23G: a photo for the hike's journal, placed on the track where it was taken.
+                TakePhotoButton(viewModel)
                 Navigation(s.stats, north) { FollowSection(s, viewModel, north) }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
                     SharePositionButton(viewModel)
@@ -565,4 +567,36 @@ private fun FirstAidButton(onClick: () -> Unit) {
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
         modifier = Modifier.testTag(RECORD_FIRST_AID_TAG),
     ) { Text(stringResource(R.string.record_first_aid)) }
+}
+
+const val RECORD_PHOTO_TAG = "record:photo"
+
+/** Opens the phone's camera app; the photo goes straight to the hike's private folder (Session 23G). */
+@Composable
+private fun TakePhotoButton(viewModel: RecordViewModel) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val count by viewModel.photoCount.collectAsStateWithLifecycle()
+    var pending by rememberSaveable { mutableStateOf<String?>(null) }
+    val camera = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { saved ->
+        pending?.let { viewModel.photoTaken(java.io.File(it), saved) }
+        pending = null
+    }
+    val noCamera = stringResource(R.string.record_photo_no_camera)
+    OutlinedButton(
+        onClick = {
+            val file = viewModel.newPhotoFile() ?: return@OutlinedButton
+            pending = file.path
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+            try {
+                camera.launch(uri)
+            } catch (e: android.content.ActivityNotFoundException) {
+                pending = null
+                file.delete()
+                android.widget.Toast.makeText(context, noCamera, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        },
+        modifier = Modifier.fillMaxWidth().testTag(RECORD_PHOTO_TAG),
+    ) {
+        Text(if (count == 0) stringResource(R.string.record_photo) else stringResource(R.string.record_photo_count, count))
+    }
 }

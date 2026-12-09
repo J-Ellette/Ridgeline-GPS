@@ -67,7 +67,23 @@ fun TrailMasterApp(
     /** Start was tapped on the widget or the tile (Session 18B): the Record tab starts recording. */
     startRecord: Boolean = false,
     onStartRecordHandled: () -> Unit = {},
+    /** A trail or route share link opened with the app (Session 23F). */
+    sharedLink: String? = null,
+    onSharedLinkHandled: () -> Unit = {},
+    /** A hazard notice for a Wishlist trail was tapped (Session 23F): open the trail. */
+    openTrail: String? = null,
+    onOpenTrailHandled: () -> Unit = {},
 ) {
+    LaunchedEffect(sharedLink) {
+        val link = sharedLink ?: return@LaunchedEffect
+        navController.navigate(SharedLinkRoute(link))
+        onSharedLinkHandled()
+    }
+    LaunchedEffect(openTrail) {
+        val id = openTrail ?: return@LaunchedEffect
+        navController.navigate(TrailRoute(id))
+        onOpenTrailHandled()
+    }
     LaunchedEffect(openRecord) {
         if (!openRecord) return@LaunchedEffect
         navController.navigateToTab(TopLevelDestination.entries.first { it.route == RecordRoute })
@@ -167,6 +183,7 @@ fun TrailMasterApp(
             }
             composable<TrailRoute> {
                 TrailScreen(
+                onOpenRecording = { navController.navigate(LibraryItemRoute("RECORDING", it)) },
                     onGenerateHike = { navController.navigate(GenerateHikeRoute(it.latitude, it.longitude)) },
                     onBack = { navController.popBackStack() },
                     onDownload = { navController.navigate(OfflineNewRoute) },
@@ -235,6 +252,26 @@ fun TrailMasterApp(
                     onOpenTrail = { navController.navigate(TrailRoute(it)) },
                 )
             }
+            // Session 23G: every hike as a heatmap, trails done, and nearby trails not hiked yet.
+            composable<YourMapRoute> {
+                com.jamesellette.trailmaster.feature.map.YourMapScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTrail = { navController.navigate(TrailRoute(it)) },
+                )
+            }
+            composable<SharedLinkRoute> {
+                com.jamesellette.trailmaster.feature.planner.SharedLineScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTrail = { id ->
+                        navController.popBackStack()
+                        navController.navigate(TrailRoute(id))
+                    },
+                    onOpenRoute = { id ->
+                        navController.popBackStack()
+                        navController.navigate(LibraryItemRoute("ROUTE", id))
+                    },
+                )
+            }
             composable<ImportRoute> {
                 ImportScreen(
                     onBack = { navController.popBackStack() },
@@ -294,6 +331,7 @@ fun TrailMasterApp(
                     onCollections = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_COLLECTIONS) },
                     onHistoric = { navController.navigate(HistoricRoute) },
                     onTripPlan = { navController.navigate(TripPlanRoute) },
+                    onYourMap = { navController.navigate(YourMapRoute) },
                 )
             }
             // Session 23C4: every setting, in groups, behind the Profile's gear icon.

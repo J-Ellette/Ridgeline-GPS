@@ -112,6 +112,8 @@ internal object GpxFormat {
             p.time?.let { w.write("<time>${Xml.time(it)}</time>") }
             w.element("name", p.name)
             w.element("desc", p.description)
+            // Session 23G: a photo waypoint links to its file beside the GPX in the zip.
+            p.link?.let { w.write("""<link href="${Xml.escape(it)}"/>""") }
             w.element("sym", p.symbol)
             w.write("</wpt>\n")
         }

@@ -83,6 +83,7 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
         val title = when (a) {
             is Announcement.Junction -> context.getString(if (a.cue.turn.fork) R.string.nav_cue_title_fork else R.string.nav_cue_title_junction)
             is Announcement.Section -> context.getString(R.string.nav_section_title)
+            is Announcement.Waypoint -> context.getString(R.string.nav_waypoint_title)
         }
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply { putExtra(RecordingService.EXTRA_OPEN_RECORD, true) }
         val tap = PendingIntent.getActivity(context, 2, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -113,6 +114,12 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
                 }
             }
             is Announcement.Section -> context.getString(R.string.nav_section_soon, hazardName(a.warning), distance(a.meters))
+            // A historic stop's name is "Sept. 2, 1867 · Cumberland Mountains": said as two sentences.
+            is Announcement.Waypoint -> if (spoken && a.point.name.contains(" · ")) {
+                a.point.name.split(" · ").joinToString(". ", postfix = ".")
+            } else {
+                context.getString(R.string.nav_waypoint_reached, a.point.name)
+            }
         }
     }
 

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files the app shares (Session 14A exports): only the exports folder in the cache. -->
+<!-- Files the app shares (Session 14A exports): only the exports folder in the cache. Session 23G: the camera
+     app writes a hike's new photo into photos/ (it's handed one file's address, for that photo only). -->
 <paths>
     <cache-path name="exports" path="exports/" />
+    <files-path name="photos" path="photos/" />
 </paths>

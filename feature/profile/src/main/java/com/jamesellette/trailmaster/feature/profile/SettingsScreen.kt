@@ -297,6 +297,8 @@ private fun NavigationSettings(state: ProfileUiState, viewModel: ProfileViewMode
     var editingOffRoute by rememberSaveable { mutableStateOf(false) }
     OffRouteRow(state.preferences.offRoute, onClick = { editingOffRoute = true })
     NavigationSettingsRows(state.preferences.navigation, onChange = viewModel::setNavigation)
+    // Session 23F: hazards on Wishlist trails and ahead on the followed line.
+    HazardNoticeSettings()
     if (editingOffRoute) {
         OffRouteDialog(state.preferences.offRoute, onSave = viewModel::setOffRoute, onDismiss = { editingOffRoute = false })
     }

@@ -250,5 +250,53 @@
         <item quantity="other">%d trails</item>
     </plurals>
     <string name="library_save_as_route">Save as a route</string>
+    <string name="library_share_link">Share link</string>
+    <!-- Shared links (Session 23F) -->
+    <string name="shared_title">Shared with you</string>
+    <string name="shared_broken">This link isn\'t complete. Part of it may have been cut off: ask for it to be sent again.</string>
+    <string name="shared_unnamed">Unnamed line</string>
+    <string name="shared_trail_missing">This trail isn\'t on this phone yet. Download the trail files for its state under Offline to open its full page, or save the line as a route now.</string>
+    <string name="shared_route_hint">Save it as a route to follow it, download it for offline or change it.</string>
+    <string name="shared_save_route">Save as a route</string>
+    <string name="shared_simplified">The line was simplified to fit in the link, so it may cut a few corners.</string>
+<!-- Session 23G: a hike's story -->
+    <string name="story_photos_title">Photos</string>
+    <string name="story_photos_none">No photos yet. Take them from the Record tab while you hike, or add ones from your phone: each goes on the track where it was taken.</string>
+    <string name="story_photo_n">Photo %1$d</string>
+    <string name="story_add_photos">Add photos from this hike</string>
+    <string name="story_photos_added">%1$d photos added, %2$d of them on the track.</string>
+    <string name="story_photos_private">Photos stay on this phone, in the app\'s own storage. Nothing is uploaded. When you share one, its location is removed unless you keep it.</string>
+    <string name="story_share_report">Share trip report</string>
+    <string name="story_export_photos">Export with photos</string>
+    <string name="story_export_body">A zip with the hike as GPX and its photos beside it. Locations are removed from the photos unless you keep them (the GPX then marks where each was taken).</string>
+    <string name="story_keep_locations">Keep the photos\' locations</string>
+    <string name="story_keep_location">Keep this photo\'s location when sharing</string>
+    <string name="story_export_go">Export</string>
+    <string name="story_share_photo">Share</string>
+    <string name="story_close">Close</string>
+    <string name="story_delete_photo">Delete this photo?</string>
+    <string name="story_delete_photo_body">It\'s removed from the hike and from the app\'s storage. A copy in your gallery isn\'t touched.</string>
+    <string name="story_failed">Couldn\'t make that. Try again.</string>
+    <string name="story_placed_camera">Taken during the hike, where you were.</string>
+    <string name="story_placed_gps">Placed by the photo\'s own location.</string>
+    <string name="story_placed_time">Placed where your track was when it was taken.</string>
+    <string name="story_placed_none">Taken outside the hike\'s time, so it isn\'t on the map.</string>
+    <string name="story_timeline_title">Timeline</string>
+    <string name="story_timeline_note">Built on this phone from your track, markers, photos and the named places you passed. Tap a moment to see it on the map.</string>
+    <string name="story_start">Started</string>
+    <string name="story_finish">Back</string>
+    <string name="story_summit">Summit: %1$s</string>
+    <string name="story_peak">Passed %1$s</string>
+    <string name="story_water">Water: %1$s</string>
+    <string name="story_view">Viewpoint: %1$s</string>
+    <string name="story_shelter">Shelter: %1$s</string>
+    <string name="story_camp">Camp: %1$s</string>
+    <string name="story_crossing">Crossing: %1$s</string>
+    <string name="story_place">%1$s</string>
+    <string name="story_high_point">High point, %1$s</string>
+    <string name="story_photo">Photo</string>
+    <string name="story_photo_unplaced">Photo (not on the track)</string>
+    <string name="story_gap">Track gap: %1$s (%2$s)</string>
+    <string name="story_weather">Forecast at the start: %1$s, %2$s</string>
+    <string name="story_report_footer">Recorded with Ridgeline GPS</string>
 </resources>
-

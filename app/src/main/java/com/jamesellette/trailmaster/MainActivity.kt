@@ -59,6 +59,12 @@ class MainActivityViewModel @Inject constructor(
     /** Start was tapped on the widget or the quick-settings tile: start recording on the Record tab (Session 18B). */
     val startRecord = MutableStateFlow(false)
 
+    /** A trail or route share link opened with the app (Session 23F). */
+    val sharedLink = MutableStateFlow<String?>(null)
+
+    /** A hazard notice for a Wishlist trail was tapped (Session 23F). */
+    val openTrail = MutableStateFlow<String?>(null)
+
     fun finishOnboarding() {
         viewModelScope.launch { repository.setOnboardingDone() }
     }
@@ -92,6 +98,8 @@ class MainActivity : ComponentActivity() {
             val incoming by viewModel.incomingFile.collectAsStateWithLifecycle()
             val openRecord by viewModel.openRecord.collectAsStateWithLifecycle()
             val startRecord by viewModel.startRecord.collectAsStateWithLifecycle()
+            val sharedLink by viewModel.sharedLink.collectAsStateWithLifecycle()
+            val openTrail by viewModel.openTrail.collectAsStateWithLifecycle()
             TrailMasterTheme(prefs) {
                 if (!prefs.onboardingDone) {
                     // First run (Session 18A): a welcome before anything else; permissions are asked later, where they're needed.
@@ -110,6 +118,10 @@ class MainActivity : ComponentActivity() {
                         onOpenRecordHandled = { viewModel.openRecord.value = false },
                         startRecord = startRecord,
                         onStartRecordHandled = { viewModel.startRecord.value = false },
+                        sharedLink = sharedLink,
+                        onSharedLinkHandled = { viewModel.sharedLink.value = null },
+                        openTrail = openTrail,
+                        onOpenTrailHandled = { viewModel.openTrail.value = null },
                     )
                 }
             }
@@ -128,7 +140,13 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
             else -> null
         }
-        if (uri != null) viewModel.incomingFile.value = uri.toString()
+        // Session 23F: share.ridgelinegps.com/t/… and /r links are trails and routes, not files.
+        if (uri != null && uri.scheme == "https" && uri.host == com.jamesellette.trailmaster.core.model.ShareLinks.HOST) {
+            viewModel.sharedLink.value = uri.toString()
+        } else if (uri != null) {
+            viewModel.incomingFile.value = uri.toString()
+        }
+        intent.getStringExtra(com.jamesellette.trailmaster.core.integration.locator.HazardNotices.EXTRA_OPEN_TRAIL)?.let { viewModel.openTrail.value = it }
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingService.EXTRA_OPEN_RECORD, false)) viewModel.openRecord.value = true
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingControls.EXTRA_START_RECORDING, false)) {
             viewModel.openRecord.value = true

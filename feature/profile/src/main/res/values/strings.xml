@@ -14,6 +14,8 @@
     <string name="profile_saved_trails_summary">Your Wishlist and Done trails, with a map of them</string>
     <string name="profile_collections">Collections</string>
     <string name="profile_collections_summary">Routes, hikes, places and trails kept together</string>
+    <string name="profile_your_map">Your map</string>
+    <string name="profile_your_map_summary">Everywhere you\'ve hiked, trails done, and ones you haven\'t been to</string>
     <string name="profile_historic">Historical Hikes and Treks</string>
     <string name="profile_historic_summary">Real journeys from old books, and walks that follow them today</string>
 
@@ -178,6 +180,8 @@
     <string name="settings_nav_cues">Turn cues at junctions</string>
     <string name="settings_nav_spoken">Speak the cues</string>
     <string name="settings_nav_saving">Battery-saving screen</string>
+    <string name="settings_nav_waypoints">Announce named waypoints</string>
+    <string name="settings_nav_story_passages">Read story passages at historic stops</string>
     <string name="settings_nav_hint">Cues come from the downloaded trail network and work with no signal. The battery-saving screen lets the screen go off on straight stretches and wakes it before a junction, a difficult section or an off-route alert. Spoken cues use the phone\'s own voice and stay quiet in Do Not Disturb.</string>
     <!-- Session 22B: body stats -->
     <string name="body_section">About you</string>
@@ -273,5 +277,6 @@
     <string name="sync_error_offline">Couldn\'t sync: no connection. It tries again when there is one.</string>
     <string name="sync_error_signed_out">Couldn\'t sync: sign in again under Account.</string>
     <string name="sync_error_server">Couldn\'t sync just now. It tries again later.</string>
+    <string name="hazard_notices_title">Hazard notices</string>
+    <string name="hazard_notices_summary">A notification when a hiker reports a hazard on a trail on your Wishlist, or ahead on the line you\'re following. Checked every few hours with signal.</string>
 </resources>
-

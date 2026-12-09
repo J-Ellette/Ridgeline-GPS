@@ -47,6 +47,9 @@
     <string name="record_stat_position">Position</string>
     <!-- Session 18B -->
     <string name="record_marker">Drop marker</string>
+    <string name="record_photo">Take a photo</string>
+    <string name="record_photo_count">Take a photo (%1$d so far)</string>
+    <string name="record_photo_no_camera">There\'s no camera app on this phone.</string>
     <string name="record_compass">Compass</string>
     <string name="record_heading_true">T</string>
     <string name="record_heading_magnetic">M</string>

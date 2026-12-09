@@ -339,4 +339,41 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun version20To21_addsWaterReports() {
+        helper.createDatabase(20).use { db ->
+            db.execSQL("INSERT INTO collections (id, name, created_at, updated_at) VALUES (1, 'Water', 0, 0)")
+        }
+        helper.runMigrationsAndValidate(21).use { db ->
+            db.execSQL("INSERT INTO water_reports (id, poi_id, lat, lon, status, note, observed_at, reported_at, synced, mine, marker_id) VALUES ('r', 'n1', 35.0, -83.0, 'dry', '', 0, 0, 0, 1, 7)")
+            db.execSQL("INSERT INTO water_marker_offers (marker_id, answered_at) VALUES (7, 0)")
+            db.prepare("SELECT (SELECT status FROM water_reports WHERE id = 'r'), (SELECT COUNT(*) FROM water_marker_offers), (SELECT name FROM collections)").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("dry", c.getText(0))
+                assertEquals(1L, c.getLong(1))
+                assertEquals("Water", c.getText(2))
+            }
+        }
+    }
+
+    @Test
+    fun version21To22_addsPhotosWeatherAndTrailProgress() {
+        helper.createDatabase(21).use { db ->
+            db.execSQL("INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m, route_id) VALUES (1, 'Hike', 'FINISHED', 0, 1, 0, 0, 0, 0, NULL)")
+        }
+        helper.runMigrationsAndValidate(22).use { db ->
+            db.execSQL("INSERT INTO hike_photos (recording_id, file, lat, lon, taken_at, placed_by) VALUES (1, 'photos/1/a.jpg', 35.0, -83.0, 0, 'CAMERA')")
+            db.execSQL("INSERT INTO hike_weather (recording_id, at, temperature_c, summary, wind_kmh, precipitation_chance) VALUES (1, 0, 12.0, 'Sunny', NULL, NULL)")
+            db.execSQL("INSERT INTO trail_progress (trail_id, samples, bits, share, done_recording_id, done_at, updated_at) VALUES ('w1', 8, x'FF', 1.0, 1, 0, 0)")
+            db.execSQL("INSERT INTO progress_counted (recording_id) VALUES (1)")
+            db.prepare("SELECT (SELECT file FROM hike_photos), (SELECT summary FROM hike_weather), (SELECT share FROM trail_progress), (SELECT name FROM recordings)").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("photos/1/a.jpg", c.getText(0))
+                assertEquals("Sunny", c.getText(1))
+                assertEquals(1.0, c.getDouble(2), 0.0)
+                assertEquals("Hike", c.getText(3))
+            }
+        }
+    }
 }

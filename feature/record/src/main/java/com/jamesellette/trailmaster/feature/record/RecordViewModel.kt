@@ -87,6 +87,8 @@ class RecordViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     /** Weather where the hiker is, for the Environment panel (Session 21A). */
     val weather: WeatherRepository,
+    /** The photo journal (Session 23G). */
+    private val photos: com.jamesellette.trailmaster.core.data.story.HikePhotos,
 ) : ViewModel() {
     /** Sea-level pressure and its 3-hour trend from the barometer (Session 21A). */
     val pressure: StateFlow<PressureReading?> = recorder.pressure
@@ -250,6 +252,26 @@ class RecordViewModel @Inject constructor(
     /** True or magnetic north, for the heading. */
     val north: StateFlow<NorthReference> = preferences.preferences.map { it.northReference }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NorthReference.TRUE)
+
+    /** Photos taken on this hike so far (Session 23G). */
+    val photoCount: StateFlow<Int> = state
+        .map { (it as? RecorderState.Active)?.recordingId }
+        .distinctUntilChanged()
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else photos.observe(id) }
+        .map { it.size }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    /** Where the camera app should save a photo for this hike, or null when nothing is being recorded. */
+    fun newPhotoFile(): java.io.File? = (state.value as? RecorderState.Active)?.recordingId?.let(photos::newCameraFile)
+
+    /** The camera app came back: keep the photo, placed where the hiker is now, or drop an empty file. */
+    fun photoTaken(file: java.io.File, saved: Boolean) {
+        val active = state.value as? RecorderState.Active
+        val id = active?.recordingId
+        viewModelScope.launch {
+            if (!saved || id == null) file.delete() else photos.addTaken(id, file, active.stats.position)
+        }
+    }
 
     /** Drops a marker where you are; [onDone] gets whether there was a position to drop it at. */
     fun dropMarker(kind: MarkerKind, label: String, onDone: (Boolean) -> Unit = {}) {

@@ -58,6 +58,8 @@ data class FileWaypoint(
     val time: Instant? = null,
     /** GPX's `sym` (e.g. "Campground"), kept so it survives a round trip. */
     val symbol: String? = null,
+    /** GPX's `link` (Session 23G: a hike photo's file, beside the GPX in the zip); written, not read. */
+    val link: String? = null,
 )
 
 /** A file that can't be read: not the format it claims, damaged, or with nothing in it. */

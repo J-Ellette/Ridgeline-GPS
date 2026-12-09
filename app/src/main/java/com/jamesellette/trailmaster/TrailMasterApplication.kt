@@ -13,6 +13,7 @@ import com.jamesellette.trailmaster.core.data.trails.TrailUpdateWorker
 import com.jamesellette.trailmaster.core.data.usermaps.UserMaps
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltAndroidApp
 class TrailMasterApplication : Application(), Configuration.Provider {
@@ -24,6 +25,12 @@ class TrailMasterApplication : Application(), Configuration.Provider {
     @Inject lateinit var cloudSync: com.jamesellette.trailmaster.core.integration.sync.CloudSync
 
     @Inject lateinit var backups: com.jamesellette.trailmaster.core.data.backup.Backups
+
+    /** Session 23F: notices of hazards on Wishlist trails and ahead on a followed line. */
+    @Inject lateinit var hazardNotices: com.jamesellette.trailmaster.core.integration.locator.HazardNotices
+
+    /** Session 23G: photos of deleted hikes are cleared away. */
+    @Inject lateinit var hikePhotos: com.jamesellette.trailmaster.core.data.story.HikePhotos
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
@@ -39,5 +46,11 @@ class TrailMasterApplication : Application(), Configuration.Provider {
         // Session 23E: the automatic backup's schedule, and a sync soon after start when it's on.
         com.jamesellette.trailmaster.core.data.backup.BackupWorker.schedule(this, backups.state.value.every)
         cloudSync.onAppStart()
+        hazardNotices.start()
+        // Session 23G: hikes not yet counted towards trail completion (older ones, imported files), and
+        // the photos of hikes deleted since.
+        com.jamesellette.trailmaster.core.data.story.TrailProgressWorker.enqueue(this)
+        @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+        kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { hikePhotos.cleanUp() } }
     }
 }

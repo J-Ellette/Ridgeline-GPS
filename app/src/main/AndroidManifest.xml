@@ -30,6 +30,15 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Shared trails and routes (Session 23F): App Links, verified by
+                 share.ridgelinegps.com/.well-known/assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="share.ridgelinegps.com" android:pathPrefix="/t/" />
+                <data android:scheme="https" android:host="share.ridgelinegps.com" android:path="/r" />
+            </intent-filter>
             <!-- "Open with" for GPS files (Session 14A). Apps send these with many MIME types, so the
                  importer checks the content itself. -->
             <intent-filter>

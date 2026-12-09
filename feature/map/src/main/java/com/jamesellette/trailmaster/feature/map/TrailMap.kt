@@ -343,6 +343,12 @@ class TrailMapController internal constructor() {
         style?.getSourceAs<GeoJsonSource>(MapStyle.FOLLOW_SOURCE)?.setGeoJson(json)
     }
 
+    /** Your map's heat points and hike lines (Session 23G). */
+    internal fun setHeatGeoJson(points: String, lines: String) {
+        style?.getSourceAs<GeoJsonSource>(MapStyle.HEAT_SOURCE)?.setGeoJson(points)
+        style?.getSourceAs<GeoJsonSource>(MapStyle.HEAT_LINES_SOURCE)?.setGeoJson(lines)
+    }
+
     internal fun setMarkersGeoJson(json: String) {
         style?.getSourceAs<GeoJsonSource>(MapStyle.MARKER_SOURCE)?.setGeoJson(json)
     }

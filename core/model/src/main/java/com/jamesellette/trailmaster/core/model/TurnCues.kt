@@ -239,6 +239,9 @@ sealed interface Announcement {
 
     /** A difficult section ahead. */
     data class Section(val warning: RouteWarning, val meters: Double) : Announcement
+
+    /** A named waypoint reached (Session 23G): "Reached Cathedral Peak", or a historic stop with its date. */
+    data class Waypoint(val point: NamedPoint) : Announcement
 }
 
 /**
@@ -249,9 +252,22 @@ sealed interface Announcement {
 class Announcer {
     private val done = HashSet<String>()
 
-    fun update(along: Double, cue: TurnCue?, cueMeters: Double?, section: RouteWarning?, sectionMeters: Double?, offRoute: Boolean): List<Announcement> {
+    fun update(
+        along: Double,
+        cue: TurnCue?,
+        cueMeters: Double?,
+        section: RouteWarning?,
+        sectionMeters: Double?,
+        offRoute: Boolean,
+        /** A named waypoint the hiker is at, and how far along the line it is (Session 23G). */
+        waypoint: NamedPoint? = null,
+        waypointAlong: Double? = null,
+    ): List<Announcement> {
         if (offRoute) return emptyList()
         val out = mutableListOf<Announcement>()
+        if (waypoint != null && waypointAlong != null && done.add("w:${waypoint.name}:${waypointAlong.toLong()}")) {
+            out += Announcement.Waypoint(waypoint)
+        }
         if (cue != null && cueMeters != null && cueMeters >= -CuePlan.PASSED_METERS) {
             val key = "c:${cue.alongMeters.toLong()}"
             when {

@@ -147,6 +147,8 @@ internal fun PoiSheet(
                 )
                 if (poi.description.isNotBlank()) Text(poi.description, style = MaterialTheme.typography.bodyMedium)
                 PoiNote.of(poi).forEach { note -> Text("• " + noteText(note), style = MaterialTheme.typography.bodyMedium) }
+                // Session 23F: what hikers saw at a spring or tap.
+                if (com.jamesellette.trailmaster.core.model.WaterReports.isSource(poi)) WaterSection(poi)
                 if (crossing) GaugeSection(gauge, gaugeLevel, gaugeStatus, onRefreshGauge) { id -> uriHandler.openUri("https://waterdata.usgs.gov/monitoring-location/${id.removePrefix("USGS-")}/") }
                 androidx.compose.material3.OutlinedButton(onClick = onGenerateHike) { Text(stringResource(R.string.poi_generate_hike)) }
                 Spacer(Modifier.size(Spacing.xs))

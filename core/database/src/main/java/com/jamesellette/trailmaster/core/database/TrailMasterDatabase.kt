@@ -58,7 +58,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 20,
+    version = 22,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
@@ -95,6 +95,10 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         AutoMigration(from = 18, to = 19),
         // Session 23E: lasting IDs for backup and sync.
         AutoMigration(from = 19, to = 20),
+        // Session 23F: community water reports, and Water dry markers already offered as one.
+        AutoMigration(from = 20, to = 21),
+        // Session 23G: hike photos, the forecast at a hike's start, and trail completion.
+        AutoMigration(from = 21, to = 22),
     ],
     entities = [
         TrailEntity::class,
@@ -127,6 +131,12 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         com.jamesellette.trailmaster.core.database.entity.CollectionEntity::class,
         com.jamesellette.trailmaster.core.database.entity.CollectionItemEntity::class,
         com.jamesellette.trailmaster.core.database.entity.SyncIdEntity::class,
+        com.jamesellette.trailmaster.core.database.entity.WaterReportEntity::class,
+        com.jamesellette.trailmaster.core.database.entity.WaterMarkerOfferEntity::class,
+        com.jamesellette.trailmaster.core.database.entity.HikePhotoEntity::class,
+        com.jamesellette.trailmaster.core.database.entity.HikeWeatherEntity::class,
+        com.jamesellette.trailmaster.core.database.entity.TrailProgressEntity::class,
+        com.jamesellette.trailmaster.core.database.entity.ProgressCountedEntity::class,
     ],
 )
 @TypeConverters(Converters::class)
@@ -146,6 +156,8 @@ abstract class TrailMasterDatabase : RoomDatabase() {
     abstract fun integrationDao(): IntegrationDao
     abstract fun collectionDao(): com.jamesellette.trailmaster.core.database.dao.CollectionDao
     abstract fun backupDao(): com.jamesellette.trailmaster.core.database.dao.BackupDao
+    abstract fun waterReportDao(): com.jamesellette.trailmaster.core.database.dao.WaterReportDao
+    abstract fun storyDao(): com.jamesellette.trailmaster.core.database.dao.StoryDao
 
     companion object {
         const val NAME = "trailmaster.db"

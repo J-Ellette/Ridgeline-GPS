@@ -15,6 +15,7 @@ What's here:
 | `migrations/20261206000300_trail_names.sql` | Session 22C: hikers' trail name suggestions (own rows only, 20 a day), the private `name-photos` bucket for sign photos |
 | `migrations/20261206000400_hazards.sql` | Session 23: hazard reports (public through `hazards_in_area`, never showing who), votes, flags (3 hide a report), 15 a day, the public `hazard-photos` bucket, `storage_trash` for photos of deleted reports, a daily purge |
 | `migrations/20261208000100_sync_items.sql` | Session 23E: routes, recordings, places, saved trails and collections kept with the account (own rows only; deletions kept as tombstones; the database stamps `updated_at`) |
+| `migrations/20261208000200_water_reports.sql` | Session 23F: water reports (flowing, low, dry) at springs and taps, public through `water_reports_in_area` without who sent them, 30 a day, 3 flags hide one, deleted 60 days after the water was seen |
 | `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs; also called by the web page at `share.ridgelinegps.com/delete-account` |
 | `functions/_shared/alert_email.mjs` | The email text; tested with `node --test supabase/functions/_shared` |
 
@@ -191,6 +192,31 @@ on (it is: the app uses it). The email template must show the code (`{{ .Token }
 
 To see how much someone has synced (SQL editor): `select kind, count(*), sum(octet_length(payload::text))
 from public.sync_items where user_id = '<id>' group by kind;`
+
+## Session 23F update (water reports, park alerts, share links)
+
+From the repo root, once (owner's approval):
+
+```sh
+npx supabase db push --remote
+npx supabase functions deploy delete-account --no-verify-jwt --use-api
+cd tools/share-worker
+npx wrangler secret put NPS_API_KEY   # paste the free key from developer.nps.gov when asked
+npx wrangler deploy
+```
+
+The first adds `water_reports`; until it's pushed, water sections say there are no reports and sending one
+waits on the phone. The second only updates the function's comment. The Worker gets the shared trail and
+route pages (`/t/<id>`, `/r`), `/.well-known/assetlinks.json` for App Links, and `/api/nps/alerts`. Without
+`NPS_API_KEY` park alerts answer "not set up" and trail pages simply leave them out.
+
+**App Links:** `wrangler.toml`'s `APP_LINKS` lists the debug build's key. Before release add the release
+package with the **Play app signing** SHA-256 (Play Console → Test and release → App integrity), as
+`com.jamesellette.trailmaster=<SHA-256>`, and deploy again. Android checks the file when the app is installed;
+reinstall to recheck.
+
+**Flagged water reports** (SQL editor): `select * from public.water_reports where flags > 0 order by flags desc;`
+To put one back: `update public.water_reports set hidden = false where id = '<id>';`
 
 ## Checking it works
 

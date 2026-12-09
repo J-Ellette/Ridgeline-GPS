@@ -11,4 +11,16 @@
     <string name="strava_name">Strava</string>
     <string name="strava_description">Each hike you finish, sent to your Strava account</string>
     <string name="strava_consent">Ridgeline GPS will send each hike you finish from now on to your Strava account, once, as an activity file: its name, GPS track, times and elevation, and heart rate and cadence if they were recorded. Older hikes go only if you send them from their page. It reads nothing from Strava except whether each upload worked and its ID there, for a \"View on Strava\" link. Your Strava sign-in is kept encrypted on this phone; signing in goes through the Ridgeline GPS sign-in service (auth.ridgelinegps.com), which keeps nothing. Switch it off at any time: Strava\'s access is revoked and Ridgeline GPS deletes everything it holds from Strava. Hikes already on Strava stay there. Next, Strava asks you to sign in and allow uploads.</string>
+    <!-- Hazard notices (Session 23F) -->
+    <string name="hazard_notice_channel">Hazards on your trails</string>
+    <string name="hazard_notice_channel_description">When a hiker reports a hazard on a trail on your Wishlist, or ahead on the line you\'re following</string>
+    <string name="hazard_notice_title">%1$s reported on %2$s</string>
+    <string name="hazard_notice_text">Reported by a hiker. Tap to see where.</string>
+    <string name="hazard_notice_washout">Washout</string>
+    <string name="hazard_notice_closure">Closure</string>
+    <string name="hazard_notice_blowdown">Trees down</string>
+    <string name="hazard_notice_snow">Snow or ice</string>
+    <string name="hazard_notice_bear">Bear activity</string>
+    <string name="hazard_notice_fire">Fire</string>
+    <string name="hazard_notice_other">A hazard</string>
 </resources>

@@ -71,11 +71,17 @@ import com.jamesellette.trailmaster.core.model.HistoricJourneys
 import com.jamesellette.trailmaster.core.model.HistoricSection
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
+import com.jamesellette.trailmaster.feature.map.HistoricJourneyMap
 import com.jamesellette.trailmaster.feature.map.HistoricMap
 
 const val HISTORIC_SCREEN_TAG = "historic:list"
 const val JOURNEY_SCREEN_TAG = "historic:journey"
 const val WALK_BUTTON_TAG = "historic:walk"
+const val JOURNEY_PROGRESS_TAG = "historic:progress"
+const val JOURNEY_CLIMB_TAG = "historic:climb"
+const val JOURNEY_MAP_BUTTON_TAG = "historic:open-map"
+const val JOURNEY_LIVE_MAP_TAG = "historic:live-map"
+const val JOURNEY_OLD_MAPS_TAG = "historic:old-maps"
 
 private val HISTORIC_INK = Color(0xFF7B4B2A)
 
@@ -199,21 +205,63 @@ private fun JourneyRow(journey: HistoricJourney, onClick: () -> Unit) {
 fun JourneyScreen(onBack: () -> Unit, onOpenRoute: (Long) -> Unit, viewModel: JourneyViewModel = hiltViewModel()) {
     val state by viewModel.journey.collectAsStateWithLifecycle()
     val journey = (state as? JourneyState.Loaded)?.journey
+    // The live map (Session 23G) takes the whole screen; back returns to the page.
+    var mapOpen by rememberSaveable { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = mapOpen) { mapOpen = false }
     Scaffold(
         modifier = Modifier.testTag(JOURNEY_SCREEN_TAG),
-        topBar = { TopAppBar(title = { Text(journey?.title ?: stringResource(R.string.historic_title), maxLines = 1) }, navigationIcon = { BackButton(onBack) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(journey?.title ?: stringResource(R.string.historic_title), maxLines = 1) },
+                navigationIcon = { BackButton(if (mapOpen) ({ mapOpen = false }) else onBack) },
+            )
+        },
     ) { padding ->
         when (state) {
             JourneyState.Loading -> CircularProgressIndicator(Modifier.padding(padding).padding(Spacing.l))
             JourneyState.Missing -> Text(stringResource(R.string.historic_missing), Modifier.padding(padding).padding(Spacing.l))
-            is JourneyState.Loaded -> JourneyPage(journey!!, viewModel, onOpenRoute, Modifier.padding(padding))
+            is JourneyState.Loaded -> if (mapOpen) {
+                JourneyLiveMap(journey!!, viewModel, Modifier.padding(padding))
+            } else {
+                JourneyPage(journey!!, viewModel, onOpenRoute, onOpenMap = { mapOpen = true }, Modifier.padding(padding))
+            }
         }
     }
 }
 
+/** The journey on a map to pan and zoom, with the old topo maps to compare (Session 23G). */
 @Composable
-private fun JourneyPage(journey: HistoricJourney, viewModel: JourneyViewModel, onOpenRoute: (Long) -> Unit, modifier: Modifier) {
+private fun JourneyLiveMap(journey: HistoricJourney, viewModel: JourneyViewModel, modifier: Modifier) {
     val layers by viewModel.layers.collectAsStateWithLifecycle()
+    val sheets by viewModel.sheets.collectAsStateWithLifecycle()
+    var compare by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(compare) { if (compare) viewModel.loadSheets() }
+    val number = remember(journey) { journey.stops.withIndex().associate { (i, s) -> s.id to i + 1 } }
+    val focus = remember(journey) { journey.bounds ?: BoundingBox.of(journey.line) ?: BoundingBox(24.5, -125.0, 49.5, -66.9) }
+    androidx.compose.foundation.layout.Box(modifier.fillMaxSize()) {
+        HistoricJourneyMap(
+            segments = journey.segments.map { it.line to it.confidence.code },
+            stops = journey.stops.mapNotNull { s -> s.point?.let { it to number.getValue(s.id).toString() } },
+            focus = focus,
+            layers = layers,
+            compare = compare,
+            sheets = sheets,
+            modifier = Modifier.fillMaxSize().testTag(JOURNEY_LIVE_MAP_TAG),
+        )
+        FilterChip(
+            selected = compare,
+            onClick = { compare = !compare },
+            label = { Text(stringResource(R.string.journey_old_maps)) },
+            colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(Spacing.l).testTag(JOURNEY_OLD_MAPS_TAG),
+        )
+    }
+}
+
+@Composable
+private fun JourneyPage(journey: HistoricJourney, viewModel: JourneyViewModel, onOpenRoute: (Long) -> Unit, onOpenMap: () -> Unit, modifier: Modifier) {
+    val layers by viewModel.layers.collectAsStateWithLifecycle()
+    var cursor by remember { mutableStateOf<com.jamesellette.trailmaster.core.model.GeoPoint?>(null) }
     var sectionName by rememberSaveable { mutableStateOf<String?>(null) }
     var stopId by rememberSaveable { mutableStateOf<String?>(null) }
     val section = journey.sections.firstOrNull { it.name == sectionName }
@@ -229,10 +277,13 @@ private fun JourneyPage(journey: HistoricJourney, viewModel: JourneyViewModel, o
             stops = journey.stops.mapNotNull { s -> s.point?.let { it to number.getValue(s.id).toString() } },
             focus = focus,
             layers = layers,
-            highlight = stopId?.let(journey::stop)?.point,
+            highlight = cursor ?: stopId?.let(journey::stop)?.point,
             modifier = Modifier.fillMaxWidth().height(280.dp),
         )
         Column(Modifier.padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            androidx.compose.material3.OutlinedButton(onClick = onOpenMap, modifier = Modifier.testTag(JOURNEY_MAP_BUTTON_TAG)) {
+                Text(stringResource(R.string.journey_open_map))
+            }
             Text(
                 stringResource(R.string.journey_facts, journey.travelled, journey.method, TrailTheme.units.distance(journey.lengthMeters).toString()),
                 style = MaterialTheme.typography.labelLarge,
@@ -248,7 +299,9 @@ private fun JourneyPage(journey: HistoricJourney, viewModel: JourneyViewModel, o
                 }
             }
             if (journey.sections.isNotEmpty()) Sections(journey.sections, sectionName) { sectionName = it }
+            ProgressCard(journey, viewModel)
             WalkTodayCard(journey, viewModel, onOpenRoute)
+            ClimbCard(viewModel) { cursor = it }
             Heading(R.string.journey_stops)
             journey.stops.forEach { stop ->
                 StopRow(
@@ -262,6 +315,58 @@ private fun JourneyPage(journey: HistoricJourney, viewModel: JourneyViewModel, o
             SourceCard(journey)
             Text(stringResource(R.string.history_not_advice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             androidx.compose.foundation.layout.Spacer(Modifier.height(Spacing.l))
+        }
+    }
+}
+
+/** How much of the journey this phone's hikes have walked (Session 23G). */
+@Composable
+private fun ProgressCard(journey: HistoricJourney, viewModel: JourneyViewModel) {
+    val progress by viewModel.progress.collectAsStateWithLifecycle()
+    val p = progress ?: return
+    val units = TrailTheme.units
+    Card(Modifier.fillMaxWidth().testTag(JOURNEY_PROGRESS_TAG), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(stringResource(R.string.journey_progress_title), style = MaterialTheme.typography.titleMedium)
+            if (p.whole.walkedMeters <= 0.0) {
+                Text(stringResource(R.string.journey_progress_none), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                Text(
+                    stringResource(R.string.journey_progress_walked, units.distance(p.whole.walkedMeters).toString(), units.distance(p.whole.totalMeters).toString(), journey.title),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                androidx.compose.material3.LinearProgressIndicator(progress = { p.whole.share.toFloat() }, modifier = Modifier.fillMaxWidth())
+                if (p.sections > 0) Text(stringResource(R.string.journey_progress_sections, p.sectionsDone, p.sections), style = MaterialTheme.typography.bodySmall)
+            }
+            Text(stringResource(R.string.journey_progress_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** The historic line's climb and elevation profile (Session 23G). */
+@Composable
+private fun ClimbCard(viewModel: JourneyViewModel, onCursor: (com.jamesellette.trailmaster.core.model.GeoPoint?) -> Unit) {
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    Heading(R.string.journey_climb_title)
+    Column(Modifier.fillMaxWidth().testTag(JOURNEY_CLIMB_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        when (val p = profile) {
+            JourneyProfile.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                CircularProgressIndicator(Modifier.width(20.dp).height(20.dp), strokeWidth = 2.dp)
+                Text(stringResource(R.string.journey_climb_loading), style = MaterialTheme.typography.bodySmall)
+            }
+            JourneyProfile.Unavailable -> {
+                Text(stringResource(R.string.journey_climb_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton(onClick = { viewModel.measureProfile() }) { Text(stringResource(R.string.journey_climb_retry)) }
+            }
+            is JourneyProfile.Loaded -> {
+                com.jamesellette.trailmaster.feature.map.LoadedProfile(
+                    profile = p.profile,
+                    onCursor = { onCursor(it?.point) },
+                    climb = if (p.climbCounted) p.profile.ascentMeters to p.profile.descentMeters else null,
+                )
+                if (!p.climbCounted) Text(stringResource(R.string.journey_climb_coarse), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.journey_climb_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

@@ -116,6 +116,8 @@ internal fun OffRouteDialog(settings: OffRouteSettings, onSave: (OffRouteSetting
 
 const val NAV_CUES_TAG = "profile:nav:cues"
 const val NAV_SPOKEN_TAG = "profile:nav:spoken"
+const val NAV_WAYPOINTS_TAG = "profile:nav:waypoints"
+const val NAV_STORY_TAG = "profile:nav:story"
 const val NAV_SAVING_TAG = "profile:nav:saving-screen"
 
 /** Turn cues, spoken cues and the battery-saving screen while following (Session 20B). */
@@ -125,6 +127,14 @@ internal fun NavigationSettingsRows(settings: NavigationSettings, onChange: (Nav
         SwitchLine(stringResource(R.string.settings_nav_cues), settings.turnCues, tag = NAV_CUES_TAG) { onChange(settings.copy(turnCues = it)) }
         SwitchLine(stringResource(R.string.settings_nav_spoken), settings.spoken && settings.turnCues, enabled = settings.turnCues, tag = NAV_SPOKEN_TAG) { onChange(settings.copy(spoken = it)) }
         SwitchLine(stringResource(R.string.settings_nav_saving), settings.batterySavingScreen, tag = NAV_SAVING_TAG) { onChange(settings.copy(batterySavingScreen = it)) }
+        // Session 23G: named waypoints (a historic walk's story stops) as they're reached.
+        SwitchLine(stringResource(R.string.settings_nav_waypoints), settings.waypointCues, tag = NAV_WAYPOINTS_TAG) { onChange(settings.copy(waypointCues = it)) }
+        SwitchLine(
+            stringResource(R.string.settings_nav_story_passages),
+            settings.storyPassages && settings.waypointCues && settings.spoken,
+            enabled = settings.waypointCues && settings.spoken && settings.turnCues,
+            tag = NAV_STORY_TAG,
+        ) { onChange(settings.copy(storyPassages = it)) }
         Text(stringResource(R.string.settings_nav_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

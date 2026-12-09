@@ -25,6 +25,11 @@ bucket_name = "ridgeline-maps"
 # the shared page can call only shared_plan.
 SUPABASE_URL = "https://qnvpwiercwyguxycrchz.supabase.co"
 SUPABASE_KEY = "sb_publishable_XqIfg-ycM0HiqsezD2WU2g_2v0WbJp2"
+# Session 23F: which apps may open share links (served as /.well-known/assetlinks.json). "package=SHA-256"
+# pairs, space-separated. The debug build's key is Android's standard debug key on the owner's computer;
+# add "com.jamesellette.trailmaster=<Play app signing SHA-256>" (Play Console → App integrity) before release.
+APP_LINKS = "com.jamesellette.trailmaster.debug=B3:3F:36:45:96:EE:AA:4E:7E:09:C3:8D:16:FD:A9:1F:59:46:A2:DA:4F:A8:33:1C:F0:4B:84:10:70:5C:31:98"
+# NPS_API_KEY (Session 23F, park alerts) is a secret: `npx wrangler secret put NPS_API_KEY`. Never put it here.
 
 [observability]
 # Request logs would carry link tokens in their URLs, so they're off.

@@ -11,6 +11,7 @@ The following are stored only in the app's private storage on your phone:
 
 - trails you save, routes you plan, and your waypoints
 - hikes you record, including GPS track points, markers you drop, and any heart rate, steps and calories added to them
+- photos you take or add to a hike (copies kept in the app's private storage, with where on the hike each was taken), the forecast the phone had when the hike started, and which trails your hikes have covered (Your map and trail completion are worked out on the phone)
 - your body weight and maximum heart rate, if you enter them for calorie estimates and heart-rate zones
 - the Bluetooth heart-rate strap you pair (its name and Bluetooth address)
 - offline map regions you download
@@ -26,6 +27,7 @@ In Settings → Backup and sync you can save a backup file, or choose a folder f
 - **Where it goes:** straight from your phone to the place you chose. It doesn't pass through us and we can't read it. If you choose a cloud storage app, that company's privacy policy and retention apply to the file.
 - **How long it's kept:** automatic backups keep the 5 newest files in the folder and delete older Ridgeline backups there. Files you save yourself stay until you delete them. Deleting your account doesn't delete backup files: delete them where you keep them.
 - **Restoring** adds what isn't on the phone and never deletes or changes what is.
+- **Hike photos** aren't in backups or sync. When you share a photo or export a hike with its photos, the copies have their location removed unless you tick "Keep photo locations".
 
 ## Sync with your account
 
@@ -110,6 +112,8 @@ These are optional. The app offers to sign you in when you first open it, but ev
 - **Body stats:** your birth year, sex, height, weight and maximum heart rate are kept on your phone, for calorie and heart-rate estimates. They're sent to our server only if you turn on "Back up my body stats to my account", so a new phone gets them when you sign in. Turning it off deletes the server's copy at once.
 - **Trail name suggestions:** if you use "Suggest a name" or "Suggest a name change" on a trail, we keep the name you send, where you saw it, any link and note you add, and an optional photo of the sign, with your account, so we can check it. The photo is made into a new image on your phone, without its location or camera details, and kept in private storage that only your account and our review can read. Names we accept become part of Ridgeline GPS's trail data, without your name or account. Your suggestions are deleted with your account.
 - **Hazard reports:** if you report a hazard (a washout, closure, fallen trees, snow, bear activity, a fire or something else), we keep what it is, where, how long it lasts, your note and an optional photo, with your account. **Reports are public**: anyone using Ridgeline GPS sees the report, note and photo on the map, but never your name, email or account. The photo is made into a new image on your phone, without its location or camera details. If you say a report is still there or cleared, or flag it, we keep that with your account so you can't vote twice. Reports leave the map when they expire (30 days at most) and are deleted a month later; you can take yours down at any time, and they're deleted with your account. A report made without signal waits on your phone until it can be sent.
+- **Water reports:** if you report a spring or tap as flowing, low or dry, we keep the source, what you saw, when you saw it and your note, with your account. **Water reports are public** like hazard reports: anyone sees them, never your name, email or account. A report you make from a Water dry marker after a hike keeps the marker's time and place; markers are never shared unless you choose "Share" for one. Reports show for 30 days from when the water was seen and are deleted after 60; you can take yours down at any time, and they're deleted with your account.
+- **Hazard notices:** to tell you about hazards on trails on your Wishlist, the app asks our server every few hours for reports in the area of each Wishlist trail, as the map does when you look somewhere. Your Wishlist and position aren't sent; the areas asked about are. Turn notices off in Settings → Navigation and alerts.
 - **A trip plan:** what you enter is stored on our server so we can show it to your contact and send the alert:
   - your name as you give it, the trip's name and the trailhead (name and coordinates)
   - the planned route, if you choose one
@@ -122,9 +126,13 @@ These are optional. The app offers to sign you in when you first open it, but ev
 - **How long it's kept:** a plan, its positions and its emails are deleted 7 days after the plan's return time. A cancelled plan's link stops working at once and is deleted on the same schedule.
 - **Where it's kept:** with Supabase, our database and sign-in provider, in the United States. The shared page is served by Cloudflare (share.ridgelinegps.com) and stores nothing.
 - **Signing out** removes your profile from your phone; it stays with your account. Your body stats stay on your phone.
-- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, their photos, plans and positions from our server immediately. Hikes and settings on your phone, and backup files you saved, aren't affected.
+- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, their photos, plans and positions from our server immediately. Hikes and settings on your phone, and backup files you saved, aren't affected.
 - **Ridgeline GPS isn't a rescue service.** An alert reaches help only if your contact reads their email and acts on it.
 
+## Park alerts and shared links
+
+- **Park alerts:** on the page of a trail in a national park, the app asks our server (share.ridgelinegps.com) for the National Park Service's current alerts for the park at the trail's start. Only the trail's start point is sent, rounded to about 100 m, never your position. Our server asks the NPS and keeps its answers for up to an hour; it keeps no record of who asked.
+- **Sharing a trail or route:** "Share" makes a link that carries the trail's or route's name, length, climb and a simplified line inside the link itself, after the "#". Our server never receives that part, so it stores nothing about what you share. Anyone you send the link to can see what's in it. If they have Ridgeline GPS on Android, it opens in the app; otherwise our page draws the line on the map in their browser.
 ## Children
 
 Ridgeline GPS is not directed at children under 13, and we do not knowingly collect personal information from them.

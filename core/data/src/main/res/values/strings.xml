@@ -48,6 +48,8 @@
     <!-- "Scramble ahead in 300 feet." -->
     <string name="nav_section_soon">%1$s ahead in %2$s.</string>
     <string name="nav_section_title">Difficult section ahead</string>
+    <string name="nav_waypoint_title">Waypoint reached</string>
+    <string name="nav_waypoint_reached">Reached %1$s.</string>
     <string name="nav_hazard_scramble">Scramble</string>
     <string name="nav_hazard_scramble_grade">Scramble, grade T%1$d</string>
     <string name="nav_hazard_via_ferrata">Via ferrata</string>
