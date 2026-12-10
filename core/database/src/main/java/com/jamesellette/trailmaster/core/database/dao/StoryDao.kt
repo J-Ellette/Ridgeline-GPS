@@ -15,6 +15,7 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import com.jamesellette.trailmaster.core.database.entity.HikePhotoEntity
 import com.jamesellette.trailmaster.core.database.entity.HikeWeatherEntity
+import com.jamesellette.trailmaster.core.database.entity.PhotoBackupDeletionEntity
 import com.jamesellette.trailmaster.core.database.entity.ProgressCountedEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailProgressEntity
 import kotlinx.coroutines.flow.Flow
@@ -55,6 +56,46 @@ abstract class StoryDao {
 
     @Query("SELECT id FROM recordings")
     abstract suspend fun recordingIds(): List<Long>
+
+    // --- Photo backup (Session W3) ---
+
+    /** Every photo of a finished hike, oldest first: what photo backup works through. */
+    @Query(
+        "SELECT p.* FROM hike_photos p JOIN recordings r ON r.id = p.recording_id " +
+            "WHERE r.status = 'FINISHED' ORDER BY p.taken_at, p.id",
+    )
+    abstract suspend fun finishedHikePhotos(): List<HikePhotoEntity>
+
+    @Query("SELECT * FROM hike_photos WHERE backup_uid = :uid")
+    abstract suspend fun photoByBackupUid(uid: String): HikePhotoEntity?
+
+    @Query("UPDATE hike_photos SET backup_uid = :uid WHERE id = :id AND backup_uid IS NULL")
+    abstract suspend fun setBackupUid(id: Long, uid: String)
+
+    @Query("UPDATE hike_photos SET backed_up = :backedUp WHERE id = :id")
+    abstract suspend fun setBackedUp(id: Long, backedUp: Boolean)
+
+    /** After a switch of account or deleting the account's photos: nothing here counts as backed up. */
+    @Query("UPDATE hike_photos SET backed_up = 0")
+    abstract suspend fun clearBackedUp()
+
+    @Query("SELECT COUNT(*) FROM hike_photos WHERE backed_up = 1")
+    abstract fun observeBackedUpCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM hike_photos p JOIN recordings r ON r.id = p.recording_id WHERE r.status = 'FINISHED'")
+    abstract fun observeFinishedPhotoCount(): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun addBackupDeletion(deletion: PhotoBackupDeletionEntity)
+
+    @Query("SELECT uid FROM photo_backup_deletions")
+    abstract suspend fun backupDeletions(): List<String>
+
+    @Query("DELETE FROM photo_backup_deletions WHERE uid IN (:uids)")
+    abstract suspend fun forgetBackupDeletions(uids: List<String>)
+
+    @Query("DELETE FROM photo_backup_deletions")
+    abstract suspend fun clearBackupDeletions()
 
     // --- The forecast at the start ---
 

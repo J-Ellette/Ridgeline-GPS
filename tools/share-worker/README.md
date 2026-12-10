@@ -30,6 +30,13 @@ hidden page stops at once; an hourly cron deletes the files of deleted reports. 
 reports a problem: the database gets a hash of the address made with the `REPORTS_KEY` secret, never the address.
 Setup: `supabase/README.md`, "Session W2 update".
 
+Session W3 adds photo backup (`src/photos.js`, Pro). `PUT /api/photos/<uuid>?hike=&taken=&lat=&lon=&placed=` takes
+one original photo file (JPEG, PNG, WebP or HEIC, up to 40 MB) with the member's Supabase token;
+`reserve_photo_backup` checks Pro, that the hike is synced and the 10 GB cap as that member, the Worker writes
+`<user id>/<uuid>` in the `ridgeline-photos` bucket (`PHOTOS` binding) and `photo_backup_stored` makes it visible.
+`GET /api/photos/<uuid>` sends it back only to its owner (`photo_backup_file`). The hourly cron deletes the files of
+deleted photos too. Setup: `supabase/README.md`, "Session W3 update".
+
 The map is the Outdoors map, read a byte range at a time from the `ridgeline-maps` R2 bucket by
 `src/pmtiles.js`. The page uses the app's own MapLibre and Noto Sans fonts, so it loads nothing from other
 sites. Plan data comes from Supabase's `shared_plan` function using the project's publishable key. That

@@ -32,7 +32,8 @@ enum class PhotoPlacement {
 
 /**
  * A photo from a hike, kept in the app's private storage ([file], relative to the app's files folder).
- * Nothing is uploaded; a shared copy has its location removed unless the hiker keeps it.
+ * Nothing is uploaded unless the hiker shares it or turns on photo backup (Pro); a shared copy has its
+ * location removed unless the hiker keeps it.
  */
 data class HikePhoto(
     val id: Long = 0,
@@ -41,6 +42,8 @@ data class HikePhoto(
     val point: GeoPoint?,
     val takenAt: Instant,
     val placedBy: PhotoPlacement,
+    /** Kept with the account by photo backup (Session W3, Pro). */
+    val backedUp: Boolean = false,
 )
 
 object PhotoPlacing {

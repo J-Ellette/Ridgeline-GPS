@@ -26,7 +26,13 @@ bucket_name = "ridgeline-maps"
 binding = "REPORTS"
 bucket_name = "ridgeline-reports"
 
-# Session W2: delete the files of deleted trip reports, hourly.
+# Session W3: backed-up hike photos (Pro), the original files under <user id>/<photo uid>. Private: the Worker
+# sends one only to its owner, with their own token.
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "ridgeline-photos"
+
+# Session W2 and W3: delete the files of deleted trip reports and photos, hourly.
 [triggers]
 crons = ["23 * * * *"]
 

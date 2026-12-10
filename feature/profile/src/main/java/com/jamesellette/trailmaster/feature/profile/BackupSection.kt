@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -49,11 +52,15 @@ import com.jamesellette.trailmaster.core.data.backup.BackupPreview
 import com.jamesellette.trailmaster.core.data.backup.BackupState
 import com.jamesellette.trailmaster.core.data.backup.Backups
 import com.jamesellette.trailmaster.core.data.backup.RestoreResult
+import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.integration.locator.Account
 import com.jamesellette.trailmaster.core.integration.locator.AccountRepository
 import com.jamesellette.trailmaster.core.integration.locator.LocatorException
 import com.jamesellette.trailmaster.core.integration.sync.CloudSync
+import com.jamesellette.trailmaster.core.integration.sync.PhotoBackup
+import com.jamesellette.trailmaster.core.integration.sync.PhotoBackupState
 import com.jamesellette.trailmaster.core.integration.sync.SyncState
+import com.jamesellette.trailmaster.core.model.AccessTier
 import com.jamesellette.trailmaster.core.model.ItemKind
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -64,7 +71,10 @@ import java.time.format.FormatStyle
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 const val BACKUP_NOW_TAG = "backup:now"
@@ -73,6 +83,10 @@ const val BACKUP_FILE_TAG = "backup:file"
 const val BACKUP_RESTORE_TAG = "backup:restore"
 const val SYNC_SWITCH_TAG = "sync:switch"
 const val SYNC_NOW_TAG = "sync:now"
+const val PHOTO_BACKUP_SWITCH_TAG = "photo-backup:switch"
+const val PHOTO_BACKUP_MOBILE_TAG = "photo-backup:mobile"
+const val PHOTO_BACKUP_NOW_TAG = "photo-backup:now"
+const val PHOTO_BACKUP_PRO_TAG = "photo-backup:pro"
 fun backupEveryTag(every: BackupEvery) = "backup:every:${every.name}"
 
 /** What the backup page is doing, and how it ended. */
@@ -90,11 +104,32 @@ class BackupViewModel @Inject constructor(
     private val backups: Backups,
     private val sync: CloudSync,
     account: AccountRepository,
+    private val photoBackup: PhotoBackup,
+    entitlements: EntitlementRepository,
 ) : ViewModel() {
     val backup: StateFlow<BackupState> = backups.state
     val syncState: StateFlow<SyncState> = sync.state
     val account: StateFlow<Account?> = account.account
     val syncAvailable: Boolean = sync.available
+
+    // Session W3: photo backup (Pro).
+    val photos: StateFlow<PhotoBackupState> = photoBackup.state
+    val pro: StateFlow<Boolean> = entitlements.tier.map { it == AccessTier.PRO }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), entitlements.tier.value == AccessTier.PRO)
+    val photoTotal: StateFlow<Int> = photoBackup.observeTotal().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+    val photoBackedUp: StateFlow<Int> = photoBackup.observeBackedUp().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    fun setPhotoBackup(on: Boolean) = photoBackup.setOn(on)
+
+    fun setPhotoMobileData(allowed: Boolean) = photoBackup.setMobileData(allowed)
+
+    fun backUpPhotosNow() {
+        viewModelScope.launch { runCatching { photoBackup.runNow() } }
+    }
+
+    fun deletePhotosFromAccount() {
+        viewModelScope.launch { runCatching { photoBackup.deleteFromAccount() }.onFailure { _work.value = BackupWork.Failed(it.message) } }
+    }
 
     private val _work = MutableStateFlow<BackupWork>(BackupWork.Idle)
     val work: StateFlow<BackupWork> = _work.asStateFlow()
@@ -155,6 +190,7 @@ internal fun BackupSettings(onAccount: () -> Unit, viewModel: BackupViewModel = 
     val context = androidx.compose.ui.platform.LocalContext.current
     var backUpAfterPick by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmPhotoDelete by remember { mutableStateOf(false) }
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         if (tree != null) viewModel.setFolder(tree, backUpAfterPick)
     }
@@ -255,6 +291,7 @@ internal fun BackupSettings(onAccount: () -> Unit, viewModel: BackupViewModel = 
                     TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.sync_delete)) }
                 }
             }
+            PhotoBackupSettings(viewModel, syncOn = sync.on, onDelete = { confirmPhotoDelete = true })
         }
     }
 
@@ -287,6 +324,15 @@ internal fun BackupSettings(onAccount: () -> Unit, viewModel: BackupViewModel = 
         )
         else -> Unit
     }
+    if (confirmPhotoDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmPhotoDelete = false },
+            title = { Text(stringResource(R.string.photo_backup_delete_title)) },
+            text = { Text(stringResource(R.string.photo_backup_delete_body)) },
+            confirmButton = { TextButton(onClick = { confirmPhotoDelete = false; viewModel.deletePhotosFromAccount() }) { Text(stringResource(R.string.sync_delete_go)) } },
+            dismissButton = { TextButton(onClick = { confirmPhotoDelete = false }) { Text(stringResource(R.string.restore_cancel)) } },
+        )
+    }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
@@ -296,6 +342,82 @@ internal fun BackupSettings(onAccount: () -> Unit, viewModel: BackupViewModel = 
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.restore_cancel)) } },
         )
     }
+}
+
+/** Settings → Backup and sync → Photo backup (Session W3, Pro), under sync, which it needs. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PhotoBackupSettings(viewModel: BackupViewModel, syncOn: Boolean, onDelete: () -> Unit) {
+    val state by viewModel.photos.collectAsStateWithLifecycle()
+    val pro by viewModel.pro.collectAsStateWithLifecycle()
+    val total by viewModel.photoTotal.collectAsStateWithLifecycle()
+    val backedUp by viewModel.photoBackedUp.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dates = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withZone(ZoneId.systemDefault()) }
+
+    HorizontalDivider(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s))
+    SectionHeader(stringResource(R.string.photo_backup_section))
+    Note(stringResource(R.string.photo_backup_intro))
+    if (!pro) {
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l).testTag(PHOTO_BACKUP_PRO_TAG),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        ) {
+            Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(stringResource(R.string.photo_backup_pro_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.photo_backup_pro_text), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.photo_backup_pro_how), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        // A member whose Pro ended can still take their photos off the account.
+        if (state.usedBytes > 0) TextButton(onClick = onDelete, modifier = Modifier.padding(horizontal = Spacing.s)) { Text(stringResource(R.string.photo_backup_delete)) }
+        return
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.l), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.photo_backup_switch), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = state.on, onCheckedChange = viewModel::setPhotoBackup, enabled = syncOn || state.on, modifier = Modifier.testTag(PHOTO_BACKUP_SWITCH_TAG))
+    }
+    if (!syncOn) {
+        Note(stringResource(R.string.photo_backup_needs_sync))
+        return
+    }
+    if (!state.on) return
+    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.l), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.photo_backup_mobile), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Switch(checked = state.mobileData, onCheckedChange = viewModel::setPhotoMobileData, modifier = Modifier.testTag(PHOTO_BACKUP_MOBILE_TAG))
+    }
+    Column(Modifier.padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Text(pluralStringResource(R.plurals.photo_backup_count, total, backedUp, total), style = MaterialTheme.typography.bodyMedium)
+        val used = android.text.format.Formatter.formatShortFileSize(context, state.usedBytes)
+        val cap = android.text.format.Formatter.formatShortFileSize(context, state.capBytes)
+        Text(stringResource(R.string.photo_backup_used, used, cap), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LinearProgressIndicator(progress = { (state.usedBytes.toFloat() / state.capBytes).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+        val status = when {
+            state.running -> stringResource(R.string.photo_backup_running)
+            state.waitingForWifi -> stringResource(R.string.photo_backup_waiting_wifi)
+            state.lastError != null -> stringResource(photoError(state.lastError!!))
+            state.full -> stringResource(R.string.photo_backup_full)
+            state.lastAt != null -> stringResource(R.string.photo_backup_last, dates.format(state.lastAt), state.received, state.sent)
+            else -> null
+        }
+        status?.let {
+            val bad = state.lastError != null || state.full
+            Text(it, style = MaterialTheme.typography.bodySmall, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            FilledTonalButton(onClick = viewModel::backUpPhotosNow, enabled = !state.running, modifier = Modifier.testTag(PHOTO_BACKUP_NOW_TAG)) {
+                Text(stringResource(R.string.photo_backup_now))
+            }
+            TextButton(onClick = onDelete) { Text(stringResource(R.string.photo_backup_delete)) }
+        }
+    }
+}
+
+private fun photoError(reason: LocatorException.Reason) = when (reason) {
+    LocatorException.Reason.OFFLINE -> R.string.photo_backup_error_offline
+    LocatorException.Reason.SIGNED_OUT -> R.string.sync_error_signed_out
+    LocatorException.Reason.REFUSED -> R.string.photo_backup_error_pro
+    else -> R.string.photo_backup_error_server
 }
 
 @Composable

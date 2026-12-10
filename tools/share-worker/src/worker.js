@@ -20,12 +20,15 @@
  *   GET /h, /h/<id>, /h/<id>/<n>.jpg, GET /api/report/<id>, POST /api/reports, POST /api/report/<id>/flag
  *                                  trip report pages (Session W2; reports.js), and an hourly cron that deletes
  *                                  the files of deleted ones
+ *   PUT /api/photos/<uid>, GET /api/photos/<uid>
+ *                                  photo backup (Session W3, Pro; photos.js): the owner's original photos, sent
+ *                                  and fetched with their own token; the same cron deletes deleted ones' files
  *   /static/*                      MapLibre, fonts, share.js and share.css (Workers static assets)
  *
  * Configuration: SUPABASE_URL and SUPABASE_KEY (the project's publishable key; public) and the MAPS R2
- * binding; for trip reports (Session W2), the REPORTS R2 binding and the REPORTS_KEY secret. Apart from Pro trip
- * reports, it stores nothing, and it logs no tokens: the link is the only secret, and it's kept out of logs and
- * Referer headers.
+ * binding; for trip reports (Session W2), the REPORTS R2 binding and the REPORTS_KEY secret; for photo
+ * backup (Session W3), the PHOTOS R2 binding. Apart from Pro trip reports and backed-up photos, it stores
+ * nothing, and it logs no tokens: the link is the only secret, and it's kept out of logs and Referer headers.
  */
 
 import { deletionHeaders, deletionPageHtml } from "./deletion.js";
@@ -33,6 +36,7 @@ import { assetLinks, linePageHtml, validTrailId } from "./line.js";
 import { npsAlerts } from "./nps.js";
 import { Archive, COMPRESSION } from "./pmtiles.js";
 import { fetchPlan, gpxFileName, pageHtml, planGpx, validToken } from "./plan.js";
+import { photoFile, purgePhotos, storePhoto, validPhotoUid } from "./photos.js";
 import { flagReport, purgeReports, reportPageHtml, reportVisible, storeReport, validReportId } from "./reports.js";
 
 const ARCHIVE_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -63,15 +67,29 @@ export default {
     }
   },
 
-  // Session W2: the files of deleted trip reports go within the hour.
+  // Session W2: the files of deleted trip reports go within the hour; Session W3: deleted photos' too.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(purgeReports(env, fetch));
+    ctx.waitUntil(Promise.allSettled([purgeReports(env, fetch), purgePhotos(env, fetch)]));
   },
 };
 
 export async function route(request, env, ctx, fetchImpl = fetch) {
   const url = new URL(request.url);
   const path = url.pathname.split("/").filter(Boolean);
+
+  // Session W3: photo backup, the owner's own photos with their own token.
+  if (path[0] === "api" && path[1] === "photos" && path.length === 3) {
+    if (!validPhotoUid(path[2])) return json({ error: "not_found" }, 404);
+    if (request.method === "PUT") {
+      const [status, body] = await storePhoto(request, env, fetchImpl, path[2]);
+      return json(body, status);
+    }
+    if (request.method === "GET" || request.method === "HEAD") {
+      const result = await photoFile(request, env, fetchImpl, path[2]);
+      return result instanceof Response ? result : json(result[1], result[0]);
+    }
+    return text("Not found", 404);
+  }
 
   // Session W2: the app stores a trip report; anyone may report a problem with one.
   if (request.method === "POST") {

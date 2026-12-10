@@ -20,7 +20,7 @@
   <main id="main" class="section">
     <article class="wrap doc">
       <h1 class="doc-title">Ridgeline GPS Privacy Policy</h1>
-<p><strong>Effective date:</strong> December 9, 2026<br><strong>Contact:</strong> <a href="mailto:support@ridgelinegps.com">support@ridgelinegps.com</a></p>
+<p><strong>Effective date:</strong> December 10, 2026<br><strong>Contact:</strong> <a href="mailto:support@ridgelinegps.com">support@ridgelinegps.com</a></p>
 <p>Ridgeline GPS: Outdoors (&quot;Ridgeline GPS&quot;, &quot;the app&quot;) is a hiking and navigation app. It is built to work offline, and your trail data stays on your device. This policy is also published at <a href="https://ridgelinegps.com/privacy.html">ridgelinegps.com/privacy.html</a>.</p>
 <h2>What stays on your device</h2>
 <p>The following are stored only in the app's private storage on your phone:</p>
@@ -49,7 +49,7 @@ your settings, such as units, theme and high contrast
 </li><li>
 <strong>Restoring</strong> adds what isn't on the phone and never deletes or changes what is.
 </li><li>
-<strong>Hike photos</strong> aren't in backups or sync. When you share a photo or export a hike with its photos, the copies have their location removed unless you tick &quot;Keep photo locations&quot;.
+<strong>Hike photos</strong> aren't in backup files. With photo backup on (Pro, below) they're kept with your account. When you share a photo or export a hike with its photos, the copies have their location removed unless you tick &quot;Keep photo locations&quot;.
 </li></ul>
 <h2>Sync with your account</h2>
 <p>If you sign in and turn on &quot;Keep my things on my account&quot; in Settings → Backup and sync, the same things a backup holds (routes, finished hikes with their tracks and health numbers, places, saved trails and collections) are copied to our server with your account, so they appear on every phone you sign in to. Sync is off until you turn it on.</p>
@@ -60,6 +60,18 @@ your settings, such as units, theme and high contrast
 <strong>How long it's kept:</strong> until you delete the thing, use &quot;Delete my synced things from my account&quot; (which deletes all of it at once and turns sync off), or delete your account. Turning sync off stops copying but leaves what's already there, so you can turn it back on later.
 </li><li>
 <strong>Where it's kept:</strong> with Supabase, our database provider, in the United States. Copies in our provider's own backups of the database are overwritten on their schedule; <em>[owner: confirm the Supabase plan's backup retention and state it here before release]</em>.
+</li></ul>
+<h2>Photo backup (Pro)</h2>
+<p>If you have Pro, sync is on, and you turn on &quot;Back up my hike photos&quot; in Settings → Backup and sync, the photos of your finished hikes are copied to our server with your account and brought to every phone you sign in to. Photo backup is off until you turn it on, and it uses Wi-Fi only unless you allow mobile data.</p>
+<ul><li><strong>What's kept:</strong> each photo's original file as it is on your phone, including the details your camera put in it (such as when and where it was taken), and where it sits on the hike's track. Up to 10 GB for each account.
+</li><li>
+<strong>Who can see them:</strong> only your account. We don't look at them, share them, sell them or use them for advertising. They're never public, unless you put one on a trip report page.
+</li><li>
+<strong>Deletions:</strong> a photo you delete on one phone is deleted from your account, and we keep a short marker (a random ID, not the photo) for 400 days so your other phones delete it too. Deleting a hike deletes its photos.
+</li><li>
+<strong>How long it's kept:</strong> until you delete the photo or its hike, use &quot;Delete my backed-up photos from my account&quot;, or delete your account. If your Pro ends, your backed-up photos are kept for a year (so they come back if you get Pro again) and then deleted; the photos on your phones aren't touched. A photo's file leaves our storage within the hour of being deleted.
+</li><li>
+<strong>Where it's kept:</strong> the photos in Cloudflare's storage (R2), and the list of them with Supabase, both in the United States.
 </li></ul>
 <h2>Crash and performance reports</h2>
 <p>To find and fix bugs, the app sends crash and performance reports to <a href="https://sentry.io">Sentry</a>, a service run by Functional Software, Inc. When the app crashes or reports an error, it sends:</p>
@@ -161,7 +173,7 @@ your instructions for them
 </li><li>
 <strong>Signing out</strong> removes your profile from your phone; it stays with your account. Your body stats stay on your phone.
 </li><li>
-<strong>Deleting your account:</strong> in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at <a href="https://share.ridgelinegps.com/delete-account">share.ridgelinegps.com/delete-account</a>, where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages, their photos, plans and positions from our server immediately (a trip report page's photos within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
+<strong>Deleting your account:</strong> in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at <a href="https://share.ridgelinegps.com/delete-account">share.ridgelinegps.com/delete-account</a>, where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages and their photos, backed-up hike photos, plans and positions from our server immediately (the photo files within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
 </li><li>
 <strong>Ridgeline GPS isn't a rescue service.</strong> An alert reaches help only if your contact reads their email and acts on it.
 </li></ul>

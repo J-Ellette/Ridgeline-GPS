@@ -1,6 +1,6 @@
 # Ridgeline GPS Privacy Policy
 
-**Effective date:** December 9, 2026
+**Effective date:** December 10, 2026
 **Contact:** [support@ridgelinegps.com](mailto:support@ridgelinegps.com)
 
 Ridgeline GPS: Outdoors ("Ridgeline GPS", "the app") is a hiking and navigation app. It is built to work offline, and your trail data stays on your device. This policy is also published at [ridgelinegps.com/privacy.html](https://ridgelinegps.com/privacy.html).
@@ -27,7 +27,7 @@ In Settings → Backup and sync you can save a backup file, or choose a folder f
 - **Where it goes:** straight from your phone to the place you chose. It doesn't pass through us and we can't read it. If you choose a cloud storage app, that company's privacy policy and retention apply to the file.
 - **How long it's kept:** automatic backups keep the 5 newest files in the folder and delete older Ridgeline backups there. Files you save yourself stay until you delete them. Deleting your account doesn't delete backup files: delete them where you keep them.
 - **Restoring** adds what isn't on the phone and never deletes or changes what is.
-- **Hike photos** aren't in backups or sync. When you share a photo or export a hike with its photos, the copies have their location removed unless you tick "Keep photo locations".
+- **Hike photos** aren't in backup files. With photo backup on (Pro, below) they're kept with your account. When you share a photo or export a hike with its photos, the copies have their location removed unless you tick "Keep photo locations".
 
 ## Sync with your account
 
@@ -37,6 +37,16 @@ If you sign in and turn on "Keep my things on my account" in Settings → Backup
 - **Deletions:** when you delete something on one phone, we keep a short marker (what kind of thing it was and a random ID, not its contents) so your other phones delete it too.
 - **How long it's kept:** until you delete the thing, use "Delete my synced things from my account" (which deletes all of it at once and turns sync off), or delete your account. Turning sync off stops copying but leaves what's already there, so you can turn it back on later.
 - **Where it's kept:** with Supabase, our database provider, in the United States. Copies in our provider's own backups of the database are overwritten on their schedule; _[owner: confirm the Supabase plan's backup retention and state it here before release]_.
+
+## Photo backup (Pro)
+
+If you have Pro, sync is on, and you turn on "Back up my hike photos" in Settings → Backup and sync, the photos of your finished hikes are copied to our server with your account and brought to every phone you sign in to. Photo backup is off until you turn it on, and it uses Wi-Fi only unless you allow mobile data.
+
+- **What's kept:** each photo's original file as it is on your phone, including the details your camera put in it (such as when and where it was taken), and where it sits on the hike's track. Up to 10 GB for each account.
+- **Who can see them:** only your account. We don't look at them, share them, sell them or use them for advertising. They're never public, unless you put one on a trip report page.
+- **Deletions:** a photo you delete on one phone is deleted from your account, and we keep a short marker (a random ID, not the photo) for 400 days so your other phones delete it too. Deleting a hike deletes its photos.
+- **How long it's kept:** until you delete the photo or its hike, use "Delete my backed-up photos from my account", or delete your account. If your Pro ends, your backed-up photos are kept for a year (so they come back if you get Pro again) and then deleted; the photos on your phones aren't touched. A photo's file leaves our storage within the hour of being deleted.
+- **Where it's kept:** the photos in Cloudflare's storage (R2), and the list of them with Supabase, both in the United States.
 
 ## Crash and performance reports
 
@@ -126,7 +136,7 @@ These are optional. The app offers to sign you in when you first open it, but ev
 - **How long it's kept:** a plan, its positions and its emails are deleted 7 days after the plan's return time. A cancelled plan's link stops working at once and is deleted on the same schedule.
 - **Where it's kept:** with Supabase, our database and sign-in provider, in the United States. The shared page is served by Cloudflare (share.ridgelinegps.com) and stores nothing.
 - **Signing out** removes your profile from your phone; it stays with your account. Your body stats stay on your phone.
-- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages, their photos, plans and positions from our server immediately (a trip report page's photos within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
+- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages and their photos, backed-up hike photos, plans and positions from our server immediately (the photo files within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
 - **Ridgeline GPS isn't a rescue service.** An alert reaches help only if your contact reads their email and acts on it.
 
 ## Park alerts and shared links

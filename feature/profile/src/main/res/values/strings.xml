@@ -277,6 +277,31 @@
     <string name="sync_error_offline">Couldn\'t sync: no connection. It tries again when there is one.</string>
     <string name="sync_error_signed_out">Couldn\'t sync: sign in again under Account.</string>
     <string name="sync_error_server">Couldn\'t sync just now. It tries again later.</string>
+    <!-- Session W3: photo backup (Pro) -->
+    <string name="photo_backup_section">Photo backup</string>
+    <string name="photo_backup_intro">With photo backup on, the photos of your finished hikes are kept with your account as you took them, location included, and come back on every phone you sign in to. They\'re stored with Cloudflare, our storage provider, and only your account can get them. A photo you delete is deleted from your account and your other phones too.</string>
+    <string name="photo_backup_pro_title">Photo backup · Pro</string>
+    <string name="photo_backup_pro_text">Keep your hike photos with your account, up to 10 GB, and get them back on a new phone.</string>
+    <string name="photo_backup_pro_how">Pro comes with your Ridgeline GPS account. Buying it in the app is coming soon.</string>
+    <string name="photo_backup_switch">Back up my hike photos</string>
+    <string name="photo_backup_needs_sync">Turn on sync above first: photos are kept with the hikes they belong to.</string>
+    <string name="photo_backup_mobile">Use mobile data too (otherwise Wi-Fi only)</string>
+    <plurals name="photo_backup_count">
+        <item quantity="one">%1$d of %2$d photo backed up</item>
+        <item quantity="other">%1$d of %2$d photos backed up</item>
+    </plurals>
+    <string name="photo_backup_used">%1$s of %2$s used</string>
+    <string name="photo_backup_running">Backing up photos…</string>
+    <string name="photo_backup_waiting_wifi">Waiting for Wi-Fi. Allow mobile data above to back up now.</string>
+    <string name="photo_backup_full">Your photo storage is full (10 GB). New photos stay on this phone; delete some backed-up photos to make room.</string>
+    <string name="photo_backup_last">Last backed up %1$s: %2$d in, %3$d out</string>
+    <string name="photo_backup_now">Back up now</string>
+    <string name="photo_backup_delete">Delete my backed-up photos from my account</string>
+    <string name="photo_backup_delete_title">Delete your backed-up photos?</string>
+    <string name="photo_backup_delete_body">This deletes every photo kept with your account and turns photo backup off on this phone. The photos on your phones stay. If another phone has photo backup on, it sends its photos again: turn it off there first.</string>
+    <string name="photo_backup_error_offline">Couldn\'t back up photos: no connection. It tries again when there is one.</string>
+    <string name="photo_backup_error_pro">Photo backup needs Pro. Your backed-up photos are kept for a year after Pro ends.</string>
+    <string name="photo_backup_error_server">Couldn\'t back up photos just now. It tries again later.</string>
     <string name="hazard_notices_title">Hazard notices</string>
     <string name="hazard_notices_summary">A notification when a hiker reports a hazard on a trail on your Wishlist, or ahead on the line you\'re following. Checked every few hours with signal.</string>
 </resources>

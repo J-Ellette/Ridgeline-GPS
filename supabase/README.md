@@ -16,6 +16,7 @@ What's here:
 | `migrations/20261206000400_hazards.sql` | Session 23: hazard reports (public through `hazards_in_area`, never showing who), votes, flags (3 hide a report), 15 a day, the public `hazard-photos` bucket, `storage_trash` for photos of deleted reports, a daily purge |
 | `migrations/20261208000100_sync_items.sql` | Session 23E: routes, recordings, places, saved trails and collections kept with the account (own rows only; deletions kept as tombstones; the database stamps `updated_at`) |
 | `migrations/20261208000200_water_reports.sql` | Session 23F: water reports (flowing, low, dry) at springs and taps, public through `water_reports_in_area` without who sent them, 30 a day, 3 flags hide one, deleted 60 days after the water was seen |
+| `migrations/20261210000100_photo_backups.sql` | Session W3: Pro photo backup (own rows only; `reserve_photo_backup` checks Pro, that the hike is synced and the 10 GB cap), tombstones so a deletion reaches the other phones, photos following their hike's deletion, the queue of files the share Worker removes, and a daily purge a year after Pro ends |
 | `migrations/20261209000100_trip_reports.sql` | Session W2: Pro trip report pages (own rows only; `create_trip_report` checks Pro and limits 20 a day, 500 in all), problem flags (3 hide a page, each emailed to support), and the queue of deleted pages whose files the share Worker removes |
 | `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs; also called by the web page at `share.ridgelinegps.com/delete-account` |
 | `functions/_shared/alert_email.mjs` | The email text; tested with `node --test supabase/functions/_shared` |
@@ -252,6 +253,27 @@ Pages need Pro on the server (`entitlements.pro_until`, step 9 above), as live t
 - Show one again: `update public.trip_reports set hidden = false where id = '<id>';`
 - Take one down: `delete from public.trip_reports where id = '<id>';` (its files go within the hour).
 - Files still to delete: `select * from public.trip_report_purges;` (empty within an hour or so).
+
+## Session W3 update (photo backup)
+
+Pro members can keep their hike photos with their account (Settings → Backup and sync → Photo backup). The
+share Worker stores the original files in another private R2 bucket; `photo_backups` lists them. The Worker key
+from W2 is used again, so there's no new secret.
+
+1. **The bucket.** Cloudflare dashboard → R2 → Create bucket `ridgeline-photos` (private: no public access, no
+   custom domain), or in `tools/share-worker`: `npx wrangler r2 bucket create ridgeline-photos`.
+2. **Schema:** `npx supabase db push --remote` (adds `migrations/20261210000100_photo_backups.sql`, including a
+   daily pg_cron job, `ridgeline-purge-lapsed-photos`).
+3. **The Worker:** in `tools/share-worker`, `npx wrangler deploy`. It adds `PUT`/`GET /api/photos/<id>`, the
+   `PHOTOS` binding, and the hourly cron now deletes deleted photos' files too.
+
+Photo backup needs Pro on the server (`entitlements.pro_until`), and sync on in the app.
+
+**Looking after it** (SQL editor):
+- Who uses how much: `select user_id, count(*), pg_size_pretty(sum(bytes)) from public.photo_backups group by user_id order by sum(bytes) desc;`
+- Files still to delete: `select count(*) from public.photo_backup_purges;` (empty within an hour or so).
+- The cap is `public.photo_backup_cap()` (10 GB); change it there.
+
 ## Checking it works
 
 - Cron runs: `select * from cron.job_run_details order by start_time desc limit 10;`

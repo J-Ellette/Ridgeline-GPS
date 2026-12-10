@@ -16,6 +16,7 @@ import android.provider.MediaStore
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.database.dao.StoryDao
 import com.jamesellette.trailmaster.core.database.entity.HikePhotoEntity
+import com.jamesellette.trailmaster.core.database.entity.PhotoBackupDeletionEntity
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.HikePhoto
 import com.jamesellette.trailmaster.core.model.PhotoPlacement
@@ -41,8 +42,9 @@ import kotlinx.coroutines.withContext
 /**
  * The photo journal (Session 23G). Photos are kept in the app's private storage, one folder per hike
  * (`files/photos/<hike>/`): taken from the Record tab straight into it, or copied in when picked with
- * Android's photo picker (which needs no permission to the gallery). Nothing is uploaded. A copy that leaves
- * the phone has its location removed unless the hiker chooses to keep it.
+ * Android's photo picker (which needs no permission to the gallery). Nothing is uploaded unless the hiker
+ * shares a photo or turns on photo backup (Session W3, Pro: the original file, kept with the account). A
+ * shared copy has its location removed unless the hiker chooses to keep it.
  */
 @Singleton
 class HikePhotos @Inject constructor(
@@ -113,10 +115,90 @@ class HikePhotos @Inject constructor(
         added to placed
     }
 
+    /** Deletes a photo here; one the account has is deleted there too at the next photo backup (Session W3). */
     suspend fun delete(photo: HikePhoto) = withContext(Dispatchers.IO) {
+        val row = dao.photo(photo.id)
+        val uid = row?.backupUid
+        if (uid != null && row.backedUp) dao.addBackupDeletion(PhotoBackupDeletionEntity(uid))
         dao.deletePhoto(photo.id)
         file(photo).delete()
     }
+
+    // --- Photo backup (Session W3) ---------------------------------------------------------------------------------
+
+    /** Every photo of a finished hike, as stored rows (photo backup works through them). */
+    suspend fun backupCandidates(): List<HikePhotoEntity> = dao.finishedHikePhotos()
+
+    fun file(row: HikePhotoEntity): File = File(context.filesDir, row.file)
+
+    /** The photo's lasting ID on the account, made now if it has none. */
+    suspend fun backupUid(row: HikePhotoEntity): String {
+        row.backupUid?.let { return it }
+        dao.setBackupUid(row.id, java.util.UUID.randomUUID().toString())
+        return dao.photo(row.id)?.backupUid ?: error("Photo ${row.id} is gone")
+    }
+
+    suspend fun markBackedUp(id: Long, backedUp: Boolean) = dao.setBackedUp(id, backedUp)
+
+    suspend fun byBackupUid(uid: String): HikePhotoEntity? = dao.photoByBackupUid(uid)
+
+    /**
+     * A photo brought from the account to hike [recordingId], as the account had it: [bytes] is the original
+     * file. Returns its row's ID, or null if this phone has it already.
+     */
+    suspend fun addFromBackup(
+        recordingId: Long,
+        uid: String,
+        bytes: ByteArray,
+        extension: String,
+        takenAt: Instant,
+        point: GeoPoint?,
+        placedBy: PhotoPlacement,
+    ): Long? = withContext(Dispatchers.IO) {
+        if (dao.photoByBackupUid(uid) != null) return@withContext null
+        val dir = File(root, recordingId.toString()).apply { mkdirs() }
+        val out = File(dir, "backup-$uid.$extension")
+        out.writeBytes(bytes)
+        try {
+            dao.insertPhoto(
+                HikePhotoEntity(
+                    recordingId = recordingId,
+                    file = out.relativeTo(context.filesDir).path.replace('\\', '/'),
+                    lat = point?.latitude,
+                    lon = point?.longitude,
+                    takenAt = takenAt,
+                    placedBy = placedBy.name,
+                    backupUid = uid,
+                    backedUp = true,
+                ),
+            )
+        } catch (e: android.database.sqlite.SQLiteConstraintException) {
+            // Its hike went meanwhile, or another run brought it first.
+            out.delete()
+            null
+        }
+    }
+
+    /** A photo its owner deleted on another phone: gone here too, without sending the deletion back. */
+    suspend fun removeDeletedElsewhere(row: HikePhotoEntity) = withContext(Dispatchers.IO) {
+        dao.deletePhoto(row.id)
+        file(row).delete()
+    }
+
+    /** Backed-up photos deleted here, still to delete from the account. */
+    suspend fun pendingBackupDeletions(): List<String> = dao.backupDeletions()
+
+    suspend fun forgetBackupDeletions(uids: List<String>) = dao.forgetBackupDeletions(uids)
+
+    /** Another account, or the account's photos deleted: nothing here counts as backed up any more. */
+    suspend fun resetBackup() {
+        dao.clearBackedUp()
+        dao.clearBackupDeletions()
+    }
+
+    fun observeBackedUpCount(): Flow<Int> = dao.observeBackedUpCount()
+
+    fun observeFinishedPhotoCount(): Flow<Int> = dao.observeFinishedPhotoCount()
 
     fun file(photo: HikePhoto): File = File(context.filesDir, photo.file)
 
@@ -193,6 +275,7 @@ class HikePhotos @Inject constructor(
         point = e.lat?.let { lat -> e.lon?.let { lon -> GeoPoint(lat, lon) } },
         takenAt = e.takenAt,
         placedBy = runCatching { PhotoPlacement.valueOf(e.placedBy) }.getOrDefault(PhotoPlacement.NOT_PLACED),
+        backedUp = e.backedUp,
     )
 
     companion object {

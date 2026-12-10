@@ -13,11 +13,14 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.time.Instant
 
-/** A photo from a hike (Session 23G, version 22). The file is in the app's private storage; deleted with the hike. */
+/**
+ * A photo from a hike (Session 23G, version 22). The file is in the app's private storage; deleted with the hike.
+ * Photo backup (Session W3, version 23) gives it a lasting [backupUid] and notes when the account has it.
+ */
 @Entity(
     tableName = "hike_photos",
     foreignKeys = [ForeignKey(entity = RecordingEntity::class, parentColumns = ["id"], childColumns = ["recording_id"], onDelete = ForeignKey.CASCADE)],
-    indices = [Index("recording_id")],
+    indices = [Index("recording_id"), Index(value = ["backup_uid"], unique = true)],
 )
 data class HikePhotoEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -29,7 +32,15 @@ data class HikePhotoEntity(
     @ColumnInfo(name = "taken_at") val takenAt: Instant,
     /** A [com.jamesellette.trailmaster.core.model.PhotoPlacement] name. */
     @ColumnInfo(name = "placed_by") val placedBy: String,
+    /** Its ID on the account (a UUID), made when it's first backed up or brought from the account (W3). */
+    @ColumnInfo(name = "backup_uid") val backupUid: String? = null,
+    /** The account has this photo: sent from here, or brought from there (W3). */
+    @ColumnInfo(name = "backed_up", defaultValue = "0") val backedUp: Boolean = false,
 )
+
+/** A backed-up photo deleted on this phone, to delete from the account at the next photo backup (Session W3). */
+@Entity(tableName = "photo_backup_deletions")
+data class PhotoBackupDeletionEntity(@PrimaryKey val uid: String)
 
 /** The forecast for a hike's start as the phone had it then (Session 23G), for the timeline. */
 @Entity(

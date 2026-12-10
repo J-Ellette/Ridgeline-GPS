@@ -26,6 +26,9 @@ class TrailMasterApplication : Application(), Configuration.Provider {
 
     @Inject lateinit var backups: com.jamesellette.trailmaster.core.data.backup.Backups
 
+    /** Session W3: hike photos kept with the account (Pro). */
+    @Inject lateinit var photoBackup: com.jamesellette.trailmaster.core.integration.sync.PhotoBackup
+
     /** Session 23F: notices of hazards on Wishlist trails and ahead on a followed line. */
     @Inject lateinit var hazardNotices: com.jamesellette.trailmaster.core.integration.locator.HazardNotices
 
@@ -46,6 +49,7 @@ class TrailMasterApplication : Application(), Configuration.Provider {
         // Session 23E: the automatic backup's schedule, and a sync soon after start when it's on.
         com.jamesellette.trailmaster.core.data.backup.BackupWorker.schedule(this, backups.state.value.every)
         cloudSync.onAppStart()
+        photoBackup.onAppStart()
         hazardNotices.start()
         // Session 23G: hikes not yet counted towards trail completion (older ones, imported files), and
         // the photos of hikes deleted since.

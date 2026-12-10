@@ -88,6 +88,14 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
         return made.uid
     }
 
+    /** Local ID to lasting ID of every [kind] the account has (synced at least once). */
+    suspend fun syncedUids(kind: ItemKind): Map<String, String> =
+        dao.syncIds().filter { it.kind == kind && it.syncedFingerprint != null }.associate { it.localId to it.uid }
+
+    /** The local ID of the thing with lasting ID [uid], if it's on this phone. */
+    suspend fun localIdOf(kind: ItemKind, uid: String): String? =
+        dao.syncIdByUid(kind, uid)?.localId?.takeIf { exists(kind, it) }
+
     // --- Reading -------------------------------------------------------------------------------------------------
 
     /** Every kept thing on the phone, in the order a restore needs (collections last), one at a time. */
