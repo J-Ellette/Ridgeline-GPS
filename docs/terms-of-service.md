@@ -33,14 +33,14 @@ Many features work without an account. Some (trip plans, sync, the web profile, 
 
 ## 4. Ridgeline Pro
 
-Ridgeline Pro is an optional paid membership that adds features to the free service. What's included is described in the app and on ridgelinegps.com, and one membership covers every Ridgeline GPS app you sign in to with the same account.
+Ridgeline Pro is an optional paid membership that adds features to the free service. What's included is described in the app and on ridgelinegps.com, and it comes in two kinds. **Pro** covers one Ridgeline GPS app, such as Ridgeline GPS: Outdoors. **Pro Plus** covers every Ridgeline GPS app. Either works on every phone and on the website where you sign in with the same account, whichever store you bought it in. In these terms, "Pro" includes Pro Plus unless we say otherwise.
 
 - **Buying and billing.** Pro is bought through the app store you use (Google Play, and Apple's App Store when our iPhone apps are available), and that store handles payment, billing and receipts under its own terms.
 - **Subscriptions renew automatically** at the end of each period (monthly or yearly) at the price then in effect, unless you cancel at least 24 hours before the period ends. You cancel in the store's subscription settings; deleting the app or your account doesn't cancel a subscription. After you cancel, Pro continues until the end of the period you paid for.
 - **Free trials** turn into a paid subscription when they end unless you cancel before then.
 - **Refunds** are handled by the store under its refund policy, except where the law requires otherwise.
 - **Price changes.** We may change prices. A change to an existing subscription takes effect from your next renewal, after the notice the store requires.
-- **Lifetime** means Pro for as long as we offer Pro for the Ridgeline GPS apps, not for your lifetime or any fixed period.
+- **Lifetime** means Pro for as long as we offer Pro for the app it covers (for Pro Plus, the Ridgeline GPS apps), not for your lifetime or any fixed period.
 - **When Pro ends.** If your Pro membership ends for any reason (you cancel, a subscription runs out, or we stop offering Pro), your account returns to the free service. We keep what Pro held for you, such as your Pro settings, synced items above the free limit and backed-up photos, for 1 year, and restore it if you get Pro again within that year. After that we may delete it. Nothing you keep on your phone is affected.
 - **Storage.** Pro features that store things for you, such as photo backup, may have limits, which the app shows.
 - **Features can change.** We may add, change or remove Pro features. We won't remove the core of what Pro is without notice.
@@ -126,3 +126,4 @@ For the lawyer:
 3. Google Play needs the subscription details (price, period, renewal, how to cancel, trial terms) on the purchase screen as well; that's built with Play Billing in Session 27.
 4. Section 1 is the source for the app's first-run safety disclaimer (Session 27): the disclaimer is a short summary of it with a link to the full terms, so the two always agree.
 5. Keeping Pro data for a year after Pro ends (section 4) also goes in the privacy policy when photo backup and the web profile are built (Sessions W3 and W4).
+6. Pro and Pro Plus (owner, Dec 9): Pro covers one app, Pro Plus every app. Still to decide: whether Pro Plus, especially lifetime Pro Plus, includes apps added later (Fishing, Hunting). Section 4 says "every Ridgeline GPS app", which reads as yes; change it if that's not the intent.

@@ -129,9 +129,17 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 
 ## Pro, in one list
 
-Live track · unlimited sync (Free syncs up to 100 hikes and 100 routes) · photo backup and sync · the full web profile · trip report pages with photos · "Haven't been" · draw a route with a finger · Generate a Hike · Compare routes · Good today · Horizons · the full Historical Hikes collection · Pilgrimages · licensed maps · one membership for all Ridgeline GPS apps.
+Live track · unlimited sync (Free syncs up to 100 hikes and 100 routes) · photo backup and sync · the full web profile · trip report pages with photos · "Haven't been" · draw a route with a finger · Generate a Hike · Compare routes · Good today · Horizons · the full Historical Hikes collection · Pilgrimages · licensed maps.
 
 Built features that become Pro need a Pro check in the app with Play Billing (Session 27): "Haven't been", finger drawing, Generate a Hike and the live track (already checked on the server). Compare routes, Good today and Horizons are built as Pro. The sync cap is enforced on the server and shown in the app.
+
+## Pro and Pro Plus (owner, Dec 9, 2026)
+
+- **Pro** unlocks Pro in one app (Outdoors, Offroad or MTB), on Android, iPhone and the web.
+- **Pro Plus** is one membership for all three apps. It arrives with the second app (Offroad or MTB); until then only Outdoors exists, so only Pro is sold.
+- Either is bought in any of the apps and recorded on the account by the server, so the other apps and the website see it when signed in. Pro Plus needs an account; Pro bought without signing in stays on that phone's store account until they sign in.
+- **Moving from Pro to Pro Plus:** inside the same app the store can switch plans and credit the unused time. If someone has Pro in one app and buys Pro Plus in another, the stores can't credit across apps, so the app should tell them to cancel the old Pro first (the server sees both).
+- **Web-only features** (web profile, trip report pages, photo backup) count as Pro in any app: they're shared by the account.
 
 ## Prices (decided Dec 8, 2026)
 
@@ -141,7 +149,7 @@ Built features that become Pro need a Pro check in the app with Play Billing (Se
 | Monthly | $5.99 | About $72 a year, so yearly is the better buy; suits a single thru-hiking season. |
 | Lifetime | $119.99 | 3 times yearly. |
 
-These cover Ridgeline GPS: Outdoors. When Offroad and MTB launch, the prices are expanded for the membership that covers all the apps (owner, Dec 8). Prices are compared against other hiking apps' late-2026 US prices; check the market again before release (Session 27).
+These cover Ridgeline GPS: Outdoors. These are the Pro prices for one app. Pro Plus is priced when the second app launches (proposal to weigh then: about 1.75 times Pro, so $9.99 a month, $69.99 a year and $199.99 lifetime). Prices are compared against other hiking apps' late-2026 US prices; check the market again before release (Session 27).
 
 ## Still to settle
 
