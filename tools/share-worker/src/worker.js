@@ -17,10 +17,14 @@
  *   GET /t/<trail id>, GET /r      a shared trail or route, all from the link's "#" part (Session 23F; line.js)
  *   GET /.well-known/assetlinks.json  lets Android open those links in the app
  *   GET /api/nps/alerts?lat=&lon=  park alerts for the national park at a point, cached (Session 23F; nps.js)
+ *   GET /h, /h/<id>, /h/<id>/<n>.jpg, GET /api/report/<id>, POST /api/reports, POST /api/report/<id>/flag
+ *                                  trip report pages (Session W2; reports.js), and an hourly cron that deletes
+ *                                  the files of deleted ones
  *   /static/*                      MapLibre, fonts, share.js and share.css (Workers static assets)
  *
  * Configuration: SUPABASE_URL and SUPABASE_KEY (the project's publishable key; public) and the MAPS R2
- * binding. It stores nothing and logs no tokens: the link is the only secret, and it's kept out of logs and
+ * binding; for trip reports (Session W2), the REPORTS R2 binding and the REPORTS_KEY secret. Apart from Pro trip
+ * reports, it stores nothing, and it logs no tokens: the link is the only secret, and it's kept out of logs and
  * Referer headers.
  */
 
@@ -29,6 +33,7 @@ import { assetLinks, linePageHtml, validTrailId } from "./line.js";
 import { npsAlerts } from "./nps.js";
 import { Archive, COMPRESSION } from "./pmtiles.js";
 import { fetchPlan, gpxFileName, pageHtml, planGpx, validToken } from "./plan.js";
+import { flagReport, purgeReports, reportPageHtml, reportVisible, storeReport, validReportId } from "./reports.js";
 
 const ARCHIVE_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const MANIFEST_KEY = "outdoors/manifest.json";
@@ -57,12 +62,30 @@ export default {
       return new Response("Something went wrong. Try again in a minute.", { status: 500, headers: plainHeaders() });
     }
   },
+
+  // Session W2: the files of deleted trip reports go within the hour.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(purgeReports(env, fetch));
+  },
 };
 
 export async function route(request, env, ctx, fetchImpl = fetch) {
-  if (request.method !== "GET" && request.method !== "HEAD") return text("Not found", 404);
   const url = new URL(request.url);
   const path = url.pathname.split("/").filter(Boolean);
+
+  // Session W2: the app stores a trip report; anyone may report a problem with one.
+  if (request.method === "POST") {
+    if (path[0] === "api" && path[1] === "reports" && path.length === 2) {
+      const [status, body] = await storeReport(request, env, fetchImpl);
+      return json(body, status);
+    }
+    if (path[0] === "api" && path[1] === "report" && path[3] === "flag" && path.length === 4 && validReportId(path[2])) {
+      const [status, body] = await flagReport(request, env, fetchImpl, path[2]);
+      return json(body, status);
+    }
+    return text("Not found", 404);
+  }
+  if (request.method !== "GET" && request.method !== "HEAD") return text("Not found", 404);
 
   if (path.length === 0) return text("Ridgeline GPS shared trip plans.");
 
@@ -73,6 +96,16 @@ export async function route(request, env, ctx, fetchImpl = fetch) {
   // Session 23F: shared trails and routes (the details ride in the link's "#" part), and App Links.
   if ((path[0] === "t" && path.length === 2 && validTrailId(path[1])) || (path[0] === "r" && path.length === 1)) {
     return new Response(linePageHtml(), { headers: { ...PAGE_HEADERS, "X-Robots-Tag": "noindex" } });
+  }
+  // Session W2: trip reports. /h alone is a free one, all in the link's "#" part.
+  if (path[0] === "h" && (path.length === 1 || (path.length === 2 && validReportId(path[1])))) {
+    return new Response(reportPageHtml(), { headers: PAGE_HEADERS });
+  }
+  if (path[0] === "h" && path.length === 3 && validReportId(path[1]) && /^([1-9]|10)\.jpg$/.test(path[2])) {
+    return reportFile(env, fetchImpl, path[1], path[2], "image/jpeg", "private, max-age=300");
+  }
+  if (path[0] === "api" && path[1] === "report" && path.length === 3 && validReportId(path[2])) {
+    return reportFile(env, fetchImpl, path[2], "report.json", "application/json; charset=utf-8", "no-store");
   }
   if (path[0] === ".well-known" && path[1] === "assetlinks.json" && path.length === 2) {
     return json(assetLinks(env), 200, "public, max-age=3600");
@@ -121,6 +154,22 @@ export async function route(request, env, ctx, fetchImpl = fetch) {
   if (path[0] === "tiles" && path.length === 5) return tile(request, env, ctx, path);
 
   return text("Not found", 404);
+}
+
+/** One file of a visible trip report; a deleted or hidden report's files are never served. */
+async function reportFile(env, fetchImpl, id, name, type, cacheControl) {
+  if (!env.REPORTS || !(await reportVisible(env, fetchImpl, id))) return json({ error: "not_found" }, 404);
+  const object = await env.REPORTS.get(`reports/${id}/${name}`);
+  if (!object) return json({ error: "not_found" }, 404);
+  return new Response(object.body, {
+    headers: {
+      "Content-Type": type,
+      "Cache-Control": cacheControl,
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex, nofollow",
+    },
+  });
 }
 
 async function currentArchive(env) {

@@ -1,6 +1,6 @@
 # Ridgeline GPS Privacy Policy
 
-**Effective date:** December 8, 2026
+**Effective date:** December 9, 2026
 **Contact:** [support@ridgelinegps.com](mailto:support@ridgelinegps.com)
 
 Ridgeline GPS: Outdoors ("Ridgeline GPS", "the app") is a hiking and navigation app. It is built to work offline, and your trail data stays on your device. This policy is also published at [ridgelinegps.com/privacy.html](https://ridgelinegps.com/privacy.html).
@@ -126,13 +126,15 @@ These are optional. The app offers to sign you in when you first open it, but ev
 - **How long it's kept:** a plan, its positions and its emails are deleted 7 days after the plan's return time. A cancelled plan's link stops working at once and is deleted on the same schedule.
 - **Where it's kept:** with Supabase, our database and sign-in provider, in the United States. The shared page is served by Cloudflare (share.ridgelinegps.com) and stores nothing.
 - **Signing out** removes your profile from your phone; it stays with your account. Your body stats stay on your phone.
-- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, their photos, plans and positions from our server immediately. Hikes and settings on your phone, and backup files you saved, aren't affected.
+- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages, their photos, plans and positions from our server immediately (a trip report page's photos within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
 - **Ridgeline GPS isn't a rescue service.** An alert reaches help only if your contact reads their email and acts on it.
 
 ## Park alerts and shared links
 
 - **Park alerts:** on the page of a trail in a national park, the app asks our server (share.ridgelinegps.com) for the National Park Service's current alerts for the park at the trail's start. Only the trail's start point is sent, rounded to about 100 m, never your position. Our server asks the NPS and keeps its answers for up to an hour; it keeps no record of who asked.
 - **Sharing a trail or route:** "Share" makes a link that carries the trail's or route's name, length, climb and a simplified line inside the link itself, after the "#". Our server never receives that part, so it stores nothing about what you share. Anyone you send the link to can see what's in it. If they have Ridgeline GPS on Android, it opens in the app; otherwise our page draws the line on the map in their browser.
+- **Trip report links:** "Share trip report" → Link works the same way: the hike's name, date, numbers, simplified track and timeline (in the words the app shows, such as "Summit: Mount Sanitas") are inside the link after the "#", with no photos. Our server stores nothing. Anyone with the link sees the track, including where it starts and ends.
+- **Trip report pages with photos (Pro):** "Share trip report" → Page with photos sends the same report and up to 10 photos you choose to our server, where they're kept in Cloudflare's storage with your account so anyone with the page's link (share.ridgelinegps.com/h/…) can see them. Photos are sent as new, smaller images without their camera details or location; where each was taken is shown only if you tick "Keep the photos' locations". The page asks search engines not to list it. It stays up until you delete it (on the hike's page in the app), and it's deleted with your account; its photos leave our storage within the hour. Anyone can report a problem with a page: we keep the reason and a code made from their internet address that can't be turned back into it, so one person can't report a page twice, and three reports hide the page until we've looked at it. We get an email about each report.
 ## Children
 
 Ridgeline GPS is not directed at children under 13, and we do not knowingly collect personal information from them.

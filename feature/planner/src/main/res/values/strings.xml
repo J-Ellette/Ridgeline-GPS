@@ -265,7 +265,7 @@
     <string name="story_photo_n">Photo %1$d</string>
     <string name="story_add_photos">Add photos from this hike</string>
     <string name="story_photos_added">%1$d photos added, %2$d of them on the track.</string>
-    <string name="story_photos_private">Photos stay on this phone, in the app\'s own storage. Nothing is uploaded. When you share one, its location is removed unless you keep it.</string>
+    <string name="story_photos_private">Photos stay on this phone, in the app\'s own storage. Nothing is uploaded unless you share a trip report page. When you share a photo, its location is removed unless you keep it.</string>
     <string name="story_share_report">Share trip report</string>
     <string name="story_export_photos">Export with photos</string>
     <string name="story_export_body">A zip with the hike as GPX and its photos beside it. Locations are removed from the photos unless you keep them (the GPX then marks where each was taken).</string>
@@ -327,4 +327,34 @@
     <string name="compare_row_conditions">Conditions</string>
     <string name="compare_row_downloaded">Downloaded</string>
     <string name="plan_good_today">Good today?</string>
+    <!-- Session W2: trip report links and pages -->
+    <string name="report_title">Share trip report</string>
+    <string name="report_picture">Picture</string>
+    <string name="report_picture_body">An image with the track, numbers, timeline and up to three photos. Made on this phone.</string>
+    <string name="report_link">Link</string>
+    <string name="report_link_body">A web page anyone can open, with the map, numbers and timeline but no photos. It\'s all in the link itself, so nothing is stored on our servers.</string>
+    <string name="report_page">Page with photos · Pro</string>
+    <string name="report_page_body">A web page with the map, timeline and up to 10 photos, stored with your account until you delete it.</string>
+    <string name="report_page_body_free">With Pro, share a web page with the map, timeline and up to 10 photos, kept until you delete it.</string>
+    <string name="report_sign_in">Sign in to your account (Profile) to share a page with photos.</string>
+    <string name="report_no_photos">This hike has no photos. The page will have the map, numbers and timeline.</string>
+    <string name="report_choose_photos">Photos on the page: %1$d of up to %2$d. Tap one to add or remove it.</string>
+    <string name="report_page_note">Anyone with the link can see the page. Photos are sent without their camera details, and their places show only if you keep them. Delete the page here at any time; it also goes if you delete your account.</string>
+    <string name="report_publish">Share page</string>
+    <string name="report_back">Back</string>
+    <string name="report_sending">Sending the page…</string>
+    <string name="report_error">Couldn\'t share the page. Try again.</string>
+    <string name="report_error_offline">No connection. Try again with signal.</string>
+    <string name="report_error_pro">Pages with photos need Pro on your account.</string>
+    <string name="report_error_limit">That\'s the most pages for one day. Try again tomorrow.</string>
+    <string name="report_shared_title">Shared pages</string>
+    <string name="report_shared_hidden">Hidden after reports from viewers, while we look at it</string>
+    <plurals name="report_shared_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <string name="report_shared_note">Pages stay up until you delete them.</string>
+    <string name="report_delete">Delete</string>
+    <string name="report_delete_title">Delete this page?</string>
+    <string name="report_delete_body">The link stops working at once, and its photos are removed from our servers within the hour. The hike and photos on this phone aren\'t touched.</string>
 </resources>

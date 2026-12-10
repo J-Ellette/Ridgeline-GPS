@@ -21,6 +21,15 @@ so nothing reaches or stays on the server; `src/line.js`, `public/static/line.js
 (`/api/nps/alerts?lat=&lon=`, `src/nps.js`), cached so the NPS key's 1,000 requests an hour are plenty. The key
 is a Worker secret: `npx wrangler secret put NPS_API_KEY`.
 
+Session W2 adds trip report pages (`src/reports.js`, `public/static/report.js`, `public/static/report-data.js`).
+`/h` is a free report, all in the link after "#" (deflated JSON), so nothing is stored. `/h/<id>` is a Pro report:
+the app sends `POST /api/reports` (multipart: the report JSON and up to 10 JPEGs) with the hiker's Supabase token;
+`create_trip_report` checks Pro as that hiker, the Worker strips any EXIF again and writes `reports/<id>/` in the
+`ridgeline-reports` bucket (`REPORTS` binding). Every read asks `trip_report_visible` first, so a deleted or
+hidden page stops at once; an hourly cron deletes the files of deleted reports. `POST /api/report/<id>/flag`
+reports a problem: the database gets a hash of the address made with the `REPORTS_KEY` secret, never the address.
+Setup: `supabase/README.md`, "Session W2 update".
+
 The map is the Outdoors map, read a byte range at a time from the `ridgeline-maps` R2 bucket by
 `src/pmtiles.js`. The page uses the app's own MapLibre and Noto Sans fonts, so it loads nothing from other
 sites. Plan data comes from Supabase's `shared_plan` function using the project's publishable key. That

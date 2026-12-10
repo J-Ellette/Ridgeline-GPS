@@ -66,14 +66,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.library.Exports
+import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.PoiRepository
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.data.story.HikePhotos
 import com.jamesellette.trailmaster.core.data.story.HikeStoryRecorder
+import com.jamesellette.trailmaster.core.integration.locator.SharedReport
+import com.jamesellette.trailmaster.core.integration.locator.TripReportRepository
 import com.jamesellette.trailmaster.core.interop.FileWaypoint
 import com.jamesellette.trailmaster.core.interop.GeoFile
 import com.jamesellette.trailmaster.core.interop.Track
+import com.jamesellette.trailmaster.core.model.AccessTier
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.HikePhoto
@@ -81,6 +85,11 @@ import com.jamesellette.trailmaster.core.model.HikeTimeline
 import com.jamesellette.trailmaster.core.model.Moment
 import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.Recording
+import com.jamesellette.trailmaster.core.model.ReportMoment
+import com.jamesellette.trailmaster.core.model.ReportPhoto
+import com.jamesellette.trailmaster.core.model.TripReportDoc
+import com.jamesellette.trailmaster.core.model.TripReports
+import com.jamesellette.trailmaster.core.model.UnitSystem
 import com.jamesellette.trailmaster.core.model.UnitFormatter
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
@@ -95,7 +104,9 @@ import javax.inject.Inject
 import kotlin.math.cos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -131,6 +142,8 @@ class HikeStoryViewModel @Inject constructor(
     story: HikeStoryRecorder,
     private val exports: Exports,
     private val preferences: UserPreferencesRepository,
+    private val tripReports: TripReportRepository,
+    entitlements: EntitlementRepository,
 ) : ViewModel() {
     private val id: Long = checkNotNull(savedState.get<Long>(LibraryItemViewModel.ID_KEY))
     private val isHike = savedState.get<String>(LibraryItemViewModel.KIND_KEY) == LibraryKind.RECORDING.name
@@ -215,6 +228,101 @@ class HikeStoryViewModel @Inject constructor(
         return out
     }
 
+    // --- Trip report links and pages (Session W2) -----------------------------------------------------------
+
+    val pro: StateFlow<Boolean> = entitlements.tier.map { it == AccessTier.PRO }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), entitlements.tier.value == AccessTier.PRO)
+
+    val signedIn: Boolean get() = tripReports.signedIn
+
+    private val _shared = MutableStateFlow<List<SharedReport>?>(null)
+
+    /** The Pro pages shared from this hike (null until read; empty offline or signed out). */
+    val shared: StateFlow<List<SharedReport>?> = _shared.asStateFlow()
+
+    private var title = ""
+
+    fun title(): String = title
+
+    fun refreshShared() {
+        if (!isHike || !tripReports.signedIn) return
+        viewModelScope.launch {
+            val hike = recordings.observeRecording(id).first() ?: return@launch
+            title = hike.name
+            _shared.value = runCatching { tripReports.sharedFrom(hike.startedAt) }.getOrDefault(_shared.value.orEmpty())
+        }
+    }
+
+    fun deleteShared(reportId: String, onDone: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val ok = runCatching { tripReports.delete(reportId) }.isSuccess
+            if (ok) _shared.value = _shared.value.orEmpty().filter { it.id != reportId }
+            onDone(ok)
+        }
+    }
+
+    /** A free trip report link: the line, numbers and timeline in the link itself, no photos. */
+    suspend fun freeLink(): String? {
+        val doc = doc(emptyList(), keepLocations = false) ?: return null
+        return withContext(Dispatchers.Default) { TripReports.freeLink(doc) }
+    }
+
+    /** Stores a Pro page with [selected] photos (locations only if [keepLocations]) and returns its link. */
+    suspend fun publish(selected: List<HikePhoto>, keepLocations: Boolean): String {
+        val chosen = selected.take(TripReports.MAX_PHOTOS)
+        val doc = doc(chosen, keepLocations) ?: throw IllegalStateException("No track")
+        val json = withContext(Dispatchers.Default) { TripReports.json(doc) }
+        val jpegs = withContext(Dispatchers.IO) {
+            chosen.mapNotNull { p ->
+                // Re-encoded at most 1600 pixels across: smaller, the right way up, and without EXIF.
+                loadThumbnail(photos.file(p), 1600)?.let { b ->
+                    java.io.ByteArrayOutputStream().use { out -> b.compress(Bitmap.CompressFormat.JPEG, 82, out); out.toByteArray() }
+                }
+            }
+        }
+        if (jpegs.size != chosen.size) throw IllegalStateException("A photo couldn't be read")
+        val link = tripReports.publish(json, jpegs)
+        refreshShared()
+        return link
+    }
+
+    /** The hike as a trip report: the timeline in this phone's words and units, photos numbered in order. */
+    private suspend fun doc(selected: List<HikePhoto>, keepLocations: Boolean): TripReportDoc? {
+        val hike = recordings.observeRecording(id).first() ?: return null
+        title = hike.name
+        val points = recordings.observeTrackPoints(id).first().sortedBy { it.timestamp }
+        val segments = points.groupBy { it.segment }.values.map { seg -> seg.map { it.point } }.filter { it.size >= 2 }
+        if (segments.isEmpty()) return null
+        val system = preferences.preferences.first().unitSystem
+        val units = UnitFormatter(system)
+        val number = selected.mapIndexed { i, p -> p.id to i + 1 }.toMap()
+        val moments = state.value.moments.mapNotNull { m ->
+            val photo = (m as? Moment.Photo)?.photo
+            if (photo != null && photo.id !in number) return@mapNotNull null
+            ReportMoment(
+                time = m.time,
+                kind = TripReports.kindOf(m),
+                text = momentText(context, m, units),
+                at = if (photo != null && !keepLocations) null else m.point,
+                photo = photo?.let { number[it.id] },
+            )
+        }
+        return TripReportDoc(
+            title = hike.name,
+            start = hike.startedAt,
+            end = hike.endedAt,
+            zone = ZoneId.systemDefault().id,
+            metric = system == UnitSystem.METRIC,
+            distanceMeters = hike.distanceMeters,
+            ascentMeters = hike.ascentMeters,
+            descentMeters = hike.descentMeters,
+            movingSeconds = hike.movingTimeMillis / 1000,
+            segments = segments,
+            moments = moments,
+            photos = selected.mapIndexed { i, p -> ReportPhoto(i + 1, p.takenAt, if (keepLocations) p.point else null) },
+        )
+    }
+
     private fun pad(b: BoundingBox) = BoundingBox(b.south - 0.002, b.west - 0.002, b.north + 0.002, b.east + 0.002)
 }
 
@@ -273,6 +381,7 @@ fun HikeStorySection(onShow: (GeoPoint?) -> Unit, viewModel: HikeStoryViewModel 
     val units = TrailTheme.units
     var open by remember { mutableStateOf<HikePhoto?>(null) }
     var exporting by rememberSaveable { mutableStateOf(false) }
+    var reporting by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     val addedText = stringResource(R.string.story_photos_added)
     val failed = stringResource(R.string.story_failed)
@@ -299,14 +408,7 @@ fun HikeStorySection(onShow: (GeoPoint?) -> Unit, viewModel: HikeStoryViewModel 
             ) { Text(stringResource(R.string.story_add_photos)) }
             FilledTonalButton(
                 enabled = !busy && state.moments.isNotEmpty(),
-                onClick = {
-                    busy = true
-                    scope.launch {
-                        val file = runCatching { viewModel.tripReport() }.getOrNull()
-                        busy = false
-                        if (file == null) Toast.makeText(context, failed, Toast.LENGTH_SHORT).show() else shareFile(context, file, "image/png")
-                    }
-                },
+                onClick = { reporting = true },
                 modifier = Modifier.testTag(STORY_REPORT_TAG),
             ) { Text(stringResource(R.string.story_share_report)) }
             if (state.photos.isNotEmpty()) {
@@ -314,6 +416,7 @@ fun HikeStorySection(onShow: (GeoPoint?) -> Unit, viewModel: HikeStoryViewModel 
             }
         }
         Text(stringResource(R.string.story_photos_private), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SharedReports(viewModel)
 
         if (state.moments.isNotEmpty()) {
             Text(stringResource(R.string.story_timeline_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Spacing.s))
@@ -336,6 +439,7 @@ fun HikeStorySection(onShow: (GeoPoint?) -> Unit, viewModel: HikeStoryViewModel 
     }
 
     open?.let { p -> PhotoDialog(p, viewModel, onDismiss = { open = null }) }
+    if (reporting) TripReportDialog(viewModel, onDismiss = { reporting = false })
     if (exporting) {
         var keep by rememberSaveable { mutableStateOf(false) }
         AlertDialog(
@@ -382,7 +486,7 @@ private fun momentColor(m: Moment): androidx.compose.ui.graphics.Color = android
 )
 
 @Composable
-private fun Thumbnail(file: File, modifier: Modifier) {
+internal fun Thumbnail(file: File, modifier: Modifier) {
     val image by produceState<ImageBitmap?>(null, file) { value = withContext(Dispatchers.IO) { loadThumbnail(file, 256)?.asImageBitmap() } }
     val shown = image
     if (shown == null) {

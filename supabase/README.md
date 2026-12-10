@@ -16,6 +16,7 @@ What's here:
 | `migrations/20261206000400_hazards.sql` | Session 23: hazard reports (public through `hazards_in_area`, never showing who), votes, flags (3 hide a report), 15 a day, the public `hazard-photos` bucket, `storage_trash` for photos of deleted reports, a daily purge |
 | `migrations/20261208000100_sync_items.sql` | Session 23E: routes, recordings, places, saved trails and collections kept with the account (own rows only; deletions kept as tombstones; the database stamps `updated_at`) |
 | `migrations/20261208000200_water_reports.sql` | Session 23F: water reports (flowing, low, dry) at springs and taps, public through `water_reports_in_area` without who sent them, 30 a day, 3 flags hide one, deleted 60 days after the water was seen |
+| `migrations/20261209000100_trip_reports.sql` | Session W2: Pro trip report pages (own rows only; `create_trip_report` checks Pro and limits 20 a day, 500 in all), problem flags (3 hide a page, each emailed to support), and the queue of deleted pages whose files the share Worker removes |
 | `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs; also called by the web page at `share.ridgelinegps.com/delete-account` |
 | `functions/_shared/alert_email.mjs` | The email text; tested with `node --test supabase/functions/_shared` |
 
@@ -218,6 +219,39 @@ reinstall to recheck.
 **Flagged water reports** (SQL editor): `select * from public.water_reports where flags > 0 order by flags desc;`
 To put one back: `update public.water_reports set hidden = false where id = '<id>';`
 
+## Session W2 update (trip report pages)
+
+Pro hikers can share a trip report as a page with photos at `share.ridgelinegps.com/h/<id>`. The share Worker
+stores the report and photos in a new R2 bucket; `trip_reports` in the database says whose each is and whether
+it's hidden. Free links (`/h#…`) store nothing and need none of this.
+
+1. **The bucket.** Cloudflare dashboard → R2 → Create bucket `ridgeline-reports` (private: no public access, no
+   custom domain). The Worker reads and writes it through its binding.
+2. **The Worker's key.** Make a long random value on your own computer (for example
+   `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`) and put the same value in
+   two places. Don't paste it anywhere else:
+   - the SQL editor: `select vault.create_secret('<value>', 'ridgeline_reports_worker_key');`
+   - the Worker: in `tools/share-worker`, `npx wrangler secret put REPORTS_KEY`
+3. **Schema and functions:**
+
+   ```sh
+   npx supabase db push --remote          # adds migrations/20261209000100_trip_reports.sql
+   npx supabase functions deploy send-alerts --no-verify-jwt --use-api   # now also emails support about flagged pages
+   ```
+
+   Problem reports go to support@ridgelinegps.com; `npx supabase secrets set SUPPORT_EMAIL=<address>` sends them
+   elsewhere.
+4. **The Worker:** in `tools/share-worker`, `npm run assets` and `npx wrangler deploy`. It adds `/h`, the upload
+   and flag endpoints, the `REPORTS` binding and an hourly cron that deletes the files of deleted reports.
+
+Pages need Pro on the server (`entitlements.pro_until`, step 9 above), as live tracking does.
+
+**Looking after pages** (SQL editor):
+- Flagged: `select r.id, r.title, r.flags, r.hidden, r.created_at from public.trip_reports r where r.flags > 0 order by r.flags desc;`
+  Each page is at `https://share.ridgelinegps.com/h/<id>`; a hidden one answers "not here" until it's shown again.
+- Show one again: `update public.trip_reports set hidden = false where id = '<id>';`
+- Take one down: `delete from public.trip_reports where id = '<id>';` (its files go within the hour).
+- Files still to delete: `select * from public.trip_report_purges;` (empty within an hour or so).
 ## Checking it works
 
 - Cron runs: `select * from cron.job_run_details order by start_time desc limit 10;`

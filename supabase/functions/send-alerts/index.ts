@@ -1,16 +1,19 @@
 // Sends the queued emails to trusted contacts through Resend. Called every 5 minutes by pg_cron (see
 // migrations/20261206000100_alert_timers.sql); deployed with --no-verify-jwt, since all it can do is send
-// what the database has already queued. It also removes photos of deleted hazard reports (Session 23).
+// what the database has already queued. It also removes photos of deleted hazard reports (Session 23), and
+// emails support when someone reports a problem with a trip report page (Session W2).
 //
-// Secrets (set by the owner with `supabase secrets set`): RESEND_API_KEY, and optionally ALERT_FROM.
+// Secrets (set by the owner with `supabase secrets set`): RESEND_API_KEY, and optionally ALERT_FROM and SUPPORT_EMAIL.
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 import { alertEmail } from "../_shared/alert_email.mjs";
+import { flagEmail } from "../_shared/flag_email.mjs";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const FROM = Deno.env.get("ALERT_FROM") ?? "Ridgeline GPS <alerts@ridgelinegps.com>";
+const SUPPORT = Deno.env.get("SUPPORT_EMAIL") ?? "support@ridgelinegps.com";
 
 async function rpc(name: string, args: Record<string, unknown>): Promise<unknown> {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
@@ -61,6 +64,33 @@ async function emptyTrash(): Promise<void> {
   }
 }
 
+/** Session W2: one email to support for each problem reported on a trip report page. */
+async function sendFlags(): Promise<number> {
+  const flags = (await rpc("claim_flag_emails", { max_items: 20 })) as Record<string, unknown>[];
+  let sent = 0;
+  for (const flag of flags) {
+    try {
+      const { subject, text } = flagEmail(flag);
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": `ridgeline-flag-${flag.report_id}-${flag.reporter_short}`,
+        },
+        body: JSON.stringify({ from: FROM, to: [SUPPORT], subject, text }),
+      });
+      if (!response.ok) throw new Error(`Resend: HTTP ${response.status} ${await response.text()}`);
+      await rpc("done_flag_email", { report_id: flag.report_id, reporter_short: flag.reporter_short });
+      sent++;
+    } catch (error) {
+      // Left unsent: claimed for two minutes, then tried again on a later run.
+      console.error(`Flag email for ${flag.report_id}:`, error);
+    }
+  }
+  return sent;
+}
+
 Deno.serve(async () => {
   await emptyTrash().catch((error) => console.error("Emptying the storage trash:", error));
   if (!RESEND_API_KEY) return new Response("RESEND_API_KEY is not set", { status: 500 });
@@ -78,5 +108,9 @@ Deno.serve(async () => {
       await rpc("finish_outbox", { job: job.job_id, ok: false, error: String(error) }).catch(() => {});
     }
   }
-  return Response.json({ sent, failed });
+  const flags = await sendFlags().catch((error) => {
+    console.error("Flag emails:", error);
+    return 0;
+  });
+  return Response.json({ sent, failed, flags });
 });
