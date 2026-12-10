@@ -240,6 +240,16 @@ private fun TrailPage(
                 },
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             )
+            // Session 23H (Pro): "Looks good today" or "Check first", with its reasons. In the same item, so the
+            // weather and conditions cards keep their places for the summary's links.
+            val high = (profile as? com.jamesellette.trailmaster.feature.map.ProfileState.Loaded)?.profile?.maxElevation
+            com.jamesellette.trailmaster.feature.map.GoodTodayCard(
+                line = trail.geometry,
+                difficulty = trail.difficulty,
+                highestMeters = high,
+                inNationalPark = trail.landManager == com.jamesellette.trailmaster.core.model.LandManager.NATIONAL_PARK,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+            )
         }
         item {
             // Session 20B: whether it all works with no signal.

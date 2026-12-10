@@ -171,4 +171,16 @@
     <!-- Session 23G: long-distance progress -->
     <string name="route_progress">You\'ve walked %1$d%% of the %2$s</string>
     <string name="route_progress_sections">%1$d of %2$d sections done · %3$s walked, from your hikes on this phone</string>
+    <!-- Session 23H: the Good today list (Pro). -->
+    <string name="good_today_back">Back</string>
+    <string name="good_today_refresh">Refresh</string>
+    <string name="good_today_list_pro">Your saved trails and the ones near you, each with “Looks good today” or “Check first” and why: snow, fires, smoke, weather, alerts, closures and hiker reports, from the latest data and kept for offline.</string>
+    <string name="good_today_hardest">Hardest trails for me</string>
+    <string name="good_today_any">Any</string>
+    <string name="good_today_refreshing">Checking the latest data: trail %1$d of %2$d</string>
+    <string name="good_today_saved">Your saved trails</string>
+    <string name="good_today_near">Near you</string>
+    <string name="good_today_away">%1$s away</string>
+    <string name="good_today_empty">Save trails to your Wishlist, or switch on location, to see them here.</string>
+    <string name="good_today_empty_no_position">Switch on location to see trails near you too.</string>
 </resources>

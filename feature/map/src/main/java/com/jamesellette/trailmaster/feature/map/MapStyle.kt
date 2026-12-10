@@ -433,16 +433,24 @@ internal object MapStyle {
     private fun followLayers() = listOf(
         """
         {
-          "id": "$FOLLOW_LAYER-casing", "type": "line", "source": "$FOLLOW_SOURCE", "filter": ["!", ["has", "dash"]],
+          "id": "$FOLLOW_LAYER-casing", "type": "line", "source": "$FOLLOW_SOURCE", "filter": ["all", ["!", ["has", "dash"]], ["!", ["has", "gap"]]],
           "layout": { "line-join": "round", "line-cap": "round" },
           "paint": { "line-color": "#FFFFFF", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4, 14, 9, 18, 14] }
         }
         """.trimIndent(),
         """
         {
-          "id": "$FOLLOW_LAYER", "type": "line", "source": "$FOLLOW_SOURCE", "filter": ["!", ["has", "dash"]],
+          "id": "$FOLLOW_LAYER", "type": "line", "source": "$FOLLOW_SOURCE", "filter": ["all", ["!", ["has", "dash"]], ["!", ["has", "gap"]]],
           "layout": { "line-join": "round", "line-cap": "round" },
           "paint": { "line-color": "$FOLLOW_COLOR", "line-opacity": 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 14, 5, 18, 9] }
+        }
+        """.trimIndent(),
+        // Session 23H: a gap in a retraced track, in the line's colour but dashed: nothing was recorded there.
+        """
+        {
+          "id": "$FOLLOW_LAYER-gap", "type": "line", "source": "$FOLLOW_SOURCE", "filter": ["has", "gap"],
+          "layout": { "line-cap": "butt" },
+          "paint": { "line-color": "$FOLLOW_COLOR", "line-opacity": 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 14, 4, 18, 7], "line-dasharray": [1.2, 1.2] }
         }
         """.trimIndent(),
         """

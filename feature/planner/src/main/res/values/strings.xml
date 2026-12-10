@@ -299,4 +299,32 @@
     <string name="story_gap">Track gap: %1$s (%2$s)</string>
     <string name="story_weather">Forecast at the start: %1$s, %2$s</string>
     <string name="story_report_footer">Recorded with Ridgeline GPS: Outdoors · ridgelinegps.com</string>
+    <!-- Session 23H: Compare routes (Pro). -->
+    <string name="plan_compare">Compare</string>
+    <string name="compare_title">Compare routes</string>
+    <string name="compare_back">Back</string>
+    <string name="compare_pro">Pick 2 to 4 routes or trails and see them side by side: distance, climb, steepest grade, time, scrambles, water and camps along the way, conditions and downloads, with their elevation on one chart.</string>
+    <string name="compare_profiles">Elevation</string>
+    <string name="compare_profiles_description">Elevation profiles of the routes on one chart, from %1$s to %2$s.</string>
+    <string name="compare_profiles_note">Each line one way from its start, on the same scales. Trails that aren\'t loops are walked there and back in the table.</string>
+    <string name="compare_best_note">★ marks the best in each row: the shorter, easier and better supplied, and the more downloaded. Water and camps count places within 300 m of the line.</string>
+    <string name="compare_best">best</string>
+    <string name="compare_conditions">Conditions</string>
+    <string name="compare_conditions_none">Nothing reported against it in the saved data.</string>
+    <string name="compare_unknown">Not known</string>
+    <string name="compare_none">None</string>
+    <string name="compare_none_known">None known</string>
+    <string name="compare_to_check">%1$d to check</string>
+    <string name="compare_row_distance">Distance</string>
+    <string name="compare_row_climb">Climb</string>
+    <string name="compare_row_descent">Descent</string>
+    <string name="compare_row_steepest">Steepest</string>
+    <string name="compare_row_time">Time</string>
+    <string name="compare_row_scrambles">Scrambles</string>
+    <string name="compare_row_difficulty">Difficulty</string>
+    <string name="compare_row_water">Water</string>
+    <string name="compare_row_camps">Camps</string>
+    <string name="compare_row_conditions">Conditions</string>
+    <string name="compare_row_downloaded">Downloaded</string>
+    <string name="plan_good_today">Good today?</string>
 </resources>

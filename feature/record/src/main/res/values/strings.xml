@@ -98,7 +98,11 @@
     <string name="record_count_steps">Count steps</string>
     <!-- Session 20A: follow a route, back to start, go to a point, share my position -->
     <string name="follow_route">Follow a route</string>
-    <string name="follow_return">Back to start</string>
+    <string name="follow_return">Follow my track back</string>
+    <!-- Session 23H: gaps in your own track (pauses walked on from, or lost GPS), crossed by a straight line. -->
+    <string name="follow_gap_inside">Track gap: %1$s with no recorded track. The line here is straight, so use the map. Your track picks up again in %2$s.</string>
+    <string name="follow_gap_ahead">Track gap in %1$s: %2$s with no recorded track</string>
+    <string name="follow_gap_short">Track gap: recorded track again in %1$s</string>
     <string name="follow_point">Go to a point</string>
     <string name="follow_start_name">the start</string>
     <string name="follow_following">Following %1$s</string>

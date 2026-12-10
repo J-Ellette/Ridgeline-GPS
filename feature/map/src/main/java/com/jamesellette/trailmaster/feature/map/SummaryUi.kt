@@ -153,8 +153,9 @@ fun ConditionsSummaryCard(
     }
 }
 
+/** One line of the summary, in words, with its source and age (public for Compare routes, Session 23H). */
 @Composable
-private fun SummaryRow(line: SummaryLine, now: Instant, onDetail: (SummaryDetail) -> Unit) {
+fun SummaryRow(line: SummaryLine, now: Instant, onDetail: (SummaryDetail) -> Unit) {
     val units = TrailTheme.units
     val uri = LocalUriHandler.current
     val text: String

@@ -37,6 +37,8 @@ fun RecordingMap(
     markers: List<Pair<GeoPoint, String>> = emptyList(),
     /** The line being followed (Session 20A). */
     followLine: List<GeoPoint> = emptyList(),
+    /** Gaps in a retraced track (Session 23H), drawn dashed across. */
+    followGaps: List<com.jamesellette.trailmaster.core.model.TrackGap> = emptyList(),
     /** Off route or heading for a point: a dashed line from the position to where to go. */
     wayTo: GeoPoint? = null,
     /** A point being headed for, as a labelled pin. */
@@ -63,8 +65,8 @@ fun RecordingMap(
     LaunchedEffect(segments, style) {
         if (style != null) controller.setSelectedGeoJson(trackGeoJson(segments))
     }
-    LaunchedEffect(followLine, wayTo, position, style) {
-        if (style != null) controller.setFollowGeoJson(followGeoJson(followLine, position?.let { p -> wayTo?.let { p to it } }))
+    LaunchedEffect(followLine, followGaps, wayTo, position, style) {
+        if (style != null) controller.setFollowGeoJson(followGeoJson(followLine, position?.let { p -> wayTo?.let { p to it } }, followGaps))
     }
     LaunchedEffect(position, quality, markers, target, style) {
         if (style == null) return@LaunchedEffect
@@ -111,11 +113,16 @@ internal fun recordingMarkersGeoJson(markers: List<Pair<GeoPoint, String>>, posi
 /** Field markers' colour (Session 18B), apart from the track and the position. */
 const val FIELD_MARKER_COLOR = "#6A1B9A"
 
-/** The followed line, and a dashed line from the position to where to go ([way]: from, to). */
-internal fun followGeoJson(line: List<GeoPoint>, way: Pair<GeoPoint, GeoPoint>?): String {
+/**
+ * The followed line, and a dashed line from the position to where to go ([way]: from, to). A retraced
+ * track's [gaps] (Session 23H) are drawn as their own dashed stretches between the recorded pieces.
+ */
+internal fun followGeoJson(line: List<GeoPoint>, way: Pair<GeoPoint, GeoPoint>?, gaps: List<com.jamesellette.trailmaster.core.model.TrackGap> = emptyList()): String {
     fun coords(points: List<GeoPoint>) = points.joinToString(",") { "[${it.longitude},${it.latitude}]" }
+    val (pieces, gapLines) = com.jamesellette.trailmaster.core.model.Retrace.split(line, gaps)
     val features = buildList {
-        if (line.size >= 2) add("""{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[${coords(line)}]}}""")
+        pieces.filter { it.size >= 2 }.forEach { add("""{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[${coords(it)}]}}""") }
+        gapLines.forEach { add("""{"type":"Feature","properties":{"gap":true},"geometry":{"type":"LineString","coordinates":[${coords(it)}]}}""") }
         way?.let { (a, b) -> add("""{"type":"Feature","properties":{"dash":true},"geometry":{"type":"LineString","coordinates":[${coords(listOf(a, b))}]}}""") }
     }
     return """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""

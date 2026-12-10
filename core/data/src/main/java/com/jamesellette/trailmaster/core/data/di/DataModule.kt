@@ -6,8 +6,6 @@
  */
 package com.jamesellette.trailmaster.core.data.di
 
-import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
-import com.jamesellette.trailmaster.core.data.repository.FreeTierEntitlements
 import com.jamesellette.trailmaster.core.data.repository.HazardRepository
 import com.jamesellette.trailmaster.core.data.repository.LongDistanceRepository
 import com.jamesellette.trailmaster.core.data.library.LibraryRepository
@@ -43,7 +41,7 @@ internal abstract class DataModule {
     @Binds @Singleton abstract fun recordings(impl: RoomRecordingRepository): RecordingRepository
     @Binds @Singleton abstract fun offlineRegions(impl: RoomOfflineRegionRepository): OfflineRegionRepository
     @Binds @Singleton abstract fun hazards(impl: RoomHazardRepository): HazardRepository
-    @Binds @Singleton abstract fun entitlements(impl: FreeTierEntitlements): EntitlementRepository
+    // EntitlementRepository is bound in the account module (Session 23H): Pro comes from the account.
     @Binds @Singleton abstract fun trailRegions(impl: DefaultTrailRegionRepository): TrailRegionRepository
     @Binds @Singleton abstract fun longDistance(impl: RoomLongDistanceRepository): LongDistanceRepository
     @Binds @Singleton abstract fun library(impl: RoomLibraryRepository): LibraryRepository

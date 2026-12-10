@@ -97,6 +97,8 @@ const val PLAN_SELECTION_TAG = "plan:selection"
 const val PLAN_ADD_SELECTED_TAG = "plan:selection:add"
 const val PLAN_NEW_COLLECTION_TAG = "plan:new-collection"
 const val PLAN_TRAILS_MAP_TAG = "plan:trails:map"
+const val PLAN_COMPARE_TAG = "plan:selection:compare"
+const val PLAN_GOOD_TODAY_TAG = "plan:trails:good-today"
 fun libraryRowTag(kind: String, id: Long) = "plan:$kind:$id"
 fun libraryRowTag(ref: ItemRef) = "plan:${ref.kind.name.lowercase()}:${ref.id}"
 fun collectionRowTag(id: Long) = "plan:collection:$id"
@@ -128,6 +130,10 @@ fun PlanScreen(
     onGenerateHike: () -> Unit = {},
     onOpenTrail: (String) -> Unit = {},
     onOpenCollection: (Long) -> Unit = {},
+    /** Compare 2 to 4 picked routes and trails (Session 23H). */
+    onCompare: (List<ItemRef>) -> Unit = {},
+    /** Good today for saved and nearby trails (Session 23H). */
+    onGoodToday: () -> Unit = {},
     /** A list to show (Profile's shortcuts), once; [onTabShown] clears it. */
     requestedTab: Int? = null,
     onTabShown: () -> Unit = {},
@@ -194,6 +200,11 @@ fun PlanScreen(
                     Icon(painterResource(MapR.drawable.ic_close), contentDescription = stringResource(R.string.plan_selection_clear))
                 }
                 Text(pluralStringResource(R.plurals.plan_selected, selected.size, selected.size), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                if (CompareRefs.canCompare(selected)) {
+                    TextButton(onClick = { onCompare(selected.toList()); selected = emptySet() }, modifier = Modifier.testTag(PLAN_COMPARE_TAG)) {
+                        Text(stringResource(R.string.plan_compare))
+                    }
+                }
                 FilledTonalButton(onClick = { picking = true }, modifier = Modifier.testTag(PLAN_ADD_SELECTED_TAG)) { Text(stringResource(R.string.plan_add_to_collection)) }
             }
         } else {
@@ -300,8 +311,11 @@ fun PlanScreen(
                                     scope.launch { shareFile(context, viewModel.statsCsv(), "text/csv") }
                                 }) { Text(stringResource(R.string.library_export_stats)) }
                                 ItemKind.PLACE -> if (places.isNotEmpty()) TextButton(onClick = { exportPlaces = true }) { Text(stringResource(R.string.library_export_places)) }
-                                ItemKind.TRAIL -> if (shown.isNotEmpty()) TextButton(onClick = { trailsMap = !trailsMap }, modifier = Modifier.testTag(PLAN_TRAILS_MAP_TAG)) {
-                                    Text(stringResource(if (trailsMap) R.string.plan_trails_hide_map else R.string.plan_trails_show_map))
+                                ItemKind.TRAIL -> Row {
+                                    TextButton(onClick = onGoodToday, modifier = Modifier.testTag(PLAN_GOOD_TODAY_TAG)) { Text(stringResource(R.string.plan_good_today)) }
+                                    if (shown.isNotEmpty()) TextButton(onClick = { trailsMap = !trailsMap }, modifier = Modifier.testTag(PLAN_TRAILS_MAP_TAG)) {
+                                        Text(stringResource(if (trailsMap) R.string.plan_trails_hide_map else R.string.plan_trails_show_map))
+                                    }
                                 }
                                 else -> Unit
                             }

@@ -238,8 +238,29 @@ fun TrailMasterApp(
                     onGenerateHike = { navController.navigate(GenerateHikeRoute()) },
                     onOpenTrail = { navController.navigate(TrailRoute(it)) },
                     onOpenCollection = { navController.navigate(CollectionRoute(it)) },
+                    onCompare = { navController.navigate(CompareRoute(com.jamesellette.trailmaster.feature.planner.CompareRefs.encode(it))) },
+                    onGoodToday = { navController.navigate(GoodTodayRoute) },
                     requestedTab = planTab,
                     onTabShown = { planTab = null },
+                )
+            }
+            // Session 23H (Pro): routes and trails side by side, and Good today for saved and nearby trails.
+            composable<CompareRoute> {
+                com.jamesellette.trailmaster.feature.planner.CompareScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpen = { ref ->
+                        when (ref.kind) {
+                            com.jamesellette.trailmaster.core.model.ItemKind.ROUTE -> ref.id.toLongOrNull()?.let { navController.navigate(LibraryItemRoute("ROUTE", it)) }
+                            com.jamesellette.trailmaster.core.model.ItemKind.TRAIL -> navController.navigate(TrailRoute(ref.id))
+                            else -> Unit
+                        }
+                    },
+                )
+            }
+            composable<GoodTodayRoute> {
+                com.jamesellette.trailmaster.feature.trails.GoodTodayScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTrail = { navController.navigate(TrailRoute(it)) },
                 )
             }
             // Session 23D: a collection's page.

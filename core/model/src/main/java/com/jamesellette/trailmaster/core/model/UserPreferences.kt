@@ -62,6 +62,8 @@ data class UserPreferences(
     val peekStats: List<HikeStat> = HikeStat.DEFAULT_PEEK,
     /** The Explore map's side panels slid away to a tab (Session 23C3). */
     val hiddenPanels: Set<ExplorePanel> = emptySet(),
+    /** The hardest trails the hiker wants "Good today" to call good (Session 23H); null for any. */
+    val hardestDifficulty: Difficulty? = null,
 ) {
     val bodyStats: BodyStats get() = BodyStats(birthYear, sex, heightCm, bodyWeightKg, maxHeartRate)
 }

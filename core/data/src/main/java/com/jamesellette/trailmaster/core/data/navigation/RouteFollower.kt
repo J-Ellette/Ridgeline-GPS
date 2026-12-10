@@ -35,6 +35,7 @@ import com.jamesellette.trailmaster.core.model.Guidance
 import com.jamesellette.trailmaster.core.model.NamedPoint
 import com.jamesellette.trailmaster.core.model.OffRouteMonitor
 import com.jamesellette.trailmaster.core.model.PoiCategory
+import com.jamesellette.trailmaster.core.model.Retrace
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -61,8 +62,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** The line being followed, loaded from its route, trail or recording. */
-data class FollowLine(val target: FollowTarget, val points: List<GeoPoint>, val waypoints: List<NamedPoint>)
+/**
+ * The line being followed, loaded from its route, trail or recording. Following your track back (Session
+ * 23H) carries the [gaps] in it: pauses walked on from and lost GPS, crossed by a straight line.
+ */
+data class FollowLine(
+    val target: FollowTarget,
+    val points: List<GeoPoint>,
+    val waypoints: List<NamedPoint>,
+    val gaps: List<com.jamesellette.trailmaster.core.model.TrackGap> = emptyList(),
+)
 
 /**
  * Follow mode (Session 20A): a route, a trail, a recording, the way back to the start or a point. The
@@ -130,6 +139,9 @@ class RouteFollower @Inject constructor(
     private var matchedHazards: List<RouteWarning> = emptyList()
     private var warningsJob: Job? = null
     private var pendingProfile: Pair<FollowLine, ElevationProfile?>? = null
+
+    /** An off-route alert held back in a track gap, so its "back on route" is held back too. */
+    @Volatile private var quietOffRoute = false
 
     /** Starts following [target] (from a trail or route page, or the Record tab). */
     suspend fun follow(target: FollowTarget) = preferences.setFollowing(target)
@@ -216,7 +228,25 @@ class RouteFollower @Inject constructor(
         val nav = settings.navigation
         val say = nav.spoken && !alerts.quiet()
         val g = step.guidance
-        step.event?.let { e ->
+        // Session 23H: in a gap in your own track the line is a straight guess, so being off it says little.
+        val event = step.event?.let { e ->
+            when (e) {
+                OffRouteMonitor.Event.OFF_ROUTE -> if (current.gaps.isNotEmpty() && Retrace.inGap(current.gaps, g.alongMeters)) {
+                    quietOffRoute = true
+                    null
+                } else {
+                    quietOffRoute = false
+                    e
+                }
+                OffRouteMonitor.Event.BACK_ON_ROUTE -> if (quietOffRoute) {
+                    quietOffRoute = false
+                    null
+                } else {
+                    e
+                }
+            }
+        }
+        event?.let { e ->
             when (e) {
                 OffRouteMonitor.Event.OFF_ROUTE -> {
                     alerts.offRoute(g, settings.offRoute, settings.unitSystem)
@@ -346,12 +376,11 @@ class RouteFollower @Inject constructor(
         }
         FollowKind.RETURN -> {
             val (id, until) = t.id.split(':').let { it[0].toLong() to it.getOrNull(1)?.toLongOrNull() }
-            val points = recordings.observeTrackPoints(id).first()
-                .filter { until == null || it.timestamp.toEpochMilli() <= until }
-                .sortedBy { it.timestamp }.map { it.point }
+            val track = recordings.observeTrackPoints(id).first().filter { until == null || it.timestamp.toEpochMilli() <= until }
             val markers = recordings.observeMarkers(id).first().map { NamedPoint(it.label, it.point) }
-            // Walked backwards: the line is the track reversed, ending where it began.
-            line(t.copy(reversed = false), points.asReversed(), markers)
+            // Walked backwards: the line is the track reversed, ending where it began, with its gaps (Session 23H).
+            val back = Retrace.of(track)
+            if (back.points.size < 2) null else FollowLine(t.copy(reversed = false), back.points, markers, back.gaps)
         }
     }
 

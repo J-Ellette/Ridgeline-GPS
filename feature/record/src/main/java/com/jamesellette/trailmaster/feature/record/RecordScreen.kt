@@ -314,6 +314,7 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
                 modifier = m,
                 markers = markers.map { it.point to it.label },
                 followLine = followLine?.points.orEmpty(),
+                followGaps = followLine?.gaps.orEmpty(),
                 // Off route: a dashed line back to the nearest point; heading for a point: straight to it.
                 wayTo = guidance?.let { g -> if (g.offRoute || g.target.kind == FollowKind.POINT) g.nearest else null },
                 target = followLine?.takeIf { it.target.kind == FollowKind.POINT }?.target?.let { t -> t.point?.let { it to t.name } },

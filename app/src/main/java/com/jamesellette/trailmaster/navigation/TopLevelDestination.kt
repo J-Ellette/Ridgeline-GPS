@@ -98,6 +98,12 @@ import kotlinx.serialization.Serializable
 /** Choosing layers and zooms for an offline download; the area comes from the offline repository's draft. */
 @Serializable data object OfflineNewRoute
 
+/** Session 23H: compare routes and trails ([refs] as CompareRefs writes them). */
+@Serializable data class CompareRoute(val refs: String)
+
+/** Session 23H: Good today for saved and nearby trails. */
+@Serializable data object GoodTodayRoute
+
 enum class TopLevelDestination(
     val route: Any,
     @StringRes val label: Int,

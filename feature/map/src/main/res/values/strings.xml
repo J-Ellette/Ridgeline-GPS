@@ -705,4 +705,49 @@
     <string name="your_map_not_yet_intro">Trails on the phone within %1$s of you that you haven\'t hiked, nearest first. Tap one to open it.</string>
     <string name="your_map_trail_row">%1$s away · %2$s long</string>
     <string name="your_map_unnamed">Unnamed trail</string>
+    <!-- Session 23H: Good today (Pro) and Pro-only features. -->
+    <string name="good_today_title">Good today?</string>
+    <string name="good_today_pro">A short “Looks good today” or “Check first” for this trail, with its reasons: snow, fires, smoke, weather, alerts, closures and hiker reports, worked out from the latest data and kept for when you\'re offline.</string>
+    <string name="good_today_working">Checking what\'s known…</string>
+    <string name="good_today_good">Looks good today</string>
+    <string name="good_today_check">Check first</string>
+    <string name="good_today_not_enough">Not enough data yet: open it again with a signal</string>
+    <string name="good_today_as_of">From data checked %1$s</string>
+    <string name="good_today_note">A summary of the data the app has, not a promise that the trail is safe. Conditions change; check with the land manager and use your judgement.</string>
+    <string name="today_closed_park">Closed: %1$s</string>
+    <string name="today_closed_hikers">A closure reported by hikers</string>
+    <string name="today_no_closures">No closures reported</string>
+    <plurals name="today_reports">
+        <item quantity="one">%1$d hazard reported this week</item>
+        <item quantity="other">%1$d hazards reported this week</item>
+    </plurals>
+    <string name="today_snow_from">Snow from %1$s (up to %2$d in)</string>
+    <string name="today_snow">Snow nearby (up to %1$d in)</string>
+    <string name="today_snow_above">Snow only above %1$s, higher than the trail</string>
+    <string name="today_snow_free">Snow-free at nearby stations</string>
+    <string name="today_fire">%1$s fire %2$s away</string>
+    <string name="today_no_fire">No fires within %1$s</string>
+    <string name="today_air">Air quality %1$s</string>
+    <string name="today_aqi_good">Good</string>
+    <string name="today_aqi_moderate">Moderate</string>
+    <string name="today_aqi_sensitive">Unhealthy for sensitive groups</string>
+    <string name="today_aqi_unhealthy">Unhealthy</string>
+    <string name="today_aqi_very_unhealthy">Very unhealthy</string>
+    <string name="today_aqi_hazardous">Hazardous</string>
+    <string name="today_alerts">Weather alerts: %1$s</string>
+    <string name="today_avalanche">Avalanche danger %1$s (%2$s)</string>
+    <string name="today_park">%1$s alerts: %2$s</string>
+    <plurals name="today_dry_water">
+        <item quantity="one">%1$d water source reported dry</item>
+        <item quantity="other">%1$d water sources reported dry</item>
+    </plurals>
+    <string name="today_thunder">Thunderstorms in the forecast</string>
+    <string name="today_rain">%1$d%% chance of rain</string>
+    <string name="today_heat">Hot: up to %1$s</string>
+    <string name="today_cold">Cold: feels like %1$s</string>
+    <string name="today_wind">Windy: wind up to %1$s</string>
+    <string name="today_fair">Dry and %1$s</string>
+    <string name="today_harder">Rated %1$s, harder than your %2$s</string>
+    <string name="pro_only_title">%1$s · Pro</string>
+    <string name="pro_only_how">Pro comes with your Ridgeline GPS account. Buying it in the app is coming soon.</string>
 </resources>

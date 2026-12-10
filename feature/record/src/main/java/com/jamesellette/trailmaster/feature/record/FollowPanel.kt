@@ -59,8 +59,11 @@ import com.jamesellette.trailmaster.core.model.CoordinateParser
 import com.jamesellette.trailmaster.core.model.Coordinates
 import com.jamesellette.trailmaster.core.model.FollowKind
 import com.jamesellette.trailmaster.core.model.FollowTarget
+import com.jamesellette.trailmaster.core.model.GapNote
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.Guidance
+import com.jamesellette.trailmaster.core.model.Retrace
+import com.jamesellette.trailmaster.core.model.TrackGap
 import com.jamesellette.trailmaster.core.model.NamedPoint
 import com.jamesellette.trailmaster.core.ui.theme.LocalCoordinateFormat
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
@@ -79,6 +82,7 @@ const val FOLLOW_ROUTE_TAG = "record:follow-route"
 const val FOLLOW_RETURN_TAG = "record:follow-return"
 const val FOLLOW_POINT_TAG = "record:follow-point"
 const val FOLLOW_STOP_TAG = "record:follow-stop"
+const val FOLLOW_GAP_TAG = "record:follow-gap"
 const val FOLLOW_OFF_ROUTE_TAG = "record:off-route"
 const val SHARE_POSITION_TAG = "record:share-position"
 
@@ -118,7 +122,9 @@ internal fun FollowSection(s: RecorderState.Active, viewModel: RecordViewModel, 
 private fun FollowCard(target: FollowTarget, g: Guidance?, north: NorthReference, viewModel: RecordViewModel, onStop: () -> Unit) {
     val units = TrailTheme.units
     val profile by viewModel.profileAhead.collectAsStateWithLifecycle()
-    val off = g?.offRoute == true
+    // Following your track back (Session 23H): its gaps, and where the hiker is against them.
+    val gapNote = rememberGapNote(viewModel, target, g)
+    val off = g?.offRoute == true && gapNote !is GapNote.Inside
     Card(
         Modifier.fillMaxWidth().testTag(FOLLOW_CARD_TAG),
         colors = if (off) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer) else CardDefaults.cardColors(),
@@ -143,6 +149,7 @@ private fun FollowCard(target: FollowTarget, g: Guidance?, north: NorthReference
                     off -> OffRoute(g, north)
                     target.kind == FollowKind.POINT -> PointerTo(g, north)
                 }
+                if (!g.arrived) gapNote?.let { GapRow(it) }
                 // Session 20B: the next junction and difficult section, while on the line.
                 if (!off && !g.arrived && target.kind != FollowKind.POINT) {
                     CueRow(g, viewModel)
@@ -388,8 +395,37 @@ private fun sharePosition(context: Context, point: GeoPoint, time: Instant, accu
     context.startActivity(Intent.createChooser(send, context.getString(R.string.share_position)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
-/** "Back to start" needs some track to walk back along. */
+/** "Follow my track back" needs some track to walk back along. */
 private const val MIN_RETURN_METERS = 50.0
+
+/** The followed line's gaps (only following your track back has any), and what to say about them here. */
+@Composable
+private fun rememberGapNote(viewModel: RecordViewModel, target: FollowTarget, g: Guidance?): GapNote? {
+    val line by viewModel.followLine.collectAsStateWithLifecycle()
+    val gaps: List<TrackGap> = line?.takeIf { it.target.kind == target.kind && it.target.id == target.id }?.gaps.orEmpty()
+    if (gaps.isEmpty() || g == null) return null
+    return Retrace.noteAt(gaps, g.alongMeters)
+}
+
+/**
+ * A gap in your own track (Session 23H): nothing was recorded there (a pause walked on from, or lost GPS),
+ * so the line across it is straight and only a guess. Shown on the way to it and while in it.
+ */
+@Composable
+private fun GapRow(note: GapNote) {
+    val units = TrailTheme.units
+    val text = when (note) {
+        is GapNote.Inside -> stringResource(R.string.follow_gap_inside, units.distance(note.gap.meters).toString(), units.distance(note.leftMeters).toString())
+        is GapNote.Ahead -> stringResource(R.string.follow_gap_ahead, units.distance(note.inMeters).toString(), units.distance(note.gap.meters).toString())
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = if (note is GapNote.Inside) FontWeight.SemiBold else null,
+        color = MaterialTheme.colorScheme.tertiary,
+        modifier = Modifier.testTag(FOLLOW_GAP_TAG),
+    )
+}
 
 /**
  * The next thing to know while following (Session 23C2), for the stats sheet's smaller heights: off route
@@ -403,6 +439,7 @@ internal fun FollowCue(viewModel: RecordViewModel, north: NorthReference, oneLin
     val target = following ?: return
     val g = guidance?.takeIf { it.target == target || target.kind == FollowKind.RETURN }
     val units = TrailTheme.units
+    val gapNote = rememberGapNote(viewModel, target, g)
     val nextLine = g?.let { gg ->
         val next = gg.next
         val meters = gg.nextMeters
@@ -411,10 +448,11 @@ internal fun FollowCue(viewModel: RecordViewModel, north: NorthReference, oneLin
         } else null
     }
     if (oneLine) {
-        val off = g?.offRoute == true
+        val off = g?.offRoute == true && gapNote !is GapNote.Inside
         val text = when {
             g == null -> stringResource(R.string.follow_waiting)
             g.arrived -> stringResource(R.string.follow_arrived)
+            gapNote is GapNote.Inside -> stringResource(R.string.follow_gap_short, units.distance(gapNote.leftMeters).toString())
             off -> stringResource(R.string.follow_off_route_short, units.distance(g.offMeters).toString())
             target.kind == FollowKind.POINT -> g.bearingDegrees?.let { b ->
                 stringResource(R.string.follow_point_is, units.distance(g.remainingMeters).toString(), bearingText(b, g.nearest, north))
@@ -436,9 +474,11 @@ internal fun FollowCue(viewModel: RecordViewModel, north: NorthReference, oneLin
         when {
             g == null -> Text(stringResource(R.string.follow_waiting), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             g.arrived -> Text(stringResource(R.string.follow_arrived), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            gapNote is GapNote.Inside -> GapRow(gapNote)
             g.offRoute -> OffRoute(g, north)
             target.kind == FollowKind.POINT -> PointerTo(g, north)
             else -> {
+                gapNote?.let { GapRow(it) }
                 CueRow(g, viewModel)
                 nextLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }

@@ -61,6 +61,13 @@ abstract class IntegrationModule {
         sender: com.jamesellette.trailmaster.core.integration.locator.LiveTrackSender,
     ): com.jamesellette.trailmaster.core.data.recording.KeptPointListener
 
+    // Session 23H: Pro is the account's plan, as the server records it.
+    @Binds
+    @javax.inject.Singleton
+    abstract fun entitlements(
+        impl: com.jamesellette.trailmaster.core.integration.locator.AccountEntitlements,
+    ): com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
+
     @Binds
     abstract fun liveUploads(
         scheduler: com.jamesellette.trailmaster.core.integration.locator.WorkManagerLiveUploadScheduler,
