@@ -4,7 +4,7 @@
   "type": "module",
   "description": "ridgelinegps.com, the Ridgeline GPS product site, on Cloudflare Workers",
   "scripts": {
-    "build": "node scripts/build-privacy.js",
+    "build": "node scripts/build-privacy.js && node scripts/copy-assets.js",
     "test": "node --test test/"
   }
 }

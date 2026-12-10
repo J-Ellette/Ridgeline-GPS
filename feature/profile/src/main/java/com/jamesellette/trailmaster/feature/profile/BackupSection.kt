@@ -83,6 +83,7 @@ const val BACKUP_FILE_TAG = "backup:file"
 const val BACKUP_RESTORE_TAG = "backup:restore"
 const val SYNC_SWITCH_TAG = "sync:switch"
 const val SYNC_NOW_TAG = "sync:now"
+const val SYNC_WAITING_TAG = "sync:waiting"
 const val PHOTO_BACKUP_SWITCH_TAG = "photo-backup:switch"
 const val PHOTO_BACKUP_MOBILE_TAG = "photo-backup:mobile"
 const val PHOTO_BACKUP_NOW_TAG = "photo-backup:now"
@@ -285,6 +286,14 @@ internal fun BackupSettings(onAccount: () -> Unit, viewModel: BackupViewModel = 
                 }
                 status?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = if (sync.lastError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (sync.on && sync.waiting > 0) {
+                    Text(
+                        pluralStringResource(R.plurals.sync_waiting, sync.waiting, sync.waiting, sync.freeLimit),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag(SYNC_WAITING_TAG),
+                    )
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     if (sync.on) FilledTonalButton(onClick = viewModel::syncNow, enabled = !sync.running, modifier = Modifier.testTag(SYNC_NOW_TAG)) { Text(stringResource(R.string.sync_now)) }

@@ -162,7 +162,7 @@ object TripReports {
     }
 
     /** The segments, each simplified more and more until they hold at most [maxPoints] points in all. */
-    internal fun fit(segments: List<List<GeoPoint>>, maxPoints: Int): List<List<GeoPoint>> {
+    fun fit(segments: List<List<GeoPoint>>, maxPoints: Int): List<List<GeoPoint>> {
         val flat = segments.map { s -> s.map { GeoPoint(it.latitude, it.longitude) } }.filter { it.size >= 2 }
         var out = flat
         var tolerance = 3.0

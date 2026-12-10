@@ -34,7 +34,7 @@
 import { deletionHeaders, deletionPageHtml } from "./deletion.js";
 import { assetLinks, linePageHtml, validTrailId } from "./line.js";
 import { npsAlerts } from "./nps.js";
-import { Archive, COMPRESSION } from "./pmtiles.js";
+import { Archive, decompress } from "./pmtiles.js";
 import { fetchPlan, gpxFileName, pageHtml, planGpx, validToken } from "./plan.js";
 import { photoFile, purgePhotos, storePhoto, validPhotoUid } from "./photos.js";
 import { flagReport, purgeReports, reportPageHtml, reportVisible, storeReport, validReportId } from "./reports.js";
@@ -240,10 +240,10 @@ async function tile(request, env, ctx, path) {
   if (!found) {
     response = new Response(null, { status: 204, headers });
   } else {
-    headers["Content-Type"] = "application/vnd.mapbox-vector-tile";
-    if (found.header.tileCompression === COMPRESSION.GZIP) headers["Content-Encoding"] = "gzip";
-    // The bytes are already gzipped: send them as they are.
-    response = new Response(found.data, { headers, encodeBody: "manual" });
+    // Unpacked, and Cloudflare compresses this type on the way out: the edge cache drops the Content-Encoding of
+    // bytes sent already gzipped, and a map can't read what comes back (found in Session W4).
+    headers["Content-Type"] = "application/x-protobuf";
+    response = new Response(await decompress(found.data, found.header.tileCompression), { headers });
   }
   if (cache && ctx) ctx.waitUntil(cache.put(cacheKey, response.clone()));
   return response;

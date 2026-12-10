@@ -1,19 +1,21 @@
 # ridgelinegps.com
 
-The Ridgeline GPS product site (Session W1): Ridgeline GPS: Outdoors, Pro, the apps coming soon (Offroad, MTB, iPhone), and the privacy policy. Static files in `public/`, served by a small Cloudflare Worker that also redirects `www.` to the apex.
+The Ridgeline GPS product site (Session W1): Ridgeline GPS: Outdoors, Pro, the apps coming soon (Offroad, MTB, iPhone), and the privacy policy. Since Session W4 it also has **your account on the web** at `/account`. Static files in `public/`, served by a small Cloudflare Worker that also redirects `www.` to the apex.
 
 - `public/index.html`, `public/site.css`: the home page. Colours and lettering come from the app icons in `Icon/`.
 - `public/privacy.html`: **built, don't edit.** Made from `docs/privacy-policy.md` by `npm run build`; edit the Markdown and rebuild.
 - `public/terms.html`: built the same way from `docs/terms-of-service.md`, but only once its "DRAFT, not in effect" notice is removed after a lawyer's review. Until then the build leaves it out (and deletes an old copy), so a draft can't go live.
 - `public/_headers`: security headers (no inline scripts or styles allowed) and image caching.
 - `public/img/`: web sizes of the icons and the social preview image, made from `Icon/`.
-- `src/worker.js`: the `www.` redirect; everything else is a file.
+- `public/account.html`, `account.css`, `account-js/`: your account (W4). `session.js` signs in with Supabase (an email code, or Google), `data.js` reads what the app synced, `app.js` draws the pages. Read-only, and only the signed-in member's own rows: row-level security on the server decides. Its timeline follows the app's `HikeTimeline`, so change both together.
+- `public/static/`: **built, not in the repo.** MapLibre and the fonts from the app, and the map style from `tools/share-worker`, copied by `npm run build`.
+- `src/worker.js`: the `www.` redirect, the account page's own security headers, and `/tiles/`, `/api/map` and `/api/photos/` handed to the share Worker through the `SHARE` binding. Everything else is a file.
 
 ## Check it
 
 ```sh
-npm run build   # privacy.html from docs/privacy-policy.md
-npm test        # the redirect and the policy conversion
+npm run build   # privacy.html from docs/privacy-policy.md, and public/static for the account page's map
+npm test        # the Worker, the policy conversion, signing in, and reading synced data
 ```
 
 To look at it locally, serve `public/` (for example `python -m http.server --directory public`) and open http://localhost:8000. `npx wrangler dev` runs it as it runs on Cloudflare, headers and redirect included.
@@ -27,6 +29,8 @@ cd website
 npm run build
 npx wrangler deploy
 ```
+
+The account page needs the share Worker deployed first (its map tiles and photos) and the sign-in settings in `supabase/README.md` ("Session W4 update").
 
 `wrangler.toml` attaches ridgelinegps.com and www.ridgelinegps.com to the Worker as custom domains (the zone is on the same Cloudflare account as share. and maps.). If the apex already has a DNS record or another route, Cloudflare asks to replace it.
 

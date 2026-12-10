@@ -1,0 +1,8 @@
+{
+  "name": "ridgeline-db-tests",
+  "private": true,
+  "type": "module",
+  "description": "Runs the migrations on a real Postgres (PGlite, in memory) and checks sync's limit, photo backup and the web account",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "@electric-sql/pglite": "^0.3.0" }
+}

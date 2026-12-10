@@ -217,4 +217,32 @@ class KeptItemsTest {
         assertEquals(points.map { it.copy(id = 0) }, back)
         assertTrue(Track.decode(Track.encode(emptyList())).isEmpty())
     }
+
+    @Test
+    fun payloads_carryWhatTheWebsiteCantLookUp_withoutLookingChanged() = runTest {
+        fillPhoneA()
+        val before = a.things().associate { it.uid to it.fingerprint }
+        // The state's file arrives: the trail has a name, and the hike passed a spring and has its forecast.
+        val sql = phoneA.openHelper.writableDatabase
+        sql.execSQL(
+            "INSERT INTO trails (id, name, description, length_m, ascent_m, descent_m, shape, difficulty, land_manager, verification_status, start_lat, start_lon, south, west, north, east, geometry_polyline, is_long_distance, updated_at) " +
+                "VALUES ('trail-7', 'Bear Creek', '', 1234.6, 0, 0, '${com.jamesellette.trailmaster.core.model.TrailShape.entries[0]}', '${com.jamesellette.trailmaster.core.model.Difficulty.entries[0]}', '${com.jamesellette.trailmaster.core.model.LandManager.entries[0]}', '${com.jamesellette.trailmaster.core.model.VerificationStatus.entries[0]}', 35.0, -83.0, 35.0, -83.0, 35.0, -83.0, '', 0, 0)",
+        )
+        sql.execSQL("INSERT INTO pois (id, name, category, lat, lon, description, updated_at) VALUES ('p1', 'Cold Spring', 'SPRING', 35.0001, -83.0001, '', 0)")
+        sql.execSQL("INSERT INTO pois (id, name, category, lat, lon, description, updated_at) VALUES ('p2', 'Far Spring', 'SPRING', 35.0015, -83.0015, '', 0)")
+        val hikeId = phoneA.backupDao().recordings().single().id
+        sql.execSQL("INSERT INTO hike_weather (recording_id, at, temperature_c, summary) VALUES ($hikeId, ${t0.toEpochMilli()}, 4.5, 'Clear')")
+
+        val items = backupOf(a)
+        val info = items.first { it.kind == ItemKind.TRAIL }.payload!!.getJSONObject("info")
+        assertEquals("Bear Creek", info.getString("name"))
+        assertEquals(1235, info.getInt("length"))
+        val story = items.first { it.kind == ItemKind.RECORDING }.payload!!.getJSONObject("story")
+        assertEquals("Cold Spring", story.getJSONArray("places").getJSONObject(0).getString("name"))
+        assertEquals(1, story.getJSONArray("places").length())
+        assertEquals("Clear", story.getJSONObject("weather").getString("summary"))
+        assertEquals("none of it looks like the hiker's change", before, a.things().associate { it.uid to it.fingerprint })
+        // Another phone takes both as usual.
+        items.forEach { assertEquals(ApplyOutcome.ADDED, b.apply(it, ApplyMode.SYNC, serverUpdated = 1)) }
+    }
 }

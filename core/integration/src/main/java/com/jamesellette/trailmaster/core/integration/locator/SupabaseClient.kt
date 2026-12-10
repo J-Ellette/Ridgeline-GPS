@@ -86,9 +86,9 @@ class SupabaseClient(private val config: LocatorConfig, private val http: OkHttp
     suspend fun refresh(refreshToken: String): Session =
         session(call(post("/auth/v1/token?grant_type=refresh_token", JSONObject().put("refresh_token", refreshToken)), auth = true))
 
-    /** Ends the session on the server too. Failure doesn't matter: the phone forgets it either way. */
+    /** Ends this phone's session on the server too, not the other phones' or the website's (W4). Failure doesn't matter: the phone forgets it either way. */
     suspend fun signOut(accessToken: String) {
-        runCatching { call(post("/auth/v1/logout", JSONObject()).bearer(accessToken), auth = true) }
+        runCatching { call(post("/auth/v1/logout?scope=local", JSONObject()).bearer(accessToken), auth = true) }
     }
 
     /** Deletes the account and everything of it (the delete-account Edge Function). */

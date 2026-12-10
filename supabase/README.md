@@ -18,6 +18,8 @@ What's here:
 | `migrations/20261208000200_water_reports.sql` | Session 23F: water reports (flowing, low, dry) at springs and taps, public through `water_reports_in_area` without who sent them, 30 a day, 3 flags hide one, deleted 60 days after the water was seen |
 | `migrations/20261210000100_photo_backups.sql` | Session W3: Pro photo backup (own rows only; `reserve_photo_backup` checks Pro, that the hike is synced and the 10 GB cap), tombstones so a deletion reaches the other phones, photos following their hike's deletion, the queue of files the share Worker removes, and a daily purge a year after Pro ends |
 | `migrations/20261209000100_trip_reports.sql` | Session W2: Pro trip report pages (own rows only; `create_trip_report` checks Pro and limits 20 a day, 500 in all), problem flags (3 hide a page, each emailed to support), and the queue of deleted pages whose files the share Worker removes |
+| `migrations/20261210000200_web_account.sql` | Session W4: what the website's account page reads (`web_account`, and a short `summary` of each hike and route), the Free sync limit (the first 100 hikes and 100 routes saved; `sync_allowance` tells the app), and a daily purge of what's past it a year after Pro ends |
+| `tests/` | The W3 and W4 rules run against a real Postgres in memory: `npm install` once, then `npm test` |
 | `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs; also called by the web page at `share.ridgelinegps.com/delete-account` |
 | `functions/_shared/alert_email.mjs` | The email text; tested with `node --test supabase/functions/_shared` |
 
@@ -273,6 +275,27 @@ Photo backup needs Pro on the server (`entitlements.pro_until`), and sync on in 
 - Who uses how much: `select user_id, count(*), pg_size_pretty(sum(bytes)) from public.photo_backups group by user_id order by sum(bytes) desc;`
 - Files still to delete: `select count(*) from public.photo_backup_purges;` (empty within an hour or so).
 - The cap is `public.photo_backup_cap()` (10 GB); change it there.
+
+## Session W4 update (your account on the web)
+
+ridgelinegps.com/account signs in with the app's accounts and shows what the phone has synced. Do these in order:
+the app and the page both call functions the migration adds.
+
+1. **Schema:** `npx supabase db push --remote` (adds `migrations/20261210000200_web_account.sql`, including a daily
+   pg_cron job, `ridgeline-purge-lapsed-sync`).
+2. **Where Google may send people back:** Supabase dashboard → Authentication → URL Configuration → Redirect URLs →
+   add `https://ridgelinegps.com/account`.
+3. **Google:** Google Cloud console → APIs & Services → Credentials → the *Web application* client → Authorized
+   redirect URIs → add `https://qnvpwiercwyguxycrchz.supabase.co/auth/v1/callback`. Its client ID and secret must be
+   in Supabase (Authentication → Sign In / Providers → Google); the website needs the secret, which the app doesn't,
+   and uses the first Client ID in the list, so the web one goes first.
+4. **The share Worker:** in `tools/share-worker`, `npx wrangler deploy`. This also fixes maps on the share pages that
+   drew nothing once a tile had been cached.
+5. **The website:** in `website`, `npm run build` and `npx wrangler deploy`.
+6. **The app:** install the new build, then Settings → Backup and sync → Sync now. Hikes are sent once more with what
+   the web page needs (places passed, the forecast, a simple line for Your map).
+
+The Free limit is `public.sync_free_limit()` (100 of each); change it there.
 
 ## Checking it works
 

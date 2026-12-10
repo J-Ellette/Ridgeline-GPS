@@ -112,10 +112,10 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Account, profile, picture | 22B | ✅ | Free | Needed for trip plans and reports |
 | Backup to a file or your own cloud drive | 23E | ✅ | Free | Goes to the user's own storage, no cost to us |
 | Sync of routes, hikes, places and lists with the account | 23E | ✅ | **Free: up to 100 hikes and 100 routes; Pro unlimited** | Our server. Places, saved trails and collections are small and unlimited on both |
-| Photo backup and sync | W3 | ⏳ | **Pro** | Real storage cost |
-| Web profile at ridgelinegps.com | W4 | ⏳ | **Free: a basic profile; Pro: the full profile** (hikes, stats, photos, Your map) | Our servers; reads synced data |
-| Trip report pages with photos, shared by link | W2 | ⏳ | **Pro** | Storage and hosting |
-| Trip report link without photos (nothing stored) | W2 | ⏳ | Free | Costs nothing, spreads the word |
+| Photo backup and sync | W3 | ✅ | **Pro** | Real storage cost |
+| Your account at ridgelinegps.com/account | W4 | ✅ | **Free: name, picture, lifetime totals and the Done list; Pro: everything** (hikes with maps, timelines and photos, routes, lists, Your map) | Our servers; reads synced data |
+| Trip report pages with photos, shared by link | W2 | ✅ | **Pro** | Storage and hosting |
+| Trip report link without photos (nothing stored) | W2 | ✅ | Free | Costs nothing, spreads the word |
 | Share links for trails and routes | 23F | ✅ | Free | Free marketing |
 | Community forum (bugs and ideas) | W5 | ⏳ | Free | Feedback from everyone |
 
@@ -151,8 +151,12 @@ Built features that become Pro need a Pro check in the app with Play Billing (Se
 
 These cover Ridgeline GPS: Outdoors. These are the Pro prices for one app. Pro Plus is priced when the second app launches (proposal to weigh then: about 1.75 times Pro, so $9.99 a month, $69.99 a year and $199.99 lifetime). Prices are compared against other hiking apps' late-2026 US prices; check the market again before release (Session 27).
 
+## Settled Dec 10, 2026 (owner)
+
+- **The basic web profile** shows name, picture, lifetime totals and the Done list, with no hikes or photos. Only the member sees their page, signed in; nothing is public.
+- **The Free sync limit** keeps the first 100 hikes and 100 routes saved. The rest stay on the server for a year after Pro ends without syncing, and come back with Pro; the phone keeps everything.
+- **Photo backup** is 10 GB a member, lifetime members the same.
+
 ## Still to settle
 
-- **What the basic web profile shows** (proposal: name, picture, lifetime totals and the Done list, with no hikes or photos).
-- **Whether lifetime members get a photo storage cap,** since photo storage costs us every year.
 - **Where Pro is bought:** proposed in the app only at launch (Play Billing, later Apple's), with the website linking to the Play listing. The server records Pro on the account, so it unlocks the web profile and the other Ridgeline GPS apps. Selling on the website (Stripe) can be added later as another way to set the same account flag.

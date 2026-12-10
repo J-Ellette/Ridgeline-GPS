@@ -1,2 +1,5 @@
 node_modules/
 .wrangler/
+
+# Copied from the app and the share pages by `npm run build`
+public/static/

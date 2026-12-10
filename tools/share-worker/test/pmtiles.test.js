@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Archive, findEntry, parseDirectory, zxyToTileId } from "../src/pmtiles.js";
+import { route } from "../src/worker.js";
 
 // --- A tiny PMTiles writer, just enough to build test archives ---------------------------------------------
 
@@ -167,4 +168,28 @@ for (const options of [{}, { compress: false }, { leafEvery: 2 }]) {
 test("refuses other files", async () => {
   const archive = new Archive(async () => new Uint8Array(16384).buffer);
   await assert.rejects(archive.tile(0, 0, 0), /Not a PMTiles archive/);
+});
+
+test("a tile is sent unpacked, the first time and from the edge cache", async () => {
+  const bytes = await buildArchive([{ z: 1, x: 0, y: 0, bytes: await gzip(enc("trees")) }]);
+  bytes[98] = 2; // the tiles are gzipped, as in the real archives
+  const MAPS = { get: async (_, { range }) => ({ arrayBuffer: async () => bytes.slice(range.offset, range.offset + range.length).buffer }) };
+  const kept = new Map();
+  // Cloudflare's cache gave back gzipped bytes without their Content-Encoding (Session W4): nothing may rely on it.
+  globalThis.caches = { default: {
+    match: async (r) => kept.get(r.url)?.clone(),
+    put: async (r, res) => { const headers = new Headers(res.headers); headers.delete("Content-Encoding"); kept.set(r.url, new Response(await res.arrayBuffer(), { headers })); },
+  } };
+  try {
+    for (let i = 0; i < 2; i++) {
+      const waits = [];
+      const res = await route(new Request("https://share.ridgelinegps.com/tiles/edge-test/1/0/0.mvt?v=2"), { MAPS }, { waitUntil: (p) => waits.push(p) });
+      assert.equal(res.headers.get("Content-Encoding"), null);
+      assert.equal(await res.text(), "trees");
+      await Promise.all(waits);
+    }
+    assert.equal(kept.size, 1);
+  } finally {
+    delete globalThis.caches;
+  }
 });

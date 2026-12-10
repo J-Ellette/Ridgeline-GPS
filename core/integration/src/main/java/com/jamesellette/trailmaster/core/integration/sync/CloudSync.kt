@@ -62,12 +62,28 @@ data class SyncState(
     /** What the last sync brought and sent. */
     val received: Int = 0,
     val sent: Int = 0,
+    /** Hikes and routes past the Free limit: on this phone, not kept in sync (Session W4). */
+    val waiting: Int = 0,
+    /** The Free limit for each of hikes and routes. */
+    val freeLimit: Int = 100,
 )
+
+/**
+ * What the account may sync (Session W4): a Free account the first [limit] hikes and the first [limit] routes
+ * saved, Pro everything. [paused] are on the account past that (Pro ended): left alone both ways.
+ */
+internal data class Allowance(val pro: Boolean, val limit: Int, val used: Map<ItemKind, Int>, val paused: Set<Pair<ItemKind, String>>) {
+    /** Changes when something paused may have come back, or been dropped from the account. */
+    val signature: String get() = "$pro|${paused.size}"
+}
 
 /**
  * Your things on every phone you sign in to (Session 23E). With sync on, routes, finished hikes, places,
  * saved trails and collections are kept with the account (the `sync_items` table, readable only by its
  * owner) and brought to every phone signed in to it. Off unless the user turns it on.
+ *
+ * A Free account syncs its first 100 hikes and 100 routes; the rest wait on the phone (Session W4). The
+ * server enforces it; [Allowance] spares sending what it would skip.
  *
  * Each sync first reads what changed on the account since the last one (everything but collections, then
  * collections, so what they hold is here first), then sends what changed here. A thing changed on this phone
@@ -147,10 +163,15 @@ class CloudSync internal constructor(
                 items.clearSynced()
                 prefs.edit().putString(KEY_OWNER, me.userId).remove(KEY_CURSOR).apply()
             }
-            val received = pull()
-            val sent = push()
+            val allowance = allowance()
+            // Pro began or ended, or room was made: things this phone skipped before may sync now, and the
+            // account may have dropped some, so everything is read once from the start.
+            if (prefs.getString(KEY_ALLOWANCE, null) != allowance.signature) prefs.edit().remove(KEY_CURSOR).apply()
+            val received = pull(allowance)
+            val (sent, waiting) = push(allowance)
+            prefs.edit().putString(KEY_ALLOWANCE, allowance.signature).apply()
             prefs.edit().putLong(KEY_LAST_AT, clock.instant().toEpochMilli()).apply()
-            _state.update { it.copy(running = false, lastAt = clock.instant(), lastError = null, received = received, sent = sent) }
+            _state.update { it.copy(running = false, lastAt = clock.instant(), lastError = null, received = received, sent = sent, waiting = waiting, freeLimit = allowance.limit) }
         } catch (e: LocatorException) {
             _state.update { it.copy(running = false, lastError = e.reason) }
             throw e
@@ -169,9 +190,25 @@ class CloudSync internal constructor(
         setOn(false)
     }
 
+    private suspend fun allowance(): Allowance {
+        val o = account.authorized { token -> client.rpc(token, "sync_allowance", JSONObject()) } as? JSONObject
+            ?: throw LocatorException(LocatorException.Reason.SERVER, "No sync allowance")
+        val paused = o.optJSONArray("paused") ?: JSONArray()
+        return Allowance(
+            pro = o.optBoolean("pro"),
+            limit = o.optInt("limit", 100),
+            used = mapOf(ItemKind.ROUTE to o.optInt("routes"), ItemKind.RECORDING to o.optInt("recordings")),
+            paused = (0 until paused.length()).mapNotNull { i ->
+                val p = paused.getJSONObject(i)
+                kindOf(p.optString("kind"))?.let { it to p.getString("uid") }
+            }.toSet(),
+        )
+    }
+
     // --- Reading the account's changes ----------------------------------------------------------------------------
 
-    private suspend fun pull(): Int {
+    private suspend fun pull(allowance: Allowance): Int {
+        val seen = HashSet<Pair<ItemKind, String>>()
         // A minute's overlap: a change saved just as the last sync read isn't missed. What's here already is skipped.
         val since = prefs.getString(KEY_CURSOR, null)?.let { runCatching { Instant.parse(it) }.getOrNull() }?.minusSeconds(OVERLAP_S)
         var newest = since
@@ -192,24 +229,47 @@ class CloudSync internal constructor(
                     val kind = kindOf(row.optString("kind")) ?: continue
                     val updatedText = row.getString("updated_at")
                     val updated = OffsetDateTime.parse(updatedText).toInstant()
+                    seen += kind to row.getString("uid")
+                    after = Triple(updatedText, row.getString("kind"), row.getString("uid"))
+                    if (newest == null || updated.isAfter(newest)) newest = updated
+                    if (kind to row.getString("uid") in allowance.paused) continue
                     val payload = if (row.optBoolean("deleted") || row.isNull("payload")) null else row.optJSONObject("payload")
                     val outcome = items.apply(KeptItem(kind, row.getString("uid"), payload), ApplyMode.SYNC, updated.toEpochMilli())
                     if (outcome == ApplyOutcome.ADDED || outcome == ApplyOutcome.REPLACED || outcome == ApplyOutcome.DELETED) received++
-                    if (newest == null || updated.isAfter(newest)) newest = updated
-                    after = Triple(updatedText, row.getString("kind"), row.getString("uid"))
                 }
                 if (rows.length() < PAGE) break
             }
         }
+        // Everything was read: what the account no longer has goes up again.
+        if (since == null) items.forgetMissing(seen)
         newest?.let { prefs.edit().putString(KEY_CURSOR, it.toString()).apply() }
         return received
     }
 
     // --- Sending this phone's changes ------------------------------------------------------------------------------
 
-    private suspend fun push(): Int {
+    /** Returns how many things went, and how many hikes and routes wait for room or Pro. */
+    private suspend fun push(allowance: Allowance): Pair<Int, Int> {
         val things = items.things()
-        val changed = things.filter { it.fingerprint != it.synced?.syncedFingerprint }
+        // Once after an update that gives hikes and trails more to show on the website, they all go again.
+        val resend = prefs.getInt(KEY_PAYLOAD, 1) < KeptItems.PAYLOAD_VERSION
+        // Room a deletion below makes is used by the next sync.
+        val room = allowance.used.mapValuesTo(HashMap()) { (_, used) -> (allowance.limit - used).coerceAtLeast(0) }
+        var waiting = 0
+        val changed = things.filter { t ->
+            val limited = !allowance.pro && t.kind in LIMITED
+            if (limited && t.kind to t.uid in allowance.paused) {
+                waiting++
+                return@filter false
+            }
+            val onAccount = t.synced?.syncedFingerprint != null
+            if (limited && !onAccount) {
+                val left = room[t.kind] ?: 0
+                if (left <= 0) waiting++ else room[t.kind] = left - 1
+                return@filter left > 0
+            }
+            t.fingerprint != t.synced?.syncedFingerprint || (resend && (t.kind == ItemKind.RECORDING || t.kind == ItemKind.TRAIL))
+        }
         var sent = 0
         // Hikes one at a time (their tracks are big), the rest in batches.
         val (hikes, rest) = changed.partition { it.kind == ItemKind.RECORDING }
@@ -240,7 +300,8 @@ class CloudSync internal constructor(
             batch.forEach { items.forgetDeleted(it.kind, it.localId) }
             sent += batch.size
         }
-        return sent
+        if (resend) prefs.edit().putInt(KEY_PAYLOAD, KeptItems.PAYLOAD_VERSION).apply()
+        return sent to waiting
     }
 
     private fun name(kind: ItemKind) = kind.name.lowercase()
@@ -250,6 +311,9 @@ class CloudSync internal constructor(
     companion object {
         const val TABLE = "sync_items"
         private const val COLLECTION = "collection"
+
+        /** What a Free account has a limit on; places, trails and collections are small and have none. */
+        private val LIMITED = setOf(ItemKind.ROUTE, ItemKind.RECORDING)
         private const val PAGE = 50
         private const val BATCH = 50
         private const val OVERLAP_S = 60L
@@ -258,6 +322,8 @@ class CloudSync internal constructor(
         private const val KEY_OWNER = "owner"
         private const val KEY_CURSOR = "cursor"
         private const val KEY_LAST_AT = "last_at"
+        private const val KEY_ALLOWANCE = "allowance"
+        private const val KEY_PAYLOAD = "payload_version"
     }
 }
 

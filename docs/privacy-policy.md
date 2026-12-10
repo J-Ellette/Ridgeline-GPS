@@ -31,12 +31,22 @@ In Settings → Backup and sync you can save a backup file, or choose a folder f
 
 ## Sync with your account
 
-If you sign in and turn on "Keep my things on my account" in Settings → Backup and sync, the same things a backup holds (routes, finished hikes with their tracks and health numbers, places, saved trails and collections) are copied to our server with your account, so they appear on every phone you sign in to. Sync is off until you turn it on.
+If you sign in and turn on "Keep my things on my account" in Settings → Backup and sync, the same things a backup holds (routes, finished hikes with their tracks and health numbers, places, saved trails and collections) are copied to our server with your account, so they appear on every phone you sign in to, and on our website when you sign in there (below). Sync is off until you turn it on.
 
+- **What goes with a hike:** its name, times and numbers, its track, your markers, and what its timeline shows: the named places it passed (such as a summit or a spring) and the forecast your phone had at the start. Saved trails go with the trail's name, length and region.
+- **The Free limit:** Free keeps your first 100 hikes and 100 routes in sync; Pro has no limit. If your Pro ends, hikes and routes past that limit stay on your account for a year without syncing (so they come back if you get Pro again) and are then deleted from our server. Those on your phones aren't touched.
 - **Who can read them:** only your account. We don't look at them, share them, sell them or use them for advertising.
 - **Deletions:** when you delete something on one phone, we keep a short marker (what kind of thing it was and a random ID, not its contents) so your other phones delete it too.
 - **How long it's kept:** until you delete the thing, use "Delete my synced things from my account" (which deletes all of it at once and turns sync off), or delete your account. Turning sync off stops copying but leaves what's already there, so you can turn it back on later.
 - **Where it's kept:** with Supabase, our database provider, in the United States. Copies in our provider's own backups of the database are overwritten on their schedule; _[owner: confirm the Supabase plan's backup retention and state it here before release]_.
+
+## Your account on the web
+
+At [ridgelinegps.com/account](https://ridgelinegps.com/account) you can sign in with the same account, with a code sent to your email or with Google, and see what your phone has synced: your profile, totals and Done trails, and with Pro your hikes with their maps, timelines and backed-up photos, your routes, lists, and every hike on one map.
+
+- **Who can see it:** only you, signed in. There are no public profiles.
+- **Nothing new is collected:** the page reads what's already with your account, and can't change it. Map pictures are sent by our own server, so no map company learns where your hikes are.
+- **In your browser:** your sign-in is kept until you close the tab, or until you sign out if you tick "Keep me signed in on this computer". Your choice of miles or kilometers is kept too. The page sets no advertising or tracking cookies.
 
 ## Photo backup (Pro)
 

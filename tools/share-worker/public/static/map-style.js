@@ -15,7 +15,8 @@ export function outdoorsStyle(m) {
     sources: {
       outdoors: {
         type: "vector",
-        tiles: [`${location.origin}/tiles/${m.archive}/{z}/{x}/{y}.mvt`],
+        // v=2: copies cached before Session W4 can't be read, so they're never asked for again.
+        tiles: [`${location.origin}/tiles/${m.archive}/{z}/{x}/{y}.mvt?v=2`],
         minzoom: m.minzoom,
         maxzoom: m.maxzoom,
         attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>',

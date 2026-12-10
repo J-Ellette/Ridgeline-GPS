@@ -27,6 +27,15 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
 import com.jamesellette.trailmaster.core.model.ItemKind
 import com.jamesellette.trailmaster.core.model.SavedList
 
+/** A saved trail's name, length and start, for the account's website (Session W4). */
+data class TrailInfo(
+    val name: String,
+    @androidx.room.ColumnInfo(name = "length_m") val lengthMeters: Double,
+    @androidx.room.ColumnInfo(name = "start_lat") val startLat: Double,
+    @androidx.room.ColumnInfo(name = "start_lon") val startLon: Double,
+    val region: String?,
+)
+
 /**
  * Reading and writing kept things whole, row for row (Session 23E): what a backup and sync carry. Only
  * finished recordings: one being recorded is still changing.
@@ -83,6 +92,17 @@ abstract class BackupDao {
     @Query("SELECT * FROM collection_items WHERE collection_id = :id ORDER BY added_at, kind, item_id")
     abstract suspend fun collectionItems(id: Long): List<CollectionItemEntity>
 
+    // --- What the website shows beside them (Session W4) ------------------------------------------------------
+
+    @Query("SELECT name, length_m, start_lat, start_lon, (SELECT region_code FROM trail_region_members WHERE trail_id = trails.id ORDER BY region_code LIMIT 1) AS region FROM trails WHERE id = :id")
+    abstract suspend fun trailInfo(id: String): TrailInfo?
+
+    @Query("SELECT * FROM pois WHERE name != '' AND category IN (:categories) AND lat BETWEEN :south AND :north AND lon BETWEEN :west AND :east LIMIT 2000")
+    abstract suspend fun placesIn(south: Double, west: Double, north: Double, east: Double, categories: Set<com.jamesellette.trailmaster.core.model.PoiCategory>): List<com.jamesellette.trailmaster.core.database.entity.PoiEntity>
+
+    @Query("SELECT * FROM hike_weather WHERE recording_id = :recordingId")
+    abstract suspend fun weather(recordingId: Long): com.jamesellette.trailmaster.core.database.entity.HikeWeatherEntity?
+
     // --- Lasting IDs -----------------------------------------------------------------------------------------
 
     @Query("SELECT * FROM sync_ids")
@@ -100,6 +120,10 @@ abstract class BackupDao {
     /** Forgets what was synced (another account signed in, or the account's copies were deleted). */
     @Query("UPDATE sync_ids SET synced_fingerprint = NULL, server_updated = NULL")
     abstract suspend fun clearSynced()
+
+    /** Notes that the account no longer has this one: it counts as never sent (Session W4). */
+    @Query("UPDATE sync_ids SET synced_fingerprint = NULL, server_updated = NULL WHERE kind = :kind AND uid = :uid")
+    abstract suspend fun clearSynced(kind: ItemKind, uid: String)
 
     /** Rows whose thing is gone and was never synced: nothing to tell the account. */
     @Query("DELETE FROM sync_ids WHERE synced_fingerprint IS NULL AND kind = :kind AND local_id NOT IN (:present)")

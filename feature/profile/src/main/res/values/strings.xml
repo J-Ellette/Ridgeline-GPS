@@ -264,12 +264,16 @@
         <item quantity="other">%d things were already here and were left as they are.</item>
     </plurals>
     <string name="sync_section">Sync with your account</string>
-    <string name="sync_intro">With sync on, your routes, finished hikes, places, saved trails and collections are kept with your account and appear on every phone you sign in to. They\'re stored with Supabase, our database provider, and only your account can read them. Body stats and settings aren\'t synced here.</string>
+    <string name="sync_intro">With sync on, your routes, finished hikes, places, saved trails and collections are kept with your account and appear on every phone you sign in to and, when you sign in, at ridgelinegps.com/account. Free keeps your first 100 hikes and 100 routes in sync; Pro has no limit. They\'re stored with Supabase, our database provider, and only your account can read them. Body stats and settings aren\'t synced here.</string>
     <string name="sync_sign_in">Sign in to sync</string>
     <string name="sync_switch">Keep my things on my account</string>
     <string name="sync_running">Syncing…</string>
     <string name="sync_last">Last synced %1$s: %2$d in, %3$d out</string>
     <string name="sync_now">Sync now</string>
+    <plurals name="sync_waiting">
+        <item quantity="one">%1$d hike or route isn\'t synced: Free keeps the first %2$d of each in sync. It\'s safe on this phone, and Pro syncs everything.</item>
+        <item quantity="other">%1$d hikes and routes aren\'t synced: Free keeps the first %2$d of each in sync. They\'re safe on this phone, and Pro syncs everything.</item>
+    </plurals>
     <string name="sync_delete">Delete my synced things from my account</string>
     <string name="sync_delete_title">Delete your synced things?</string>
     <string name="sync_delete_body">This deletes the copies of your routes, hikes, places, saved trails and collections kept with your account, and turns sync off. What\'s on this phone stays. Other phones keep what they have but stop getting changes.</string>

@@ -18,3 +18,8 @@ directory = "./public"
 binding = "ASSETS"
 not_found_handling = "404-page"
 run_worker_first = true
+
+# Session W4: the account page's map tiles and the member's photos, from the share Worker (tools/share-worker).
+[[services]]
+binding = "SHARE"
+service = "ridgeline-share"

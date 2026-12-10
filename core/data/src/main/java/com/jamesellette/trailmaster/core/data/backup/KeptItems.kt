@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.core.data.backup
 
+import com.jamesellette.trailmaster.core.database.asModel
 import com.jamesellette.trailmaster.core.database.dao.BackupDao
 import com.jamesellette.trailmaster.core.database.entity.CollectionEntity
 import com.jamesellette.trailmaster.core.database.entity.CollectionItemEntity
@@ -17,11 +18,16 @@ import com.jamesellette.trailmaster.core.database.entity.StageEntity
 import com.jamesellette.trailmaster.core.database.entity.SyncIdEntity
 import com.jamesellette.trailmaster.core.database.entity.TrackPointEntity
 import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.HikeTimeline
 import com.jamesellette.trailmaster.core.model.ItemKind
 import com.jamesellette.trailmaster.core.model.LegSource
+import com.jamesellette.trailmaster.core.model.Moment
+import com.jamesellette.trailmaster.core.model.PolylineCodec
 import com.jamesellette.trailmaster.core.model.RecordingStatus
 import com.jamesellette.trailmaster.core.model.RoutingMode
 import com.jamesellette.trailmaster.core.model.SavedList
+import com.jamesellette.trailmaster.core.model.TripReports
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
@@ -114,7 +120,7 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
         dao.routes().forEach { add(ItemKind.ROUTE, it.id.toString(), hash(routePayload(it).toString())) }
         dao.recordings().forEach { add(ItemKind.RECORDING, it.id.toString(), recordingFingerprint(it)) }
         dao.places().forEach { add(ItemKind.PLACE, it.id.toString(), hash(placePayload(it).toString())) }
-        dao.savedTrails().map { it.trailId }.distinct().forEach { id -> trailPayload(id)?.let { add(ItemKind.TRAIL, id, hash(it.toString())) } }
+        dao.savedTrails().map { it.trailId }.distinct().forEach { id -> trailPayload(id)?.let { add(ItemKind.TRAIL, id, trailFingerprint(it)) } }
         dao.collections().forEach { c -> add(ItemKind.COLLECTION, c.id.toString(), hash(collectionPayload(c).toString())) }
         return out
     }
@@ -137,8 +143,13 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
     /** The fingerprint of the thing with [localId] as it is now; null if it's gone. */
     suspend fun fingerprint(kind: ItemKind, localId: String): String? = when (kind) {
         ItemKind.RECORDING -> localId.toLongOrNull()?.let { dao.recording(it) }?.let { recordingFingerprint(it) }
+        ItemKind.TRAIL -> trailPayload(localId)?.let { trailFingerprint(it) }
         else -> payload(kind, localId)?.let { hash(it.toString()) }
     }
+
+    /** The lists a trail is on; its name and place ("info") come from this phone's trail files, not the hiker. */
+    private fun trailFingerprint(payload: JSONObject): String =
+        hash(JSONObject().put("trail", payload.getString("trail")).put("lists", payload.getJSONObject("lists")).toString())
 
     /** Notes that the thing with [uid] now matches the account's copy, last changed there at [serverUpdated]. */
     suspend fun markSynced(kind: ItemKind, uid: String, fingerprint: String?, serverUpdated: Long?) {
@@ -149,6 +160,15 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
     suspend fun forgetDeleted(kind: ItemKind, localId: String) = dao.deleteSyncId(kind, localId)
 
     suspend fun clearSynced() = dao.clearSynced()
+
+    /**
+     * After reading everything the account has ([onAccount], deletions included): what was synced before but isn't
+     * there any more counts as never sent, so it goes up again. The account drops things without a deletion a
+     * year after Pro ends (Session W4); the phone's copies are the hiker's and stay.
+     */
+    suspend fun forgetMissing(onAccount: Set<Pair<ItemKind, String>>) {
+        dao.syncIds().filter { it.syncedFingerprint != null && (it.kind to it.uid) !in onAccount }.forEach { dao.clearSynced(it.kind, it.uid) }
+    }
 
     // --- Applying ------------------------------------------------------------------------------------------------
 
@@ -330,7 +350,46 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
     private suspend fun routeUidIfAny(routeId: Long): String? =
         dao.route(routeId)?.let { uidOf(ItemKind.ROUTE, routeId.toString()) }
 
-    private suspend fun recordingPayload(r: RecordingEntity): JSONObject = JSONObject()
+    private suspend fun recordingPayload(r: RecordingEntity): JSONObject {
+        val points = dao.trackPoints(r.id)
+        return recordingPayload(r, points).putOpt("line", line(points)).putOpt("story", story(r, points))
+    }
+
+    /** The track simplified, one polyline per stretch: what the website draws when it shows every hike at once (W4). */
+    private fun line(points: List<TrackPointEntity>): JSONArray? {
+        val segments = points.groupBy { it.segment }.values.map { seg -> seg.map { GeoPoint(it.lat, it.lon) } }
+        return TripReports.fit(segments, LINE_POINTS).takeIf { it.isNotEmpty() }?.let { l -> JSONArray(l.map { PolylineCodec.encode(it) }) }
+    }
+
+    /**
+     * What the hike's timeline needs and the website can't look up (W4): the named places it passed, from this
+     * phone's downloaded states, and the forecast kept at its start. Null when there's neither.
+     */
+    private suspend fun story(r: RecordingEntity, points: List<TrackPointEntity>): JSONObject? {
+        if (points.isEmpty()) return null
+        val near = dao.placesIn(
+            points.minOf { it.lat } - PLACES_PAD, points.minOf { it.lon } - PLACES_PAD, points.maxOf { it.lat } + PLACES_PAD, points.maxOf { it.lon } + PLACES_PAD,
+            HikeTimeline.PLACES,
+        )
+        val passed = if (near.isEmpty()) emptyList() else {
+            HikeTimeline.build(points.map { it.asModel() }, places = near.map { it.asModel() }, ascentMeters = r.ascentMeters).filterIsInstance<Moment.Place>()
+        }
+        val weather = dao.weather(r.id)
+        if (passed.isEmpty() && weather == null) return null
+        return JSONObject()
+            .put(
+                "places",
+                JSONArray(
+                    passed.map { p ->
+                        JSONObject().put("time", p.time.toEpochMilli()).put("lat", p.point.latitude).put("lon", p.point.longitude)
+                            .put("name", p.name).put("category", p.category.name).put("summit", p.summit)
+                    },
+                ),
+            )
+            .putOpt("weather", weather?.let { JSONObject().put("time", it.at.toEpochMilli()).put("celsius", it.temperatureC).put("summary", it.summary) })
+    }
+
+    private suspend fun recordingPayload(r: RecordingEntity, points: List<TrackPointEntity>): JSONObject = JSONObject()
         .put("name", r.name)
         .put("started", r.startedAt.toEpochMilli())
         .putOpt("ended", r.endedAt?.toEpochMilli())
@@ -343,7 +402,7 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
         .putOpt("calories", r.caloriesKcal)
         .putOpt("avgHeartRate", r.averageHeartRate)
         .putOpt("maxHeartRate", r.maxHeartRate)
-        .put("track", Track.encode(dao.trackPoints(r.id)))
+        .put("track", Track.encode(points))
         .put(
             "markers",
             JSONArray(
@@ -397,7 +456,11 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
         val rows = dao.savedTrail(trailId).takeIf { it.isNotEmpty() } ?: return null
         val lists = JSONObject()
         rows.sortedBy { it.list }.forEach { lists.put(it.list.name, it.savedAt.toEpochMilli()) }
-        return JSONObject().put("trail", trailId).put("lists", lists)
+        // Its name and where it is, for the website, which has no trail files (W4). Other phones have their own.
+        val info = dao.trailInfo(trailId)?.let { t ->
+            JSONObject().put("name", t.name).put("length", Math.round(t.lengthMeters)).put("lat", t.startLat).put("lon", t.startLon).putOpt("region", t.region)
+        }
+        return JSONObject().put("trail", trailId).put("lists", lists).putOpt("info", info)
     }
 
     private fun lists(p: JSONObject): Map<SavedList, Instant> {
@@ -425,6 +488,17 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
         }
 
     companion object {
+        /**
+         * Raised when hikes and saved trails gain something for the website, so sync sends them all once more (2, W4:
+         * a hike's line and story, a trail's name). Not part of the fingerprints: those say what the hiker changed,
+         * and a raised one would make a hike deleted on another phone look changed here, and bring it back.
+         */
+        const val PAYLOAD_VERSION = 2
+
+        /** Points kept on a hike's line for the website's Your map. */
+        private const val LINE_POINTS = 300
+        private const val PLACES_PAD = 0.002
+
         /** The order a restore applies things in: what collections and hikes point to comes first. */
         val ORDER = listOf(ItemKind.ROUTE, ItemKind.RECORDING, ItemKind.PLACE, ItemKind.TRAIL, ItemKind.COLLECTION)
 
