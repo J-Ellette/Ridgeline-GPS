@@ -1,6 +1,6 @@
 # Ridgeline GPS: Outdoors — features, Free or Pro
 
-Every feature of the app, built and planned, with what's Free and what's Pro. Proposals Dec 8, 2026; the owner's decisions Dec 8, 2026. **Open** rows are still to decide. The website's Pro section (`website/public/index.html`) and Play Billing (Session 27) follow this page.
+Every feature of the app, built and planned, with what's Free and what's Pro. Proposals Dec 8, 2026; the owner's decisions Dec 8 and 9, 2026. Everything is decided. The website's Pro section (`website/public/index.html`) and Play Billing (Session 27) follow this page.
 
 ## Rules
 
@@ -56,14 +56,14 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | --- | --- | --- | --- | --- |
 | Route planner: waypoints, snap to trail, undo, reverse | 15 | ✅ | Free | Core |
 | Routing offline on the phone | 15 | ✅ | Free | Product principle |
-| Draw a route with a finger | 15B | ✅ | **Open** (Pro proposed) | A Pro candidate since Dec 2; tapping waypoints stays free |
+| Draw a route with a finger | 15B | ✅ | **Pro** | A drawing extra; tapping waypoints stays free |
 | Elevation profile, pace, moving time | 16A | ✅ | Free | Core |
 | Difficult-section warnings (scrambles, fords, steep) | 16B | ✅ | Free | Safety |
 | Multi-day stages that end at camps, per-day GPX | 17A | ✅ | Free | Backpackers expect it |
-| Generate a Hike (loops of a chosen length) | 17B | ✅ | **Open** (Pro proposed) | A clever extra few free apps have |
+| Generate a Hike (loops of a chosen length) | 17B | ✅ | **Pro** | A clever extra few free apps have |
 | Collections, with download and zip export | 23D | ✅ | Free | Organising your own things |
-| Compare routes side by side | 23H | ⏳ | **Open** (Pro proposed) | Planning power tool |
-| "Good today" suggestions | 23H | ⏳ | **Open** (Pro proposed) | Built from many sources; a convenience |
+| Compare routes side by side | 23H | ⏳ | **Pro** | Planning power tool |
+| "Good today" suggestions | 23H | ⏳ | **Pro** | Built from many sources; a convenience. The conditions behind it (weather, fires, snow, alerts, hazards) stay free on trail pages |
 
 ## Navigating
 
@@ -88,7 +88,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Import and export (GPX, KML, GeoJSON, FIT, TCX, CSV) | 14A, 19A | ✅ | Free | Never lock people's data in |
 | Health Connect, heart-rate straps, Physical panel | 19A–19B | ✅ | Free | No cost to us |
 | Strava | 19B | ✅ (not live) | Free | Expected; no cost per use |
-| Wear OS watch app | 24 | ⏳ | **Open** | Many apps make the watch Pro; it costs us nothing to run |
+| Wear OS watch app | 24 | ⏳ | Free | Costs us nothing to run; navigating from the wrist is a safety feature |
 
 ## Conditions and safety
 
@@ -111,7 +111,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | --- | --- | --- | --- | --- |
 | Account, profile, picture | 22B | ✅ | Free | Needed for trip plans and reports |
 | Backup to a file or your own cloud drive | 23E | ✅ | Free | Goes to the user's own storage, no cost to us |
-| Sync of routes, hikes, places and lists with the account | 23E | ✅ | **Free up to a cap; Pro unlimited** | Our server; the cap is still to set |
+| Sync of routes, hikes, places and lists with the account | 23E | ✅ | **Free: up to 100 hikes and 100 routes; Pro unlimited** | Our server. Places, saved trails and collections are small and unlimited on both |
 | Photo backup and sync | W3 | ⏳ | **Pro** | Real storage cost |
 | Web profile at ridgelinegps.com | W4 | ⏳ | **Free: a basic profile; Pro: the full profile** (hikes, stats, photos, Your map) | Our servers; reads synced data |
 | Trip report pages with photos, shared by link | W2 | ⏳ | **Pro** | Storage and hosting |
@@ -129,9 +129,9 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 
 ## Pro, in one list
 
-**Decided:** live track · unlimited sync · photo backup and sync · the full web profile · trip report pages with photos · "Haven't been" · Horizons · the full Historical Hikes collection · Pilgrimages · licensed maps · one membership for all Ridgeline GPS apps.
+Live track · unlimited sync (Free syncs up to 100 hikes and 100 routes) · photo backup and sync · the full web profile · trip report pages with photos · "Haven't been" · draw a route with a finger · Generate a Hike · Compare routes · Good today · Horizons · the full Historical Hikes collection · Pilgrimages · licensed maps · one membership for all Ridgeline GPS apps.
 
-**Open:** finger drawing, Generate a Hike, Compare routes, Good today (all proposed Pro), and the watch app.
+Built features that become Pro need a Pro check in the app with Play Billing (Session 27): "Haven't been", finger drawing, Generate a Hike and the live track (already checked on the server). Compare routes, Good today and Horizons are built as Pro. The sync cap is enforced on the server and shown in the app.
 
 ## Prices (decided Dec 8, 2026)
 
@@ -145,6 +145,6 @@ These cover Ridgeline GPS: Outdoors. When Offroad and MTB launch, the prices are
 
 ## Still to settle
 
-- **The sync cap for Free** (for example 100 hikes, or a storage size), and what the basic web profile shows (proposal: name, picture, lifetime totals and the Done list, with no hikes or photos).
+- **What the basic web profile shows** (proposal: name, picture, lifetime totals and the Done list, with no hikes or photos).
 - **Whether lifetime members get a photo storage cap,** since photo storage costs us every year.
 - **Where Pro is bought:** proposed in the app only at launch (Play Billing, later Apple's), with the website linking to the Play listing. The server records Pro on the account, so it unlocks the web profile and the other Ridgeline GPS apps. Selling on the website (Stripe) can be added later as another way to set the same account flag.
