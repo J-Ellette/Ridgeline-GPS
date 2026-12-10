@@ -117,7 +117,8 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Trip report pages with photos, shared by link | W2 | ✅ | **Pro** | Storage and hosting |
 | Trip report link without photos (nothing stored) | W2 | ✅ | Free | Costs nothing, spreads the word |
 | Share links for trails and routes | 23F | ✅ | Free | Free marketing |
-| Community forum (bugs and ideas) | W5 | ⏳ | Free | Feedback from everyone |
+| Public profile (opt-in, chosen stats) and the community board (ideas, bugs, questions) | W5A | ⏳ | Free | Feedback from everyone |
+| Messages between members (18 and over, off until turned on) | W5B | ⏳ | Free (proposed) | Meeting up and sharing ideas |
 
 ## Collections of journeys
 
@@ -153,7 +154,7 @@ These cover Ridgeline GPS: Outdoors. These are the Pro prices for one app. Pro P
 
 ## Settled Dec 10, 2026 (owner)
 
-- **The basic web profile** shows name, picture, lifetime totals and the Done list, with no hikes or photos. Only the member sees their page, signed in; nothing is public.
+- **The basic web profile** shows name, picture, lifetime totals and the Done list, with no hikes or photos. Only the member sees their page, signed in. (Opt-in public profiles come with W5A.)
 - **The Free sync limit** keeps the first 100 hikes and 100 routes saved. The rest stay on the server for a year after Pro ends without syncing, and come back with Pro; the phone keeps everything.
 - **Photo backup** is 10 GB a member, lifetime members the same.
 
