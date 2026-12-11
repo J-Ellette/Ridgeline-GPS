@@ -60,6 +60,10 @@ kotlin {
 dependencies {
     api(project(":core:data"))
     implementation(project(":core:database"))
+    // Session 24: the watch app, over Google's Wearable Data Layer.
+    implementation(project(":core:watch"))
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.work.runtime.ktx)

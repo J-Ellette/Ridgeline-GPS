@@ -88,7 +88,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Import and export (GPX, KML, GeoJSON, FIT, TCX, CSV) | 14A, 19A | ✅ | Free | Never lock people's data in |
 | Health Connect, heart-rate straps, Physical panel | 19A–19B | ✅ | Free | No cost to us |
 | Strava | 19B | ✅ (not live) | Free | Expected; no cost per use |
-| Wear OS watch app | 24 | ⏳ | Free | Costs us nothing to run; navigating from the wrist is a safety feature |
+| Wear OS watch app (the offline map, tile and watch face complication are still to come) | 24 | ✅ | Free | Costs us nothing to run; navigating from the wrist is a safety feature |
 
 ## Conditions and safety
 

@@ -90,7 +90,7 @@
     <string name="record_exertion_moderate">Moderate</string>
     <string name="record_exertion_hard">Hard</string>
     <string name="record_exertion_very_hard">Very hard</string>
-    <string name="record_hint_strap">For live heart rate, pair a Bluetooth strap in Profile, Connected apps.</string>
+    <string name="record_hint_strap">For live heart rate, open Ridgeline GPS on your Wear OS watch, or pair a Bluetooth strap in Profile, Connected apps.</string>
     <string name="record_hint_max_hr">For heart-rate zones, set your max heart rate in Profile.</string>
     <string name="record_hint_weight">For calories, set your body weight in Profile.</string>
     <string name="record_strap_lost">Heart-rate strap not in range. It reconnects by itself.</string>

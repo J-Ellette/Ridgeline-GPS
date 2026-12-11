@@ -60,6 +60,7 @@ jobs:
         run: |
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          "$APKSIGNER" verify --print-certs wear/build/outputs/apk/release/wear-release.apk
 
       - name: Upload release APK
         uses: actions/upload-artifact@v7
@@ -73,6 +74,16 @@ jobs:
         with:
           name: ridgeline-gps-release-aab-${{ github.run_number }}
           path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      # The watch app (Session 24): the phone app's ID and signature, its own file in the same Play listing.
+      - name: Upload watch APK and AAB
+        uses: actions/upload-artifact@v7
+        with:
+          name: ridgeline-gps-watch-${{ github.run_number }}
+          path: |
+            wear/build/outputs/apk/release/wear-release.apk
+            wear/build/outputs/bundle/release/wear-release.aab
           retention-days: 30
 
       - name: Upload reports

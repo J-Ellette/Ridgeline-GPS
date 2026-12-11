@@ -57,6 +57,8 @@ data class PhysicalSetup(
     val strapPaired: Boolean = false,
     val maxHeartRate: Int? = null,
     val weightSet: Boolean = false,
+    /** The watch app's latest reading (Session 24), shown when no strap has one. */
+    val watchBpm: Int? = null,
 )
 
 /**
@@ -67,7 +69,7 @@ data class PhysicalSetup(
 @Composable
 internal fun Physical(stats: LiveStats, physical: PhysicalStats, setup: PhysicalSetup, onStepsAllowed: () -> Unit) {
     val context = LocalContext.current
-    val bpm = (setup.strap as? StrapState.Connected)?.bpm
+    val bpm = (setup.strap as? StrapState.Connected)?.bpm ?: setup.watchBpm
     val max = setup.maxHeartRate
     val zone = if (bpm != null && max != null) HeartRateZones.zone(bpm, max) else null
     val exertion = (if (bpm != null && max != null) Exertion.fromHeartRate(bpm, max) else null)
@@ -101,7 +103,7 @@ internal fun Physical(stats: LiveStats, physical: PhysicalStats, setup: Physical
                 Hint(stringResource(R.string.record_strap_no_contact))
             setup.strap is StrapState.Lost || (setup.strapPaired && setup.strap is StrapState.Connecting) ->
                 Hint(stringResource(R.string.record_strap_lost))
-            !setup.strapPaired -> Hint(stringResource(R.string.record_hint_strap))
+            !setup.strapPaired && bpm == null -> Hint(stringResource(R.string.record_hint_strap))
             max == null -> Hint(stringResource(R.string.record_hint_max_hr))
         }
         if (!setup.weightSet) Hint(stringResource(R.string.record_hint_weight))

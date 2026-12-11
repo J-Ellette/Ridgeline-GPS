@@ -23,4 +23,16 @@
     <string name="hazard_notice_bear">Bear activity</string>
     <string name="hazard_notice_fire">Fire</string>
     <string name="hazard_notice_other">A hazard</string>
+    <!-- The watch app (Session 24) -->
+    <string name="watch_route_end">The end</string>
+    <string name="watch_return_name">the start</string>
+    <string name="watch_returning">Back to %1$s</string>
+    <string name="watch_marker_label">Note</string>
+    <string name="watch_channel">Watch</string>
+    <string name="watch_channel_description">When you start a hike on your watch and the phone has to open first</string>
+    <string name="watch_start_notice_title">Start your hike</string>
+    <string name="watch_start_notice_text">You pressed Start on your watch. Tap to begin recording.</string>
+    <string name="watch_starting">Starting your hike…</string>
+    <string name="watch_started">Hike started from your watch</string>
+    <string name="watch_start_failed">Couldn\'t start. Open Ridgeline GPS to begin recording.</string>
 </resources>

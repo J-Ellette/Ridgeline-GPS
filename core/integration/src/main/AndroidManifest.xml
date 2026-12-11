@@ -43,5 +43,31 @@
                 <data android:scheme="ridgelinegps" android:host="strava-auth" />
             </intent-filter>
         </activity>
+        <!-- The watch app's messages (Session 24). Exported so Google Play services can deliver them; it does so
+             only between apps with the same ID and signature. -->
+        <service
+            android:name=".watch.WatchMessageService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/ridgeline" />
+            </intent-filter>
+        </service>
+        <!-- Start on the watch opens this on the phone: <app ID>://watch/start?t=<one-time token>. -->
+        <activity
+            android:name=".watch.WatchStartActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="watch" android:path="/start" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

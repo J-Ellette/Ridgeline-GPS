@@ -35,12 +35,19 @@ import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+/** What the watch can tell a running recording to do (Session 24). */
+enum class RemoteCommand { PAUSE, RESUME, STOP }
 
 /** What the recorder is doing (Session 18A). */
 sealed interface RecorderState {
@@ -103,7 +110,7 @@ class Recorder @Inject constructor(
 
     private var physical = PhysicalAccumulator(null)
 
-    /** The strap's latest reading and when it came: it goes on the next point if it's fresh. */
+    /** The latest heart rate and when it goes stale: until then it goes on each point. */
     private var lastHeartRate: Pair<Int, Instant>? = null
 
     // --- The UI's side: these start or command the service. ---
@@ -119,6 +126,28 @@ class Recorder @Inject constructor(
     fun resume() = command(RecordingService.ACTION_RESUME)
 
     fun stop() = command(RecordingService.ACTION_STOP)
+
+    private val _remote = MutableSharedFlow<RemoteCommand>(extraBufferCapacity = 8)
+
+    /** For the running [RecordingService]. */
+    internal val remoteCommands: SharedFlow<RemoteCommand> = _remote.asSharedFlow()
+
+    /**
+     * Pause, resume or stop from the watch (Session 24), with the app perhaps not on screen. Handed to the
+     * service already running rather than started through Android, which can refuse a background start and
+     * would then end the recording. Returns whether the recorder got there.
+     */
+    suspend fun remotely(command: RemoteCommand): Boolean {
+        fun done(s: RecorderState) = when (command) {
+            RemoteCommand.PAUSE -> s is RecorderState.Active && s.paused
+            RemoteCommand.RESUME -> s is RecorderState.Active && !s.paused
+            RemoteCommand.STOP -> s is RecorderState.Idle
+        }
+        if (done(_state.value)) return true
+        if (_state.value !is RecorderState.Active) return false
+        _remote.tryEmit(command)
+        return withTimeoutOrNull(REMOTE_TIMEOUT_MS) { _state.first(::done) } != null
+    }
 
     /** A sensor permission was just granted (steps, Session 19B): the service starts using it. */
     fun refreshSensors() {
@@ -234,7 +263,7 @@ class Recorder @Inject constructor(
                 speedMetersPerSecond = fix.speedMetersPerSecond,
                 bearingDegrees = fix.bearingDegrees,
                 segment = segment,
-                heartRate = lastHeartRate?.takeIf { Duration.between(it.second, clock.instant()) <= HEART_RATE_FRESH }?.first,
+                heartRate = lastHeartRate?.takeIf { clock.instant() <= it.second }?.first,
                 // FIT's cadence for walking and running counts strides (each foot once), half the steps.
                 cadence = physical.stats.cadence?.let { (it + 1) / 2 },
             )
@@ -252,12 +281,12 @@ class Recorder @Inject constructor(
         _state.value = active.copy(stats = stats.stats, quality = FixQuality.of(fix.accuracyMeters, 0), segment = segment, physical = physical.stats)
     }
 
-    /** A heart-rate strap's reading (Session 19B). Counted while recording, not while paused. */
-    internal suspend fun onHeartRate(bpm: Int) = lock.withLock {
+    /** A reading from a heart-rate strap (Session 19B) or the watch (Session 24), good for [fresh]. Counted while recording, not while paused. */
+    internal suspend fun onHeartRate(bpm: Int, fresh: Duration = HEART_RATE_FRESH) = lock.withLock {
         val active = _state.value as? RecorderState.Active ?: return@withLock
         if (active.paused) return@withLock
         val now = clock.instant()
-        lastHeartRate = bpm to now
+        lastHeartRate = bpm to now.plus(fresh)
         physical.heartRate(bpm, now.toEpochMilli())
         _state.value = active.copy(physical = physical.stats)
     }
@@ -366,5 +395,9 @@ class Recorder @Inject constructor(
 
         /** A strap reading older than this isn't put on a point (the strap dropped out). */
         val HEART_RATE_FRESH: Duration = Duration.ofSeconds(5)
+
+        /** The watch sends its readings every few seconds, in batches with its screen off. */
+        val WATCH_HEART_RATE_FRESH: Duration = Duration.ofSeconds(15)
+        private const val REMOTE_TIMEOUT_MS = 4_000L
     }
 }

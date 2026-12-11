@@ -1,0 +1,65 @@
+<resources>
+    <string name="app_name">Ridgeline GPS</string>
+    <string name="start">Start hike</string>
+    <string name="starting">Starting…</string>
+    <string name="ready">Your phone does the GPS and the recording.</string>
+    <string name="looking">Looking for your phone…</string>
+    <string name="out_of_reach">Your phone is out of reach. Keep it within Bluetooth range.</string>
+    <string name="no_phone_app">Install Ridgeline GPS on your phone, then open it once.</string>
+    <string name="try_again">Try again</string>
+    <string name="look_at_phone">Look at your phone. If nothing opened, tap its Ridgeline GPS notification.</string>
+    <string name="needs_location">Open Ridgeline GPS on your phone and allow location first.</string>
+    <string name="interrupted">A hike was interrupted. Resume or finish it on your phone first.</string>
+    <string name="no_position">No GPS position yet.</string>
+    <string name="not_recording">No hike is being recorded.</string>
+    <string name="failed">That didn\'t work. Try again.</string>
+    <string name="no_answer">No answer from your phone.</string>
+
+    <string name="moving">Moving</string>
+    <string name="climb">Climb</string>
+    <string name="heart_rate">Heart rate</string>
+    <string name="elevation">Elevation %1$s</string>
+    <string name="paused">Paused</string>
+    <string name="recording">Recording</string>
+    <string name="gps_none">No GPS</string>
+    <string name="gps_poor">Weak GPS</string>
+    <string name="stale">Phone out of reach</string>
+    <string name="none">--</string>
+    <string name="allow_heart_rate">Allow heart rate</string>
+
+    <string name="off_route">Off route</string>
+    <string name="off_by">%1$s from the line</string>
+    <string name="left">%1$s left</string>
+    <string name="left_time">%1$s · %2$s</string>
+    <string name="in_distance">%1$s in %2$s</string>
+    <string name="arrived">You\'re there</string>
+    <string name="way">The way to go: %1$s</string>
+
+    <string name="heading">%1$d° %2$s</string>
+    <string name="heading_magnetic">%1$d°M %2$s</string>
+    <string name="no_compass">No compass reading</string>
+
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Finish hike</string>
+    <string name="stop_question">Finish this hike?</string>
+    <string name="marker">Drop marker</string>
+    <string name="marker_here">Marker here</string>
+    <string name="marker_water_dry">Water dry</string>
+    <string name="marker_car_parked">Car parked</string>
+    <string name="marker_check_on_return">Check on return</string>
+    <string name="marker_note">Note</string>
+    <string name="marker_dropped">Marker dropped</string>
+    <string name="return_to_start">Back to start</string>
+    <string name="returning">Following your track back</string>
+    <string name="stop_following">Stop following</string>
+
+    <string name="channel_hike">Hike</string>
+    <string name="channel_hike_description">Shows while a hike is being recorded</string>
+    <string name="channel_alerts">Off route and turns</string>
+    <string name="channel_alerts_description">When you leave the route, and the next turn</string>
+    <string name="hike_started_title">Hike started</string>
+    <string name="hike_started_text">Tap to see it here and record your heart rate.</string>
+
+    <string name="rationale">Ridgeline GPS reads your heart rate while a hike is recording and sends it straight to your phone, where it\'s saved with the hike. It isn\'t sent to us. It isn\'t medical advice.</string>
+</resources>

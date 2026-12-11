@@ -35,6 +35,9 @@ class TrailMasterApplication : Application(), Configuration.Provider {
     /** Session 23G: photos of deleted hikes are cleared away. */
     @Inject lateinit var hikePhotos: com.jamesellette.trailmaster.core.data.story.HikePhotos
 
+    /** Session 24: the watch app. */
+    @Inject lateinit var watchLink: com.jamesellette.trailmaster.core.integration.watch.WatchLink
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -51,6 +54,7 @@ class TrailMasterApplication : Application(), Configuration.Provider {
         cloudSync.onAppStart()
         photoBackup.onAppStart()
         hazardNotices.start()
+        watchLink.start(this)
         // Session 23G: hikes not yet counted towards trail completion (older ones, imported files), and
         // the photos of hikes deleted since.
         com.jamesellette.trailmaster.core.data.story.TrailProgressWorker.enqueue(this)

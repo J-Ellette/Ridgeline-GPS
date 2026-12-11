@@ -77,6 +77,7 @@ class RecordViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
     strap: HeartRateStrap,
+    watchHeart: com.jamesellette.trailmaster.core.data.sensors.WatchHeart,
     private val follower: RouteFollower,
     private val alerts: NavigationAlerts,
     private val lastPosition: LastPosition,
@@ -242,8 +243,8 @@ class RecordViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** The strap and the settings behind the Physical panel (Session 19B). */
-    val physicalSetup: StateFlow<PhysicalSetup> = combine(strap.state, preferences.preferences) { strapState, prefs ->
-        PhysicalSetup(strap = strapState, strapPaired = prefs.heartRateStrap != null, maxHeartRate = prefs.maxHeartRate, weightSet = prefs.bodyWeightKg != null)
+    val physicalSetup: StateFlow<PhysicalSetup> = combine(strap.state, preferences.preferences, watchHeart.live) { strapState, prefs, watchBpm ->
+        PhysicalSetup(watchBpm = watchBpm, strap = strapState, strapPaired = prefs.heartRateStrap != null, maxHeartRate = prefs.maxHeartRate, weightSet = prefs.bodyWeightKg != null)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PhysicalSetup())
 
     /** Physical activity was allowed mid-hike: start counting steps. */

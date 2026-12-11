@@ -1,6 +1,6 @@
 # Ridgeline GPS Privacy Policy
 
-**Effective date:** December 10, 2026
+**Effective date:** December 11, 2026
 **Contact:** [support@ridgelinegps.com](mailto:support@ridgelinegps.com)
 
 Ridgeline GPS: Outdoors ("Ridgeline GPS", "the app") is a hiking and navigation app. It is built to work offline, and your trail data stays on your device. This policy is also published at [ridgelinegps.com/privacy.html](https://ridgelinegps.com/privacy.html).
@@ -135,6 +135,15 @@ If you pair a Bluetooth heart-rate strap in **Profile → Connected apps**, Ridg
 If you allow **Physical activity**, Ridgeline GPS counts steps with your phone's step counter while you record, and saves the total and your cadence with the hike.
 
 These readings stay on your phone like the rest of your hikes, and are sent to a connected service only as part of a hike you send there.
+
+## The watch app
+
+If you install Ridgeline GPS on a Wear OS watch, the watch shows your hike and works as a remote for your phone. While you hike:
+
+- **The phone sends the watch** your hike's numbers, your coordinates, and the route or track you're following: what's next, how far, and alerts such as "Off route".
+- **The watch sends the phone** what you tap and, if you allow it on the watch, your heart rate. It's measured only while a hike is recording, and the phone saves it with the hike.
+
+These messages go through Google's Wear OS connection between your watch and phone. The app sends them only to a device connected directly to the other, by Bluetooth or the same Wi-Fi. They don't come to us. The watch keeps no record of your hikes or your heart rate.
 
 ## Strava
 

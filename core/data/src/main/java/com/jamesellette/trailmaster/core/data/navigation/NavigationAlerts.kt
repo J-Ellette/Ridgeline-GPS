@@ -21,6 +21,7 @@ import com.jamesellette.trailmaster.core.data.R
 import com.jamesellette.trailmaster.core.data.recording.RecordingService
 import com.jamesellette.trailmaster.core.model.Announcement
 import com.jamesellette.trailmaster.core.model.Compass
+import com.jamesellette.trailmaster.core.model.FollowKind
 import com.jamesellette.trailmaster.core.model.Guidance
 import com.jamesellette.trailmaster.core.model.OffRouteSettings
 import com.jamesellette.trailmaster.core.model.RouteHazard
@@ -32,6 +33,21 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+
+/** One navigation alert or cue, as worded on the phone (Session 24: the watch buzzes for it too). */
+data class NavigationSignal(
+    val kind: Kind,
+    val title: String,
+    val text: String,
+    /** A junction's arrow: 0 ahead, negative to the left. */
+    val turnDegrees: Float?,
+    val vibrate: Boolean,
+) {
+    enum class Kind { OFF_ROUTE, BACK_ON_ROUTE, JUNCTION, SECTION, WAYPOINT }
+}
 
 /**
  * The off-route and back-on-route alerts (Session 20A): a heads-up notification, with its own sound and
@@ -40,6 +56,14 @@ import kotlin.math.roundToInt
  */
 @Singleton
 class NavigationAlerts @Inject constructor(@ApplicationContext private val context: Context) {
+    private val _signals = MutableSharedFlow<NavigationSignal>(extraBufferCapacity = 16)
+
+    /** Each alert and cue as it's given, for the watch (Session 24). */
+    val signals: SharedFlow<NavigationSignal> = _signals.asSharedFlow()
+
+    /** The watch app is showing these itself: don't have Android copy the notifications to it as well. */
+    @Volatile var onWatch: Boolean = false
+
     private val notifications get() = context.getSystemService(NotificationManager::class.java)
 
     fun offRoute(g: Guidance, settings: OffRouteSettings, units: UnitSystem) {
@@ -47,18 +71,26 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
         val off = formatter.distance(g.offMeters).toString()
         val bearing = g.bearingDegrees
         val text = if (bearing != null) {
-            context.getString(R.string.nav_off_route_body, off, g.target.name, "${bearing.roundToInt() % 360}° ${Compass.point(bearing)}")
+            context.getString(R.string.nav_off_route_body, off, lineName(g), "${bearing.roundToInt() % 360}° ${Compass.point(bearing)}")
         } else {
-            context.getString(R.string.nav_off_route_body_plain, off, g.target.name)
+            context.getString(R.string.nav_off_route_body_plain, off, lineName(g))
         }
         post(context.getString(R.string.nav_off_route_title), text, timeoutMillis = null)
+        _signals.tryEmit(NavigationSignal(NavigationSignal.Kind.OFF_ROUTE, context.getString(R.string.nav_off_route_title), text, null, settings.vibrate))
         signal(settings, OFF_ROUTE_PATTERN)
     }
 
     fun backOnRoute(g: Guidance, settings: OffRouteSettings) {
-        post(context.getString(R.string.nav_back_on_route_title), context.getString(R.string.nav_back_on_route_body, g.target.name), timeoutMillis = BACK_ON_SHOWN_MILLIS)
+        val title = context.getString(R.string.nav_back_on_route_title)
+        val text = context.getString(R.string.nav_back_on_route_body, lineName(g))
+        post(title, text, timeoutMillis = BACK_ON_SHOWN_MILLIS)
+        _signals.tryEmit(NavigationSignal(NavigationSignal.Kind.BACK_ON_ROUTE, title, text, null, settings.vibrate))
         signal(settings, BACK_ON_PATTERN)
     }
+
+    /** Going back, the target is named for where it ends ("the start"), but it's the track the hiker has left. */
+    private fun lineName(g: Guidance): String =
+        if (g.target.kind == FollowKind.RETURN) context.getString(R.string.nav_your_track) else g.target.name
 
     fun clear() {
         notifications?.cancel(NOTIFICATION_ID)
@@ -70,6 +102,18 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
      * when the battery-saving screen wakes it) and, if vibration is on, a short double tap.
      */
     fun cue(a: Announcement, units: UnitSystem, settings: OffRouteSettings) {
+        val title = when (a) {
+            is Announcement.Junction -> context.getString(if (a.cue.turn.fork) R.string.nav_cue_title_fork else R.string.nav_cue_title_junction)
+            is Announcement.Section -> context.getString(R.string.nav_section_title)
+            is Announcement.Waypoint -> context.getString(R.string.nav_waypoint_title)
+        }
+        val text = words(a, UnitFormatter(units), spoken = false)
+        val kind = when (a) {
+            is Announcement.Junction -> NavigationSignal.Kind.JUNCTION
+            is Announcement.Section -> NavigationSignal.Kind.SECTION
+            is Announcement.Waypoint -> NavigationSignal.Kind.WAYPOINT
+        }
+        _signals.tryEmit(NavigationSignal(kind, title, text, (a as? Announcement.Junction)?.cue?.turn?.degrees, settings.vibrate))
         val nm = notifications ?: return
         if (nm.getNotificationChannel(CUE_CHANNEL) == null) {
             nm.createNotificationChannel(
@@ -80,14 +124,8 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
                 },
             )
         }
-        val title = when (a) {
-            is Announcement.Junction -> context.getString(if (a.cue.turn.fork) R.string.nav_cue_title_fork else R.string.nav_cue_title_junction)
-            is Announcement.Section -> context.getString(R.string.nav_section_title)
-            is Announcement.Waypoint -> context.getString(R.string.nav_waypoint_title)
-        }
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply { putExtra(RecordingService.EXTRA_OPEN_RECORD, true) }
         val tap = PendingIntent.getActivity(context, 2, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val text = words(a, UnitFormatter(units), spoken = false)
         val builder = NotificationCompat.Builder(context, CUE_CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_directions)
             .setContentTitle(title)
@@ -96,6 +134,7 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(tap)
             .setAutoCancel(true)
+            .setLocalOnly(onWatch)
             .setTimeoutAfter(CUE_SHOWN_MILLIS)
         runCatching { nm.notify(CUE_NOTIFICATION_ID, builder.build()) }
         if (settings.vibrate) vibrate(CUE_PATTERN)
@@ -194,6 +233,7 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
             .setContentIntent(tap)
             .setAutoCancel(true)
+            .setLocalOnly(onWatch)
         timeoutMillis?.let { builder.setTimeoutAfter(it) }
         runCatching { nm.notify(NOTIFICATION_ID, builder.build()) }
     }

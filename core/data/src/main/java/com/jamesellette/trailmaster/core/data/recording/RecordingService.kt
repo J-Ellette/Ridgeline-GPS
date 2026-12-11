@@ -9,6 +9,7 @@ package com.jamesellette.trailmaster.core.data.recording
 import com.jamesellette.trailmaster.core.data.R
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.data.sensors.HeartRateStrap
+import com.jamesellette.trailmaster.core.data.sensors.WatchHeart
 import com.jamesellette.trailmaster.core.data.navigation.RouteFollower
 import com.jamesellette.trailmaster.core.model.Announcer
 import com.jamesellette.trailmaster.core.model.UnitFormatter
@@ -36,6 +37,7 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.jamesellette.trailmaster.core.model.Fix
@@ -68,6 +70,7 @@ class RecordingService : Service() {
     @Inject lateinit var recorder: Recorder
     @Inject lateinit var preferences: UserPreferencesRepository
     @Inject lateinit var strap: HeartRateStrap
+    @Inject lateinit var watchHeart: WatchHeart
     @Inject lateinit var follower: RouteFollower
     @Inject lateinit var alerts: com.jamesellette.trailmaster.core.data.navigation.NavigationAlerts
 
@@ -125,22 +128,9 @@ class RecordingService : Service() {
                     startListening()
                 }
             }
-            ACTION_PAUSE -> scope.launch {
-                recorder.pauseRecording()
-                stopListening()
-            }
-            ACTION_RESUME -> scope.launch {
-                recorder.resumeRecording()
-                startListening()
-            }
-            ACTION_STOP -> scope.launch {
-                stopListening()
-                strap.release(STRAP_HOLDER)
-                recorder.finish()
-                RecordingControls.refresh(this@RecordingService, RecorderState.Idle, units)
-                ServiceCompat.stopForeground(this@RecordingService, ServiceCompat.STOP_FOREGROUND_REMOVE)
-                stopSelf()
-            }
+            ACTION_PAUSE -> scope.launch { pauseNow() }
+            ACTION_RESUME -> scope.launch { resumeNow() }
+            ACTION_STOP -> scope.launch { stopNow() }
             ACTION_SENSORS -> if (listening && mayCountSteps()) {
                 // Physical activity was just allowed: count steps from now on.
                 sensorManager?.unregisterListener(stepListener)
@@ -159,6 +149,25 @@ class RecordingService : Service() {
         }
         if (watchdog == null) watchdog = scope.launch { watch() }
         return START_STICKY
+    }
+
+    private suspend fun pauseNow() {
+        recorder.pauseRecording()
+        stopListening()
+    }
+
+    private suspend fun resumeNow() {
+        recorder.resumeRecording()
+        startListening()
+    }
+
+    private suspend fun stopNow() {
+        stopListening()
+        strap.release(STRAP_HOLDER)
+        recorder.finish()
+        RecordingControls.refresh(this, RecorderState.Idle, units)
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     @SuppressLint("MissingPermission") // started only once location is granted (RecordScreen)
@@ -205,7 +214,28 @@ class RecordingService : Service() {
         scope.launch {
             preferences.preferences.collectLatest { units = it.unitSystem }
         }
-        scope.launch { strap.readings.collect { recorder.onHeartRate(it.bpm) } }
+        var strapAt = 0L
+        scope.launch {
+            strap.readings.collect {
+                strapAt = SystemClock.elapsedRealtime()
+                recorder.onHeartRate(it.bpm)
+            }
+        }
+        // The watch's heart rate (Session 24). A strap is more accurate, so while one is sending it wins.
+        scope.launch {
+            watchHeart.readings.collect {
+                if (strapAt == 0L || SystemClock.elapsedRealtime() - strapAt > STRAP_FIRST_MS) recorder.onHeartRate(it.bpm, Recorder.WATCH_HEART_RATE_FRESH)
+            }
+        }
+        scope.launch {
+            recorder.remoteCommands.collect { command ->
+                when (command) {
+                    RemoteCommand.PAUSE -> pauseNow()
+                    RemoteCommand.RESUME -> resumeNow()
+                    RemoteCommand.STOP -> stopNow()
+                }
+            }
+        }
         // Follow mode (Session 20A): each position checks progress and off-route, with the screen off too.
         scope.launch { recorder.state.collect { state -> (state as? RecorderState.Active)?.let { follower.onRecorder(it) } } }
         scope.launch {
@@ -302,6 +332,9 @@ class RecordingService : Service() {
         const val CHANNEL = "recording"
         const val NOTIFICATION_ID = 4200
         private const val TICK_MS = 5_000L
+
+        /** The watch's heart rate is used once the strap has been silent this long. */
+        private const val STRAP_FIRST_MS = 10_000L
         private const val STRAP_HOLDER = "recording"
         private val R_STARTING = com.jamesellette.trailmaster.core.data.R.string.recording_starting
     }

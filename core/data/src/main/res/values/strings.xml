@@ -21,6 +21,7 @@
     <string name="nav_off_route_body_plain">%1$s from %2$s.</string>
     <string name="nav_back_on_route_title">Back on route</string>
     <string name="nav_back_on_route_body">Following %1$s again.</string>
+    <string name="nav_your_track">your track</string>
     <string name="nav_summary_left">%1$s left</string>
     <string name="nav_summary_off">%1$s off route</string>
     <!-- "Keep left in 200 ft", after the distance left in the recording notification. -->
