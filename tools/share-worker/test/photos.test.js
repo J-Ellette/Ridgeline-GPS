@@ -157,7 +157,7 @@ test("the hourly purge deletes the files whose row is gone", async () => {
   assert.equal(await purgePhotos(env({ REPORTS_KEY: undefined }), fetchImpl), 0);
 });
 
-test("the cron runs both purges, and one failing doesn't stop the other", async () => {
+test("the cron runs every purge, and one failing doesn't stop the other", async () => {
   const waits = [];
   const e = env({ REPORTS: undefined });
   const original = globalThis.fetch;
@@ -166,7 +166,7 @@ test("the cron runs both purges, and one failing doesn't stop the other", async 
     await worker.scheduled({}, e, { waitUntil: (p) => waits.push(p) });
     const results = await Promise.all(waits);
     assert.equal(results.length, 1);
-    assert.deepEqual(results[0].map((r) => r.status), ["fulfilled", "fulfilled"]);
+    assert.deepEqual(results[0].map((r) => r.status), ["fulfilled", "fulfilled", "fulfilled"]);
   } finally {
     globalThis.fetch = original;
   }

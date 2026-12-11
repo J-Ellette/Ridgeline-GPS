@@ -47,12 +47,13 @@ Ridgeline Pro is an optional paid membership that adds features to the free serv
 
 ## 5. Things you share with us
 
-Some features let you send us content: hazard reports, water reports, trail name suggestions, photos, trip reports, profile details and forum posts ("your content").
+Some features let you send us content: hazard reports, water reports, trail name suggestions, photos, trip reports, profile details, and posts and replies on the community board ("your content").
 
 - **You keep ownership** of your content.
 - **You give us permission to use it for the service.** You grant us a worldwide, non-exclusive, royalty-free licence to store, copy, resize, remove metadata from, display and share your content as needed to run, improve and promote the service. Trail names and corrections you suggest may be added to our trail data, which we may publish under open-data licences such as the Open Database License; for those you also grant us the right to do that, and that permission continues after you delete your account.
 - **What you share must be honest and yours to share.** Don't post anything false, anything you don't have the right to share, anyone else's personal information, or anything illegal, hateful, harassing or sexual.
-- **We may remove content** that breaks these terms or that we reasonably believe is wrong or harmful, and may limit how much you can post.
+- **The community board and public profiles are public.** Anyone can read them. Other members' posts are their own views, not ours; only replies marked as Ridgeline GPS come from us. Ideas you post may be used in our apps without payment or credit.
+- **We may remove content** that breaks these terms or that we reasonably believe is wrong or harmful, limit how much you can post, and stop an account from posting. Content that several members report is hidden until we look at it.
 
 ## 6. Using the service fairly
 
@@ -126,4 +127,5 @@ For the lawyer:
 3. Google Play needs the subscription details (price, period, renewal, how to cancel, trial terms) on the purchase screen as well; that's built with Play Billing in Session 27.
 4. Section 1 is the source for the app's first-run safety disclaimer (Session 27): the disclaimer is a short summary of it with a link to the full terms, so the two always agree.
 5. Keeping Pro data for a year after Pro ends (section 4) also goes in the privacy policy when photo backup and the web profile are built (Sessions W3 and W4).
-6. Pro and Pro Plus (owner, Dec 9): Pro covers one app, Pro Plus every app. Still to decide: whether Pro Plus, especially lifetime Pro Plus, includes apps added later (Fishing, Hunting). Section 4 says "every Ridgeline GPS app", which reads as yes; change it if that's not the intent.
+6. The community board (Session W5A): check section 5's lines on public content, removal and ideas used without payment, and whether posts by 13 to 17 year olds need anything more. Messages between members (Session W5B) will add their own terms, with a minimum age of 18.
+7. Pro and Pro Plus (owner, Dec 9): Pro covers one app, Pro Plus every app. Still to decide: whether Pro Plus, especially lifetime Pro Plus, includes apps added later (Fishing, Hunting). Section 4 says "every Ridgeline GPS app", which reads as yes; change it if that's not the intent.

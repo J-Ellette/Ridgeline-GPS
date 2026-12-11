@@ -1,12 +1,15 @@
 // Sends the queued emails to trusted contacts through Resend. Called every 5 minutes by pg_cron (see
 // migrations/20261206000100_alert_timers.sql); deployed with --no-verify-jwt, since all it can do is send
 // what the database has already queued. It also removes photos of deleted hazard reports (Session 23), and
-// emails support when someone reports a problem with a trip report page (Session W2).
+// emails support when someone reports a problem with a trip report page (Session W2), and sends the community board's
+// emails (Session W5A): what's new to support, and replies to members who asked. Overdue alerts always go first; the
+// database keeps the board's to a small part of Resend's daily allowance.
 //
 // Secrets (set by the owner with `supabase secrets set`): RESEND_API_KEY, and optionally ALERT_FROM and SUPPORT_EMAIL.
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 import { alertEmail } from "../_shared/alert_email.mjs";
+import { noticeEmail, supportEmail } from "../_shared/community_email.mjs";
 import { flagEmail } from "../_shared/flag_email.mjs";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -91,6 +94,44 @@ async function sendFlags(): Promise<number> {
   return sent;
 }
 
+/** A plain email. [key] makes a retry of the same one, after a lost reply, send nothing twice. */
+async function sendPlain(to: string, email: { subject: string; text: string }, key: string): Promise<void> {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify({ from: FROM, to: [to], reply_to: SUPPORT, subject: email.subject, text: email.text }),
+  });
+  if (!response.ok) throw new Error(`Resend: HTTP ${response.status} ${await response.text()}`);
+}
+
+/** Session W5A: the board's emails. What fails is claimed for two minutes, then tried again on a later run. */
+async function sendCommunity(): Promise<number> {
+  let sent = 0;
+  const news = (await rpc("claim_community_support", { max_items: 50 })) as { posts: { id: number }[]; reports: { id: number }[] } | null;
+  if (news) {
+    const posts = news.posts.map((p) => p.id);
+    const reports = news.reports.map((r) => r.id);
+    try {
+      await sendPlain(SUPPORT, supportEmail(news), `ridgeline-board-p${posts.at(-1) ?? 0}-${posts.length}-r${reports.at(-1) ?? 0}-${reports.length}`);
+      await rpc("done_community_support", { posts, reports });
+      sent++;
+    } catch (error) {
+      console.error("Community email to support:", error);
+    }
+  }
+  const notices = (await rpc("claim_community_notices", { max_emails: 10 })) as { ids: number[]; email: string; post_id: number }[];
+  for (const notice of notices) {
+    try {
+      await sendPlain(notice.email, noticeEmail(notice), `ridgeline-notice-${notice.ids.at(-1)}-${notice.ids.length}`);
+      await rpc("done_community_notices", { ids: notice.ids });
+      sent++;
+    } catch (error) {
+      console.error(`Reply email for post ${notice.post_id}:`, error);
+    }
+  }
+  return sent;
+}
+
 Deno.serve(async () => {
   await emptyTrash().catch((error) => console.error("Emptying the storage trash:", error));
   if (!RESEND_API_KEY) return new Response("RESEND_API_KEY is not set", { status: 500 });
@@ -112,5 +153,9 @@ Deno.serve(async () => {
     console.error("Flag emails:", error);
     return 0;
   });
-  return Response.json({ sent, failed, flags });
+  const community = await sendCommunity().catch((error) => {
+    console.error("Community emails:", error);
+    return 0;
+  });
+  return Response.json({ sent, failed, flags, community });
 });

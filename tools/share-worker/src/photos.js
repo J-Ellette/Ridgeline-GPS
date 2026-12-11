@@ -40,12 +40,12 @@ export function imageType(bytes) {
   return null;
 }
 
-function bearer(request) {
+export function bearer(request) {
   const auth = request.headers.get("Authorization") ?? "";
   return /^Bearer ([A-Za-z0-9._-]{20,4096})$/.exec(auth)?.[1] ?? null;
 }
 
-async function rpc(env, fetchImpl, name, args, token) {
+export async function rpc(env, fetchImpl, name, args, token) {
   return fetchImpl(`${env.SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: {

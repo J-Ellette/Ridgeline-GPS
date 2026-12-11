@@ -74,6 +74,20 @@ a.row-link:hover { background: #23272c; color: #fff; }
 .timeline button { font: inherit; text-align: left; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; overflow-wrap: anywhere; }
 .timeline button:hover { color: var(--amber); text-decoration: underline; }
 
+/* Forms: the profile's, and the community board's (Session W5A). */
+.away { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.away:focus-visible + .btn { outline: 3px solid var(--amber); outline-offset: 3px; }
+.status-line { min-height: 1.6em; margin: 8px 0; color: var(--amber); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.account form > label, .account form div > label:not(.btn), dialog label { display: block; font-weight: 600; margin: 14px 0 6px; }
+.account :is(input[type="text"], input[type="search"], textarea, select), dialog :is(textarea, select) { font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid #3a3f46; border-radius: 8px; padding: 10px 12px; }
+.account form :is(input[type="text"], textarea), dialog :is(textarea, select) { width: 100%; resize: vertical; }
+.account form > .btn { margin-top: 14px; }
+.account fieldset { border: 0; margin: 0; padding: 0; }
+.account legend { font-weight: 600; padding: 0; margin: 14px 0 4px; }
+.account .check { display: flex; gap: 8px; align-items: center; min-height: 40px; font-weight: 400; margin: 0; }
+.stat-picks { display: flex; flex-wrap: wrap; gap: 0 22px; }
+
 @media (max-width: 600px) {
   .stats { grid-template-columns: repeat(2, 1fr); }
   .top-row .brand { font-size: 14px; gap: 6px; }

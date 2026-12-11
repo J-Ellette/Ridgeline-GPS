@@ -19,8 +19,10 @@ What's here:
 | `migrations/20261210000100_photo_backups.sql` | Session W3: Pro photo backup (own rows only; `reserve_photo_backup` checks Pro, that the hike is synced and the 10 GB cap), tombstones so a deletion reaches the other phones, photos following their hike's deletion, the queue of files the share Worker removes, and a daily purge a year after Pro ends |
 | `migrations/20261209000100_trip_reports.sql` | Session W2: Pro trip report pages (own rows only; `create_trip_report` checks Pro and limits 20 a day, 500 in all), problem flags (3 hide a page, each emailed to support), and the queue of deleted pages whose files the share Worker removes |
 | `migrations/20261210000200_web_account.sql` | Session W4: what the website's account page reads (`web_account`, and a short `summary` of each hike and route), the Free sync limit (the first 100 hikes and 100 routes saved; `sync_allowance` tells the app), and a daily purge of what's past it a year after Pro ends |
-| `tests/` | The W3 and W4 rules run against a real Postgres in memory: `npm install` once, then `npm test` |
+| `migrations/20261210000300_community.sql` | Session W5A: public profiles (opt-in, chosen totals) and the community board: posts, replies, votes, photos, reports (3 hide one), blocks, the owner's tools, daily limits and the board's emails. All through functions, which never return an account's id or email |
+| `tests/` | The W3, W4 and W5A rules run against a real Postgres in memory: `npm install` once, then `npm test` |
 | `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs; also called by the web page at `share.ridgelinegps.com/delete-account` |
+| `functions/member-picture` | Session W5A: a public profile's picture, read from the private `avatars` bucket; asked by the share Worker |
 | `functions/_shared/alert_email.mjs` | The email text; tested with `node --test supabase/functions/_shared` |
 
 **Secrets never go in this repo or to Claude.** The service-role key, database password, Google client
@@ -296,6 +298,43 @@ the app and the page both call functions the migration adds.
    the web page needs (places passed, the forecast, a simple line for Your map).
 
 The Free limit is `public.sync_free_limit()` (100 of each); change it there.
+
+## Session W5A update (public profiles and the community board)
+
+ridgelinegps.com/community, and public profiles at ridgelinegps.com/u/<id>. No new keys or buckets: photos go in the
+`ridgeline-reports` bucket under `board/`, with the Worker key from W2. In this order, from the repo root:
+
+1. **Schema:** `npx supabase db push --remote` (adds `migrations/20261210000300_community.sql`, including a daily
+   pg_cron job, `ridgeline-purge-community`).
+2. **You as staff** (SQL editor), so what you post shows as "Ridgeline GPS" and you see the tools. Put the address of
+   the account you sign in with in place of you@example.com; it can't have a public profile while it's staff:
+
+   ```sql
+   insert into public.community_members (user_id, staff)
+   select id, true from auth.users where email = 'you@example.com'
+   on conflict (user_id) do update set staff = true;
+   ```
+
+3. **Functions:**
+
+   ```sh
+   npx supabase functions deploy member-picture --no-verify-jwt --use-api
+   npx supabase functions deploy send-alerts --no-verify-jwt --use-api
+   npx supabase functions deploy delete-account --no-verify-jwt --use-api
+   ```
+
+4. **The share Worker:** in `tools/share-worker`, `npx wrangler deploy`.
+5. **The website:** in `website`, `npm run build` and `npx wrangler deploy`.
+6. **The app:** install the new build: Settings → Help → Send feedback.
+
+**Looking after the board:** signed in as staff, each post and reply has "Manage" (hide, lock, merge, status, ban), and
+ridgelinegps.com/community/reports lists what's been reported and who is banned. "Show it again" settles the reports so
+far: the same people can't hide it again.
+
+**Emails** go out with the overdue alerts, after them: new posts and reports to support@ridgelinegps.com (or
+`SUPPORT_EMAIL`), at most one email an hour, and replies to members who asked. All of Resend's emails share one daily
+allowance (100 on its free plan), including sign-in codes and overdue alerts, so members' reply emails stop at 40 a day;
+change that in `public.community_daily_emails()`.
 
 ## Checking it works
 

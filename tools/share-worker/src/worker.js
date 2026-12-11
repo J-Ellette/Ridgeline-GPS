@@ -23,14 +23,18 @@
  *   PUT /api/photos/<uid>, GET /api/photos/<uid>
  *                                  photo backup (Session W3, Pro; photos.js): the owner's original photos, sent
  *                                  and fetched with their own token; the same cron deletes deleted ones' files
+ *   PUT, GET /api/board/photos/<uuid>, GET /api/members/<id>/picture
+ *                                  the community board's photos and profile pictures (Session W5A; board.js), for
+ *                                  ridgelinegps.com; the same cron deletes deleted ones' files
  *   /static/*                      MapLibre, fonts, share.js and share.css (Workers static assets)
  *
  * Configuration: SUPABASE_URL and SUPABASE_KEY (the project's publishable key; public) and the MAPS R2
  * binding; for trip reports (Session W2), the REPORTS R2 binding and the REPORTS_KEY secret; for photo
- * backup (Session W3), the PHOTOS R2 binding. Apart from Pro trip reports and backed-up photos, it stores
- * nothing, and it logs no tokens: the link is the only secret, and it's kept out of logs and Referer headers.
+ * backup (Session W3), the PHOTOS R2 binding. Apart from Pro trip reports, backed-up photos and the board's
+ * photos, it stores nothing, and it logs no tokens: the link is the only secret, and it's kept out of logs and Referer headers.
  */
 
+import { boardPhoto, memberPicture, purgeBoardPhotos, storeBoardPhoto, validMemberId } from "./board.js";
 import { deletionHeaders, deletionPageHtml } from "./deletion.js";
 import { assetLinks, linePageHtml, validTrailId } from "./line.js";
 import { npsAlerts } from "./nps.js";
@@ -67,9 +71,9 @@ export default {
     }
   },
 
-  // Session W2: the files of deleted trip reports go within the hour; Session W3: deleted photos' too.
+  // Session W2: the files of deleted trip reports go within the hour; Session W3: deleted photos' too; Session W5A: the board's.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(Promise.allSettled([purgeReports(env, fetch), purgePhotos(env, fetch)]));
+    ctx.waitUntil(Promise.allSettled([purgeReports(env, fetch), purgePhotos(env, fetch), purgeBoardPhotos(env, fetch)]));
   },
 };
 
@@ -89,6 +93,23 @@ export async function route(request, env, ctx, fetchImpl = fetch) {
       return result instanceof Response ? result : json(result[1], result[0]);
     }
     return text("Not found", 404);
+  }
+
+  // Session W5A: the community board's photos, and public profiles' pictures.
+  if (path[0] === "api" && path[1] === "board" && path[2] === "photos" && path.length === 4 && validPhotoUid(path[3])) {
+    if (request.method === "PUT") {
+      const [status, body] = await storeBoardPhoto(request, env, fetchImpl, path[3]);
+      return json(body, status);
+    }
+    if (request.method === "GET" || request.method === "HEAD") {
+      const result = await boardPhoto(request, env, fetchImpl, path[3]);
+      return result instanceof Response ? result : json(result[1], result[0]);
+    }
+    return text("Not found", 404);
+  }
+  if (path[0] === "api" && path[1] === "members" && path[3] === "picture" && path.length === 4 && validMemberId(path[2]) && request.method === "GET") {
+    const result = await memberPicture(env, fetchImpl, path[2]);
+    return result instanceof Response ? result : json(result[1], result[0]);
   }
 
   // Session W2: the app stores a trip report; anyone may report a problem with one.

@@ -7,15 +7,17 @@ The Ridgeline GPS product site (Session W1): Ridgeline GPS: Outdoors, Pro, the a
 - `public/terms.html`: built the same way from `docs/terms-of-service.md`, but only once its "DRAFT, not in effect" notice is removed after a lawyer's review. Until then the build leaves it out (and deletes an old copy), so a draft can't go live.
 - `public/_headers`: security headers (no inline scripts or styles allowed) and image caching.
 - `public/img/`: web sizes of the icons and the social preview image, made from `Icon/`.
-- `public/account.html`, `account.css`, `account-js/`: your account (W4). `session.js` signs in with Supabase (an email code, or Google), `data.js` reads what the app synced, `app.js` draws the pages. Read-only, and only the signed-in member's own rows: row-level security on the server decides. Its timeline follows the app's `HikeTimeline`, so change both together.
+- `public/account.html`, `account.css`, `account-js/`: your account (W4). `session.js` signs in with Supabase (an email code, or Google), `data.js` reads what the app synced, `app.js` draws the pages. Only the signed-in member's own rows: row-level security on the server decides. Its timeline follows the app's `HikeTimeline`, so change both together.
+  `profile.js` is the one page that changes something (W5A): name, bio and picture (the app's own), the public profile and reply emails.
+- `public/community.html`, `community.css`, `community-js/`: the community board and public profiles (W5A), at `/community`, `/community/<number>`, `/community/new`, `/community/reports` (ours), `/community/stop` (from an email) and `/u/<id>`: one page, which `src/worker.js` serves for all of them. Signing in happens on `/account?next=…`. The rules are in the database (`supabase/migrations/20261210000300_community.sql`).
 - `public/static/`: **built, not in the repo.** MapLibre and the fonts from the app, and the map style from `tools/share-worker`, copied by `npm run build`.
-- `src/worker.js`: the `www.` redirect, the account page's own security headers, and `/tiles/`, `/api/map` and `/api/photos/` handed to the share Worker through the `SHARE` binding. Everything else is a file.
+- `src/worker.js`: the `www.` redirect, the account page's own security headers, and `/tiles/`, `/api/map`, `/api/photos/`, `/api/board/photos/` and `/api/members/` handed to the share Worker through the `SHARE` binding. Everything else is a file.
 
 ## Check it
 
 ```sh
 npm run build   # privacy.html from docs/privacy-policy.md, and public/static for the account page's map
-npm test        # the Worker, the policy conversion, signing in, and reading synced data
+npm test        # the Worker, the policy conversion, signing in, reading synced data, and the community board
 ```
 
 To look at it locally, serve `public/` (for example `python -m http.server --directory public`) and open http://localhost:8000. `npx wrangler dev` runs it as it runs on Cloudflare, headers and redirect included.

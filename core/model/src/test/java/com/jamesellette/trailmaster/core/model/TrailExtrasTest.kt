@@ -16,6 +16,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TrailExtrasTest {
+    @Test
+    fun `feedback opens a new post with the version filled in`() {
+        assertEquals("https://ridgelinegps.com/community/new?version=Outdoors%201.0", ShareLinks.feedback("1.0"))
+        assertEquals("https://ridgelinegps.com/community/new?version=Outdoors", ShareLinks.feedback(""))
+    }
+
     private val now = Instant.parse("2026-12-08T18:00:00Z")
     private val spring = Poi("n1", "Cold Spring", PoiCategory.SPRING, GeoPoint(35.0, -83.0), updatedAt = now)
     private val tap = Poi("n2", "", PoiCategory.DRINKING_WATER, GeoPoint(35.01, -83.0), updatedAt = now)

@@ -44,16 +44,29 @@ If you sign in and turn on "Keep my things on my account" in Settings → Backup
 
 At [ridgelinegps.com/account](https://ridgelinegps.com/account) you can sign in with the same account, with a code sent to your email or with Google, and see what your phone has synced: your profile, totals and Done trails, and with Pro your hikes with their maps, timelines and backed-up photos, your routes, lists, and every hike on one map.
 
-- **Who can see it:** only you, signed in. There are no public profiles.
-- **Nothing new is collected:** the page reads what's already with your account, and can't change it. Map pictures are sent by our own server, so no map company learns where your hikes are.
+- **Who can see it:** only you, signed in. Others see a profile of yours only if you turn on a public one (below).
+- **Nothing new is collected:** the page reads what's already with your account. All you can change there is your profile and its settings. Map pictures are sent by our own server, so no map company learns where your hikes are.
 - **In your browser:** your sign-in is kept until you close the tab, or until you sign out if you tick "Keep me signed in on this computer". Your choice of miles or kilometers is kept too. The page sets no advertising or tracking cookies.
+
+## Public profiles and the community board
+
+The [community board](https://ridgelinegps.com/community) is where people share ideas, bug reports and questions about our apps. **What you post there is public**: anyone can read it without an account, and search engines can list it. You sign in to post, vote, reply or report.
+
+- **What we keep:** your posts and replies (with the app version, if you leave it in), your votes, up to 4 photos on each post or reply, the problems you report and the members you block, with your account.
+- **What others see:** your display name with what you post, and how many votes a post has, but not who voted. Never your email address. Nothing on the board links you to hazard or water reports you've sent.
+- **Photos** are sent as new, smaller images, and our server removes their location and camera details again.
+- **Public profile:** off until you turn it on in your profile at ridgelinegps.com/account. Anyone can then see your name, picture, bio, your latest posts, and the totals you pick (hikes, distance, climb, moving time, trails done). It never shows your hikes, trails or where you've been. Turning it off takes it down at once, except that a copy of the picture can stay in a browser or our cache for a few minutes.
+- **Reporting and blocking:** we see who reported something and why; the person reported isn't told. Three reports hide a post or reply until we've looked at it. Blocking someone hides what they post from you, and they aren't told.
+- **Emails:** we're emailed about new posts and reports, with what was written. You get emails about replies to your posts only if you turn them on, and each one has a link that stops them. They're sent through Resend, our email provider.
+- **How long it's kept:** until you delete it or your account. Deleting a post also deletes the replies to it. Deleted photos leave our storage within the hour. We keep a count of what you posted, voted on and reported in the last day or two, to limit spam.
+- **Where it's kept:** with Supabase, and the photos in Cloudflare's storage (R2), both in the United States.
 
 ## Photo backup (Pro)
 
 If you have Pro, sync is on, and you turn on "Back up my hike photos" in Settings → Backup and sync, the photos of your finished hikes are copied to our server with your account and brought to every phone you sign in to. Photo backup is off until you turn it on, and it uses Wi-Fi only unless you allow mobile data.
 
 - **What's kept:** each photo's original file as it is on your phone, including the details your camera put in it (such as when and where it was taken), and where it sits on the hike's track. Up to 10 GB for each account.
-- **Who can see them:** only your account. We don't look at them, share them, sell them or use them for advertising. They're never public, unless you put one on a trip report page.
+- **Who can see them:** only your account. We don't look at them, share them, sell them or use them for advertising. They're never public, unless you put one on a trip report page or the community board.
 - **Deletions:** a photo you delete on one phone is deleted from your account, and we keep a short marker (a random ID, not the photo) for 400 days so your other phones delete it too. Deleting a hike deletes its photos.
 - **How long it's kept:** until you delete the photo or its hike, use "Delete my backed-up photos from my account", or delete your account. If your Pro ends, your backed-up photos are kept for a year (so they come back if you get Pro again) and then deleted; the photos on your phones aren't touched. A photo's file leaves our storage within the hour of being deleted.
 - **Where it's kept:** the photos in Cloudflare's storage (R2), and the list of them with Supabase, both in the United States.
@@ -127,7 +140,7 @@ What Strava does with your hikes is covered by [Strava's privacy policy](https:/
 These are optional. The app offers to sign you in when you first open it, but everything except trip plans works without an account. Nothing here is collected unless you sign in.
 
 - **Your account:** you sign in with a code sent to your email address, or with Google. We keep your email address (and, with Google, the name on your Google account as Google sends it) to sign you in. We don't use it for marketing and don't share it.
-- **Your profile:** a display name, a short bio and a profile picture, each optional. They're stored on our server with your account and only you see them. The picture is resized on your phone to a small square and sent as a new image, so the photo's location and camera details aren't included. It's kept in private storage that only your account can read.
+- **Your profile:** a display name, a short bio and a profile picture, each optional. They're stored on our server with your account, and only you see them unless you turn on a public profile. Your name also shows with what you post on the community board (above). The picture is resized on your phone to a small square and sent as a new image, so the photo's location and camera details aren't included. It's kept in private storage that only your account can read; a public profile shows a copy.
 - **Your plan level:** whether your account has Pro, and until when, so the app and server know which features you have.
 - **Body stats:** your birth year, sex, height, weight and maximum heart rate are kept on your phone, for calorie and heart-rate estimates. They're sent to our server only if you turn on "Back up my body stats to my account", so a new phone gets them when you sign in. Turning it off deletes the server's copy at once.
 - **Trail name suggestions:** if you use "Suggest a name" or "Suggest a name change" on a trail, we keep the name you send, where you saw it, any link and note you add, and an optional photo of the sign, with your account, so we can check it. The photo is made into a new image on your phone, without its location or camera details, and kept in private storage that only your account and our review can read. Names we accept become part of Ridgeline GPS's trail data, without your name or account. Your suggestions are deleted with your account.
@@ -146,7 +159,7 @@ These are optional. The app offers to sign you in when you first open it, but ev
 - **How long it's kept:** a plan, its positions and its emails are deleted 7 days after the plan's return time. A cancelled plan's link stops working at once and is deleted on the same schedule.
 - **Where it's kept:** with Supabase, our database and sign-in provider, in the United States. The shared page is served by Cloudflare (share.ridgelinegps.com) and stores nothing.
 - **Signing out** removes your profile from your phone; it stays with your account. Your body stats stay on your phone.
-- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages and their photos, backed-up hike photos, plans and positions from our server immediately (the photo files within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
+- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages and their photos, community board posts, replies, votes and photos (with the replies others made to your posts), backed-up hike photos, plans and positions from our server immediately (the photo files within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
 - **Ridgeline GPS isn't a rescue service.** An alert reaches help only if your contact reads their email and acts on it.
 
 ## Park alerts and shared links

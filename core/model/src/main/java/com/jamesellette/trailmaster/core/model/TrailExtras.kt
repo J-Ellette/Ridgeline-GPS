@@ -82,6 +82,10 @@ data class SharedLine(
  * the part after `#`, which browsers never send to the server.
  */
 object ShareLinks {
+    /** The community board's "New post" page with the app's version filled in, which the hiker sees and can change (Session W5A). */
+    fun feedback(versionName: String): String =
+        "https://ridgelinegps.com/community/new?version=${enc("Outdoors $versionName".trim())}"
+
     const val HOST = "share.ridgelinegps.com"
     const val MAX_POINTS = 300
     private const val MAX_NAME = 80

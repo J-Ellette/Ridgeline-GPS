@@ -1,10 +1,12 @@
-// ridgelinegps.com (Sessions W1 and W4): www. redirects to the apex; the account page's map tiles and the member's
-// own photos come from the share Worker (the SHARE binding), so the page talks to one address; the rest is files.
+// ridgelinegps.com (Sessions W1, W4 and W5A): www. redirects to the apex; the account page's map tiles and the member's
+// own photos, and the community board's pictures, come from the share Worker (the SHARE binding), so the pages talk to
+// one address; /community/... and /u/<id> are all the board's one page; the rest is files.
 
-const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/photos\/[0-9a-f-]{36})$/;
+const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/(board\/)?photos\/[0-9a-f-]{36}|api\/members\/[0-9a-f]{12}\/picture)$/;
+const BOARD = /^\/(community(\/(\d{1,15}|new|reports|stop))?|u\/[0-9a-f]{12})\/?$/;
 const SUPABASE = "https://qnvpwiercwyguxycrchz.supabase.co";
 
-// The account page signs in with Supabase and draws maps and photos; no other page may do any of that.
+// The account page and the community board talk to Supabase and draw maps and photos; no other page may.
 export const ACCOUNT_CSP = [
   "default-src 'none'", "script-src 'self'", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
   `connect-src 'self' ${SUPABASE}`, "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
@@ -18,16 +20,21 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (SHARED.test(url.pathname)) {
-      if (request.method !== "GET" && request.method !== "HEAD") return new Response("Not found", { status: 404 });
+      const sending = request.method === "PUT" && url.pathname.startsWith("/api/board/photos/");
+      if (request.method !== "GET" && request.method !== "HEAD" && !sending) return new Response("Not found", { status: 404 });
       return env.SHARE.fetch(request);
     }
-    const response = await env.ASSETS.fetch(request);
-    if (url.pathname !== "/account") return response;
+    const board = BOARD.test(url.pathname);
+    const response = await env.ASSETS.fetch(board ? new Request(new URL("/community", url), request) : request);
+    if (url.pathname !== "/account" && !board) return response;
     const headers = new Headers(response.headers);
     headers.set("Content-Security-Policy", ACCOUNT_CSP);
-    // Google sends the member back here with a one-time code in the address: it never leaves in a Referer.
+    // Google sends the member back to the account page with a one-time code in the address, and the link in an email
+    // that stops more of them has one too: neither leaves in a Referer.
     headers.set("Referrer-Policy", "no-referrer");
     headers.set("Cache-Control", "no-cache");
+    // Search engines may list the board and its posts, not members' profiles or the pages with nothing to read.
+    if (board && !/^\/community(\/\d+)?\/?$/.test(url.pathname)) headers.set("X-Robots-Tag", "noindex");
     return new Response(response.body, { status: response.status, headers });
   },
 };

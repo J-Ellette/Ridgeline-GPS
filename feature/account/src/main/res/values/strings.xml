@@ -46,7 +46,7 @@
     <string name="account_bio">About you (optional)</string>
     <string name="account_save">Save</string>
     <string name="account_saved">Saved</string>
-    <string name="account_profile_private">Only you see your profile.</string>
+    <string name="account_profile_private">Only you see your profile, unless you turn on a public profile at ridgelinegps.com/account. Your name also shows with anything you post on the community board.</string>
     <string name="plan_title">Plan</string>
     <string name="plan_free">Free</string>
     <string name="plan_pro">Pro</string>
@@ -60,6 +60,6 @@
     <string name="account_sign_out_text">Your profile is removed from this phone; it stays on your account. You can sign in again any time.</string>
     <string name="account_delete">Delete account</string>
     <string name="account_delete_title">Delete your account?</string>
-    <string name="account_delete_text">This deletes your account, profile, picture, synced body stats, trip plans and live track positions from our server now. Any open plan\'s link stops working and no alert will be sent. Hikes and settings on this phone aren\'t affected.</string>
+    <string name="account_delete_text">This deletes your account, profile, picture, synced body stats, community board posts and replies, trip plans and live track positions from our server now. Any open plan\'s link stops working and no alert will be sent. Hikes and settings on this phone aren\'t affected.</string>
     <string name="account_delete_confirm">Delete</string>
 </resources>

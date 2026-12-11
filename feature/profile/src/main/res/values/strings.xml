@@ -33,7 +33,7 @@
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_summary">What stays on the phone and what you share</string>
     <string name="settings_help">Help</string>
-    <string name="settings_help_summary">Coming from another app, and first aid</string>
+    <string name="settings_help_summary">Coming from another app, first aid and sending feedback</string>
     <string name="settings_about">About</string>
     <string name="settings_about_summary">Version and credits</string>
     <string name="settings_peek">Hiking screen stats</string>
@@ -53,13 +53,15 @@
     <string name="settings_account_row">Your account</string>
     <string name="settings_account_row_summary">Sign in or out, your name and photo, and deleting your account</string>
     <string name="settings_privacy_phone">Your hikes, routes, saved trails, downloaded maps, body stats and settings are kept in the app\'s own storage on this phone.</string>
-    <string name="settings_privacy_shared">Your own things leave the phone only when you choose: a backup you make, routes and hikes you sync to your account, a hike sent to an app you connect, body stats you back up to your account, a trip plan or live track you share, or a hazard report or trail name you send.</string>
+    <string name="settings_privacy_shared">Your own things leave the phone only when you choose: a backup you make, routes and hikes you sync to your account, a hike sent to an app you connect, body stats you back up to your account, a trip plan or live track you share, a hazard report or trail name you send, or what you post on the community board.</string>
     <string name="settings_privacy_services">To fetch maps, weather and conditions, the app asks those services about the area on the map, without your name or account.</string>
     <string name="settings_privacy_delete">You can delete your account, and what it holds, under Account.</string>
     <string name="settings_switching">Coming from another app</string>
     <string name="settings_switching_summary">How to bring your hikes and routes with you</string>
     <string name="settings_first_aid">First aid</string>
     <string name="settings_first_aid_summary">Emergency numbers, the nearest help and offline guides</string>
+    <string name="settings_feedback">Send feedback</string>
+    <string name="settings_feedback_summary">Ideas, bugs and questions, on our community board at ridgelinegps.com</string>
     <string name="settings_version">Ridgeline GPS: Outdoors %1$s</string>
     <string name="settings_map_credits">Map data credits are on the Explore map\'s bottom line: tap it for the details.</string>
     <string name="settings_copyright">© 2026 Ridgeline GPS</string>

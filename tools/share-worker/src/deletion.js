@@ -47,8 +47,8 @@ export function deletionPageHtml(env) {
 <h1>Delete your Ridgeline GPS account</h1>
 <p>This deletes your account and everything kept with it on our server, straight away: your profile and
 picture, synced body stats, the routes, recordings, places, saved trails and collections you synced, trail
-name suggestions, hazard and water reports and votes, their photos, and trip plans with their positions. It can't be
-undone.</p>
+name suggestions, hazard and water reports and votes, what you posted on the community board (with the replies to your
+posts), their photos, and trip plans with their positions. It can't be undone.</p>
 <p>Hikes and settings on your phone aren't touched, and neither are backup files you saved yourself (to Google
 Drive or another folder); delete those where you keep them. In the app you can also delete your account from
 Profile → Account and profile → Delete account.</p>

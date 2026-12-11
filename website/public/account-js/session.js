@@ -11,16 +11,22 @@
 
 const KEY = "ridgeline-session";
 const VERIFIER = "ridgeline-verifier";
+const NEXT = "ridgeline-next";
 const EARLY_S = 60;
 
 export class SignedOut extends Error {}
 export class Offline extends Error {}
+/** Turned down by the server; [word] is its reason when it gives one ("limit", "banned", ...). */
 export class Refused extends Error {
-  constructor(status) {
+  constructor(status, word = "") {
     super(`HTTP ${status}`);
     this.status = status;
+    this.word = word;
   }
 }
+
+/** Where to go back to after signing in: only the community's own pages, whatever the address says. */
+export const safeNext = (path) => (typeof path === "string" && /^\/(community|u)(\/[\w-]+)*(\?[^#\\\s]*)?$/.test(path) ? path : null);
 
 const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 
@@ -60,6 +66,13 @@ export class Session {
 
   get signedIn() { return this.#read() !== null; }
   get email() { return this.#read()?.email ?? ""; }
+
+  /** Kept for this tab while signing in, which for Google leaves the site and comes back. */
+  get next() { return safeNext(this.tab.getItem(NEXT)); }
+  set next(path) {
+    if (safeNext(path)) this.tab.setItem(NEXT, path);
+    else this.tab.removeItem(NEXT);
+  }
 
   async #post(path, body, token) {
     const headers = { apikey: this.key, "Content-Type": "application/json" };
@@ -156,7 +169,10 @@ export class Session {
         throw new Offline("No connection");
       }
       if (r.ok) return r;
-      if (r.status !== 401) throw new Refused(r.status);
+      if (r.status !== 401) {
+        const why = await r.json().catch(() => null);
+        throw new Refused(r.status, String(why?.message ?? why?.error ?? ""));
+      }
       if (refused !== null) {
         this.forget();
         throw new SignedOut();
@@ -167,7 +183,45 @@ export class Session {
 
   async rpc(name, args) {
     const r = await this.request(`${this.url}/rest/v1/rpc/${name}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(args) });
+    const text = await r.text();
+    return text ? JSON.parse(text) : null;
+  }
+
+  /** What anyone may read, as the member when there is one. */
+  async open(name, args) {
+    if (this.signedIn) {
+      try {
+        return await this.rpc(name, args);
+      } catch (e) {
+        if (!(e instanceof SignedOut)) throw e;
+      }
+    }
+    const r = await this.#post(`/rest/v1/rpc/${name}`, args);
+    if (!r.ok) throw new Refused(r.status);
     return r.json();
+  }
+
+  /** Saves part of the member's profile: the app's own row, so both show the same. */
+  async saveProfile(values) {
+    await this.request(`${this.url}/rest/v1/profiles`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ ...values, updated_at: new Date(this.now() * 1000).toISOString() }),
+    });
+  }
+
+  /** The profile picture, in the file the app uses; null takes it away. */
+  async savePicture(jpeg) {
+    const token = await this.token();
+    const id = JSON.parse(atob(token.split(".")[1].replaceAll("-", "+").replaceAll("_", "/"))).sub;
+    const file = `${this.url}/storage/v1/object/avatars/${id}/avatar.jpg`;
+    if (jpeg) {
+      await this.request(file, { method: "POST", headers: { "Content-Type": "image/jpeg", "x-upsert": "true", "Cache-Control": "no-cache" }, body: jpeg });
+      await this.saveProfile({ avatar_path: `${id}/avatar.jpg` });
+    } else {
+      await this.saveProfile({ avatar_path: null });
+      await this.request(file, { method: "DELETE" });
+    }
   }
 
   /** Every row of [query], a page at a time ([query] needs an order). */

@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +51,7 @@ import com.jamesellette.trailmaster.core.model.CoordinateFormat
 import com.jamesellette.trailmaster.core.model.Coordinates
 import com.jamesellette.trailmaster.core.model.HikeStat
 import com.jamesellette.trailmaster.core.model.NorthReference
+import com.jamesellette.trailmaster.core.model.ShareLinks
 import com.jamesellette.trailmaster.core.model.ThemeMode
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import com.jamesellette.trailmaster.core.ui.component.labelRes
@@ -60,6 +62,7 @@ const val SETTINGS_SCREEN_TAG = "screen:settings"
 fun settingsGroupTag(group: SettingsGroup) = "settings:${group.name.lowercase()}"
 fun peekChipTag(stat: HikeStat) = "settings:peek:${stat.name}"
 const val SHOW_PANELS_TAG = "settings:show-panels"
+const val FEEDBACK_TAG = "settings:feedback"
 
 /** Settings, in groups (Session 23C4); each group is its own page. */
 enum class SettingsGroup(val title: Int, val summary: Int, val icon: Int) {
@@ -150,18 +153,32 @@ fun SettingsScreen(
                 SettingsGroup.HELP -> {
                     LinkRow(R.drawable.ic_help, stringResource(R.string.settings_switching), stringResource(R.string.settings_switching_summary), onSwitchingGuide)
                     LinkRow(R.drawable.ic_heart, stringResource(R.string.settings_first_aid), stringResource(R.string.settings_first_aid_summary), onFirstAid)
+                    // Session W5A: the community board, in the browser.
+                    val uriHandler = LocalUriHandler.current
+                    val version = appVersion()
+                    LinkRow(
+                        R.drawable.ic_link,
+                        stringResource(R.string.settings_feedback),
+                        stringResource(R.string.settings_feedback_summary),
+                        onClick = { runCatching { uriHandler.openUri(ShareLinks.feedback(version)) } },
+                        tag = FEEDBACK_TAG,
+                    )
                 }
                 SettingsGroup.ABOUT -> {
-                    val context = LocalContext.current
-                    val version = remember(context) {
-                        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
-                    }
-                    Note(stringResource(R.string.settings_version, version))
+                    Note(stringResource(R.string.settings_version, appVersion()))
                     Note(stringResource(R.string.settings_map_credits))
                     Note(stringResource(R.string.settings_copyright))
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun appVersion(): String {
+    val context = LocalContext.current
+    return remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
 }
 

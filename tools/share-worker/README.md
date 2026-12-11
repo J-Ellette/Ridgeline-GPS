@@ -37,6 +37,13 @@ one original photo file (JPEG, PNG, WebP or HEIC, up to 40 MB) with the member's
 `GET /api/photos/<uuid>` sends it back only to its owner (`photo_backup_file`). The hourly cron deletes the files of
 deleted photos too. Setup: `supabase/README.md`, "Session W3 update".
 
+Session W5A adds the community board's pictures (`src/board.js`), asked for by ridgelinegps.com. A member sends
+`PUT /api/board/photos/<uuid>` (a JPEG, 3 MB at most; its metadata is removed) with their own token and then names it in
+their post; it's kept as `board/<uuid>.jpg` in the `REPORTS` bucket and served only while its post shows
+(`community_photo_visible`). `GET /api/members/<id>/picture` is a public profile's picture, through the `member-picture`
+Edge Function, so the account's id never appears. The hourly cron deletes the files of deleted ones. Setup:
+`supabase/README.md`, "Session W5A update".
+
 The map is the Outdoors map, read a byte range at a time from the `ridgeline-maps` R2 bucket by
 `src/pmtiles.js`. The page uses the app's own MapLibre and Noto Sans fonts, so it loads nothing from other
 sites. Plan data comes from Supabase's `shared_plan` function using the project's publishable key. That

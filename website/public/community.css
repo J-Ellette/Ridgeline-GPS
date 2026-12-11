@@ -1,0 +1,65 @@
+/* The community board and public profiles (Session W5A), on top of site.css and account.css. */
+.board-link { color: var(--muted); font-weight: 600; font-size: 15px; text-decoration: none; }
+.board-link:hover { color: var(--text); }
+.me .btn, .account a.btn { display: inline-block; text-decoration: none; }
+.account a.btn-main, .account a.btn-main:hover { color: #160a04; }
+.board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px; }
+.board-head > div { flex: 1 1 320px; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; align-items: center; }
+.filters input { flex: 1 1 160px; min-width: 0; }
+.chip { font: 600 15px/1.2 var(--body); color: var(--muted); background: none; border: 1px solid #3a3f46; border-radius: 99px; padding: 10px 14px; cursor: pointer; }
+.chip:hover { color: var(--text); }
+.chip[aria-pressed="true"] { color: #160a04; background: var(--amber); border-color: var(--amber); }
+
+.posts, .replies { list-style: none; margin: 0 0 16px; padding: 0; }
+.posts li { display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.posts .post-row { min-width: 0; flex: 1; }
+.posts h2 { margin: 0; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+.posts h2 a { color: var(--text); text-decoration: none; }
+.posts h2 a:hover { color: var(--amber); }
+.excerpt { margin: 4px 0; color: #dcdad6; font-size: 15.5px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.byline { margin: 4px 0; color: var(--muted); font-size: 14.5px; overflow-wrap: anywhere; }
+.byline strong { color: var(--text); }
+
+.vote { flex: none; align-self: flex-start; min-width: 52px; padding: 8px 6px; display: grid; justify-items: center; gap: 2px; font: inherit; line-height: 1.2; color: var(--muted); background: var(--card); border: 1px solid #3a3f46; border-radius: 10px; cursor: pointer; }
+.vote:hover { border-color: var(--orange); }
+.vote[aria-pressed="true"] { color: var(--amber); border-color: var(--amber); }
+.vote b { color: var(--text); }
+.vote-big { display: inline-flex; gap: 8px; align-items: center; padding: 10px 16px; }
+
+.pill { display: inline-block; margin-right: 6px; padding: 1px 10px; border: 1px solid #4a5058; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--text); }
+.tag-bug { border-color: #e0685a; }
+.tag-idea { border-color: var(--amber); }
+.tag-question { border-color: #5aa7d6; }
+.tag-planned, .tag-in_progress { background: #23425a; border-color: #23425a; }
+.tag-done { background: #24573f; border-color: #24573f; }
+.tag-not_planned, .tag-hidden, .tag-locked { background: #3a3f46; border-color: #3a3f46; }
+.byline .tag-staff { margin-left: 8px; background: var(--orange); border-color: var(--orange); color: #160a04; }
+
+.post h1 { font: 800 clamp(24px, 4vw, 34px)/1.25 var(--body); text-transform: none; letter-spacing: 0; margin: 8px 0; }
+.written { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0; }
+.post .photos, .reply .photos { margin: 12px 0; }
+.reply { padding: 14px 0; border-top: 1px solid var(--line); }
+.reply.official { background: var(--card); border: 1px solid rgba(255, 90, 31, .55); border-radius: 14px; padding: 12px 16px; margin: 10px 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+.account .quiet { padding: 10px 0; border: 0; background: none; color: var(--muted); font-size: 14px; }
+.account .quiet:hover { color: var(--text); text-decoration: underline; }
+.tools .status-line:empty, .post-row .status-line:empty, .row-link .status-line:empty { display: none; }
+.staff { margin: 8px 0; color: var(--muted); font-size: 15px; }
+.staff summary { cursor: pointer; }
+
+.write { margin: 16px 0; max-width: 640px; }
+.picker { margin: 14px 0; }
+.picked { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.picked:empty { display: none; }
+.picked .photo { position: relative; width: 104px; }
+.picked button { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .75); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+
+dialog { width: min(480px, 100% - 32px); color: var(--text); background: var(--bg-2); border: 1px solid #3a3f46; border-radius: var(--radius); padding: 20px 24px; }
+dialog::backdrop { background: rgba(0, 0, 0, .65); }
+dialog h2 { margin: 0 0 8px; }
+dialog .btn { font: 600 15px/1.2 var(--body); color: var(--text); background: var(--card); border: 1px solid #3a3f46; border-radius: 10px; padding: 11px 16px; cursor: pointer; }
+dialog .btn-main { background: var(--orange); border-color: var(--orange); color: #160a04; }
+.post .status-line:empty, .box .status-line:empty, .write .status-line:empty { display: none; }
+.who + .stats { margin-top: 20px; }

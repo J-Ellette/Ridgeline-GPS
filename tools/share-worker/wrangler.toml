@@ -21,7 +21,8 @@ binding = "MAPS"
 bucket_name = "ridgeline-maps"
 
 # Session W2: Pro trip reports (report.json and photos under reports/<id>/). Private: the Worker serves a
-# report's files only while trip_report_visible says so.
+# report's files only while trip_report_visible says so. Session W5A keeps the community board's photos here too,
+# under board/, served while community_photo_visible says so.
 [[r2_buckets]]
 binding = "REPORTS"
 bucket_name = "ridgeline-reports"
@@ -32,7 +33,7 @@ bucket_name = "ridgeline-reports"
 binding = "PHOTOS"
 bucket_name = "ridgeline-photos"
 
-# Session W2 and W3: delete the files of deleted trip reports and photos, hourly.
+# Sessions W2, W3 and W5A: delete the files of deleted trip reports and photos, hourly.
 [triggers]
 crons = ["23 * * * *"]
 

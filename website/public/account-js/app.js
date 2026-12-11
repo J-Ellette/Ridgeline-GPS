@@ -7,10 +7,13 @@
 
 // Your account on the web (Session W4), ridgelinegps.com/account: what the phone has synced, read only, and
 // only for the member who signed in (row-level security on every table). Free sees the profile, totals and the
-// Done list; Pro sees hikes with their maps, timelines and photos, routes, lists and Your map. All text goes on
-// the page as text nodes: names and notes are never read as HTML.
+// Done list; Pro sees hikes with their maps, timelines and photos, routes, lists and Your map. The profile itself
+// can be changed here (Session W5A, profile.js). Also where the community board sends people to sign in.
 
-import { Offline, Refused, Session, SignedOut } from "./session.js";
+import { Session, SignedOut } from "./session.js";
+import { AGAIN, wording } from "./words.js";
+import { dots, el, note } from "./dom.js";
+import { profilePage } from "./profile.js";
 import { collectionItems, decodeLines, decodeTrack, formats, inWorld, timeline, trackLines, trailName } from "./data.js";
 
 const meta = (name) => document.querySelector(`meta[name="${name}"]`).content;
@@ -29,20 +32,7 @@ let map = null;
 let blobs = [];
 let cache = new Map();
 
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === null || v === undefined) continue;
-    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
-    else node.setAttribute(k, v);
-  }
-  node.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
-  return node;
-}
-
 const show = (...nodes) => view.replaceChildren(...nodes.flat(2).filter(Boolean));
-const note = (...text) => el("p", { class: "note" }, ...text);
-const dots = (...parts) => parts.filter(Boolean).join(" · ");
 const pro = () => account?.plan !== "free";
 
 // --- Reading ---------------------------------------------------------------------------------------------------
@@ -161,8 +151,31 @@ function rows(list, empty) {
     el(href ? "a" : "div", { href, class: "row-link" }, el("strong", {}, title), detail ? el("span", {}, detail) : null))));
 }
 
+const readProfile = async () => (await session.rows("profiles?select=display_name,bio,avatar_path,updated_at&order=user_id.asc"))[0] ?? {};
+
+/** The profile picture in place of the letter in [box], if there is one. */
+async function showPicture(box, profile, mine) {
+  if (!profile.avatar_path) return;
+  try {
+    const path = profile.avatar_path.split("/").map(encodeURIComponent).join("/");
+    const url = await blobUrl(`${session.url}/storage/v1/object/authenticated/avatars/${path}?v=${Date.parse(profile.updated_at) || 0}`, mine);
+    if (url) box.replaceChildren(el("img", { src: url, alt: "" }));
+  } catch { /* the letter stays */ }
+}
+
+async function profile(mine) {
+  const [now, me] = await Promise.all([readProfile(), session.rpc("community_me", {})]);
+  if (mine !== visit) return;
+  const changed = () => cache.delete("profile");
+  show(...profilePage({ session, profile: now, me, showPicture: (box, p) => showPicture(box, p, mine), changed, failed: (e) => {
+    if (!(e instanceof SignedOut)) return wording(e);
+    if (mine === visit) signedOut(AGAIN);
+    return "";
+  } }));
+}
+
 async function overview(mine) {
-  const profile = (await once("profile", () => session.rows("profiles?select=display_name,bio,avatar_path&order=user_id.asc")))[0] ?? {};
+  const profile = await once("profile", readProfile);
   if (mine !== visit) return;
   const picture = el("div", { class: "avatar", "aria-hidden": "true" }, (profile.display_name || session.email || "?").trim().slice(0, 1).toUpperCase());
   const ended = account.plan === "free" && account.pro_until ? Date.parse(account.pro_until) : null;
@@ -186,11 +199,7 @@ async function overview(mine) {
       note("Pro adds your hikes with their maps, timelines and photos, your routes and collections, and every hike on one map."),
       keptUntil ? note(`Your Pro ended on ${f.day(ended)}. Backed-up photos, and hikes and routes past the Free limit, stay on your account until ${f.day(keptUntil)} and come back if you get Pro again. Nothing on your phone is touched.`) : null),
   );
-  if (!profile.avatar_path) return;
-  try {
-    const url = await blobUrl(`${session.url}/storage/v1/object/authenticated/avatars/${profile.avatar_path.split("/").map(encodeURIComponent).join("/")}`, mine);
-    if (url) picture.replaceChildren(el("img", { src: url, alt: "" }));
-  } catch { /* the letter stays */ }
+  await showPicture(picture, profile, mine);
 }
 
 const summaryOf = (h) => dots(f.distance(h.distance ?? 0), h.ascent > 0 && `${f.height(h.ascent)} climb`);
@@ -352,7 +361,7 @@ function missing(title, text) {
   show(el("h1", {}, title), note(text), el("p", {}, el("a", { href: "#/" }, "Back to your account")));
 }
 
-const PAGES = { "": overview, hikes: hikeList, hike: hikePage, routes: routeList, route: routePage, lists, map: yourMap };
+const PAGES = { "": overview, profile, hikes: hikeList, hike: hikePage, routes: routeList, route: routePage, lists, map: yourMap };
 const PART_OF = { hike: "hikes", route: "routes" };
 
 function clear() {
@@ -378,13 +387,14 @@ async function open() {
     account ??= await session.rpc("web_account", { tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" });
     if (mine !== visit) return;
     const [, name = "", uid = ""] = location.hash.match(/^#\/?([^/]*)\/?(.*)$/) ?? [];
-    $("tabs").hidden = !pro();
+    $("tabs").hidden = false;
+    for (const a of document.querySelectorAll("#tabs [data-pro]")) a.hidden = !pro();
     for (const a of document.querySelectorAll("#tabs a")) {
       if (a.getAttribute("href") === `#/${PART_OF[name] ?? name}`) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     }
     if (!Object.hasOwn(PAGES, name)) missing("There's nothing here", "That page doesn't exist.");
-    else await (pro() ? PAGES[name] : overview)(mine, /%(?![0-9a-f]{2})/i.test(uid) ? uid : decodeURIComponent(uid));
+    else await (pro() || name === "profile" ? PAGES[name] : overview)(mine, /%(?![0-9a-f]{2})/i.test(uid) ? uid : decodeURIComponent(uid));
     if (mine === visit) window.scrollTo(0, 0);
   } catch (e) {
     if (mine !== visit) return;
@@ -392,16 +402,11 @@ async function open() {
       signedOut(AGAIN);
       return;
     }
-    show(el("h1", {}, "Couldn't load this"), note(e instanceof Offline ? OFFLINE : ERROR), el("p", {}, el("button", { type: "button", class: "btn", onclick: open }, "Try again")));
+    show(el("h1", {}, "Couldn't load this"), note(wording(e)), el("p", {}, el("button", { type: "button", class: "btn", onclick: open }, "Try again")));
   }
 }
 
 // --- Signing in ------------------------------------------------------------------------------------------------
-
-const AGAIN = "You've been signed out. Sign in again.";
-const OFFLINE = "Couldn't reach the server. Check your connection and try again.";
-const ERROR = "Something went wrong on our side. Try again in a minute.";
-const wording = (e) => (e instanceof Offline ? OFFLINE : e instanceof Refused && e.status === 429 ? "Too many tries. Wait a minute and try again." : ERROR);
 
 function signedOut(message = "") {
   clear();
@@ -453,7 +458,7 @@ $("verify").addEventListener("submit", (e) => {
   working("Checking the code…", async () => {
     if (!(await session.useCode(email, $("code").value.trim(), $("keep").checked))) return "That code didn't work. Check it, or go back and ask for a new one.";
     firstStep();
-    open();
+    enter();
     return "";
   });
 });
@@ -479,9 +484,18 @@ units.addEventListener("change", () => {
   open();
 });
 
+/** Signed in: back to the community page that asked for it, or the account. */
+function enter() {
+  const next = session.next;
+  session.next = null;
+  if (next) location.replace(next);
+  else open();
+}
+
 // Back from Google: the code is used once and taken out of the address.
 const query = new URLSearchParams(location.search);
 let message = "";
+if (!query.has("code") && !query.has("error")) session.next = query.get("next");
 if (query.has("code") || query.has("error")) {
   history.replaceState(null, "", "/account");
   message = "Signing in with Google didn't finish. Try again.";
@@ -492,5 +506,5 @@ if (query.has("code") || query.has("error")) {
   }
 }
 window.addEventListener("hashchange", open);
-if (session.signedIn) open();
-else signedOut(message);
+if (session.signedIn) enter();
+else signedOut(message || (session.next ? "Sign in to post, vote or reply." : ""));
