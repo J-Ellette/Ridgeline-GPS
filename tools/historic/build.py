@@ -3,6 +3,7 @@ Historical Hikes and Treks (Session 23C): builds the app's journeys file from th
 
     python tools/historic/build.py            # check everything and write the app's file
     python tools/historic/build.py --offline  # skip the passage check (no downloads)
+    python tools/historic/build.py --check    # check everything, and that the app's file is up to date; writes nothing
 
 Each journey in `journeys/` names a source in `sources.json`. The build checks the content rules:
 - every source was published before 1931;
@@ -12,7 +13,9 @@ Each journey in `journeys/` names a source in `sources.json`. The build checks t
 - every journey is in at least one of the categories of `Historic_trails.md`;
 - every stretch of the line has a confidence tier, and its stops exist.
 
-It writes `core/data/src/main/assets/historic/journeys.json`, which ships inside the app.
+It writes `core/data/src/main/assets/historic/journeys.json`, which ships inside the app, and which
+`tools/mapbuild/publish.py journeys --product journeys` puts on R2 for the phones that already have the app
+(Session W6). Its `revision` goes up by one when anything in it changed, so a phone can tell which is newer.
 """
 from __future__ import annotations
 
@@ -197,9 +200,17 @@ def build(journeys_dir: Path, sources: dict, offline: bool) -> dict:
     return {"version": FORMAT_VERSION, "categories": CATEGORIES, "journeys": journeys}
 
 
+def with_revision(out: dict, previous: dict | None) -> dict:
+    """[out] with the revision after [previous]'s, or the same one if nothing changed."""
+    before = (previous or {}).get("revision", 0)
+    same = previous is not None and before > 0 and {k: v for k, v in previous.items() if k != "revision"} == out
+    return {"version": out["version"], "revision": before if same else before + 1, **{k: v for k, v in out.items() if k != "version"}}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--offline", action="store_true", help="skip checking passages against the sources")
+    parser.add_argument("--check", action="store_true", help="write nothing; fail if the app's file isn't up to date")
     args = parser.parse_args()
     sources = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))
     try:
@@ -207,9 +218,17 @@ def main() -> int:
     except Problem as e:
         print(f"Problem: {e}", file=sys.stderr)
         return 1
+    previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else None
+    out = with_revision(out, previous)
+    if args.check:
+        if out != previous:
+            print("Problem: the app's file isn't up to date; run build.py", file=sys.stderr)
+            return 1
+        print(f"Revision {out['revision']}: {len(out['journeys'])} journeys, up to date.")
+        return 0
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"{len(out['journeys'])} journeys, {sum(len(j['stops']) for j in out['journeys'])} stops -> {OUT.relative_to(ROOT)}")
+    print(f"Revision {out['revision']}: {len(out['journeys'])} journeys, {sum(len(j['stops']) for j in out['journeys'])} stops -> {OUT.relative_to(ROOT)}")
     if args.offline:
         print("Passages weren't checked (--offline).")
     return 0

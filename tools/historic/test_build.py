@@ -74,6 +74,19 @@ class BuildTest(unittest.TestCase):
         self.assertTrue(build.in_source("We had now arrived at the river, about a quarter of a mile above the junction of the Red Fork;", scan, True))
         self.assertFalse(build.in_source("We had now arrived at the lake, ten miles below the mouth of the Grand River at the fort;", scan, True))
 
+    def test_the_revision_goes_up_only_when_something_changed(self):
+        out = {"version": 1, "categories": ["A"], "journeys": [{"id": "a"}]}
+        first = build.with_revision(out, {**out})  # a file from before revisions
+        self.assertEqual(1, first["revision"])
+        self.assertEqual(first, build.with_revision(out, first))
+        self.assertEqual(2, build.with_revision({**out, "journeys": [{"id": "b"}]}, first)["revision"])
+
+    def test_the_apps_file_is_up_to_date(self):
+        here = Path(build.__file__).parent
+        sources = json.loads((here / "sources.json").read_text(encoding="utf-8"))
+        shipped = json.loads(build.OUT.read_text(encoding="utf-8"))
+        self.assertEqual(shipped, build.with_revision(build.build(here / "journeys", sources, offline=True), shipped))
+
     def test_the_real_journeys_follow_the_rules(self):
         here = Path(build.__file__).parent
         sources = json.loads((here / "sources.json").read_text(encoding="utf-8"))

@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -65,21 +66,22 @@ fun ImportScreen(
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     val tracksAs by viewModel.tracksAs.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val units = TrailTheme.units
 
     LaunchedEffect(state) {
         (state as? ImportState.Saved)?.let { saved ->
             val c = saved.counts
             val parts = listOfNotNull(
-                c.routes.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.import_routes, it, it) },
-                c.recordings.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.import_tracks, it, it) },
-                c.places.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.import_waypoints, it, it) },
+                c.routes.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.import_routes, it, it) },
+                c.recordings.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.import_tracks, it, it) },
+                c.places.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.import_waypoints, it, it) },
             )
-            Toast.makeText(context, context.getString(R.string.import_saved, parts.joinToString(", ")), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, resources.getString(R.string.import_saved, parts.joinToString(", ")), Toast.LENGTH_LONG).show()
             onSaved()
         }
         (state as? ImportState.MapAdded)?.let { added ->
-            Toast.makeText(context, context.getString(R.string.import_map_added, added.name), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, resources.getString(R.string.import_map_added, added.name), Toast.LENGTH_LONG).show()
             onSaved()
         }
     }

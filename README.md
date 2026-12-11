@@ -25,4 +25,4 @@ The debug APK is written to `app\build\outputs\apk\debug\app-debug.apk`.
 - `:core:*` — shared model, data, database, location, and UI foundations
 - `:feature:*` — map, trails, planner, recording, offline, safety, first aid, Historical Hikes, and profile
 - `:wear` — Wear OS companion foundation
-- `tools/historic/` — builds the Historical Hikes journeys file (`python tools/historic/build.py`); every passage is checked against its public-domain book
+- `tools/historic/` — builds the Historical Hikes journeys file (`python tools/historic/build.py`); every passage is checked against its public-domain book. Publish it to phones with `python tools/mapbuild/publish.py journeys --product journeys`

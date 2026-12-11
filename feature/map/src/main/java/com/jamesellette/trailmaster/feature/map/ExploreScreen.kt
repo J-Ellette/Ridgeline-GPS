@@ -65,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -146,6 +147,7 @@ fun ExploreScreen(
     val selectingArea by viewModel.selectingArea.collectAsStateWithLifecycle()
     val focus by viewModel.focus.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val activity = LocalActivity.current
     val controller = rememberTrailMapController()
     val trails by viewModel.trails.collectAsStateWithLifecycle()
@@ -335,10 +337,10 @@ fun ExploreScreen(
     LaunchedEffect(userMapEvent) {
         when (val e = userMapEvent) {
             is UserMapEvent.Added -> {
-                Toast.makeText(context, context.getString(R.string.user_map_added, e.map.name), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, resources.getString(R.string.user_map_added, e.map.name), Toast.LENGTH_SHORT).show()
                 e.map.bounds?.let { controller.showBounds(it, trailPadding) }
             }
-            is UserMapEvent.Failed -> Toast.makeText(context, context.getString(R.string.user_map_failed, e.message), Toast.LENGTH_LONG).show()
+            is UserMapEvent.Failed -> Toast.makeText(context, resources.getString(R.string.user_map_failed, e.message), Toast.LENGTH_LONG).show()
             null -> Unit
         }
         if (userMapEvent != null) viewModel.consumeUserMapEvent()
@@ -702,7 +704,7 @@ fun ExploreScreen(
     }
     savingPlace?.let { p ->
         SavePlaceDialog(p, onDismiss = { savingPlace = null }, onSaved = { name ->
-            Toast.makeText(context, context.getString(R.string.save_place_saved, name), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, resources.getString(R.string.save_place_saved, name), Toast.LENGTH_SHORT).show()
         })
     }
     reportAt?.let { at -> HazardReportSheet(at, onDismiss = { reportAt = null }, viewModel = hazards) }

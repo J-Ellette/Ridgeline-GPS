@@ -56,7 +56,7 @@ object Permits {
     /** A Recreation.gov search for the trail's name, until there's a real permit source; null off federal land. */
     fun recreationGovUrl(trail: Trail): String? {
         if (!onFederalLand(trail)) return null
-        val q = URLEncoder.encode(trail.name.trim(), Charsets.UTF_8).replace("+", "%20")
+        val q = URLEncoder.encode(trail.name.trim(), "UTF-8").replace("+", "%20")
         return "https://www.recreation.gov/search?q=$q"
     }
 }
@@ -129,7 +129,7 @@ object ShareLinks {
         }
         val values = url.substring(hash + 1).split('&').mapNotNull { part ->
             val eq = part.indexOf('=')
-            if (eq <= 0) null else part.substring(0, eq) to URLDecoder.decode(part.substring(eq + 1), Charsets.UTF_8)
+            if (eq <= 0) null else part.substring(0, eq) to URLDecoder.decode(part.substring(eq + 1), "UTF-8")
         }.toMap()
         val line = PolylineCodec.decode(values["p"] ?: return null)
         if (line.size < 2 || line.size > MAX_POINTS * 2) return null
@@ -157,7 +157,7 @@ object ShareLinks {
         return out
     }
 
-    private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8).replace("+", "%20")
+    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 }
 
 // --- Trail conditions summary (Session 23F) -----------------------------------------------------------

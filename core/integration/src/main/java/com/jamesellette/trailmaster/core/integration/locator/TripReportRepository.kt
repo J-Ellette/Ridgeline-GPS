@@ -100,7 +100,7 @@ class TripReportRepository internal constructor(
     /** The pages shared from the hike that started at [hikeStart], newest first. */
     suspend fun sharedFrom(hikeStart: Instant): List<SharedReport> {
         if (!signedIn) return emptyList()
-        val at = URLEncoder.encode(hikeStart.toString(), Charsets.UTF_8)
+        val at = URLEncoder.encode(hikeStart.toString(), "UTF-8")
         val rows = account.authorized { token ->
             client.select(token, "$TABLE?select=id,title,created_at,photo_count,hidden&hike_started_at=eq.$at&order=created_at.desc")
         }

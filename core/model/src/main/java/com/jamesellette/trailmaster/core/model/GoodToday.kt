@@ -179,7 +179,7 @@ object GoodToday {
         }
 
         // Air: the worse of the latest hour and today's forecast.
-        val today = LocalDate.ofInstant(now, zone)
+        val today = now.atZone(zone).toLocalDate()
         val airNow = conditions?.air?.category
         val airToday = conditions?.airForecasts.orEmpty().filter { it.date == today }.mapNotNull { it.category }.maxByOrNull { it.code }
         listOfNotNull(airNow, airToday).maxByOrNull { it.code }?.let {
@@ -223,12 +223,12 @@ object GoodToday {
     internal fun daytime(weather: WeatherReport, now: Instant, zone: ZoneId): List<HourlyForecast> {
         val place = weather.timeZone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: zone
         val upcoming = weather.hoursFrom(now)
-        val today = LocalDate.ofInstant(now, place)
-        val rest = upcoming.filter { it.isDaytime && LocalDate.ofInstant(it.start, place) == today }
+        val today = now.atZone(place).toLocalDate()
+        val rest = upcoming.filter { it.isDaytime && it.start.atZone(place).toLocalDate() == today }
         if (rest.isNotEmpty()) return rest
         val next = upcoming.firstOrNull { it.isDaytime } ?: return emptyList()
-        val day = LocalDate.ofInstant(next.start, place)
-        return upcoming.filter { it.isDaytime && LocalDate.ofInstant(it.start, place) == day }
+        val day = next.start.atZone(place).toLocalDate()
+        return upcoming.filter { it.isDaytime && it.start.atZone(place).toLocalDate() == day }
     }
 
     internal fun weatherReasons(hours: List<HourlyForecast>): List<TodayReason> {

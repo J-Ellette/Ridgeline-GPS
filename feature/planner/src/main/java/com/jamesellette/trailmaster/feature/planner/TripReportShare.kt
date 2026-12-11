@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -219,6 +220,7 @@ private val createdFormat: DateTimeFormatter get() = DateTimeFormatter.ofLocaliz
 internal fun SharedReports(viewModel: HikeStoryViewModel) {
     val shared by viewModel.shared.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     var deleting by remember { mutableStateOf<SharedReport?>(null) }
     LaunchedEffect(Unit) { viewModel.refreshShared() }
     val list = shared.orEmpty()
@@ -251,7 +253,7 @@ internal fun SharedReports(viewModel: HikeStoryViewModel) {
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
-                    viewModel.deleteShared(r.id) { ok -> if (!ok) Toast.makeText(context, context.getString(R.string.report_error_offline), Toast.LENGTH_SHORT).show() }
+                    viewModel.deleteShared(r.id) { ok -> if (!ok) Toast.makeText(context, resources.getString(R.string.report_error_offline), Toast.LENGTH_SHORT).show() }
                 }) { Text(stringResource(R.string.report_delete)) }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.library_cancel)) } },

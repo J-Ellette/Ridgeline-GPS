@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
 
+    <!-- Photo backup waits for Wi-Fi unless mobile data is allowed (Session W3). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
         <!-- Strava's sign-in page opens in the Strava app if it's installed (Session 19B). -->

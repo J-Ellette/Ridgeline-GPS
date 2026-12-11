@@ -5,6 +5,7 @@
     python tools/mapbuild/publish.py colorado --dry-run            # shows what would happen
     python tools/mapbuild/publish.py trails --product trails       # uploads new trail files (and the long-distance routes file), then trails/manifest.json
     python tools/mapbuild/publish.py routing --product routing     # uploads new routing tiles (routing.py), then routing/manifest.json
+    python tools/mapbuild/publish.py journeys --product journeys   # uploads the Historical Hikes journeys (tools/historic/build.py), then journeys/v1/manifest.json
     python tools/mapbuild/publish.py us --prune                    # ... then deletes superseded versions (keeps one)
     python tools/mapbuild/publish.py cache --pull                  # build caches from R2 (monthly job), --push to save
 
@@ -18,8 +19,11 @@ Needs boto3: pip install boto3
 """
 import argparse
 import datetime
+import gzip
+import hashlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -141,6 +145,59 @@ def publish_routing(dry_run: bool) -> None:
     print("Published.")
 
 
+JOURNEYS = HERE.parent.parent / "core" / "data" / "src" / "main" / "assets" / "historic" / "journeys.json"
+
+
+def journeys_release(text: bytes) -> tuple[dict, bytes]:
+    """The manifest and gzipped file for the journeys file [text] (Session W6). The same text always makes
+    the same file. The folder is the file's format, so an app goes on reading the one it knows."""
+    data = json.loads(text)
+    packed = gzip.compress(text, mtime=0)
+    folder = f"journeys/v{data['version']}"
+    return {
+        "format": "ridgeline-journeys", "format_version": data["version"], "revision": data["revision"],
+        "path": f"{folder}/journeys-{data['revision']}.json.gz", "bytes": len(packed),
+        "sha256": hashlib.sha256(packed).hexdigest(), "count": len(data["journeys"]),
+    }, packed
+
+
+def journeys_problem(new: dict, live: dict | None) -> str | None:
+    """Why [new] can't take [live]'s place, if it can't. Phones only take a higher revision."""
+    if live is None or new["revision"] > live["revision"] or new == live:
+        return None
+    if new["revision"] == live["revision"]:
+        return f"revision {live['revision']} is already published with other contents; build from the latest file"
+    return f"revision {live['revision']} is already published and this is {new['revision']}; to go back, undo the change and build again"
+
+
+def publish_journeys(dry_run: bool) -> None:
+    """Checks every passage against its book again, then uploads the app's journeys file and its manifest."""
+    if subprocess.run([sys.executable, str(HERE.parent / "historic" / "build.py"), "--check"]).returncode != 0:
+        sys.exit("Nothing was published.")
+    manifest, packed = journeys_release(JOURNEYS.read_bytes())
+    where = f"journeys/v{manifest['format_version']}/manifest.json"
+    print(f"Upload {manifest['path']} ({manifest['count']} journeys, {manifest['bytes'] / 1e3:.0f} KB), then {where}")
+    if dry_run:
+        return
+    s = settings()
+    r2 = client(s)
+    try:
+        live = json.loads(r2.get_object(Bucket=s["R2_BUCKET"], Key=where)["Body"].read())
+    except r2.exceptions.NoSuchKey:
+        live = None
+    if problem := journeys_problem(manifest, live):
+        sys.exit(f"Not published: {problem}.")
+    if manifest == live:
+        print("Already published.")
+        return
+    # Served as gzip bytes (no Content-Encoding), so the app's checksum sees exactly this file.
+    r2.put_object(Bucket=s["R2_BUCKET"], Key=manifest["path"], Body=packed,
+                  ContentType="application/gzip", CacheControl="public, max-age=31536000, immutable")
+    r2.put_object(Bucket=s["R2_BUCKET"], Key=where, Body=json.dumps(manifest, indent=1).encode(),
+                  ContentType="application/json", CacheControl="public, max-age=300")
+    print("Published.")
+
+
 def prune(r2, bucket: str, product: str, current: set[str], region: str = "") -> None:
     """Deletes superseded versions of a product on R2, keeping the current ones and the newest one
     before them (a phone may still be part-way through reading it)."""
@@ -193,7 +250,7 @@ def sync_cache(push: bool) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("region")
-    parser.add_argument("--product", default="outdoors", choices=["outdoors", "historic", "trails", "routing"])
+    parser.add_argument("--product", default="outdoors", choices=["outdoors", "historic", "trails", "routing", "journeys"])
     parser.add_argument("--version", default=datetime.date.today().strftime("%Y-%m"))
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--prune", action="store_true", help="then delete superseded versions, keeping one")
@@ -204,6 +261,9 @@ def main() -> None:
         if args.pull == args.push:
             parser.error("cache needs --pull or --push")
         sync_cache(push=args.push)
+        return
+    if args.product == "journeys":
+        publish_journeys(args.dry_run)
         return
     if args.product == "routing":
         publish_routing(args.dry_run)

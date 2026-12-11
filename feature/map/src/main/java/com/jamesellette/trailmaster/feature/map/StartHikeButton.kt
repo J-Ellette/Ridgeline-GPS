@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -71,6 +72,7 @@ fun StartHikeButton(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val resources = LocalResources.current
     var asking by remember { mutableStateOf<StartHike.Where?>(null) }
     var notReady by remember { mutableStateOf<Readiness?>(null) }
     fun go(t: FollowTarget) {
@@ -121,7 +123,7 @@ fun StartHikeButton(
                             notReady = null
                             scope.launch {
                                 val n = startHike.readiness.downloadMissing(target.name, r, line = line)
-                                Toast.makeText(context, if (n > 0) context.getString(R.string.readiness_started, n) else context.getString(R.string.readiness_failed), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, if (n > 0) resources.getString(R.string.readiness_started, n) else resources.getString(R.string.readiness_failed), Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier.testTag(START_HIKE_DOWNLOAD_TAG),

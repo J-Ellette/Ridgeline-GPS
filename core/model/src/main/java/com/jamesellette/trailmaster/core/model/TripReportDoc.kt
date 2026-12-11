@@ -147,7 +147,7 @@ object TripReports {
             if (out.size() > 200_000) return null
         }
         inflater.end()
-        out.toString(Charsets.UTF_8)
+        out.toString("UTF-8")
     }.getOrNull()
 
     private fun pack(json: String): String {

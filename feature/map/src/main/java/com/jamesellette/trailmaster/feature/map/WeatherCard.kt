@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -292,7 +293,7 @@ private fun HourlyStrip(hours: List<HourlyForecast>, zone: ZoneId) {
 @Composable
 fun SunRow(point: GeoPoint, now: Instant, zone: ZoneId = ZoneId.systemDefault()) {
     // The day where the point is: sunrise there, as the clocks there show it.
-    val today = LocalDate.ofInstant(now, zone)
+    val today = now.atZone(zone).toLocalDate()
     val sun = remember((point.latitude * 10).roundToInt(), (point.longitude * 10).roundToInt(), today) { SunTimes.of(point, today) }
     val units = TrailTheme.units
     Column(Modifier.testTag(WEATHER_SUN_TAG)) {
@@ -375,7 +376,7 @@ fun zoneOf(report: WeatherReport?): ZoneId =
 fun LocalTimeNote(zone: ZoneId, now: Instant) {
     val phone = ZoneId.systemDefault()
     if (zone.rules.getOffset(now) == phone.rules.getOffset(now)) return
-    val name = DateTimeFormatter.ofPattern("zzz", Locale.getDefault()).withZone(zone).format(now)
+    val name = DateTimeFormatter.ofPattern("zzz", LocalConfiguration.current.locales[0]).withZone(zone).format(now)
     Text(stringResource(R.string.weather_local_times, name), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 

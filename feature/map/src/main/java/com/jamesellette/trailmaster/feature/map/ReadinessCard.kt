@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -143,6 +144,7 @@ private fun ReadinessRow(item: ReadinessItem) {
 @Composable
 private fun ReadinessActions(name: String, line: List<GeoPoint>, r: Readiness, readiness: OfflineReadiness) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     when {
         r.ready -> Text(stringResource(R.string.readiness_all_set), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -156,7 +158,7 @@ private fun ReadinessActions(name: String, line: List<GeoPoint>, r: Readiness, r
                 onClick = {
                     scope.launch {
                         val n = readiness.downloadMissing(name, r, line = line)
-                        Toast.makeText(context, if (n > 0) context.getString(R.string.readiness_started, n) else context.getString(R.string.readiness_failed), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, if (n > 0) resources.getString(R.string.readiness_started, n) else resources.getString(R.string.readiness_failed), Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier.testTag(READINESS_DOWNLOAD_TAG),

@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -68,8 +69,10 @@ class HistoricListViewModel @Inject constructor(private val repository: Historic
 
     init {
         viewModelScope.launch {
-            val journeys = runCatching { repository.journeys() }.getOrDefault(emptyList())
-            _state.update { it.copy(loading = false, all = journeys) }
+            // The phone's journeys at once, then newer ones from our host if there are any (Session W6).
+            repository.observeJourneys().catch { emit(emptyList()) }.collect { journeys ->
+                _state.update { it.copy(loading = false, all = journeys) }
+            }
         }
     }
 

@@ -208,6 +208,22 @@ python tools/mapbuild/publish.py routing --product routing    # new tiles to R2,
 - **Licence:** OpenStreetMap data, ODbL; credit "© OpenStreetMap contributors" and BRouter. The
   `lookups.dat` in `third_party/brouter` must match the mirrored data; the app uses the mirrored one.
 
+## Historical journeys
+
+The Historical Hikes journeys (Session W6) ship inside the app, and newer ones reach phones from R2 without an app
+update. After editing a journey in `tools/historic/journeys/`:
+
+```sh
+python tools/historic/build.py                                        # checks them and writes the app's file, with a new revision
+python tools/mapbuild/publish.py journeys --product journeys --dry-run   # what would be uploaded
+python tools/mapbuild/publish.py journeys --product journeys             # uploads it, then journeys/v1/manifest.json
+```
+
+Commit the app's file (`core/data/src/main/assets/historic/journeys.json`) as well, so the next app version ships with
+it. Phones look for a newer revision when someone opens the collection. To undo a bad one, undo the edit, build and
+publish again: the revision always goes up. The folder (`v1`) is the file's format, so a new format gets its own folder
+and older apps go on reading theirs. Not part of the monthly rebuild.
+
 ## Monthly rebuild
 
 [monthly.sh](monthly.sh) rebuilds and publishes everything: the US Outdoors map (`<YYYY-MM>`), then

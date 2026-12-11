@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -77,7 +78,7 @@ internal fun WildlifeSection(species: List<TrailSpecies>) {
     var month by rememberSaveable { mutableMonth() }
     var group by rememberSaveable { mutableGroup() }
     var showAll by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
 
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         if (species.isEmpty()) {

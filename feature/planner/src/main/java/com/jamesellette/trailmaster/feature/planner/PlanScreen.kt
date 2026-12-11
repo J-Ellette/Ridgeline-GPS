@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -157,6 +158,7 @@ fun PlanScreen(
     var exportPlaces by rememberSaveable { mutableStateOf(false) }
     var placeShown by remember { mutableStateOf<Place?>(null) }
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val units = TrailTheme.units
     // Any file: providers label GPX, FIT and KMZ files with all sorts of types, so the importer checks the content.
@@ -365,7 +367,7 @@ fun PlanScreen(
         val refs = selected.toList()
         CollectionPickerSheet(refs, onDismiss = { picking = false }, onAdded = { name ->
             selected = emptySet()
-            android.widget.Toast.makeText(context, context.getString(MapR.string.collections_added, name), android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(context, resources.getString(MapR.string.collections_added, name), android.widget.Toast.LENGTH_SHORT).show()
         })
     }
     placeShown?.let { p ->

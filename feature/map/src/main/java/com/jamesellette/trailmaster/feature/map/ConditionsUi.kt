@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -489,7 +490,7 @@ fun ConditionsCard(conditions: RouteConditions?, modifier: Modifier = Modifier) 
             }
             FeedAge(Feed.AIR_QUALITY, conditions.airFetchedAt, now)
             if (conditions.airForecasts.isNotEmpty()) {
-                val dayFormat = DateTimeFormatter.ofPattern("EEE MMM d", Locale.getDefault())
+                val dayFormat = DateTimeFormatter.ofPattern("EEE MMM d", LocalConfiguration.current.locales[0])
                 conditions.airForecasts.forEach { f ->
                     val category = f.category?.let { c -> f.pollutant?.takeIf { c != AqiCategory.GOOD }?.let { stringResource(R.string.conditions_air_pollutant, aqiName(c), it) } ?: aqiName(c) }
                         ?: stringResource(R.string.conditions_air_no_forecast)
