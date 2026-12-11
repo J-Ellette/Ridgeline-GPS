@@ -1,8 +1,9 @@
-// Session W5A: the community board's emails. One to support for everything new since the last, and one to a member who
-// asked to hear about replies to their posts. Plain text, and what a reply says stays on the board: it may have been
+// Sessions W5A and W5B: the community's emails. One to support for everything new since the last, and to members who
+// asked, one about replies to their posts and one about new messages (how many conversations, never who or what). Plain text, and what a reply says stays on the board: it may have been
 // hidden by the time the email is read.
 
-const BOARD = "https://ridgelinegps.com/community";
+const SITE = "https://ridgelinegps.com";
+const BOARD = `${SITE}/community`;
 const KINDS = { idea: "Idea", bug: "Bug", question: "Question" };
 const REASONS = { offensive: "Offensive", spam: "Spam", private: "Shows private information", unsafe: "Dangerous or illegal", other: "Something else" };
 const STATUSES = { planned: "Planned", in_progress: "In progress", done: "Done", not_planned: "Not planned" };
@@ -43,6 +44,19 @@ export function noticeEmail(n) {
     text: [
       `Your post “${title}” on the Ridgeline GPS board: ${news}.`, "", `Read it: ${BOARD}/${n.post_id}`, "", "--",
       "You get these because you asked to hear about replies to your posts.", `Stop them: ${BOARD}/stop?t=${n.stop_token}`,
+    ].join("\n"),
+  };
+}
+
+export function messageEmail({ conversations, requests, stop_token }) {
+  const asked = requests === conversations;
+  const news = asked ? count(requests, "message request", "message requests")
+    : `new messages in ${count(conversations, "conversation", "conversations")}${requests ? `, with ${count(requests, "request", "requests")} from someone new` : ""}`;
+  return {
+    subject: asked ? `You have ${requests === 1 ? "a message request" : news}` : "You have new messages",
+    text: [
+      `You have ${news} on Ridgeline GPS.`, "", `Read them: ${SITE}/messages`, "", "--",
+      "You get these because you asked to hear about new messages.", `Stop them: ${BOARD}/stop?t=${stop_token}`,
     ].join("\n"),
   };
 }

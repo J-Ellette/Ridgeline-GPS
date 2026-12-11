@@ -26,7 +26,7 @@ export class Refused extends Error {
 }
 
 /** Where to go back to after signing in: only the community's own pages, whatever the address says. */
-export const safeNext = (path) => (typeof path === "string" && /^\/(community|u)(\/[\w-]+)*(\?[^#\\\s]*)?$/.test(path) ? path : null);
+export const safeNext = (path) => (typeof path === "string" && /^\/(community|messages|u)(\/[\w-]+)*(\?[^#\\\s]*)?$/.test(path) ? path : null);
 
 const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 

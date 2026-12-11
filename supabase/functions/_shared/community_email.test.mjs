@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { noticeEmail, supportEmail } from "./community_email.mjs";
+import { messageEmail, noticeEmail, supportEmail } from "./community_email.mjs";
 
 test("support's email lists reports first, then new posts with where to read them", () => {
   const { subject, text } = supportEmail({
@@ -28,4 +28,15 @@ test("a member's email says what's new, not what was written, and how to stop", 
   assert.match(both.text, /community\/stop\?t=tok$/);
   assert.equal(noticeEmail({ post_id: 7, title: "Sunset", replies: 1, status: null, stop_token: "t" }).subject, "New reply to “Sunset”");
   assert.equal(noticeEmail({ post_id: 7, title: "Sunset", replies: 0, status: "done", stop_token: "t" }).subject, "Done: “Sunset”");
+});
+
+test("an email about messages says how many conversations, where to read them, and how to stop", () => {
+  const mail = (conversations, requests) => messageEmail({ conversations, requests, stop_token: "tok" });
+  assert.equal(mail(1, 1).subject, "You have a message request");
+  assert.match(mail(3, 3).text, /^You have 3 message requests on/);
+  assert.equal(mail(1, 0).subject, "You have new messages");
+  assert.match(mail(1, 0).text, /^You have new messages in 1 conversation on/);
+  assert.match(mail(3, 1).text, /new messages in 3 conversations, with 1 request from someone new on/);
+  assert.match(mail(1, 0).text, /https:\/\/ridgelinegps\.com\/messages\n/);
+  assert.match(mail(1, 0).text, /community\/stop\?t=tok$/);
 });

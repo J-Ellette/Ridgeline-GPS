@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker, { ACCOUNT_CSP } from "../src/worker.js";
-import { address, choices, pieces, place, when } from "../public/community-js/text.js";
+import { address, choices, merge, pieces, place, when } from "../public/community-js/text.js";
 import { Offline, Refused, safeNext, Session, SignedOut } from "../public/account-js/session.js";
 import { wording } from "../public/account-js/words.js";
 
@@ -13,14 +13,15 @@ const site = (path, init) => worker.fetch(new Request(`https://ridgelinegps.com$
 });
 
 test("every address of the board is its one page, and only posts may be listed by search engines", async () => {
-  for (const [path, listed] of [["/community", true], ["/community?kind=bug", true], ["/community/12", true], ["/community/new", false], ["/community/stop?t=x", false], [`/u/${ID}`, false]]) {
+  for (const [path, listed] of [["/community", true], ["/community?kind=bug", true], ["/community/12", true], ["/community/new", false], ["/community/stop?t=x", false], [`/u/${ID}`, false],
+    ["/messages", false], [`/messages/${UID}`, false], [`/messages/new?to=${ID}`, false]]) {
     const r = await site(path);
     assert.equal(await r.text(), "file /community", path);
     assert.equal(r.headers.get("content-security-policy"), ACCOUNT_CSP);
     assert.equal(r.headers.get("referrer-policy"), "no-referrer");
     assert.equal(r.headers.get("x-robots-tag"), listed ? null : "noindex", path);
   }
-  for (const path of ["/community/zzz", "/community/1/2", "/u/ABC", "/community-js/app.js"]) {
+  for (const path of ["/community/zzz", "/community/1/2", "/u/ABC", "/community-js/app.js", "/messages/zzz", "/messagesx"]) {
     const r = await site(path);
     assert.equal(await r.text(), `file ${path}`);
     assert.equal(r.headers.get("content-security-policy"), null);
@@ -37,7 +38,7 @@ test("the board's pictures come from the share Worker, and only its photos can b
 });
 
 test("signing in goes back only to the community's own pages", () => {
-  for (const ok of ["/community", "/community/new?kind=bug&version=Outdoors%201.0", `/u/${ID}`]) assert.equal(safeNext(ok), ok);
+  for (const ok of ["/community", "/community/new?kind=bug&version=Outdoors%201.0", `/u/${ID}`, "/messages", `/messages/${UID}`, `/messages/new?to=${ID}`]) assert.equal(safeNext(ok), ok);
   for (const bad of ["https://evil.example", "//evil.example", "/community//evil.example", "/community/..//evil", "/communityx", "/community\\evil", "/account", "javascript:alert(1)", "/community?x#y", "", null, undefined]) {
     assert.equal(safeNext(bad), null, String(bad));
   }
@@ -63,6 +64,17 @@ test("addresses name their page", () => {
   assert.deepEqual(place("/community/"), ["list", null]);
   assert.deepEqual(place("/community/reports"), ["reports", null]);
   assert.deepEqual(place("/u/nobody"), ["missing", null]);
+  assert.deepEqual(place("/messages/"), ["inbox", null]);
+  assert.deepEqual(place("/messages/new"), ["write", null]);
+  assert.deepEqual(place(`/messages/${UID}`), ["conversation", UID]);
+  assert.deepEqual(place("/messages/1"), ["missing", null]);
+});
+
+test("what's new in a conversation goes in, and what was deleted comes out", () => {
+  const m = (...ids) => ids.map((id) => ({ id }));
+  assert.deepEqual(merge(m(1, 2, 3, 4), { messages: m(3, 5), more: true }), m(1, 2, 3, 5));
+  assert.deepEqual(merge(m(1, 2), { messages: m(2, 3), more: false }), m(2, 3));
+  assert.deepEqual(merge(m(1), { messages: [], more: false }), []);
 });
 
 test("times read naturally", () => {

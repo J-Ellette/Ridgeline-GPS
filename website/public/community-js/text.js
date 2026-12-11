@@ -5,7 +5,7 @@
  * or use of this file, via any medium, is strictly prohibited.
  */
 
-// What the community board writes: words for its kinds and statuses, dates, links in what members wrote, and its
+// What the community board and messages write: words for its kinds and statuses, dates, links in what members wrote, and its
 // addresses. Nothing here touches the page, so it's tested on its own.
 
 export const KINDS = { idea: "Idea", bug: "Bug", question: "Question" };
@@ -68,8 +68,16 @@ export function address({ kind, status, sort, search, mine }) {
   return text ? `/community?${text}` : "/community";
 }
 
+/** A conversation's [messages] with its latest page [now] put in: new ones added, and ones deleted since taken out. */
+export function merge(messages, now) {
+  const from = now.more ? now.messages[0].id : 0;
+  return [...messages.filter((m) => m.id < from), ...now.messages];
+}
+
 /** Which page an address is: [name, id]. */
 export function place(path) {
+  const talk = /^\/messages(?:\/(new|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}))?\/?$/.exec(path);
+  if (talk) return talk[1] === "new" ? ["write", null] : talk[1] ? ["conversation", talk[1]] : ["inbox", null];
   const post = /^\/community\/(\d{1,15})\/?$/.exec(path);
   if (post) return ["post", Number(post[1])];
   const member = /^\/u\/([0-9a-f]{12})\/?$/.exec(path);

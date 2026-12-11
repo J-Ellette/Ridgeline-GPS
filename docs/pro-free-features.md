@@ -117,8 +117,8 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Trip report pages with photos, shared by link | W2 | ✅ | **Pro** | Storage and hosting |
 | Trip report link without photos (nothing stored) | W2 | ✅ | Free | Costs nothing, spreads the word |
 | Share links for trails and routes | 23F | ✅ | Free | Free marketing |
-| Public profile (opt-in, chosen stats) and the community board (ideas, bugs, questions) | W5A | 🔶 | Free | Feedback from everyone |
-| Messages between members (18 and over, off until turned on) | W5B | ⏳ | Free for now | Meeting up and sharing ideas |
+| Public profile (opt-in, chosen stats) and the community board (ideas, bugs, questions) | W5A | ✅ | Free | Feedback from everyone |
+| Messages between members (18 and over, off until turned on) | W5B | ✅ | Free for now | Meeting up and sharing ideas |
 
 ## Collections of journeys
 

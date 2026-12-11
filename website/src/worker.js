@@ -1,9 +1,9 @@
-// ridgelinegps.com (Sessions W1, W4 and W5A): www. redirects to the apex; the account page's map tiles and the member's
+// ridgelinegps.com (Sessions W1, W4 and W5): www. redirects to the apex; the account page's map tiles and the member's
 // own photos, and the community board's pictures, come from the share Worker (the SHARE binding), so the pages talk to
-// one address; /community/... and /u/<id> are all the board's one page; the rest is files.
+// one address; /community/..., /messages/... and /u/<id> are all the board's one page; the rest is files.
 
 const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/(board\/)?photos\/[0-9a-f-]{36}|api\/members\/[0-9a-f]{12}\/picture)$/;
-const BOARD = /^\/(community(\/(\d{1,15}|new|reports|stop))?|u\/[0-9a-f]{12})\/?$/;
+const BOARD = /^\/(community(\/(\d{1,15}|new|reports|stop))?|messages(\/(new|[0-9a-f-]{36}))?|u\/[0-9a-f]{12})\/?$/;
 const SUPABASE = "https://qnvpwiercwyguxycrchz.supabase.co";
 
 // The account page and the community board talk to Supabase and draw maps and photos; no other page may.
@@ -33,7 +33,7 @@ export default {
     // that stops more of them has one too: neither leaves in a Referer.
     headers.set("Referrer-Policy", "no-referrer");
     headers.set("Cache-Control", "no-cache");
-    // Search engines may list the board and its posts, not members' profiles or the pages with nothing to read.
+    // Search engines may list the board and its posts, not members' profiles, messages or the pages with nothing to read.
     if (board && !/^\/community(\/\d+)?\/?$/.test(url.pathname)) headers.set("X-Robots-Tag", "noindex");
     return new Response(response.body, { status: response.status, headers });
   },

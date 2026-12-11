@@ -20,7 +20,8 @@ What's here:
 | `migrations/20261209000100_trip_reports.sql` | Session W2: Pro trip report pages (own rows only; `create_trip_report` checks Pro and limits 20 a day, 500 in all), problem flags (3 hide a page, each emailed to support), and the queue of deleted pages whose files the share Worker removes |
 | `migrations/20261210000200_web_account.sql` | Session W4: what the website's account page reads (`web_account`, and a short `summary` of each hike and route), the Free sync limit (the first 100 hikes and 100 routes saved; `sync_allowance` tells the app), and a daily purge of what's past it a year after Pro ends |
 | `migrations/20261210000300_community.sql` | Session W5A: public profiles (opt-in, chosen totals) and the community board: posts, replies, votes, photos, reports (3 hide one), blocks, the owner's tools, daily limits and the board's emails. All through functions, which never return an account's id or email |
-| `tests/` | The W3, W4 and W5A rules run against a real Postgres in memory: `npm install` once, then `npm test` |
+| `migrations/20261211000100_messages.sql` | Session W5B: messages between members: 18 and over (the birth date isn't stored), off until turned on, requests, reading, deleting, reports with a copy of the latest messages, and emails sharing the board's daily room |
+| `tests/` | The W3, W4, W5A and W5B rules run against a real Postgres in memory: `npm install` once, then `npm test` |
 | `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs; also called by the web page at `share.ridgelinegps.com/delete-account` |
 | `functions/member-picture` | Session W5A: a public profile's picture, read from the private `avatars` bucket; asked by the share Worker |
 | `functions/_shared/alert_email.mjs` | The email text; tested with `node --test supabase/functions/_shared` |
@@ -335,6 +336,32 @@ far: the same people can't hide it again.
 `SUPPORT_EMAIL`), at most one email an hour, and replies to members who asked. All of Resend's emails share one daily
 allowance (100 on its free plan), including sign-in codes and overdue alerts, so members' reply emails stop at 40 a day;
 change that in `public.community_daily_emails()`.
+
+## Session W5B update (messages between members)
+
+ridgelinegps.com/messages. No new keys, buckets or jobs. In this order, from the repo root:
+
+1. **Schema:** `npx supabase db push --remote` (adds `migrations/20261211000100_messages.sql`).
+2. **Functions:**
+
+   ```sh
+   npx supabase functions deploy send-alerts --no-verify-jwt --use-api
+   npx supabase functions deploy delete-account --no-verify-jwt --use-api
+   ```
+
+3. **The share Worker** (the deletion page's wording): in `tools/share-worker`, `npx wrangler deploy`.
+4. **The website** (with the new privacy policy): in `website`, `npm run build` and `npx wrangler deploy`.
+5. **Try it with two accounts that aren't staff:** turn messages on in both, with an email for one; write from a post's
+   "Message" button; accept; then report and block. Leave a message unread for 10 minutes to see the email.
+6. **The app:** install the new build: Settings → Account → Messages.
+
+**What staff can do:** nobody can open members' conversations on the site. A report about a conversation shows at
+ridgelinegps.com/community/reports with "Read reported messages": a copy of the latest 30, deleted 90 days after you
+dismiss it or ban the member. A ban stops messages too. The staff account can write to members first, as
+"Ridgeline GPS"; they can answer but can't start a conversation with it, so support stays at support@ridgelinegps.com.
+
+**Limits a day:** 10 requests to new people, 300 messages. **Emails** go to members who asked, for messages unseen after
+5 minutes, at most one an hour and three a day each, and share the 40 a day with replies.
 
 ## Checking it works
 

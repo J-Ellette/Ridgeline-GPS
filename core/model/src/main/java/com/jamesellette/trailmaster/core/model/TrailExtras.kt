@@ -86,6 +86,9 @@ object ShareLinks {
     fun feedback(versionName: String): String =
         "https://ridgelinegps.com/community/new?version=${enc("Outdoors $versionName".trim())}"
 
+    /** Messages between members, on the website (Session W5B). */
+    const val MESSAGES = "https://ridgelinegps.com/messages"
+
     const val HOST = "share.ridgelinegps.com"
     const val MAX_POINTS = 300
     private const val MAX_NAME = 80

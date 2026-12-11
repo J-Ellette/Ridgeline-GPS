@@ -29,7 +29,7 @@
     <string name="settings_maps">Maps and storage</string>
     <string name="settings_maps_summary">Downloads and the Explore map\'s panels</string>
     <string name="settings_account">Account</string>
-    <string name="settings_account_summary">Sign-in, connected apps and trip plans</string>
+    <string name="settings_account_summary">Sign-in, connected apps, trip plans and messages</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_summary">What stays on the phone and what you share</string>
     <string name="settings_help">Help</string>
@@ -52,6 +52,8 @@
     <string name="settings_panels_show">Show all the map\'s panels</string>
     <string name="settings_account_row">Your account</string>
     <string name="settings_account_row_summary">Sign in or out, your name and photo, and deleting your account</string>
+    <string name="settings_messages">Messages</string>
+    <string name="settings_messages_summary">Write to other members at ridgelinegps.com. 18 and over, off until you turn it on</string>
     <string name="settings_privacy_phone">Your hikes, routes, saved trails, downloaded maps, body stats and settings are kept in the app\'s own storage on this phone.</string>
     <string name="settings_privacy_shared">Your own things leave the phone only when you choose: a backup you make, routes and hikes you sync to your account, a hike sent to an app you connect, body stats you back up to your account, a trip plan or live track you share, a hazard report or trail name you send, or what you post on the community board.</string>
     <string name="settings_privacy_services">To fetch maps, weather and conditions, the app asks those services about the area on the map, without your name or account.</string>

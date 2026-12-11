@@ -7,12 +7,14 @@
 
 // The community board and public profiles (Session W5A): ridgelinegps.com/community and /u/<id>. Anyone reads; members
 // sign in (on the account page, which sends them back) to post, vote and reply. The database decides what each reader
-// gets and may do (supabase/migrations/20261210000300_community.sql); the owner's tools here only ask it.
+// gets and may do (supabase/migrations/20261210000300_community.sql); the owner's tools here only ask it. Members'
+// messages (Session W5B) are pages here too, in messages.js.
 
 import { Session, SignedOut } from "/account-js/session.js";
 import { dots, el, note, redraw } from "/account-js/dom.js";
 import { formats } from "/account-js/data.js";
 import { AGAIN, wording } from "/account-js/words.js";
+import { messagePages } from "./messages.js";
 import { address, choices, KINDS, pieces, place, REASONS, STATUSES, when } from "./text.js";
 
 const meta = (name) => document.querySelector(`meta[name="${name}"]`).content;
@@ -169,19 +171,19 @@ function nameLine() {
   const input = el("input", { id: "name", type: "text", maxlength: "50", required: "", autocomplete: "nickname" });
   return {
     node: el("div", {}, el("label", { for: "name" }, "Your name"), input,
-      note("Shows with what you post, and in your profile in the app. It doesn't have to be your real name. Anyone can read the board.")),
+      note("Shows with what you post and send, and in your profile in the app. It doesn't have to be your real name. Anyone can read the board.")),
     save: () => session.saveProfile({ display_name: input.value.trim() }),
   };
 }
 
 // What was typed is there again after signing in again.
 function keepDraft(values) {
-  try { sessionStorage.setItem(DRAFT, JSON.stringify({ path: location.pathname, ...values })); } catch { /* storage is off */ }
+  try { sessionStorage.setItem(DRAFT, JSON.stringify({ path: here(), ...values })); } catch { /* storage is off */ }
 }
 function takeDraft() {
   try {
     const draft = JSON.parse(sessionStorage.getItem(DRAFT));
-    if (draft?.path !== location.pathname) return {};
+    if (draft?.path !== here()) return {};
     sessionStorage.removeItem(DRAFT);
     return draft;
   } catch {
@@ -189,8 +191,8 @@ function takeDraft() {
   }
 }
 
-/** A box over the page to report a post, a reply or a member. [about] is what the database calls it. */
-function report(what, about) {
+/** A box over the page to report a post, a reply, a member or a conversation. [about] is what the database calls it. */
+function report(what, about, how = "community_report", more_to_know = null) {
   if (!me) {
     location.assign(signInAt());
     return;
@@ -202,13 +204,14 @@ function report(what, about) {
   const box = el("dialog", { onclose: () => box.remove() }, el("form", {
     onsubmit: async (e) => {
       e.preventDefault();
-      const sent = await tell(status, [send], () => session.rpc("community_report", { ...about, reason: reason.value, note: more.value }));
+      const sent = await tell(status, [send], () => session.rpc(how, { ...about, reason: reason.value, note: more.value }));
       if (sent) box.replaceChildren(el("h2", {}, "Thanks"), note("We'll look at it. They aren't told who reported it."), button("Close", () => box.close()));
     },
   },
   el("h2", {}, `Report this ${what}`),
   el("label", { for: "reason" }, "What's wrong with it?"), reason,
   el("label", { for: "more" }, "Anything else we should know (optional)"), more,
+  more_to_know ? note(more_to_know) : null,
   status, el("div", { class: "actions" }, send, button("Cancel", () => box.close()))));
   document.body.append(box);
   box.showModal();
@@ -217,7 +220,7 @@ function report(what, about) {
 /** Block or unblock a member; [after] when it's done. */
 function blockButton(member, blocked, status, after) {
   const b = button(blocked ? "Unblock" : "Block", () => {
-    if (!blocked && !confirm(`Block ${member.name}? You won't see what they post. They aren't told.`)) return;
+    if (!blocked && !confirm(`Block ${member.name}? You won't see what they post, and neither of you can message the other. They aren't told.`)) return;
     tell(status, [b], async () => {
       await session.rpc("community_block", { member_id: member.id, blocked: !blocked });
       await after();
@@ -226,7 +229,9 @@ function blockButton(member, blocked, status, after) {
   return b;
 }
 
-/** Delete, report and block, under a post or a reply. */
+const messageLink = (member) => el("a", { class: "btn quiet", href: `/messages/new?to=${member.id}` }, "Message");
+
+/** Message, delete, report and block, under a post or a reply. */
 function tools(item, what, about, deleted) {
   const status = statusLine();
   const remove = button("Delete", () => {
@@ -237,6 +242,7 @@ function tools(item, what, about, deleted) {
     });
   }, "quiet");
   return el("div", { class: "tools" },
+    item.author.messages && !item.mine ? messageLink(item.author) : null,
     item.mine || me?.staff ? remove : null,
     item.mine ? null : button("Report", () => report(what, about), "quiet"),
     me && !item.mine && item.author.id ? blockButton(item.author, item.author.blocked, status, open) : null, status);
@@ -481,6 +487,7 @@ async function member(id) {
     return;
   }
   title(p.name);
+  const writable = me?.messages_on && !p.mine && await session.rpc("community_find", { member_id: p.id });
   const f = formats(/-(US|GB|LR|MM)$/i.test(navigator.language));
   const picture = el("div", { class: "avatar", "aria-hidden": "true" }, p.name.slice(0, 1).toUpperCase());
   if (p.picture) {
@@ -501,7 +508,7 @@ async function member(id) {
     totals.length ? el("div", { class: "stats" }, totals) : null,
     p.posts.length ? [el("h2", {}, "Latest posts"), el("ul", { class: "rows" }, p.posts.map((x) => el("li", {},
       el("a", { class: "row-link", href: `/community/${x.id}` }, el("strong", {}, x.title), el("span", {}, dots(KINDS[x.kind], when(x.created_at)))))))] : null,
-    p.mine ? null : el("div", { class: "tools" }, button("Report", () => report("member", { member_id: p.id }), "quiet"),
+    p.mine ? null : el("div", { class: "tools" }, writable ? messageLink(p) : null, button("Report", () => report("member", { member_id: p.id }), "quiet"),
       me ? blockButton(p, p.blocked, status, open) : null, status));
 }
 
@@ -527,11 +534,11 @@ async function reports() {
     queue.reports.length ? queue.reports.map((r) => deciding((act) => {
       const about = r.reply ? { reply: r.reply } : { post: r.post };
       return el("div", { class: "box" },
-        el("p", {}, el("strong", {}, r.member ? "Member" : r.reply ? "Reply" : "Post"), ` by ${r.author.name} `, r.hidden ? tag("Hidden", "hidden") : null),
+        el("p", {}, el("strong", {}, r.member ? "Member" : r.reply ? "Reply" : "Post"), r.member ? `: ${r.author.name} ` : ` by ${r.author.name} `, r.hidden ? tag("Hidden", "hidden") : null),
         r.text ? el("p", {}, el("a", { href: `/community/${r.post}${r.reply ? `#reply-${r.reply}` : ""}` }, r.text)) : null,
         el("ul", {}, r.said.map((s) => el("li", {}, dots(REASONS[s.reason], s.note, when(s.at))))),
         el("div", { class: "actions" },
-          r.member ? button("Dismiss", () => act("dismiss", { member_id: r.author.id })) : [
+          r.member ? [button("Read reported messages", (e) => reported(r.author, e.target)), button("Dismiss", () => act("dismiss", { member_id: r.author.id }))] : [
             button(r.hidden ? "Show it again" : "Keep it", () => act("show", about)),
             button(r.hidden ? "Keep it hidden" : "Hide it", () => act("hide", about))],
           r.author.id ? banButtons(r.author, act) : null));
@@ -540,18 +547,30 @@ async function reports() {
     queue.banned.length ? el("ul", { class: "rows" }, queue.banned.map((m) => deciding((act) => el("li", { class: "row-link" }, el("strong", {}, m.name), banButtons(m, act))))) : note("Nobody."));
 }
 
+/** The copies of conversations sent with reports about a member, in place of the button that asked. */
+async function reported(member, asked) {
+  const status = statusLine();
+  asked.after(status);
+  await tell(status, [asked], async () => {
+    const copies = await session.rpc("community_reported_messages", { member_id: member.id });
+    asked.remove();
+    status.replaceWith(el("div", { class: "reported" }, copies.length ? copies.map((copy) => el("div", { class: "talk" }, copy.map((m) => el("div", { class: m.them ? "said" : "said mine" },
+      el("div", { class: "written" }, m.body), el("p", { class: "byline" }, dots(m.them ? member.name : "Who reported it", when(m.at))))))) : note("No messages were sent with this.")));
+  });
+}
+
 /** From an email's link, signed in or not. It asks first: mail programs open links by themselves. */
 async function stop() {
-  title("Reply emails");
+  title("Community emails");
   const token = new URLSearchParams(location.search).get("t") ?? "";
   const status = statusLine();
   const b = button("Stop these emails", () => tell(status, [b], async () => {
     const done = /^[0-9a-f-]{36}$/i.test(token) && await session.open("community_stop_emails", { token });
     b.remove();
-    status.textContent = done ? "Done. You won't get emails about replies. You can turn them on again in your profile."
-      : "That link isn't right. Turn the emails off in your profile instead.";
+    status.textContent = done ? "Done. You won't get emails about replies or messages. You can turn them on again in your profile and in Messages."
+      : "That link isn't right. Turn the emails off in your profile and in Messages instead.";
   }), "btn-main");
-  show(el("h1", {}, "Reply emails"), note("Stop emails about replies to your posts on the community board?"), b, status,
+  show(el("h1", {}, "Community emails"), note("Stop emails about replies to your posts on the community board, and about new messages?"), b, status,
     el("p", {}, el("a", { href: "/account#/profile" }, "Your profile")));
 }
 
@@ -563,10 +582,12 @@ const nowhere = () => missing("There's nothing here", "That page doesn't exist."
 
 // --- Start -----------------------------------------------------------------------------------------------------
 
-const PAGES = { list, new: newPost, post: onePost, member, reports, stop, missing: nowhere };
+const messages = messagePages({ session, show, title, button, submit, statusLine, tell, written, nameLine, blockButton, report, missing, signInAt, open, reader: () => me, keepDraft, takeDraft });
+const PAGES = { list, new: newPost, post: onePost, member, reports, stop, missing: nowhere, ...messages.pages };
 
 async function open() {
   const [name, id] = place(location.pathname);
+  messages.leave();
   try {
     me = null;
     if (session.signedIn) {
@@ -579,6 +600,9 @@ async function open() {
     const account = document.getElementById("account");
     account.textContent = me ? "Your account" : "Sign in";
     account.href = me ? "/account" : signInAt(name === "stop" ? "/community" : here());
+    const mail = document.getElementById("messages");
+    mail.hidden = !me;
+    mail.textContent = me?.unread ? `Messages (${me.unread})` : "Messages";
     await PAGES[name](id);
     if (/^#reply-\d+$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (e) {

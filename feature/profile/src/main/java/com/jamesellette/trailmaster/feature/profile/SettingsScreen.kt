@@ -63,6 +63,7 @@ fun settingsGroupTag(group: SettingsGroup) = "settings:${group.name.lowercase()}
 fun peekChipTag(stat: HikeStat) = "settings:peek:${stat.name}"
 const val SHOW_PANELS_TAG = "settings:show-panels"
 const val FEEDBACK_TAG = "settings:feedback"
+const val MESSAGES_TAG = "settings:messages"
 
 /** Settings, in groups (Session 23C4); each group is its own page. */
 enum class SettingsGroup(val title: Int, val summary: Int, val icon: Int) {
@@ -143,6 +144,15 @@ fun SettingsScreen(
                     LinkRow(R.drawable.ic_account, stringResource(R.string.settings_account_row), stringResource(R.string.settings_account_row_summary), onAccount)
                     LinkRow(R.drawable.ic_link, stringResource(R.string.connected_apps_title), stringResource(R.string.connected_apps_summary), onConnectedApps, tag = CONNECTED_APPS_ROW_TAG)
                     LinkRow(R.drawable.ic_trip, stringResource(R.string.trip_plan_row_title), stringResource(R.string.trip_plan_row_summary), onTripPlan)
+                    // Session W5B: messages between members, in the browser.
+                    val uriHandler = LocalUriHandler.current
+                    LinkRow(
+                        R.drawable.ic_link,
+                        stringResource(R.string.settings_messages),
+                        stringResource(R.string.settings_messages_summary),
+                        onClick = { runCatching { uriHandler.openUri(ShareLinks.MESSAGES) } },
+                        tag = MESSAGES_TAG,
+                    )
                 }
                 SettingsGroup.PRIVACY -> {
                     Note(stringResource(R.string.settings_privacy_phone))

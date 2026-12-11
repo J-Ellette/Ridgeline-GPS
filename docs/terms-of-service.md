@@ -25,7 +25,7 @@ You use the service, and go outdoors, at your own risk.
 
 ## 2. Who can use the service
 
-You must be at least 13 years old, or older where your country requires it. If you're under 18 (or the age of majority where you live), you need a parent's or guardian's permission, and a parent or guardian must agree to these terms and handle any purchase.
+You must be at least 13 years old, or older where your country requires it. If you're under 18 (or the age of majority where you live), you need a parent's or guardian's permission, and a parent or guardian must agree to these terms and handle any purchase. Messages between members are only for people who are 18 or over.
 
 ## 3. Your account
 
@@ -47,13 +47,15 @@ Ridgeline Pro is an optional paid membership that adds features to the free serv
 
 ## 5. Things you share with us
 
-Some features let you send us content: hazard reports, water reports, trail name suggestions, photos, trip reports, profile details, and posts and replies on the community board ("your content").
+Some features let you send us content: hazard reports, water reports, trail name suggestions, photos, trip reports, profile details, posts and replies on the community board, and messages to other members ("your content").
 
 - **You keep ownership** of your content.
-- **You give us permission to use it for the service.** You grant us a worldwide, non-exclusive, royalty-free licence to store, copy, resize, remove metadata from, display and share your content as needed to run, improve and promote the service. Trail names and corrections you suggest may be added to our trail data, which we may publish under open-data licences such as the Open Database License; for those you also grant us the right to do that, and that permission continues after you delete your account.
+- **You give us permission to use it for the service.** You grant us a worldwide, non-exclusive, royalty-free licence to store, copy, resize, remove metadata from, display and share your content as needed to run, improve and promote the service. Trail names and corrections you suggest may be added to our trail data, which we may publish under open-data licences such as the Open Database License; for those you also grant us the right to do that, and that permission continues after you delete your account. Messages to other members are different: we use them only to deliver them, to keep them for the people in the conversation, and to look into reports, never to promote the service.
 - **What you share must be honest and yours to share.** Don't post anything false, anything you don't have the right to share, anyone else's personal information, or anything illegal, hateful, harassing or sexual.
 - **The community board and public profiles are public.** Anyone can read them. Other members' posts are their own views, not ours; only replies marked as Ridgeline GPS come from us. Ideas you post may be used in our apps without payment or credit.
-- **We may remove content** that breaks these terms or that we reasonably believe is wrong or harmful, limit how much you can post, and stop an account from posting. Content that several members report is hidden until we look at it.
+- **Messages between members** are for people who are 18 or over and turn them on. Give your real date of birth. Don't use them to harass, threaten, scam or advertise, to send sexual content, or to keep writing to someone who has asked you to stop. You can ignore, block or report anyone. When you report a conversation, you send us a copy of its latest messages. Messages aren't a way to reach us or to call for help.
+- **Meeting people is your own decision and at your own risk.** We don't check who members are, their age beyond the date they give, their background or their experience outdoors, and we aren't part of any plans you make together. Meet in a public place first, tell someone you trust where you're going and with whom, and leave if something feels wrong.
+- **We may remove content** that breaks these terms or that we reasonably believe is wrong or harmful, limit how much you can post or send, and stop an account from posting and sending messages. Content that several members report is hidden until we look at it.
 
 ## 6. Using the service fairly
 
@@ -127,5 +129,6 @@ For the lawyer:
 3. Google Play needs the subscription details (price, period, renewal, how to cancel, trial terms) on the purchase screen as well; that's built with Play Billing in Session 27.
 4. Section 1 is the source for the app's first-run safety disclaimer (Session 27): the disclaimer is a short summary of it with a link to the full terms, so the two always agree.
 5. Keeping Pro data for a year after Pro ends (section 4) also goes in the privacy policy when photo backup and the web profile are built (Sessions W3 and W4).
-6. The community board (Session W5A): check section 5's lines on public content, removal and ideas used without payment, and whether posts by 13 to 17 year olds need anything more. Messages between members (Session W5B) will add their own terms, with a minimum age of 18.
+6. The community board (Session W5A): check section 5's lines on public content, removal and ideas used without payment, and whether posts by 13 to 17 year olds need anything more.
 7. Pro and Pro Plus (owner, Dec 9): Pro covers one app, Pro Plus every app. Still to decide: whether Pro Plus, especially lifetime Pro Plus, includes apps added later (Fishing, Hunting). Section 4 says "every Ridgeline GPS app", which reads as yes; change it if that's not the intent.
+8. Messages between members (Session W5B, sections 2 and 5): 18 and over, shown by a birth date that isn't kept. Check whether stating an age is enough, the lines on meeting people (and that sections 1, 10 and 11 cover harm between members), and what we must do when a report shows a crime or a risk to someone, including a duty to report child sexual abuse material.

@@ -2,14 +2,14 @@
 // migrations/20261206000100_alert_timers.sql); deployed with --no-verify-jwt, since all it can do is send
 // what the database has already queued. It also removes photos of deleted hazard reports (Session 23), and
 // emails support when someone reports a problem with a trip report page (Session W2), and sends the community board's
-// emails (Session W5A): what's new to support, and replies to members who asked. Overdue alerts always go first; the
-// database keeps the board's to a small part of Resend's daily allowance.
+// emails (Sessions W5A and W5B): what's new to support, and replies and new messages to members who asked. Overdue alerts always go first; the
+// database keeps members' to a part of Resend's daily allowance.
 //
 // Secrets (set by the owner with `supabase secrets set`): RESEND_API_KEY, and optionally ALERT_FROM and SUPPORT_EMAIL.
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 import { alertEmail } from "../_shared/alert_email.mjs";
-import { noticeEmail, supportEmail } from "../_shared/community_email.mjs";
+import { messageEmail, noticeEmail, supportEmail } from "../_shared/community_email.mjs";
 import { flagEmail } from "../_shared/flag_email.mjs";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -104,7 +104,8 @@ async function sendPlain(to: string, email: { subject: string; text: string }, k
   if (!response.ok) throw new Error(`Resend: HTTP ${response.status} ${await response.text()}`);
 }
 
-/** Session W5A: the board's emails. What fails is claimed for two minutes, then tried again on a later run. */
+/** Sessions W5A and W5B: the community's emails. What fails is tried again on a later run: after two minutes, or for
+ *  messages an hour. */
 async function sendCommunity(): Promise<number> {
   let sent = 0;
   const news = (await rpc("claim_community_support", { max_items: 50 })) as { posts: { id: number }[]; reports: { id: number }[] } | null;
@@ -127,6 +128,17 @@ async function sendCommunity(): Promise<number> {
       sent++;
     } catch (error) {
       console.error(`Reply email for post ${notice.post_id}:`, error);
+    }
+  }
+  const mails = (await rpc("claim_community_message_emails", { max_emails: 10 })) as
+    { member: string; email: string; conversations: number; requests: number; up_to: number; stop_token: string }[];
+  for (const mail of mails) {
+    try {
+      await sendPlain(mail.email, messageEmail(mail), `ridgeline-messages-${mail.member}-${mail.up_to}`);
+      await rpc("done_community_message_email", { member: mail.member, up_to: mail.up_to });
+      sent++;
+    } catch (error) {
+      console.error("Message email:", error);
     }
   }
   return sent;

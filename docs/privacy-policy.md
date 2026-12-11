@@ -56,10 +56,23 @@ The [community board](https://ridgelinegps.com/community) is where people share 
 - **What others see:** your display name with what you post, and how many votes a post has, but not who voted. Never your email address. Nothing on the board links you to hazard or water reports you've sent.
 - **Photos** are sent as new, smaller images, and our server removes their location and camera details again.
 - **Public profile:** off until you turn it on in your profile at ridgelinegps.com/account. Anyone can then see your name, picture, bio, your latest posts, and the totals you pick (hikes, distance, climb, moving time, trails done). It never shows your hikes, trails or where you've been. Turning it off takes it down at once, except that a copy of the picture can stay in a browser or our cache for a few minutes.
-- **Reporting and blocking:** we see who reported something and why; the person reported isn't told. Three reports hide a post or reply until we've looked at it. Blocking someone hides what they post from you, and they aren't told.
+- **Reporting and blocking:** we see who reported something and why; the person reported isn't told. Three reports hide a post or reply until we've looked at it. Blocking someone hides what they post from you and stops messages between you, and they aren't told.
 - **Emails:** we're emailed about new posts and reports, with what was written. You get emails about replies to your posts only if you turn them on, and each one has a link that stops them. They're sent through Resend, our email provider.
 - **How long it's kept:** until you delete it or your account. Deleting a post also deletes the replies to it. Deleted photos leave our storage within the hour. We keep a count of what you posted, voted on and reported in the last day or two, to limit spam.
 - **Where it's kept:** with Supabase, and the photos in Cloudflare's storage (R2), both in the United States.
+
+## Messages between members
+
+At [ridgelinegps.com/messages](https://ridgelinegps.com/messages), members who are 18 or over can write to each other. Messages are off until you turn them on, and nobody can write to you while they're off.
+
+- **Your age:** to turn messages on, you enter your date of birth once. We check it and don't keep it, only that you're 18 or over.
+- **What we keep:** your conversations: what was written, when, by whom and how far you've read, and whether you want emails. Messages are text only.
+- **Who can read them:** you and the person you're writing to. They're encrypted on their way to our server and where they're stored, but not end to end, so our systems could read them. We don't, except as below or where the law requires it, and we never use them for advertising.
+- **When one is reported:** if either of you reports a conversation, a copy of its latest 30 messages, from both of you, is sent to us so we can see what happened. We delete the copy within 91 days of deciding, or when either account is deleted.
+- **What others see:** members with messages on can see that they could write to you, beside what you post on the board and on your public profile. Someone new can send you one message as a request, and nothing more unless you accept or answer. They aren't told if you ignore it or block them.
+- **Emails:** only if you turn them on. They say how many conversations have something new, never who wrote or what, and each one has a link that stops them. They're sent through Resend.
+- **How long it's kept:** deleting a message deletes it for both of you. Deleting a conversation removes it for you; it's deleted from our server within a day of both of you deleting it. Deleting your account deletes every message you sent. Messages to you stay with whoever wrote them.
+- **Where it's kept:** with Supabase, in the United States.
 
 ## Photo backup (Pro)
 
