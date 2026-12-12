@@ -34,6 +34,7 @@ Everything that needs someone's permission, a licence, an approval or a sign-off
 | Each historical source | — | Public domain checked per edition and digitized copy (in the US, published before 1931); later editions and introductions can have their own copyright | Every H session |
 | Periodicals (Sierra Club Bulletin, Appalachia, Mazama) | — | Each issue checked on its own: a pre-1931 issue can carry a renewed copyright on one article | Session H15 |
 | Pilgrimage route associations' lists (albergues, stamp places) | Each association | Their terms decide whether their lists can be used to check OSM data | Session 30 |
+| iNaturalist app registration and API guidelines | iNaturalist | Posting members' sightings to their own iNaturalist accounts; registering an OAuth app may need an established iNaturalist account. Photo species suggestions (computer vision) are for approved partners only | Session 24D |
 | Garmin Connect Developer Program | Garmin | Sending planned routes to Garmin watches and handhelds | After v1; apply early, approval can take months |
 | COROS, Suunto, Polar partner APIs | Each company | Sending routes to their watches; anything Health Connect doesn't carry | After v1 |
 | Komoot partner API | Komoot | Two-way route sync (v1 uses file import) | After v1 |

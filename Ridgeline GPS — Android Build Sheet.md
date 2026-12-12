@@ -2447,7 +2447,7 @@ Any journey that doesn't hold up goes to Version 2 with the reason, and the next
 
 **Done when:** the Profile shows the hiker's stats and saved things, and every setting is under Settings and nowhere else; dark mode covers every screen; tapping your location dot shows your coordinates in all four formats and copies them; Test Service is gone.
 
-## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H, 24B and 24C)
+## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H, 24B, 24C and 24D)
 
 By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
 
@@ -2579,6 +2579,24 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Delivers:** an augmented-reality peak finder.
 **Done when:** on a known viewpoint (or a recorded test from one), the labelled peaks line up with the real ones within a few degrees, and hidden peaks aren't labelled.
+
+### Session 24D: Post sightings to iNaturalist
+
+**Goal:** a plant or animal seen on the trail goes to iNaturalist, with where and when, without leaving the app. (Idea, Dec 12.)
+
+- [ ] Connect an iNaturalist account (Settings → Connected apps, beside Strava): iNaturalist's own sign-in (OAuth with PKCE, no secret in the app), then its API token; disconnect removes the tokens
+- [ ] "Add a sighting" on the Record tab during a hike, on a hike's photos afterwards, and from a trail page's Wildlife section (which today only links out): one or more photos, the species, a note, and the place and time taken from the photo, the track or GPS
+- [ ] Choosing the species: iNaturalist's name search when online; offline, the species already seen near this trail (Session 10B) and "Something else", to name later
+- [ ] Location privacy per sighting: open, obscured or private (iNaturalist's own choices), defaulting to obscured for anything iNaturalist marks threatened, and a setting for the default
+- [ ] Works offline: the sighting waits on the phone with its photos and goes up with signal, as hazard reports do (Session 23); the hike shows "Posted" with a link to the observation once it's up
+- [ ] The licence for the member's photos and observations is theirs to choose, shown before the first post (iNaturalist's default is CC BY-NC)
+- [ ] Sightings appear on the hike's timeline and trip report as places, with the species name
+- [ ] Privacy policy and data safety: what goes to iNaturalist and only when the member posts
+
+**Before building:** register the app with iNaturalist and read their current API and app guidelines (`docs/permissions.md`). Their API asks for about 60 requests a minute at most and is fine for one member posting; their photo species suggestions (computer vision) are only for approved partners, so v1 doesn't use them.
+
+**Delivers:** a field journal that adds to iNaturalist's science.
+**Done when:** a sighting taken in flight mode during a hike posts to the owner's iNaturalist account with its photo, species, place and time once back online, and opens on iNaturalist from the hike.
 
 ### Session 25: Performance, battery and accessibility
 
@@ -3161,7 +3179,7 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
   - what3words locations (commercial licence)
   - wildfire apps such as Watch Duty (no public API; NIFC perimeters cover v1)
   - self-hosted sync (Nextcloud over WebDAV), Proton Drive
-- **Field journal:** iNaturalist and eBird observations, and hand-off to Seek, Merlin Bird ID and PeakFinder
+- **Field journal:** eBird observations, and hand-off to Seek, Merlin Bird ID and PeakFinder (posting to iNaturalist is Session 24D)
 - GeoPDF map import; OpenWeather or Windy forecasts outside the US (paid)
 - **Moved here Dec 11:**
   - **FSTopo** (Forest Service topo with forest road and trail numbers as signed), from Session 9C
