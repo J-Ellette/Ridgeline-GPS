@@ -77,7 +77,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 23G. Your hiking story | ✅ Done (Dec 8, 2026), checked on the owner's phone | Photos on a hike (camera on the Record tab, or picked and placed by time), export with photos, a hike timeline and a trip report image; Your map (heatmap, totals, trails done by state, Done list) and "Haven't been"; trail completion (90% within 30 m) on trail pages and long-distance routes; spoken waypoints and story stops; a journey's climb, progress and live map with old topo maps. Database version 22. APK: `dist\session-23g-debug.apk`. |
 | W1. Product site and the rename | ✅ Done (Dec 9, 2026), checked on the owner's phone; the site is live at ridgelinegps.com | The app is now Ridgeline GPS: Outdoors, with the Outdoors badge as its launcher icon, Play icon and a new feature graphic. ridgelinegps.com: the product site (Outdoors, Pro, Offroad, MTB and iPhone coming soon) and the privacy policy page, in `website/`, ready for `npx wrangler deploy`. APK: `dist\session-w1-debug.apk`. |
 | 23H. Smarter planning and getting back | 🟡 Built (Dec 9, 2026), checked on the emulator; phone check to do | "Follow my track back" retraces today's recording with gaps dashed and a "Track gap" note; Compare 2 to 4 routes or trails (one elevation chart, a table with the best marked, conditions); Good today for saved and nearby trails, and on each trail page. The app's Pro check now reads the account. APK: `dist\session-23h-debug.apk`. |
-| W2. Trip report pages | ✅ Done (Dec 9, 2026), backend live; checked on the owner's phone (Dec 10): Picture, Link and Page with photos | "Share trip report": a picture, a free link with everything after "#", or a Pro page with up to 10 photos at share.ridgelinegps.com/h/<id>, kept until deleted, 3 problem reports hide it. New `trip_reports` migration, Worker upload, page and hourly cleanup. APK: `dist\session-w2-debug.apk`. |
+| W2. Trip report pages | ✅ Done (Dec 9, 2026), backend live; checked on the owner's phone (Dec 10): Picture, Link and Page with photos | "Share trip report": a picture, a free link with everything after "#", or a Pro page with up to 10 photos at share.ridgelinegps.com/h/`<id>`, kept until deleted, 3 problem reports hide it. New `trip_reports` migration, Worker upload, page and hourly cleanup. APK: `dist\session-w2-debug.apk`. |
 | W3. Photo backup | ✅ Done (Dec 10, 2026), backend live; APK tested on the owner's phone (Dec 10); photos coming back on a second phone or after a reinstall not confirmed yet | Settings → Backup and sync → Photo backup (Pro, needs sync on): the original photos of finished hikes kept with the account in a private R2 bucket, 10 GB a member, Wi-Fi only unless mobile data is allowed, brought to the member's other phones; a deletion reaches the other phones; photos go with their hike, the account, or a year after Pro ends. Database version 23. APK: `dist\session-w3-debug.apk`. |
 | W4. Your account on the web | ✅ Done (Dec 10, 2026), live; tested on the owner's phone, and Google sign-in on the website (Dec 10) | ridgelinegps.com/account: sign in with the app's account (email code or Google) and see what the phone has synced, read-only and to nobody else. Free: name, picture, totals and the Done list; Pro: hikes with maps, timelines and photos, routes, lists and Your map. Free sync keeps the first 100 hikes and 100 routes; what's past that stays a year after Pro ends. Also fixes blank maps on the share pages. APK: `dist\session-w4-debug.apk`. |
 | W5A. Public profiles and the board | ✅ Done (Dec 10, 2026), deployed and checked by the owner | ridgelinegps.com/community: Ideas, Bugs and Questions with votes, photos, replies, status and the owner's tools; opt-in public profiles at `/u/<id>` with chosen totals; reports hide a post after 3; daily limits. Built on Supabase, one account with the app. App: Settings → Help → Send feedback. APK: `dist\session-w5a-debug.apk`. |
@@ -85,6 +85,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | W6. Historical journeys on R2 | ✅ Done (Dec 11, 2026), published and checked by the owner | The journeys file moved to maps.ridgelinegps.com with a manifest (revision 1, 9 journeys), so new journeys arrive without an app update; the app's own copy stays for first launch and an app update can't bring back older journeys. `publish.py journeys` checks every passage against its book before upload. |
 | 24. Wear OS companion (first part) | ✅ Done (Dec 11, 2026), tested on the owner's Galaxy Watch9 | The watch shows and controls the hike the phone records: Start (opens a one-time screen on the phone so GPS is allowed), pause, resume, finish, markers and back to start; pages for the numbers, what's followed and a compass; heart rate from the watch on the track's points; off-route and turn buzzes; "Turn on Location on your phone" when it's off. The watch map, tile and complication are Session 24C. APKs: `dist\session-24-phone-debug.apk`, `dist\session-24-watch-debug.apk`. |
 | 24C. Watch map, tile and complication | 🟡 Built (Dec 11, 2026), checked on the emulators; watch check to do | A map page on the watch (the route around you, your track and the places on it, zoom with the bezel), a tile with the hike's numbers and Start, and a watch face complication with what's left of the route. APKs: `dist\session-24c-phone-debug.apk`, `dist\session-24c-watch-debug.apk`. |
+| 24B. Horizons | ✅ Done (Dec 12, 2026), checked on the emulator and by the owner | Pro. The camera's view with the names of the peaks you can see (hidden ones left out by line of sight over the elevation), a skyline to drag, turn and pinch into place, a compass strip, heights or distances, portrait and landscape; take, line up, save and share a photo. Works offline: area downloads with elevation now include elevation 60 km round them. APK: `dist\session-24b-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -1826,6 +1827,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 **Done when:** a route with a gap in its downloads shows the gap before starting and downloads it in one tap; on a test route the next junction's cue appears and is spoken before reaching it, in flight mode.
 
 **Build notes (Dec 5, 2026):**
+
 - **Readiness (`OfflineReadiness`, core:data; `Readiness` and `LineCoverage`, core:model):**
   - The line is checked every 100 m. Maps and elevation count where a completed download covers the point (its rectangle, or a corridor within its buffer). Routing counts where its .rd5 tile is installed, POIs where a state's trail data is.
   - Each item is On the phone, a share of the way, or Not downloaded. Forecast and alerts, and closures and hazards, say "Not in the app yet" (Sessions 21 and 23) and are never green.
@@ -1898,6 +1900,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 **Also done when:** with no signal, every safety feed shows its age, expired data is marked as such, and "alerts unavailable" never looks like "no alerts".
 
 **Build notes (Dec 5, 2026):**
+
 - **Sources (`WeatherRepository` and `WeatherParsing`, core:data):**
   - NWS `points/{lat},{lon}` gives the hourly forecast's address, the nearest place ("Boulder, CO") and the time zone. The hourly forecast is fetched in SI units and saved for 72 hours.
   - Alerts come from `alerts/active?point=` at up to 5 places spread along the line, merged. An alert's end is the hazard's `ends`, not the message's `expires`. The NWS's 70-column line wrapping is undone; paragraphs stay.
@@ -1908,7 +1911,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - **Freshness (`Feed`, `Freshness` and `AlertsStatus`, core:model):**
 
   | Feed | Fresh | Then | Expired after |
-  |---|---|---|---|
+  | --- | --- | --- | --- |
   | Forecast | 3 hours | "it may have changed", in amber | 24 hours: "out of date", in red, still shown |
   | Alerts | 1 hour | the check's age, in amber | 3 hours: "Alerts unavailable: last checked 5 h ago", never "no alerts" |
   | UV | the day it's for | | the next day: the estimate instead |
@@ -1955,10 +1958,11 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 **Done when:** with a fire, a snowpack or a high river near a test route, the route page and the map show it with its age, and offline the saved values show as such.
 
 **Build notes (Dec 5, 2026):**
+
 - **Sources (all free, no key; only areas are sent, with the app's generic User-Agent):**
 
   | Feed | Source | Fresh | Expired after |
-  |---|---|---|---|
+  | --- | --- | --- | --- |
   | Wildfire perimeters | NIFC WFIGS current interagency perimeters (ArcGIS FeatureServer, GeoJSON, simplified to about 200 m; about 40 fires and 180 KB in December) | 6 h | 48 h |
   | Avalanche danger | avalanche.org public map layer (93 zones, 330 KB) | 12 h | 36 h, and each rating only between its own start and end |
   | SNOTEL | NRCS AWDB REST API: the station list (monthly) and the last week of daily snow depth, snow water and temperature for the 3 nearest stations within 25 km | 30 h | 96 h |
@@ -2026,6 +2030,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 **Done when:** a known ski area and a groomed Nordic centre in Colorado show their runs, lifts and trails correctly, online and offline.
 
 **Build notes (Dec 5, 2026):**
+
 - **Map data (`ridgeline-outdoors.yml`), new layers in the Outdoors tiles:**
   - `winter_area`: ski areas (`landuse=winter_sports`) from zoom 10, or 7 for areas of 5 km² or more, with `winter_area_label` for their names
   - `piste`: lines with `piste:type`, from zoom 12 (11 for downhill and Nordic), with type (downhill, nordic, skitour, snowshoe, sled, fatbike, snow_park, other), difficulty, grooming, lit (`piste:lit` or `lit`), name and ref; downhill areas (`area=yes`) as polygons. Ice rinks, connections, ski jumps and abandoned runs are left out.
@@ -2053,10 +2058,11 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 **Done when:** a route near a current fire shows its hotspots and the area's air quality, each with its time, and both show their age offline.
 
 **Build notes (Dec 5, 2026):**
+
 - **No keys after all.** Both sources publish free files that need no key, so the owner's AirNow key isn't used. That means no key to hide in the app, no per-key rate limit shared by every user (AirNow's is about 500 requests an hour), and no backend.
 
   | Feed | Source | Size | Fresh | Expired after |
-  |---|---|---|---|---|
+  | --- | --- | --- | --- | --- |
   | Fire hotspots | NASA FIRMS's public 24-hour text files, `firms.modaps.eosdis.nasa.gov/data/active_fire/…`: VIIRS on NOAA-20, NOAA-21 and Suomi NPP, and MODIS (Aqua and Terra), for the contiguous US and Hawaii, and Alaska. The files reach back about 28 hours. | about 300 KB, merged into one file of our own columns | 3 h | 24 h |
   | Air quality now | EPA's AirNow latest-hour contours, ozone and PM2.5 combined (`AirNowLatestContoursCombined`, ArcGIS Online, "Use constraints: None"), US-wide, simplified to about 1 km | about 120 KB | 2 h | 6 h |
   | Air quality forecast | EPA's AirNow forecast layer (today and tomorrow by reporting area), only the areas the line passes through | a few KB | 12 h | 30 h |
@@ -2101,12 +2107,14 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - [x] On the shared page, show when the last fix was recorded, even when it uploads later *(built: "Last position" shows the phone's time of the fix and how long ago, the page retries when it can't load, and a cancelled or expired link gets its own message)*. **Moved to Session 26 (Dec 11):** test the viewer through signal loss, reconnection, and link expiry or revocation
 
 **Decisions (Dec 5, owner):**
+
 - Trip plans with overdue alerts are free. The live track is Pro, checked on the server as well as in the app.
 - Backend: a free hosted Supabase project in the owner's name for development. There's no Docker on the build machine, so the local Supabase stack isn't used.
 - Sign-in: an email code and Google sign-in, both from the start.
 - Overdue alerts go by email first. SMS can come later: it needs US carrier registration, which takes weeks.
 
 **Built (Dec 6):**
+
 - **Backend** (`supabase/`, set up by the owner per `supabase/README.md`): project `qnvpwiercwyguxycrchz`.
   - Tables `trip_plans`, `positions`, `entitlements` and `outbox`. Every table starts with no grants, and row-level security lets each user see only their own rows.
   - The hiker changes a plan only through functions: `check_in`, `extend_plan`, `cancel_plan` and `set_live`.
@@ -2136,6 +2144,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - **Privacy:** `docs/privacy-policy.md` and `docs/play-data-safety.md` cover the account, trip plans, the live track, retention, the processors and deletion.
 
 **Set up (Dec 6, owner):**
+
 - Resend: domain verified; Supabase sends sign-in emails through it.
 - Email-code templates.
 - Google OAuth: the web client is the one the app and Supabase use; the Android debug client is only matched by package and SHA-1. Putting the Android client's ID in the app gives `[28444] Developer console is not set up correctly`.
@@ -2146,6 +2155,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - Debug builds show Google's error in a dialog, because toasts are cut to two lines on Android 12 and later.
 
 **Still to do:**
+
 - **The walk:** "Done when" below, on a real phone. Also test the page through signal loss, reconnection, and link expiry or cancellation.
 - **Known limits:**
   - The trailhead is the route's start or the current position; it can't yet be picked on the map.
@@ -2153,6 +2163,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
   - The live track runs only while recording.
 
 **Next (decided Dec 6, owner):** sign-in is offered at first launch, after the welcome screen (Google or email code), but it's **optional**: "Continue without an account" stays, so the app works offline from the first open, and features that need an account ask when used. The profile comes with it:
+
 - On the account: display name, picture, bio, and the plan level (Free, Pro, Lifetime).
 - Open question: whether body stats (birth year, sex, height, weight) stay on the phone with optional sync (recommended: they're health data) or go to the server.
 
@@ -2166,6 +2177,7 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 **Goal:** an account with a profile, offered at first launch but never required (decided Dec 6, owner).
 
 **Built (Dec 6):**
+
 - **First launch:** after the welcome, "Sign in to Ridgeline GPS" (Google or an email code) with "Continue without an account". Signed in, a short "Your profile" step (name and picture, both optional). Existing installs don't see it; they sign in from the Profile tab.
 - **New module `feature/account`:** the sign-in panel (moved from the trip plan screen and shared by first launch, the Profile tab and the trip plan), Google sign-in, the Account and profile screen, the Profile tab's header, the picture maker.
 - **Account and profile screen** (Profile tab header → it):
@@ -2183,6 +2195,7 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 - **Privacy:** `docs/privacy-policy.md` and `docs/play-data-safety.md` cover the profile, picture, plan level and opt-in body stats.
 
 **Still to do:**
+
 - **Backend update (owner):** `npx supabase db push --remote`, then `npx supabase functions deploy delete-account --no-verify-jwt --use-api`.
 - **On a phone:** fresh install shows welcome → sign-in → profile; skipping works offline; picture, name and bio save and survive sign-out/sign-in; Pro/Lifetime shows; body stats sync to a second install; delete account removes the picture; "Plan a hike from here" on an unlisted path follows it; trail files update overnight on Wi-Fi.
 
@@ -2194,6 +2207,7 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 **Goal:** hikers help name the unnamed trails and fix wrong names (asked Dec 6, owner). Builds on 21B's unnamed trails, 22B's accounts and the reviewed-names file (`tools/mapbuild/official_names.csv`).
 
 **Built (Dec 6):**
+
 - **Trail page, under the name:** "Suggest a name" (a button) on an unnamed trail, "Suggest a name change" (a text button) on a named one; below it, the hiker's latest suggestion for the trail and whether it's waiting, accepted or couldn't be confirmed. An unnamed trail is one whose name starts "Unnamed trail" (the build's label), so no database change on the phone.
 - **The form** (a bottom sheet): "What's this trail called?" or "What should this trail be called?"; the name; where it was seen (a sign, the park's map, a website, what locals call it, somewhere else); an optional link, note and photo of the sign (photo picker, no permission; whole photo at most 1600 px, upright, no EXIF); the Google Maps / AllTrails warning. Signed out, the sign-in panel shows instead. After sending: thanks, and "Add it to OpenStreetMap" (the editor at the way or relation).
 - **Checks** (`core/model/TrailNames.kt`, the server checks the same): a name of 1 to 80 characters that isn't the current one, a source, a web link if any, a note of 300 at most.
@@ -2204,10 +2218,12 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 - **Privacy:** `docs/privacy-policy.md` and `docs/play-data-safety.md` cover suggestions and sign photos.
 
 **Still to do:**
+
 - **Backend update (owner):** `npx supabase db push --remote`, then `npx supabase functions deploy delete-account --no-verify-jwt --use-api`.
 - **On a phone:** both buttons show on the right trails; signed out shows sign-in; a suggestion with a photo sends and shows "waiting for review"; the 21st in a day is refused; `suggestions.py pull` lists it with its photo; `apply` marks it and the trail page says accepted; after a trail build and publish the new name shows.
 
 **How to review suggestions (owner, any time):** full steps in `supabase/README.md`, "Reviewing trail name suggestions".
+
 1. Service key: Supabase dashboard → project → Project Settings → API Keys → the secret key (or Legacy API keys → `service_role`). Never paste it into a chat, file or the app.
 2. In PowerShell at the repo root: `$env:SUPABASE_SERVICE_ROLE_KEY = "the key"` (this window only).
 3. `python tools/mapbuild/names/suggestions.py pull name-suggestions.csv`
@@ -2223,6 +2239,7 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 **Goal:** hikers warn each other about what's on the trail now. Session 23 was split on Dec 6 (owner): hazards here; your hikes and saved things in 23D; backup and sync in 23E; water reports, permits, links and NPS alerts in 23F.
 
 **Built (Dec 6):**
+
 - **Report** (signed in): press and hold the Explore map → "This spot" sheet → "Report a hazard here" (or "Plan a hike from here", which the long-press used to do directly). The form: washout, closed, trees down, snow or ice, bear activity, fire, something else (needs a note); how long it lasts (1, 2, 3 days, 1 week, 2 weeks, 1 month, each kind with its own default); a note (300 characters); a photo (whole photo at most 1600 px, upright, no EXIF). Signed out, the sign-in panel shows.
 - **Offline:** a report is kept on the phone at once (the hazards table from Session 2, now version 18 with clears, mine and my vote) and sent then, or by a WorkManager job when there's signal; it shows hollow on the map until sent. One that expires before it's sent is dropped. Sending twice (a lost reply) is ignored by the server.
 - **See** (anyone, no account): amber "!" markers on the Explore map for active reports in view, fetched when the map stops (with a margin, at most every 3 minutes per area) and kept for offline. Tap: what, when, how long it's up, the note and photo, how many said still there / cleared, and the reminder that hikers, not Ridgeline GPS, reported it.
@@ -2235,6 +2252,7 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
 - **Privacy:** `docs/privacy-policy.md` and `docs/play-data-safety.md` say reports, notes and photos are public without the account, and how long they're kept.
 
 **Still to do:**
+
 - **Backend update (owner):** `npx supabase db push --remote`, then redeploy `delete-account` and `send-alerts` (commands in `supabase/README.md`, "Session 23 update").
 - **On two phones:** a hazard posted on one appears on the other (signed out too); a report made in flight mode shows hollow, then goes up with signal; still there / cleared change the counts; 3 flags hide it; taking one down removes it from both; the trail page lists one on its trail; the photo shows; account deletion removes it.
 - Optional: "Report a hazard" on the Record screen at your position, and on the 3D map.
@@ -2556,6 +2574,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Done when:** on the Galaxy Watch9, the active route shows on the watch's map with the phone in airplane mode, and the complication updates during a hike.
 
 **How it was built (Dec 11):**
+
 - **The map** (a page after Follow): the followed line in amber over the track walked in green, the places on the way with up to four names, your position with a point the way the watch faces, and "N" at the top. North up; tap to turn it the way you face. Zoom from 100 m to 10 km to the edge with the bezel or the − and + buttons. There are no map tiles on the watch: a picture of the map would need the phone to draw tiles in the background, and the lines are what you navigate by.
   - **From the phone:** each state now carries the position and a map key. When the key changes, the watch asks for the map (`/ridgeline/map`), as a message straight to the phone like the rest, not a synced Data Layer item, which Google could relay through its servers. `WatchMaps` (in `:core:watch`) sends a line of up to 50 km whole and a longer one (the PCT) as a 40 km stretch round the hiker that moves on in 10 km steps; the track as its last 30 km, fetched again every 500 m walked; both simplified to fit under 90 KB. In between, the watch adds the positions it hears.
   - The watch keeps the map in memory while the hike runs, so it stays on screen if the phone drops out, and drops it when the hike ends.
@@ -2569,13 +2588,25 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Goal:** name the peaks you can see. (Idea, Dec 2; a Pro candidate.)
 
-- [ ] A camera view with peak names and elevations drawn where the peaks are: peaks from Session 13's POIs, and which ones are visible worked out from elevation (Terrain Tiles, as in Sessions 7 and 12) by line of sight, so hidden peaks aren't labelled
-- [ ] Aiming from GPS, the compass and the gyroscope (Android's rotation sensors); a horizon line the user drags, rotates and zooms to calibrate, kept for next time, with a reset
-- [ ] A compass strip along the bottom (N, NE, ...); works in portrait and landscape
-- [ ] Tap a label to switch every label between elevation and distance
-- [ ] Take a photo with the labels, adjust it, then save it to the gallery or share it
-- [ ] Works offline where the peaks and elevation are downloaded (unlike most such apps, which need a connection)
-- [ ] Checks the phone has a camera, compass, gyroscope and GPS, and explains what's missing; asks for camera and location permission when first opened
+- [x] A camera view with peak names and elevations drawn where the peaks are: peaks from Session 13's POIs, and which ones are visible worked out from elevation (Terrain Tiles, as in Sessions 7 and 12) by line of sight, so hidden peaks aren't labelled
+- [x] Aiming from GPS, the compass and the gyroscope (Android's rotation sensors); a horizon line the user drags, rotates and zooms to calibrate, kept for next time, with a reset
+- [x] A compass strip along the bottom (N, NE, ...); works in portrait and landscape
+- [x] Tap a label to switch every label between elevation and distance
+- [x] Take a photo with the labels, adjust it, then save it to the gallery or share it
+- [x] Works offline where the peaks and elevation are downloaded (unlike most such apps, which need a connection)
+- [x] Checks the phone has a camera, compass, gyroscope and GPS, and explains what's missing; asks for camera and location permission when first opened
+
+**How it was built (Dec 12):**
+- **Where:** Explore's tools (a mountains-in-a-frame button under Historical Hikes and Treks) and the compass page's top bar open Horizons, full screen. **Pro** (owner, Dec 12): Free members see what it does and nothing is asked for.
+- **The view:** the back camera (CameraX 1.7) filling the screen; peak names in up to five rows near the top with a line down to each peak (dashed for "?"), the skyline worked out from elevation as a white line, and a compass strip along the bottom (N, NE, … and every 15°). Tap a name to switch every name between height and distance (kept for next time).
+- **The geometry (`Horizons`, core:model):** peaks are the PEAK POIs within 60 km (Session 13, OSM `ele` or the elevation there, the higher); line of sight is checked along each peak's bearing every 20 m near by, spreading to 1/150th of the distance, with the earth's curve and refraction (k = 0.13), eyes 1.7 m above the ground, a 12 m margin for the tiles' smoothing and the last 250 m before the summit skipped. A peak is visible, hidden (left out) or unchecked (part of the way has no elevation on the phone). The skyline is the highest angle every half degree. Where something lands on screen comes from the camera's pose (heading, pitch, roll) and focal length.
+- **Elevation (`HorizonTerrain`):** the Terrain Tiles the slope shading reads, through the map's client so downloaded tiles answer offline: zoom 12 within 5 km and zoom 10 (about 120 m) out to 60 km, about 30 tiles, read between pixels. Worked out again after 250 m.
+- **Offline:** an area download that includes elevation now also takes zoom 10 elevation 60 km round it (`HORIZON_ELEVATION_SOURCE_ID`, about 25 tiles and 2–3 MB for a hike-sized area; left out for corridors that would need more than 150 tiles), so peaks on the skyline can be checked with no signal. Where some elevation is missing, those peaks are "?" and a note says so; with none at all, at most six "?" names show.
+- **Aiming:** Android's rotation-vector sensor (gyroscope, accelerometer and compass together), smoothed, with the World Magnetic Model's declination for true north; the screen's top follows portrait or landscape. The focal length comes from the camera's lens and sensor size (66° across the long side if the phone doesn't say). Drag the skyline to correct the heading and tilt, turn it for roll and pinch for zoom; the correction is kept on this phone (not synced: sensor error belongs to the phone), with "Reset aiming".
+- **Photos:** the shutter takes the picture cropped to what's on screen (CameraX viewport), at most 2,400 pixels; the names can be lined up on it again before Save (Pictures/Ridgeline GPS, through MediaStore; Android 9 and older ask for storage) or Share, both with the names, the strip and "Peaks © OpenStreetMap contributors".
+- **Checks:** phones without a camera or a compass get an explanation instead; no gyroscope or no GPS get a note. The camera and location are asked for on first open, with a way to the app's settings if refused. Camera is a new permission (not required to install); privacy policy (effective Dec 12) and data safety notes updated.
+- **Tested:** `HorizonsTest` (14: a ridge hides a peak, a low one doesn't, missing elevation is unchecked, the curve, the skyline, projection with pitch and roll, the pose from the sensor's vectors, corrections, label rows), `HorizonTerrainTest` (3) and `OfflinePlannerTest` (the ring, no tile twice). On the emulator at Trail Ridge Road with Colorado downloaded: 59 peaks found; facing north, Hagues Peak, Mummy Mountain and Mount Tileston named on the skyline (Hagues at its bearing of about 23° in portrait and landscape); names switched to distances; dragging moved the view and "Reset aiming" appeared; a photo saved to Pictures with the names, and Share opened Android's share sheet. In flight mode at Mount Blue Sky (no elevation on the phone): the note and six "?" names. Found and fixed: landscape mirrored the view (the screen's top was the wrong edge), names near the edge overlapped, names stacked below their peaks on a short screen, the skyline and strip ran off the photo, the strip ignored roll, and hundreds of "?" names offline.
+- **For the owner:** at a viewpoint you know, check the names line up within a few degrees and hidden peaks aren't named, online and with the area downloaded in flight mode. **Dec 12:** the owner tried it and it works, naming hills nearby they didn't know about. APK: `dist\session-24b-debug.apk`.
 
 **Delivers:** an augmented-reality peak finder.
 **Done when:** on a known viewpoint (or a recorded test from one), the labelled peaks line up with the real ones within a few degrees, and hidden peaks aren't labelled.
@@ -2682,7 +2713,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Goal:** one website for the Ridgeline GPS family, where people can learn about the apps, sign in to see what their phone sees, share trip reports and tell us what's broken or missing. ridgelinegps.com is the base name for everything. The Pro and Free split for all of it is worked out in `docs/pro-free-features.md`.
 
-- [x] **W1. Product site and the rename:** the app becomes **Ridgeline GPS: Outdoors** (app name, Play listing, store icon and launcher icon from `Icon/Ridgeline-GPS-Outdoors.png`; the package name stays). The product site at ridgelinegps.com: Outdoors, Pro, and Offroad, MTB and iPhone versions coming soon, styled from the three icons (charcoal, burnt orange to amber, topo lines). It also hosts the privacy policy and terms that Session 27 needs. *(Built Dec 8. **App:** the app name is "Ridgeline GPS: Outdoors" (the launcher shortens it to fit), with the welcome screen, the version line in Settings and the trip report footer to match; "Ridgeline GPS" stays as the brand where it means the family (account, disclaimers, map credits, the backup format's tag so old backups restore). The launcher icon is the whole Outdoors badge at 72% on charcoal (#0B0B0D), which keeps its lettering inside round and rounded-square masks; `store/play-icon-512.png` and a new `store/feature-graphic-1024x500.png` match. **Site:** `website/`: the home page (Outdoors, eight free feature cards, Free and Pro as decided in `docs/pro-free-features.md`, the family with Offroad, MTB and iPhone coming soon, privacy, the forum to come) and `privacy.html`, built from `docs/privacy-policy.md` by `npm run build`; a Worker redirects www to the apex and `_headers` sets a strict content security policy. Tested with `npm test` (5 tests) and checked in a browser at desktop and phone widths. **Owner:** check the new name and icon on the phone, then deploy with `npm run build` and `npx wrangler deploy` in `website/` (see `website/README.md`). Privacy policy effective Dec 8, 2026, contact support@ridgelinegps.com. Terms of service drafted in `docs/terms-of-service.md` for a lawyer's review, with the points to settle listed at its end; the site publishes `terms.html` only once the draft notice is removed. Not done: the Play badge, which waits for the public listing. **Live Dec 9:** the owner deployed the site (ridgelinegps.com, with www redirecting to it) and set up support@ridgelinegps.com on Google Workspace, as an alias of the owner's account, so replies go out from support@; Resend still sends the app's alerts and sign-in codes from its own subdomain. Checked on the owner's phone (Dec 9).)*
+- [x] **W1. Product site and the rename:** the app becomes **Ridgeline GPS: Outdoors** (app name, Play listing, store icon and launcher icon from `Icon/Ridgeline-GPS-Outdoors.png`; the package name stays). The product site at ridgelinegps.com: Outdoors, Pro, and Offroad, MTB and iPhone versions coming soon, styled from the three icons (charcoal, burnt orange to amber, topo lines). It also hosts the privacy policy and terms that Session 27 needs. *(Built Dec 8. **App:** the app name is "Ridgeline GPS: Outdoors" (the launcher shortens it to fit), with the welcome screen, the version line in Settings and the trip report footer to match; "Ridgeline GPS" stays as the brand where it means the family (account, disclaimers, map credits, the backup format's tag so old backups restore). The launcher icon is the whole Outdoors badge at 72% on charcoal (#0B0B0D), which keeps its lettering inside round and rounded-square masks; `store/play-icon-512.png` and a new `store/feature-graphic-1024x500.png` match. **Site:** `website/`: the home page (Outdoors, eight free feature cards, Free and Pro as decided in `docs/pro-free-features.md`, the family with Offroad, MTB and iPhone coming soon, privacy, the forum to come) and `privacy.html`, built from `docs/privacy-policy.md` by `npm run build`; a Worker redirects www to the apex and `_headers` sets a strict content security policy. Tested with `npm test` (5 tests) and checked in a browser at desktop and phone widths. **Owner:** check the new name and icon on the phone, then deploy with `npm run build` and `npx wrangler deploy` in `website/` (see `website/README.md`). Privacy policy effective Dec 8, 2026, contact <support@ridgelinegps.com>. Terms of service drafted in `docs/terms-of-service.md` for a lawyer's review, with the points to settle listed at its end; the site publishes `terms.html` only once the draft notice is removed. Not done: the Play badge, which waits for the public listing. **Live Dec 9:** the owner deployed the site (ridgelinegps.com, with www redirecting to it) and set up <support@ridgelinegps.com> on Google Workspace, as an alias of the owner's account, so replies go out from support@; Resend still sends the app's alerts and sign-in codes from its own subdomain. Checked on the owner's phone (Dec 9).)*
 - [x] **W2. Trip report pages:** "Share trip report" makes a link. Free: the report rides in the link after the "#", as share links do (Session 23F), so nothing is stored. Pro: the report and up to 10 photos (locations removed unless kept) are stored in R2 and shown at ridgelinegps.com/r/<id>, with an expiry, "delete this report", removal with the account, a size cap and report-a-problem. *(Built Dec 9. Owner decisions: pages live at **share.ridgelinegps.com/h** (the share Worker already has the map, tiles and app links), stay up **until deleted** (a lapsed Pro follows "When Pro ends"), and a page **hides after 3 problem reports**, each emailed to support. **App:** on a hike's page, "Share trip report" offers Picture (as before), Link (free: the hike's name, date, numbers, simplified track and timeline, deflated after "#", up to 8,000 characters) and Page with photos (Pro, signed in: pick up to 10 photos, each re-encoded at 1,600 pixels without EXIF; "Keep the photos' locations" off by default). "Shared pages" under the photos lists the hike's pages with Share and Delete. **Server:** `supabase/migrations/20261209000100_trip_reports.sql` (`trip_reports` with own-row read and delete; `create_trip_report` checks Pro, 20 a day and 500 in all; `trip_report_visible`; flags from a hash of the reporter's address; a purge queue filled when a row goes, including by account deletion; flag emails for send-alerts). The share Worker's `src/reports.js` takes the upload (32 MB at most, 3 MB a photo, EXIF stripped again, report.json written last), serves pages and photos only while visible, takes problem reports and deletes deleted pages' files hourly (cron); `public/static/report.js` draws the page (map, gaps dashed, photos, timeline, report a problem) and `report-data.js` checks a report the same way in the Worker and the browser. Privacy policy (effective Dec 9) and data safety notes updated. Tested: `TripReportTest` (model), `TripReportRepositoryTest`, the Worker's `reports.test.js` and `flag_email.test.mjs`; a link made by the app's code opened in the emulator's browser against a local Worker. **Owner:** the bucket, the Worker key in the vault and as a Worker secret, `db push`, deploy send-alerts and the Worker, as in `supabase/README.md` ("Session W2 update"); then share a page from the phone. **Done Dec 10:** the owner set up the server and checked Picture, Link and Page with photos on the phone. APK: `dist\session-w2-debug.apk`.)*
 - [x] **W3. Photo backup and sync (Pro):** hike photos join 23E's sync, stored in R2 or Supabase Storage under the account, readable only by its owner; a storage cap per member; deleted with the hike and with the account. Privacy policy and data safety updated. *(Built Dec 10. Owner decisions: the **original file** is kept (location included, owner-only), **10 GB** a member, **lifetime members the same**, uploads on **Wi-Fi only by default**. **App:** Settings → Backup and sync → Photo backup, under sync (it needs sync on, since photos belong to synced hikes): "Back up my hike photos", "Use mobile data too", "N of M photos backed up", space used of 10 GB, Back up now, and "Delete my backed-up photos from my account"; a Free account sees what Pro adds. `PhotoBackup` (core:integration) runs after each sync, after photos change and daily (WorkManager, unmetered unless allowed): deletions made here go up, tombstones from other phones delete photos here, the account's photos come down to hikes this phone has, and this phone's go up for synced hikes. A photo missing from the account for another reason (Pro ended over a year ago, an unfinished upload) is sent again, never deleted from the phone. Database version 23: `hike_photos.backup_uid` and `backed_up`, and `photo_backup_deletions`. **Server:** `supabase/migrations/20261210000100_photo_backups.sql` (`photo_backups`, read-only to the owner; `reserve_photo_backup` checks Pro, the synced hike and the cap; `photo_backup_stored`, `photo_backup_file`, `photo_backup_usage`; `delete_photo_backups` leaves tombstones, kept 400 days; a hike's tombstone in `sync_items` deletes its photos; a purge queue for the Worker; a daily job deleting photos a year after Pro ends). The share Worker's `src/photos.js` takes `PUT /api/photos/<id>` (40 MB at most, JPEG, PNG, WebP or HEIC by their bytes) and serves `GET` to the owner only; the hourly cron deletes deleted photos' files. Privacy policy (effective Dec 10) and data safety notes updated. Tested: `PhotoBackupTest` (two phones on one account against a fake server: up once and only for synced hikes, down to the other phone with its place, deletions both ways, sent again rather than deleted when missing, full, no Pro) and the Worker's `photos.test.js`. **Owner:** the `ridgeline-photos` bucket, `db push`, deploy the Worker, as in `supabase/README.md` ("Session W3 update"); then turn photo backup on with Pro and check a second phone or a reinstall gets the photos back. APK: `dist\session-w3-debug.apk`.)*
 - [x] **W4. Your account on the web:** sign in at ridgelinegps.com with the same account (email code or Google). Profile, totals, hikes with their maps, timelines and photos, routes, saved trails and collections, and Your map, all read from synced data (so only for people who turn sync on). Built on Supabase auth and row-level security; nothing the phone hasn't synced. *(Built Dec 10. Owner decisions: the Free page shows **name, picture, lifetime totals and the Done list**, with no hikes or photos; **only the member sees it, signed in**, with no public pages. **Website:** `/account` in `website/` (`public/account.html`, `account-js/`): sign in with an email code or Google (PKCE), kept for the tab or, if ticked, on the computer; Overview, Hikes by year, a hike (map with gaps dashed, numbers, photos, the app's timeline), Your map, Routes, Lists; miles or kilometers. Read-only. The site's Worker passes map tiles and photos through from the share Worker, so the page talks only to us and Supabase. **App:** a synced hike now also carries the places it passed, its forecast and a simple line, and a saved trail its name, length and region; each phone sends its hikes and trails once more for this. Signing out of one phone no longer signs out the others or the website. **Server:** `supabase/migrations/20261210000200_web_account.sql` (`web_account`, `sync_items.summary`). **Also fixed:** map tiles on the share pages couldn't be read once Cloudflare had cached them, so trip plan, trail and trip report maps could come up blank. Privacy policy and data safety notes updated. Tested: the migrations against a real Postgres (`supabase/tests`), `CloudSyncTest`, `KeptItemsTest`, the site's and the share Worker's tests, and the page in Chrome against a mock account, with live map tiles. **Owner:** the six steps in `supabase/README.md` ("Session W4 update"). **Done Dec 10:** deployed (the live page, tiles, photo check and database function answered as they should) and tested on the owner's phone, with Google sign-in on the website. APK: `dist\session-w4-debug.apk`.)*
@@ -2693,7 +2724,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
     - **Status:** Planned, In progress, Done or Not planned, with the owner's replies marked as Ridgeline.
     - **Photos on posts and replies:** up to 4, locations removed.
     - **Safety:** daily posting limits; a report button that hides a post after 3 reports (as hazard reports do); owner tools to hide, lock, merge and ban. Blocking and reporting a member are built here, ready for W5B.
-    - **Email:** the owner hears about new posts and reports at support@ridgelinegps.com; members can choose to hear about replies.
+    - **Email:** the owner hears about new posts and reports at <support@ridgelinegps.com>; members can choose to hear about replies.
     - **App:** "Send feedback" opens the board with the app version filled in, shown to the member before they post.
   - [x] **W5B. Messages between members,** for meeting up and sharing ideas. Free for now (owner, Dec 10). *(Built Dec 10; deployed and approved by the owner the same day. **Website:** `/messages` (requests, conversations, settings), with "Message" under posts and replies and on public profiles for members who could write to each other, and a count of unread conversations in the header. An open conversation checks for new messages every 15 seconds. A message deleted goes for both people; a deleted conversation only for the one who deletes it. Links in a request can't be tapped until it's accepted. Ignoring isn't told to the sender, and a block reads the same as messages being off. A report sends us a copy of the latest 30 messages, the only part of a conversation staff can read. Added to the plan: an opt-in email that says how many conversations have something new, not who or what, within the board's 40 a day. Limits a day: 10 requests, 300 messages. **For groups later:** members of a conversation are rows of their own, each with where they've read to, and only the two-person rules are marked "direct". **Server:** `supabase/migrations/20261211000100_messages.sql` and message emails in `send-alerts`. **App:** Settings → Account → Messages opens the website. Privacy policy, draft terms and data safety notes updated; deleting an account deletes its messages. Tested: the rules on a real Postgres (`supabase/tests/messages.test.mjs`), the website's tests, and the pages in Chrome with two members and staff against the real migrations running locally. **Owner:** the six steps in `supabase/README.md` ("Session W5B update"). APK: `dist\session-w5b-debug.apk`.)*
     - **18 and over:** members confirm a birth date before turning messages on; only the fact that they confirmed is kept, not the date. Under-18s can still use the board.

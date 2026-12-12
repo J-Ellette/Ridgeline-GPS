@@ -52,7 +52,7 @@ Everything that needs someone's permission, a licence, an approval or a sign-off
 
 No permission is needed for these; the app must keep their credit and follow their rules.
 
-- **OpenStreetMap (ODbL):** "© OpenStreetMap contributors" on every map and page that uses it; our trail, POI and routing files are derived databases and stay published under the ODbL at public URLs. Don't use openstreetmap.org's tile servers (their policy forbids offline bulk use). When adding names to OSM, never copy from copyrighted maps.
+- **OpenStreetMap (ODbL):** "© OpenStreetMap contributors" on every map and page that uses it, and on Horizons photos (peak names, Session 24B); our trail, POI and routing files are derived databases and stay published under the ODbL at public URLs. Don't use openstreetmap.org's tile servers (their policy forbids offline bulk use). When adding names to OSM, never copy from copyrighted maps.
 - **iNaturalist via GBIF:** only CC0 and CC BY observations are used, because the app is sold (CC BY-NC is left out); names, counts and seasons are facts. Photos only if CC0 or CC BY, with credit.
 - **US federal data (public domain):** USGS (topo, historic topo, 3DEP, National Digital Trails, stream gauges), USDA NAIP, PAD-US, USFS (FSTopo and MVUM when they come), NPS, NWS, NOAA (MRMS radar, NOHRSC snow), NASA (GIBS imagery, FIRMS hotspots), NIFC, NRCS SNOTEL, EPA (UV, AirNow layers: show "preliminary and not fully verified"). Credit each source as the app does; NWS asks for an identifying User-Agent.
 - **NPS API:** a free key with a daily limit, used through our own Worker so the key isn't in the app.

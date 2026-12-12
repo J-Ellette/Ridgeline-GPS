@@ -96,6 +96,7 @@ const val LAYERS_BUTTON_TAG = "map:layers"
 const val OPEN_3D_BUTTON_TAG = "map:3d"
 const val FIRST_AID_BUTTON_TAG = "map:first-aid"
 const val HISTORIC_BUTTON_TAG = "map:historic"
+const val HORIZONS_BUTTON_TAG = "map:horizons"
 const val TOOLS_PANEL_TAG = "map:panel:tools"
 const val PLACES_PANEL_TAG = "map:panel:places"
 const val TRAILS_PANEL_TAG = "map:panel:trails"
@@ -138,6 +139,7 @@ fun ExploreScreen(
     onOpenFirstAid: () -> Unit = {},
     /** Historical Hikes and Treks (Session 23C). */
     onOpenHistoric: () -> Unit = {},
+    onOpenHorizons: () -> Unit = {},
     /** Route here (Session 23D): the route editor from [from] (your position, when known) to [to]. */
     onRouteHere: (from: GeoPoint?, to: GeoPoint) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
@@ -519,6 +521,14 @@ fun ExploreScreen(
                                 modifier = Modifier.testTag(HISTORIC_BUTTON_TAG),
                             ) {
                                 Icon(painterResource(R.drawable.ic_historic), contentDescription = stringResource(R.string.map_historic))
+                            }
+                            // Session 24B: peak names over the camera's view.
+                            SmallFloatingActionButton(
+                                onClick = onOpenHorizons,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.testTag(HORIZONS_BUTTON_TAG),
+                            ) {
+                                Icon(painterResource(R.drawable.ic_horizons), contentDescription = stringResource(R.string.map_horizons))
                             }
                             SmallFloatingActionButton(
                                 onClick = { showLayers = true },

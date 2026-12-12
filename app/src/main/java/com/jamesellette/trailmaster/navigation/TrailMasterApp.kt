@@ -117,7 +117,8 @@ fun TrailMasterApp(
 
     // Full-screen destinations (the 3D view) hide the tab bar.
     val showBottomBar = currentDestination?.hasRoute(Terrain3DRoute::class) != true &&
-        currentDestination?.hasRoute(OfflineNewRoute::class) != true
+        currentDestination?.hasRoute(OfflineNewRoute::class) != true &&
+        currentDestination?.hasRoute(HorizonsRoute::class) != true
 
     Scaffold(
         bottomBar = {
@@ -154,6 +155,7 @@ fun TrailMasterApp(
                     onOpenRouteAtMile = { id, mile -> navController.navigate(RoutePageRoute(id, mile)) },
                     onOpenFirstAid = { navController.navigate(FirstAidRoute) },
                     onOpenHistoric = { navController.navigate(HistoricRoute) },
+                    onOpenHorizons = { navController.navigate(HorizonsRoute) },
                     // Session 23D: Route here, from your position when the map has one.
                     onRouteHere = { from, to ->
                         navController.navigate(RouteEditorRoute(fromLat = from?.latitude ?: 999.0, fromLon = from?.longitude ?: 999.0, toLat = to.latitude, toLon = to.longitude))
@@ -334,7 +336,8 @@ fun TrailMasterApp(
                     },
                 )
             }
-            composable<CompassRoute> { CompassScreen(onBack = { navController.popBackStack() }) }
+            composable<CompassRoute> { CompassScreen(onBack = { navController.popBackStack() }, onOpenHorizons = { navController.navigate(HorizonsRoute) }) }
+            composable<HorizonsRoute> { com.jamesellette.trailmaster.feature.map.horizons.HorizonsScreen(onBack = { navController.popBackStack() }) }
             composable<FirstAidRoute> { com.jamesellette.trailmaster.feature.firstaid.FirstAidScreen(onBack = { navController.popBackStack() }) }
             composable<OfflineRoute> {
                 OfflineScreen(

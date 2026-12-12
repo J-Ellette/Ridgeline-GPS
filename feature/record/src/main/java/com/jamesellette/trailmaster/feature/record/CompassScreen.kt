@@ -109,7 +109,7 @@ class CompassViewModel @Inject constructor(private val preferences: UserPreferen
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CompassScreen(onBack: () -> Unit, viewModel: CompassViewModel = hiltViewModel()) {
+fun CompassScreen(onBack: () -> Unit, onOpenHorizons: () -> Unit = {}, viewModel: CompassViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val north by viewModel.north.collectAsStateWithLifecycle()
     val reading = rememberCompassReading(context)
@@ -128,6 +128,12 @@ fun CompassScreen(onBack: () -> Unit, viewModel: CompassViewModel = hiltViewMode
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(painterResource(com.jamesellette.trailmaster.feature.map.R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.compass_back))
+                    }
+                },
+                // Session 24B: from the compass to the peaks it points at.
+                actions = {
+                    IconButton(onClick = onOpenHorizons) {
+                        Icon(painterResource(com.jamesellette.trailmaster.feature.map.R.drawable.ic_horizons), contentDescription = stringResource(com.jamesellette.trailmaster.feature.map.R.string.map_horizons))
                     }
                 },
             )

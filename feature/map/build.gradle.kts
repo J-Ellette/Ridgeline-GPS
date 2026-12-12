@@ -39,6 +39,10 @@ dependencies {
     implementation(libs.maplibre.android)
     implementation(libs.okhttp)
     implementation(libs.androidx.webkit)
+    // Horizons (Session 24B): the camera view.
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
     implementation(libs.kotlinx.coroutines.android)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

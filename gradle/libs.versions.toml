@@ -1,4 +1,5 @@
 [versions]
+camerax = "1.7.0"
 agp = "9.5.3"
 kotlin = "2.4.21"
 compose-bom = "2026.11.01"
@@ -41,6 +42,9 @@ health-services = "1.1.0"
 play-services-wearable = "20.0.1"
 
 [libraries]
+androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
+androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 androidx-compose-ui = { module = "androidx.compose.ui:ui" }
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }

@@ -5,4 +5,13 @@
     <!-- While-in-use location for the map puck. Background location comes with recording (Session 18). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Horizons (Session 24B): the camera view with peak names. Not required, so phones without a
+         camera can still install the app; Horizons explains what's missing. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Saving a Horizons photo to Pictures needs this only before Android 10. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 </manifest>

@@ -1,6 +1,6 @@
 # Ridgeline GPS Privacy Policy
 
-**Effective date:** December 11, 2026
+**Effective date:** December 12, 2026
 **Contact:** [support@ridgelinegps.com](mailto:support@ridgelinegps.com)
 
 Ridgeline GPS: Outdoors ("Ridgeline GPS", "the app") is a hiking and navigation app. It is built to work offline, and your trail data stays on your device. This policy is also published at [ridgelinegps.com/privacy.html](https://ridgelinegps.com/privacy.html).
@@ -15,6 +15,7 @@ The following are stored only in the app's private storage on your phone:
 - your body weight and maximum heart rate, if you enter them for calorie estimates and heart-rate zones
 - the Bluetooth heart-rate strap you pair (its name and Bluetooth address)
 - offline map regions you download
+- what the camera sees in Horizons, the view that names the peaks: the picture is used on the phone only, to show the names, and isn't recorded or sent. A Horizons photo is saved to your phone's Pictures folder only when you tap Save, and goes elsewhere only when you share it
 - your settings, such as units, theme and high contrast
 
 We do not upload this data to any server unless you choose to: a backup you make goes where you put it, sync (if you turn it on) keeps a copy with your account, and a service you connect, such as Strava, gets your hikes because you asked for them to be sent there. All three are described below. If you uninstall the app, Android deletes what's on the phone. The app turns off Android's own cloud backup for its data, so it is not copied to Google Drive behind your back.

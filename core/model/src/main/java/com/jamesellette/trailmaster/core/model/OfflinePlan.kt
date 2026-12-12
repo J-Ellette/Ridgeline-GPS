@@ -63,8 +63,15 @@ data class OfflineRegionSpec(
     }
 }
 
-/** One source's share of a download. */
-data class PlannedSource(val layerId: String, val urlTemplate: String, val zooms: IntRange?, val tileCount: Long, val estimatedBytes: Long)
+/** One source's share of a download; [area] when it covers more than the region (Horizons' elevation round it). */
+data class PlannedSource(
+    val layerId: String,
+    val urlTemplate: String,
+    val zooms: IntRange?,
+    val tileCount: Long,
+    val estimatedBytes: Long,
+    val area: OfflineArea? = null,
+)
 
 /** Everything a region will download, and roughly how big it is. */
 data class OfflinePlan(val sources: List<PlannedSource>) {
@@ -81,6 +88,9 @@ data class OfflinePlan(val sources: List<PlannedSource>) {
 
 /** Id used for the elevation source in plans and the tile store. */
 const val ELEVATION_SOURCE_ID = "terrain-dem"
+
+/** Coarse elevation round a downloaded area, for Horizons' line of sight to distant peaks (Session 24B). */
+const val HORIZON_ELEVATION_SOURCE_ID = "terrain-dem-horizon"
 
 /**
  * Turns an [OfflineRegionSpec] into tiles. Raster sources are requested at the map zoom rounded
@@ -114,15 +124,46 @@ object OfflinePlanner {
                 val zooms = if (spec.minZoom <= top) spec.minZoom..top else null
                 val count = zooms?.sumOf { tileCount(spec.area, it) } ?: 0L
                 add(PlannedSource(ELEVATION_SOURCE_ID, MapLayers.TERRAIN_DEM_TILES, zooms, count, count * MapLayers.DEM_TYPICAL_TILE_BYTES))
+                // Session 24B: zoom 10 elevation out to Horizons' range round the area (about 25 tiles, 2–3 MB, for
+                // a hike-sized area), so peaks on the skyline can be checked with no signal. Tiles the region
+                // already has at that zoom aren't counted twice; very long corridors go without.
+                val ring = horizonArea(spec.area)
+                val extra = tileCount(ring, HORIZON_ZOOM) - (if (zooms != null && HORIZON_ZOOM in zooms) tileCount(spec.area, HORIZON_ZOOM) else 0L)
+                if (extra in 1..MAX_HORIZON_TILES) {
+                    add(PlannedSource(HORIZON_ELEVATION_SOURCE_ID, MapLayers.TERRAIN_DEM_TILES, HORIZON_ZOOM..HORIZON_ZOOM, extra, extra * MapLayers.DEM_TYPICAL_TILE_BYTES, ring))
+                }
             }
         }
         return OfflinePlan(sources)
     }
 
-    /** Every tile URL the plan downloads, source by source and zoom by zoom. */
+    /** Every tile URL the plan downloads, source by source and zoom by zoom, each once. */
     fun urls(spec: OfflineRegionSpec): Sequence<String> = plan(spec).sources.asSequence().flatMap { source ->
         val zooms = source.zooms ?: IntRange.EMPTY
-        zooms.asSequence().flatMap { z -> tiles(spec.area, z).map { it.fill(source.urlTemplate) } }
+        zooms.asSequence().flatMap { z -> tiles(source.area ?: spec.area, z).map { it.fill(source.urlTemplate) } }
+    }.distinct()
+
+    /** Horizons' elevation zoom for distant ground (about 120 m a pixel). */
+    const val HORIZON_ZOOM = 10
+
+    /** More than this (a corridor hundreds of miles long) and the ring is left out. */
+    const val MAX_HORIZON_TILES = 150L
+
+    /** The area out to Horizons' range round [area]. */
+    fun horizonArea(area: OfflineArea, range: Double = Horizons.RANGE_METERS): OfflineArea = when (area) {
+        is OfflineArea.Rectangle -> {
+            val b = area.bounds
+            val dLat = range / METERS_PER_DEGREE_LAT
+            val midLat = Math.toRadians((b.south + b.north) / 2)
+            val dLon = range / (METERS_PER_DEGREE_LAT * cos(midLat).coerceAtLeast(0.01))
+            OfflineArea.Rectangle(
+                BoundingBox(
+                    (b.south - dLat).coerceAtLeast(-MAX_LATITUDE), (b.west - dLon).coerceAtLeast(-180.0),
+                    (b.north + dLat).coerceAtMost(MAX_LATITUDE), (b.east + dLon).coerceAtMost(180.0),
+                ),
+            )
+        }
+        is OfflineArea.Corridor -> OfflineArea.Corridor(area.points, range)
     }
 
     /** The source zooms of [band] that a map shown between the spec's zooms would request. */

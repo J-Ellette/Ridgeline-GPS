@@ -750,4 +750,36 @@
     <string name="today_harder">Rated %1$s, harder than your %2$s</string>
     <string name="pro_only_title">%1$s · Pro</string>
     <string name="pro_only_how">Pro comes with your Ridgeline GPS account. Buying it in the app is coming soon.</string>
+    <!-- Horizons (Session 24B): peak names over the camera's view. -->
+    <string name="map_horizons">Horizons: name the peaks you can see</string>
+    <string name="horizons_title">Horizons</string>
+    <string name="horizons_pro">Point the camera at the hills and see the names of the peaks you can see, worked out on your phone so it works offline. Hidden peaks are left out; take a photo with the names to save or share.</string>
+    <string name="horizons_back">Back</string>
+    <string name="horizons_reset">Reset aiming</string>
+    <string name="horizons_take">Take a photo with the names</string>
+    <string name="horizons_finding">Finding the peaks around you…</string>
+    <string name="horizons_waiting_position">Waiting for your location…</string>
+    <string name="horizons_no_peaks">No peaks on the phone around here. Download this state\'s trails (Offline tab) for peak names.</string>
+    <string name="horizons_partial">Some elevation around here isn\'t on the phone, so peaks marked ? couldn\'t be checked and may be behind a hill.</string>
+    <string name="horizons_no_elevation">There\'s no elevation for here on the phone, so nothing is checked for line of sight: names marked ? may be hidden. Download this area with elevation, or go online.</string>
+    <string name="horizons_none_in_sight">No named peaks in sight from here.</string>
+    <string name="horizons_hint">If the names are off, drag, turn or pinch the white skyline until it sits on the real one. Tap a name to switch between heights and distances.</string>
+    <string name="horizons_calibrate">The compass needs calibrating: move the phone in a figure 8.</string>
+    <string name="horizons_no_gyro">This phone has no gyroscope, so the names will move about more.</string>
+    <string name="horizons_no_gps">This phone has no GPS: your position comes from the network and may be off.</string>
+    <string name="horizons_missing_title">Horizons can\'t run on this phone</string>
+    <string name="horizons_missing_camera">It needs a camera on the back.</string>
+    <string name="horizons_missing_compass">It needs a compass (a magnetometer) to know which way you\'re facing.</string>
+    <string name="horizons_permission">Horizons needs the camera to show the view, and your location to know which peaks are around you. The picture stays on the phone unless you save or share it.</string>
+    <string name="horizons_allow">Allow</string>
+    <string name="horizons_settings">Open the app\'s settings</string>
+    <string name="horizons_retake">Retake</string>
+    <string name="horizons_save">Save</string>
+    <string name="horizons_share">Share</string>
+    <string name="horizons_saved">Saved to Pictures</string>
+    <string name="horizons_save_failed">Couldn\'t save the photo</string>
+    <string name="horizons_photo_failed">Couldn\'t take the photo</string>
+    <string name="horizons_adjust">Drag, turn or pinch to line the names up, then save or share.</string>
+    <string name="horizons_credit">Peaks © OpenStreetMap contributors</string>
+    <string name="horizons_described">Peaks around: %1$s</string>
 </resources>
