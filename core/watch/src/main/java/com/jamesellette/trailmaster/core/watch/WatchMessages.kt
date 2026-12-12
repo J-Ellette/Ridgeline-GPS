@@ -84,6 +84,9 @@ enum class WatchResult {
     /** The phone app hasn't been allowed to use location yet. */
     NEEDS_LOCATION,
 
+    /** Location is turned off on the phone, so it would record with no GPS. An older watch reads this as [FAILED]. */
+    LOCATION_OFF,
+
     /** An interrupted hike is waiting on the phone to be resumed or finished first. */
     INTERRUPTED,
 
@@ -105,7 +108,14 @@ data class WatchReply(
 enum class WatchHike { NONE, RECORDING, PAUSED }
 
 @Serializable
-enum class WatchGps { GOOD, POOR, NONE }
+enum class WatchGps {
+    GOOD,
+    POOR,
+    NONE,
+
+    /** Location is turned off on the phone. An older watch reads this as [NONE]. */
+    OFF,
+}
 
 /** Everything the watch shows. Distances in metres, as the phone has them; the watch formats them in [units]. */
 @Serializable

@@ -35,4 +35,6 @@
     <string name="watch_starting">Starting your hike…</string>
     <string name="watch_started">Hike started from your watch</string>
     <string name="watch_start_failed">Couldn\'t start. Open Ridgeline GPS to begin recording.</string>
+    <string name="watch_location_off_title">Turn on Location</string>
+    <string name="watch_location_off_text">Start was tapped on your watch, but Location is off, so your hike can\'t be recorded. Tap to turn Location on, then press Start on the watch again.</string>
 </resources>

@@ -172,6 +172,7 @@ class MainActivity : ComponentActivity() {
                     }
                     WatchResult.OPEN_PHONE -> R.string.look_at_phone
                     WatchResult.NEEDS_LOCATION -> R.string.needs_location
+                    WatchResult.LOCATION_OFF -> R.string.location_off
                     WatchResult.INTERRUPTED -> R.string.interrupted
                     WatchResult.NO_POSITION -> R.string.no_position
                     WatchResult.NOT_RECORDING -> R.string.not_recording

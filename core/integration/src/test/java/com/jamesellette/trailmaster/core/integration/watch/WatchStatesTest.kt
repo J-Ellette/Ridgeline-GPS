@@ -39,8 +39,8 @@ class WatchStatesTest {
         quality = FixQuality.GOOD, segment = 0,
     )
 
-    private fun state(recorder: RecorderState, guidance: Guidance? = null, prefs: UserPreferences = UserPreferences()) =
-        WatchStates.of(recorder, guidance, prefs, now = 5, declination = { 8.0 }, turnText = { it.name }, endName = "The end", returning = { "Back to $it" })
+    private fun state(recorder: RecorderState, guidance: Guidance? = null, prefs: UserPreferences = UserPreferences(), locationOn: Boolean = true) =
+        WatchStates.of(recorder, guidance, prefs, now = 5, declination = { 8.0 }, turnText = { it.name }, endName = "The end", returning = { "Back to $it" }, locationOn = locationOn)
 
     private fun guidance(kind: FollowKind, off: Boolean = false, next: NamedPoint? = NamedPoint(Follower.FINISH, GeoPoint(40.0, -104.9)), cue: TurnCue? = null) = Guidance(
         target = FollowTarget(kind, "1", "the start"), lengthMeters = 2000.0, alongMeters = 500.0, remainingMeters = 1500.0,
@@ -66,6 +66,13 @@ class WatchStatesTest {
         assertEquals("40.00000, -105.00000", s.coordinates)
         assertEquals(8.0, s.declination!!, 0.0)
         assertTrue(s.magneticNorth)
+    }
+
+    @Test
+    fun locationTurnedOffOnThePhoneIsSaidSo() {
+        // The last fix may still read as good; with Location off no more are coming.
+        assertEquals(WatchGps.OFF, state(active.copy(quality = FixQuality.GOOD), locationOn = false).gps)
+        assertEquals(WatchGps.GOOD, state(active.copy(quality = FixQuality.GOOD)).gps)
     }
 
     @Test

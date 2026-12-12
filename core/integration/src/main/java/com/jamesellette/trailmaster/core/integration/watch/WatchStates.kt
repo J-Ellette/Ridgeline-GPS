@@ -38,6 +38,8 @@ internal object WatchStates {
         endName: String,
         /** "Back to the start", for following one's own track back to a place. */
         returning: (String) -> String,
+        /** The phone's Location setting: off, there's no GPS whatever the permission. */
+        locationOn: Boolean = true,
     ): WatchState {
         val active = recorder as? RecorderState.Active
             ?: return WatchState(sentAt = now, units = preferences.unitSystem)
@@ -51,7 +53,7 @@ internal object WatchStates {
             ascentMeters = s.ascentMeters,
             descentMeters = s.descentMeters,
             altitudeMeters = s.altitudeMeters,
-            gps = when (active.quality) {
+            gps = if (!locationOn) WatchGps.OFF else when (active.quality) {
                 FixQuality.GOOD -> WatchGps.GOOD
                 FixQuality.POOR -> WatchGps.POOR
                 FixQuality.NONE -> WatchGps.NONE

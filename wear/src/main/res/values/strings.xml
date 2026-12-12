@@ -22,6 +22,8 @@
     <string name="paused">Paused</string>
     <string name="recording">Recording</string>
     <string name="gps_none">No GPS</string>
+    <string name="gps_off">Turn on Location on your phone</string>
+    <string name="location_off">Turn on Location on your phone, then press Start again.</string>
     <string name="gps_poor">Weak GPS</string>
     <string name="stale">Phone out of reach</string>
     <string name="none">--</string>

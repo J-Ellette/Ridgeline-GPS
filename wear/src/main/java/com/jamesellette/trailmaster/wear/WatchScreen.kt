@@ -435,6 +435,7 @@ private fun Warning(state: WatchState, stale: Boolean) {
     val text = when {
         stale -> R.string.stale
         state.hike == WatchHike.PAUSED -> R.string.paused
+        state.gps == WatchGps.OFF -> R.string.gps_off
         state.gps == WatchGps.NONE -> R.string.gps_none
         state.gps == WatchGps.POOR -> R.string.gps_poor
         else -> return

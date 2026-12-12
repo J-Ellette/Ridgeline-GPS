@@ -16,12 +16,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.GeomagneticField
+import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import com.jamesellette.trailmaster.core.data.navigation.NavigationAlerts
 import com.jamesellette.trailmaster.core.data.navigation.RouteFollower
 import com.jamesellette.trailmaster.core.data.recording.Recorder
@@ -100,7 +103,10 @@ class WatchLink @Inject constructor(
             recorder.state.map { hike(it) }.distinctUntilChanged().collectLatest { hike ->
                 val began = before == WatchHike.NONE && hike != WatchHike.NONE
                 before = hike
-                if (hike != WatchHike.NONE) cancelStart()
+                if (hike != WatchHike.NONE) {
+                    cancelStart()
+                    context.getSystemService(NotificationManager::class.java)?.cancel(LOCATION_OFF_NOTICE_ID)
+                }
                 stream(hike, began)
             }
         }
@@ -155,6 +161,7 @@ class WatchLink @Inject constructor(
         turnText = alerts::turnText,
         endName = context.getString(R.string.watch_route_end),
         returning = { context.getString(R.string.watch_returning, it) },
+        locationOn = locationOn(),
     )
 
     /** The watch's heart rate. */
@@ -215,6 +222,10 @@ class WatchLink @Inject constructor(
     private suspend fun start(): Pair<WatchResult, String?> {
         if (recorder.state.value is RecorderState.Active) return WatchResult.OK to null
         if (!mayUseLocation()) return WatchResult.NEEDS_LOCATION to null
+        if (!locationOn()) {
+            notifyLocationOff()
+            return WatchResult.LOCATION_OFF to null
+        }
         if (recorder.unfinished() != null) return WatchResult.INTERRUPTED to null
         if (visibleScreens > 0) return (if (begin()) WatchResult.OK else WatchResult.FAILED) to null
         // From the background the phone would record with no GPS, or not at all, so a screen of ours has to
@@ -250,13 +261,46 @@ class WatchLink @Inject constructor(
     private fun mayUseLocation() =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-    private fun notifyStart(link: Uri) {
-        val nm = context.getSystemService(NotificationManager::class.java) ?: return
-        nm.createNotificationChannel(
+    /** The phone's Location setting (quick settings), which permission alone doesn't cover. */
+    private fun locationOn(): Boolean =
+        context.getSystemService(LocationManager::class.java)?.let(LocationManagerCompat::isLocationEnabled) ?: false
+
+    private fun notices(): NotificationManager? = context.getSystemService(NotificationManager::class.java)?.apply {
+        createNotificationChannel(
             NotificationChannel(CHANNEL, context.getString(R.string.watch_channel), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = context.getString(R.string.watch_channel_description)
             },
         )
+    }
+
+    /** Start was tapped on the watch with Location off: a tap here opens the setting. */
+    private fun notifyLocationOff() {
+        val nm = notices() ?: return
+        val tap = PendingIntent.getActivity(
+            context, LOCATION_OFF_NOTICE_ID,
+            Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        runCatching {
+            nm.notify(
+                LOCATION_OFF_NOTICE_ID,
+                NotificationCompat.Builder(context, CHANNEL)
+                    .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+                    .setContentTitle(context.getString(R.string.watch_location_off_title))
+                    .setContentText(context.getString(R.string.watch_location_off_text))
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.watch_location_off_text)))
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setContentIntent(tap)
+                    .setAutoCancel(true)
+                    .setLocalOnly(true)
+                    .setTimeoutAfter(START_LAPSES_MILLIS)
+                    .build(),
+            )
+        }
+    }
+
+    private fun notifyStart(link: Uri) {
+        val nm = notices() ?: return
         val tap = PendingIntent.getActivity(
             context, START_NOTICE_ID, Intent(Intent.ACTION_VIEW, link, context, WatchStartActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -297,6 +341,7 @@ class WatchLink @Inject constructor(
         const val TOKEN = "t"
         private const val CHANNEL = "watch"
         private const val START_NOTICE_ID = 4400
+        private const val LOCATION_OFF_NOTICE_ID = 4401
         private const val CHECK_MILLIS = 1_000L
         private const val BEGIN_WAIT_MILLIS = 5_000L
         private const val FOLLOW_WAIT_MILLIS = 7_000L
