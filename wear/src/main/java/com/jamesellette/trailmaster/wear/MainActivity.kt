@@ -7,6 +7,7 @@
 package com.jamesellette.trailmaster.wear
 
 import android.Manifest
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -137,8 +138,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        // Already open, Android may deliver this after onStart.
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) startIfAsked()
+    }
+
     override fun onStart() {
         super.onStart()
+        startIfAsked()
         heartRateAllowed = HeartRateSensor.allowed(this)
         wearApp.alerts.appOpen = true
         wearApp.alerts.clearNotifications()
@@ -147,9 +156,21 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         wearApp.alerts.appOpen = false
         val link = wearApp.phone
-        // No one is looking: the phone can stop sending. This outlives the screen.
-        if (link.view.value.hiking) afterwards.launch { link.refresh(WatchFeed.OFF) }
+        // No one is looking: the phone can stop sending, or send now and then for a tile or complication.
+        // This outlives the screen.
+        val feed = if (wearApp.glances.inUse) WatchFeed.SLOW else WatchFeed.OFF
+        if (link.view.value.hiking) afterwards.launch { link.refresh(feed) }
         super.onStop()
+    }
+
+    /** Opened from the tile's Start button: start a hike, unless one is already going. */
+    private fun startIfAsked() {
+        if (!intent.getBooleanExtra(EXTRA_START, false)) return
+        intent.removeExtra(EXTRA_START)
+        lifecycleScope.launch {
+            val reply = wearApp.phone.refresh(WatchFeed.LIVE)
+            if (reply != null && !wearApp.phone.view.value.hiking) send(WatchCommand(WatchAction.START))
+        }
     }
 
     private fun busy(on: Boolean) {
@@ -200,13 +221,16 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private companion object {
-        const val LOOK_AGAIN_MILLIS = 10_000L
-        const val NOTICE_MILLIS = 8_000L
-        const val ALERT_MILLIS = 10_000L
-        const val OFF_ROUTE_MILLIS = 20_000L
-        const val TICK_MILLIS = 5_000L
-        val afterwards = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    companion object {
+        /** From the tile: start a hike once open. */
+        const val EXTRA_START = "start"
+
+        private const val LOOK_AGAIN_MILLIS = 10_000L
+        private const val NOTICE_MILLIS = 8_000L
+        private const val ALERT_MILLIS = 10_000L
+        private const val OFF_ROUTE_MILLIS = 20_000L
+        private const val TICK_MILLIS = 5_000L
+        private val afterwards = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     }
 }
 

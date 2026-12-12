@@ -12,7 +12,8 @@ import android.content.Context
 /** The Wear OS app (Session 24). Small enough to do without Hilt: its few shared objects live here. */
 class WearApp : Application() {
     val alerts by lazy { WatchAlerts(this) }
-    val phone by lazy { PhoneLink(this) }
+    val phone by lazy { PhoneLink(this).also { link -> link.onChange = { before, after -> glances.changed(before, after) } } }
+    val glances by lazy { Glances(this) }
 }
 
 val Context.wearApp: WearApp get() = applicationContext as WearApp

@@ -64,4 +64,23 @@
     <string name="hike_started_text">Tap to see it here and record your heart rate.</string>
 
     <string name="rationale">Ridgeline GPS reads your heart rate while a hike is recording and sends it straight to your phone, where it\'s saved with the hike. It isn\'t sent to us. It isn\'t medical advice.</string>
+    <!-- The tile and complication (Session 24C) -->
+    <string name="tile_label">Hike</string>
+    <string name="tile_description">Your hike\'s distance, time and heart rate, and a Start button.</string>
+    <string name="tile_ready">Start a hike from your wrist</string>
+    <string name="tile_open">Open</string>
+    <string name="tile_left">left</string>
+    <string name="tile_walked">walked</string>
+    <string name="tile_time_heart">%1$s · ♥ %2$d</string>
+    <string name="complication_label">Hike distance</string>
+    <string name="complication_no_hike">No hike recording</string>
+    <string name="complication_described">%1$s %2$s</string>
+    <string name="complication_next">%1$s · %2$s</string>
+    <string name="complication_next_time">%1$s · %2$s · %3$s</string>
+
+    <!-- The map (Session 24C) -->
+    <string name="map_waiting">The map shows once the phone has your position.</string>
+    <string name="map_loading">Getting the map…</string>
+    <string name="map_to_edge">%1$s to edge</string>
+    <string name="map_described">Map of your hike, %1$s from your position to the edge. Tap to turn it the way you face.</string>
 </resources>

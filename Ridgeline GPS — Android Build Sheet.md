@@ -84,6 +84,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | W5B. Messages between members | ✅ Done (Dec 10, 2026), deployed and approved by the owner | ridgelinegps.com/messages: off until turned on, 18 and over, a first message is a request to accept, ignore or block; report sends us the latest 30 messages; an opt-in email that only says how many conversations have something new. App: Settings → Account → Messages. |
 | W6. Historical journeys on R2 | ✅ Done (Dec 11, 2026), published and checked by the owner | The journeys file moved to maps.ridgelinegps.com with a manifest (revision 1, 9 journeys), so new journeys arrive without an app update; the app's own copy stays for first launch and an app update can't bring back older journeys. `publish.py journeys` checks every passage against its book before upload. |
 | 24. Wear OS companion (first part) | ✅ Done (Dec 11, 2026), tested on the owner's Galaxy Watch9 | The watch shows and controls the hike the phone records: Start (opens a one-time screen on the phone so GPS is allowed), pause, resume, finish, markers and back to start; pages for the numbers, what's followed and a compass; heart rate from the watch on the track's points; off-route and turn buzzes; "Turn on Location on your phone" when it's off. The watch map, tile and complication are Session 24C. APKs: `dist\session-24-phone-debug.apk`, `dist\session-24-watch-debug.apk`. |
+| 24C. Watch map, tile and complication | 🟡 Built (Dec 11, 2026), checked on the emulators; watch check to do | A map page on the watch (the route around you, your track and the places on it, zoom with the bezel), a tile with the hike's numbers and Start, and a watch face complication with what's left of the route. APKs: `dist\session-24c-phone-debug.apk`, `dist\session-24c-watch-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -2548,11 +2549,21 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Goal:** the route on the wrist, and the numbers without opening the app. (Split from Session 24, Dec 11.)
 
-- [ ] Small offline map on the watch for the active route (pushed from the phone over the Data Layer)
-- [ ] A tile: the hike's numbers and a Start button
-- [ ] Watch face complication: distance remaining or time to next waypoint
+- [x] Small offline map on the watch for the active route (pushed from the phone over the Data Layer)
+- [x] A tile: the hike's numbers and a Start button
+- [x] Watch face complication: distance remaining or time to next waypoint
 
 **Done when:** on the Galaxy Watch9, the active route shows on the watch's map with the phone in airplane mode, and the complication updates during a hike.
+
+**How it was built (Dec 11):**
+- **The map** (a page after Follow): the followed line in amber over the track walked in green, the places on the way with up to four names, your position with a point the way the watch faces, and "N" at the top. North up; tap to turn it the way you face. Zoom from 100 m to 10 km to the edge with the bezel or the − and + buttons. There are no map tiles on the watch: a picture of the map would need the phone to draw tiles in the background, and the lines are what you navigate by.
+  - **From the phone:** each state now carries the position and a map key. When the key changes, the watch asks for the map (`/ridgeline/map`), as a message straight to the phone like the rest, not a synced Data Layer item, which Google could relay through its servers. `WatchMaps` (in `:core:watch`) sends a line of up to 50 km whole and a longer one (the PCT) as a 40 km stretch round the hiker that moves on in 10 km steps; the track as its last 30 km, fetched again every 500 m walked; both simplified to fit under 90 KB. In between, the watch adds the positions it hears.
+  - The watch keeps the map in memory while the hike runs, so it stays on screen if the phone drops out, and drops it when the hike ends.
+- **The tile:** during a hike, Recording or Paused, the distance left on the route (or walked), the moving time and heart rate, and Open; otherwise "Start a hike from your wrist" and Start hike, which opens the app and starts the hike as Session 24's Start does.
+- **The complication** (short text, long text and a ring): what's left of the route, or what's been walked; long text adds the next place, how far and, at the pace walked, how long; the ring is how far along the route. With no hike, the hiker icon, and a tap opens the app.
+- **Keeping them current:** they're asked to update when the phone sends something new (at most every 30 seconds, at once when the hike starts, pauses or ends) and fall back to every 5 minutes. With a tile or complication in use and the app closed, the watch asks the phone for its slow feed (every 30 seconds); otherwise the phone sends only starts and stops, as before.
+- **Tested:** `WatchMapsTest` (7: windows, cuts, the PCT in one message, places near the hiker) and `WatchStatesTest`; on the emulators: the map with the track, then Back to start drawn over it; zoom; the tile during a hike, Open, and Start hike from the tile with the phone asleep (started recording with GPS); the complication on the watch face during a route, a hike with no route and after finishing. Found and fixed: Start from the tile did nothing when the app was already open in the background; the complication's ring went blank with no hike. Privacy policy and data safety notes updated.
+- **For the owner, on the Galaxy Watch9:** follow a route, look at the map with the phone in airplane mode (Bluetooth on), add the tile and the complication, and check the complication changes during the hike. APKs: `dist\session-24c-phone-debug.apk` and `dist\session-24c-watch-debug.apk`.
 
 ### Session 24B: Horizons
 
@@ -3175,5 +3186,6 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 3. Build, run unit tests, install on a real phone
 4. Test the offline case in flight mode wherever it applies
 5. Tick the tasks here, note anything deferred, commit to `main` and let CI build the signed APK
+6. Add the session's checks to `docs/testing.md` (the owner's retest list), and anything that needs permission, a licence or an approval to `docs/permissions.md`
 
 **Getting builds onto your phone:** CI (Session 4) produces the signed APK. You can also build locally with Android Studio. If your project folder is connected to this chat through the desktop app, Claude can run the Gradle build on your computer.

@@ -43,13 +43,26 @@ def text(data):
 
 
 def from_phone(phone, watch):
-    for path, data in lines(phone):
-        print("phone >", path, text(data), flush=True)
+    parts = {}
+    for fields in lines(phone):
+        path, data = (fields + [""])[:2]
+        # A long message (the map) comes in parts: "part:<n>/<of>:<path>".
+        if path.startswith("part:"):
+            _, count, path = path.split(":", 2)
+            n, of = map(int, count.split("/"))
+            parts.setdefault(path, {})[n] = data
+            if len(parts[path]) < of:
+                continue
+            data = "".join(parts.pop(path)[i] for i in range(1, of + 1))
+        shown = text(data)
+        print("phone >", path, shown if len(shown) < 600 else f"{shown[:300]}... ({len(shown)} chars)", flush=True)
         broadcast(watch, WATCH, path, data)
 
 
 def from_watch(phone, watch):
-    for path, ident, data in lines(watch):
+    for fields in lines(watch):
+        # A request with no body (the map) has no data field.
+        path, ident, data = (fields + ["", ""])[:3]
         print("watch >", path, text(data), flush=True)
         if path == "open":
             # As Wear OS does it: the link opens on the phone, with nothing of ours running there.

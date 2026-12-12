@@ -33,9 +33,14 @@ class WatchMessageService : WearableListenerService() {
     }
 
     override fun onRequest(nodeId: String, path: String, request: ByteArray): Task<ByteArray>? {
-        if (path != WatchPaths.COMMAND) return null
-        val command = WatchJson.command(request) ?: WatchCommand()
-        return scope.async { WatchJson.encode(link.handle(command)) }.asTask()
+        return when (path) {
+            WatchPaths.COMMAND -> {
+                val command = WatchJson.command(request) ?: WatchCommand()
+                scope.async { WatchJson.encode(link.handle(command)) }.asTask()
+            }
+            WatchPaths.MAP -> scope.async { link.map() }.asTask()
+            else -> null
+        }
     }
 
     private companion object {

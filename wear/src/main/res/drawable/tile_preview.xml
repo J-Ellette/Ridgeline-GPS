@@ -1,0 +1,25 @@
+<!-- What the tile looks like, in the tile picker: a label, the distance and the button (Session 24C). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="192dp"
+    android:viewportWidth="192"
+    android:viewportHeight="192">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M96,0 A96,96 0 1,1 95.9,0 Z" />
+    <path
+        android:fillColor="#FF9AD4A1"
+        android:pathData="M76,34 L116,34 L116,42 L76,42 Z" />
+    <path
+        android:fillColor="#FF9AD4A1"
+        android:pathData="M56,66 L136,66 L136,102 L56,102 Z" />
+    <path
+        android:fillColor="#FFE2E3DD"
+        android:pathData="M78,110 L114,110 L114,117 L78,117 Z" />
+    <path
+        android:fillColor="#FF9AD4A1"
+        android:pathData="M72,146 L120,146 A12,12 0 0,1 120,170 L72,170 A12,12 0 0,1 72,146 Z" />
+    <path
+        android:fillColor="#FF00391B"
+        android:pathData="M84,154 L108,154 L108,161 L84,161 Z" />
+</vector>

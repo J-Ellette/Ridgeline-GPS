@@ -1,0 +1,407 @@
+# Ridgeline GPS: Outdoors — retest checklist
+
+Every check made on each session's APK, from Session 1 to now, as a list to work through on a phone. It comes from the build sheet's "Done when", "Checked on the emulator" and "Checked on the owner's phone" notes. Each session adds its checks here when it's built.
+
+## How to use it
+
+- Install the latest debug APK (and, for the watch sections, the watch APK), then go top to bottom. Tick a box when it passes; when one fails, note what happened under it and carry on.
+- **✈** means do it in flight mode (Wi-Fi and mobile data off). **⌚** needs the Galaxy Watch9. **👥** needs a second phone or a second account. **⭐** needs a Pro account (the owner's account has Pro). **🌐** is on the website.
+- Most checks name the place they were first tested (Boulder, CO). They work anywhere: download Colorado in the Offline tab first, or use an equivalent trail near you.
+- Before starting: sign in, and in the Offline tab download Colorado's trails and a map area around Boulder (Topo, Outdoors, Historic and Elevation, zoom 10–16).
+
+---
+
+## Phase 1: Foundation
+
+### Session 1: Project setup
+- [ ] The app installs and opens.
+
+### Session 2: Architecture skeleton
+- [ ] Every bottom tab opens: Explore, Plan, Record, Offline, Profile.
+
+### Session 3: Design system
+- [ ] Settings → Customize → Units: switching between imperial and metric changes distances and heights everywhere (Explore cards, trail pages, the Record tab).
+- [ ] Theme: system, light and dark each apply at once and survive a restart; no white flash at launch in dark mode.
+- [ ] High contrast ("sunlight mode") makes text and the map easier to read outdoors.
+- [ ] The Record button is big and in reach of the thumb; Stop sits to the side.
+
+### Session 4: CI, signing and release
+- [ ] The release APK from the latest CI run installs over nothing (uninstall the debug app first, or use a second phone) and opens.
+- [ ] The launcher icon looks right in the phone's icon shape.
+
+## Phase 2: Maps and offline
+
+### Session 5: Base map
+- [ ] The map opens on the USGS topo, pans and zooms smoothly.
+- [ ] Location: asked for when first needed, then the blue dot shows your position and heading.
+- [ ] The compass button turns the map back to north; the scale bar changes with the zoom; Center on me works.
+- [ ] Map credits (USGS, OpenStreetMap contributors) show.
+
+### Session 6: Layers and layer switcher
+- [ ] Map layers: every layer loads (Topo, Aerial, Public lands, Hillshade, Trails and the rest), with its preview in the picker.
+- [ ] Switching layers keeps the map where it was.
+- [ ] Public lands: zooming in past about zoom 8 hands over to the detailed federal layer with no missing tiles.
+- [ ] The layer choice survives restarting the app.
+
+### Session 7: 3D terrain and flyover
+- [ ] 3D view: Mount Sanitas and Dakota Ridge (Boulder) show in 3D with tilt.
+- [ ] The slope-angle layer shows in 2D and 3D.
+- [ ] Flyover: a trail plays from start to end; 0.25× plays slowly (about 10% in 10 s on the Flagstaff Trail); Pause and the speeds work.
+- [ ] Switching layers during 3D keeps the route on the map.
+- [ ] A dot moves along the trail during the flyover (Session 14B).
+- [ ] Pinching during a flyover zooms in without stopping it (Session 12B).
+
+### Session 8: Offline downloads
+- [ ] Download an area by drawing a rectangle: the size estimate shows before starting; choose layers and zooms.
+- [ ] The download shows progress, and pause and resume work; "Wi-Fi only" waits for Wi-Fi.
+- [ ] The Offline tab lists it with its size and date; Delete removes it; Update refreshes it.
+- [ ] ✈ The downloaded area shows fully at every downloaded zoom.
+
+### Session 9A: Ridgeline Outdoors map
+- [ ] The Outdoors map loads (after clearing the app's cache it comes from maps.ridgelinegps.com) in 2D and 3D.
+- [ ] ✈ A downloaded area of the Outdoors map with elevation shows fully, in 2D and 3D.
+
+### Session 9B: Cartography, contours and map versions
+- [ ] Contours and their labels are in feet with imperial ("6000", "5807 ft") and in metres with metric ("1800", "1770 m").
+- [ ] The dark style shows in dark mode; the sunlight style with high contrast.
+- [ ] Hillshade shows on the Outdoors map, including ✈ in a downloaded area.
+- [ ] Outside Colorado (e.g. Yellowstone, or near you) the Outdoors map has data.
+- [ ] When a newer Outdoors map is published, the Offline tab says "A newer Outdoors map is available" for downloaded areas.
+
+### Session 9C: Historic topo maps
+- [ ] Map layers → Historic: over Boulder the 1902 sheet shows left of the divider and today's topo right of it, with the sheet's name and year; the divider drags.
+- [ ] ✈ A downloaded area with Historic shows the same after a restart.
+- [ ] A few places in the east (e.g. the Smokies, the Adirondacks) show historic sheets.
+
+## Phase 3: Trails, POIs and files
+
+### Session 10A: Trail files
+- [ ] Offline tab → Trails lists the states with their sizes; downloading Colorado reaches "Ready offline" and draws trails around Boulder.
+- [ ] Deleting a state removes its trails from the map; downloading again works.
+- [ ] Spot-check a few trails' lengths against a park or forest map.
+
+### Session 10B: Wildlife and route relations
+- [ ] Hiking routes (e.g. the Colorado Trail) are highlighted on the Outdoors map and named while zoomed out.
+- [ ] Outdoors map tiles show around Tulsa with no blank squares.
+
+### Session 11: Explore and search
+- [ ] The trail list above the map ("32 trails here") matches the map view; tapping a line selects its trail.
+- [ ] Filters: loops under 6 mi with under 1,500 ft of gain, then searching "canyon" near Boulder lists Canyon Loop (3.2 mi, 479 ft) and nothing that breaks the filters.
+- [ ] Search finds trails, places (Estes Park) and long-distance routes; recent searches are kept.
+- [ ] ✈ Search still works for downloaded states.
+
+### Session 12A: Trail pages
+- [ ] Royal Arch: search → card → page with map, stats and elevation profile; scrubbing the profile moves the marker on the map.
+- [ ] Save to Wishlist and Done; still saved after reinstalling (with backup or sync on).
+- [ ] Wildlife: August shows species and July none (Royal Arch); month and group filters work.
+- [ ] Fly over plays the trail in 3D.
+- [ ] Download makes a corridor that shows as ready offline, and the page then says "Downloaded".
+- [ ] ✈ The profile still loads from the download.
+- [ ] Directions opens Google Maps (or the browser) to the trailhead.
+
+### Session 12B: Long-distance routes
+- [ ] Offline tab: download "Long-distance routes".
+- [ ] Search "pacific" → the PCT: 2,619.5 mi, 29 stages; a stage frames on the map with its profile.
+- [ ] Reverse → Southbound: Washington Section L first, climbs swapped.
+- [ ] Split a stage into two, then join them back.
+- [ ] The CDT's Colorado stage flies over in 3D.
+
+### Session 13: Hiker POIs
+- [ ] The place chips (Water, Camping, Shelters, Crossings…) filter the symbols; clusters split as you zoom.
+- [ ] Bluebell Shelter's sheet shows its elevation (6,089 ft).
+- [ ] A crossing shows the nearest USGS gauge with its reading and age (e.g. near Lumpy Ridge: the Big Thompson below Moraine Park).
+- [ ] ✈ In a downloaded trail corridor, water and shelters still show on the map and under "Along this trail".
+
+### Session 14A: Import and export
+- [ ] Import a GPX from the file picker (even one the picker calls "BIN"): it previews, then saves as a route with the right length and climb.
+- [ ] A KML from CalTopo (or Google Earth) gives a route and its places.
+- [ ] Importing the same file again warns that it's already there.
+- [ ] Export a route as GPX, KML/KMZ and GeoJSON; sharing the GPX back into the app gives the same name and length, flagged as a duplicate.
+- [ ] "Open with" Ridgeline GPS from a file manager imports the file.
+- [ ] Settings → Help → "Switching from another app" guide opens.
+- [ ] ✈ Searching "bluebell shelter" finds the POI and opens its sheet.
+
+### Session 14B: Connected apps, MBTiles and trail clean-up
+- [ ] Map layers → Your maps → Add a map file (MBTiles): it shows as an overlay, ✈ works offline, has its credit; removing it deletes it.
+- [ ] Settings → Account → Connected apps: every app is off until switched on.
+- [ ] Precipice Trail (Maine) and Angels Landing (Utah) each appear once in search.
+- [ ] No "Download a state's trails…" banner under the place chips on Explore.
+
+## Phase 4: Route planner
+
+### Session 15: Waypoints and snap-to-trail
+- [ ] ✈ In a downloaded area with routing data: tap to add points; legs follow the paths.
+- [ ] Drag a point: both legs re-route. Long-press deletes it; Undo and Redo work.
+- [ ] Straight-line mode draws a purple leg off trail.
+- [ ] Saving opens the route's page; Edit reopens it as drawn.
+- [ ] Where routing data is missing, the app says so plainly (and, with signal, downloads it: "Downloading routing data for this area…").
+- [ ] Browsing to a new state fetches its trails ("Getting Kansas trails…"), and it then appears in the Offline tab.
+
+### Session 15B: Draw a route with a finger
+- [ ] The pencil turns on draw mode; a line drawn along a road and trail becomes a routed route (orange).
+- [ ] A line drawn across open ground stays as drawn (purple).
+- [ ] Undo removes a whole sketch; Redo brings it back.
+
+### Session 16A: Elevation profile and stats
+- [ ] A route's stats (distance, climb, descent, high and low points, time) match the editor's, and Royal Arch is within about 5% of published figures.
+- [ ] Steepness colours on the map and the chart; scrubbing moves the marker.
+- [ ] Rename, Duplicate ("… (copy)") and Reverse (climb and descent swap) work.
+- [ ] Changing the pace changes the time estimate.
+
+### Session 16B: Difficult-section warnings
+- [ ] A route over Bear Peak to South Boulder Peak lists "Very steep" and "Demanding path, may need hands (SAC T3)" with their distances, and marks them on the map.
+- [ ] After saving, the route page lists the same sections.
+- [ ] A route along the Boulder Creek Path lists "None found on the map data."
+
+### Session 17A: Multi-day stages and GPX
+- [ ] "2 days" on Royal Arch ends Day 1 at Bluebell Shelter; each day's stats add up to the whole.
+- [ ] Tapping a day shows it alone on the map and in the stats.
+- [ ] End a day at a chosen spot; the days are kept through an edit.
+- [ ] Export GPX/KML with a track per day and night stops as waypoints; it re-imports as the same route and days.
+- [ ] Share a single day.
+
+### Session 17B: Generate a Hike
+- [ ] From the Plan tab, a long-press on the map, a POI's sheet and a trail page: Generate a hike makes a loop that closes at its start.
+- [ ] The slider (1–25 mi) rebuilds the loop when let go, within about 10% of the length chosen; Try another gives a different loop.
+- [ ] From a street near a trail, a long enough loop goes to the trail and along it.
+- [ ] Hiking and walking modes; POIs along the loop listed by distance.
+- [ ] Save, share and download it from the route page it opens; it opens in the editor.
+- [ ] ✈ Works in a downloaded area with routing data.
+
+### Session 17C: Long-distance extras
+- [ ] The PCT's page lists its resupply towns with services (e.g. Cascade Locks: lodging, post office, grocery, bus stop with distances).
+- [ ] The CDT's page lists its 11 alternates; picking one zooms the map to it.
+- [ ] Trail miles stay hidden (see `docs/permissions.md`).
+
+### Session 17D: Everyday places
+- [ ] Explore shows an "Around town" chip and no "Towns" chip.
+- [ ] A generated loop through a town lists bus stops, cafés and restaurants along it.
+- [ ] A mountain trail page shows no lodging or post offices.
+
+## Phase 5: Tracking, health and safety
+
+### Session 18A: GPS recorder
+- [ ] First launch: the welcome screen; location and notifications are asked for only when needed, each with its reason.
+- [ ] The battery-optimisation prompt comes once, before the first recording.
+- [ ] Record: distance, time, pace, heading, grade and climb look right on a walk.
+- [ ] The recording notification shows with Pause, Resume and Stop, and points keep coming with the screen off.
+- [ ] Battery saver mode records a fix every 10 seconds.
+- [ ] Force-stop the app mid-recording, then open it: it offers to resume; resuming carries on with a break in the track. Same after restarting the phone.
+- [ ] Poor GPS shows on the map and the dashboard.
+- [ ] **On a real hike:** 3 hours with the screen off records a clean track and uses under about 15% battery.
+
+### Session 18B: Field tools
+- [ ] Drop a marker while recording (Water dry, Car parked, Check on return, or your own text): it shows on the live map, the hike's page and in the GPX.
+- [ ] Settings: four coordinate formats with examples; the Record tab uses the chosen one; tap to copy.
+- [ ] Compass: Boulder's declination about 7.6° E; true and magnetic north selectable; **on the phone**, it points the right way.
+- [ ] Home-screen widget: start, pause and stop; starting after a Stop opens the Record tab.
+- [ ] Quick-settings tile: pauses and resumes.
+
+### Session 19A: Health Connect and activity files
+- [ ] Connected apps → Health Connect: explanation, then Health Connect's permissions, then connected.
+- [ ] A finished hike shows in Health Connect as hiking, with its route, distance, elevation and calories.
+- [ ] A hike shows in Samsung Health.
+- [ ] Export a hike as FIT and TCX; the FIT opens in another app.
+
+### Session 19B: Heart-rate straps, Physical panel and Strava
+- [ ] Pair a Bluetooth chest strap from Connected apps; live heart rate and zones while recording; average and max on the hike's page.
+- [ ] The Physical panel: heart rate, zones, calories, steps and cadence, moving vs resting time.
+- [ ] Strava: connect (Strava's own login page), a finished hike uploads once and shows "View on Strava"; Sync now adds nothing; disconnecting works; "Send to Strava" again doesn't make a second copy.
+
+### Session 20A: Follow a route and off-route alerts
+- [ ] ✈ Start hike on a trail or route page starts recording and following; Done, Left, To finish, ETA and Next show.
+- [ ] Start hike away from the start offers directions to it.
+- [ ] ✈ Walk about 100 m off the line: the alert comes after the set time (sound and vibration), with an arrow and dashed line back; walking back says "Back on route".
+- [ ] Back to start guides you along your own track.
+- [ ] Go to a point: to a marker, a POI, or typed coordinates (e.g. N40 0.21 W105 16.74).
+- [ ] Share your last known position.
+- [ ] Following survives the app being killed and resumed.
+- [ ] **In a pocket:** the alerts are heard and felt with the screen off; the arrow points the right way.
+
+### Session 20B: Readiness check, cues and grids
+- [ ] A trail page with nothing downloaded shows the gaps (maps, elevation, routing) and the line in amber; one tap downloads them, then "Everything here works with no signal."
+- [ ] ✈ Following a trail, the profile ahead counts down the climb.
+- [ ] ✈ The next junction's cue ("Fork in 92 ft, bear right") shows and is spoken before you reach it.
+- [ ] Difficult sections ahead are announced before you reach them.
+- [ ] The screen turns off on straight stretches and wakes before a cue (when switched on).
+- [ ] UTM/MGRS grid lines on the map; typing "13TDE7691529457" in search goes to Boulder.
+
+### Session 21A: Weather, alerts and freshness
+- [ ] A trail page shows the NWS forecast, any active alerts, sunrise and sunset (in the trail's time zone) and UV.
+- [ ] ✈ Refresh says "No signal: showing what was saved", with the forecast's age; old alerts say "Alerts unavailable: last checked … ago", never "no alerts".
+- [ ] The Record tab's Environment panel shows the weather where you are, the sun and UV, and the pressure trend.
+- [ ] **On a real afternoon:** the barometer trend builds and warns of falling pressure.
+
+### Session 21B: Fire, snow, water and radar
+- [ ] Map layers: radar (the loop plays, with times), satellite (with its date), snow cover, snow depth, wildfires and avalanche zones, each with its credit.
+- [ ] Tapping an avalanche zone shows its danger, times, advice and a link to the forecast.
+- [ ] A trail page's Fire, snow and water card: nearest wildfire, avalanche danger, SNOTEL stations with snow and water, gauges on the route, each with its age.
+- [ ] ✈ The card keeps what was fetched, with its age.
+- [ ] An unnamed path on public land can be tapped ("Unnamed trail · …") and has a trail page with Start hike.
+
+### Session 21C: Winter map
+- [ ] The Winter style: Winter Park's runs by colour, lifts with names, slope shading; Snow Mountain Ranch's Nordic and snowshoe trails.
+- [ ] ✈ A downloaded area shows the Winter map; also in 3D and dark mode.
+
+### Session 21D: Air quality and fire hotspots
+- [ ] Map layers: fire hotspots and air quality, each with its time.
+- [ ] A trail near a fire lists the detections and the area's air quality; ✈ both show their age.
+
+### Session 22: Live Locator
+- [ ] Make a trip plan with a return time and instructions; share it by text or email; the contact's link opens the plan in a browser.
+- [ ] ⭐ With live sharing on, the contact's page shows your position updating during a walk, with "Last position" and how long ago.
+- [ ] The page through signal loss (positions arrive late but with the right times), reconnection, and a cancelled or expired link (its own message).
+- [ ] "I'm back" ends the plan; "Extend" moves the time; a missed return time emails the contact.
+- [ ] Stopping the recording stops the live track.
+
+### Session 22B: Profile and first-launch sign-in
+- [ ] A new install offers sign-in (Google or an email code) after the welcome screen, with "Continue without an account".
+- [ ] Set a name and profile picture; 👥 sign in on another phone and they're there.
+
+### Session 22C: Trail name suggestions
+- [ ] "Name this trail" on an unnamed trail, and "Suggest a name change" on a named one, send a suggestion.
+- [ ] (Owner) the suggestion shows up in the review sheet.
+
+### Session 23: Hazard reports
+- [ ] Report a hazard with a photo; 👥 it appears on another phone, signed out too.
+- [ ] ✈ A report made offline shows hollow, then goes up with signal.
+- [ ] "Still there" and "Cleared" change the counts; 3 flags hide a report; deleting your own removes it everywhere.
+- [ ] A trail page lists the hazards on its trail.
+
+### Session 23B: First aid
+- [ ] The red cross on Explore and on the Record tab opens First aid.
+- [ ] "Call 911" opens the dialer with the number filled in.
+- [ ] ✈ Your coordinates (with accuracy, elevation and age), Copy and Share.
+- [ ] ✈ The nearest hospitals, urgent care, ranger stations and rescue bases for a downloaded state, with Directions and Call.
+- [ ] ✈ All 13 guides open.
+
+### Session 23C: Historical Hikes and Treks
+- [ ] All 9 journeys under their categories.
+- [ ] Muir's Thousand-Mile Walk from Louisville to Cedar Key: segments drawn solid, dashed or dotted by confidence, with the legend and sources; its sections can be picked.
+- [ ] Passages show at their places; tapping one opens it with its chapter and link.
+- [ ] ✈ "Walk it today" can be followed, and story stops are announced as you reach them.
+
+### Session 23C1: Start hike fixes
+- [ ] Stop and save, then Start hike on the saved hike's page: the Record screen opens, recording.
+- [ ] Start hike during a hike reads "Hike in progress, open it" and opens it.
+- [ ] ✈ With weak or no signal, the readiness card answers within a few seconds.
+
+### Session 23C2: Map-first hiking screen
+- [ ] While recording, the sheet drags between Full, Peek and Map only; at Map only the map fills nearly the screen.
+- [ ] Following a route, the next cue shows at every height.
+- [ ] Choose the Peek stats; they come back after a restart.
+- [ ] TalkBack can move the sheet between heights.
+
+### Session 23C3: Explore side panels and zoom slider
+- [ ] The tools panel, the places panel, the trail list button and the zoom slider each slide away to a tab and come back with a tap or a drag; they stay hidden after a restart.
+- [ ] Pulling a tab never triggers Back.
+- [ ] The zoom slider zooms smoothly with one thumb; + and − step a level.
+- [ ] TalkBack can show and hide each panel.
+
+### Session 23C4: Profile, Settings and theme
+- [ ] The Profile shows you, this year's and all-time totals, and shortcuts; the gear opens Settings in groups, and every setting is there.
+- [ ] Dark mode covers every screen.
+- [ ] Tapping your location dot shows your coordinates in four formats and elevation, with Copy and Share.
+- [ ] Press and hold the map: Plan a hike from here, Report a hazard, Coordinates of this spot, Route here, Save a place.
+- [ ] No Test Service in Connected apps.
+
+### Session 23D: Your hikes and saved things
+- [ ] A hike exports as GPX, FIT, TCX, KML and CSV, and "Save as a route" makes a route.
+- [ ] One search on the Plan tab finds routes, hikes, places and saved trails.
+- [ ] The Trails tab lists Wishlist and Done with sorting and a map.
+- [ ] Make a collection; it shows on one map and downloads for offline; export it as a zip.
+
+### Session 23E: Backup and sync
+- [ ] Back up to a folder (e.g. Google Drive); restore it on a fresh install; restoring twice makes no duplicates.
+- [ ] Automatic backups run on their schedule.
+- [ ] 👥 With "Keep my things on my account" on, a route saved on one phone appears on the other.
+- [ ] Deleting the account from the app, and from the web deletion page, removes the data.
+
+### Session 23F: Water reports, permits, links and park alerts
+- [ ] Report a spring as flowing, low or dry; 👥 others see it with its date.
+- [ ] A "Water dry" marker becomes a water report after the hike.
+- [ ] The conditions summary on a trail page lists recent hazards, water and the snow line.
+- [ ] A trail on federal land links to Recreation.gov for permits.
+- [ ] A shared trail or route link opens it in the app, or a web page for people without it.
+- [ ] A trail in a national park shows its park alerts.
+- [ ] 👥 A hazard reported on a Wishlist trail brings a notice on another phone.
+
+### Session 23G: Your hiking story
+- [ ] Take a photo while recording: it shows on the track where it was taken, and in the timeline.
+- [ ] The hike's timeline after finishing.
+- [ ] ✈ Profile → Your map: the heatmap of every hike, turning into lines as you zoom, with lifetime totals and the Done list.
+- [ ] ✈ "Haven't been" lists nearby trails you've never walked.
+- [ ] Walking part of a long-distance route raises its completion.
+- [ ] Following a historic walk speaks each story stop; walking a section of Muir's walk adds to "Your progress".
+
+### Session 23H: Smarter planning and getting back
+- [ ] "Follow my track back" retraces today's hike, with any gap shown dashed.
+- [ ] Compare 2–4 routes or trails in one table, with the best in each row marked.
+- [ ] Good today: "Looks good today" or "Check first" with the reasons; a trail with fresh snow says "Check first".
+
+## Phase 6: Wear OS
+
+### Session 24: Wear OS companion ⌚
+- [ ] Install the phone and watch APKs (the watch one over wireless debugging).
+- [ ] With the phone locked, Start hike on the watch: the phone shows "Hike started from your watch" (or a notification to tap) and records with GPS.
+- [ ] Allow heart rate on the watch; the phone's Record tab shows the watch's heart rate on the Physical panel; the saved hike has heart rate.
+- [ ] Watch pages: controls, numbers, Follow (while following), map, compass; the dimmed screen with the wrist down.
+- [ ] Pause, resume, drop a marker and finish from the watch.
+- [ ] Back to start from the watch.
+- [ ] Off route: the watch buzzes with the phone screen off, and also with the watch app closed (a notification).
+- [ ] A turn cue at a real junction buzzes with the turn shown.
+- [ ] A hike started on the phone offers to open on the watch.
+- [ ] With Location off on the phone, Start on the watch says "Turn on Location on your phone", and the phone's notice opens the setting.
+
+### Session 24C: Watch map, tile and complication ⌚
+- [ ] The map page: the followed route in amber over your track in green, places with names, your position and the way you face; "N" at the top.
+- [ ] Zoom with the bezel and with − and +; tap to turn the map the way you face.
+- [ ] With the phone in airplane mode (Bluetooth on), the route still shows on the watch's map.
+- [ ] Add the Ridgeline tile: during a hike it shows the distance left (or walked), time and heart rate, and Open opens the app.
+- [ ] With no hike, the tile's Start hike opens the app and starts a hike (also with the phone asleep).
+- [ ] Put the "Hike distance" complication on a watch face: it shows what's left of the route (or walked), updates during the hike, and shows the hiker icon after finishing; a tap opens the app.
+
+## Website and server (W1–W6) 🌐
+
+### W1: Product site and the rename
+- [ ] ridgelinegps.com shows the site; www. goes to it; the privacy page is current (the watch app section, effective Dec 11, 2026).
+- [ ] The app is named "Ridgeline GPS: Outdoors" with the new icon.
+
+### W2: Trip report pages
+- [ ] On a hike's page, Share trip report → Picture, Link (opens for someone without the app) and ⭐ Page with photos.
+- [ ] A Page can be deleted, and hides after 3 problem reports.
+
+### W3: Photo backup ⭐
+- [ ] Settings → Backup and sync → Photo backup: photos back up on Wi-Fi; "N of M backed up" and space used; delete backed-up photos.
+
+### W4: Your account on the web
+- [ ] Sign in at ridgelinegps.com/account (email code or Google): Free shows name, picture, totals and the Done list; ⭐ Pro shows hikes with maps, timelines and photos, routes, lists and Your map.
+
+### W5A: Public profiles and the board
+- [ ] /community: post with photos, vote, reply; the owner's tools under Manage.
+- [ ] Turn on a public profile with chosen totals; it shows at /u/….
+- [ ] The app's Settings → Help → Send feedback opens the board with the app version.
+
+### W5B: Messages between members 👥
+- [ ] Turn messages on (18+); a first message arrives as a request to accept, ignore or block.
+- [ ] Conversations update; delete a message and a conversation; report and block.
+
+### W6: Historical journeys on R2
+- [ ] Historical Hikes and Treks shows the journeys at once, offline too; a newer published file arrives without an app update.
+
+## Not yet tested on a real device
+
+Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.
+
+- [ ] 60 fps panning on a mid-range phone (Session 5)
+- [ ] A 3-hour recording with the screen off and its battery use; Samsung's background limits (18A)
+- [ ] The compass and the follow arrow point the right way (18B, 20A)
+- [ ] Off-route alerts heard and felt in a pocket (20A)
+- [ ] Samsung Health shows a hike (19A)
+- [ ] A real Bluetooth chest strap (19B)
+- [ ] Strava with real accounts (19B)
+- [ ] The barometer trend over an afternoon (21A)
+- [ ] The Winter map offline, in 3D and dark mode (21C)
+- [ ] The Live Locator page during a real walk, through signal loss (22)
+- [ ] A GPX opened on a Garmin unit or another phone app; FIT and TCX files from a real watch (14A, 17A)
+- [ ] The watch: a turn cue at a real junction; the map with the phone in airplane mode; the tile and complication on the Galaxy Watch9 (24, 24C)

@@ -140,10 +140,10 @@ These readings stay on your phone like the rest of your hikes, and are sent to a
 
 If you install Ridgeline GPS on a Wear OS watch, the watch shows your hike and works as a remote for your phone. While you hike:
 
-- **The phone sends the watch** your hike's numbers, your coordinates, and the route or track you're following: what's next, how far, and alerts such as "Off route".
+- **The phone sends the watch** your hike's numbers, your coordinates, and the route or track you're following: what's next, how far, and alerts such as "Off route". For the watch's map it also sends the part of that route around you, the track you've walked and the places along the way. The watch's tile and watch face complication show the same numbers.
 - **The watch sends the phone** what you tap and, if you allow it on the watch, your heart rate. It's measured only while a hike is recording, and the phone saves it with the hike.
 
-These messages go through Google's Wear OS connection between your watch and phone. The app sends them only to a device connected directly to the other, by Bluetooth or the same Wi-Fi. They don't come to us. The watch keeps no record of your hikes or your heart rate.
+These messages go through Google's Wear OS connection between your watch and phone. The app sends them only to a device connected directly to the other, by Bluetooth or the same Wi-Fi. They don't come to us. The watch keeps no record of your hikes or your heart rate: it holds the map only while a hike is recording and drops it when the hike ends.
 
 ## Strava
 

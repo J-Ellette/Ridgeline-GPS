@@ -61,6 +61,40 @@
             android:exported="false"
             android:foregroundServiceType="health" />
 
+        <!-- The hike at a glance (Session 24C). -->
+        <service
+            android:name=".HikeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_hike"
+            android:label="@string/tile_label"
+            android:description="@string/tile_description"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview" />
+        </service>
+
+        <service
+            android:name=".HikeComplicationService"
+            android:exported="true"
+            android:icon="@drawable/ic_hike"
+            android:label="@string/complication_label"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT,LONG_TEXT,RANGED_VALUE" />
+            <!-- Also updated whenever the phone sends something new; this is the fallback. -->
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="300" />
+        </service>
+
         <!-- The phone app's messages. Exported so Google Play services can deliver them; it does so only between
              apps with the same ID and signature. -->
         <service

@@ -23,6 +23,7 @@ import androidx.wear.ongoing.OngoingActivity
 import androidx.wear.ongoing.Status
 import com.jamesellette.trailmaster.core.watch.WatchFeed
 import com.jamesellette.trailmaster.core.watch.WatchHike
+import com.jamesellette.trailmaster.core.watch.WatchPacer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -107,13 +108,19 @@ class HikeService : Service() {
         }
     }
 
-    /** With the app closed the phone says little: check now and then that the hike is still on. */
+    /**
+     * With the app closed the phone says little: check now and then that the hike is still on. With a tile or
+     * complication in use (Session 24C), keep the phone sending every half minute or so for them.
+     */
     private suspend fun keepInTouch() {
         while (true) {
-            delay(CHECK_MILLIS)
+            val glances = wearApp.glances.inUse
+            delay(if (glances) WatchPacer.RENEW_MILLIS else CHECK_MILLIS)
+            // The app's screen asks for itself.
+            if (wearApp.alerts.appOpen) continue
             val silent = SystemClock.elapsedRealtime() - wearApp.phone.view.value.heardAt
-            if (silent < CHECK_MILLIS) continue
-            if (wearApp.phone.refresh(WatchFeed.OFF) == null && silent > GIVE_UP_MILLIS) finish()
+            if (!glances && silent < CHECK_MILLIS) continue
+            if (wearApp.phone.refresh(if (glances) WatchFeed.SLOW else WatchFeed.OFF) == null && silent > GIVE_UP_MILLIS) finish()
         }
     }
 

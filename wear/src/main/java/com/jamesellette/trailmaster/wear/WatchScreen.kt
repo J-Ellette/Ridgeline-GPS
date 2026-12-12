@@ -101,7 +101,7 @@ class WatchActions(
     val dismissAlert: () -> Unit,
 )
 
-private enum class Page { CONTROLS, NUMBERS, FOLLOW, COMPASS }
+private enum class Page { CONTROLS, NUMBERS, FOLLOW, MAP, COMPASS }
 
 @Composable
 fun WatchScreen(
@@ -178,6 +178,7 @@ private fun Hike(view: HikeView, stale: Boolean, busy: Boolean, heartRateAllowed
                 Page.CONTROLS -> Controls(view.state, busy, heartRateAllowed, actions, onStop = { stopping = true }, onMarker = { marking = true })
                 Page.NUMBERS -> Numbers(view, stale)
                 Page.FOLLOW -> view.state.following?.let { Follow(it, view.state, on = pager.currentPage == index) }
+                Page.MAP -> MapPage(view, on = pager.currentPage == index)
                 Page.COMPASS -> CompassPage(view.state, on = pager.currentPage == index)
                 null -> Unit
             }

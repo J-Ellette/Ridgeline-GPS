@@ -25,11 +25,13 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
+import com.jamesellette.trailmaster.core.data.navigation.FollowLine
 import com.jamesellette.trailmaster.core.data.navigation.NavigationAlerts
 import com.jamesellette.trailmaster.core.data.navigation.RouteFollower
 import com.jamesellette.trailmaster.core.data.recording.Recorder
 import com.jamesellette.trailmaster.core.data.recording.RecorderState
 import com.jamesellette.trailmaster.core.data.recording.RemoteCommand
+import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.data.sensors.WatchHeart
 import com.jamesellette.trailmaster.core.integration.R
@@ -41,6 +43,8 @@ import com.jamesellette.trailmaster.core.watch.WatchAlertKind
 import com.jamesellette.trailmaster.core.watch.WatchCommand
 import com.jamesellette.trailmaster.core.watch.WatchHike
 import com.jamesellette.trailmaster.core.watch.WatchJson
+import com.jamesellette.trailmaster.core.watch.WatchMap
+import com.jamesellette.trailmaster.core.watch.WatchMaps
 import com.jamesellette.trailmaster.core.watch.WatchPacer
 import com.jamesellette.trailmaster.core.watch.WatchPaths
 import com.jamesellette.trailmaster.core.watch.WatchReply
@@ -77,6 +81,7 @@ class WatchLink @Inject constructor(
     private val alerts: NavigationAlerts,
     private val preferences: UserPreferencesRepository,
     private val heart: WatchHeart,
+    private val recordings: RecordingRepository,
     dataLayer: DataLayerWire,
 ) {
     @VisibleForTesting
@@ -162,7 +167,37 @@ class WatchLink @Inject constructor(
         endName = context.getString(R.string.watch_route_end),
         returning = { context.getString(R.string.watch_returning, it) },
         locationOn = locationOn(),
+        mapKey = mapKey(),
     )
+
+    /** The followed line's length, worked out once per line. */
+    @Volatile private var measured: Pair<FollowLine, Double>? = null
+
+    private fun lengthOf(line: FollowLine): Double =
+        measured?.takeIf { it.first === line }?.second ?: WatchMaps.lengthOf(line.points).also { measured = line to it }
+
+    private fun lineId(line: FollowLine?) = line?.takeIf { it.points.size >= 2 }?.target?.let { "${it.kind}:${it.id}" }
+
+    /** Names the watch's map as it stands now; null with no hike. */
+    private fun mapKey(): String? {
+        val active = recorder.state.value as? RecorderState.Active ?: return null
+        val line = follower.line.value?.takeIf { it.points.size >= 2 }
+        val start = line?.let { WatchMaps.windowStart(lengthOf(it), follower.guidance.value?.alongMeters) } ?: 0.0
+        return WatchMaps.key(lineId(line), start, active.stats.distanceMeters)
+    }
+
+    /** The watch's map (Session 24C): the followed line around the hiker, the track and the places on the way. */
+    suspend fun map(): ByteArray {
+        val active = recorder.state.value as? RecorderState.Active
+        val key = mapKey()
+        if (active == null || key == null) return WatchJson.encode(WatchMap())
+        val line = follower.line.value?.takeIf { it.points.size >= 2 }
+        val track = recordings.observeTrackPoints(active.recordingId).first().sortedBy { it.timestamp }.map { it.point }
+        val name = line?.target?.let { if (it.kind == FollowKind.RETURN) context.getString(R.string.watch_returning, it.name) else it.name }
+        return WatchJson.encode(
+            WatchMaps.build(key, name, line?.points.orEmpty(), line?.waypoints.orEmpty(), follower.guidance.value?.alongMeters, track),
+        )
+    }
 
     /** The watch's heart rate. */
     fun onHeartRate(bpm: Int) = heart.offer(bpm, System.currentTimeMillis())

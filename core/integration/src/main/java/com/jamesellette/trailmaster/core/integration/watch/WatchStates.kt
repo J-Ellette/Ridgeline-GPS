@@ -40,6 +40,8 @@ internal object WatchStates {
         returning: (String) -> String,
         /** The phone's Location setting: off, there's no GPS whatever the permission. */
         locationOn: Boolean = true,
+        /** Which watch map goes with this (Session 24C). */
+        mapKey: String? = null,
     ): WatchState {
         val active = recorder as? RecorderState.Active
             ?: return WatchState(sentAt = now, units = preferences.unitSystem)
@@ -62,6 +64,9 @@ internal object WatchStates {
             declination = s.position?.let(declination),
             magneticNorth = preferences.northReference == NorthReference.MAGNETIC,
             following = guidance?.let { guidance(it, s.position, turnText, endName, returning) },
+            latitude = s.position?.latitude,
+            longitude = s.position?.longitude,
+            mapKey = mapKey,
         )
     }
 
@@ -85,6 +90,7 @@ internal object WatchStates {
             turn = g.cue?.let { turnText(it.turn) },
             turnDegrees = g.cue?.turn?.degrees,
             turnMeters = g.cueMeters?.coerceAtLeast(0.0),
+            alongMeters = g.alongMeters.takeIf { g.target.kind != FollowKind.POINT },
         )
     }
 

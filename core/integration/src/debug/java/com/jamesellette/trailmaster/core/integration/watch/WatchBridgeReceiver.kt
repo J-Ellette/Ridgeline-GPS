@@ -36,8 +36,8 @@ class WatchBridgeReceiver : BroadcastReceiver() {
         }
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
-            val reply = link.handle(WatchJson.command(bytes) ?: WatchCommand())
-            Bridge.log("reply:$id", WatchJson.encode(reply))
+            val reply = if (path == WatchPaths.MAP) link.map() else WatchJson.encode(link.handle(WatchJson.command(bytes) ?: WatchCommand()))
+            Bridge.log("reply:$id", reply)
             pending.finish()
         }
     }
@@ -49,8 +49,17 @@ class WatchBridgeReceiver : BroadcastReceiver() {
             return true
         }
 
+        /** A log line holds about 4,000 characters: a map goes in parts, joined again by the bridge. */
         fun log(what: String, bytes: ByteArray) {
-            Log.i("WatchBridge", "$what ${Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP)}")
+            val text = Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP)
+            if (text.length <= PART) {
+                Log.i("WatchBridge", "$what $text")
+                return
+            }
+            val parts = text.chunked(PART)
+            parts.forEachIndexed { i, part -> Log.i("WatchBridge", "part:${i + 1}/${parts.size}:$what $part") }
         }
+
+        private const val PART = 3_000
     }
 }

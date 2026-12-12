@@ -31,6 +31,9 @@ object WatchPaths {
     /** Phone to watch: a [WatchAlert]. */
     const val ALERT = "/ridgeline/alert"
 
+    /** Watch to phone, answered with a [WatchMap] (Session 24C). */
+    const val MAP = "/ridgeline/map"
+
     /** What each app declares, so the other can find it (res/values/wear.xml on both sides). */
     const val WATCH_CAPABILITY = "ridgeline_watch"
     const val PHONE_CAPABILITY = "ridgeline_phone"
@@ -137,6 +140,11 @@ data class WatchState(
     /** The phone's setting: show bearings from magnetic north. */
     val magneticNorth: Boolean = false,
     val following: WatchGuidance? = null,
+    /** The phone's position, for the watch's map (Session 24C). */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    /** Which [WatchMap] goes with this: when it changes, the watch asks for the new one. Null with nothing to map. */
+    val mapKey: String? = null,
 ) {
     /** The same thing to look at, whenever it was sent. */
     fun sameAs(other: WatchState?): Boolean = other != null && copy(sentAt = 0) == other.copy(sentAt = 0)
@@ -159,6 +167,8 @@ data class WatchGuidance(
     val turn: String? = null,
     val turnDegrees: Float? = null,
     val turnMeters: Double? = null,
+    /** How far along the line, for the complication's progress (Session 24C). */
+    val alongMeters: Double? = null,
 )
 
 @Serializable
@@ -189,6 +199,24 @@ data class WatchAlert(
 @Serializable
 data class WatchHeartRate(val bpm: Int = 0)
 
+/** A named place on the watch's map. */
+@Serializable
+data class WatchMapPlace(val name: String = "", val latitude: Double = 0.0, val longitude: Double = 0.0)
+
+/**
+ * The watch's map (Session 24C): the stretch of the followed line around the hiker, the track walked so far
+ * and the places along the way, as encoded polylines (`PolylineCodec.encodeParts`). The watch draws them
+ * with the live position; there are no map tiles.
+ */
+@Serializable
+data class WatchMap(
+    val key: String = "",
+    val name: String? = null,
+    val line: String = "",
+    val track: String = "",
+    val places: List<WatchMapPlace> = emptyList(),
+)
+
 /** Reads and writes the messages. Anything unreadable is null, never an exception. */
 object WatchJson {
     private val json = Json {
@@ -199,22 +227,27 @@ object WatchJson {
     /** Larger than any of these messages should be. */
     private const val MAX_BYTES = 16_384
 
+    /** The map is bigger, and kept under the Data Layer's 100 KB a message ([WatchMaps.MAX_BYTES]). */
+    private const val MAX_MAP_BYTES = 96_000
+
     fun encode(command: WatchCommand): ByteArray = write(WatchCommand.serializer(), command)
     fun encode(reply: WatchReply): ByteArray = write(WatchReply.serializer(), reply)
     fun encode(state: WatchState): ByteArray = write(WatchState.serializer(), state)
     fun encode(alert: WatchAlert): ByteArray = write(WatchAlert.serializer(), alert)
     fun encode(heartRate: WatchHeartRate): ByteArray = write(WatchHeartRate.serializer(), heartRate)
+    fun encode(map: WatchMap): ByteArray = write(WatchMap.serializer(), map)
 
     fun command(bytes: ByteArray): WatchCommand? = read(WatchCommand.serializer(), bytes)
     fun reply(bytes: ByteArray): WatchReply? = read(WatchReply.serializer(), bytes)
     fun state(bytes: ByteArray): WatchState? = read(WatchState.serializer(), bytes)
     fun alert(bytes: ByteArray): WatchAlert? = read(WatchAlert.serializer(), bytes)
     fun heartRate(bytes: ByteArray): WatchHeartRate? = read(WatchHeartRate.serializer(), bytes)
+    fun map(bytes: ByteArray): WatchMap? = read(WatchMap.serializer(), bytes, MAX_MAP_BYTES)
 
     private fun <T> write(serializer: KSerializer<T>, value: T): ByteArray = json.encodeToString(serializer, value).encodeToByteArray()
 
-    private fun <T> read(serializer: KSerializer<T>, bytes: ByteArray): T? =
-        if (bytes.size > MAX_BYTES) null else runCatching { json.decodeFromString(serializer, bytes.decodeToString()) }.getOrNull()
+    private fun <T> read(serializer: KSerializer<T>, bytes: ByteArray, max: Int = MAX_BYTES): T? =
+        if (bytes.size > max) null else runCatching { json.decodeFromString(serializer, bytes.decodeToString()) }.getOrNull()
 }
 
 /**

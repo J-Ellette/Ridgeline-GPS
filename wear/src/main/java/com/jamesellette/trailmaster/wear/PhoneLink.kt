@@ -13,17 +13,25 @@ import androidx.core.net.toUri
 import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.distanceMeters
 import com.jamesellette.trailmaster.core.watch.WatchAction
 import com.jamesellette.trailmaster.core.watch.WatchCommand
 import com.jamesellette.trailmaster.core.watch.WatchFeed
 import com.jamesellette.trailmaster.core.watch.WatchHeartRate
 import com.jamesellette.trailmaster.core.watch.WatchHike
 import com.jamesellette.trailmaster.core.watch.WatchJson
+import com.jamesellette.trailmaster.core.watch.WatchMap
 import com.jamesellette.trailmaster.core.watch.WatchPaths
 import com.jamesellette.trailmaster.core.watch.WatchReply
 import com.jamesellette.trailmaster.core.watch.WatchResult
 import com.jamesellette.trailmaster.core.watch.WatchState
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +52,9 @@ data class HikeView(
     val heardAt: Long = 0,
     /** This watch's own sensor. */
     val heartRate: Int? = null,
+    /** The map from the phone (Session 24C), and the positions heard since it came. */
+    val map: WatchMap? = null,
+    val trail: List<GeoPoint> = emptyList(),
 ) {
     val hiking: Boolean get() = state.hike != WatchHike.NONE
 }
@@ -94,8 +105,68 @@ class PhoneLink(context: Context) {
 
     @Volatile private var phone: String? = null
 
+    /** Told of every new state, for the tile and the complication. */
+    @Volatile var onChange: ((before: WatchState, after: WatchState) -> Unit)? = null
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val fetching = AtomicBoolean(false)
+    @Volatile private var mapTriedAt = Long.MIN_VALUE / 2
+    @Volatile private var mapTriedKey: String? = null
+
     /** The phone sent the hike's state. */
-    fun heard(state: WatchState) = _view.update { it.copy(phone = PhoneStatus.READY, state = state, heardAt = SystemClock.elapsedRealtime()) }
+    fun heard(state: WatchState) {
+        val before = _view.value.state
+        _view.update { view ->
+            val hiking = state.hike != WatchHike.NONE
+            val here = position(state)
+            view.copy(
+                phone = PhoneStatus.READY,
+                state = state,
+                heardAt = SystemClock.elapsedRealtime(),
+                map = view.map.takeIf { hiking },
+                trail = when {
+                    !hiking -> emptyList()
+                    here == null || view.trail.lastOrNull()?.let { distanceMeters(it, here) < TRAIL_STEP_METERS } == true -> view.trail
+                    else -> (view.trail + here).takeLast(TRAIL_POINTS)
+                },
+            )
+        }
+        onChange?.invoke(before, state)
+        val key = state.mapKey
+        if (state.hike != WatchHike.NONE && key != null && key != _view.value.map?.key) fetchMap(key)
+    }
+
+    /**
+     * Asks the phone for the map that goes with [key]. A failed try waits a while before the next, unless the
+     * phone has a newer map by then.
+     */
+    private fun fetchMap(key: String) {
+        val now = SystemClock.elapsedRealtime()
+        if (key == mapTriedKey && now - mapTriedAt < MAP_RETRY_MILLIS) return
+        if (!fetching.compareAndSet(false, true)) return
+        mapTriedKey = key
+        mapTriedAt = now
+        scope.launch {
+            try {
+                val map = attempt {
+                    val id = phone ?: wire.find().second.also { phone = it }
+                    id?.let { WatchJson.map(wire.request(it, WatchPaths.MAP, ByteArray(0))) }
+                }
+                if (map != null && map.key.isNotEmpty()) {
+                    // The map's track runs to now: the trail starts again from here.
+                    _view.update { v -> if (!v.hiking) v else v.copy(map = map, trail = listOfNotNull(position(v.state))) }
+                }
+            } finally {
+                fetching.set(false)
+            }
+        }
+    }
+
+    private fun position(state: WatchState): GeoPoint? {
+        val lat = state.latitude ?: return null
+        val lon = state.longitude ?: return null
+        return GeoPoint(lat, lon)
+    }
 
     /** Sends a command and waits for how it went; null if the phone can't be reached. */
     suspend fun command(command: WatchCommand): WatchReply? {
@@ -148,5 +219,8 @@ class PhoneLink(context: Context) {
 
     private companion object {
         const val TIMEOUT_MILLIS = 12_000L
+        const val MAP_RETRY_MILLIS = 30_000L
+        const val TRAIL_STEP_METERS = 5.0
+        const val TRAIL_POINTS = 2_000
     }
 }

@@ -64,6 +64,9 @@ class WatchStatesTest {
         assertEquals(WatchGps.POOR, s.gps)
         assertEquals(1200.0, s.distanceMeters, 0.0)
         assertEquals("40.00000, -105.00000", s.coordinates)
+        // The watch's map (Session 24C) draws round these.
+        assertEquals(40.0, s.latitude!!, 0.0)
+        assertEquals(-105.0, s.longitude!!, 0.0)
         assertEquals(8.0, s.declination!!, 0.0)
         assertTrue(s.magneticNorth)
     }
@@ -79,6 +82,8 @@ class WatchStatesTest {
     fun theArrowPointsToTheNextPlaceThenBackToTheLineWhenOff() {
         // East along the parallel; not the few metres back to the line.
         assertEquals(90.0, state(active, guidance(FollowKind.ROUTE)).following!!.bearing!!, 0.1)
+        assertEquals(500.0, state(active, guidance(FollowKind.ROUTE)).following!!.alongMeters!!, 0.0)
+        assertNull(state(active, guidance(FollowKind.POINT)).following!!.alongMeters)
         val off = state(active, guidance(FollowKind.ROUTE, off = true)).following!!
         assertTrue(off.offRoute)
         assertEquals(200.0, off.bearing!!, 0.0)

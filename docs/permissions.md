@@ -1,0 +1,61 @@
+# Ridgeline GPS: Outdoors — permissions, licences and approvals
+
+Everything that needs someone's permission, a licence, an approval or a sign-off before it can be used or released. Sources that are free to use with credit are listed at the end, with what we owe them. Last updated Dec 11, 2026.
+
+**Status:** ⛔ blocks release · 🔒 built but held back until permission · ⏳ needed before a planned feature · ✅ done, recheck before release
+
+## Before the first release
+
+| What | From whom | Why it's needed | Status | Notes |
+| --- | --- | --- | --- | --- |
+| Medical sign-off of the 13 first aid guides | A qualified medical professional: an EMT, a wilderness first responder instructor or a physician | Safety and liability: the guides are written for the app from widely taught lay first aid | ⛔ | Session 27. The owner approved the text Dec 9. Record who reviewed it and when in Session 23B, then remove the "Draft: not medically reviewed" banner. |
+| Terms of service | A lawyer | `docs/terms-of-service.md` is a draft; the points to settle are listed at its end | ⛔ | The site publishes `terms.html` only once the draft notice is removed. |
+| Strava API app review | Strava | Until it's approved, only a few athletes can connect to the app | ⛔ for Strava | Session 27. Strava's terms were checked Dec 4, 2026; follow their brand guidelines ("Compatible with Strava", logo use). |
+| Google Play: background and foreground location | Google Play review | Recording uses a location foreground service; Play asks for a declaration and a short demo video | ⛔ | Session 27. |
+| Google Play: Health Connect and health apps | Google Play review | Health Connect permissions (hikes, routes, heart rate) and the watch's heart rate need the Health apps declaration | ⛔ | Session 27; `docs/play-data-safety.md` has the answers. |
+| Google Play: Wear OS app | Google Play review | The watch app goes through Google's Wear OS quality review (round screenshots, the watch's own listing details) | ⛔ for the watch | Add Wear OS as a form factor on the same listing. |
+| Google Play: content rating and data safety | Google Play | The board and messages let members interact; health, location and account data are collected | ⛔ | Answers in `docs/play-data-safety.md`. |
+| Google Play: payments profile and Play Billing | Google | Selling Pro (Session 27) | ⛔ for Pro | Needs a merchant account and tax details. |
+| Health Connect data types | — | The permissions table in Session 19A was checked Dec 4, 2026 | ✅ | Recheck against Google's current list before release. |
+| avalanche.org terms | avalanche.org | Avalanche danger by zone, shown only while each forecast is current | ✅ | Checked in Session 21B (`TermsCheck`); recheck before release. |
+| "Ridgeline GPS" name | — | A trademark search before spending on the brand | Suggested | Not required by the stores. |
+
+## Built but held back
+
+| What | From whom | Why | Status | Notes |
+| --- | --- | --- | --- | --- |
+| Trail mile markers on the PCT, AT and CDT | **PCT:** the Pacific Crest Trail Association (mile marker data, rebuilt each January; licence not stated). **AT:** the Appalachian Trail Conservancy (the AT Data Book and centerline, © 2023). **CDT:** the CDT Coalition (map sets with mile markers). | Our own line is up to ~30 mi off the guidebook miles, so the app needs official landmark miles to match | 🔒 | Session 17C. **No permission is needed** if the owner takes landmark miles (facts) from a guidebook they own; add them to `LANDMARK_MILES` in `tools/mapbuild/longdistance.py` and republish the routes file, with no app update. |
+
+## Before planned features
+
+| What | From whom | Why | When |
+| --- | --- | --- | --- |
+| National Park Service National Historic Trails maps | NPS | Lines for the big overland trails (Oregon, California, Mormon Pioneer, Santa Fe) | Version 2 historic sessions (H08, H14) and Session 30 |
+| Each historical source | — | Public domain checked per edition and digitized copy (in the US, published before 1931); later editions and introductions can have their own copyright | Every H session |
+| Periodicals (Sierra Club Bulletin, Appalachia, Mazama) | — | Each issue checked on its own: a pre-1931 issue can carry a renewed copyright on one article | Session H15 |
+| Pilgrimage route associations' lists (albergues, stamp places) | Each association | Their terms decide whether their lists can be used to check OSM data | Session 30 |
+| Garmin Connect Developer Program | Garmin | Sending planned routes to Garmin watches and handhelds | After v1; apply early, approval can take months |
+| COROS, Suunto, Polar partner APIs | Each company | Sending routes to their watches; anything Health Connect doesn't carry | After v1 |
+| Komoot partner API | Komoot | Two-way route sync (v1 uses file import) | After v1 |
+| Geocaching API | Geocaching HQ | Geocaches on the map | After v1 |
+| Garmin inReach | Garmin | Satellite messenger interoperability | After v1 |
+| what3words | what3words | A commercial licence | After v1 |
+| Purple Lizard Maps, satellite imagery outside the US, tile providers | Each provider | Paid licences | After v1 (Pro) |
+| National topo maps abroad: OS (UK), Harvey, IGN (France), Kompass, Anavasi, VicMap and others | Each mapping agency or publisher | A licence per country | Session 31 country packs |
+| INEGI (Mexico) | INEGI | Free with credit; verify the current terms | Mexico release |
+| OpenWeather or Windy | Each company | Paid forecasts outside the US | Session 29C |
+| Avalanche Canada and other countries' services | Each service | Their terms | With each country pack |
+| Official trail names from federal documents | — | Public domain, but each line must be checked against the official length first | Applied from `tools/mapbuild/official_names.csv` |
+
+## Free with credit: what we owe
+
+No permission is needed for these; the app must keep their credit and follow their rules.
+
+- **OpenStreetMap (ODbL):** "© OpenStreetMap contributors" on every map and page that uses it; our trail, POI and routing files are derived databases and stay published under the ODbL at public URLs. Don't use openstreetmap.org's tile servers (their policy forbids offline bulk use). When adding names to OSM, never copy from copyrighted maps.
+- **iNaturalist via GBIF:** only CC0 and CC BY observations are used, because the app is sold (CC BY-NC is left out); names, counts and seasons are facts. Photos only if CC0 or CC BY, with credit.
+- **US federal data (public domain):** USGS (topo, historic topo, 3DEP, National Digital Trails, stream gauges), USDA NAIP, PAD-US, USFS (FSTopo and MVUM when they come), NPS, NWS, NOAA (MRMS radar, NOHRSC snow), NASA (GIBS imagery, FIRMS hotspots), NIFC, NRCS SNOTEL, EPA (UV, AirNow layers: show "preliminary and not fully verified"). Credit each source as the app does; NWS asks for an identifying User-Agent.
+- **NPS API:** a free key with a daily limit, used through our own Worker so the key isn't in the app.
+- **Open-source software:** MapLibre, BRouter, Planetiler and the rest, under their own licences, listed in the app's credits. BRouter's routing data is mirrored to our own storage.
+- **Fonts and icons:** OFL fonts and CC0 icons, shipped in the app.
+- **Wikipedia:** used only for facts (official trail lengths).
+- **Wanderer** (cancelled): AGPL; it would only ever have been reached through its API.
