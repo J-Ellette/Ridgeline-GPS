@@ -80,6 +80,10 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | W2. Trip report pages | ✅ Done (Dec 9, 2026), backend live; checked on the owner's phone (Dec 10): Picture, Link and Page with photos | "Share trip report": a picture, a free link with everything after "#", or a Pro page with up to 10 photos at share.ridgelinegps.com/h/<id>, kept until deleted, 3 problem reports hide it. New `trip_reports` migration, Worker upload, page and hourly cleanup. APK: `dist\session-w2-debug.apk`. |
 | W3. Photo backup | ✅ Done (Dec 10, 2026), backend live; APK tested on the owner's phone (Dec 10); photos coming back on a second phone or after a reinstall not confirmed yet | Settings → Backup and sync → Photo backup (Pro, needs sync on): the original photos of finished hikes kept with the account in a private R2 bucket, 10 GB a member, Wi-Fi only unless mobile data is allowed, brought to the member's other phones; a deletion reaches the other phones; photos go with their hike, the account, or a year after Pro ends. Database version 23. APK: `dist\session-w3-debug.apk`. |
 | W4. Your account on the web | ✅ Done (Dec 10, 2026), live; tested on the owner's phone, and Google sign-in on the website (Dec 10) | ridgelinegps.com/account: sign in with the app's account (email code or Google) and see what the phone has synced, read-only and to nobody else. Free: name, picture, totals and the Done list; Pro: hikes with maps, timelines and photos, routes, lists and Your map. Free sync keeps the first 100 hikes and 100 routes; what's past that stays a year after Pro ends. Also fixes blank maps on the share pages. APK: `dist\session-w4-debug.apk`. |
+| W5A. Public profiles and the board | ✅ Done (Dec 10, 2026), deployed and checked by the owner | ridgelinegps.com/community: Ideas, Bugs and Questions with votes, photos, replies, status and the owner's tools; opt-in public profiles at `/u/<id>` with chosen totals; reports hide a post after 3; daily limits. Built on Supabase, one account with the app. App: Settings → Help → Send feedback. APK: `dist\session-w5a-debug.apk`. |
+| W5B. Messages between members | ✅ Done (Dec 10, 2026), deployed and approved by the owner | ridgelinegps.com/messages: off until turned on, 18 and over, a first message is a request to accept, ignore or block; report sends us the latest 30 messages; an opt-in email that only says how many conversations have something new. App: Settings → Account → Messages. |
+| W6. Historical journeys on R2 | ✅ Done (Dec 11, 2026), published and checked by the owner | The journeys file moved to maps.ridgelinegps.com with a manifest (revision 1, 9 journeys), so new journeys arrive without an app update; the app's own copy stays for first launch and an app update can't bring back older journeys. `publish.py journeys` checks every passage against its book before upload. |
+| 24. Wear OS companion (first part) | ✅ Done (Dec 11, 2026), tested on the owner's Galaxy Watch9 | The watch shows and controls the hike the phone records: Start (opens a one-time screen on the phone so GPS is allowed), pause, resume, finish, markers and back to start; pages for the numbers, what's followed and a compass; heart rate from the watch on the track's points; off-route and turn buzzes; "Turn on Location on your phone" when it's off. The watch map, tile and complication are Session 24C. APKs: `dist\session-24-phone-debug.apk`, `dist\session-24-watch-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -188,12 +192,12 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 
 **Goal:** the bones every feature plugs into.
 
-- [ ] Domain models: `Trail`, `Route`, `Stage`, `Waypoint`, `Poi`, `Recording`, `TrackPoint`, `OfflineRegion`, `Hazard`
-- [ ] Room database, DAOs and migrations strategy
-- [ ] Repository interfaces + Hilt modules
-- [ ] Navigation graph with bottom bar: Explore, Plan, Record, Offline, Profile
+- [x] Domain models: `Trail`, `Route`, `Stage`, `Waypoint`, `Poi`, `Recording`, `TrackPoint`, `OfflineRegion`, `Hazard`
+- [x] Room database, DAOs and migrations strategy
+- [x] Repository interfaces + Hilt modules
+- [x] Navigation graph with bottom bar: Explore, Plan, Record, Offline, Profile
 
-**Target architecture (not implemented yet):**
+**Implemented:**
 
 - `:core:model`: all nine models plus `GeoPoint`, `BoundingBox` and the enums (difficulty, land manager, verification status, POI category and others). Includes `PolylineCodec`, which stores lines as compact encoded polylines at about 0.1 m precision.
 - `:core:database`: Room database at version 1 with 10 tables. That includes a trail full-text search table that Room keeps in sync automatically, so search already works offline (needed in Session 11). Track points are saved one row per GPS fix, and there is a lookup for unfinished recordings, both ready for Session 18's crash recovery. Deleting a route or recording also deletes its waypoints, stages or track points. The schema is exported to `core/database/schemas/`.
@@ -211,12 +215,12 @@ By the end of Phase 1 you have a signed APK that installs, opens to a placeholde
 
 **Goal:** an outdoor-ready look that reads in sunlight and with gloves.
 
-- [ ] Colour tokens (light, dark, high-contrast), type scale, spacing
-- [ ] Big touch targets (min 48 dp), one-handed reach for record controls
-- [ ] Core components: stat tile, trail card, elevation chip, difficulty badge, bottom sheet
-- [ ] Units setting wired through a formatter: imperial by default, with a metric option
+- [x] Colour tokens (light, dark, high-contrast), type scale, spacing
+- [x] Big touch targets (min 48 dp), one-handed reach for record controls
+- [x] Core components: stat tile, trail card, elevation chip, difficulty badge, bottom sheet
+- [x] Units setting wired through a formatter: imperial by default, with a metric option
 
-**Target design (not implemented yet):**
+**Implemented:**
 
 - **Theme (`:core:ui/theme`):** `TrailMasterTheme` with four fixed colour schemes: light, dark, light high-contrast and dark high-contrast. The palette is forest green, trail amber and water blue. Wallpaper-based colour is deliberately off, so map overlays look the same on every phone. Extra colour tokens cover difficulty, recording and elevation gain/loss. The `ContrastTest` unit test checks every text/background pair: at least 4.5:1 in the standard themes and 7:1 in high contrast.
 - **Type and spacing:** Material 3 type scale with heavier titles and labels, plus stat styles with even-width digits so live numbers don't jitter. A 4 dp spacing grid, and touch targets of 48 dp minimum, 64 dp large and 88 dp for the main record button.
@@ -559,7 +563,7 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
 - [x] Contours generated on the phone from the elevation tiles, like slope: vector contour lines and labels in the user's units (e.g. 40 ft or 20 m, with index lines every fifth), working anywhere elevation exists, including offline
 - [x] Hillshade drawn from the elevation tiles by the map itself (sharper than the USGS raster, and works offline)
 - [x] Full US build and upload; a monthly rebuild with a new version in the manifest; the app offers an update for downloaded regions
-- [ ] ~~Historic USGS topo overlay with a swipe-compare slider~~: moved to Session 9C (no USGS tile service exists; it needs its own pipeline)
+- [x] ~~Historic USGS topo overlay with a swipe-compare slider~~: **Moved to Session 9C**, done there (no USGS tile service exists; it needs its own pipeline)
 - [x] Layer entitlements: which layers a user and region may see and download (ready for a Pro tier and licensed layers); keys for any licensed provider come from our backend, never the app
 
 **Delivers:** a distinctive, hiker-first map covering the US, historic topos, and an entitlement system.
@@ -619,7 +623,7 @@ USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheet
 - [x] Start with Colorado to size it (storage and processing), then the US (the lower 48 and DC; Alaska, Hawaii and the territories are deferred)
 - [x] A historic overlay in the layer registry (offline-downloadable), with each sheet's name and year shown (a label for the sheet at the divider, rather than on tap)
 - [x] Swipe-compare slider between the historic overlay and the current map
-- [ ] Candidate layers from the Forest Service Digital Maps (public domain): **FSTopo** (USFS topo with forest road and trail numbers as signed) and **MVUM** (Motor Vehicle Use Maps: where vehicles and dispersed camping are legal). Check for a tile service or build them like the historic overlay; MVUM may fit better as vector data with Session 10
+- [x] **Split (Dec 11): MVUM moved to the Offroad app, FSTopo moved to after v1** (see "After v1"). Candidate layers from the Forest Service Digital Maps (public domain): **FSTopo** (USFS topo with forest road and trail numbers as signed) and **MVUM** (Motor Vehicle Use Maps: where vehicles and dispersed camping are legal). Check for a tile service or build them like the historic overlay; MVUM may fit better as vector data with Session 10
 
 **Delivers:** historic topos for the US with a compare slider.
 **Done when:** swiping over Boulder compares the 1904 topo with today's map, online and offline.
@@ -1010,7 +1014,7 @@ Session 14 was split in two (Dec 2, 2026): 14A is files in and out; 14B is the i
   - a WorkManager sync queue that retries when connectivity returns
   - duplicate-activity detection
 - [x] Profile → **Connected apps** screen: every provider is off by default and switched on separately
-- [ ] Optional, low priority (deferred, see below): a Wanderer provider (open-source self-hosted trail catalogue) to sync trails and GPX with a user's own Wanderer server through its REST API. Talk to it only through the API: Wanderer is AGPL-3.0, so none of its code goes into the app.
+- [x] **Cancelled (Dec 11):** no Wanderer server to test against; the provider framework stays, so it can be added if users ask. Optional, low priority (deferred, see below): a Wanderer provider (open-source self-hosted trail catalogue) to sync trails and GPX with a user's own Wanderer server through its REST API. Talk to it only through the API: Wanderer is AGPL-3.0, so none of its code goes into the app.
 - [x] Every provider (Strava, Wanderer and the rest) has a "check this provider's terms" box ticked before it ships, as Session 21B does for avalanche.org
 - [x] **Duplicate and split trails** (added Dec 2), from 10A's notes: in the pipeline, merge a trail mapped twice under near-identical names ("Precipice Trail" and "The Precipice Trail") and join pieces of one trail split by gaps or name changes (Angels Landing's two halves), keeping the old IDs pointing to the merged trail
 
@@ -1101,7 +1105,7 @@ By the end of Phase 4 an experienced hiker can plan a multi-day trek from scratc
 - [x] ~~Online fallback to a server router when on-device data is missing~~ **Changed Dec 3 (your decision):** no server. When a route needs routing data that isn't on the phone and there's a signal, the app downloads that area's routing tile from our R2 mirror and routes on the phone; with no signal it says so and draws a straight line. Our own BRouter server may come later.
 - [x] **Routing data pipeline:** build (or mirror) BRouter's routing segments (.rd5) monthly into R2 with the other map files, instead of depending on BRouter's own server; offline downloads include the routing data for their area
 - [x] When a route leaves downloaded routing coverage, say so plainly and offer to download the missing area; never fail silently
-- [ ] **Draw a route with a finger** (idea, Dec 2): moved to Session 15B
+- [x] **Draw a route with a finger** (idea, Dec 2): **Moved to Session 15B**, done there Dec 3
 
 **Delivers:** a working route editor in the Plan tab.
 **Done when:** in flight mode, a route snaps to paths inside a downloaded area.
@@ -1424,7 +1428,7 @@ Split from Session 17 (Dec 3, 2026); alternates, mile markers and resupply are S
 Split from Session 17 (Dec 3, 2026). **Status: ✅ Done (Dec 3, 2026), emulator-verified for resupply towns and alternates. Trail miles are built but hidden until they can be calibrated (see below), so the mile part of the done-when isn't met yet.**
 
 - [x] Alternate route segments (bad-weather or variant lines): the CDT's 11, from OSM. OSM doesn't tag the PCT's or AT's alternates (e.g. Eagle Creek), so those have none yet.
-- [ ] **Mile markers on long-distance routes** (added Dec 2): the route's own trail miles (PCT, AT, CDT) on the map, on stages and in search ("mile 702"), so hikers can use the same numbers as guidebooks and water reports. **Built, hidden:** see the notes.
+- [x] **Moved to after v1 (Dec 11), waiting on data:** built and hidden; turns on with no app update once landmark miles are in `longdistance.py`. **Mile markers on long-distance routes** (added Dec 2): the route's own trail miles (PCT, AT, CDT) on the map, on stages and in search ("mile 702"), so hikers can use the same numbers as guidebooks and water reports. **Built, hidden:** see the notes.
 - [x] **Resupply and town info** (added Dec 2): the nearest post office, groceries, lodging and transport, with distance off trail. Listed by town, not by road crossing (see the notes).
 
 **Delivers:** guidebook-style long-distance planning.
@@ -1886,7 +1890,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - [x] Dashboard **Environment** panel, and a weather row on trail pages
 - [x] **Freshness by feed:** define how long each feed (forecast, alerts, UV and, as they arrive, the 21B and 21D feeds) stays valid offline and when it expires; distinguish **no active alerts** from **alerts unavailable** and always show when data was fetched
 - [x] **Backend decision:** Supabase (decided Dec 5; see the notes). Costs to be recorded when Session 22 sets it up.
-- [ ] **Pro/Free decision** (before Session 22): settle which features are Pro, so the backend, billing and entitlements are built for the real split. Partly decided Dec 5: trip plans and overdue alerts are free; the live track (Session 22) is Pro. The rest is still open.
+- [x] **Pro/Free decision** (before Session 22): settle which features are Pro, so the backend, billing and entitlements are built for the real split. Partly decided Dec 5: trip plans and overdue alerts are free; the live track (Session 22) is Pro. **Decided in full Dec 8–9:** `docs/pro-free-features.md`.
 
 **Delivers:** weather and alerts for your hike, honest about their age.
 **Done when:** a trail page shows its NWS forecast and any active alerts, and the saved forecast still shows (with its time) in flight mode.
@@ -1929,7 +1933,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 **Goal:** the hazards on the ground and in the air along the route, as map layers and route alerts.
 
 - [x] Active wildfire perimeters (NIFC) near the route, shared with Session 23's overlay
-- [ ] **Fire restrictions and campfire bans** (added Dec 2; not done: no national source, see the notes): current restrictions for the land the route crosses (national forests, BLM, parks, where published), shown with the fire layers and on trail pages
+- [x] **Moved to after v1 (Dec 11):** no national source; the card says to check with the land manager. **Fire restrictions and campfire bans** (added Dec 2; not done: no national source, see the notes): current restrictions for the land the route crosses (national forests, BLM, parks, where published), shown with the fire layers and on trail pages
 - [x] NASA GIBS daily imagery as overview map layers (public domain; 250 m–1 km, so regional, not trail scale), each labelled with its date: VIIRS true colour (smoke plumes, fresh snow) and VIIRS snow cover (MODIS Terra has stopped; see the notes)
 - [x] Snow and avalanche:
   - NOAA NOHRSC snow depth (SNODAS, daily, US) as a map layer, for spring and shoulder-season trips
@@ -2093,7 +2097,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 - [x] Update the privacy policy and Play data safety answers: trip plans and contact instructions are stored on our server, kept only until the plan expires.
 - [x] **Overdue alert** (added Dec 2), no longer a follow-on: return check-in. The contact is alerted if the hiker hasn't checked in by the deadline. It needs a reliable server-side timer, easy "I'm back" and "extend" options to avoid false alarms, and clear wording that it isn't a rescue service.
 - [x] **Accounts move here** (from Session 23): sign-in on the Supabase backend chosen in Session 21A, because live sharing and trip plans need a user and authentication
-- [ ] On the shared page, show when the last fix was recorded, even when it uploads later; test the viewer through signal loss, reconnection, and link expiry or revocation
+- [x] On the shared page, show when the last fix was recorded, even when it uploads later *(built: "Last position" shows the phone's time of the fix and how long ago, the page retries when it can't load, and a cancelled or expired link gets its own message)*. **Moved to Session 26 (Dec 11):** test the viewer through signal loss, reconnection, and link expiry or revocation
 
 **Decisions (Dec 5, owner):**
 - Trip plans with overdue alerts are free. The live track is Pro, checked on the server as well as in the app.
@@ -2253,8 +2257,8 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
   - The text was written for the app from widely taught lay first aid. It wasn't copied from any course or manual.
   - Debug builds show a "Draft: not medically reviewed" banner.
   - Every screen carries the notice that this is not a substitute for training or professional care.
-- [ ] **Before release:** have a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) review and sign off every guide in `guides.xml`. Record who reviewed it and when here. *(Dec 9, 2026: the owner read the guides and approved the text. The medical sign-off is still to do.)*
-- [ ] **Owner:** rebuild and publish the trail files, so hospitals, urgent care and rescue bases reach phones.
+- [x] **Moved to Session 27 (Dec 11), a release blocker.** **Before release:** have a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) review and sign off every guide in `guides.xml`. Record who reviewed it and when here. *(Dec 9, 2026: the owner read the guides and approved the text. The medical sign-off is still to do.)*
+- [x] **Owner:** rebuild and publish the trail files, so hospitals, urgent care and rescue bases reach phones. *(Done Dec 7: all 51 regions, 2026-12-07.)*
 - [x] Check on a phone in flight mode: the coordinates, every guide, and the nearest ranger station for a downloaded area. Hospitals follow after the rebuild. *(Checked on the owner's phone, Dec 8.)*
 
 **Delivers:** an offline first aid companion.
@@ -2429,9 +2433,9 @@ Any journey that doesn't hold up goes to Version 2 with the reason, and the next
   - **Privacy.**
   - **Help:** coming from another app, and first aid. Feedback waits for a support address (Session 27).
   - **About:** the version, where the map credits are, and the copyright. The privacy policy is linked here once it's published (Session 27).
-- [ ] **The theme** (part done):
+- [x] **The theme** (done, with one part moved):
   - [x] Dark mode: already there (system, light or dark), now under Customize.
-  - [ ] One style for cards and section headers across the app: the Profile and Settings use it (icon, title, a line about it); the other screens move to it in Session 25.
+  - [x] One style for cards and section headers across the app: the Profile and Settings use it (icon, title, a line about it). **Moved to Session 25:** the other screens.
   - [x] An icon on each settings row.
   - [x] Ridgeline's own earthy palette: kept.
 - [x] **Your location sheet:** tap your location dot to see your coordinates in several formats (latitude and longitude, degrees-minutes-seconds, UTM and MGRS) and your elevation, with Copy and Share.
@@ -2442,7 +2446,7 @@ Any journey that doesn't hold up goes to Version 2 with the reason, and the next
 
 **Done when:** the Profile shows the hiker's stats and saved things, and every setting is under Settings and nowhere else; dark mode covers every screen; tapping your location dot shows your coordinates in all four formats and copies them; Test Service is gone.
 
-## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H and 24B)
+## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H, 24B and 24C)
 
 By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
 
@@ -2532,13 +2536,23 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [x] `:wear` module: start/pause/stop recording, live stats, off-route vibration *(The watch face tile comes with the second part.)*
 - [x] Watch screens: distance, elevation, heart rate, coordinates, compass bearing, distance to the next waypoint, trail-deviation alerts, return to start
 - [x] Heart rate from the watch through Wear OS Health Services (Samsung Galaxy Watch, Google Pixel Watch) while recording
-- [ ] Small offline map on the watch for the active route (pushed from the phone over the Data Layer)
-- [ ] Watch face complication: distance remaining or time to next waypoint
+- [x] **Moved to Session 24C (Dec 11):** small offline map on the watch for the active route
+- [x] **Moved to Session 24C (Dec 11):** watch face complication and tile
 - [x] Junction cue vibration (Session 20B) with the turn direction on screen, and a "drop marker" button for quick field markers (Session 18)
 
 **Delivers:** a Wear OS app paired with the phone app.
-**How the first part was built (Dec 11):** still to come: the offline map on the watch, the tile and the complication. **Shared:** `:core:watch` has the messages (JSON, each side reading the other's older or newer ones) and `WatchPacer`, which sends numbers every 2 seconds while the watch shows them, every 30 when dimmed, and only starts, stops and alerts when nobody's looking. **Phone:** `core/integration/watch`: `WatchLink`, `WatchMessageService` and `WatchStartActivity`. Android gives GPS only to a recording begun with one of the app's screens on show, so Start on the watch opens a short "Hike started" screen on the phone, over the lock screen, using a one-time token so no web page or other app can start a recording; if that screen can't open, a notification does the same. Pause, resume and finish go to the recording already running (`Recorder.remotely`). The watch's heart rate goes on the track's points; a Bluetooth strap wins while it's sending. **Watch:** `:wear`, Wear OS 3 and up, with four pages (controls; distance, time, climb and heart rate; what's followed, with an arrow that turns with the watch; compass, elevation and coordinates), a dimmed screen, and `HikeService` for heart rate with the screen off. Heart rate uses Health Services' hiking exercise, or a plain measurement if another app's workout is running, so it doesn't end that one. Messages go only to a watch or phone connected directly, so heart rate and position aren't relayed through Google's servers. Wear OS drops an app's own buzz marked as a notification's, so they're sent as alarms; on Do Not Disturb only off route buzzes. **Play:** the watch app has the phone app's ID and signature, and version codes 1,000,000 higher. Upload its AAB to the same listing under the Wear OS form factor. CI builds both. **Tested:** `WatchMessagesTest`, `WatchStatesTest`, and a phone and a watch emulator joined by `tools/watch/bridge.py`: started from the watch with the phone asleep, heart rate on 92 of 95 points, marker, pause, back to start, finish, and the off-route buzz with the phone asleep and, separately, with the watch app closed. The bridge stands in for Google's own message delivery, so that and the real sensor need the owner's phone and Galaxy Watch9. **On the owner's Galaxy Watch9 (Dec 11):** started from the watch, heart rate good, distance and GPS working outside; the updated privacy policy is on the website. Still to try: a turn cue at a real junction. APKs: `dist\session-24-phone-debug.apk` and `dist\session-24-watch-debug.apk`.
+**How the first part was built (Dec 11):** the offline map on the watch, the tile and the complication are Session 24C. **Shared:** `:core:watch` has the messages (JSON, each side reading the other's older or newer ones) and `WatchPacer`, which sends numbers every 2 seconds while the watch shows them, every 30 when dimmed, and only starts, stops and alerts when nobody's looking. **Phone:** `core/integration/watch`: `WatchLink`, `WatchMessageService` and `WatchStartActivity`. Android gives GPS only to a recording begun with one of the app's screens on show, so Start on the watch opens a short "Hike started" screen on the phone, over the lock screen, using a one-time token so no web page or other app can start a recording; if that screen can't open, a notification does the same. Pause, resume and finish go to the recording already running (`Recorder.remotely`). The watch's heart rate goes on the track's points; a Bluetooth strap wins while it's sending. **Watch:** `:wear`, Wear OS 3 and up, with four pages (controls; distance, time, climb and heart rate; what's followed, with an arrow that turns with the watch; compass, elevation and coordinates), a dimmed screen, and `HikeService` for heart rate with the screen off. Heart rate uses Health Services' hiking exercise, or a plain measurement if another app's workout is running, so it doesn't end that one. Messages go only to a watch or phone connected directly, so heart rate and position aren't relayed through Google's servers. Wear OS drops an app's own buzz marked as a notification's, so they're sent as alarms; on Do Not Disturb only off route buzzes. **Play:** the watch app has the phone app's ID and signature, and version codes 1,000,000 higher. Upload its AAB to the same listing under the Wear OS form factor. CI builds both. **Tested:** `WatchMessagesTest`, `WatchStatesTest`, and a phone and a watch emulator joined by `tools/watch/bridge.py`: started from the watch with the phone asleep, heart rate on 92 of 95 points, marker, pause, back to start, finish, and the off-route buzz with the phone asleep and, separately, with the watch app closed. The bridge stands in for Google's own message delivery, so that and the real sensor need the owner's phone and Galaxy Watch9. **On the owner's Galaxy Watch9 (Dec 11):** started from the watch, heart rate good, distance and GPS working outside; the updated privacy policy is on the website. Still to try: a turn cue at a real junction. APKs: `dist\session-24-phone-debug.apk` and `dist\session-24-watch-debug.apk`.
 **Done when:** you can start a hike from a Galaxy Watch, see its heart rate on the phone, and get an off-route buzz on the watch with the phone screen off.
+
+### Session 24C: Watch map, tile and complication
+
+**Goal:** the route on the wrist, and the numbers without opening the app. (Split from Session 24, Dec 11.)
+
+- [ ] Small offline map on the watch for the active route (pushed from the phone over the Data Layer)
+- [ ] A tile: the hike's numbers and a Start button
+- [ ] Watch face complication: distance remaining or time to next waypoint
+
+**Done when:** on the Galaxy Watch9, the active route shows on the watch's map with the phone in airplane mode, and the complication updates during a hike.
 
 ### Session 24B: Horizons
 
@@ -2591,6 +2605,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Flight-mode acceptance check: before each field test, the offline readiness check (Session 20B) must show the route fully covered, and the hike must then need nothing that it reported as missing
 - [ ] Run the instrumented tests in CI on an emulator (GitHub's Linux runners support it)
 - [ ] **Security review** before release: the 3D WebView (page lock-down, bridge), the tile proxy and interceptors, the backend and its access rules
+- [ ] **Live Locator page in the field** (from Session 22): test the shared page through signal loss, reconnection, and link expiry or revocation
 - [ ] **Upgrade test:** install an older release with saved recordings and offline downloads, upgrade, and check nothing is lost
 
 **Delivers:** a tested release candidate.
@@ -2611,6 +2626,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] **Safety disclaimer, terms and privacy policy:** a first-run disclaimer (not a rescue service, check conditions locally), terms of service, and the privacy policy hosted at a public URL on ridgelinegps.com *(Privacy policy live at ridgelinegps.com/privacy.html since Dec 9. Terms drafted in `docs/terms-of-service.md` with the owner's decisions (Dec 9), for a lawyer's review; remove its draft notice to publish `terms.html`. The first-run disclaimer is a short summary of the terms' section 1 with a link to them, so the two agree (owner, Dec 9).)*
 - [ ] Account and data deletion web page linked from the Play listing (built in Session 23)
 - [ ] **Production map domain check:** the release build reads maps from `https://maps.ridgelinegps.com` (not r2.dev), with TLS 1.2+
+- [ ] **Medical sign-off of the first aid guides** (from Session 23B, a release blocker): a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) reviews every guide in `guides.xml`; record who and when in Session 23B, then remove the "Draft: not medically reviewed" banner from debug builds
 - [ ] **First-run onboarding** (added Dec 2): why location is needed (asked in context), download your state's trails and a map area, a short tour of Explore, Plan and Record, and the safety disclaimer
 
 **Delivers:** the app in closed testing on Google Play.
@@ -3136,6 +3152,11 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
   - self-hosted sync (Nextcloud over WebDAV), Proton Drive
 - **Field journal:** iNaturalist and eBird observations, and hand-off to Seek, Merlin Bird ID and PeakFinder
 - GeoPDF map import; OpenWeather or Windy forecasts outside the US (paid)
+- **Moved here Dec 11:**
+  - **FSTopo** (Forest Service topo with forest road and trail numbers as signed), from Session 9C
+  - **Trail mile markers** (PCT, AT, CDT), from Session 17C: built and hidden; needs landmark miles (PCTA or ATC permission, or the owner's guidebook)
+  - **Fire restrictions and campfire bans**, from Session 21B: when a national or regional source appears
+  - **Offroad app:** **MVUM** (Motor Vehicle Use Maps: where vehicles and dispersed camping are legal), from Session 9C
 
 **Languages (with the Canada and Mexico releases)** (added Dec 2): every string is already in resource files, so these are translations plus place names:
 
