@@ -2447,7 +2447,7 @@ Any journey that doesn't hold up goes to Version 2 with the reason, and the next
 
 **Done when:** the Profile shows the hiker's stats and saved things, and every setting is under Settings and nowhere else; dark mode covers every screen; tapping your location dot shows your coordinates in all four formats and copies them; Test Service is gone.
 
-## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H, 24B, 24C and 24D)
+## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H and 24B–24E)
 
 By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
 
@@ -2597,6 +2597,21 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Delivers:** a field journal that adds to iNaturalist's science.
 **Done when:** a sighting taken in flight mode during a hike posts to the owner's iNaturalist account with its photo, species, place and time once back online, and opens on iNaturalist from the hike.
+
+### Session 24E: Trails and roads on the watch map
+
+**Goal:** the watch map shows what's around you, not just the route on black. (From the owner's first Watch9 check, Dec 12: indoors with no route followed, the map was only a dot.)
+
+- [ ] The phone sends the trails, paths and roads around the hiker as thin lines, from the offline map it already has (the downloaded PMTiles, read by `Pmtiles`/`VectorMaps` in `:core:data`), with no connection needed
+- [ ] Drawn under the route and the track: trails and paths in grey, dashed for the fainter kinds; roads lighter and wider; water (lakes, rivers) in dark blue if it fits
+- [ ] A square about 3 km around the hiker (enough for the widest zoom the lines are drawn at), sent again when the hiker is 1 km from its edge; simplified with `Sketches.simplify` to fit one message under 90 KB, as `WatchMaps` does for the route
+- [ ] Works with no route followed, so the map is useful on any hike; and with none of the area downloaded on the phone, the map says so ("Download this area on your phone for the map") instead of staying blank
+- [ ] At the widest zooms, only roads and named trails, so the watch isn't drawing thousands of lines
+- [ ] Same privacy as Session 24C: a message straight to the phone (a new path beside `/ridgeline/map`), never a synced Data Layer item; the watch keeps the lines only during the hike
+- [ ] An empty map with no route and no track yet shows a hint: "Follow a route on your phone to see it here"
+
+**Delivers:** a watch map you can find a junction on.
+**Done when:** on the Galaxy Watch9, outdoors with the phone in airplane mode, the trails and roads around the hiker show on the watch map with and without a followed route, and they move on as the hiker walks out of the square.
 
 ### Session 25: Performance, battery and accessibility
 
