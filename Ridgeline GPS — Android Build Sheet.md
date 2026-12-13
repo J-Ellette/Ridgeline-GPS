@@ -2684,10 +2684,17 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 #### Session M1: Snow today
 
-- [ ] A daily SNODAS snow depth grid of our own (NOAA NOHRSC, public domain, 1 km, lower 48): `tools/mapbuild/snow.py`, run each morning by a small scheduled job, published to R2 with its date (a few MB a day, a week kept)
-- [ ] The phone keeps the latest grid, so snow works offline from the last refresh; the Snow depth overlay reads ours (today's online SNODAS service as the fallback)
-- [ ] Snow along a whole trail or route, not just its high point: "snow on 3.2 of 8.5 mi, deepest 14 in near the pass", with the analysis date, on trail pages and route checks
-- [ ] Good Today uses snow along the route
+- [x] A daily SNODAS snow depth grid of our own (NOAA NOHRSC, public domain, 1 km, lower 48): `tools/mapbuild/snow.py`, run by `.github/workflows/snow-daily.yml` at 13:30 and 19:30 UTC on GitHub's own runner, published to R2 as `snow/v1/us-<yyyymmdd>.bin` with `snow/v1/manifest.json` (790 KB for Dec 13; a week kept)
+- [x] The phone keeps the latest grid (`SnowFiles`, `SnowRepository`), so snow works offline from the last refresh; the Snow depth overlay is drawn on the phone from it (up to 3 days old), with NOAA's online map service as the fallback
+- [x] Snow along a whole trail or route, not just its high point (`SnowAlong`, a look every 100 m): "Snow on 3.2 mi of the 8.5 mi, deepest 14 in at 4.1 mi along", with the analysis's age, on the conditions card of trail and route pages and in Compare routes. SNOTEL stations stay in the details, and are the snow line outside the lower 48
+- [x] Good Today uses snow along the route: "Snow on 3.2 mi (up to 14 in)" is against the day from a quarter mile (400 m) up, a note below that; "Snow-free along it" counts for it; avalanche danger counts where there's snow along it
+
+**How it went (Dec 13):**
+
+- **File:** whole inches, one byte a cell (255 no data), in 1° blocks compressed one by one, so the phone reads only the blocks it needs. The whole lower 48 was 790 KB for Dec 13, against NOAA's 13 MB archive. Spot checks: Berthoud Pass 16 in, Paradise (Rainier) 49 in, Denver and Tulsa none, the Gulf no data.
+- **Changed from the plan:** no raster tiles on R2. The phone draws the overlay itself, as it draws slope shading and the UTM grid, so it works offline everywhere at once. "Near the pass" became "at 4.1 mi along": the grid doesn't know place names.
+- **Tested:** `test_snow.py` (4); `SnowGridTest` (9: reading, blocks, a line in and out of the grid, tiles, the colours, the summary and Good Today); `SnowFilesTest` (4: fetch and offline, newer days only and every 3 hours, a bad file, no signal); the full unit tests.
+- **Not yet:** the first published day (the owner runs the workflow once), and the Done-when check on a phone in spring.
 
 **Done when:** on a Colorado trail in spring, the snow-covered miles agree with SNOTEL and the SNODAS map at three points, Good Today's reason reads "snow on 3.2 mi", and it works in flight mode.
 

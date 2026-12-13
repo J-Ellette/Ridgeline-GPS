@@ -1,0 +1,39 @@
+# Daily snow depth for the app (Session M1, tools/mapbuild/snow.py): NOAA's SNODAS analysis from NSIDC,
+# made into the phone's compact file and published to R2 with snow/v1/manifest.json. About a minute on
+# GitHub's own runner; nothing to rent.
+#
+# Repository secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (the same as the monthly rebuild).
+name: Daily snow depth
+
+on:
+  schedule:
+    # NOHRSC makes the 06 UTC analysis by about 11 UTC and NSIDC has it soon after. The second run picks it
+    # up on a late day; a day already published is skipped.
+    - cron: "30 13 * * *"
+    - cron: "30 19 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: snow-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  snow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy boto3
+      - run: python -m unittest tools/mapbuild/test_snow.py
+      - name: Build and publish
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python tools/mapbuild/snow.py --publish

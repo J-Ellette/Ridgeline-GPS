@@ -166,7 +166,7 @@ object ShareLinks {
 data class WaterNear(val poi: Poi, val alongMeters: Double, val report: WaterReport)
 
 /** Where a summary line's facts came from, named on the card. */
-enum class ConditionSource { HIKERS, NPS, NWS, SNOTEL, NIFC }
+enum class ConditionSource { HIKERS, NPS, NWS, SNOTEL, SNODAS, NIFC }
 
 /** One line of the conditions summary; [at] is when its source said so (or was checked). */
 sealed interface SummaryLine {
@@ -201,6 +201,12 @@ sealed interface SummaryLine {
     /** Snow on the ground at nearby SNOTEL stations, from [lowestFeet] up. */
     data class Snow(val lowestFeet: Double?, val stations: Int, val deepestInches: Double, override val at: Instant?) : SummaryLine {
         override val source get() = ConditionSource.SNOTEL
+    }
+
+    /** Snow along the line itself from the day's SNODAS grid (Session M1); [at] is when the analysis is valid. */
+    data class SnowAlong(val snow: SnowOnLine) : SummaryLine {
+        override val source get() = ConditionSource.SNODAS
+        override val at: Instant get() = snow.validAt
     }
 
     /** The nearby stations had no snow; [highestFeet] is the highest of them. */
@@ -277,7 +283,10 @@ object ConditionsSummary {
         }
         // No line for sources nobody reported on: "none reported" for water would read as "no water".
 
-        if (conditions?.snotelFetchedAt != null && conditions.snotel.isNotEmpty()) {
+        // Snow along the line itself when the phone has the day's grid; else the nearby stations.
+        if (conditions?.snowOnLine != null) {
+            add(SummaryLine.SnowAlong(conditions.snowOnLine))
+        } else if (conditions?.snotelFetchedAt != null && conditions.snotel.isNotEmpty()) {
             val withSnow = conditions.snotel.filter { (it.snowDepthInches ?: 0.0) > 0.0 }
             if (withSnow.isNotEmpty()) {
                 add(

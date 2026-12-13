@@ -43,7 +43,9 @@ internal object MapHttp {
     }
 
     private fun build(context: Context): OkHttpClient {
-        val network = EntryPointAccessors.fromApplication(context, TileNetworkEntryPoint::class.java).tileNetwork().mapClient
+        val entry = EntryPointAccessors.fromApplication(context, TileNetworkEntryPoint::class.java)
+        val network = entry.tileNetwork().mapClient
+        val snow = entry.snow()
         // Slope reads elevation through the same client, so it works from downloaded elevation offline.
         return network.newBuilder()
             .addInterceptor(GlyphInterceptor(context.assets))
@@ -51,8 +53,16 @@ internal object MapHttp {
             .addInterceptor(ContourTileInterceptor(network))
             // The UTM grid overlay (Session 20B), drawn on the phone.
             .addInterceptor(GridTileInterceptor())
-            // Satellite, snow and radar (Session 21B), fetched live with cache times that suit each.
-            .addInterceptor(LiveTileInterceptor())
+            // Satellite, snow and radar (Session 21B), fetched live with cache times that suit each; snow depth
+            // drawn on the phone from the day's grid when it has one (Session M1).
+            .addInterceptor(
+                LiveTileInterceptor(
+                    snow = {
+                        snow.grid(com.jamesellette.trailmaster.core.data.hazards.SnowRepository.OVERLAY_FOR)
+                            .also { if (it == null || it.date.isBefore(java.time.LocalDate.now(java.time.ZoneOffset.UTC))) snow.refreshInBackground() }
+                    },
+                ),
+            )
             .build()
     }
 
@@ -132,11 +142,18 @@ internal object MapHttp {
  * Answers `https://live.ridgeline.invalid/…` (Session 21B) from NASA GIBS and NOAA: the tile's real URL
  * (with the radar frame's time), and a cache time of minutes for radar and hours for imagery and snow,
  * instead of the servers' own, so MapLibre doesn't keep an old radar picture for half a day.
+ *
+ * Snow depth comes from the day's grid on the phone when there is one (Session M1), so it works offline;
+ * NOAA's own map service otherwise.
  */
-internal class LiveTileInterceptor(private val clock: () -> java.time.Instant = java.time.Instant::now) : Interceptor {
+internal class LiveTileInterceptor(
+    private val clock: () -> java.time.Instant = java.time.Instant::now,
+    private val snow: () -> com.jamesellette.trailmaster.core.model.SnowGrid? = { null },
+) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         if (request.url.host != MapLayers.LIVE_HOST) return chain.proceed(request)
+        if (request.url.pathSegments.firstOrNull() == "snowdepth") snowTile(request)?.let { return it }
         val source = com.jamesellette.trailmaster.core.model.LiveLayers.source(request.url.pathSegments, clock())
             ?: return empty(request, 404, "Not a live tile")
         val response = chain.proceed(request.newBuilder().url(source.url).build())
@@ -153,14 +170,41 @@ internal class LiveTileInterceptor(private val clock: () -> java.time.Instant = 
             .build()
     }
 
-    private fun empty(request: Request, code: Int, message: String) = Response.Builder()
+    /** The snow depth tile drawn from the phone's grid, or null to ask NOAA (no grid, or not a tile). */
+    private fun snowTile(request: Request): Response? {
+        val tile = SlopeTiles.parse(request.url.pathSegments.drop(1)) ?: return null
+        val grid = runCatching { snow() }.getOrNull() ?: return null
+        val pixels = grid.tile(tile.z, tile.x, tile.y) ?: return empty(request, 204, "No snow", SNOW_GRID_CACHE_SECONDS)
+        val size = com.jamesellette.trailmaster.core.model.SnowGrid.TILE
+        val bitmap = Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
+        val png = ByteArrayOutputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            bitmap.recycle()
+            out.toByteArray()
+        }
+        return Response.Builder()
+            .request(request)
+            .protocol(Protocol.HTTP_1_1)
+            .code(200)
+            .message("OK")
+            // An hour: a new day's grid shows soon after it arrives.
+            .header("Cache-Control", "public, max-age=$SNOW_GRID_CACHE_SECONDS")
+            .body(png.toResponseBody("image/png".toMediaType()))
+            .build()
+    }
+
+    private fun empty(request: Request, code: Int, message: String, maxAge: Int = 300) = Response.Builder()
         .request(request)
         .protocol(Protocol.HTTP_1_1)
         .code(code)
         .message(message)
-        .header("Cache-Control", "public, max-age=300")
+        .header("Cache-Control", "public, max-age=$maxAge")
         .body(ByteArray(0).toResponseBody("image/png".toMediaType()))
         .build()
+
+    private companion object {
+        const val SNOW_GRID_CACHE_SECONDS = 3600
+    }
 }
 
 /** Answers `https://glyphs.ridgeline.invalid/{fontstack}/{range}.pbf` from the fonts bundled in assets/glyphs. */

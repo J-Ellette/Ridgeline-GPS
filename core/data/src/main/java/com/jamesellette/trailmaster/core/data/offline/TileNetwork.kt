@@ -117,6 +117,7 @@ class TileNetwork @Inject constructor(
 interface TileNetworkEntryPoint {
     fun tileNetwork(): TileNetwork
     fun offlineRegions(): com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
+    fun snow(): com.jamesellette.trailmaster.core.data.hazards.SnowRepository
 }
 
 /** Answers from the offline tile store when the tile has been downloaded. */

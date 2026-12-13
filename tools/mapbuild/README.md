@@ -269,6 +269,23 @@ secrets `HCLOUD_TOKEN`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCES
 Versions must change every run: published files are cached as immutable, so a trail version is never
 reused (a second build on the same day needs a suffix, e.g. `2026-12-01b`).
 
+## Daily snow depth
+
+`snow.py` (Session M1) turns NOAA NOHRSC's SNODAS snow depth for the day (from NSIDC's archive, public
+domain) into the phone's own file: whole inches, one byte a cell, in 1° blocks compressed one by one,
+under 1 MB for the lower 48 in mid-December. The phone keeps the latest, draws the Snow depth overlay from it
+and works out snow along trails and routes, offline too.
+
+```sh
+python tools/mapbuild/snow.py                    # the newest day, into work/snow/
+python tools/mapbuild/snow.py --publish          # ... then snow/v1/us-<yyyymmdd>.bin and snow/v1/manifest.json on R2
+python -m unittest tools/mapbuild/test_snow.py
+```
+
+[.github/workflows/snow-daily.yml](../../.github/workflows/snow-daily.yml) runs it on GitHub's own runner at
+13:30 and 19:30 UTC (a day already published is skipped) and keeps a week of files on R2. It needs the same
+R2 secrets as the monthly rebuild.
+
 ## Try a build on the emulator without uploading
 
 Debug builds read `files/dev-outdoors.pmtiles` (and `files/dev-historic.pmtiles`) in the app's data,

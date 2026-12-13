@@ -44,6 +44,16 @@ sealed interface TodayReason {
         override val tone get() = ReasonTone.GOOD
     }
 
+    /** Snow on [snowMeters] of the line's [lengthMeters], from the day's grid (Session M1). */
+    data class SnowOnTrail(val snowMeters: Double, val lengthMeters: Double, val inches: Int) : TodayReason {
+        override val tone get() = if (snowMeters >= SnowAlong.SNOW_BAD_METERS) ReasonTone.BAD else ReasonTone.NOTE
+    }
+
+    /** No snow along the line in the day's grid. */
+    data object SnowFreeAlong : TodayReason {
+        override val tone get() = ReasonTone.GOOD
+    }
+
     data class Fire(val name: String, val meters: Double) : TodayReason {
         override val tone get() = if (meters <= RouteConditions.FIRE_WARN_METERS) ReasonTone.BAD else ReasonTone.NOTE
     }
@@ -159,6 +169,11 @@ object GoodToday {
                     val above = highestFeet != null && line.lowestFeet != null && line.lowestFeet > highestFeet + SNOW_MARGIN_FEET
                     reasons += TodayReason.Snow(line.lowestFeet, line.deepestInches.toInt(), above)
                 }
+                is SummaryLine.SnowAlong -> {
+                    known++
+                    val on = line.snow
+                    reasons += if (on.snowFree) TodayReason.SnowFreeAlong else TodayReason.SnowOnTrail(on.snowMeters, on.lengthMeters, on.deepestInches)
+                }
                 is SummaryLine.NoSnow -> {
                     known++
                     reasons += TodayReason.SnowFree
@@ -188,7 +203,7 @@ object GoodToday {
         }
 
         // Avalanche danger matters only where there's snow: considerable and up is against the day.
-        val snowy = reasons.any { it is TodayReason.Snow && !it.aboveTrail }
+        val snowy = reasons.any { (it is TodayReason.Snow && !it.aboveTrail) || it is TodayReason.SnowOnTrail }
         conditions?.avalanche.orEmpty()
             .filter { it.danger.rated && it.danger.level >= AvalancheDanger.CONSIDERABLE.level && !it.expired(now) }
             .maxByOrNull { it.danger.level }
@@ -212,7 +227,7 @@ object GoodToday {
         }
         val fetched = listOfNotNull(
             forecast?.forecastFetchedAt,
-            conditions?.snotelFetchedAt,
+            conditions?.snowOnLine?.validAt ?: conditions?.snotelFetchedAt,
             conditions?.firesFetchedAt,
             conditions?.airFetchedAt.takeIf { airNow != null },
         )

@@ -24,6 +24,7 @@ import com.jamesellette.trailmaster.core.model.GaugeReading
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.RouteConditions
 import com.jamesellette.trailmaster.core.model.SnotelReading
+import com.jamesellette.trailmaster.core.model.SnowAlong
 import com.jamesellette.trailmaster.core.model.alongLine
 import com.jamesellette.trailmaster.core.model.distanceMeters
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -71,6 +72,7 @@ class HazardsRepository @Inject constructor(
     private val network: TileNetwork,
     private val gauges: StreamGauges,
     private val weather: WeatherRepository,
+    private val snow: SnowRepository,
     private val clock: Clock,
 ) {
     private val dir = File(context.filesDir, "hazards")
@@ -155,6 +157,7 @@ class HazardsRepository @Inject constructor(
             air = AirAndHotspots.airAlong(air, line),
             airForecastFetchedAt = near?.forecastAt,
             airForecasts = AirAndHotspots.forecastsFor(near?.forecasts.orEmpty(), today),
+            snowOnLine = snow.grid()?.let { SnowAlong.of(line, it) },
         )
     }
 
@@ -207,6 +210,8 @@ class HazardsRepository @Inject constructor(
                 android.util.Log.w(TAG, "Hazard fetch failed", e)
             }
         }
+        // The day's snow grid (Session M1): its own check, at most every few hours.
+        if (snow.refresh()) any = true
         if (older(File(dir, FIRES))) attempt { save(FIRES, firesText()) }
         if (!offline && older(File(dir, AVALANCHE))) attempt { save(AVALANCHE, get(AVALANCHE_URL)) }
         if (!offline && older(File(dir, HOTSPOTS))) attempt { save(HOTSPOTS, hotspotsText()) }

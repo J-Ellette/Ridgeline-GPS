@@ -147,17 +147,22 @@ at the trail's highest point. SNOTEL stations give point readings near a route.
 
 **Source:** NOHRSC SNODAS, daily, public domain (archive at NSIDC).
 
-**Pipeline (`tools/mapbuild/snow.py`, daily, not monthly):**
+**Pipeline (`tools/mapbuild/snow.py`, daily, not monthly; built Dec 13 in Session M1):**
 
-- Each morning: download the day's snow depth grid, write it as a compact file (a few MB) and a raster
-  PMTiles overlay, and publish with the date in a manifest.
-- Runs as a small scheduled job (GitHub Actions is enough for this size), not the monthly machine.
+- Each day (`.github/workflows/snow-daily.yml`, 13:30 and 19:30 UTC on GitHub's own runner): download the
+  day's SNODAS archive from NSIDC, keep the snow depth grid, and write it in whole inches, one byte a cell,
+  in 1° blocks compressed one by one (790 KB for Dec 13, 2026). Publish as `snow/v1/us-<yyyymmdd>.bin` with
+  `snow/v1/manifest.json`; a week kept on R2.
+- No raster tiles: the phone draws the overlay itself from the grid (as it draws slope shading and the
+  UTM grid), so the overlay works offline everywhere at once and costs nothing extra to host.
 
-**In the app:** the phone fetches the day's grid (or the part for its downloaded areas); trail pages show
-snow along the trail with the analysis date; Good Today uses snow along the route; the offline overlay
-works without signal.
+**In the app:** the phone fetches the day's file (at most every 3 hours, when a trail page or the overlay
+asks); the conditions card on trail and route pages shows "Snow on 3.2 mi of the 8.5 mi, deepest 14 in at
+4.1 mi along" with the analysis's age (SNOTEL stations stay in the conditions details, and are the snow
+line outside the lower 48); Good Today uses snow along the route; the overlay draws from the phone's grid
+up to 3 days old, else NOAA's own map service online.
 
-**Size:** a few MB a day; keep a week.
+**Size:** under 1 MB a day in December (more in deep winter, to be measured); the phone keeps one.
 
 **Done when:** on a Colorado trail in spring, the snow-covered miles match SNOTEL and the SNODAS map at
 three points, Good Today's reason reads "snow on 3.2 mi", and it works in flight mode.

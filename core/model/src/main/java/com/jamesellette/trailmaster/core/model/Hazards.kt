@@ -219,6 +219,8 @@ data class RouteConditions(
     /** Session 21D: the forecasts for the reporting areas the line passes through, from today on. */
     val airForecastFetchedAt: Instant? = null,
     val airForecasts: List<AirForecast> = emptyList(),
+    /** Session M1: snow along the line from the day's SNODAS grid on the phone (null: no grid, or outside it). */
+    val snowOnLine: SnowOnLine? = null,
 ) {
     companion object {
         /** Fires this close to the line are listed; within [FIRE_WARN_METERS], warned about. */

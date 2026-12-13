@@ -84,6 +84,7 @@ object RouteComparison {
     /** Whether a conditions summary line warns: what 23F's card shows in red. */
     fun warns(line: SummaryLine): Boolean = when (line) {
         is SummaryLine.Closures, is SummaryLine.Reported, is SummaryLine.Snow, is SummaryLine.WeatherAlerts, is SummaryLine.ParkWarnings -> true
+        is SummaryLine.SnowAlong -> line.snow.snowMeters >= SnowAlong.SNOW_BAD_METERS
         is SummaryLine.Water -> line.dry.isNotEmpty()
         is SummaryLine.Fire -> line.distanceMeters <= RouteConditions.FIRE_WARN_METERS
         else -> false

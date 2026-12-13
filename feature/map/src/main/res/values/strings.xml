@@ -378,7 +378,7 @@
     <string name="layer_snow_cover_name">Snow cover</string>
     <string name="layer_snow_cover_description">Where the ground was snow-covered yesterday (VIIRS on NOAA-21, from NASA). Cloud hides it.</string>
     <string name="layer_snow_depth_name">Snow depth</string>
-    <string name="layer_snow_depth_description">Modelled snow depth across the US, updated daily (NOAA NOHRSC). About 1 km detail.</string>
+    <string name="layer_snow_depth_description">Modelled snow depth across the lower 48, updated daily (NOAA NOHRSC). About 1 km detail. Works offline from the last daily refresh.</string>
     <string name="layer_radar_name">Radar</string>
     <string name="layer_radar_description">Rain and snow falling now, the last hour played in a loop (NOAA MRMS).</string>
     <string name="layer_avalanche_name">Avalanche danger</string>
@@ -388,7 +388,7 @@
     <string name="attribution_gibs_title">NASA GIBS</string>
     <string name="attribution_gibs_body">Imagery from NASA\'s Global Imagery Browse Services (GIBS), part of NASA\'s Earth Science Data and Information System (ESDIS): VIIRS on the NOAA-21 satellite. Public domain.</string>
     <string name="attribution_nohrsc_title">NOAA NOHRSC</string>
-    <string name="attribution_nohrsc_body">Snow depth from NOAA\'s National Operational Hydrologic Remote Sensing Center (SNODAS), served by the National Weather Service. Public domain.</string>
+    <string name="attribution_nohrsc_body">Snow depth from NOAA\'s National Operational Hydrologic Remote Sensing Center (SNODAS), from the daily analysis archived at NSIDC, drawn on your phone; the National Weather Service\'s map service when the phone hasn\'t got the day yet. Public domain.</string>
     <string name="attribution_mrms_title">NOAA MRMS radar</string>
     <string name="attribution_mrms_body">Base reflectivity from NOAA\'s Multi-Radar Multi-Sensor system, served by nowCOAST and the National Weather Service. Public domain.</string>
     <string name="attribution_avalanche_title">avalanche.org</string>
@@ -670,6 +670,8 @@
     </plurals>
     <string name="summary_snow_from">Snow on the ground at nearby stations from %1$s up (deepest %2$d in).</string>
     <string name="summary_snow">Snow on the ground at nearby stations (deepest %1$d in).</string>
+    <string name="summary_snow_along">Snow on %1$s of the %2$s, deepest %3$d in at %4$s along.</string>
+    <string name="summary_snow_along_free">No snow along it in the latest snow analysis.</string>
     <plurals name="summary_no_snow">
         <item quantity="one">No snow reported at the nearest SNOTEL station.</item>
         <item quantity="other">No snow reported at the %1$d nearest SNOTEL stations.</item>
@@ -685,6 +687,7 @@
     <string name="summary_source_nps">National Park Service</string>
     <string name="summary_source_nws">National Weather Service</string>
     <string name="summary_source_snotel">NRCS SNOTEL</string>
+    <string name="summary_source_snodas">NOAA snow analysis (SNODAS)</string>
     <string name="summary_source_nifc">NIFC fire perimeters</string>
 <!-- Session 23G: Your map -->
     <string name="your_map_title">Your map</string>
@@ -724,6 +727,8 @@
     <string name="today_snow">Snow nearby (up to %1$d in)</string>
     <string name="today_snow_above">Snow only above %1$s, higher than the trail</string>
     <string name="today_snow_free">Snow-free at nearby stations</string>
+    <string name="today_snow_on_trail">Snow on %1$s (up to %2$d in)</string>
+    <string name="today_snow_free_along">Snow-free along it</string>
     <string name="today_fire">%1$s fire %2$s away</string>
     <string name="today_no_fire">No fires within %1$s</string>
     <string name="today_air">Air quality %1$s</string>

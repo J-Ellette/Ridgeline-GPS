@@ -40,6 +40,7 @@ import com.jamesellette.trailmaster.core.model.ConditionsSummary
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.HazardNear
 import com.jamesellette.trailmaster.core.model.ParkAlerts
+import com.jamesellette.trailmaster.core.model.RouteComparison
 import com.jamesellette.trailmaster.core.model.RouteConditions
 import com.jamesellette.trailmaster.core.model.SummaryLine
 import com.jamesellette.trailmaster.core.model.WaterNear
@@ -196,6 +197,22 @@ fun SummaryRow(line: SummaryLine, now: Instant, onDetail: (SummaryDetail) -> Uni
             }
             detail = SummaryDetail.Conditions
         }
+        is SummaryLine.SnowAlong -> {
+            val on = line.snow
+            warn = RouteComparison.warns(line)
+            text = if (on.snowFree) {
+                stringResource(R.string.summary_snow_along_free)
+            } else {
+                stringResource(
+                    R.string.summary_snow_along,
+                    units.distance(on.snowMeters).toString(),
+                    units.distance(on.lengthMeters).toString(),
+                    on.deepestInches,
+                    units.distance(on.deepestAlongMeters ?: 0.0).toString(),
+                )
+            }
+            detail = SummaryDetail.Conditions
+        }
         is SummaryLine.NoSnow -> {
             text = pluralStringResource(R.plurals.summary_no_snow, line.stations, line.stations)
             detail = SummaryDetail.Conditions
@@ -255,5 +272,6 @@ private fun sourceLabel(s: ConditionSource) = when (s) {
     ConditionSource.NPS -> R.string.summary_source_nps
     ConditionSource.NWS -> R.string.summary_source_nws
     ConditionSource.SNOTEL -> R.string.summary_source_snotel
+    ConditionSource.SNODAS -> R.string.summary_source_snodas
     ConditionSource.NIFC -> R.string.summary_source_nifc
 }

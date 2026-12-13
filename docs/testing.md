@@ -483,6 +483,15 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 - [ ] Historical Hikes and Treks shows the journeys at once, offline too; a newer published file arrives without an app update.
 
+### M1: Snow today
+
+- [ ] The "Daily snow depth" workflow runs (Actions, or `gh workflow run snow-daily.yml`): its log ends "Published snow/v1/us-<day>.bin", and `<map host>/snow/v1/manifest.json` names today's or yesterday's date.
+- [ ] Snow depth overlay on, online: it draws as before (pale to deep blue, violet deepest), now from the phone's own grid. Turn on airplane mode, pan to another state: it still draws.
+- [ ] A Colorado trail in snow (say, around Berthoud Pass or Trail Ridge Road): the conditions card reads "Snow on X mi of the Y mi, deepest N in at Z mi along" with "NOAA snow analysis (SNODAS)" and its age; Good Today's reason reads "Snow on X mi (up to N in)" and says Check first.
+- [ ] A snow-free trail (say, Turkey Mountain, Tulsa): "No snow along it in the latest snow analysis"; Good Today "Snow-free along it".
+- [ ] Spring check (Done when): on a Colorado trail with patchy snow, the covered miles agree with SNOTEL stations and NOHRSC's own map (nohrsc.noaa.gov/interactive) at three points; it works in flight mode.
+- [ ] A trail outside the lower 48 (Alaska, Canada): no SNODAS line; the SNOTEL stations line shows as before.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.
