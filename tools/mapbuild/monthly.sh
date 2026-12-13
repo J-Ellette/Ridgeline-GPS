@@ -34,11 +34,11 @@ curl -fsS https://maps.ridgelinegps.com/trails/manifest.json -o "$MAPBUILD/work/
 
 if [ "${SKIP_OUTDOORS:-}" != "1" ]; then
   log "Building the Outdoors map ($MONTH)"
-  $PY "$MAPBUILD/build.py" us --memory 24g
+  $PY -u "$MAPBUILD/build.py" us --memory 24g
 else
   # The map's build downloads the US extract; without it, the trail files fetch it themselves.
   log "Downloading the US OpenStreetMap extract"
-  $PY "$MAPBUILD/build.py" us --extract-only
+  $PY -u "$MAPBUILD/build.py" us --extract-only
 fi
 
 log "Building trail files ($VERSION)"

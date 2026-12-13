@@ -10,6 +10,8 @@ import argparse
 import hashlib
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -24,12 +26,44 @@ WORK = HERE / "work"
 USER_AGENT = "ridgeline-gps-mapbuild"
 
 
-def fetch(url: str, path: Path) -> None:
-    print(f"Downloading {url}")
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request) as response, open(path, "wb") as out:
-        while chunk := response.read(1 << 20):
-            out.write(chunk)
+def fetch(url: str, path: Path, timeout: float = 60) -> None:
+    """Downloads to path.part, showing progress every minute; a stalled or dropped connection (60 s with no
+    data) carries on where it stopped, up to 8 times, then gives up (Dec 13: the US extract hung)."""
+    print(f"Downloading {url}", flush=True)
+    part = path.with_name(path.name + ".part")
+    part.unlink(missing_ok=True)
+    total, failures, shown = None, 0, time.monotonic()
+    while True:
+        have = part.stat().st_size if part.exists() else 0
+        if total is not None and have >= total:
+            break
+        headers = {"User-Agent": USER_AGENT}
+        if have:
+            headers["Range"] = f"bytes={have}-"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as response:
+                if have and response.status != 206:
+                    have = 0  # the server ignored the range: start again
+                length = int(response.headers.get("Content-Length") or 0)
+                if total is None and length:
+                    total = have + length
+                with open(part, "ab" if have else "wb") as out:
+                    while chunk := response.read(1 << 20):
+                        out.write(chunk)
+                        have += len(chunk)
+                        if time.monotonic() - shown >= 60:
+                            shown = time.monotonic()
+                            of = f" of {total / 1e9:.1f}" if total else ""
+                            print(f"  {have / 1e9:.1f}{of} GB", flush=True)
+            if total is None:
+                break  # no length given: the server closed at the end
+        except (OSError, urllib.error.URLError) as e:  # a timeout is an OSError
+            failures += 1
+            if failures > 8:
+                raise
+            print(f"  download interrupted at {have / 1e9:.1f} GB ({e}); carrying on", flush=True)
+            time.sleep(10 * failures)
+    part.replace(path)
 
 
 def digest(path: Path, algorithm: str) -> str:
@@ -79,7 +113,7 @@ def main() -> None:
 
     WORK.mkdir(exist_ok=True)
     if args.extract_only:
-        print(f"Extract: {ensure_extract(args.region)}")
+        print(f"Extract: {ensure_extract(args.region)}", flush=True)
         return
     jar = ensure_planetiler()
     pbf = ensure_extract(args.region)
