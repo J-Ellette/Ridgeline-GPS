@@ -193,7 +193,8 @@ python tools/mapbuild/publish.py trails --product trails    # uploads it with th
   half-mile points: `landmarks/at-miles.json`, downloaded by [at_miles.py](at_miles.py)
   (`python tools/mapbuild/at_miles.py`). The CDT's come from the Forest Service's official CDT centerline:
   `landmarks/cdt-miles.json`, downloaded by [cdt_miles.py](cdt_miles.py) (`python tools/mapbuild/cdt_miles.py`).
-  Other routes (the JMT, the Long Trail) have no landmark miles yet, so
+  The JMT's are the Inyo National Forest's itinerary miles at its passes, typed into `landmarks/jmt-miles.json`
+  with OSM's positions. The Long Trail has no landmark miles yet, so
   their miles are marked approximate and the app hides them. Tests: `python -m unittest tools/mapbuild/test_longdistance.py`.
 - **File:** `trails/<version>/long-distance.ndjson.gz` (a header, then one route per line), listed as
   `long_distance` in `trails/manifest.json`. About 1.2 MB.

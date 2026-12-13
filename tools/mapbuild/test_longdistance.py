@@ -39,11 +39,22 @@ class MileAnchorsTest(unittest.TestCase):
         self.assertLess(points[0][1], points[-1][1], "south to north")
         self.assertIn("Forest Service", credit)
 
+    def test_the_jmt_is_calibrated_from_the_forest_services_itinerary_miles(self):
+        points, credit = L.landmarks("jmt")
+        self.assertEqual((0.0, 211.0), (points[0][2], points[-1][2]))
+        self.assertIn("Inyo National Forest", credit)
+
+    def test_distances_along_follow_the_bends(self):
+        # A zigzag: straight hops between points every 1 km would cut the corners.
+        zig = np.array([[-119.0 + i * 0.001, 37.0 + (i % 2) * 0.004] for i in range(41)])
+        _, along = L.walk_line([zig], 1_000.0)
+        self.assertAlmostEqual(L.T.line_length(zig), along[-1], delta=1.0)
+
     def test_a_route_with_no_landmarks_is_stretched_and_approximate(self):
         line = np.array([[-110.0, 40.0], [-110.0, 40.1]])
-        miles = L.mile_anchors({"id": "jmt"}, [line], 11_000.0)
+        miles = L.mile_anchors({"id": "lt"}, [line], 11_000.0)
         self.assertTrue(miles["approximate"])
-        self.assertEqual([[0.0, 0.0], [11_000.0, 211.0]], miles["anchors"])
+        self.assertEqual([[0.0, 0.0], [11_000.0, 272.0]], miles["anchors"])
         self.assertNotIn("credit", miles)
 
 

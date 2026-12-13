@@ -1,0 +1,80 @@
+{
+ "route": "jmt",
+ "source": "USDA Forest Service, Inyo National Forest: John Muir Trail itinerary locations (wilderness permits, 2017), JMT miles southbound from Happy Isles",
+ "source_url": "https://www.fs.usda.gov/sites/nfs/files/legacy-media/inyo/JMT%20camp%20locations.pdf",
+ "licence": "US Government work (USDA Forest Service); miles approximate, for trip planning",
+ "positions": "Each landmark's position from OpenStreetMap (© OpenStreetMap contributors, ODbL)",
+ "credit": "JMT miles: USDA Forest Service, Inyo National Forest (approximate)",
+ "made": "2026-12-12",
+ "length_mi": 211.0,
+ "names": [
+  "Happy Isles Trailhead",
+  "Donohue Pass",
+  "Island Pass",
+  "Silver Pass",
+  "Selden Pass",
+  "Muir Pass",
+  "Mather Pass",
+  "Pinchot Pass",
+  "Glen Pass",
+  "Forester Pass",
+  "Mount Whitney summit"
+ ],
+ "points": [
+  [
+   -119.55778,
+   37.73282,
+   0.0
+  ],
+  [
+   -119.24867,
+   37.76102,
+   37.0
+  ],
+  [
+   -119.19473,
+   37.7371,
+   41.0
+  ],
+  [
+   -118.92313,
+   37.46771,
+   80.0
+  ],
+  [
+   -118.87292,
+   37.28995,
+   100.5
+  ],
+  [
+   -118.67051,
+   37.112,
+   127.5
+  ],
+  [
+   -118.46011,
+   37.03133,
+   149.5
+  ],
+  [
+   -118.41256,
+   36.93616,
+   159.0
+  ],
+  [
+   -118.41205,
+   36.78963,
+   175.5
+  ],
+  [
+   -118.37359,
+   36.69447,
+   187.0
+  ],
+  [
+   -118.29214,
+   36.57859,
+   211.0
+  ]
+ ]
+}

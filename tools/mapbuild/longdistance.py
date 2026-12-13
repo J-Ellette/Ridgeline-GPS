@@ -20,7 +20,8 @@ Session 17C adds, as extra fields that older apps ignore (so the format stays 1)
 - "miles": trail-mile anchors [[metres along our line, official mile], ...], with "approximate" and the
   miles' "credit". The PCT's come from the PCTA's centerline (landmarks/pct-miles.json, made by pct_miles.py,
   CC BY 4.0), the AT's from the NPS's half-mile points (landmarks/at-miles.json, made by at_miles.py) and
-  the CDT's from the Forest Service's official centerline (landmarks/cdt-miles.json, made by cdt_miles.py):
+  the CDT's from the Forest Service's official centerline (landmarks/cdt-miles.json, made by cdt_miles.py),
+  the JMT's from the Inyo National Forest's itinerary miles at its passes (landmarks/jmt-miles.json, by hand):
   each landmark mile is placed at its nearest point on our line. Routes with no landmark miles
   stretch our line evenly to the published length, are marked approximate, and the app hides them.
 - "alternates": OSM's alternate routes for the route (the CDT's, tagged CDT-ALT or named "... Alternate"),
@@ -69,7 +70,7 @@ OFFICIAL_MILES = {"at": 2197.4, "pct": 2653.0, "cdt": 3028.0, "jmt": 211.0, "lt"
 LANDMARK_MILES: dict[str, list[tuple[str, float, float, float]]] = {}
 # Landmark files, per route: {"points": [[lon, lat, mile], ...], "credit": ...} (see pct_miles.py).
 LANDMARK_FILES = {"pct": T.HERE / "landmarks" / "pct-miles.json", "at": T.HERE / "landmarks" / "at-miles.json",
-                  "cdt": T.HERE / "landmarks" / "cdt-miles.json"}
+                  "cdt": T.HERE / "landmarks" / "cdt-miles.json", "jmt": T.HERE / "landmarks" / "jmt-miles.json"}
 LANDMARK_OFF_M = 300.0     # a landmark further than this from our line is where the routes differ: skipped
 LANDMARK_STEP_M = 50.0     # our line is measured this finely to place landmarks
 FILE_NAME = "long-distance.ndjson.gz"
@@ -267,15 +268,20 @@ def build_route(spec: dict, db: sqlite3.Connection, dem: "T.Dem", names: dict) -
 
 def walk_line(lines: list[np.ndarray], step_m: float = 1_000.0) -> tuple[np.ndarray, np.ndarray]:
     """The route as points every [step_m] with their walking distance (gaps between sections not counted),
-    as the app measures it (LongDistanceRoute.sectionStarts)."""
+    as the app measures it (LongDistanceRoute.sectionStarts).
+
+    Each point's distance is how far along the line it is, not the sum of straight hops between the points:
+    those cut every bend, and on a winding trail came out about 8% short (found Dec 12 on the JMT)."""
     pts, along, offset = [], [], 0.0
     for line in lines:
-        dense = T.densify(line, step_m)
-        seg = [0.0] + [float(T.haversine(a[0], a[1], b[0], b[1])) for a, b in zip(dense[:-1], dense[1:])]
-        cum = np.cumsum(seg)
-        pts.append(dense)
-        along.append(cum + offset)
-        offset += T.line_length(line)
+        if len(line) < 2:
+            continue
+        seg = T.haversine(line[:-1, 0], line[:-1, 1], line[1:, 0], line[1:, 1])
+        cum = np.concatenate([[0.0], np.cumsum(seg)])
+        d = np.append(np.arange(0.0, cum[-1], step_m), cum[-1])
+        pts.append(np.column_stack([np.interp(d, cum, line[:, 0]), np.interp(d, cum, line[:, 1])]))
+        along.append(d + offset)
+        offset += float(cum[-1])
     return np.concatenate(pts), np.concatenate(along)
 
 
