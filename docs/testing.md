@@ -420,7 +420,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 ### Session 24F: The Outdoors map on the watch ⌚ ✈
 
-- [ ] During a hike, the watch's map page shows the Outdoors map (dark) under the route and track, with "© OpenStreetMap" under the distance to the edge.
+- [x] During a hike, the watch's map page shows the Outdoors map (dark) under the route and track, with "© OpenStreetMap" under the distance to the edge.
 - [ ] The map lines up: a trail or road on the watch is where it is on the phone's map (long-press it on the phone for its coordinates).
 - [ ] Zoom with the bezel or − and +: a new picture comes for each zoom; walk 150 m or more and it comes again around you.
 - [ ] Turn the map the way you face: the picture turns with the lines.
@@ -494,4 +494,4 @@ Checks the emulator couldn't do, carried from the sessions above. They're in the
 - [ ] A GPX opened on a Garmin unit or another phone app; FIT and TCX files from a real watch (14A, 17A)
 - [ ] The watch: a turn cue at a real junction; the map with the phone in airplane mode; the tile and complication on the Galaxy Watch9 (24, 24C)
 - [ ] Horizons at a real viewpoint: names on the right peaks, hidden ones left out, offline too (24B)
-- [ ] The Outdoors map on the Galaxy Watch9 on a hike, offline from a downloaded area, and what it costs the watch's battery with it on and off (24F)
+- [ ] The Outdoors map on the Galaxy Watch9 (it shows and looks right, owner Dec 12): offline from a downloaded area, and what it costs the watch's battery with it on and off (24F)
