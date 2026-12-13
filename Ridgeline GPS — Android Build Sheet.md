@@ -801,6 +801,7 @@ Session 10 was split in two (Dec 1, 2026): 10A is the trail pipeline and its del
   - **Build cache (Dec 13):** the USGS packages are trimmed to their trail layers (Colorado 894 MB → 52 MB, `trails.usgs_trails`, refreshed yearly); the cache keeps those, PAD-US v2 and the elevation tiles (in tars of 64 columns, only changed ones re-sent) on R2, and saves every 30 minutes during the trail build, so a cut-off run still keeps its downloads. Tested with a stand-in for R2 (`test_publish.py`) and Colorado and Delaware trimmed and read by both builders. **Owner, optional:** fill the cache from the laptop (`tools/mapbuild/README.md`, "Build cache"), about 12 GB to upload; otherwise the first full run fills it.
   - **Trails closed to all but walkers (Dec 13, owner's screenshots of Turkey Mountain, Tulsa, beside another OSM app):** the singletrack round Treehouse, Outpost and Hideaway Hubs (Bedlam, Ten Four, Restoration, Hill of Beans and more, mapped July 2025) is `access=no` + `foot=yes` + `bicycle=yes`, and both the map and the trail files dropped every `access=no` way without reading the `foot` exception. Now open on foot unless `foot=no/private`, or `access=no/private` without `foot=yes/designated/permissive`: `trails.open_on_foot` (with `OPEN_ON_FOOT_SQL`, extraction version 4) and the Outdoors map's trail layer. Tested: `test_trails.py`, and Planetiler's schema validator with four examples (the old style fails the two open-to-walkers ones). The trail files pick it up at the next trails rebuild; the map lines at the next full rebuild (Jan 3, or by hand without "trails only").
   - **Third run (Dec 13, trails only):** the log showed live, then sat at "Downloading the US OpenStreetMap extract" for over 45 minutes with nothing more: `build.py`'s download had no time limit (a stalled connection waits for ever) and its output was buffered. Now the download shows progress every minute, gives up on a connection silent for 60 s and carries on from where it stopped (up to 8 times), and `monthly.sh` runs `build.py` unbuffered. Tested against a local server that stalls after 2 MB: resumed with a range request, file identical.
+  - **First successful cloud run (Dec 13, trails only, run 49118897902, 4 h 19 min):** the cache came back full from the owner's laptop (PAD-US and USGS trails for 51 states, 103,565 elevation tiles) and saved 82,024 more tiles; the US extract took 3 hours to download from Geofabrik (about 1.2 MB/s to Ashburn), the 51 states about 70 minutes, none failed. Landmark miles placed: AT 4,387 of 4,387, PCT 2,653 of 2,653, CDT 2,916 of 3,026, JMT 11 of 11. Published as 2026-12-13 (51 states and the long-distance routes, checked on maps.ridgelinegps.com), with routing data. Turkey Mountain's trails (Bedlam, Ten Four, Restoration, Hill of Beans and others) are in Oklahoma's file. **Next:** the download is now most of the run; a build machine in Germany (repository variable `HCLOUD_LOCATION` = `fsn1` or `nbg1`) should cut it a lot. The map lines at Turkey Mountain wait for a full rebuild.
 
 **Deferred:**
 
@@ -2638,24 +2639,6 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Delivers:** an augmented-reality peak finder.
 **Done when:** on a known viewpoint (or a recorded test from one), the labelled peaks line up with the real ones within a few degrees, and hidden peaks aren't labelled.
 
-### Session 24D: Post sightings to iNaturalist
-
-**Goal:** a plant or animal seen on the trail goes to iNaturalist, with where and when, without leaving the app. (Idea, Dec 12.)
-
-- [ ] Connect an iNaturalist account (Settings → Connected apps, beside Strava): iNaturalist's own sign-in (OAuth with PKCE, no secret in the app), then its API token; disconnect removes the tokens
-- [ ] "Add a sighting" on the Record tab during a hike, on a hike's photos afterwards, and from a trail page's Wildlife section (which today only links out): one or more photos, the species, a note, and the place and time taken from the photo, the track or GPS
-- [ ] Choosing the species: iNaturalist's name search when online; offline, the species already seen near this trail (Session 10B) and "Something else", to name later
-- [ ] Location privacy per sighting: open, obscured or private (iNaturalist's own choices), defaulting to obscured for anything iNaturalist marks threatened, and a setting for the default
-- [ ] Works offline: the sighting waits on the phone with its photos and goes up with signal, as hazard reports do (Session 23); the hike shows "Posted" with a link to the observation once it's up
-- [ ] The licence for the member's photos and observations is theirs to choose, shown before the first post (iNaturalist's default is CC BY-NC)
-- [ ] Sightings appear on the hike's timeline and trip report as places, with the species name
-- [ ] Privacy policy and data safety: what goes to iNaturalist and only when the member posts
-
-**Before building:** register the app with iNaturalist and read their current API and app guidelines (`docs/permissions.md`). Their API asks for about 60 requests a minute at most and is fine for one member posting; their photo species suggestions (computer vision) are only for approved partners, so v1 doesn't use them.
-
-**Delivers:** a field journal that adds to iNaturalist's science.
-**Done when:** a sighting taken in flight mode during a hike posts to the owner's iNaturalist account with its photo, species, place and time once back online, and opens on iNaturalist from the hike.
-
 ### Session 24E: Trails and roads on the watch map
 
 **Replaced by Session 24F (Dec 12):** the owner asked for the Outdoors map itself on the watch after a hike where lines on black weren't enough to find the way. 24F sends a picture of the map drawn on the phone, which shows the trails, roads and water this session planned, and more. These lines stay here in case the pictures turn out too heavy on the watch's battery.
@@ -2694,6 +2677,35 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Delivers:** a watch map you can navigate by.
 **Done when:** on the Galaxy Watch9, on a hike with the phone in airplane mode inside a downloaded area, the Outdoors map shows under the route, moves on as the hiker walks, and goes away when the setting is off.
+
+### Sessions M1–M3: Maps of our own for Outdoors
+
+**Goal:** three maps Ridgeline builds and hosts itself, from public-domain sources, all fitting the Free tier. Planned and prioritised for the current app by the owner, Dec 13; the full plan, with sources, pipelines, sizes and risks, is [docs/exclusive-maps.md](docs/exclusive-maps.md). Legal to Drive (M4) and Ride (M5) wait for the Offroad and MTB apps; cell signal and our own aerial imagery are left for later (owner, Dec 13). Each is checked in Colorado first, then the US.
+
+#### Session M1: Snow today
+
+- [ ] A daily SNODAS snow depth grid of our own (NOAA NOHRSC, public domain, 1 km, lower 48): `tools/mapbuild/snow.py`, run each morning by a small scheduled job, published to R2 with its date (a few MB a day, a week kept)
+- [ ] The phone keeps the latest grid, so snow works offline from the last refresh; the Snow depth overlay reads ours (today's online SNODAS service as the fallback)
+- [ ] Snow along a whole trail or route, not just its high point: "snow on 3.2 of 8.5 mi, deepest 14 in near the pass", with the analysis date, on trail pages and route checks
+- [ ] Good Today uses snow along the route
+
+**Done when:** on a Colorado trail in spring, the snow-covered miles agree with SNOTEL and the SNODAS map at three points, Good Today's reason reads "snow on 3.2 mi", and it works in flight mode.
+
+#### Session M2: Fire history
+
+- [ ] Burned areas since 1984 from MTBS (USGS and USFS, public domain), with NIFC's historic perimeters for the last two years that MTBS hasn't reached: `tools/mapbuild/burns.py`, monthly, a vector overlay on R2
+- [ ] A "Fire history" overlay coloured by years since the fire; tap for the fire's name, year and size
+- [ ] Trail pages: "Crosses the 2020 Cameron Peak burn (4.1 mi)" and what a burn can mean (deadfall, washouts, little shade, flash floods after rain); Good Today notes recent burns
+
+**Done when:** in Colorado, the Cameron Peak, East Troublesome and Hayman burns show with the right years, and a trail through Cameron Peak says how many miles cross it.
+
+#### Session M3: Night sky
+
+- [ ] A yearly composite of NASA's Black Marble night lights (VIIRS, public domain, about 500 m) classed into darkness bands (city, suburban, rural, dark, very dark): `tools/mapbuild/nightsky.py`, a raster overlay on R2. Not the World Atlas of sky brightness, which is non-commercial
+- [ ] A "Night sky" overlay; campsite and trail pages show the band, with tonight's moon phase and moonset from the existing sun and moon times
+- [ ] Wording: an estimate from satellite light, not a measurement of the sky overhead
+
+**Done when:** the Colorado overlay shows Great Sand Dunes and the West Elks as darkest and the Front Range cities as brightest, and a campsite page shows its band.
 
 ### Session 25: Performance, battery and accessibility
 
@@ -3261,6 +3273,7 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 
 - iOS app and Apple Watch: the Kotlin Multiplatform restructure is Sessions 28A–28C; the full iPhone app, Apple Health and the Apple Watch app follow as their own sessions
 - Web planner in the browser, sharing the same backend
+- **Posting sightings to iNaturalist** (was Session 24D; moved Dec 13, owner: "a future addition, if at all. I like the way iNaturalist works for us now", where a trail's Wildlife section shows what's been seen and links out). The plan, if taken up: connect an iNaturalist account (OAuth with PKCE), add a sighting from the Record tab, a hike's photos or the Wildlife section, species by iNaturalist's name search (offline: species seen near the trail), per-sighting location privacy (obscured by default for threatened species), offline queue, and the member's own photo licence. Needs iNaturalist app registration first (`docs/permissions.md`). The full checklist is in git history (before Dec 13).
 - Countries beyond the US: global basic (Sessions 29A–29C), then country packs (Session 31), with national topo layers such as OS, Harvey, IGN, Kompass, Anavasi and VicMap licensed one by one
 - Avalanche Canada and other countries' avalanche services come with their country packs (avalanche.org is in Session 21B)
 - Pushing routes to dedicated GPS devices (Garmin Connect IQ, Garmin handhelds by file, etc.)
@@ -3276,7 +3289,7 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
   - what3words locations (commercial licence)
   - wildfire apps such as Watch Duty (no public API; NIFC perimeters cover v1)
   - self-hosted sync (Nextcloud over WebDAV), Proton Drive
-- **Field journal:** eBird observations, and hand-off to Seek, Merlin Bird ID and PeakFinder (posting to iNaturalist is Session 24D)
+- **Field journal:** eBird observations, and hand-off to Seek, Merlin Bird ID and PeakFinder (posting to iNaturalist is listed above, if ever)
 - GeoPDF map import; OpenWeather or Windy forecasts outside the US (paid)
 - **Moved here Dec 11:**
   - **FSTopo** (Forest Service topo with forest road and trail numbers as signed), from Session 9C
