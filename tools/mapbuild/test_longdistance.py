@@ -32,6 +32,13 @@ class MileAnchorsTest(unittest.TestCase):
         self.assertEqual((0.0, 0.5), (points[0][2], points[1][2]))
         self.assertIn("National Park Service", credit)
 
+    def test_the_cdt_is_calibrated_from_the_forest_services_centerline(self):
+        points, credit = L.landmarks("cdt")
+        self.assertGreater(len(points), 3_000)
+        self.assertEqual(0.0, points[0][2])
+        self.assertLess(points[0][1], points[-1][1], "south to north")
+        self.assertIn("Forest Service", credit)
+
     def test_a_route_with_no_landmarks_is_stretched_and_approximate(self):
         line = np.array([[-110.0, 40.0], [-110.0, 40.1]])
         miles = L.mile_anchors({"id": "jmt"}, [line], 11_000.0)
