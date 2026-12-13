@@ -291,10 +291,15 @@ layers:
         geometry: line
         include_when:
           highway: [path, footway, bridleway, steps, cycleway]
+        # Closed ways are left out, but not those closed to all but walkers (access=no + foot=yes: Turkey
+        # Mountain, Tulsa), as trails.py's open_on_foot.
         exclude_when:
           __any__:
             - footway: [sidewalk, crossing]
-            - access: [private, "no"]
+            - __all__:
+                - access: [private, "no"]
+                - __not__:
+                    foot: ["yes", designated, permissive]
         min_zoom:
           default_value: 13
           overrides:

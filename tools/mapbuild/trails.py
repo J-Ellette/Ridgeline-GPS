@@ -136,10 +136,22 @@ def title_case(name: str) -> str:
     return " ".join(w if i and w in small else w[:1].upper() + w[1:] for i, w in enumerate(words))
 
 
+# Open on foot: not foot=no/private, and not access=no/private unless foot says walkers may (Turkey Mountain,
+# Tulsa: its trails are access=no + foot=yes + bicycle=yes, "closed to everything but walkers and bikes").
+FOOT_OK = ("yes", "designated", "permissive")
+OPEN_ON_FOOT_SQL = """coalesce(tags['foot'], '') NOT IN ('no', 'private')
+                AND (coalesce(tags['access'], '') NOT IN ('private', 'no')
+                     OR coalesce(tags['foot'], '') IN ('yes', 'designated', 'permissive'))"""
+
+
+def open_on_foot(t: dict) -> bool:
+    """OPEN_ON_FOOT_SQL in Python."""
+    return t.get("foot") not in ("no", "private") and (t.get("access") not in ("private", "no") or t.get("foot") in FOOT_OK)
+
+
 def is_track_candidate(t: dict) -> bool:
     """An unnamed track open on foot (TRACK_SQL in Python): kept later only where it's in a park."""
-    return (not t.get("name") and t.get("highway") == "track" and t.get("access") not in ("private", "no")
-            and t.get("foot") not in ("no", "private") and t.get("area") != "yes")
+    return not t.get("name") and t.get("highway") == "track" and open_on_foot(t) and t.get("area") != "yes"
 
 
 def clip_to_parks(parts: list[np.ndarray], parks: list, units: list[str]) -> tuple[list[np.ndarray], str | None]:
@@ -264,8 +276,7 @@ UNNAMED_SQL = f"""tags['name'] IS NULL AND tags['highway'] IN ('path', 'footway'
                      OR tags['sac_scale'] IS NOT NULL OR tags['trail_visibility'] IS NOT NULL
                      OR tags['surface'] IN ({_UNPAVED_SQL}))
                 AND coalesce(tags['footway'], '') NOT IN ('sidewalk', 'crossing', 'link', 'traffic_island')
-                AND coalesce(tags['access'], '') NOT IN ('private', 'no')
-                AND coalesce(tags['foot'], '') NOT IN ('no', 'private')
+                AND {OPEN_ON_FOOT_SQL}
                 AND coalesce(tags['informal'], '') <> 'yes'
                 AND coalesce(tags['area'], '') <> 'yes'"""
 
@@ -279,17 +290,15 @@ def is_unnamed_candidate(t: dict) -> bool:
                                 t.get("trail_visibility") or t.get("surface") in UNPAVED):
         return False
     return (t.get("footway") not in ("sidewalk", "crossing", "link", "traffic_island") and
-            t.get("access") not in ("private", "no") and t.get("foot") not in ("no", "private") and
-            t.get("informal") != "yes" and t.get("area") != "yes")
+            open_on_foot(t) and t.get("informal") != "yes" and t.get("area") != "yes")
 
 
-TRACK_SQL = """tags['name'] IS NULL AND tags['highway'] = 'track'
-                AND coalesce(tags['access'], '') NOT IN ('private', 'no')
-                AND coalesce(tags['foot'], '') NOT IN ('no', 'private')
+TRACK_SQL = f"""tags['name'] IS NULL AND tags['highway'] = 'track'
+                AND {OPEN_ON_FOOT_SQL}
                 AND coalesce(tags['area'], '') <> 'yes'"""
 PARK_CELL_DEG = 0.25  # grid for matching tracks to park shapes in DuckDB
 
-EXTRACT_VERSION = 3  # 2: unnamed paths (Session 21B); 3: unnamed tracks in parks
+EXTRACT_VERSION = 4  # 2: unnamed paths (Session 21B); 3: unnamed tracks in parks; 4: access=no with foot=yes
 
 
 def _extract_version(store: Path) -> int:
@@ -410,8 +419,7 @@ def extract(pbf: Path) -> Path:
             id IN (SELECT way FROM relway)
             OR (tags['highway'] IN ({hw}) AND tags['name'] IS NOT NULL
                 AND coalesce(tags['footway'], '') NOT IN ('sidewalk', 'crossing')
-                AND coalesce(tags['access'], '') NOT IN ('private', 'no')
-                AND coalesce(tags['foot'], '') <> 'no'
+                AND {OPEN_ON_FOOT_SQL}
                 AND coalesce(tags['area'], '') <> 'yes')
             OR ({UNNAMED_SQL})
             OR ({TRACK_SQL}))""")
@@ -467,8 +475,8 @@ def extract(pbf: Path) -> Path:
 
     named = {wid: norm(t["name"]) for wid, t in way_tags.items()
              if t.get("name") and t.get("highway") in PATH_HIGHWAYS and wid not in covered
-             and t.get("footway") not in ("sidewalk", "crossing") and t.get("access") not in ("private", "no")
-             and t.get("foot") != "no" and t.get("area") != "yes" and wid in coords}
+             and t.get("footway") not in ("sidewalk", "crossing") and open_on_foot(t)
+             and t.get("area") != "yes" and wid in coords}
     parent = {w: w for w in named}
 
     def find(x):

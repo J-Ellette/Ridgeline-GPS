@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 import shapely
 
-from trails import (clip_to_parks, is_track_candidate, is_unnamed_candidate, keep_unnamed, pick_official_name,
+from trails import (clip_to_parks, is_track_candidate, is_unnamed_candidate, keep_unnamed, open_on_foot, pick_official_name,
                     place_name, reviewed_names, title_case, trail_name, walking_park)
 
 
@@ -23,6 +23,19 @@ class UnnamedTest(unittest.TestCase):
         self.assertFalse(is_unnamed_candidate({"highway": "path", "informal": "yes"}))
         self.assertFalse(is_unnamed_candidate({"highway": "path", "name": "Mesa Trail"}))  # named: the other rule
         self.assertFalse(is_unnamed_candidate({"highway": "cycleway"}))
+
+    def test_closed_to_all_but_walkers_is_open_on_foot(self):
+        # Turkey Mountain, Tulsa: access=no + foot=yes + bicycle=yes (closed to vehicles and horses).
+        turkey = {"highway": "path", "access": "no", "foot": "yes", "bicycle": "yes", "surface": "dirt"}
+        self.assertTrue(open_on_foot(turkey))
+        self.assertTrue(is_unnamed_candidate(turkey))
+        self.assertTrue(open_on_foot({"access": "private", "foot": "permissive"}))
+        self.assertTrue(open_on_foot({"access": "no", "foot": "designated"}))
+        self.assertFalse(open_on_foot({"access": "no"}))
+        self.assertFalse(open_on_foot({"access": "no", "bicycle": "yes", "foot": "no"}))  # bikes only
+        self.assertFalse(open_on_foot({"foot": "private"}))
+        self.assertFalse(is_track_candidate({"highway": "track", "access": "no", "motor_vehicle": "yes"}))
+        self.assertTrue(is_track_candidate({"highway": "track", "access": "no", "foot": "yes"}))
 
     def test_which_unnamed_trails_are_kept(self):
         hiking = {"highway": "footway", "hiking": "yes", "surface": "dirt"}
