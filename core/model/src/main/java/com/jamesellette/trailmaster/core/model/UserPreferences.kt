@@ -64,6 +64,8 @@ data class UserPreferences(
     val hiddenPanels: Set<ExplorePanel> = emptySet(),
     /** The hardest trails the hiker wants "Good today" to call good (Session 23H); null for any. */
     val hardestDifficulty: Difficulty? = null,
+    /** The Outdoors map under the watch's map during a hike (Session 24F); off saves battery on both. */
+    val watchMapPicture: Boolean = true,
 ) {
     val bodyStats: BodyStats get() = BodyStats(birthYear, sex, heightCm, bodyWeightKg, maxHeartRate)
 }

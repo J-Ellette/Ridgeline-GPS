@@ -66,10 +66,12 @@ internal fun niceFloor(x: Double): Double {
     return nice * magnitude
 }
 
+/** [metersPerDp]: MapLibre's metres per pixel, which are density-independent pixels, not the screen's. */
 @Composable
-fun ScaleBar(metersPerPixel: Double, unitSystem: UnitSystem, modifier: Modifier = Modifier) {
-    val maxWidthPx = with(LocalDensity.current) { 120.dp.toPx() }
-    val spec = scaleBarFor(metersPerPixel, maxWidthPx, unitSystem) ?: return
+fun ScaleBar(metersPerDp: Double, unitSystem: UnitSystem, modifier: Modifier = Modifier) {
+    val density = LocalDensity.current
+    val maxWidthPx = with(density) { 120.dp.toPx() }
+    val spec = scaleBarFor(metersPerDp / density.density, maxWidthPx, unitSystem) ?: return
     val widthDp = with(LocalDensity.current) { spec.widthPx.toDp() }
     val ink = MaterialTheme.colorScheme.onSurface
     val halo = MaterialTheme.colorScheme.surface

@@ -28,7 +28,10 @@ class WatchBridgeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         link.wire = Bridge
         val path = intent.getStringExtra("path") ?: return
-        val bytes = Base64.decode(intent.getStringExtra("data").orEmpty(), Base64.URL_SAFE)
+        // A long message comes as a file the bridge wrote into our own files.
+        val file = intent.getStringExtra("file")?.takeIf { it.matches(Regex("bridge-[A-Za-z0-9]+")) }?.let { java.io.File(context.filesDir, it) }
+        val text = file?.let { f -> runCatching { f.readText().also { f.delete() } }.getOrNull() } ?: intent.getStringExtra("data").orEmpty()
+        val bytes = Base64.decode(text.trim(), Base64.URL_SAFE)
         val id = intent.getStringExtra("id")
         if (path == WatchPaths.HEART_RATE) {
             WatchJson.heartRate(bytes)?.let { link.onHeartRate(it.bpm) }
@@ -36,7 +39,11 @@ class WatchBridgeReceiver : BroadcastReceiver() {
         }
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
-            val reply = if (path == WatchPaths.MAP) link.map() else WatchJson.encode(link.handle(WatchJson.command(bytes) ?: WatchCommand()))
+            val reply = when (path) {
+                WatchPaths.MAP -> link.map()
+                WatchPaths.MAP_PICTURE -> link.picture(bytes)
+                else -> WatchJson.encode(link.handle(WatchJson.command(bytes) ?: WatchCommand()))
+            }
             Bridge.log("reply:$id", reply)
             pending.finish()
         }

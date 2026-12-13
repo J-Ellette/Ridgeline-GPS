@@ -705,9 +705,8 @@
     <string name="your_map_not_yet_intro">Trails on the phone within %1$s of you that you haven\'t hiked, nearest first. Tap one to open it.</string>
     <string name="your_map_trail_row">%1$s away · %2$s long</string>
     <string name="your_map_unnamed">Unnamed trail</string>
-    <!-- Session 23H: Good today (Pro) and Pro-only features. -->
+    <!-- Session 23H: Good today on a trail page (Free since Dec 12) and Pro-only features. -->
     <string name="good_today_title">Good today?</string>
-    <string name="good_today_pro">A short “Looks good today” or “Check first” for this trail, with its reasons: snow, fires, smoke, weather, alerts, closures and hiker reports, worked out from the latest data and kept for when you\'re offline.</string>
     <string name="good_today_working">Checking what\'s known…</string>
     <string name="good_today_good">Looks good today</string>
     <string name="good_today_check">Check first</string>

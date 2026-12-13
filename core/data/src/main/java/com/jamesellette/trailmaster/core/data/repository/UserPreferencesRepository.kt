@@ -98,6 +98,9 @@ interface UserPreferencesRepository {
 
     /** The hardest trails "Good today" calls good (Session 23H); null for any. */
     suspend fun setHardestDifficulty(difficulty: com.jamesellette.trailmaster.core.model.Difficulty?)
+
+    /** The Outdoors map under the watch's map (Session 24F). */
+    suspend fun setWatchMapPicture(enabled: Boolean)
 }
 
 internal class DataStoreUserPreferencesRepository @Inject constructor(
@@ -133,6 +136,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 peekStats = HikeStat.parse(prefs[PEEK_STATS]),
                 hiddenPanels = prefs[HIDDEN_PANELS]?.mapNotNullTo(HashSet()) { n -> ExplorePanel.entries.firstOrNull { it.name == n } }.orEmpty(),
                 hardestDifficulty = prefs[HARDEST]?.let { v -> com.jamesellette.trailmaster.core.model.Difficulty.entries.firstOrNull { it.name == v } },
+                watchMapPicture = prefs[WATCH_MAP_PICTURE] ?: defaults.watchMapPicture,
                 following = prefs.following(),
                 offRoute = OffRouteSettings(
                     enabled = prefs[OFF_ROUTE_ON] ?: true,
@@ -266,6 +270,10 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         dataStore.edit { if (difficulty == null) it.remove(HARDEST) else it[HARDEST] = difficulty.name }
     }
 
+    override suspend fun setWatchMapPicture(enabled: Boolean) {
+        dataStore.edit { it[WATCH_MAP_PICTURE] = enabled }
+    }
+
     private suspend fun editStat(change: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
         dataStore.edit {
             change(it)
@@ -364,6 +372,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         val PEEK_STATS = stringPreferencesKey("peek_stats")
         val HIDDEN_PANELS = stringSetPreferencesKey("explore_hidden_panels")
         val HARDEST = stringPreferencesKey("good_today_hardest")
+        val WATCH_MAP_PICTURE = booleanPreferencesKey("watch_map_picture")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")

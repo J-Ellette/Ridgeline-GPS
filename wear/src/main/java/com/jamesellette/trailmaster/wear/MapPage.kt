@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +32,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -39,6 +41,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +50,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.MaterialTheme
@@ -59,6 +65,7 @@ import com.jamesellette.trailmaster.core.watch.WatchGps
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 /** How far it is from the middle to the edge, at each zoom. */
 private val RADII = listOf(100.0, 250.0, 500.0, 1_000.0, 2_500.0, 5_000.0, 10_000.0)
@@ -74,7 +81,8 @@ private val PlaceColor = Color(0xFFE2E3DD)
 /**
  * The map (Session 24C): the line being followed, the track walked and the places on the way, drawn round
  * the phone's position. North up, or tap for the way the watch faces up. Turn the bezel or tap − and + to zoom.
- * There are no map tiles: the shapes come from the phone, and stay while it's out of reach.
+ * The shapes come from the phone, and stay while it's out of reach. Under them, the Outdoors map drawn on the
+ * phone (Session 24F), asked for only while this page is on screen, unless it's turned off in the phone's settings.
  */
 @Composable
 internal fun MapPage(view: HikeView, on: Boolean) {
@@ -100,6 +108,13 @@ internal fun MapPage(view: HikeView, on: Boolean) {
     val placeStyle = TextStyle(color = PlaceColor, fontSize = 11.sp)
     val northColor = MaterialTheme.colorScheme.error
     val described = stringResource(R.string.map_described, units.distance(radius).toString())
+    val picture = view.picture
+    val link = LocalContext.current.wearApp.phone
+    val screen = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current.density
+    LaunchedEffect(on, centre, radius, state.mapPicture) {
+        if (on && centre != null) link.wantPicture(centre, radius, maxOf(screen.width, screen.height), density)
+    }
 
     ScreenScaffold(timeText = {}) {
         Box(
@@ -127,10 +142,21 @@ internal fun MapPage(view: HikeView, on: Boolean) {
                 Canvas(Modifier.fillMaxSize().semantics { contentDescription = described }) {
                     val project = Projection(centre, radius, size.minDimension / 2f, center)
                     rotate(rotation) {
+                        if (picture != null) {
+                            val corner = project(GeoPoint(picture.header.north, picture.header.west))
+                            val far = project(GeoPoint(picture.header.south, picture.header.east))
+                            drawImage(
+                                picture.image,
+                                dstOffset = IntOffset(corner.x.roundToInt(), corner.y.roundToInt()),
+                                dstSize = IntSize((far.x - corner.x).roundToInt(), (far.y - corner.y).roundToInt()),
+                                filterQuality = FilterQuality.Low,
+                            )
+                        }
                         // The track under the line, wider, so the way to go shows on top even where it was walked.
                         for (part in track) drawLine(part, project, TrackColor, 6.dp.toPx())
                         drawLine(view.trail, project, TrackColor, 6.dp.toPx())
-                        for (part in line) drawLine(part, project, LineColor, 3.dp.toPx(), outlined = false)
+                        // Over the map, outlined so it stands out from the trails.
+                        for (part in line) drawLine(part, project, LineColor, 3.dp.toPx(), outlined = picture != null)
                         var labels = 0
                         for (place in map?.places.orEmpty()) {
                             val at = project(GeoPoint(place.latitude, place.longitude))
@@ -154,26 +180,33 @@ internal fun MapPage(view: HikeView, on: Boolean) {
                     if (here != null) you(project(here), if (headingUp) 0f else heading?.toFloat())
                 }
             }
-            // How far to the edge, and zoom buttons for watches without a bezel.
-            Text(
-                stringResource(R.string.map_to_edge, units.distance(radius).toString()),
-                Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).background(Color(0xAA000000)).padding(horizontal = 4.dp),
-                style = MaterialTheme.typography.labelSmall,
-            )
+            // How far to the edge (and the map's credit), and zoom buttons for watches without a bezel.
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    stringResource(R.string.map_to_edge, units.distance(radius).toString()),
+                    Modifier.background(Color(0xAA000000)).padding(horizontal = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+                if (picture != null) {
+                    Text(stringResource(R.string.map_credit), color = PlaceColor, fontSize = 8.sp)
+                }
+            }
             Zoom("−", Modifier.align(Alignment.CenterStart).padding(start = 4.dp)) { zoom = (zoom + 1).coerceAtMost(RADII.lastIndex) }
             Zoom("+", Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)) { zoom = (zoom - 1).coerceAtLeast(0) }
             val warning = when {
                 map == null && centre != null -> R.string.map_loading
                 state.gps == WatchGps.OFF -> R.string.gps_off
                 state.gps == WatchGps.NONE -> R.string.gps_none
+                picture == null && view.pictureMissing -> R.string.map_not_downloaded
                 else -> null
             }
             if (warning != null) {
                 Text(
                     stringResource(warning),
-                    Modifier.align(Alignment.TopCenter).padding(top = 22.dp).background(Color(0xAA000000)).padding(horizontal = 4.dp),
+                    Modifier.align(Alignment.TopCenter).padding(top = 22.dp, start = 36.dp, end = 36.dp).background(Color(0xAA000000)).padding(horizontal = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
                 )
             }
         }

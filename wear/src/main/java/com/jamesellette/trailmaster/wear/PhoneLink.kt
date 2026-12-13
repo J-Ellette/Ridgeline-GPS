@@ -8,7 +8,10 @@ package com.jamesellette.trailmaster.wear
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.SystemClock
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.net.toUri
 import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.google.android.gms.wearable.CapabilityClient
@@ -23,6 +26,9 @@ import com.jamesellette.trailmaster.core.watch.WatchHike
 import com.jamesellette.trailmaster.core.watch.WatchJson
 import com.jamesellette.trailmaster.core.watch.WatchMap
 import com.jamesellette.trailmaster.core.watch.WatchPaths
+import com.jamesellette.trailmaster.core.watch.WatchPictureHeader
+import com.jamesellette.trailmaster.core.watch.WatchPictureResult
+import com.jamesellette.trailmaster.core.watch.WatchPictures
 import com.jamesellette.trailmaster.core.watch.WatchReply
 import com.jamesellette.trailmaster.core.watch.WatchResult
 import com.jamesellette.trailmaster.core.watch.WatchState
@@ -55,9 +61,16 @@ data class HikeView(
     /** The map from the phone (Session 24C), and the positions heard since it came. */
     val map: WatchMap? = null,
     val trail: List<GeoPoint> = emptyList(),
+    /** The Outdoors map under it (Session 24F), drawn on the phone. */
+    val picture: MapPicture? = null,
+    /** The phone has no Outdoors map here: not downloaded, and offline. */
+    val pictureMissing: Boolean = false,
 ) {
     val hiking: Boolean get() = state.hike != WatchHike.NONE
 }
+
+/** The Outdoors map around the hiker, and where its edges are. */
+class MapPicture(val header: WatchPictureHeader, val image: ImageBitmap)
 
 /** How messages reach the phone. */
 interface PhoneWire {
@@ -112,6 +125,9 @@ class PhoneLink(context: Context) {
     private val fetching = AtomicBoolean(false)
     @Volatile private var mapTriedAt = Long.MIN_VALUE / 2
     @Volatile private var mapTriedKey: String? = null
+    private val picturing = AtomicBoolean(false)
+    @Volatile private var pictureTriedAt = Long.MIN_VALUE / 2
+    @Volatile private var pictureTried: WatchPictureHeader? = null
 
     /** The phone sent the hike's state. */
     fun heard(state: WatchState) {
@@ -124,6 +140,8 @@ class PhoneLink(context: Context) {
                 state = state,
                 heardAt = SystemClock.elapsedRealtime(),
                 map = view.map.takeIf { hiking },
+                picture = view.picture.takeIf { hiking && state.mapPicture },
+                pictureMissing = view.pictureMissing && hiking && state.mapPicture,
                 trail = when {
                     !hiking -> emptyList()
                     here == null || view.trail.lastOrNull()?.let { distanceMeters(it, here) < TRAIL_STEP_METERS } == true -> view.trail
@@ -158,6 +176,45 @@ class PhoneLink(context: Context) {
                 }
             } finally {
                 fetching.set(false)
+            }
+        }
+    }
+
+    /**
+     * The map page is showing [radiusMeters] around [centre] on a screen [pixels] across: asks the phone for the
+     * Outdoors map under it if the one held doesn't reach the edge (Session 24F). Only while it's on screen, and
+     * a try that failed for the same place and zoom waits a while.
+     */
+    fun wantPicture(centre: GeoPoint, radiusMeters: Double, pixels: Int, density: Float) {
+        val view = _view.value
+        if (!view.hiking || !view.state.mapPicture) return
+        if (!WatchPictures.needed(view.picture?.header, centre, radiusMeters)) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - pictureTriedAt < PICTURE_RETRY_MILLIS && !WatchPictures.needed(pictureTried, centre, radiusMeters)) return
+        if (!picturing.compareAndSet(false, true)) return
+        val ask = WatchPictures.ask(centre, radiusMeters, pixels, density)
+        pictureTried = WatchPictures.bounds(ask)
+        pictureTriedAt = now
+        scope.launch {
+            try {
+                val picture = attempt(PICTURE_TIMEOUT_MILLIS) {
+                    val id = phone ?: wire.find().second.also { phone = it }
+                    id?.let { WatchJson.picture(wire.request(it, WatchPaths.MAP_PICTURE, WatchJson.encode(ask))) }
+                }
+                val header = picture?.header
+                val image = picture?.takeIf { it.header.result == WatchPictureResult.OK }
+                    ?.let { BitmapFactory.decodeByteArray(it.image, 0, it.image.size) }?.asImageBitmap()
+                _view.update { v ->
+                    when {
+                        !v.hiking -> v
+                        image != null && header != null -> v.copy(picture = MapPicture(header, image), pictureMissing = false)
+                        // Nothing here: an older picture from elsewhere would only hide the note.
+                        header?.result == WatchPictureResult.NOT_DOWNLOADED -> v.copy(picture = null, pictureMissing = true)
+                        else -> v
+                    }
+                }
+            } finally {
+                picturing.set(false)
             }
         }
     }
@@ -207,8 +264,8 @@ class PhoneLink(context: Context) {
         if (sent == null) phone = null
     }
 
-    private suspend fun <T> attempt(block: suspend () -> T?): T? = try {
-        withTimeout(TIMEOUT_MILLIS) { block() }
+    private suspend fun <T> attempt(timeout: Long = TIMEOUT_MILLIS, block: suspend () -> T?): T? = try {
+        withTimeout(timeout) { block() }
     } catch (e: TimeoutCancellationException) {
         null
     } catch (e: CancellationException) {
@@ -220,6 +277,10 @@ class PhoneLink(context: Context) {
     private companion object {
         const val TIMEOUT_MILLIS = 12_000L
         const val MAP_RETRY_MILLIS = 30_000L
+
+        /** The phone may have to load the map style and read the tiles first. */
+        const val PICTURE_TIMEOUT_MILLIS = 30_000L
+        const val PICTURE_RETRY_MILLIS = 45_000L
         const val TRAIL_STEP_METERS = 5.0
         const val TRAIL_POINTS = 2_000
     }

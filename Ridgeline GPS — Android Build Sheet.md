@@ -86,6 +86,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 24. Wear OS companion (first part) | ✅ Done (Dec 11, 2026), tested on the owner's Galaxy Watch9 | The watch shows and controls the hike the phone records: Start (opens a one-time screen on the phone so GPS is allowed), pause, resume, finish, markers and back to start; pages for the numbers, what's followed and a compass; heart rate from the watch on the track's points; off-route and turn buzzes; "Turn on Location on your phone" when it's off. The watch map, tile and complication are Session 24C. APKs: `dist\session-24-phone-debug.apk`, `dist\session-24-watch-debug.apk`. |
 | 24C. Watch map, tile and complication | 🟡 Built (Dec 11, 2026), checked on the emulators; watch check to do | A map page on the watch (the route around you, your track and the places on it, zoom with the bezel), a tile with the hike's numbers and Start, and a watch face complication with what's left of the route. APKs: `dist\session-24c-phone-debug.apk`, `dist\session-24c-watch-debug.apk`. |
 | 24B. Horizons | ✅ Done (Dec 12, 2026), checked on the emulator and by the owner | Pro. The camera's view with the names of the peaks you can see (hidden ones left out by line of sight over the elevation), a skyline to drag, turn and pinch into place, a compass strip, heights or distances, portrait and landscape; take, line up, save and share a photo. Works offline: area downloads with elevation now include elevation 60 km round them. APK: `dist\session-24b-debug.apk`. |
+| 24F. The Outdoors map on the watch | 🟡 Built (Dec 12, 2026), checked on the emulators; watch check to do | The watch's map shows the Outdoors map (dark) under the route and track, drawn on the phone from its downloads or online and sent straight to the watch while the map page is on screen. "Map on your watch" in Settings → Maps and storage, on by default, turns it off to save battery. Also fixed: the phone's scale bar read about 2.6 times too long. Replaces Session 24E. APKs: `dist\session-24f-phone-debug.apk`, `dist\session-24f-watch-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -2465,7 +2466,7 @@ Any journey that doesn't hold up goes to Version 2 with the reason, and the next
 
 **Done when:** the Profile shows the hiker's stats and saved things, and every setting is under Settings and nowhere else; dark mode covers every screen; tapping your location dot shows your coordinates in all four formats and copies them; Test Service is gone.
 
-## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H and 24B–24E)
+## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H and 24B–24F)
 
 By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
 
@@ -2536,7 +2537,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 ### Session 23H: Smarter planning and getting back
 
-**Goal:** choose between routes and pick a good day, and get back the way you came (owner ideas, Dec 6). Compare routes and Good today are Pro; retracing your track is Free (owner, Dec 9).
+**Goal:** choose between routes and pick a good day, and get back the way you came (owner ideas, Dec 6). Compare routes and the Good today list are Pro; retracing your track is Free (owner, Dec 9). The trail page's own Good today is Free (owner, Dec 12).
 
 - [x] **Retrace today's recording:** next to Back to start (Session 20A), "Follow my track back" follows the breadcrumb in reverse with the same off-route alerts and cues. This helps after an unplanned hike or a detour. Gaps in the recording (paused, or no GPS) show as dashed lines with "Track gap: 0.3 mi" so the hiker knows where the breadcrumb ends. *(Back to start's button is now "Follow my track back". The track is reversed, and a pause or lost GPS of 30 m or more becomes a gap: drawn dashed on the map, with "Track gap ahead: 0.3 mi" within 400 m and "In a track gap" inside it, where off-route alerts stay quiet.)*
 - [x] **Compare routes:** pick 2 to 4 routes or trails and see them side by side, with distance, climb and descent, steepest grade, time estimate, scrambles and difficulty, water sources and camps along the way, current hazards and conditions (23F's summary), and how much is downloaded. Show elevation profiles on one chart, with the best value in each row marked. Backpackers do this constantly. *(On the Plan tab, select 2 to 4 routes or trails and tap Compare: one chart with every elevation profile, a table of distance, climb, descent, steepest grade, time (an out-and-back trail counts both ways), scrambles, difficulty, water and camps within 300 m, conditions to check and how much is downloaded, with ★ on the best value in each row, and each route's conditions summary. Tap a name to open it.)*
@@ -2597,6 +2598,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [x] Checks the phone has a camera, compass, gyroscope and GPS, and explains what's missing; asks for camera and location permission when first opened
 
 **How it was built (Dec 12):**
+
 - **Where:** Explore's tools (a mountains-in-a-frame button under Historical Hikes and Treks) and the compass page's top bar open Horizons, full screen. **Pro** (owner, Dec 12): Free members see what it does and nothing is asked for.
 - **The view:** the back camera (CameraX 1.7) filling the screen; peak names in up to five rows near the top with a line down to each peak (dashed for "?"), the skyline worked out from elevation as a white line, and a compass strip along the bottom (N, NE, … and every 15°). Tap a name to switch every name between height and distance (kept for next time).
 - **The geometry (`Horizons`, core:model):** peaks are the PEAK POIs within 60 km (Session 13, OSM `ele` or the elevation there, the higher); line of sight is checked along each peak's bearing every 20 m near by, spreading to 1/150th of the distance, with the earth's curve and refraction (k = 0.13), eyes 1.7 m above the ground, a 12 m margin for the tiles' smoothing and the last 250 m before the summit skipped. A peak is visible, hidden (left out) or unchecked (part of the way has no elevation on the phone). The skyline is the highest angle every half degree. Where something lands on screen comes from the camera's pose (heading, pitch, roll) and focal length.
@@ -2631,6 +2633,8 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 ### Session 24E: Trails and roads on the watch map
 
+**Replaced by Session 24F (Dec 12):** the owner asked for the Outdoors map itself on the watch after a hike where lines on black weren't enough to find the way. 24F sends a picture of the map drawn on the phone, which shows the trails, roads and water this session planned, and more. These lines stay here in case the pictures turn out too heavy on the watch's battery.
+
 **Goal:** the watch map shows what's around you, not just the route on black. (From the owner's first Watch9 check, Dec 12: indoors with no route followed, the map was only a dot.)
 
 - [ ] The phone sends the trails, paths and roads around the hiker as thin lines, from the offline map it already has (the downloaded PMTiles, read by `Pmtiles`/`VectorMaps` in `:core:data`), with no connection needed
@@ -2643,6 +2647,28 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Delivers:** a watch map you can find a junction on.
 **Done when:** on the Galaxy Watch9, outdoors with the phone in airplane mode, the trails and roads around the hiker show on the watch map with and without a followed route, and they move on as the hiker walks out of the square.
+
+### Session 24F: The Outdoors map on the watch
+
+**Goal:** the watch's map is good enough to find the way on, with the Outdoors map under the route. (From the owner's hike, Dec 12: "without the background it wasn't of much use for navigation.")
+
+- [x] The phone draws the Outdoors map around the hiker and sends it to the watch as a picture: contours, hillshade, trails, roads, water and names, the dark look (it suits the watch's black screen and costs its OLED screen less)
+- [x] From the phone's downloaded areas with no signal, or online; with neither, the watch says "Download this area on your phone for the map"
+- [x] Asked for only while the map page is on screen, again when the zoom changes or the hiker nears the picture's edge, and not otherwise
+- [x] Lined up with the route, the track, the places and the position the watch already draws; turns with the map; "© OpenStreetMap" under it
+- [x] "Map on your watch" in Settings → Maps and storage, on by default; off, the watch doesn't ask and the phone draws nothing
+- [x] Same privacy as Session 24C: a message straight to the phone and back, only during a hike; the watch keeps only the last picture, and drops it when the hike ends
+
+**How it was built (Dec 12):**
+
+- **Watch (`:wear`):** the map page asks `PhoneLink.wantPicture` for the screen it's showing. A picture reaches 1.4 times the screen's radius each way (`WatchPictures` in `:core:watch`), so the hiker can walk 40% of the radius, or the map turn, before another is needed; a new zoom asks at once and the old picture stays, scaled, until the new one comes. A failed try for the same place waits 45 seconds. The route line gets a black outline over the map, so it stands out from the trails.
+- **Message:** `/ridgeline/map-picture`, a `WatchPictureAsk` (where, how far to the edge, the watch's pixels and density) answered by a `WatchPicture`: a short JSON header with the picture's edges, then a WebP image, under 88 KB. The phone's setting goes to the watch in `WatchState.mapPicture` (an older phone reads as on).
+- **Phone:** `WatchLink.picture` checks the setting and that a hike is recording, then `OutdoorsWatchPainter` (`:feature:map`, bound to `WatchMapPainter` in `:core:integration`) checks the Outdoors tile under the hiker can be had and draws the map with MapLibre's snapshotter, through the same tile client as the map screens. The picture is square on the Web Mercator map, so the watch's flat projection places its corners; MapLibre's own corners for the picture matched the ones asked for. Quality steps down (80, 65, 50, 35), then the size, until it fits one message.
+- **Fixed on the way:** the Explore map's scale bar took MapLibre's metres per pixel, which are per density-independent pixel, as per screen pixel, so on a 2.625-density phone "0.5 mi" spanned about 0.19 mi. It now divides by the density. And `tools/watch/bridge.py` now carries messages of any length: long ones go through a file in the app's own storage (Windows caps a command line at 32,767 characters), and a reply in parts no longer crashes it.
+- **Tested:** `WatchPicturesTest` (6), the full lint and unit tests, and the phone and watch emulators through the bridge at Trail Ridge Road: the map came with US 34 and the Ute Trail trailhead where the phone's map has them (checked by long-pressing the road on the phone: 269 m south, 250 m on the watch), zoom in and out, the setting off and on, and airplane mode outside a downloaded area showing the note. Not tried on the emulator: offline inside a downloaded map area (this emulator has only trails downloaded), and the battery cost.
+
+**Delivers:** a watch map you can navigate by.
+**Done when:** on the Galaxy Watch9, on a hike with the phone in airplane mode inside a downloaded area, the Outdoors map shows under the route, moves on as the hiker walks, and goes away when the setting is off.
 
 ### Session 25: Performance, battery and accessibility
 
@@ -2697,7 +2723,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Strava API app review approved before Strava sync is offered to everyone
 - [ ] Map and data attribution screen complete for every source
 - [ ] Release AAB to closed testing; keep a signed APK for direct installs
-- [ ] **Play Billing:** the Pro subscription, restore purchases and a Pro/Free comparison screen, behind Session 9B's `EntitlementRepository` *(Decided Dec 8–9, `docs/pro-free-features.md`: $5.99 a month, $39.99 a year with a 7-day trial, $119.99 lifetime. Pro checks to add to built features: "Haven't been", draw a route with a finger and Generate a Hike; the live track is already checked on the server. Free sync stops at 100 hikes and 100 routes, enforced by the server and explained in the app; Pro is unlimited. Pro is recorded on the account by the server, so it unlocks the web and the same app on other phones. Two tiers (owner, Dec 9): Pro covers one app, Pro Plus covers every Ridgeline GPS app; Pro Plus is sold from the second app's launch, so v1 sells only Pro. Entitlements on the server are per app (`outdoors`, `offroad`, `mtb`), with Pro Plus granting all.)*
+- [ ] **Play Billing:** the Pro subscription, restore purchases and a Pro/Free comparison screen, behind Session 9B's `EntitlementRepository` *(Decided Dec 8–9, `docs/pro-free-features.md`: $5.99 a month, $39.99 a year with a 7-day trial. Lifetime isn't sold (owner, Dec 12): it's an unlisted private grant for selected testers, set on the account by hand. Pro checks to add to built features: Generate a Hike; the live track is already checked on the server. "Haven't been", draw a route with a finger and the trail page's Good today are Free (owner, Dec 12). Free sync stops at 100 hikes and 100 routes, enforced by the server and explained in the app; Pro is unlimited. Pro is recorded on the account by the server, so it unlocks the web and the same app on other phones. Two tiers (owner, Dec 9): Pro covers one app, Pro Plus covers every Ridgeline GPS app; Pro Plus is sold from the second app's launch, so v1 sells only Pro. Entitlements on the server are per app (`outdoors`, `offroad`, `mtb`), with Pro Plus granting all.)*
 - [ ] **Safety disclaimer, terms and privacy policy:** a first-run disclaimer (not a rescue service, check conditions locally), terms of service, and the privacy policy hosted at a public URL on ridgelinegps.com *(Privacy policy live at ridgelinegps.com/privacy.html since Dec 9. Terms drafted in `docs/terms-of-service.md` with the owner's decisions (Dec 9), for a lawyer's review; remove its draft notice to publish `terms.html`. The first-run disclaimer is a short summary of the terms' section 1 with a link to them, so the two agree (owner, Dec 9).)*
 - [ ] Account and data deletion web page linked from the Play listing (built in Session 23)
 - [ ] **Production map domain check:** the release build reads maps from `https://maps.ridgelinegps.com` (not r2.dev), with TLS 1.2+

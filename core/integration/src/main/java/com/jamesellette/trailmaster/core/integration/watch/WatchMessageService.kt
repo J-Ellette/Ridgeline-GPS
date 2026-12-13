@@ -39,6 +39,7 @@ class WatchMessageService : WearableListenerService() {
                 scope.async { WatchJson.encode(link.handle(command)) }.asTask()
             }
             WatchPaths.MAP -> scope.async { link.map() }.asTask()
+            WatchPaths.MAP_PICTURE -> scope.async { link.picture(request) }.asTask()
             else -> null
         }
     }

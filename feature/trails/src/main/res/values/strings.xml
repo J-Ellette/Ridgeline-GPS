@@ -174,7 +174,7 @@
     <!-- Session 23H: the Good today list (Pro). -->
     <string name="good_today_back">Back</string>
     <string name="good_today_refresh">Refresh</string>
-    <string name="good_today_list_pro">Your saved trails and the ones near you, each with “Looks good today” or “Check first” and why: snow, fires, smoke, weather, alerts, closures and hiker reports, from the latest data and kept for offline.</string>
+    <string name="good_today_list_pro">Your saved trails and the ones near you, each with “Looks good today” or “Check first” and why: snow, fires, smoke, weather, alerts, closures and hiker reports, from the latest data and kept for offline, to find the best one today. Each trail\'s own page shows its summary for free.</string>
     <string name="good_today_hardest">Hardest trails for me</string>
     <string name="good_today_any">Any</string>
     <string name="good_today_refreshing">Checking the latest data: trail %1$d of %2$d</string>

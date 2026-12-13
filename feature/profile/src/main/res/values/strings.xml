@@ -48,6 +48,8 @@
     <string name="peek_grade">Grade</string>
     <string name="settings_downloads">Downloads</string>
     <string name="settings_downloads_summary">Map areas, trails and routing data on the phone, and the space they use</string>
+    <string name="settings_watch_map">Map on your watch</string>
+    <string name="settings_watch_map_summary">During a hike, the Outdoors map under your route on the watch, from this phone\'s downloads when you\'re offline. Turn it off to save battery on the watch and the phone.</string>
     <string name="settings_panels_note">The Explore map\'s tools, place filters, trail list button and zoom slider can each be slid away to a tab.</string>
     <string name="settings_panels_show">Show all the map\'s panels</string>
     <string name="settings_account_row">Your account</string>

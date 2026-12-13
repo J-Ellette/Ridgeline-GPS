@@ -64,6 +64,7 @@ fun peekChipTag(stat: HikeStat) = "settings:peek:${stat.name}"
 const val SHOW_PANELS_TAG = "settings:show-panels"
 const val FEEDBACK_TAG = "settings:feedback"
 const val MESSAGES_TAG = "settings:messages"
+const val WATCH_MAP_PICTURE_TAG = "settings:watch-map-picture"
 
 /** Settings, in groups (Session 23C4); each group is its own page. */
 enum class SettingsGroup(val title: Int, val summary: Int, val icon: Int) {
@@ -138,6 +139,15 @@ fun SettingsScreen(
                     OutlinedButton(onClick = viewModel::showAllPanels, modifier = Modifier.padding(horizontal = Spacing.l).testTag(SHOW_PANELS_TAG)) {
                         Text(stringResource(R.string.settings_panels_show))
                     }
+                    HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
+                    // Session 24F: the Outdoors map on the watch.
+                    SwitchRow(
+                        stringResource(R.string.settings_watch_map),
+                        stringResource(R.string.settings_watch_map_summary),
+                        state.preferences.watchMapPicture,
+                        WATCH_MAP_PICTURE_TAG,
+                        viewModel::setWatchMapPicture,
+                    )
                 }
                 SettingsGroup.BACKUP -> BackupSettings(onAccount = onAccount)
                 SettingsGroup.ACCOUNT -> {
@@ -328,6 +338,25 @@ private fun NavigationSettings(state: ProfileUiState, viewModel: ProfileViewMode
     HazardNoticeSettings()
     if (editingOffRoute) {
         OffRouteDialog(state.preferences.offRoute, onSave = viewModel::setOffRoute, onDismiss = { editingOffRoute = false })
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, summary: String, on: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = TouchTarget.large)
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
+            .testTag(tag)
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = on, onCheckedChange = null)
     }
 }
 

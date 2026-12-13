@@ -20,7 +20,10 @@ class PhoneBridgeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         context.wearApp.phone.wire = Bridge
         val path = intent.getStringExtra("path") ?: return
-        val bytes = Base64.decode(intent.getStringExtra("data").orEmpty(), Base64.URL_SAFE)
+        // A long message comes as a file the bridge wrote into our own files.
+        val file = intent.getStringExtra("file")?.takeIf { it.matches(Regex("bridge-[A-Za-z0-9]+")) }?.let { java.io.File(context.filesDir, it) }
+        val text = file?.let { f -> runCatching { f.readText().also { f.delete() } }.getOrNull() } ?: intent.getStringExtra("data").orEmpty()
+        val bytes = Base64.decode(text.trim(), Base64.URL_SAFE)
         if (path.startsWith("reply:")) Bridge.waiting.remove(path.removePrefix("reply:"))?.complete(bytes)
         else PhoneMessageService.receive(context.wearApp, path, bytes)
     }

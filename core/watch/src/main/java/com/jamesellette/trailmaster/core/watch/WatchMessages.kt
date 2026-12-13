@@ -34,6 +34,9 @@ object WatchPaths {
     /** Watch to phone, answered with a [WatchMap] (Session 24C). */
     const val MAP = "/ridgeline/map"
 
+    /** Watch to phone: a [WatchPictureAsk], answered with a [WatchPicture] (Session 24F). */
+    const val MAP_PICTURE = "/ridgeline/map-picture"
+
     /** What each app declares, so the other can find it (res/values/wear.xml on both sides). */
     const val WATCH_CAPABILITY = "ridgeline_watch"
     const val PHONE_CAPABILITY = "ridgeline_phone"
@@ -145,6 +148,8 @@ data class WatchState(
     val longitude: Double? = null,
     /** Which [WatchMap] goes with this: when it changes, the watch asks for the new one. Null with nothing to map. */
     val mapKey: String? = null,
+    /** The phone's setting: the Outdoors map under the watch's map (Session 24F). Off, the watch doesn't ask for it. */
+    val mapPicture: Boolean = true,
 ) {
     /** The same thing to look at, whenever it was sent. */
     fun sameAs(other: WatchState?): Boolean = other != null && copy(sentAt = 0) == other.copy(sentAt = 0)
@@ -217,6 +222,46 @@ data class WatchMap(
     val places: List<WatchMapPlace> = emptyList(),
 )
 
+/** The watch's map wants the Outdoors map under it: around [latitude], [longitude], for [radiusMeters] to the screen's edge. */
+@Serializable
+data class WatchPictureAsk(
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
+    val radiusMeters: Double = 0.0,
+    /** How wide the picture should be, in the watch's pixels. */
+    val pixels: Int = 0,
+    /** The watch's screen density, so lines and labels come out the size they are on the phone. */
+    val density: Float = 2f,
+)
+
+@Serializable
+enum class WatchPictureResult {
+    OK,
+
+    /** Turned off in the phone's settings. */
+    OFF,
+
+    /** No Outdoors map here: not downloaded, and the phone is offline. */
+    NOT_DOWNLOADED,
+
+    /** No hike, or the map couldn't be drawn. */
+    FAILED,
+}
+
+/** What a [WatchPicture] shows: the [radiusMeters] it was made for, and the edges of the picture. */
+@Serializable
+data class WatchPictureHeader(
+    val result: WatchPictureResult = WatchPictureResult.FAILED,
+    val radiusMeters: Double = 0.0,
+    val north: Double = 0.0,
+    val south: Double = 0.0,
+    val west: Double = 0.0,
+    val east: Double = 0.0,
+)
+
+/** The Outdoors map around the hiker, drawn on the phone (Session 24F): a WebP [image], empty unless [WatchPictureHeader.result] is OK. */
+class WatchPicture(val header: WatchPictureHeader, val image: ByteArray = ByteArray(0))
+
 /** Reads and writes the messages. Anything unreadable is null, never an exception. */
 object WatchJson {
     private val json = Json {
@@ -236,6 +281,17 @@ object WatchJson {
     fun encode(alert: WatchAlert): ByteArray = write(WatchAlert.serializer(), alert)
     fun encode(heartRate: WatchHeartRate): ByteArray = write(WatchHeartRate.serializer(), heartRate)
     fun encode(map: WatchMap): ByteArray = write(WatchMap.serializer(), map)
+    fun encode(ask: WatchPictureAsk): ByteArray = write(WatchPictureAsk.serializer(), ask)
+
+    /** The header's length (4 bytes), the header, then the image as it is. */
+    fun encode(picture: WatchPicture): ByteArray {
+        val header = write(WatchPictureHeader.serializer(), picture.header)
+        val out = ByteArray(4 + header.size + picture.image.size)
+        for (i in 0 until 4) out[i] = (header.size ushr (24 - 8 * i)).toByte()
+        header.copyInto(out, 4)
+        picture.image.copyInto(out, 4 + header.size)
+        return out
+    }
 
     fun command(bytes: ByteArray): WatchCommand? = read(WatchCommand.serializer(), bytes)
     fun reply(bytes: ByteArray): WatchReply? = read(WatchReply.serializer(), bytes)
@@ -243,6 +299,16 @@ object WatchJson {
     fun alert(bytes: ByteArray): WatchAlert? = read(WatchAlert.serializer(), bytes)
     fun heartRate(bytes: ByteArray): WatchHeartRate? = read(WatchHeartRate.serializer(), bytes)
     fun map(bytes: ByteArray): WatchMap? = read(WatchMap.serializer(), bytes, MAX_MAP_BYTES)
+    fun pictureAsk(bytes: ByteArray): WatchPictureAsk? = read(WatchPictureAsk.serializer(), bytes)
+
+    fun picture(bytes: ByteArray): WatchPicture? {
+        if (bytes.size < 4 || bytes.size > MAX_MAP_BYTES) return null
+        var length = 0
+        for (i in 0 until 4) length = (length shl 8) or (bytes[i].toInt() and 0xFF)
+        if (length <= 0 || 4 + length > bytes.size) return null
+        val header = read(WatchPictureHeader.serializer(), bytes.copyOfRange(4, 4 + length)) ?: return null
+        return WatchPicture(header, bytes.copyOfRange(4 + length, bytes.size))
+    }
 
     private fun <T> write(serializer: KSerializer<T>, value: T): ByteArray = json.encodeToString(serializer, value).encodeToByteArray()
 

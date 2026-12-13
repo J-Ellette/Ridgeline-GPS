@@ -16,6 +16,9 @@ ACTION = "com.jamesellette.trailmaster.WATCH_BRIDGE"
 PHONE = APP + "/com.jamesellette.trailmaster.core.integration.watch.WatchBridgeReceiver"
 WATCH = APP + "/com.jamesellette.trailmaster.wear.PhoneBridgeReceiver"
 
+# Longer messages than this go through a file: Windows caps a command line at 32,767 characters.
+LONG = 20_000
+
 
 def adb(serial, *args):
     return subprocess.run(["adb", "-s", serial, *args], capture_output=True, text=True)
@@ -23,7 +26,12 @@ def adb(serial, *args):
 
 def broadcast(serial, receiver, path=None, data="", ident="-"):
     command = f"am broadcast -a {ACTION} -n {receiver}"
-    if path:
+    if path and len(data) > LONG:
+        # Too long for one command on Windows (the map picture): into the app's own files, and the name across.
+        name = "bridge-" + "".join(c for c in path + ident if c.isalnum())
+        subprocess.run(["adb", "-s", serial, "shell", f"run-as {APP} sh -c 'cat > files/{name}'"], input=data, text=True)
+        command += f" --es path '{path}' --es file '{name}' --es id '{ident}'"
+    elif path:
         command += f" --es path '{path}' --es data '{data}' --es id '{ident}'"
     result = adb(serial, "shell", command)
     if "result=" not in result.stdout:
@@ -39,7 +47,8 @@ def lines(serial):
 
 
 def text(data):
-    return base64.urlsafe_b64decode(data).decode()
+    # The map picture is an image after its header: shown as text, it's only for the log.
+    return base64.urlsafe_b64decode(data).decode(errors="replace")
 
 
 def from_phone(phone, watch):
@@ -53,7 +62,8 @@ def from_phone(phone, watch):
             parts.setdefault(path, {})[n] = data
             if len(parts[path]) < of:
                 continue
-            data = "".join(parts.pop(path)[i] for i in range(1, of + 1))
+            got = parts.pop(path)
+            data = "".join(got[i] for i in range(1, of + 1))
         shown = text(data)
         print("phone >", path, shown if len(shown) < 600 else f"{shown[:300]}... ({len(shown)} chars)", flush=True)
         broadcast(watch, WATCH, path, data)
@@ -72,6 +82,8 @@ def from_watch(phone, watch):
 
 
 if __name__ == "__main__":
+    # The console may not take every character (a map picture's bytes, a place's name): print what it can.
+    sys.stdout.reconfigure(errors="replace")
     phone, watch = sys.argv[1:3]
     for target in (from_phone, from_watch):
         threading.Thread(target=target, args=(phone, watch), daemon=True).start()

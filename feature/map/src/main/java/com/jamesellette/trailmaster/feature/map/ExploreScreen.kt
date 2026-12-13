@@ -561,7 +561,7 @@ fun ExploreScreen(
                             edgeInset = Spacing.l,
                         ) { AreaListButton(count = trails.size, onClick = { showList = true }, fetching = fetchingTrails) }
                     }
-                    ScaleBar(metersPerPixel = controller.metersPerPixel, unitSystem = TrailTheme.units.unitSystem)
+                    ScaleBar(metersPerDp = controller.metersPerPixel, unitSystem = TrailTheme.units.unitSystem)
                     layers?.let { selection -> LiveLayerLabels(selection, { radarFrame }, liveTimes, areaLayers, now) }
                     layers?.let { selection ->
                         AttributionLine(

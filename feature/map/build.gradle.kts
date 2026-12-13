@@ -35,6 +35,8 @@ dependencies {
     implementation(project(":core:ui"))
     // Hazard reports (Session 23): the account, sign-in panel and photo maker.
     implementation(project(":core:integration"))
+    // Session 24F: the Outdoors map drawn for the watch.
+    implementation(project(":core:watch"))
     implementation(project(":feature:account"))
     implementation(libs.maplibre.android)
     implementation(libs.okhttp)

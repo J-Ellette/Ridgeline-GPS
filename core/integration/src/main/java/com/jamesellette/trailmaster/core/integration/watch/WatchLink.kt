@@ -47,6 +47,9 @@ import com.jamesellette.trailmaster.core.watch.WatchMap
 import com.jamesellette.trailmaster.core.watch.WatchMaps
 import com.jamesellette.trailmaster.core.watch.WatchPacer
 import com.jamesellette.trailmaster.core.watch.WatchPaths
+import com.jamesellette.trailmaster.core.watch.WatchPicture
+import com.jamesellette.trailmaster.core.watch.WatchPictureHeader
+import com.jamesellette.trailmaster.core.watch.WatchPictureResult
 import com.jamesellette.trailmaster.core.watch.WatchReply
 import com.jamesellette.trailmaster.core.watch.WatchResult
 import com.jamesellette.trailmaster.core.watch.WatchState
@@ -82,6 +85,7 @@ class WatchLink @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val heart: WatchHeart,
     private val recordings: RecordingRepository,
+    private val painter: WatchMapPainter,
     dataLayer: DataLayerWire,
 ) {
     @VisibleForTesting
@@ -90,6 +94,9 @@ class WatchLink @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val pacer = WatchPacer()
     private val sending = Mutex()
+
+    /** One map picture drawn at a time. */
+    private val painting = Mutex()
 
     /** Counts the watch's messages, to wake [stream]. */
     private val asked = MutableStateFlow(0)
@@ -197,6 +204,23 @@ class WatchLink @Inject constructor(
         return WatchJson.encode(
             WatchMaps.build(key, name, line?.points.orEmpty(), line?.waypoints.orEmpty(), follower.guidance.value?.alongMeters, track),
         )
+    }
+
+    /**
+     * The Outdoors map under the watch's map (Session 24F), drawn on the phone from its downloads (or online),
+     * only during a hike and with the setting on.
+     */
+    suspend fun picture(request: ByteArray): ByteArray {
+        val ask = WatchJson.pictureAsk(request)
+        val result = when {
+            ask == null || ask.radiusMeters <= 0 || ask.pixels <= 0 -> WatchPictureResult.FAILED
+            !preferences.preferences.first().watchMapPicture -> WatchPictureResult.OFF
+            recorder.state.value !is RecorderState.Active -> WatchPictureResult.FAILED
+            else -> null
+        }
+        if (result != null || ask == null) return WatchJson.encode(WatchPicture(WatchPictureHeader(result ?: WatchPictureResult.FAILED)))
+        val units = preferences.preferences.first().unitSystem
+        return WatchJson.encode(painting.withLock { painter.paint(ask, units) })
     }
 
     /** The watch's heart rate. */

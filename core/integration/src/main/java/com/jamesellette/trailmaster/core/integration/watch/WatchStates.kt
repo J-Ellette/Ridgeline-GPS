@@ -67,6 +67,7 @@ internal object WatchStates {
             latitude = s.position?.latitude,
             longitude = s.position?.longitude,
             mapKey = mapKey,
+            mapPicture = preferences.watchMapPicture,
         )
     }
 

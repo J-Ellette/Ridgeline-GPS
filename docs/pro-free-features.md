@@ -46,7 +46,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Wishlist and Done lists, Trails tab | 12A, 23D | ✅ | Free | Core |
 | Long-distance routes (AT, PCT, CDT, JMT, Long Trail): stages, resupply towns, alternates | 12B, 17C | ✅ | Free | Draws thru-hikers in; free competitors have them |
 | Hiker places: water, camps, shelters, trailheads, peaks, towns, crossings with gauges | 13, 17D | ✅ | Free | Core and safety |
-| "Haven't been": nearby trails you haven't hiked | 23G | 🔶 | **Pro** | A discovery extra |
+| "Haven't been": nearby trails you haven't hiked | 23G | 🔶 | Free | Owner, Dec 12: completion is already tracked on the phone; using that history to find the next trail is a reason to keep recording in the app |
 | Suggest a trail name | 22C | ✅ | Free | Community improves our data |
 | Permit links (Recreation.gov) | 23F | ✅ | Free | A link |
 
@@ -56,14 +56,15 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | --- | --- | --- | --- | --- |
 | Route planner: waypoints, snap to trail, undo, reverse | 15 | ✅ | Free | Core |
 | Routing offline on the phone | 15 | ✅ | Free | Product principle |
-| Draw a route with a finger | 15B | ✅ | **Pro** | A drawing extra; tapping waypoints stays free |
+| Draw a route with a finger | 15B | ✅ | Free | Owner, Dec 12: another way to use the core route editor, especially on a touch screen |
 | Elevation profile, pace, moving time | 16A | ✅ | Free | Core |
 | Difficult-section warnings (scrambles, fords, steep) | 16B | ✅ | Free | Safety |
 | Multi-day stages that end at camps, per-day GPX | 17A | ✅ | Free | Backpackers expect it |
 | Generate a Hike (loops of a chosen length) | 17B | ✅ | **Pro** | A clever extra few free apps have |
 | Collections, with download and zip export | 23D | ✅ | Free | Organising your own things |
 | Compare routes side by side | 23H | ⏳ | **Pro** | Planning power tool |
-| "Good today" suggestions | 23H | ⏳ | **Pro** | Built from many sources; a convenience. The conditions behind it (weather, fires, snow, alerts, hazards) stay free on trail pages |
+| "Good today" on a trail page: the trail's own verdict and its reasons | 23H | ✅ | Free | Owner, Dec 12: someone opening a trail sees the main reasons to check conditions in one place |
+| "Good today" list: saved and nearby trails ranked for today | 23H | ✅ | **Pro** | Finding which trail looks best today is a planning benefit worth charging for |
 
 ## Navigating
 
@@ -130,9 +131,9 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 
 ## Pro, in one list
 
-Live track · unlimited sync (Free syncs up to 100 hikes and 100 routes) · photo backup and sync · the full web profile · trip report pages with photos · "Haven't been" · draw a route with a finger · Generate a Hike · Compare routes · Good today · Horizons · the full Historical Hikes collection · Pilgrimages · licensed maps.
+Live track · unlimited sync (Free syncs up to 100 hikes and 100 routes) · photo backup and sync · the full web profile · trip report pages with photos · Generate a Hike · Compare routes · the Good today list · Horizons · the full Historical Hikes collection · Pilgrimages · licensed maps.
 
-Built features that become Pro need a Pro check in the app with Play Billing (Session 27): "Haven't been", finger drawing, Generate a Hike and the live track (already checked on the server). Compare routes, Good today and Horizons are built as Pro. The sync cap is enforced on the server and shown in the app.
+Built features that become Pro need a Pro check in the app with Play Billing (Session 27): Generate a Hike and the live track (already checked on the server). Compare routes, the Good today list and Horizons are built as Pro. "Haven't been", finger drawing and the trail page's Good today are Free (owner, Dec 12). The sync cap is enforced on the server and shown in the app.
 
 ## Pro and Pro Plus (owner, Dec 9, 2026)
 
@@ -142,15 +143,15 @@ Built features that become Pro need a Pro check in the app with Play Billing (Se
 - **Moving from Pro to Pro Plus:** inside the same app the store can switch plans and credit the unused time. If someone has Pro in one app and buys Pro Plus in another, the stores can't credit across apps, so the app should tell them to cancel the old Pro first (the server sees both).
 - **Web-only features** (web profile, trip report pages, photo backup) count as Pro in any app: they're shared by the account.
 
-## Prices (decided Dec 8, 2026)
+## Prices (decided Dec 8, 2026; lifetime changed Dec 12)
 
 | Plan | Price | Notes |
 | --- | --- | --- |
 | Yearly | $39.99 | The main plan, with a 7-day free trial. Just above AllTrails Plus ($35.99) and below Gaia GPS Premium ($59.90). |
 | Monthly | $5.99 | About $72 a year, so yearly is the better buy; suits a single thru-hiking season. |
-| Lifetime | $119.99 | 3 times yearly. |
+| Lifetime | Not sold | Owner, Dec 12: unlisted, a private grant for selected testers (set on the account by hand, `entitlements.pro_until = 'infinity'`). |
 
-These cover Ridgeline GPS: Outdoors. These are the Pro prices for one app. Pro Plus is priced when the second app launches (proposal to weigh then: about 1.75 times Pro, so $9.99 a month, $69.99 a year and $199.99 lifetime). Prices are compared against other hiking apps' late-2026 US prices; check the market again before release (Session 27).
+These cover Ridgeline GPS: Outdoors. These are the Pro prices for one app. Pro Plus is priced when the second app launches (proposal to weigh then: about 1.75 times Pro, so $9.99 a month and $69.99 a year). Prices are compared against other hiking apps' late-2026 US prices; check the market again before release (Session 27).
 
 ## Settled Dec 10, 2026 (owner)
 

@@ -32,14 +32,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.hazards.HazardsRepository
 import com.jamesellette.trailmaster.core.data.hazards.ParkAlertsRepository
-import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.HazardRepository
 import com.jamesellette.trailmaster.core.data.repository.PoiRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.data.weather.WeatherRepository
 import com.jamesellette.trailmaster.core.integration.locator.HazardReportRepository
 import com.jamesellette.trailmaster.core.integration.locator.WaterReportRepository
-import com.jamesellette.trailmaster.core.model.AccessTier
 import com.jamesellette.trailmaster.core.model.AqiCategory
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.ConditionsSummary
@@ -146,23 +144,20 @@ class TodayChecks @Inject constructor(
     }
 }
 
-/** Whether this account has Pro, and the hardest trails the hiker wants called good. */
+/** The hardest trails the hiker wants called good. */
 @HiltViewModel
 class GoodTodayViewModel @Inject constructor(
-    entitlements: EntitlementRepository,
     preferences: UserPreferencesRepository,
     val checks: TodayChecks,
 ) : ViewModel() {
-    val pro: StateFlow<Boolean> = entitlements.tier.map { it == AccessTier.PRO }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), entitlements.tier.value == AccessTier.PRO)
-
     val hardest: StateFlow<Difficulty?> = preferences.preferences.map { it.hardestDifficulty }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
 /**
- * "Good today" on a trail page (Session 23H, Pro): the verdict, its reasons and their age, worked out from
- * the saved data first and again after a refresh. For Free accounts, what it is and that it's part of Pro.
+ * "Good today" on a trail page (Session 23H): the verdict, its reasons and their age, worked out from the saved
+ * data first and again after a refresh. Free (owner, Dec 12): the reasons to check conditions belong in one
+ * place on every trail. The list across saved and nearby trails, for finding the best one today, is Pro.
  */
 @Composable
 fun GoodTodayCard(
@@ -174,11 +169,6 @@ fun GoodTodayCard(
     viewModel: GoodTodayViewModel = hiltViewModel(),
 ) {
     if (line.size < 2) return
-    val pro by viewModel.pro.collectAsStateWithLifecycle()
-    if (!pro) {
-        ProOnlyCard(stringResource(R.string.good_today_title), stringResource(R.string.good_today_pro), modifier)
-        return
-    }
     val hardest by viewModel.hardest.collectAsStateWithLifecycle()
     var check by remember(line) { mutableStateOf<TodayCheck?>(null) }
     LaunchedEffect(line, difficulty, hardest, highestMeters) {

@@ -81,6 +81,8 @@
     <!-- The map (Session 24C) -->
     <string name="map_waiting">The map shows once the phone has your position.</string>
     <string name="map_loading">Getting the map…</string>
+    <string name="map_not_downloaded">Download this area on your phone for the map</string>
+    <string name="map_credit">© OpenStreetMap</string>
     <string name="map_to_edge">%1$s to edge</string>
     <string name="map_described">Map of your hike, %1$s from your position to the edge. Tap to turn it the way you face.</string>
 </resources>

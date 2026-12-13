@@ -64,6 +64,10 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setHighContrast(enabled) }
     }
 
+    fun setWatchMapPicture(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setWatchMapPicture(enabled) }
+    }
+
     fun setCoordinateFormat(format: com.jamesellette.trailmaster.core.model.CoordinateFormat) {
         viewModelScope.launch { preferencesRepository.setCoordinateFormat(format) }
     }

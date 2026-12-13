@@ -390,6 +390,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] "Follow my track back" retraces today's hike, with any gap shown dashed.
 - [ ] Compare 2–4 routes or trails in one table, with the best in each row marked.
 - [ ] Good today: "Looks good today" or "Check first" with the reasons; a trail with fresh snow says "Check first".
+- [ ] Signed in as a Free member (owner's tier decisions, Dec 12): a trail page shows its Good today verdict and reasons; the Good today list (Plan tab) shows what it does and that it's Pro, and says each trail's page has its summary free. Drawing a route with a finger and Your map's "Haven't been" work with no Pro.
 
 ## Phase 6: Wear OS
 
@@ -415,6 +416,17 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] With no hike, the tile's Start hike opens the app and starts a hike (also with the phone asleep).
 - [ ] Put the "Hike distance" complication on a watch face: it shows what's left of the route (or walked), updates during the hike, and shows the hiker icon after finishing; a tap opens the app.
 
+### Session 24F: The Outdoors map on the watch ⌚ ✈
+
+- [ ] During a hike, the watch's map page shows the Outdoors map (dark) under the route and track, with "© OpenStreetMap" under the distance to the edge.
+- [ ] The map lines up: a trail or road on the watch is where it is on the phone's map (long-press it on the phone for its coordinates).
+- [ ] Zoom with the bezel or − and +: a new picture comes for each zoom; walk 150 m or more and it comes again around you.
+- [ ] Turn the map the way you face: the picture turns with the lines.
+- [ ] Settings → Maps and storage → "Map on your watch" off: the watch's map goes back to lines on black, and the phone isn't asked for pictures. On again: it comes back.
+- [ ] Phone in airplane mode inside a downloaded map area: the map still comes to the watch.
+- [ ] Phone in airplane mode outside any downloaded area: the watch says "Download this area on your phone for the map".
+- [ ] Phone Explore map: the scale bar matches distances on the map (long-press two spots and compare). It read about 2.6 times too long before Session 24F.
+
 ### Session 24B: Horizons ⭐ ✈
 
 - [ ] Without Pro, Horizons shows what it does and asks for nothing.
@@ -432,7 +444,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 ### W1: Product site and the rename
 
-- [ ] ridgelinegps.com shows the site; <www>. goes to it; the privacy page is current (Horizons under "What stays on your device", effective Dec 12, 2026).
+- [ ] ridgelinegps.com shows the site; www. goes to it; the privacy page is current (Horizons under "What stays on your device", effective Dec 12, 2026).
 - [ ] The app is named "Ridgeline GPS: Outdoors" with the new icon.
 
 ### W2: Trip report pages
@@ -480,3 +492,4 @@ Checks the emulator couldn't do, carried from the sessions above. They're in the
 - [ ] A GPX opened on a Garmin unit or another phone app; FIT and TCX files from a real watch (14A, 17A)
 - [ ] The watch: a turn cue at a real junction; the map with the phone in airplane mode; the tile and complication on the Galaxy Watch9 (24, 24C)
 - [ ] Horizons at a real viewpoint: names on the right peaks, hidden ones left out, offline too (24B)
+- [ ] The Outdoors map on the Galaxy Watch9 on a hike, offline from a downloaded area, and what it costs the watch's battery with it on and off (24F)
