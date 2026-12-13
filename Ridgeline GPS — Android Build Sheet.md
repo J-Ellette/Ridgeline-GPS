@@ -793,7 +793,10 @@ Session 10 was split in two (Dec 1, 2026): 10A is the trail pipeline and its del
 - **Some English names are still off:** GBIF's sources split close calls, so ponderosa pine comes out as "western yellow pine" (7 sources against 6, ITIS listing both).
 - **Emulator (Colorado):** the 10B app upgraded the 10A database to version 5 and kept its 8,769 trails. The Offline tab showed "Update available" for Colorado; after updating, the database holds 1,855 species and 17,587 trail–species rows on 2,003 trails (Emerald Lake Trail: Steller's jay, Rocky Mountain cutthroat trout, Clark's nutcracker, pond-lily, golden-mantled ground squirrel). At Kenosha Pass the Outdoors map draws the Colorado Trail's route band; the regional colour was changed from blue to magenta there, because blue read as a stream.
 - **Blank squares on the Outdoors map (found on James's phone in Tulsa):** while the live map was Colorado-only, tiles elsewhere were answered "nothing here" and MapLibre was told to keep that for a week; the tile URLs don't name the map version, so after the US map went live some zoom-13 tiles stayed blank (background and contours only). Now only real tiles are cached, and the app empties MapLibre's tile cache whenever the Outdoors map version changes (downloaded areas are untouched), which also shows a monthly rebuild straight away. The published tiles there were checked and are complete.
-- **Not yet run on Hetzner:** the workflow needs to be on `main` first. Start it by hand (Actions → Monthly map rebuild → Run workflow, "trails only") for a first, shorter test.
+- **First runs on Hetzner:**
+  - **Dec 4 (scheduled, full):** printed nothing for 5 h 40 min and was stopped at the time limit. The SSH command that starts the build kept its input open, so it waited for the whole build before the log loop began.
+  - **Dec 13 (by hand, trails only):** "success" in 7 minutes, but nothing was built: only the Outdoors map step downloaded the US extract, so trails only had no input. It re-published the Dec 7 files unchanged.
+  - **Fixed Dec 13:** trails only now downloads the extract (`build.py us --extract-only`); a run that builds no state files stops before publishing and fails; the build's input comes from `/dev/null`, so its log shows as it goes.
 
 **Deferred:**
 

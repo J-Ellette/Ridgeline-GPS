@@ -73,9 +73,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("region", choices=sorted(GEOFABRIK))
     parser.add_argument("--memory", default="6g", help="Java heap, e.g. 6g for a state, 24g for the US")
+    parser.add_argument("--extract-only", action="store_true",
+                        help="only download the region's OSM extract (the trail files need it without the map)")
     args = parser.parse_args()
 
     WORK.mkdir(exist_ok=True)
+    if args.extract_only:
+        print(f"Extract: {ensure_extract(args.region)}")
+        return
     jar = ensure_planetiler()
     pbf = ensure_extract(args.region)
     # Hiking route relations come from the trail pipeline's extraction (cached), so the map's routes

@@ -35,6 +35,10 @@ curl -fsS https://maps.ridgelinegps.com/trails/manifest.json -o "$MAPBUILD/work/
 if [ "${SKIP_OUTDOORS:-}" != "1" ]; then
   log "Building the Outdoors map ($MONTH)"
   $PY "$MAPBUILD/build.py" us --memory 24g
+else
+  # The map's build downloads the US extract; without it, the trail files fetch it themselves.
+  log "Downloading the US OpenStreetMap extract"
+  $PY "$MAPBUILD/build.py" us --extract-only
 fi
 
 log "Building trail files ($VERSION)"
@@ -43,6 +47,13 @@ $PY -u "$MAPBUILD/trails.py" --all --version "$VERSION" || trails_status=$?
 # trails.py exits 1 if some states failed; the others are still in the manifest.
 log "Building the long-distance routes ($VERSION)"
 $PY -u "$MAPBUILD/longdistance.py" --version "$VERSION" || trails_status=$?
+# Some states failing is normal (they keep last month's file); none built means something is broken:
+# stop before publishing, so the run fails instead of re-publishing last month's files as a success.
+built=$(ls "$MAPBUILD/work/trails/out/$VERSION/"*.ndjson.gz 2>/dev/null | grep -vc long-distance || true)
+if [ "$built" = "0" ]; then
+  log "No state trail files were built: see the errors above. Nothing published."
+  exit 1
+fi
 log "Mirroring BRouter's routing data for the US"
 $PY -u "$MAPBUILD/routing.py"
 

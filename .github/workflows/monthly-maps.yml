@@ -83,7 +83,9 @@ jobs:
       - name: Build and publish
         run: |
           # Runs detached on the machine, so a dropped SSH connection doesn't stop it; the log is followed here.
-          $SSH root@"$IP" "cd /root/repo && nohup bash -c '. /root/build.env; bash tools/mapbuild/monthly.sh; echo \$? > /root/exit' > /root/build.log 2>&1 &"
+          # Its input comes from /dev/null, so this SSH command returns at once and the log below shows as the
+          # build goes (with SSH's input left open, it waited for the whole build: Dec 4 and 13).
+          $SSH root@"$IP" "cd /root/repo && nohup bash -c '. /root/build.env; bash tools/mapbuild/monthly.sh; echo \$? > /root/exit' > /root/build.log 2>&1 < /dev/null &"
           shown=0
           while true; do
             sleep 60
