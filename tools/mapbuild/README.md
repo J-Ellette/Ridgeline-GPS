@@ -189,7 +189,9 @@ python tools/mapbuild/publish.py trails --product trails    # uploads it with th
 - **Trail miles:** the PCT's are calibrated to the Pacific Crest Trail Association's miles (CC BY 4.0, credit in the
   file and on the route page): `landmarks/pct-miles.json` has a landmark every mile, made from the PCTA's
   full centerline GPX by [pct_miles.py](pct_miles.py) (`python tools/mapbuild/pct_miles.py <Full_PCT.gpx>`;
-  run it again when the PCTA publishes a new one each January). Other routes have no landmark miles yet, so
+  run it again when the PCTA publishes a new one each January). The AT's are the National Park Service's
+  half-mile points: `landmarks/at-miles.json`, downloaded by [at_miles.py](at_miles.py)
+  (`python tools/mapbuild/at_miles.py`). Other routes have no landmark miles yet, so
   their miles are marked approximate and the app hides them. Tests: `python -m unittest tools/mapbuild/test_longdistance.py`.
 - **File:** `trails/<version>/long-distance.ndjson.gz` (a header, then one route per line), listed as
   `long_distance` in `trails/manifest.json`. About 1.2 MB.

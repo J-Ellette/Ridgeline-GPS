@@ -26,6 +26,12 @@ class MileAnchorsTest(unittest.TestCase):
         self.assertIn("Pacific Crest Trail Association", credit)
         self.assertIn("CC BY 4.0", credit)
 
+    def test_the_at_is_calibrated_from_the_nps_mile_points(self):
+        points, credit = L.landmarks("at")
+        self.assertGreater(len(points), 4_300)
+        self.assertEqual((0.0, 0.5), (points[0][2], points[1][2]))
+        self.assertIn("National Park Service", credit)
+
     def test_a_route_with_no_landmarks_is_stretched_and_approximate(self):
         line = np.array([[-110.0, 40.0], [-110.0, 40.1]])
         miles = L.mile_anchors({"id": "jmt"}, [line], 11_000.0)

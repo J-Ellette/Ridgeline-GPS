@@ -19,7 +19,8 @@ Session 17C adds, as extra fields that older apps ignore (so the format stays 1)
 
 - "miles": trail-mile anchors [[metres along our line, official mile], ...], with "approximate" and the
   miles' "credit". The PCT's come from the PCTA's centerline (landmarks/pct-miles.json, made by pct_miles.py,
-  CC BY 4.0): each landmark mile is placed at its nearest point on our line. Routes with no landmark miles
+  CC BY 4.0) and the AT's from the NPS's half-mile points (landmarks/at-miles.json, made by at_miles.py):
+  each landmark mile is placed at its nearest point on our line. Routes with no landmark miles
   stretch our line evenly to the published length, are marked approximate, and the app hides them.
 - "alternates": OSM's alternate routes for the route (the CDT's, tagged CDT-ALT or named "... Alternate"),
   each with its line and where its ends meet the main route.
@@ -66,7 +67,7 @@ OFFICIAL_MILES = {"at": 2197.4, "pct": 2653.0, "cdt": 3028.0, "jmt": 211.0, "lt"
 # Landmark miles to calibrate to, per route: (name, lon, lat, mile), typed in by hand (facts from a guidebook).
 LANDMARK_MILES: dict[str, list[tuple[str, float, float, float]]] = {}
 # Landmark files, per route: {"points": [[lon, lat, mile], ...], "credit": ...} (see pct_miles.py).
-LANDMARK_FILES = {"pct": T.HERE / "landmarks" / "pct-miles.json"}
+LANDMARK_FILES = {"pct": T.HERE / "landmarks" / "pct-miles.json", "at": T.HERE / "landmarks" / "at-miles.json"}
 LANDMARK_OFF_M = 300.0     # a landmark further than this from our line is where the routes differ: skipped
 LANDMARK_STEP_M = 50.0     # our line is measured this finely to place landmarks
 FILE_NAME = "long-distance.ndjson.gz"

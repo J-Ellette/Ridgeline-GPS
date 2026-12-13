@@ -197,8 +197,9 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 - [ ] The PCT's page lists its resupply towns with services (e.g. Cascade Locks: lodging, post office, grocery, bus stop with distances).
 - [ ] The CDT's page lists its 11 alternates; picking one zooms the map to it.
-- [ ] Trail miles stay hidden on the AT, CDT, JMT and Long Trail (see `docs/permissions.md`).
+- [ ] Trail miles stay hidden on the CDT, JMT and Long Trail (see `docs/permissions.md`).
 - [ ] After the routes file is rebuilt with the PCTA's miles (Dec 12): the PCT's page has "Go to mile" with "PCT mile markers © Pacific Crest Trail Association, CC BY 4.0" under it; stages show trail miles; "Go to mile 1000" puts the marker in the Sierra north of Tuolumne Meadows; Explore search finds "mile 702".
+- [ ] The same rebuild, AT: "Go to mile" with "AT mile points: National Park Service (reference only)" under it; "Go to mile 1000" puts the marker in northern Virginia, about 25 mi south of Harpers Ferry; resupply towns show their trail miles.
 
 ### Session 17D: Everyday places
 
