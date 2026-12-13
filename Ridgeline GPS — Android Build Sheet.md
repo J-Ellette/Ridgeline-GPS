@@ -797,6 +797,7 @@ Session 10 was split in two (Dec 1, 2026): 10A is the trail pipeline and its del
   - **Dec 4 (scheduled, full):** printed nothing for 5 h 40 min and was stopped at the time limit. The SSH command that starts the build kept its input open, so it waited for the whole build before the log loop began.
   - **Dec 13 (by hand, trails only):** "success" in 7 minutes, but nothing was built: only the Outdoors map step downloaded the US extract, so trails only had no input. It re-published the Dec 7 files unchanged.
   - **Fixed Dec 13:** trails only now downloads the extract (`build.py us --extract-only`); a run that builds no state files stops before publishing and fails; the build's input comes from `/dev/null`, so its log shows as it goes.
+  - **Dec 13, second try (trails only):** stopped at the 5 h 40 min limit, again with no log and nothing published (live trail files still Dec 7). The launch was still waiting: `cd … && nohup … &` puts the pair in a background shell that keeps SSH's output open until the build ends, so the redirects didn't help (shown locally: 4 s vs at once). Fixed: the `cd` goes inside the detached command; every SSH in the loop has `-n` and a time limit; and if a run is cut off, the cleanup step prints the last 200 lines of the build log before deleting the machine. Not known yet: why the build itself took over 5½ hours (the Dec 1 trail build took about 1½ hours locally); the next run's log will show.
 
 **Deferred:**
 

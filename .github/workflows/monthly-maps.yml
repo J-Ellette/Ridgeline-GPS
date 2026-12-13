@@ -83,19 +83,21 @@ jobs:
       - name: Build and publish
         run: |
           # Runs detached on the machine, so a dropped SSH connection doesn't stop it; the log is followed here.
-          # Its input comes from /dev/null, so this SSH command returns at once and the log below shows as the
-          # build goes (with SSH's input left open, it waited for the whole build: Dec 4 and 13).
-          $SSH root@"$IP" "cd /root/repo && nohup bash -c '. /root/build.env; bash tools/mapbuild/monthly.sh; echo \$? > /root/exit' > /root/build.log 2>&1 < /dev/null &"
+          # The background command is one plain command with all three of its streams redirected, so this SSH
+          # returns at once. (Dec 4 and 13 it waited for the whole build: first SSH's input was left open, then
+          # "cd ... && nohup ... &" put the pair in a background shell that kept SSH's output open.)
+          $SSH -n root@"$IP" "nohup bash -c 'cd /root/repo && . /root/build.env; bash tools/mapbuild/monthly.sh; echo \$? > /root/exit' > /root/build.log 2>&1 < /dev/null &"
+          echo "Started; the log follows every minute"
           shown=0
           while true; do
             sleep 60
-            lines=$($SSH root@"$IP" "wc -l < /root/build.log" 2>/dev/null || echo "$shown")
+            lines=$(timeout 60 $SSH -n root@"$IP" "wc -l < /root/build.log" 2>/dev/null || echo "$shown")
             if [ "$lines" -gt "$shown" ]; then
-              $SSH root@"$IP" "sed -n '$((shown + 1)),${lines}p' /root/build.log" 2>/dev/null | grep -vE '^\s+[0-9]+/[0-9]+$' || true
+              timeout 120 $SSH -n root@"$IP" "sed -n '$((shown + 1)),${lines}p' /root/build.log" 2>/dev/null | grep -vE '^\s+[0-9]+/[0-9]+$' || true
               shown=$lines
             fi
-            if code=$($SSH root@"$IP" "cat /root/exit 2>/dev/null" 2>/dev/null) && [ -n "$code" ]; then
-              $SSH root@"$IP" "sed -n '$((shown + 1)),\$p' /root/build.log" 2>/dev/null || true
+            if code=$(timeout 60 $SSH -n root@"$IP" "cat /root/exit 2>/dev/null" 2>/dev/null) && [ -n "$code" ]; then
+              timeout 120 $SSH -n root@"$IP" "sed -n '$((shown + 1)),\$p' /root/build.log" 2>/dev/null || true
               [ "$code" = "2" ] && echo "::warning::Some states failed and kept last month's trail files"
               [ "$code" = "0" ] || [ "$code" = "2" ]
               exit $?
@@ -105,6 +107,11 @@ jobs:
       - name: Delete the build machine
         if: always()
         run: |
+          # If the build was cut off, show where it got to before the machine goes.
+          if [ -n "${IP:-}" ] && [ -f ~/.ssh/build ]; then
+            echo "Last lines of the build log:"
+            timeout 60 $SSH -n root@"$IP" "tail -n 200 /root/build.log" 2>/dev/null || true
+          fi
           # Every machine and key this workflow made, in case an earlier run was cut off.
           for s in $(hcloud server list -l ridgeline=monthly -o noheader -o columns=name); do hcloud server delete "$s"; done
           for k in $(hcloud ssh-key list -l ridgeline=monthly -o noheader -o columns=name); do hcloud ssh-key delete "$k"; done
