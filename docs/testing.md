@@ -390,7 +390,9 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] "Follow my track back" retraces today's hike, with any gap shown dashed.
 - [ ] Compare 2–4 routes or trails in one table, with the best in each row marked.
 - [ ] Good today: "Looks good today" or "Check first" with the reasons; a trail with fresh snow says "Check first".
-- [ ] Signed in as a Free member (owner's tier decisions, Dec 12): a trail page shows its Good today verdict and reasons; the Good today list (Plan tab) shows what it does and that it's Pro, and says each trail's page has its summary free. Drawing a route with a finger and Your map's "Haven't been" work with no Pro.
+- [ ] Signed in as a Free member (owner's tier decisions, Dec 12): a trail page shows its Good today verdict and reasons; the Good today list (Plan tab) shows "Best today" with the 3 best trails, then a Pro note with how many more there are, and no Refresh button. Drawing a route with a finger and Your map's "Haven't been" work with no Pro.
+- [ ] Free member, Compare: select 3 or 4 routes on the Plan tab and tap Compare: the first 2 are compared, with a note that 3 or 4 is Pro. With 2 selected, no note. A Pro member sees all 4.
+- [ ] Free member, Generate a Hike: the first loop of a visit shows "Free: 2 of 3 loops left this month"; Try another and new lengths don't lower it. After the third visit, a fourth shows "You've used this month's free loops" and no loop. A Pro member sees no count. (To reset on a debug phone: clear the app's data, or wait for the 1st of the month.)
 
 ## Phase 6: Wear OS
 

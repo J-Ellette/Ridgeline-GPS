@@ -25,6 +25,7 @@ import com.jamesellette.trailmaster.core.data.routing.GeneratedLoop
 import com.jamesellette.trailmaster.core.data.routing.LoopGenerator
 import com.jamesellette.trailmaster.core.data.routing.LoopOutcome
 import com.jamesellette.trailmaster.core.data.routing.RoutingData
+import com.jamesellette.trailmaster.core.model.AccessTier
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.DayPlanning
 import com.jamesellette.trailmaster.core.model.GeoPoint
@@ -76,10 +77,14 @@ data class GenerateHikeState(
     val offline: Boolean = false,
     val failed: Boolean = false,
     val saved: Long? = null,
+    /** Free members: loops left this month, once this visit has counted (null on Pro). */
+    val freeLeft: Int? = null,
+    /** Free members who've used this month's loops. */
+    val limitReached: Boolean = false,
 )
 
 /**
- * "Generate a Hike" (Session 17B): a loop of a chosen length from a start (a point passed in, or the
+ * "Generate a Hike" (Session 17B; Free [GenerateLimit.FREE_PER_MONTH] a month, Pro unlimited): a loop of a chosen length from a start (a point passed in, or the
  * user's last known position), rebuilt when the length or activity changes and on "Try another".
  */
 @HiltViewModel
@@ -90,12 +95,18 @@ class GenerateHikeViewModel @Inject constructor(
     private val routes: RouteRepository,
     private val pois: PoiRepository,
     private val preferences: UserPreferencesRepository,
-    entitlements: EntitlementRepository,
+    private val entitlements: EntitlementRepository,
+    private val allowance: GenerateAllowance,
     @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
     private val _state = MutableStateFlow(GenerateHikeState())
     val state: StateFlow<GenerateHikeState> = _state.asStateFlow()
     private var job: Job? = null
+
+    /** This visit has used one of the month's free loops. */
+    private var counted = false
+
+    private fun pro() = entitlements.tier.value == AccessTier.PRO
 
     /** A path tapped on the map that isn't in the trail list (Session 22B): the loop follows it. */
     private val path: List<GeoPoint>? = savedState.get<String>(PATH_KEY)?.takeIf { it.isNotEmpty() }
@@ -146,6 +157,10 @@ class GenerateHikeViewModel @Inject constructor(
     private fun generate() {
         val s = _state.value
         val start = s.start ?: return
+        if (!counted && !pro() && GenerateLimit.left(allowance.used()) == 0) {
+            _state.update { it.copy(limitReached = true) }
+            return
+        }
         job?.cancel()
         job = viewModelScope.launch {
             _state.update { it.copy(busy = true, failed = false, missing = null, offline = false) }
@@ -169,6 +184,10 @@ class GenerateHikeViewModel @Inject constructor(
             when (outcome) {
                 is LoopOutcome.Made -> {
                     val loop = outcome.loop
+                    if (!counted && !pro()) {
+                        counted = true
+                        _state.update { it.copy(freeLeft = GenerateLimit.left(allowance.take())) }
+                    }
                     _state.update { it.copy(loop = loop, profile = ProfileState.Loading, pois = emptyList(), busy = false) }
                     val line = loop.draft.line
                     val nearby = poisAlong(line)

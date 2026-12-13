@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -95,8 +96,16 @@ data class GoodTodayState(
     val noPosition: Boolean = false,
 )
 
+/** Free members see this many of the best trails today; the full list is Pro (owner, Dec 12). */
+const val GOOD_TODAY_FREE_ROWS = 3
+
+/** Best first: "Looks good today", then "Check first", then not enough data; nearer first within each. */
+fun rankToday(rows: List<TodayRow>): List<TodayRow> =
+    rows.sortedWith(compareBy<TodayRow>({ (it.check?.verdict ?: TodayVerdict.NOT_ENOUGH).ordinal }, { it.awayMeters ?: Double.MAX_VALUE }))
+
 /**
- * "Good today" (Session 23H, Pro): saved trails and the nearest ones, each with "Looks good today", "Check
+ * "Good today" (Session 23H): saved trails and the nearest ones, best first. Free shows the
+ * [GOOD_TODAY_FREE_ROWS] best; the whole list and Refresh are Pro. Each trail gets "Looks good today", "Check
  * first" or "Not enough data yet". Worked out from what's saved first, so it shows offline, then each
  * trail's data is refreshed one at a time while there's a signal.
  */
@@ -124,11 +133,11 @@ class GoodTodayListViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            // Work it out again whenever the hardest difficulty changes (and once Pro is known).
-            pro.collect { if (it) load(refresh = true) }
+            // Free members get the top few, worked out the same way; becoming Pro works it out again.
+            pro.collect { load(refresh = true) }
         }
         viewModelScope.launch {
-            preferences.preferences.map { it.hardestDifficulty }.distinctUntilChanged().collect { if (pro.value && !_state.value.loading) load(refresh = false) }
+            preferences.preferences.map { it.hardestDifficulty }.distinctUntilChanged().collect { if (!_state.value.loading) load(refresh = false) }
         }
     }
 
@@ -201,10 +210,6 @@ fun GoodTodayScreen(onBack: () -> Unit, onOpenTrail: (String) -> Unit, viewModel
             )
         },
     ) { padding ->
-        if (!pro) {
-            ProOnlyCard(stringResource(MapR.string.good_today_title), stringResource(R.string.good_today_list_pro), Modifier.padding(padding).padding(Spacing.l))
-            return@Scaffold
-        }
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             item {
                 Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -224,11 +229,26 @@ fun GoodTodayScreen(onBack: () -> Unit, onOpenTrail: (String) -> Unit, viewModel
             }
             if (state.loading) item { Hint(stringResource(MapR.string.good_today_working)) }
             else if (state.rows.isEmpty()) item { Hint(stringResource(if (state.noPosition) R.string.good_today_empty_no_position else R.string.good_today_empty)) }
-            val (saved, near) = state.rows.partition { it.saved }
-            if (saved.isNotEmpty()) item { Heading(stringResource(R.string.good_today_saved)) }
-            items(saved, key = { "s" + it.trail.id }) { TodayTrailRow(it, onOpenTrail) }
-            if (near.isNotEmpty()) item { Heading(stringResource(R.string.good_today_near)) }
-            items(near, key = { "n" + it.trail.id }) { TodayTrailRow(it, onOpenTrail) }
+            if (pro) {
+                val (saved, near) = rankToday(state.rows).partition { it.saved }
+                if (saved.isNotEmpty()) item { Heading(stringResource(R.string.good_today_saved)) }
+                items(saved, key = { "s" + it.trail.id }) { TodayTrailRow(it, onOpenTrail) }
+                if (near.isNotEmpty()) item { Heading(stringResource(R.string.good_today_near)) }
+                items(near, key = { "n" + it.trail.id }) { TodayTrailRow(it, onOpenTrail) }
+            } else if (state.rows.isNotEmpty()) {
+                // Free: the best few, then what Pro adds.
+                val ranked = rankToday(state.rows)
+                item { Heading(stringResource(R.string.good_today_best)) }
+                items(ranked.take(GOOD_TODAY_FREE_ROWS), key = { "b" + it.trail.id }) { TodayTrailRow(it, onOpenTrail) }
+                item {
+                    val more = ranked.size - GOOD_TODAY_FREE_ROWS
+                    ProOnlyCard(
+                        stringResource(MapR.string.good_today_title),
+                        if (more > 0) pluralStringResource(R.plurals.good_today_more_pro, more, more) else stringResource(R.string.good_today_list_pro),
+                        Modifier.padding(Spacing.l),
+                    )
+                }
+            }
             if (!state.loading && state.noPosition && state.rows.isNotEmpty()) item { Hint(stringResource(R.string.good_today_empty_no_position)) }
         }
     }

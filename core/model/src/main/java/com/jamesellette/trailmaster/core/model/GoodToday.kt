@@ -114,7 +114,7 @@ data class TodayCheck(val verdict: TodayVerdict, val reasons: List<TodayReason>,
 }
 
 /**
- * "Good today" (Session 23H, Pro): a short verdict for a trail from what the app already has saved: the
+ * "Good today" (Session 23H; Free on a trail page, the list Pro past the top 3): a short verdict for a trail from what the app already has saved: the
  * conditions summary (closures, hiker reports, snow, fire, weather alerts, park alerts, water), the air
  * quality, avalanche danger, today's forecast and the hardest difficulty the hiker said they'd do. It works
  * offline from the last refresh and gives its age. It's a summary of the data with its reasons, never a

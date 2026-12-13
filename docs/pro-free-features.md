@@ -1,6 +1,6 @@
 # Ridgeline GPS: Outdoors — features, Free or Pro
 
-Every feature of the app, built and planned, with what's Free and what's Pro. Proposals Dec 8, 2026; the owner's decisions Dec 8 and 9, 2026. Everything is decided. The website's Pro section (`website/public/index.html`) and Play Billing (Session 27) follow this page.
+Every feature of the app, built and planned, with what's Free and what's Pro. Proposals Dec 8, 2026; the owner's decisions Dec 8, 9 and 12, 2026. The owner's own tier list, written as members will read it, is [`Free-Pro-Settings.md`](Free-Pro-Settings.md); this page has the detail and the reasons. The website's Pro section (`website/public/index.html`) and Play Billing (Session 27) follow both.
 
 ## Rules
 
@@ -60,11 +60,11 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Elevation profile, pace, moving time | 16A | ✅ | Free | Core |
 | Difficult-section warnings (scrambles, fords, steep) | 16B | ✅ | Free | Safety |
 | Multi-day stages that end at camps, per-day GPX | 17A | ✅ | Free | Backpackers expect it |
-| Generate a Hike (loops of a chosen length) | 17B | ✅ | **Pro** | A clever extra few free apps have |
+| Generate a Hike (loops of a chosen length) | 17B | ✅ | **Free: 3 a month; Pro unlimited** | Owner, Dec 12. A visit counts once, when its first loop is made; Try another and new lengths in that visit are free. Counted on the phone |
 | Collections, with download and zip export | 23D | ✅ | Free | Organising your own things |
-| Compare routes side by side | 23H | ⏳ | **Pro** | Planning power tool |
+| Compare routes side by side | 23H | ✅ | **Free: 2; Pro: 3 or 4** | Owner, Dec 12. Free shows the first 2 of a bigger choice, with a Pro note |
 | "Good today" on a trail page: the trail's own verdict and its reasons | 23H | ✅ | Free | Owner, Dec 12: someone opening a trail sees the main reasons to check conditions in one place |
-| "Good today" list: saved and nearby trails ranked for today | 23H | ✅ | **Pro** | Finding which trail looks best today is a planning benefit worth charging for |
+| "Good today" list: saved and nearby trails ranked for today | 23H | ✅ | **Free: the 3 best today; Pro: the whole list and Refresh** | Owner, Dec 12. Finding which trail looks best today is a planning benefit worth charging for; the top 3 show what it does |
 
 ## Navigating
 
@@ -76,7 +76,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Battery-saving screen, map-first hiking screen | 20B, 23C2 | ✅ | Free | Core |
 | Go to a point, typed coordinates in any format | 20A | ✅ | Free | Safety |
 | Retrace today's track back | 23H | ⏳ | Free | Safety (getting back) |
-| Horizons: name the peaks you can see in the camera | 24B | ⏳ | **Pro** | A pure extra |
+| Horizons: name the peaks you can see in the camera | 24B | ✅ | **Pro** | A pure extra |
 
 ## Recording and your hikes
 
@@ -89,7 +89,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Import and export (GPX, KML, GeoJSON, FIT, TCX, CSV) | 14A, 19A | ✅ | Free | Never lock people's data in |
 | Health Connect, heart-rate straps, Physical panel | 19A–19B | ✅ | Free | No cost to us |
 | Strava | 19B | ✅ (not live) | Free | Expected; no cost per use |
-| Wear OS watch app (the offline map, tile and watch face complication are still to come) | 24 | ✅ | Free | Costs us nothing to run; navigating from the wrist is a safety feature |
+| Wear OS watch app, with the Outdoors map from the phone, a tile and a watch face complication | 24, 24C, 24F | ✅ | Free | Costs us nothing to run; navigating from the wrist is a safety feature |
 
 ## Conditions and safety
 
@@ -129,13 +129,26 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Historical Hikes: the full collection (Version 2, H01–H15) | H01–H15 | ⏳ | **Pro** | A big body of work |
 | Pilgrimages | 30 | ⏳ | **Pro** | Plain routes stay free; the pilgrimage layer is Pro |
 
+## Planned Pro ideas (owner's list, Dec 12)
+
+Not built and not yet defined; each gets its own decision when it's planned. They aren't advertised until they exist.
+
+- More advanced generated loops, and more advanced route comparison
+- Extra planning detail or recommendations; advanced offline trip or itinerary planning
+- Long-term history and completion analysis (lifetime totals and trail completion stay Free)
+- More private web storage
+- Country collections beyond the US, licensed local or national topo maps, and future premium route collections
+
 ## Pro, in one list
 
-Live track · unlimited sync (Free syncs up to 100 hikes and 100 routes) · photo backup and sync · the full web profile · trip report pages with photos · Generate a Hike · Compare routes · the Good today list · Horizons · the full Historical Hikes collection · Pilgrimages · licensed maps.
+Live track · unlimited sync (Free syncs up to 100 hikes and 100 routes) · photo backup and sync (10 GB) · the full web account · trip report pages with photos · unlimited Generate a Hike (Free: 3 a month) · Compare 3 or 4 (Free: 2) · the whole Good today list and Refresh (Free: the 3 best) · Horizons · the full Historical Hikes collection · Pilgrimages · licensed maps.
 
-Built features that become Pro need a Pro check in the app with Play Billing (Session 27): Generate a Hike and the live track (already checked on the server). Compare routes, the Good today list and Horizons are built as Pro. "Haven't been", finger drawing and the trail page's Good today are Free (owner, Dec 12). The sync cap is enforced on the server and shown in the app.
+All of these are checked in the app (Generate a Hike, Compare, the Good today list and Horizons) or on the server (the live track, sync, photos and the web account). Play Billing (Session 27) only has to set Pro on the account. "Haven't been", finger drawing and the trail page's Good today are Free (owner, Dec 12). The sync cap is enforced on the server and shown in the app.
 
 ## Pro and Pro Plus (owner, Dec 9, 2026)
+
+There's no Pro Plus at this time (owner, Dec 12): only Outdoors exists, so only Pro is sold.
+
 
 - **Pro** unlocks Pro in one app (Outdoors, Offroad or MTB), on Android, iPhone and the web.
 - **Pro Plus** is one membership for all three apps. It arrives with the second app (Offroad or MTB); until then only Outdoors exists, so only Pro is sold.
@@ -143,15 +156,15 @@ Built features that become Pro need a Pro check in the app with Play Billing (Se
 - **Moving from Pro to Pro Plus:** inside the same app the store can switch plans and credit the unused time. If someone has Pro in one app and buys Pro Plus in another, the stores can't credit across apps, so the app should tell them to cancel the old Pro first (the server sees both).
 - **Web-only features** (web profile, trip report pages, photo backup) count as Pro in any app: they're shared by the account.
 
-## Prices (decided Dec 8, 2026; lifetime changed Dec 12)
+## Prices (owner's list, Dec 12, 2026)
 
 | Plan | Price | Notes |
 | --- | --- | --- |
-| Yearly | $39.99 | The main plan, with a 7-day free trial. Just above AllTrails Plus ($35.99) and below Gaia GPS Premium ($59.90). |
-| Monthly | $5.99 | About $72 a year, so yearly is the better buy; suits a single thru-hiking season. |
+| Yearly | $29.99 | The main plan, with a 7-day free trial. Below AllTrails Plus ($35.99) and Gaia GPS Premium ($59.90). |
+| Monthly | $3.99 | About $48 a year, so yearly is the better buy; suits a single thru-hiking season. |
 | Lifetime | Not sold | Owner, Dec 12: unlisted, a private grant for selected testers (set on the account by hand, `entitlements.pro_until = 'infinity'`). |
 
-These cover Ridgeline GPS: Outdoors. These are the Pro prices for one app. Pro Plus is priced when the second app launches (proposal to weigh then: about 1.75 times Pro, so $9.99 a month and $69.99 a year). Prices are compared against other hiking apps' late-2026 US prices; check the market again before release (Session 27).
+Earlier on Dec 12 the owner set $5.99 and $39.99, and on Dec 8 the same; the owner's tier list then gave $3.99 and $29.99. The website doesn't show prices until launch (owner, Dec 12). These cover Ridgeline GPS: Outdoors. These are the Pro prices for one app. Pro Plus is priced when the second app launches (proposal to weigh then: about 1.75 times Pro, so $9.99 a month and $69.99 a year). Prices are compared against other hiking apps' late-2026 US prices; check the market again before release (Session 27).
 
 ## Settled Dec 10, 2026 (owner)
 

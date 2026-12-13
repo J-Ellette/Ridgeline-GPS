@@ -120,8 +120,11 @@ object CompareRefs {
         refs.size in RouteComparison.MIN_ITEMS..RouteComparison.MAX_ITEMS && refs.all { it.kind == ItemKind.ROUTE || it.kind == ItemKind.TRAIL }
 }
 
+/** Free members compare this many side by side; 3 or 4 is Pro (owner, Dec 12). */
+const val COMPARE_FREE_ITEMS = 2
+
 /**
- * Compare routes (Session 23H, Pro): 2 to 4 saved routes or trails side by side. The figures saved with
+ * Compare routes (Session 23H): 2 to 4 saved routes or trails side by side; Free compares 2, Pro up to 4. The figures saved with
  * each show at once; the elevation (steepest grade and time), what's along them, the conditions summary and
  * the downloads are worked out on the phone after, one item at a time.
  */
@@ -228,8 +231,9 @@ private val ITEM_COLORS = listOf(Color(0xFFE65100), Color(0xFF1565C0), Color(0xF
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CompareScreen(onBack: () -> Unit, onOpen: (ItemRef) -> Unit, viewModel: CompareViewModel = hiltViewModel()) {
-    val items by viewModel.items.collectAsStateWithLifecycle()
+    val all by viewModel.items.collectAsStateWithLifecycle()
     val pro by viewModel.pro.collectAsStateWithLifecycle()
+    val items = if (pro) all else all.take(COMPARE_FREE_ITEMS)
     Scaffold(
         modifier = Modifier.testTag(COMPARE_SCREEN_TAG),
         topBar = {
@@ -239,10 +243,6 @@ fun CompareScreen(onBack: () -> Unit, onOpen: (ItemRef) -> Unit, viewModel: Comp
             )
         },
     ) { padding ->
-        if (!pro) {
-            ProOnlyCard(stringResource(R.string.compare_title), stringResource(R.string.compare_pro), Modifier.padding(padding).padding(Spacing.l))
-            return@Scaffold
-        }
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Spacing.xl)) {
             item {
                 Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -257,6 +257,9 @@ fun CompareScreen(onBack: () -> Unit, onOpen: (ItemRef) -> Unit, viewModel: Comp
                         }
                     }
                 }
+            }
+            if (all.size > items.size) {
+                item { ProOnlyCard(stringResource(R.string.compare_title), stringResource(R.string.compare_pro), Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) }
             }
             item { ProfilesChart(items, Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) }
             item { CompareTable(items, Modifier.padding(horizontal = Spacing.s).testTag(COMPARE_TABLE_TAG)) }

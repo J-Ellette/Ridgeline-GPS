@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -50,6 +51,7 @@ import com.jamesellette.trailmaster.core.model.UnitSystem
 import com.jamesellette.trailmaster.core.ui.theme.Spacing
 import com.jamesellette.trailmaster.core.ui.theme.TrailTheme
 import com.jamesellette.trailmaster.feature.map.LinesPreviewMap
+import com.jamesellette.trailmaster.feature.map.ProOnlyCard
 import com.jamesellette.trailmaster.feature.map.ProfileState
 import com.jamesellette.trailmaster.feature.map.RouteStatsSection
 import com.jamesellette.trailmaster.feature.map.label
@@ -61,6 +63,7 @@ const val LOOP_SLIDER_TAG = "generate:slider"
 const val LOOP_ANOTHER_TAG = "generate:another"
 const val LOOP_SAVE_TAG = "generate:save"
 const val LOOP_SUMMARY_TAG = "generate:summary"
+const val LOOP_LIMIT_TAG = "generate:limit"
 fun loopActivityTag(a: LoopActivity) = "generate:activity:${a.name}"
 
 /** Metres in a mile and a kilometre, for the slider's steps. */
@@ -120,6 +123,10 @@ fun GenerateHikeScreen(
             Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 if (state.noStart) {
                     Text(stringResource(R.string.generate_no_start), style = MaterialTheme.typography.bodyLarge)
+                    return@Column
+                }
+                if (state.limitReached && loop == null) {
+                    ProOnlyCard(stringResource(R.string.generate_title), stringResource(R.string.generate_limit_pro), Modifier.testTag(LOOP_LIMIT_TAG))
                     return@Column
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -191,6 +198,13 @@ fun GenerateHikeScreen(
                         Button(onClick = { viewModel.save(name) }, enabled = !state.busy, modifier = Modifier.testTag(LOOP_SAVE_TAG)) { Text(stringResource(R.string.generate_save)) }
                     }
                     Text(stringResource(R.string.generate_save_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    state.freeLeft?.let { left ->
+                        Text(
+                            pluralStringResource(R.plurals.generate_free_left, left, left, GenerateLimit.FREE_PER_MONTH),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     RouteStatsSection(
                         lengthMeters = loop.lengthMeters,
                         profile = state.profile,

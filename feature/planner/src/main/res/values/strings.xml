@@ -301,9 +301,14 @@
     <string name="story_report_footer">Recorded with Ridgeline GPS: Outdoors · ridgelinegps.com</string>
     <!-- Session 23H: Compare routes (Pro). -->
     <string name="plan_compare">Compare</string>
+    <string name="generate_limit_pro">You\'ve used this month\'s free loops. Generate as many as you like with Pro, or come back next month. Saved loops stay in the Plan tab.</string>
+    <plurals name="generate_free_left">
+        <item quantity="one">Free: %1$d of %2$d loops left this month. \"Try another\" and new lengths here don\'t count.</item>
+        <item quantity="other">Free: %1$d of %2$d loops left this month. \"Try another\" and new lengths here don\'t count.</item>
+    </plurals>
     <string name="compare_title">Compare routes</string>
     <string name="compare_back">Back</string>
-    <string name="compare_pro">Pick 2 to 4 routes or trails and see them side by side: distance, climb, steepest grade, time, scrambles, water and camps along the way, conditions and downloads, with their elevation on one chart.</string>
+    <string name="compare_pro">Showing the first 2. With Pro, compare up to 4 routes or trails side by side in one table, with their elevation on one chart.</string>
     <string name="compare_profiles">Elevation</string>
     <string name="compare_profiles_description">Elevation profiles of the routes on one chart, from %1$s to %2$s.</string>
     <string name="compare_profiles_note">Each line one way from its start, on the same scales. Trails that aren\'t loops are walked there and back in the table.</string>
