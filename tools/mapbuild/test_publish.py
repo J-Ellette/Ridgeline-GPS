@@ -1,9 +1,13 @@
 """python -m unittest tools/mapbuild/test_publish.py"""
+import contextlib
 import gzip
 import hashlib
+import io
 import json
 import sys
+import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,6 +32,78 @@ class JourneysTest(unittest.TestCase):
         self.assertIsNone(publish.journeys_problem(new, dict(new)))
         self.assertIn("other contents", publish.journeys_problem(new, {"revision": 3, "sha256": "y"}))
         self.assertIn("already published", publish.journeys_problem(new, {"revision": 4, "sha256": "y"}))
+
+
+class NoSuchKey(Exception):
+    pass
+
+
+class FakeR2:
+    """Just enough of boto3's S3 client for sync_cache, kept in memory."""
+
+    exceptions = type("Exceptions", (), {"NoSuchKey": NoSuchKey})
+
+    def __init__(self):
+        self.store, self.uploads = {}, 0
+
+    def get_paginator(self, _name):
+        store = self.store
+
+        class Pages:
+            def paginate(self, Bucket, Prefix):  # noqa: N803 - boto3's names
+                return [{"Contents": [{"Key": k, "Size": len(v)} for k, v in store.items() if k.startswith(Prefix)]}]
+        return Pages()
+
+    def upload_file(self, filename, _bucket, key, **_):
+        self.store[key] = Path(filename).read_bytes()
+        self.uploads += 1
+
+    def download_file(self, _bucket, key, filename):
+        Path(filename).write_bytes(self.store[key])
+
+    def put_object(self, Bucket, Key, Body, **_):  # noqa: N803
+        self.store[Key] = Body
+
+    def get_object(self, Bucket, Key):  # noqa: N803
+        if Key not in self.store:
+            raise NoSuchKey(Key)
+        return {"Body": io.BytesIO(self.store[Key])}
+
+
+class CacheTest(unittest.TestCase):
+    def sync(self, r2, here, push):
+        with mock.patch.object(publish, "settings", lambda: {"R2_BUCKET": "b"}), \
+                mock.patch.object(publish, "client", lambda _s: r2), mock.patch.object(publish, "HERE", here), \
+                contextlib.redirect_stdout(io.StringIO()):
+            publish.sync_cache(push=push)
+
+    def test_a_fresh_machine_gets_back_what_was_saved(self):
+        r2 = FakeR2()
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            a, b = Path(a), Path(b)
+            tiles = {"100/5.png": b"five", "101/6.png": b"six", "300/7.png": b"seven", "300/8.png": b""}  # "" is sea
+            for name, data in tiles.items():
+                (a / publish.DEM_DIR / name).parent.mkdir(parents=True, exist_ok=True)
+                (a / publish.DEM_DIR / name).write_bytes(data)
+            padus = a / publish.CACHE_FILES[0][0]
+            padus.mkdir(parents=True)
+            (padus / "CO.json").write_text("[]")
+
+            self.sync(r2, a, push=True)
+            self.assertIn("build-cache/padus/v2/CO.json", r2.store)
+            self.assertEqual({"1": 2, "4": 2}, json.loads(r2.store["build-cache/dem13/index.json"]), "64 columns a bundle")
+            before = r2.uploads
+            self.sync(r2, a, push=True)
+            self.assertEqual(before, r2.uploads, "nothing new, nothing sent")
+
+            self.sync(r2, b, push=False)
+            for name, data in tiles.items():
+                self.assertEqual(data, (b / publish.DEM_DIR / name).read_bytes())
+            self.assertEqual("[]", (b / publish.CACHE_FILES[0][0] / "CO.json").read_text())
+
+            (a / publish.DEM_DIR / "101/9.png").write_bytes(b"nine")
+            self.sync(r2, a, push=True)
+            self.assertEqual(before + 1, r2.uploads, "only the bundle that gained a tile")
 
 
 if __name__ == "__main__":

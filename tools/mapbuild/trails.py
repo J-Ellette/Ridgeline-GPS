@@ -783,6 +783,42 @@ class Projected:
         return shapely.points(x, y)
 
 
+def usgs_trails(state_name: str) -> Path:
+    """
+    A state's USGS National Digital Trails segments, trimmed from the USGS transportation package to
+    the columns used here: work/trails/ntd/trails-<year>/<State>.parquet (wkb, pets_desc, name, nst).
+    The package is mostly roads (Colorado's: 894 MB, its trails 52 MB), so only the trimmed file is
+    kept in the monthly job's cache; a new year's folder downloads the packages again, once a year.
+    """
+    import duckdb
+
+    safe = state_name.replace(" ", "_")
+    out = WORK / "ntd" / f"trails-{datetime.date.today().year}" / f"{safe}.parquet"
+    if out.exists():
+        return out
+    gpkg = WORK / "ntd" / f"TRAN_{safe}_State_GPKG.gpkg"
+    downloaded = not gpkg.exists()
+    if downloaded:
+        z = WORK / "ntd" / f"TRAN_{safe}_State_GPKG.zip"
+        download(NTD_URL.format(name=safe), z)
+        with zipfile.ZipFile(z) as zf:
+            zf.extract(gpkg.name, gpkg.parent)
+        z.unlink()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    part = out.with_suffix(".part")
+    con = duckdb.connect()
+    con.execute("LOAD spatial")
+    con.execute(f"""
+        COPY (SELECT ST_AsWKB(ST_Force2D(SHAPE)) AS wkb, pets_desc, name, nationaltraildesignation AS nst
+              FROM ST_Read('{gpkg.as_posix()}', layer='Trans_TrailSegment'))
+        TO '{part.as_posix()}' (FORMAT parquet, COMPRESSION zstd)""")
+    con.close()
+    part.replace(out)
+    if downloaded:
+        gpkg.unlink()  # only one this run fetched: a package already here is left alone
+    return out
+
+
 class AgencyTrails:
     """
     A state's USGS National Digital Trails segments (agency trail data: USFS, NPS, BLM, FWS, state and
@@ -794,19 +830,8 @@ class AgencyTrails:
         import duckdb
         import shapely
 
-        safe = state_name.replace(" ", "_")
-        gpkg = WORK / "ntd" / f"TRAN_{safe}_State_GPKG.gpkg"
-        if not gpkg.exists():
-            z = WORK / "ntd" / f"TRAN_{safe}_State_GPKG.zip"
-            download(NTD_URL.format(name=safe), z)
-            with zipfile.ZipFile(z) as zf:
-                zf.extract(gpkg.name, gpkg.parent)
-            z.unlink()
         con = duckdb.connect()
-        con.execute("LOAD spatial")
-        rows = con.execute(f"""
-            SELECT ST_AsWKB(ST_Force2D(SHAPE)), pets_desc, name
-            FROM ST_Read('{gpkg.as_posix()}', layer='Trans_TrailSegment')""").fetchall()
+        rows = con.execute(f"SELECT wkb, pets_desc, name FROM '{usgs_trails(state_name).as_posix()}'").fetchall()
         self.proj = proj
         self.pets = [r[1] for r in rows]
         self.names = [(r[2] or "").strip() for r in rows]
@@ -1220,6 +1245,8 @@ def main():
     parser.add_argument("--no-wildlife", action="store_true", help="leave out the species seen near each trail")
     parser.add_argument("--no-pois", action="store_true", help="leave out the hiker POIs (water, campsites, ...)")
     parser.add_argument("--snapshot", help="GBIF snapshot date for wildlife (default: the latest)")
+    parser.add_argument("--usgs-only", action="store_true",
+                        help="only trim the states' USGS trail layers (to fill the build cache), nothing else")
     args = parser.parse_args()
     codes = STATES if args.all else [c.upper() for c in args.states]
     if not codes:
@@ -1227,6 +1254,11 @@ def main():
     unknown = [c for c in codes if c not in STATES]
     if unknown:
         parser.error(f"unknown state codes: {unknown}")
+    if args.usgs_only:
+        states = state_names()
+        for c in codes:
+            log(f"{c}: {usgs_trails(states[c][0])}")
+        return
 
     store = extract(Path(args.pbf))
     poi_source = None

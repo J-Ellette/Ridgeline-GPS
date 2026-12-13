@@ -239,8 +239,26 @@ and older apps go on reading theirs. Not part of the monthly rebuild.
 [monthly.sh](monthly.sh) rebuilds and publishes everything: the US Outdoors map (`<YYYY-MM>`), then
 every state's trail file (`<YYYY-MM-DD>`) with the latest GBIF snapshot, then deletes superseded
 versions on R2, keeping the previous one (`publish.py --prune`). States that fail keep last month's
-file, because the live manifest is fetched first. Slow lookups (PAD-US parcels, English names) are kept
-between runs under `build-cache/` on R2 (`publish.py cache --pull/--push`; public data only).
+file, because the live manifest is fetched first.
+
+**Build cache.** A fresh machine would otherwise download about 50 GB each run, so these are kept on R2
+under `build-cache/` (public data only; `publish.py cache --pull`, then `--push` every 30 minutes while
+the trail files build and once after, so a run that's cut off still saves what it fetched):
+
+- PAD-US parcels per state (`work/trails/padus/v2/`, about 210 MB)
+- the USGS trail layers (`work/trails/ntd/trails-<year>/<State>.parquet`, about 1 GB): trimmed from the
+  USGS state transportation packages (37 GB, mostly roads) by `trails.usgs_trails`; a new year's folder
+  fetches the packages again, so they're refreshed once a year
+- elevation tiles (`work/trails/dem/13/`, about 100,000 tiles, 11 GB), bundled into one tar per 64 columns
+  with an index of tile counts, so only bundles that gained tiles are sent again
+- English species names (`work/wildlife/common-names.json`)
+
+To fill the cache from a computer that already has them (needs the R2 keys there, as for publishing):
+
+```sh
+python tools/mapbuild/trails.py --all --usgs-only   # trims the USGS packages already downloaded
+python tools/mapbuild/publish.py cache --push       # uploads whatever R2 doesn't have yet
+```
 
 [.github/workflows/monthly-maps.yml](../../.github/workflows/monthly-maps.yml) runs it on the 3rd of each
 month (or by hand, optionally trails only). It creates a Hetzner Cloud machine (default `cpx51` in

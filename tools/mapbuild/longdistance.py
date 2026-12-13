@@ -166,13 +166,9 @@ class NationalScenicTrail:
         con.execute("LOAD spatial")
         geoms = []
         for code in states:
-            safe = names[code][0].replace(" ", "_")
-            gpkg = T.WORK / "ntd" / f"TRAN_{safe}_State_GPKG.gpkg"
-            if not gpkg.exists():
-                T.AgencyTrails(names[code][0], self.proj)  # downloads it
+            path = T.usgs_trails(names[code][0])
             rows = con.execute(f"""
-                SELECT ST_AsWKB(ST_Force2D(SHAPE)) FROM ST_Read('{gpkg.as_posix()}', layer='Trans_TrailSegment')
-                WHERE nationaltraildesignation LIKE 'NST - {designation}%'""").fetchall()
+                SELECT wkb FROM '{path.as_posix()}' WHERE nst LIKE 'NST - {designation}%'""").fetchall()
             geoms += [shapely.from_wkb(bytes(r[0])) for r in rows]
         self.count = len(geoms)
         self.tree = shapely.STRtree(self.proj.geoms(np.array(geoms))) if geoms else None

@@ -220,31 +220,102 @@ def prune(r2, bucket: str, product: str, current: set[str], region: str = "") ->
             r2.delete_object(Bucket=bucket, Key=k)
 
 
-CACHE = {  # local path -> R2 key: slow lookups worth keeping between monthly runs (public data)
-    "work/trails/padus": "build-cache/padus",
-    "work/wildlife/common-names.json": "build-cache/common-names.json",
-}
+# Slow lookups worth keeping between monthly runs (all public data), so a fresh build machine doesn't
+# fetch them again: local folder -> R2 prefix, and the files in it. Each file is uploaded once and
+# downloaded when it's missing here or a different size.
+CACHE_FILES = [
+    ("work/trails/padus/v2", "build-cache/padus/v2", "*.json"),  # PAD-US parcels per state
+    (f"work/trails/ntd/trails-{datetime.date.today().year}", f"build-cache/ntd/trails-{datetime.date.today().year}",
+     "*.parquet"),  # USGS trail layers, trimmed from the 37 GB of state packages (trails.usgs_trails)
+    ("work/wildlife", "build-cache/wildlife", "common-names.json"),
+]
+# Elevation tiles (about 100,000 for the US, 11 GB): bundled into one tar per 64 columns of tiles, with an
+# index of how many tiles each bundle holds, so only bundles that gained tiles are sent again.
+DEM_DIR, DEM_PREFIX, DEM_GROUP = "work/trails/dem/13", "build-cache/dem13", 64
+
+
+def _remote(r2, bucket: str, prefix: str) -> dict[str, int]:
+    return {o["Key"]: o["Size"] for page in r2.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix + "/")
+            for o in page.get("Contents", [])}
+
+
+def _dem_groups(root: Path) -> dict[str, list[Path]]:
+    groups: dict[str, list[Path]] = {}
+    if root.is_dir():
+        for column in root.iterdir():
+            if column.is_dir() and column.name.isdigit():
+                tiles = [t for t in column.glob("*.png")]
+                if tiles:
+                    groups.setdefault(str(int(column.name) // DEM_GROUP), []).extend(tiles)
+    return groups
 
 
 def sync_cache(push: bool) -> None:
+    import concurrent.futures as cf
+    import tarfile
+    import tempfile
     s = settings()
-    r2 = client(s)
-    for local, key in CACHE.items():
-        path = HERE / local
+    r2, bucket = client(s), s["R2_BUCKET"]
+
+    for local, prefix, pattern in CACHE_FILES:
+        folder = HERE / local
+        remote = _remote(r2, bucket, prefix)
         if push:
-            files = sorted(path.glob("*.json")) if path.is_dir() else [path] if path.exists() else []
+            files = [f for f in sorted(folder.glob(pattern)) if remote.get(f"{prefix}/{f.name}") != f.stat().st_size]
             for f in files:
-                r2.upload_file(str(f), s["R2_BUCKET"], f"{key}/{f.name}" if path.is_dir() else key,
-                               ExtraArgs={"ContentType": "application/json"})
-            print(f"Saved {len(files)} file(s) from {local}")
+                r2.upload_file(str(f), bucket, f"{prefix}/{f.name}")
+            print(f"Saved {len(files)} new file(s) from {local}")
         else:
-            objects = [o["Key"] for page in r2.get_paginator("list_objects_v2").paginate(Bucket=s["R2_BUCKET"], Prefix=key)
-                       for o in page.get("Contents", [])]
-            for k in objects:
-                dest = HERE / local / Path(k).name if k != key else path
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                r2.download_file(s["R2_BUCKET"], k, str(dest))
-            print(f"Restored {len(objects)} file(s) to {local}")
+            got = 0
+            for key, size in remote.items():
+                dest = folder / key.rsplit("/", 1)[1]
+                if not dest.exists() or dest.stat().st_size != size:
+                    folder.mkdir(parents=True, exist_ok=True)
+                    r2.download_file(bucket, key, str(dest.with_suffix(".part")))
+                    dest.with_suffix(".part").replace(dest)
+                    got += 1
+            print(f"Restored {got} file(s) to {local} ({len(remote)} in the cache)")
+
+    root = HERE / DEM_DIR
+    index_key = f"{DEM_PREFIX}/index.json"
+    try:
+        index = json.loads(r2.get_object(Bucket=bucket, Key=index_key)["Body"].read())
+    except r2.exceptions.NoSuchKey:
+        index = {}
+    groups = _dem_groups(root)
+    if push:
+        todo = [g for g, tiles in groups.items() if len(tiles) > index.get(g, 0)]
+
+        def send(g):
+            with tempfile.TemporaryDirectory() as tmp:
+                tar = Path(tmp) / f"{g}.tar"
+                with tarfile.open(tar, "w") as tf:
+                    for t in groups[g]:
+                        tf.add(t, arcname=t.relative_to(root).as_posix())
+                r2.upload_file(str(tar), bucket, f"{DEM_PREFIX}/{g}.tar")
+            return g
+
+        with cf.ThreadPoolExecutor(4) as pool:
+            for g in pool.map(send, todo):
+                index[g] = len(groups[g])
+        if todo:
+            r2.put_object(Bucket=bucket, Key=index_key, Body=json.dumps(index).encode(), ContentType="application/json")
+        print(f"Saved {len(todo)} elevation bundle(s) ({sum(len(groups[g]) for g in todo)} tiles)")
+    else:
+        todo = [g for g, count in index.items() if len(groups.get(g, [])) < count]
+
+        def fetch(g):
+            with tempfile.TemporaryDirectory() as tmp:
+                tar = Path(tmp) / f"{g}.tar"
+                r2.download_file(bucket, f"{DEM_PREFIX}/{g}.tar", str(tar))
+                with tarfile.open(tar) as tf:
+                    tf.extractall(root, filter="data")
+            return g
+
+        root.mkdir(parents=True, exist_ok=True)
+        with cf.ThreadPoolExecutor(4) as pool:
+            list(pool.map(fetch, todo))
+        print(f"Restored {len(todo)} elevation bundle(s) ({sum(index[g] for g in todo)} tiles)")
 
 
 def main() -> None:

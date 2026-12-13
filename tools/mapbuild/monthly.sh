@@ -42,11 +42,18 @@ else
 fi
 
 log "Building trail files ($VERSION)"
+# Saves the build caches (USGS trails, PAD-US, elevation) every 30 minutes while the trail files build,
+# so a run that's cut off still leaves the next one less to download.
+( while sleep 1800; do $PY "$MAPBUILD/publish.py" cache --push 2>&1 | sed 's/^/  cache: /' || true; done ) &
+saver=$!
 trails_status=0
 $PY -u "$MAPBUILD/trails.py" --all --version "$VERSION" || trails_status=$?
 # trails.py exits 1 if some states failed; the others are still in the manifest.
 log "Building the long-distance routes ($VERSION)"
 $PY -u "$MAPBUILD/longdistance.py" --version "$VERSION" || trails_status=$?
+kill "$saver" 2>/dev/null || true
+log "Saving the build caches"
+$PY "$MAPBUILD/publish.py" cache --push || log "Couldn't save the build caches (the next run downloads them again)"
 # Some states failing is normal (they keep last month's file); none built means something is broken:
 # stop before publishing, so the run fails instead of re-publishing last month's files as a success.
 built=$(ls "$MAPBUILD/work/trails/out/$VERSION/"*.ndjson.gz 2>/dev/null | grep -vc long-distance || true)
@@ -65,7 +72,6 @@ log "Publishing trail files"
 $PY "$MAPBUILD/publish.py" trails --product trails --prune
 log "Publishing routing data"
 $PY "$MAPBUILD/publish.py" routing --product routing --prune
-$PY "$MAPBUILD/publish.py" cache --push
 
 if [ "$trails_status" != "0" ]; then
   log "Done, but some states failed (they keep last month's files): see 'Failed:' above"
