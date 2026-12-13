@@ -85,8 +85,9 @@ data class LongDistanceRoute(
  * A route's trail miles, the numbers guidebooks and water reports use (Session 17C), from anchors of
  * (metres along our line, mile). Between anchors they're interpolated; with only the two ends, they're
  * our line stretched to the published length, so [approximate] is true and the app shows "≈ mile".
+ * [credit] is the landmark miles' source, shown wherever the miles are (the PCT's are the PCTA's, CC BY 4.0).
  */
-data class TrailMiles(val anchors: List<Pair<Double, Double>>, val approximate: Boolean) {
+data class TrailMiles(val anchors: List<Pair<Double, Double>>, val approximate: Boolean, val credit: String? = null) {
     /** The trail mile [meters] along the route (in its own direction, gaps not counted). */
     fun mileAt(meters: Double): Double = interpolate(anchors, meters)
 

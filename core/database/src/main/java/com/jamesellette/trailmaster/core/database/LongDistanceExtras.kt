@@ -26,7 +26,7 @@ object LongDistanceExtras {
         val m = root(json)?.optJSONObject("miles") ?: return null
         val a = m.getJSONArray("anchors")
         val anchors = (0 until a.length()).map { i -> a.getJSONArray(i).let { it.getDouble(0) to it.getDouble(1) } }.sortedBy { it.first }
-        if (anchors.size < 2) null else TrailMiles(anchors, m.optBoolean("approximate", true))
+        if (anchors.size < 2) null else TrailMiles(anchors, m.optBoolean("approximate", true), m.optString("credit").takeIf { it.isNotBlank() })
     }.getOrNull()
 
     fun alternates(json: String?): List<RouteAlternate> = runCatching {

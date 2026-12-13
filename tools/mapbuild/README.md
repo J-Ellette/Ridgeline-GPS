@@ -186,6 +186,11 @@ python tools/mapbuild/publish.py trails --product trails    # uploads it with th
   measures them), its line, and an elevation profile every 100 m, so a whole route's profile works
   offline. Gaps between sections are recorded, not bridged.
 - **Checked** against USGS National Digital Trails segments designated as the National Scenic Trail.
+- **Trail miles:** the PCT's are calibrated to the Pacific Crest Trail Association's miles (CC BY 4.0, credit in the
+  file and on the route page): `landmarks/pct-miles.json` has a landmark every mile, made from the PCTA's
+  full centerline GPX by [pct_miles.py](pct_miles.py) (`python tools/mapbuild/pct_miles.py <Full_PCT.gpx>`;
+  run it again when the PCTA publishes a new one each January). Other routes have no landmark miles yet, so
+  their miles are marked approximate and the app hides them. Tests: `python -m unittest tools/mapbuild/test_longdistance.py`.
 - **File:** `trails/<version>/long-distance.ndjson.gz` (a header, then one route per line), listed as
   `long_distance` in `trails/manifest.json`. About 1.2 MB.
 

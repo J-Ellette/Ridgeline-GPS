@@ -231,7 +231,7 @@ private fun RoutePage(
                         )
                     }
                 }
-                if (miles != null) GoToMile(approximate = miles.approximate, onGo = ::goToMile)
+                if (miles != null) GoToMile(approximate = miles.approximate, credit = miles.credit, onGo = ::goToMile)
             }
         }
         item {
@@ -420,10 +420,11 @@ private const val ALTERNATE_COLOR = "#7B1FA2"
 private const val SHOWN_ALTERNATE_COLOR = "#FF6D00"
 private const val TOWN_COLOR = "#1565C0"
 const val GO_TO_MILE_TAG = "route:go-to-mile"
+const val MILES_CREDIT_TAG = "route:miles-credit"
 
 /** "Go to mile": a trail mile from a guidebook or water report, shown on the map. */
 @Composable
-private fun GoToMile(approximate: Boolean, onGo: (Double) -> Unit) {
+private fun GoToMile(approximate: Boolean, credit: String?, onGo: (Double) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         OutlinedTextField(
@@ -439,6 +440,8 @@ private fun GoToMile(approximate: Boolean, onGo: (Double) -> Unit) {
     if (approximate) {
         Text(stringResource(R.string.route_miles_approx), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    // The landmark miles' source, which their licence asks us to credit (the PCTA's, CC BY 4.0).
+    credit?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag(MILES_CREDIT_TAG)) }
 }
 
 /** A resupply town: its trail mile, how far off trail, and the services there. */

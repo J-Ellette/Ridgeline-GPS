@@ -17,9 +17,10 @@ recorded rather than bridged.
 
 Session 17C adds, as extra fields that older apps ignore (so the format stays 1):
 
-- "miles": trail-mile anchors [[metres along our line, official mile], ...]. With no openly licensed
-  landmark miles to calibrate to yet, they stretch our line evenly to the route's published length, so
-  the app labels them approximate ("≈ mile 702"). Landmark anchors can be added to LANDMARK_MILES later.
+- "miles": trail-mile anchors [[metres along our line, official mile], ...], with "approximate" and the
+  miles' "credit". The PCT's come from the PCTA's centerline (landmarks/pct-miles.json, made by pct_miles.py,
+  CC BY 4.0): each landmark mile is placed at its nearest point on our line. Routes with no landmark miles
+  stretch our line evenly to the published length, are marked approximate, and the app hides them.
 - "alternates": OSM's alternate routes for the route (the CDT's, tagged CDT-ALT or named "... Alternate"),
   each with its line and where its ends meet the main route.
 - "towns": resupply towns (OSM place=town/village) within TOWN_RADIUS_M of the route that have a post office,
@@ -62,9 +63,12 @@ SERVICES = ("POST_OFFICE", "GROCERY", "CONVENIENCE_STORE", "LODGING", "BUS_STOP"
 # as measured by the CDTC, JMT 211 mi, Long Trail 272 mi), used to stretch our line to official-looking miles.
 OFFICIAL_MILES = {"at": 2197.4, "pct": 2653.0, "cdt": 3028.0, "jmt": 211.0, "lt": 272.0}
 
-# Landmark miles to calibrate to, per route: (name, lon, lat, mile). Empty until an openly licensed
-# source is found (see the build sheet, Session 17C).
+# Landmark miles to calibrate to, per route: (name, lon, lat, mile), typed in by hand (facts from a guidebook).
 LANDMARK_MILES: dict[str, list[tuple[str, float, float, float]]] = {}
+# Landmark files, per route: {"points": [[lon, lat, mile], ...], "credit": ...} (see pct_miles.py).
+LANDMARK_FILES = {"pct": T.HERE / "landmarks" / "pct-miles.json"}
+LANDMARK_OFF_M = 300.0     # a landmark further than this from our line is where the routes differ: skipped
+LANDMARK_STEP_M = 50.0     # our line is measured this finely to place landmarks
 FILE_NAME = "long-distance.ndjson.gz"
 FORMAT = "ridgeline-long-distance"
 FORMAT_VERSION = 1
@@ -247,7 +251,7 @@ def build_route(spec: dict, db: sqlite3.Connection, dem: "T.Dem", names: dict) -
         "sections": out_sections,
     }
     route_line, along = walk_line(lines)
-    rec["miles"] = mile_anchors(spec, route_line, along, total)
+    rec["miles"] = mile_anchors(spec, lines, total)
     rec["alternates"] = alternates(spec, db, route_line, along)
     rec["towns"] = towns(route_line, along)
     T.log(f"{spec['id']}: {len(rec['alternates'])} alternates, {len(rec['towns'])} resupply towns")
@@ -279,17 +283,70 @@ def nearest_along(route: np.ndarray, along: np.ndarray, lon: float, lat: float) 
     return float(along[i]), float(d[i])
 
 
-def mile_anchors(spec: dict, route: np.ndarray, along: np.ndarray, total_m: float) -> dict:
+def landmarks(route_id: str) -> tuple[list[tuple[float, float, float]], str | None]:
+    """A route's landmark miles as (lon, lat, mile), and the credit they need."""
+    points = [(lon, lat, mile) for _, lon, lat, mile in LANDMARK_MILES.get(route_id, [])]
+    credit = None
+    path = LANDMARK_FILES.get(route_id)
+    if path is not None and path.exists():
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        points += [(float(lon), float(lat), float(mile)) for lon, lat, mile in doc["points"]]
+        credit = doc.get("credit")
+    return sorted(points, key=lambda p: p[2]), credit
+
+
+def increasing(pairs: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """The longest run of (metres, mile) pairs, in mile order, whose metres also only go up: drops landmarks
+    that landed on the wrong part of our line (where it passes close to itself)."""
+    import bisect
+    tails: list[float] = []
+    tail_idx: list[int] = []
+    prev = [-1] * len(pairs)
+    for i, (m, _) in enumerate(pairs):
+        k = bisect.bisect_left(tails, m)
+        if k == len(tails):
+            tails.append(m)
+            tail_idx.append(i)
+        else:
+            tails[k] = m
+            tail_idx[k] = i
+        prev[i] = tail_idx[k - 1] if k > 0 else -1
+    out, i = [], tail_idx[-1] if tail_idx else -1
+    while i >= 0:
+        out.append(pairs[i])
+        i = prev[i]
+    return out[::-1]
+
+
+def place(fine: np.ndarray, fine_along: np.ndarray, points: list[tuple[float, float, float]]) -> tuple[list[tuple[float, float]], int]:
+    """Each landmark at its nearest point on our line, as (metres along, mile); and how many were too far off."""
+    placed, far = [], 0
+    for lon, lat, mile in points:
+        at, off = nearest_along(fine, fine_along, lon, lat)
+        if off <= LANDMARK_OFF_M:
+            placed.append((at, mile))
+        else:
+            far += 1
+    return placed, far
+
+
+def mile_anchors(spec: dict, lines: list[np.ndarray], total_m: float) -> dict:
     official = OFFICIAL_MILES.get(spec["id"])
-    anchors = [[0.0, 0.0]]
-    for name, lon, lat, mile in LANDMARK_MILES.get(spec["id"], []):
-        at, off = nearest_along(route, along, lon, lat)
-        if off < 1_000:
-            anchors.append([round(at, 1), mile])
-    if official:
-        anchors.append([round(total_m, 1), official])
-    anchors.sort()
-    return {"anchors": anchors, "approximate": len(anchors) <= 2, "official_length_mi": official}
+    points, credit = landmarks(spec["id"])
+    anchors: list[list[float]] = []
+    if points:
+        fine, fine_along = walk_line(lines, LANDMARK_STEP_M)
+        placed, far = place(fine, fine_along, points)
+        kept = increasing(placed)
+        T.log(f"{spec['id']}: {len(kept)} of {len(points)} landmark miles placed "
+              f"({far} over {LANDMARK_OFF_M:.0f} m from our line, {len(placed) - len(kept)} out of order)")
+        anchors = [[round(m, 1), round(mile, 2)] for m, mile in kept]
+    calibrated = len(anchors) >= 2
+    if not calibrated:
+        # Stretch our line evenly to the published length.
+        anchors = [[0.0, 0.0]] + ([[round(total_m, 1), official]] if official else [])
+    return {"anchors": anchors, "approximate": not calibrated, "official_length_mi": official,
+            **({"credit": credit} if calibrated and credit else {})}
 
 
 def alternates(spec: dict, db: sqlite3.Connection, route: np.ndarray, along: np.ndarray) -> list[dict]:
