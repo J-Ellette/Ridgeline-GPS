@@ -60,7 +60,9 @@ POWER = 2.5
 
 # Sky light (weighted radiance, nW/cm²/sr) where each band ends: very dark below the first, city from the last.
 BANDS = ("very dark", "dark", "rural", "suburban", "city")
-THRESHOLDS = (0.5, 1.5, 5.0, 15.0)
+# Dec 13, first run (2025): dark parks 0.00-0.06, Boulder 20.8, Tulsa's Turkey Mountain 19.8, Colorado Springs 55,
+# Denver 94, Manhattan 103; city moved from 15 to 40 so Boulder reads suburban.
+THRESHOLDS = (0.5, 1.5, 5.0, 40.0)
 
 # Places to check the bands by (printed with each build).
 CHECKS = {
@@ -73,6 +75,15 @@ CHECKS = {
     "Big Bend NP, TX": (29.25, -103.25),
     "Cherry Springs SP, PA": (41.66, -77.82),
     "Turkey Mountain, Tulsa, OK": (36.07, -96.00),
+    "Rocky Mountain NP, Bear Lake, CO": (40.31, -105.65),
+    "Estes Park, CO": (40.377, -105.52),
+    "Gunnison, CO": (38.545, -106.925),
+    "Fort Collins, CO": (40.585, -105.08),
+    "Littleton, CO": (39.61, -105.02),
+    "Joshua Tree NP, CA": (33.98, -116.05),
+    "Shenandoah NP, Big Meadows, VA": (38.52, -78.44),
+    "Iowa farmland, near Jefferson": (42.0, -94.5),
+    "Ohio farmland, near Bucyrus": (40.8, -83.0),
     "Manhattan, NY": (40.75, -73.99),
 }
 
@@ -273,6 +284,10 @@ def main() -> int:
     counts = [int((bands == b).sum()) for b in range(len(BANDS))]
     total = max(sum(counts), 1)
     log(f"{manifest['bytes'] / 1e6:.1f} MB; " + ", ".join(f"{n} {100 * c / total:.0f}%" for n, c in zip(BANDS, counts)))
+    land = sky[bands != NO_DATA]
+    if land.size:
+        qs = (10, 25, 50, 75, 90, 95, 99)
+        log("sky light percentiles: " + ", ".join(f"{q}% {v:.2f}" for q, v in zip(qs, np.percentile(land, qs))))
     for place, (lat, lon) in CHECKS.items():
         b = at(bands, lat, lon)
         log(f"  {place}: sky light {at(sky, lat, lon):.2f} -> {BANDS[b] if b is not None and b < len(BANDS) else 'no data'}")
