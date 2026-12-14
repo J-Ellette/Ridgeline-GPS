@@ -572,6 +572,14 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Silverado opens as a place story; the bunkhouse and the sea fogs are listed without points.
 - [ ] Whitney's guide passages read cleanly though they come from an OCR scan.
 
+### H05: Pacific Northwest
+
+- [ ] Under Pacific Northwest, 2 new Pro journeys: The Canoe and the Saddle: over Naches Pass to The Dalles, and The First Ascent of Mount Rainier.
+- [ ] Winthrop's line runs by water from Port Townsend through the Tacoma Narrows to Nisqually, then overland over Naches Pass, by Wenas and the Ahtanum mission to The Dalles; its four sections can be picked.
+- [ ] Winthrop's unplaced stops (the beach supper, the Klickitat camp, Montgomery's, the road-makers, Sowee's prairie, McClellan's camp, the storm night) are listed without points, in order.
+- [ ] The Rainier journey runs from the Tatoosh to the camp above Sluiskin Falls, then past Camp Muir and Gibraltar to Point Success and the crater; its walk-it-today route ends at the Stevens-Van Trump monument.
+- [ ] Winthrop's passages read cleanly though they come from an OCR scan.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

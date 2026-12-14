@@ -3179,20 +3179,29 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H05: Pacific Northwest
 
-- [ ] **Map:**
+- [x] **Map:**
   - Winthrop's *The Canoe and the Saddle* (1853, Puget Sound over Naches Pass to The Dalles)
   - Williams's *The Mountain That Was God* (the historic Rainier ascents, such as Stevens and Van Trump in 1870) and *The Guardians of the Columbia* (Hood, Adams and St. Helens)
   - Lyman's *The Columbia River* (only where it describes dated travel)
   - *The Journal of John Work* (Hudson's Bay Company brigades of the 1820s and 1830s, from a pre-1931 edition, once one is confirmed)
-- [ ] **Built elsewhere, listed here too:**
+- [x] **Built elsewhere, listed here too:**
   - *The Oregon Trail* is built in H08.
   - *The Journals of Lewis and Clark* are built in H09, including their Columbia River section.
-- [ ] **Left out:**
+- [x] **Left out:**
   - *The Bridge of the Gods* (fiction)
   - *Myths and Legends of the Pacific Northwest* (the nations' stories, not journeys, and not ours to map)
   - Mazama and The Mountaineer, which go to H15
 
 **Done when:** Winthrop's crossing of Naches Pass and the 1870 Rainier ascent are on the map.
+
+*(Built Dec 14. **Mapped, 2 Pro journeys**, every passage checked against its text (Winthrop against the Internet Archive's scan of the 1863 fifth edition, as OCR), stops placed from named places (OpenStreetMap's Nominatim), tiers with reasons, and a walk-it-today route for each:*
+
+- *The Canoe and the Saddle: over Naches Pass to The Dalles (Winthrop, the last ten days of August 1853, ch. II–XIII): by Klallam canoe from Port Townsend down the Sound to Fort Nisqually, with Loolowcan through the forest past the road-makers and over Naches Pass, down the Naches to Wenas, alone to the Ahtanum mission, then with Ferdinand through a night of storm to cross the Columbia at sunset on August 31. Only the last two days are dated in the book; the others are counted back from them. Walk today: Government Meadow to Naches Pass.*
+- *The First Ascent of Mount Rainier (Stevens and Van Trump, August 1870, from Williams's "The Climbers"): over the Tatoosh with Sluiskin, the camp above Sluiskin Falls, past Gibraltar to Peak Success on August 17, and the night in the crater's steam cave. Walk today: the Skyline Trail from Paradise to the Stevens-Van Trump monument.*
+
+***Deferred:** Williams's The Guardians of the Columbia (on Gutenberg; its Hood, Adams and St. Helens ascents are retold, so each needs its dates and route checked); Lyman's The Columbia River (on Gutenberg; mostly history, its dated travel still to be found); The Journal of John Work (no pre-1931 edition confirmed yet). Stevens's own account, "The Ascent of Takhoma" (Atlantic Monthly, November 1876), is public domain but not on Gutenberg; a scan checked as OCR would give the approach from Yelm and Bear Prairie. Uncertain: where Winthrop's unplaced camps were (Montgomery's, the road-makers, Sowee's prairie, McClellan's camp) and which Tatoosh summit Stevens and Van Trump crossed.*
+
+***Owner:** review the 2 journeys in the app on a Pro account, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H06: Southwest, Grand Canyon and Desert Treks
 

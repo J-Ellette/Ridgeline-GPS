@@ -1,0 +1,173 @@
+{
+  "id": "stevens-van-trump-rainier",
+  "title": "The First Ascent of Mount Rainier",
+  "source": "williams-mountain-god",
+  "travelled": "August 1870; the summit on August 17",
+  "year": 1870,
+  "method": "on foot, with alpine staffs",
+  "categories": [
+    "PACIFIC_NORTHWEST"
+  ],
+  "summary": "Hazard Stevens, son of Washington's first governor, and Philemon Van Trump of Yelm hired Sluiskin, whom Williams calls a Klickitat chief, to guide them to the snow line. He took them the long way over the Tatoosh Range, and they camped by the waterfall they named Sluiskin Falls. Sluiskin begged them not to go on and sang a dirge for them. They climbed past Gibraltar, reached the south peak at five in the afternoon and named it Peak Success, then crossed to the crater and spent the night in a steam cave under the ice, freezing on one side and scalded on the other.",
+  "context": "The mountain was Tahoma or Takhoma to the Puyallup, Nisqually, Yakama and Klickitat peoples, and sacred. August Kautz had nearly reached the top in 1857; this was the first ascent to the summit. John H. Williams retells it in 1910 from Stevens's own account in the Atlantic Monthly for November 1876, which he quotes.",
+  "stops": [
+    {
+      "id": "tatoosh",
+      "name": "Over the Tatoosh",
+      "date": "August 1870",
+      "lat": 46.7579,
+      "lon": -121.7326,
+      "placed": "Approximate: the crest of the Tatoosh Range; the book doesn't say which summit",
+      "chapter": "The Climbers",
+      "passage": "Sluiskin, an Indian celebrity whom they employed as a guide, led the young men the longest and hardest way, taking them over the Tatoosh mountains instead of directly up the Nisqually and Paradise canyons."
+    },
+    {
+      "id": "sluiskin-falls",
+      "name": "Sluiskin Falls",
+      "date": "August 1870",
+      "lat": 46.794,
+      "lon": -121.7159,
+      "placed": "The Stevens-Van Trump monument, above Sluiskin Falls, where they camped",
+      "chapter": "The Climbers",
+      "passage": "Descending from the Tatoosh, the explorers camped near a waterfall which they named Sluiskin Falls, in honor of their guide."
+    },
+    {
+      "id": "sluiskin-warning",
+      "name": "Sluiskin's warning",
+      "date": "August 1870",
+      "placed": "Not placed: the camp above the falls",
+      "chapter": "The Climbers",
+      "passage": "Avalanches and winds, he said, would sweep them from the peak, and even if they should reach the summit, the awful being dwelling there would surely punish their sacrilege."
+    },
+    {
+      "id": "gibraltar",
+      "name": "Gibraltar",
+      "date": "August 17, 1870",
+      "lat": 46.842,
+      "lon": -121.739,
+      "placed": "Approximate: Gibraltar Rock, above Camp Muir",
+      "chapter": "The Climbers",
+      "passage": "Stevens describes their ascent by the now familiar path, over Cowlitz Cleaver and past Gibraltar."
+    },
+    {
+      "id": "peak-success",
+      "name": "Peak Success",
+      "date": "August 17, 1870",
+      "lat": 46.8458,
+      "lon": -121.7672,
+      "placed": "Point Success, the south peak",
+      "chapter": "The Climbers",
+      "passage": "they turned west over the upper snow-fields, and thus first reached the southern peak, which they named \"Peak Success,\" to commemorate their victory."
+    },
+    {
+      "id": "three-cheers",
+      "name": "Three cheers",
+      "date": "August 17, 1870",
+      "placed": "Not placed: on Peak Success",
+      "chapter": "The Climbers",
+      "passage": "Sheltered behind a pinnacle of ice, we fastened our flags upon the Alpine staffs, and then, standing erect in the furious blast, waved them in triumph with three cheers."
+    },
+    {
+      "id": "crater",
+      "name": "Pluto's fires",
+      "date": "Evening of August 17, 1870",
+      "lat": 46.8527,
+      "lon": -121.759,
+      "placed": "Approximate: the summit crater, beside Columbia Crest",
+      "chapter": "The Climbers",
+      "passage": "Never was a discovery more welcome! Hastening forward, we both exclaimed, as we warmed our benumbed extremities over one of Pluto's fires, that here we would pass the night, secure against freezing to death, at least."
+    },
+    {
+      "id": "steam-cave",
+      "name": "A night in the steam cave",
+      "date": "Night of August 17, 1870",
+      "placed": "Not placed: a cave under the crater ice",
+      "chapter": "The Climbers",
+      "passage": "We passed a miserable night, freezing on one side and in a hot steam-sulphur bath on the other."
+    }
+  ],
+  "segments": [
+    {
+      "to": "sluiskin-falls",
+      "tier": "approximate",
+      "why": "Down off the Tatoosh and across the Paradise valley.",
+      "via": [
+        [
+          46.7861,
+          -121.7365
+        ]
+      ]
+    },
+    {
+      "to": "gibraltar",
+      "tier": "reconstructed",
+      "why": "Up the snowfields to the ridge now called Cowlitz Cleaver and along under Gibraltar, the old route by Camp Muir.",
+      "via": [
+        [
+          46.804,
+          -121.723
+        ],
+        [
+          46.82,
+          -121.73
+        ],
+        [
+          46.8354,
+          -121.7329
+        ]
+      ]
+    },
+    {
+      "to": "peak-success",
+      "tier": "approximate",
+      "why": "From the top of Gibraltar west across the upper snowfields.",
+      "via": [
+        [
+          46.848,
+          -121.748
+        ]
+      ]
+    },
+    {
+      "to": "crater",
+      "tier": "approximate",
+      "why": "Up the long ridge and over the crater rim."
+    }
+  ],
+  "sections": [
+    {
+      "name": "To the snow line",
+      "from": "tatoosh",
+      "to": "sluiskin-falls"
+    },
+    {
+      "name": "The summit day",
+      "from": "sluiskin-falls",
+      "to": "crater"
+    }
+  ],
+  "walk_today": {
+    "name": "Skyline Trail to the Stevens-Van Trump monument",
+    "note": "From Paradise, a mile or two on the Skyline Trail up through the meadows to the monument above Sluiskin Falls, where Stevens and Van Trump camped. The climb above it is a mountaineering route that needs a permit.",
+    "differs": "Paradise now has a road, an inn and paved paths; the glaciers above the falls have shrunk far back since 1870.",
+    "points": [
+      {
+        "name": "Paradise",
+        "lat": 46.7861,
+        "lon": -121.7365
+      },
+      {
+        "name": "Stevens-Van Trump monument",
+        "lat": 46.794,
+        "lon": -121.7159,
+        "stop": "sluiskin-falls"
+      },
+      {
+        "name": "Sluiskin Falls",
+        "lat": 46.7934,
+        "lon": -121.7174
+      }
+    ]
+  },
+  "pro": true
+}

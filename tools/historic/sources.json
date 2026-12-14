@@ -268,5 +268,25 @@
     "url": "https://www.gutenberg.org/ebooks/516",
     "text_url": "https://www.gutenberg.org/cache/epub/516/pg516.txt",
     "ocr": false
+  },
+  "winthrop-canoe-saddle": {
+    "book": "The Canoe and the Saddle: Adventures among the Northwestern Rivers and Forests; and Isthmiana",
+    "author": "Theodore Winthrop",
+    "published": 1862,
+    "edition": "Fifth edition, Ticknor and Fields, Boston, 1863 (first published 1862); the Internet Archive's scan of a University of California copy",
+    "public_domain": "Published in the US in 1862, before 1931.",
+    "url": "https://archive.org/details/canoesaddleadven00wintiala",
+    "text_url": "https://archive.org/download/canoesaddleadven00wintiala/canoesaddleadven00wintiala_djvu.txt",
+    "ocr": true
+  },
+  "williams-mountain-god": {
+    "book": "The Mountain That Was 'God'",
+    "author": "John H. Williams",
+    "published": 1910,
+    "edition": "Second edition, revised and greatly enlarged, John H. Williams, Tacoma, and G. P. Putnam's Sons, New York, 1911 (first published 1910)",
+    "public_domain": "First published in the US in 1910; the edition used is also before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/22056",
+    "text_url": "https://www.gutenberg.org/cache/epub/22056/pg22056.txt",
+    "ocr": false
   }
 }

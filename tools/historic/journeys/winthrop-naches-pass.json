@@ -1,0 +1,361 @@
+{
+  "id": "winthrop-naches-pass",
+  "title": "The Canoe and the Saddle: over Naches Pass to The Dalles",
+  "source": "winthrop-canoe-saddle",
+  "travelled": "The last ten days of August 1853",
+  "year": 1853,
+  "method": "by Klallam canoe down Puget Sound, then on horseback with a Klickitat guide",
+  "categories": [
+    "PACIFIC_NORTHWEST"
+  ],
+  "summary": "Theodore Winthrop, then 24, had to meet two companions at The Dalles of the Columbia on September 1. He hired a Klallam crew at Port Townsend to paddle him down Puget Sound to Fort Nisqually, bought horses there from the Klickitat chief Owhhigh and took Owhhigh's son Loolowcan as guide. They rode the Indian trail through the Cascade forests, past the settlers cutting the first wagon road, over Naches Pass with Mount Rainier close at hand, and down the Naches valley. At Wenas, Loolowcan refused to go further, so Winthrop rode alone to the Catholic mission on Ahtanum Creek. The priests found him a new guide, and he rode through a night of storm to cross the Columbia at sunset on August 31.",
+  "context": "This was the land of the Coast Salish peoples, then of the Yakama and Klickitat; Winthrop's guides, hosts and ferryman are Native people throughout. The Yakama chief he met at the mission, Kamiakin (Kamaiakan in the book), led the Yakama War two years later. The road-makers he met were opening the Naches Trail for the emigrant wagons expected that autumn; the first train, the Longmire party, crossed a few weeks after him. Winthrop wrote the book soon after, but it was published only after he was killed in the Civil War in 1861. His spellings are kept in the passages: Whulge for Puget Sound, Tacoma for Mount Rainier, Nachchese, Weenas, Atinam.",
+  "stops": [
+    {
+      "id": "port-townsend",
+      "name": "Port Townsend",
+      "date": "Late August 1853",
+      "lat": 48.118,
+      "lon": -122.7695,
+      "placed": "Port Townsend",
+      "chapter": "II. A Klalam Grandee",
+      "passage": "Adieu Port Townsend, then a town of one house on a grand bluff, and one saw-mill in a black ravine."
+    },
+    {
+      "id": "shingle",
+      "name": "Supper on the shingle",
+      "date": "Late August 1853",
+      "placed": "Not placed: a beach on the way down the Sound",
+      "chapter": "III. Whulge",
+      "passage": "My tired crew were oddly dropping off to sleep. We landed on the shingle for repose and supper."
+    },
+    {
+      "id": "nisqually-landing",
+      "name": "The port of Nisqually",
+      "date": "Late August 1853",
+      "lat": 47.1135,
+      "lon": -122.671,
+      "placed": "Approximate: the landing below the bluff at the mouth of Sequalitchew Creek, DuPont",
+      "chapter": "III. Whulge",
+      "passage": "Panic over, we paddled lustily, and soon landed at a high bluff, the port of Nisqually."
+    },
+    {
+      "id": "fort-nisqually",
+      "name": "Fort Nisqually",
+      "date": "Late August 1853",
+      "lat": 47.105,
+      "lon": -122.644,
+      "placed": "Approximate: the first site of the Hudson's Bay Company fort, in DuPont (a rebuilt fort stands in Tacoma's Point Defiance Park)",
+      "chapter": "IV. Owhhigh",
+      "passage": "After a walk of a mile, with my body-guard of shabby S'Klalam aristocrats, I entered the Hudson's Bay Company's fort of Nisqually."
+    },
+    {
+      "id": "klickatat-camp",
+      "name": "The Klickitat camp",
+      "date": "Late August 1853",
+      "placed": "Not placed: a prairie five miles from the fort",
+      "chapter": "IV. Owhhigh",
+      "passage": "The Klickatats were encamped on a prairie near the house of a settler, five miles from the Fort."
+    },
+    {
+      "id": "montgomery",
+      "name": "Montgomery's claim",
+      "date": "About August 25, 1853",
+      "placed": "Not placed: a settler's claim on the prairies east of the fort, the first night out",
+      "chapter": "IV. Owhhigh",
+      "passage": "But presently, in a pretty little prairie, we reached the spot where a certain Montgomery, wedded to a squaw, had squatted, and he should be our host."
+    },
+    {
+      "id": "puyallup",
+      "name": "The Puyallup",
+      "date": "About August 26, 1853",
+      "lat": 47.1729,
+      "lon": -122.2247,
+      "placed": "Approximate: the trail's crossing of the Puyallup River, near Alderton",
+      "chapter": "V. Forests of the Cascades",
+      "passage": "This particular river, the Puyallop, had another distinct significance to me, it was certain to supply provisions, fish, salmon."
+    },
+    {
+      "id": "road-makers",
+      "name": "The road-makers' fire",
+      "date": "About August 26, 1853",
+      "placed": "Not placed: their camp in the forest, somewhere below the pass",
+      "chapter": "VI. \"Boston Tilicum\"",
+      "passage": "My quality thus announced, the boss of the road-makers, without any dissenting voice, offered me the freedom of their fireside."
+    },
+    {
+      "id": "tacoma",
+      "name": "Tacoma above the firs",
+      "date": "About August 27, 1853",
+      "placed": "Not placed: a crest on the climb to the pass",
+      "chapter": "VII. Tacoma",
+      "passage": "suddenly above their sombre green appeared Tacoma. Large and neighbor it stood, so near that every jewel of its snow-fields seemed to send me a separate ray;"
+    },
+    {
+      "id": "naches-pass",
+      "name": "Naches Pass",
+      "date": "About August 27, 1853",
+      "lat": 47.0871,
+      "lon": -121.3785,
+      "placed": "Naches Pass, on the Cascade crest",
+      "chapter": "VIII. Sowee House. Loolowcan",
+      "passage": "But the summit of the pass is near. A few struggles more, Klale the plucky, and thy empty sides shall echo less drum-like."
+    },
+    {
+      "id": "sowee-house",
+      "name": "Sowee's prairie",
+      "date": "About August 27, 1853",
+      "placed": "Not placed: a meadow east of the pass",
+      "chapter": "VIII. Sowee House. Loolowcan",
+      "passage": "Luckily for Caudal, the weak-kneed and utterly dejected, Sowee's prairie was near, near was the prairie of Sowee, mighty hunter of deer and elk, terror of bears."
+    },
+    {
+      "id": "naches-valley",
+      "name": "Down the Nachchese",
+      "date": "About August 28, 1853",
+      "placed": "Not placed: the Naches valley",
+      "chapter": "IX. Via Mala",
+      "passage": "An arrowy river, clear and cold, became our companion. Where it might, the trail followed the Nachchese valley,"
+    },
+    {
+      "id": "mcclellan-camp",
+      "name": "McClellan's camp",
+      "date": "About August 28, 1853",
+      "placed": "Not placed: the railroad survey's camp lower in the valley",
+      "chapter": "IX. Via Mala",
+      "passage": "At five I reached Captain McClellan's camp of two tents. He was not yet returned from prying into some other gorge, some purple cavernous defile for his railroad route."
+    },
+    {
+      "id": "weenas",
+      "name": "Wenas",
+      "date": "About August 29, 1853",
+      "lat": 46.83,
+      "lon": -120.72,
+      "placed": "Approximate: the Wenas valley, north of Yakima",
+      "chapter": "X. Treachery",
+      "passage": "We turned northward, clomb a long, rough ridge, and viewed, beyond, a valley bare and broad. A strip of cotton-wood and shrubs in the middle announced a river, Weenas."
+    },
+    {
+      "id": "atinam",
+      "name": "The Atinam mission",
+      "date": "About August 29, 1853",
+      "lat": 46.5313,
+      "lon": -120.7587,
+      "placed": "St. Joseph's Mission on Ahtanum Creek, west of Yakima (burned in 1855 and later rebuilt)",
+      "chapter": "XI. Kamaiakan",
+      "passage": "The mission was a hut-like structure of adobe clay, plastered upon a frame of sticks. It stood near the stony bed of the Atinam."
+    },
+    {
+      "id": "leave-mission",
+      "name": "Away with Ferdinand",
+      "date": "August 30, 1853",
+      "placed": "Not placed: leaving the mission",
+      "chapter": "XII. Lightning and Torchlight",
+      "passage": "A little before noon we left the hut of blue mud, the mission of Atinam."
+    },
+    {
+      "id": "storm-night",
+      "name": "Lost in the storm",
+      "date": "Night of August 30, 1853",
+      "placed": "Not placed: the forest in the hills south of the mission",
+      "chapter": "XII. Lightning and Torchlight",
+      "passage": "Perforce of the great controls of Nature, we must submit, and take this night involuntary rest, quite lost in the forest."
+    },
+    {
+      "id": "dalles-view",
+      "name": "The Dalles of the Columbia",
+      "date": "August 31, 1853",
+      "placed": "Not placed: the hills above the river on the north bank",
+      "chapter": "XIII. The Dalles. Their Legend",
+      "passage": "The Dalles of the Columbia, upon which I was now looking, must be studied by the Yankee Dante, whenever he comes, for imagery to construct his Purgatory, if not his Inferno."
+    },
+    {
+      "id": "dalles",
+      "name": "Across the Columbia",
+      "date": "Sunset, August 31, 1853",
+      "lat": 45.6015,
+      "lon": -121.1842,
+      "placed": "Approximate: The Dalles, Oregon, after the ferry from the north bank",
+      "chapter": "XIII. The Dalles. Their Legend",
+      "passage": "It was sunset of the last of August. I had won the day, and not merely the day."
+    }
+  ],
+  "segments": [
+    {
+      "to": "nisqually-landing",
+      "tier": "approximate",
+      "why": "Down Puget Sound by canoe; the book gives no camps, so the line keeps to the main channel through the Tacoma Narrows.",
+      "via": [
+        [
+          47.9,
+          -122.52
+        ],
+        [
+          47.7,
+          -122.45
+        ],
+        [
+          47.5,
+          -122.41
+        ],
+        [
+          47.325,
+          -122.52
+        ],
+        [
+          47.27,
+          -122.555
+        ],
+        [
+          47.2,
+          -122.59
+        ],
+        [
+          47.15,
+          -122.63
+        ]
+      ]
+    },
+    {
+      "to": "fort-nisqually",
+      "tier": "approximate",
+      "why": "\"A walk of a mile\" up from the landing to the fort."
+    },
+    {
+      "to": "puyallup",
+      "tier": "approximate",
+      "why": "East across the prairies on the Indian trail, past the Klickitat camp and Montgomery's claim.",
+      "via": [
+        [
+          47.1,
+          -122.43
+        ]
+      ]
+    },
+    {
+      "to": "naches-pass",
+      "tier": "reconstructed",
+      "why": "The Naches Trail as later mapped: over the White River near Buckley and up the Greenwater River to the pass.",
+      "via": [
+        [
+          47.185,
+          -122.12
+        ],
+        [
+          47.163,
+          -122.026
+        ],
+        [
+          47.153,
+          -121.637
+        ],
+        [
+          47.12,
+          -121.5
+        ],
+        [
+          47.0882,
+          -121.3908
+        ]
+      ]
+    },
+    {
+      "to": "weenas",
+      "tier": "approximate",
+      "why": "Down the Little Naches and the Naches, then north over a ridge into the Wenas valley.",
+      "via": [
+        [
+          47.03,
+          -121.2
+        ],
+        [
+          46.93,
+          -121.04
+        ],
+        [
+          46.83,
+          -120.9
+        ]
+      ]
+    },
+    {
+      "to": "atinam",
+      "tier": "approximate",
+      "why": "Alone, south through \"a defile in the hard hills\" to the mission, about twenty miles as the crow flies.",
+      "via": [
+        [
+          46.62,
+          -120.7
+        ]
+      ]
+    },
+    {
+      "to": "dalles",
+      "tier": "approximate",
+      "why": "With Ferdinand over the hills and the Klickitat country to the north bank, then by canoe ferry across the Columbia.",
+      "via": [
+        [
+          46.34,
+          -120.84
+        ],
+        [
+          46.05,
+          -120.83
+        ],
+        [
+          45.82,
+          -120.82
+        ],
+        [
+          45.7,
+          -121.05
+        ],
+        [
+          45.6173,
+          -121.1795
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Down the Sound by canoe",
+      "from": "port-townsend",
+      "to": "nisqually-landing"
+    },
+    {
+      "name": "Through the forest and over the pass",
+      "from": "nisqually-landing",
+      "to": "naches-pass"
+    },
+    {
+      "name": "Down the Naches to the mission",
+      "from": "naches-pass",
+      "to": "atinam"
+    },
+    {
+      "name": "The race to The Dalles",
+      "from": "atinam",
+      "to": "dalles"
+    }
+  ],
+  "walk_today": {
+    "name": "Government Meadow and Naches Pass",
+    "note": "The Pacific Crest Trail passes Government Meadow, a camp on the old Naches Trail just west of the pass, and the wagon route can be walked from there to the summit. The roads in are long, rough forest roads, and snow lies here into July.",
+    "differs": "The old trail across the pass is now a rough four-wheel-drive track, the Naches Pass Trail, and the forest has been logged on both sides.",
+    "points": [
+      {
+        "name": "Government Meadow",
+        "lat": 47.0882,
+        "lon": -121.3908
+      },
+      {
+        "name": "Naches Pass",
+        "lat": 47.0871,
+        "lon": -121.3785,
+        "stop": "naches-pass"
+      }
+    ]
+  },
+  "pro": true
+}
