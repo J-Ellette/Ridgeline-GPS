@@ -1,0 +1,195 @@
+{
+  "id": "james-grand-view-hance",
+  "title": "Grand View and the Old Hance Trail, as James's Guide Gave It",
+  "source": "james-grand-canyon",
+  "travelled": "As the 1912 guide describes it; James had ridden it many times since the 1890s",
+  "year": 1912,
+  "method": "on horseback and on foot",
+  "categories": [
+    "SOUTHWEST"
+  ],
+  "summary": "George Wharton James's guide sends visitors from the Grand View Hotel down Pete Berry's Grand View Trail to the copper miners' camp on Horseshoe Mesa for supper and the sunset. From there the longer trip rides east down the redwall into Hance Canyon, where John Hance's old trail used to bring most of the early visitors, past the Temple of Set, across Mineral Canyon to a night camp by the river at the foot of Red Canyon, and back up the Red Canyon Trail to the rim.",
+  "context": "This is the Grand Canyon of the Havasupai, Hualapai, Hopi, Navajo and Southern Paiute peoples. Hance and Berry were miners and the canyon's first tourist guides; the copper mine on Horseshoe Mesa had shut down by the time James wrote. The book is a route description, not one dated trip.",
+  "stops": [
+    {
+      "id": "hotel",
+      "name": "Grand View Hotel",
+      "date": "About 1912",
+      "lat": 35.986,
+      "lon": -111.988,
+      "placed": "Approximate: the hotel's site on the rim, south of Grandview Point",
+      "chapter": "IX. To Grand View and Down the Grand View Trail",
+      "passage": "Grand View Hotel is directly upon the rim, and commands a fine outlook over the open portion of the Canyon at its very beginning."
+    },
+    {
+      "id": "grand-view-trail",
+      "name": "The Grand View Trail",
+      "date": "About 1912",
+      "lat": 35.9984,
+      "lon": -111.9876,
+      "placed": "Grandview Point, at the head of the trail",
+      "chapter": "IX. To Grand View and Down the Grand View Trail",
+      "passage": "A new trail from Grand View Point, one and a half miles north of the hotel, joins the old trail about a thousand feet below the rim,"
+    },
+    {
+      "id": "horseshoe-mesa",
+      "name": "Horseshoe Mesa",
+      "date": "About 1912",
+      "lat": 36.0265,
+      "lon": -111.9775,
+      "placed": "Approximate: the miners' camp on Horseshoe Mesa",
+      "chapter": "IX. To Grand View and Down the Grand View Trail",
+      "passage": "The start from Grand View Hotel is generally made after lunch, so that one arrives at the camp of the Canyon Copper Company in time for supper, and lodges there over night."
+    },
+    {
+      "id": "hance-canyon",
+      "name": "Down into Hance Canyon",
+      "date": "About 1912",
+      "lat": 36.0346,
+      "lon": -111.9604,
+      "placed": "Approximate: Hance Creek below the mesa",
+      "chapter": "IX. To Grand View and Down the Grand View Trail",
+      "passage": "From this plateau, the descent is steep into Hance Canyon, and the student of the dynamic forces of nature can here see (when about half-way down) a wonderful example of the shattering of the earth's crust."
+    },
+    {
+      "id": "temple-of-set",
+      "name": "The Temple of Set",
+      "date": "About 1912",
+      "placed": "Not placed: on the old Hance Trail in Hance Canyon",
+      "chapter": "IX. To Grand View and Down the Grand View Trail",
+      "passage": "It takes but a few minutes to ride or walk down to the temple, which is one of the distinctive features of the Hance Trail, down which most of the early visitors to the Canyon used to come."
+    },
+    {
+      "id": "mineral-canyon",
+      "name": "Mineral Canyon",
+      "date": "About 1912",
+      "lat": 36.031,
+      "lon": -111.9401,
+      "placed": "Approximate: Mineral Canyon, on the Tonto",
+      "chapter": "IX. To Grand View and Down the Grand View Trail",
+      "passage": "On the plateaus separating Hance Canyon from Mineral Canyon, and the latter from Red Canyon, one can see the rare Algonkian strata to fine advantage."
+    },
+    {
+      "id": "river-camp",
+      "name": "Camp at the foot of Red Canyon",
+      "date": "About 1912",
+      "lat": 36.0495,
+      "lon": -111.919,
+      "placed": "Approximate: the river at the foot of Red Canyon, by Hance Rapid",
+      "chapter": "IX. To Grand View and Down the Grand View Trail",
+      "passage": "the trail leads through a great boulder bed along the brink of the gorge immediately overhanging the river. Camp is made here at night."
+    },
+    {
+      "id": "red-canyon-trail",
+      "name": "Up the Red Canyon Trail",
+      "date": "About 1912",
+      "lat": 35.993,
+      "lon": -111.943,
+      "placed": "Approximate: the head of the New Hance Trail, the old Red Canyon Trail",
+      "chapter": "IX. To Grand View and Down the Grand View Trail",
+      "passage": "The return ride up the Red Canyon Trail is made enjoyable by the brilliant colorings, the faultings and nonconformities of the strata, which are apparent even to the most undiscerning layman."
+    }
+  ],
+  "segments": [
+    {
+      "to": "grand-view-trail",
+      "tier": "approximate",
+      "why": "About a mile and a half north along the rim."
+    },
+    {
+      "to": "horseshoe-mesa",
+      "tier": "approximate",
+      "why": "Down the Grand View Trail; the line doesn't follow its switchbacks.",
+      "via": [
+        [
+          36.004,
+          -111.985
+        ],
+        [
+          36.015,
+          -111.983
+        ]
+      ]
+    },
+    {
+      "to": "hance-canyon",
+      "tier": "approximate",
+      "why": "Past the mine eastward, down a break in the redwall and the plateau below into Hance Canyon.",
+      "via": [
+        [
+          36.029,
+          -111.97
+        ]
+      ]
+    },
+    {
+      "to": "mineral-canyon",
+      "tier": "approximate",
+      "why": "Up the east side of Hance Canyon and across the Tonto to Mineral Canyon.",
+      "via": [
+        [
+          36.038,
+          -111.95
+        ]
+      ]
+    },
+    {
+      "to": "river-camp",
+      "tier": "approximate",
+      "why": "Across into Red Canyon and down its last mile to the river.",
+      "via": [
+        [
+          36.038,
+          -111.925
+        ]
+      ]
+    },
+    {
+      "to": "red-canyon-trail",
+      "tier": "approximate",
+      "why": "Up Red Canyon to the rim; the line doesn't follow the trail's turns.",
+      "via": [
+        [
+          36.03,
+          -111.925
+        ],
+        [
+          36.013,
+          -111.931
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Grand View to Horseshoe Mesa",
+      "from": "hotel",
+      "to": "horseshoe-mesa"
+    },
+    {
+      "name": "Across the Hance country to the river and out",
+      "from": "horseshoe-mesa",
+      "to": "red-canyon-trail"
+    }
+  ],
+  "walk_today": {
+    "name": "Grandview Trail to Horseshoe Mesa",
+    "note": "From Grandview Point, about 3 miles and 2,500 feet down a steep, rough, unmaintained trail to Horseshoe Mesa, with the old mine buildings and the miners' stone cabin. Camping on the mesa needs a backcountry permit, and the climb back is hard in summer heat.",
+    "differs": "The hotel is gone, and the Red Canyon Trail is now the New Hance Trail, one of the park's hardest; the loop by Hance and Mineral canyons is now a backcountry route on the Tonto Trail.",
+    "points": [
+      {
+        "name": "Grandview Point",
+        "lat": 35.9984,
+        "lon": -111.9876,
+        "stop": "grand-view-trail"
+      },
+      {
+        "name": "Horseshoe Mesa",
+        "lat": 36.0265,
+        "lon": -111.9775,
+        "stop": "horseshoe-mesa"
+      }
+    ]
+  },
+  "pro": true
+}

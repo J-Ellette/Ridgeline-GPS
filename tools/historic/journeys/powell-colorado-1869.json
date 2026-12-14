@@ -1,0 +1,626 @@
+{
+  "id": "powell-colorado-1869",
+  "title": "Powell's First Voyage down the Green and Colorado",
+  "source": "powell-canyons",
+  "travelled": "May 24 to August 30, 1869",
+  "year": 1869,
+  "method": "by four wooden rowboats, later three, then two",
+  "categories": [
+    "SOUTHWEST"
+  ],
+  "summary": "John Wesley Powell, a one-armed Civil War veteran and geology professor, set out from Green River City, Wyoming, with nine men and four boats to run the Green and Colorado rivers through canyons no one had mapped. They lost the No Name at Disaster Falls in Lodore, named Desolation, Labyrinth, Cataract, Glen and Marble canyons, and passed the mouth of the Little Colorado on August 10 into what Powell called the Great Unknown. Short of food, they named Bright Angel Creek, and at a bad rapid on August 28 three men left to climb out to the north. The six who stayed came out of the Grand Canyon the next day and reached the mouth of the Virgin River on August 30.",
+  "context": "The rivers ran through the lands of the Shoshone, Ute, Southern Paiute, Navajo, Hopi, Havasupai and Hualapai peoples, who knew the canyons long before Powell. Frank Goodman left the party at the Uinta. The three who left at Separation Rapid, Oramel and Seneca Howland and William Dunn, were killed on the plateau; who killed them is still disputed. Powell wrote this book in 1895 from his 1875 report, and the 1869 diary in it borrows some scenes and pictures from his second voyage of 1871 and 1872. Flaming Gorge, Glen Canyon and the Virgin's mouth are now under reservoirs.",
+  "stops": [
+    {
+      "id": "green-river-city",
+      "name": "Green River City",
+      "date": "May 24, 1869",
+      "lat": 41.523,
+      "lon": -109.47,
+      "placed": "Green River, Wyoming",
+      "chapter": "V. From Green River City to Flaming Gorge",
+      "passage": "The good people of Green River City turn out to see us start. We raise our little flag, push the boats from shore, and the swift current carries us down."
+    },
+    {
+      "id": "flaming-gorge",
+      "name": "Flaming Gorge",
+      "date": "May 30, 1869",
+      "lat": 40.985,
+      "lon": -109.565,
+      "placed": "Approximate: the old gorge, now under Flaming Gorge Reservoir",
+      "chapter": "VI. From Flaming Gorge to the Gate of Lodore",
+      "passage": "Entering Flaming Gorge, we quickly run through it on a swift current and emerge into a little park."
+    },
+    {
+      "id": "ashley",
+      "name": "Ashley's name on the rock",
+      "date": "June 2, 1869",
+      "placed": "Not placed: Ashley Falls in Red Canyon, now under the reservoir",
+      "chapter": "VI. From Flaming Gorge to the Gate of Lodore",
+      "passage": "On a high rock by which the trail passes we find the inscription: \"Ashley 18-5.\""
+    },
+    {
+      "id": "lodore",
+      "name": "The Canyon of Lodore",
+      "date": "June 9, 1869",
+      "lat": 40.7236,
+      "lon": -108.888,
+      "placed": "The Gates of Lodore",
+      "chapter": "VII. The Canyon of Lodore",
+      "passage": "One of the party suggests that we call this the Canyon of Lodore, and the name is adopted."
+    },
+    {
+      "id": "disaster-falls",
+      "name": "Disaster Falls",
+      "date": "June 9, 1869",
+      "lat": 40.655,
+      "lon": -108.895,
+      "placed": "Approximate: Disaster Falls, in Lodore",
+      "chapter": "VII. The Canyon of Lodore",
+      "passage": "It is the \"No Name,\" with Captain Howland, his brother, and Goodman. I feel that its going over is inevitable, and run to save the third boat."
+    },
+    {
+      "id": "echo-park",
+      "name": "Echo Park",
+      "date": "June 17, 1869",
+      "lat": 40.522,
+      "lon": -108.993,
+      "placed": "Approximate: Echo Park, at the mouth of the Yampa",
+      "chapter": "VII. The Canyon of Lodore",
+      "passage": "June 17.--We run down to the mouth of Yampa River."
+    },
+    {
+      "id": "uinta",
+      "name": "The mouth of the Uinta",
+      "date": "June 27, 1869",
+      "lat": 40.085,
+      "lon": -109.675,
+      "placed": "Approximate: the mouth of the Uinta (Duchesne) River, near Ouray",
+      "chapter": "VIII. From Echo Park to the Mouth of the Uinta River",
+      "passage": "After dinner we run but a few minutes when we discover the mouth of the Uinta, a river coming in from the west."
+    },
+    {
+      "id": "agency",
+      "name": "To the agency",
+      "date": "July 1, 1869",
+      "placed": "Not placed: the Uinta agency, a two-day walk up the valley",
+      "chapter": "VIII. From Echo Park to the Mouth of the Uinta River",
+      "passage": "This morning, with two of the men, I start for the agency. It is a toilsome walk, 20 miles of the distance being across a sand desert."
+    },
+    {
+      "id": "desolation",
+      "name": "Desolation Canyon",
+      "date": "July 7, 1869",
+      "lat": 39.838,
+      "lon": -109.914,
+      "placed": "Approximate: the head of Desolation Canyon, near today's Sand Wash put-in",
+      "chapter": "IX. From the Mouth of the Uinta River to the Junction of the Grand and Green",
+      "passage": "We are minded to call this the Canyon of Desolation."
+    },
+    {
+      "id": "gunnison",
+      "name": "Gunnison's Crossing",
+      "date": "July 13, 1869",
+      "lat": 38.995,
+      "lon": -110.156,
+      "placed": "Green River, Utah",
+      "chapter": "IX. From the Mouth of the Uinta River to the Junction of the Grand and Green",
+      "passage": "This is the place where the lamented Gunnison crossed, in the year 1853, when making an exploration for a railroad route to the Pacific coast."
+    },
+    {
+      "id": "confluence",
+      "name": "The junction of the Grand and Green",
+      "date": "July 17, 1869",
+      "lat": 38.192,
+      "lon": -109.886,
+      "placed": "The confluence, in Canyonlands",
+      "chapter": "IX. From the Mouth of the Uinta River to the Junction of the Grand and Green",
+      "passage": "An hour of this rapid running brings us to the junction of the Grand and Green, the foot of Stillwater Canyon, as we have named it."
+    },
+    {
+      "id": "cataract",
+      "name": "Cataract Canyon",
+      "date": "July 23, 1869",
+      "placed": "Not placed: the head of Cataract Canyon",
+      "chapter": "X. From the Junction of the Grand and Green to the Mouth of the Little Colorado",
+      "passage": "On starting, we come at once to difficult rapids and falls, that in many places are more abrupt than in any of the canyons through which we have passed, and we decide to name this Cataract Canyon."
+    },
+    {
+      "id": "dirty-devil",
+      "name": "The Dirty Devil",
+      "date": "July 28, 1869",
+      "lat": 37.892,
+      "lon": -110.403,
+      "placed": "Approximate: the mouth of the Dirty Devil, near Hite, now under Lake Powell",
+      "chapter": "X. From the Junction of the Grand and Green to the Mouth of the Little Colorado",
+      "passage": "Dunn replies, much disgusted, that it is \"a dirty devil,\" and by this name the river is to be known hereafter."
+    },
+    {
+      "id": "music-temple",
+      "name": "Music Temple",
+      "date": "August 1, 1869",
+      "placed": "Not placed: a side canyon now under Lake Powell",
+      "chapter": "X. From the Junction of the Grand and Green to the Mouth of the Little Colorado",
+      "passage": "It was doubtless made for an academy of music by its storm-born architect; so we name it Music Temple."
+    },
+    {
+      "id": "glen-canyon",
+      "name": "Glen Canyon",
+      "date": "August 3, 1869",
+      "placed": "Not placed: Glen Canyon, now under Lake Powell",
+      "chapter": "X. From the Junction of the Grand and Green to the Mouth of the Little Colorado",
+      "passage": "We decide to call it Glen Canyon."
+    },
+    {
+      "id": "paria",
+      "name": "The Paria",
+      "date": "August 4, 1869",
+      "lat": 36.865,
+      "lon": -111.588,
+      "placed": "Lees Ferry, at the mouth of the Paria",
+      "chapter": "X. From the Junction of the Grand and Green to the Mouth of the Little Colorado",
+      "passage": "a creek coming in from the right, and suppose it to be the Paria, which was described to me last year by a Mormon missionary."
+    },
+    {
+      "id": "vasey",
+      "name": "Vasey's Paradise",
+      "date": "August 9, 1869",
+      "lat": 36.497,
+      "lon": -111.857,
+      "placed": "Vasey's Paradise, in Marble Canyon",
+      "chapter": "X. From the Junction of the Grand and Green to the Mouth of the Little Colorado",
+      "passage": "We name it Vasey's Paradise, in honor of the botanist who traveled with us last year."
+    },
+    {
+      "id": "marble",
+      "name": "Marble Canyon",
+      "date": "August 9, 1869",
+      "placed": "Not placed: the canyon below Vasey's Paradise",
+      "chapter": "X. From the Junction of the Grand and Green to the Mouth of the Little Colorado",
+      "passage": "As this great bed forms a distinctive feature of the canyon, we call it Marble Canyon."
+    },
+    {
+      "id": "little-colorado",
+      "name": "The Little Colorado",
+      "date": "August 10, 1869",
+      "lat": 36.193,
+      "lon": -111.7999,
+      "placed": "The mouth of the Little Colorado",
+      "chapter": "X. From the Junction of the Grand and Green to the Mouth of the Little Colorado",
+      "passage": "At two o'clock we reach the mouth of the Colorado Chiquito."
+    },
+    {
+      "id": "great-unknown",
+      "name": "The Great Unknown",
+      "date": "August 13, 1869",
+      "placed": "Not placed: setting out from the mouth of the Little Colorado",
+      "chapter": "XI. From the Little Colorado to the Foot of the Grand Canyon",
+      "passage": "We are now ready to start on our way down the Great Unknown. Our boats, tied to a common, stake, chafe each other as they are tossed by the fretful river."
+    },
+    {
+      "id": "bright-angel",
+      "name": "Bright Angel",
+      "date": "August 16, 1869",
+      "lat": 36.1,
+      "lon": -112.092,
+      "placed": "The mouth of Bright Angel Creek, by Phantom Ranch",
+      "chapter": "XI. From the Little Colorado to the Foot of the Grand Canyon",
+      "passage": "We have named one stream, away above, in honor of the great chief of the \"Bad Angels,\" and as this is in beautiful contrast to that, we conclude to name it \"Bright Angel.\""
+    },
+    {
+      "id": "separation",
+      "name": "Separation Rapid",
+      "date": "August 28, 1869",
+      "lat": 35.835,
+      "lon": -113.552,
+      "placed": "Approximate: Separation Canyon, where the three men climbed out",
+      "chapter": "XI. From the Little Colorado to the Foot of the Grand Canyon",
+      "passage": "After breakfast I ask the three men if they still think it best to leave us. The elder Howland thinks it is, and Dunn agrees with him."
+    },
+    {
+      "id": "grand-wash",
+      "name": "Out of the Grand Canyon",
+      "date": "August 29, 1869",
+      "lat": 36.116,
+      "lon": -113.995,
+      "placed": "Approximate: the Grand Wash Cliffs, near Pearce Ferry",
+      "chapter": "XI. From the Little Colorado to the Foot of the Grand Canyon",
+      "passage": "The river still continues swift, but we have no serious difficulty, and at twelve o'clock emerge from the Grand Canyon of the Colorado."
+    },
+    {
+      "id": "virgin",
+      "name": "The mouth of the Virgin",
+      "date": "August 30, 1869",
+      "lat": 36.14,
+      "lon": -114.38,
+      "placed": "Approximate: the old mouth of the Virgin River, now under Lake Mead",
+      "chapter": "XI. From the Little Colorado to the Foot of the Grand Canyon",
+      "passage": "Approaching, we see that there are three white men and an Indian hauling a seine, and then we discover that it is just at the mouth of the long-sought river."
+    }
+  ],
+  "segments": [
+    {
+      "to": "flaming-gorge",
+      "tier": "approximate",
+      "why": "Down the Green; a few points along the river, now partly under the reservoir.",
+      "via": [
+        [
+          41.38,
+          -109.5
+        ],
+        [
+          41.22,
+          -109.56
+        ],
+        [
+          41.06,
+          -109.59
+        ]
+      ]
+    },
+    {
+      "to": "lodore",
+      "tier": "approximate",
+      "why": "Through Horseshoe, Kingfisher and Red canyons and across Brown's Park.",
+      "via": [
+        [
+          40.95,
+          -109.5
+        ],
+        [
+          40.914,
+          -109.422
+        ],
+        [
+          40.912,
+          -109.302
+        ],
+        [
+          40.86,
+          -109.05
+        ],
+        [
+          40.8,
+          -108.92
+        ]
+      ]
+    },
+    {
+      "to": "disaster-falls",
+      "tier": "approximate",
+      "why": "Down into Lodore."
+    },
+    {
+      "to": "echo-park",
+      "tier": "approximate",
+      "why": "Down the rest of Lodore to the Yampa.",
+      "via": [
+        [
+          40.6,
+          -108.93
+        ],
+        [
+          40.55,
+          -108.97
+        ]
+      ]
+    },
+    {
+      "to": "uinta",
+      "tier": "approximate",
+      "why": "Through Whirlpool Canyon, Island Park and Split Mountain, and down the valley; the line cuts the river's bends.",
+      "via": [
+        [
+          40.53,
+          -109.05
+        ],
+        [
+          40.51,
+          -109.18
+        ],
+        [
+          40.44,
+          -109.25
+        ],
+        [
+          40.365,
+          -109.345
+        ],
+        [
+          40.25,
+          -109.4
+        ],
+        [
+          40.15,
+          -109.55
+        ]
+      ]
+    },
+    {
+      "to": "desolation",
+      "tier": "approximate",
+      "why": "Down the Green into the canyon.",
+      "via": [
+        [
+          39.98,
+          -109.68
+        ],
+        [
+          39.9,
+          -109.8
+        ]
+      ]
+    },
+    {
+      "to": "gunnison",
+      "tier": "approximate",
+      "why": "Through Desolation and Gray canyons.",
+      "via": [
+        [
+          39.7,
+          -110.0
+        ],
+        [
+          39.55,
+          -110.05
+        ],
+        [
+          39.4,
+          -110.1
+        ],
+        [
+          39.2,
+          -110.12
+        ],
+        [
+          39.08,
+          -110.1
+        ]
+      ]
+    },
+    {
+      "to": "confluence",
+      "tier": "approximate",
+      "why": "Through Labyrinth and Stillwater canyons; the line cuts the Bowknot and the other bends.",
+      "via": [
+        [
+          38.85,
+          -110.13
+        ],
+        [
+          38.7,
+          -110.1
+        ],
+        [
+          38.55,
+          -110.05
+        ],
+        [
+          38.43,
+          -110.03
+        ],
+        [
+          38.3,
+          -109.97
+        ]
+      ]
+    },
+    {
+      "to": "dirty-devil",
+      "tier": "approximate",
+      "why": "Through Cataract and Narrow canyons.",
+      "via": [
+        [
+          38.1,
+          -109.98
+        ],
+        [
+          38.03,
+          -110.1
+        ],
+        [
+          37.97,
+          -110.25
+        ],
+        [
+          37.93,
+          -110.33
+        ]
+      ]
+    },
+    {
+      "to": "paria",
+      "tier": "approximate",
+      "why": "Through Glen Canyon, now Lake Powell.",
+      "via": [
+        [
+          37.75,
+          -110.55
+        ],
+        [
+          37.55,
+          -110.7
+        ],
+        [
+          37.32,
+          -110.85
+        ],
+        [
+          37.18,
+          -110.95
+        ],
+        [
+          37.1,
+          -111.2
+        ],
+        [
+          37.0,
+          -111.4
+        ],
+        [
+          36.94,
+          -111.48
+        ]
+      ]
+    },
+    {
+      "to": "vasey",
+      "tier": "approximate",
+      "why": "Down Marble Canyon.",
+      "via": [
+        [
+          36.75,
+          -111.65
+        ],
+        [
+          36.62,
+          -111.75
+        ],
+        [
+          36.55,
+          -111.82
+        ]
+      ]
+    },
+    {
+      "to": "little-colorado",
+      "tier": "approximate",
+      "why": "On down Marble Canyon.",
+      "via": [
+        [
+          36.4,
+          -111.88
+        ],
+        [
+          36.3,
+          -111.85
+        ]
+      ]
+    },
+    {
+      "to": "bright-angel",
+      "tier": "approximate",
+      "why": "Into the Grand Canyon and its granite gorge.",
+      "via": [
+        [
+          36.12,
+          -111.85
+        ],
+        [
+          36.06,
+          -111.93
+        ],
+        [
+          36.09,
+          -112.0
+        ]
+      ]
+    },
+    {
+      "to": "separation",
+      "tier": "approximate",
+      "why": "Down the Grand Canyon by the mouths of Kanab Creek and Havasu Creek, past Lava Falls and Diamond Creek.",
+      "via": [
+        [
+          36.2,
+          -112.35
+        ],
+        [
+          36.39,
+          -112.63
+        ],
+        [
+          36.3,
+          -112.76
+        ],
+        [
+          36.19,
+          -113.08
+        ],
+        [
+          35.95,
+          -113.25
+        ],
+        [
+          35.773,
+          -113.371
+        ]
+      ]
+    },
+    {
+      "to": "grand-wash",
+      "tier": "approximate",
+      "why": "On through the lower granite gorge.",
+      "via": [
+        [
+          35.88,
+          -113.65
+        ],
+        [
+          35.96,
+          -113.8
+        ],
+        [
+          36.05,
+          -113.9
+        ]
+      ]
+    },
+    {
+      "to": "virgin",
+      "tier": "approximate",
+      "why": "Through the low canyons below, now under Lake Mead.",
+      "via": [
+        [
+          36.1,
+          -114.1
+        ],
+        [
+          36.1,
+          -114.25
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "The Green, Wyoming to the Uinta",
+      "from": "green-river-city",
+      "to": "uinta"
+    },
+    {
+      "name": "Desolation to the confluence",
+      "from": "uinta",
+      "to": "confluence"
+    },
+    {
+      "name": "Cataract, Glen and Marble canyons",
+      "from": "confluence",
+      "to": "little-colorado"
+    },
+    {
+      "name": "The Grand Canyon",
+      "from": "little-colorado",
+      "to": "virgin"
+    }
+  ],
+  "walk_today": {
+    "name": "Confluence Overlook Trail",
+    "note": "In Canyonlands' Needles District, about 5 miles each way from Big Spring Canyon Overlook across slickrock and the Devil's Lane country to the rim above the junction of the Green and Colorado, where Powell's party camped for several days and climbed both walls.",
+    "differs": "The trail reaches the east rim, the wall Powell and Bradley climbed on July 19; Powell climbed the west wall the next day. The Grand River was renamed the Colorado in 1921.",
+    "points": [
+      {
+        "name": "Big Spring Canyon Overlook",
+        "lat": 38.1782,
+        "lon": -109.817
+      },
+      {
+        "name": "Confluence Overlook",
+        "lat": 38.1819,
+        "lon": -109.881,
+        "stop": "confluence"
+      }
+    ]
+  },
+  "pro": true
+}

@@ -2754,6 +2754,19 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Done when:** the routes file has the group A routes and the Western Rim Trail; on the phone, the Colorado Trail and the North Country Trail open from search with their sections, profile and towns, and the Boundary Trail runs from the Hummocks to Council Bluff.
 
+### Session R1: Recreation.gov campgrounds and permits
+
+**Goal:** campgrounds, campsites and permit entry points from Recreation.gov's Recreation Information Database (RIDB) on the map, offline, each with its details and a link to book. Planned Dec 14 (owner). This replaces 23F's permit link, a search on Recreation.gov, with the real place where RIDB has one.
+
+- [ ] **Check first:** the Facility, Campsite, Permit Entrance, Zone and Reservation schemas (are fees a number or text; are coordinates on every facility; what `/reservations` holds: past bookings or anything current); the Data Download's format and how often it changes; any terms beyond the "use our data" page (which says the data is free and asks for "Data Source: Recreation.gov")
+- [ ] **Key:** a free RIDB API key, kept by the owner as the `RIDB_API_KEY` GitHub secret; used only by the build (and a server function if ever needed), never in the app or the repo
+- [ ] **Build:** a monthly job takes the RIDB download and writes a small campgrounds-and-permits file (campgrounds, their campsites' kinds and limits, permit entrances and zones, with coordinates, fee and permit text, the managing agency and the Recreation.gov link), published like the other data files, so it arrives without an app update
+- [ ] **App:** campgrounds and permit trailheads as map points (with a layer switch), a place sheet with the details, "Check availability" opening the Recreation.gov page, and on trail pages the permit entrance nearest the trailhead in place of 23F's search link; "Data Source: Recreation.gov" shown with them
+- [ ] **Not in RIDB:** live campsite availability (no official API; only the website), and closures, which come from the NPS alerts (23F) in the parks
+- [ ] **Maybe later:** how busy a campground or permit area usually is, from `/reservations`, if it turns out to hold past bookings
+
+**Done when:** a campground near a trail shows on the map offline with its fee text and opens its Recreation.gov page, and a trail with a permit entrance links to that permit.
+
 ### Session 25: Performance, battery and accessibility
 
 **Goal:** reliable on cheap phones in cold weather.
@@ -3205,7 +3218,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H06: Southwest, Grand Canyon and Desert Treks
 
-- [ ] **Map:**
+- [x] **Map:**
   - **The Colorado River:**
     - Powell's *The Exploration of the Colorado River and Its Canyons* (1869, by boat)
     - Dellenbaugh's *A Canyon Voyage* (1871–72, the second expedition)
@@ -3214,8 +3227,8 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - **The desert:** James's *The Wonders of the Colorado Desert*, Manly's *Death Valley in '49* (handled with the care of a tragedy), and Van Dyke's *The Desert* (as a place story; its places are vague, so low confidence)
   - **Zane Grey's own trips:** *Tales of Lonely Trails* (1913, Rainbow Bridge, and others) and *The Last of the Plainsmen* (1907, the North Rim with Buffalo Jones)
   - **Lummis:** *A Tramp Across the Continent* (1884, Ohio to Los Angeles on foot), *The Land of Poco Tiempo* and *Some Strange Corners of Our Country* (New Mexico places)
-- [ ] **Built elsewhere, listed here too:** *The Land of Little Rain* is built in H04.
-- [ ] **Left out:**
+- [x] **Built elsewhere, listed here too:** *The Land of Little Rain* is built in H04.
+- [x] **Left out:**
   - *The Desert Trail* (fiction)
   - the Charles G. D. Roberts lead (not found)
   - *The Enchanted Desert* (not confirmed as a pre-1931 work by Julius Stone; mapped only if it's confirmed)
@@ -3223,6 +3236,16 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - *The Cliff Dwellers of the Mesa Verde* (an excavation that removed the Pueblo peoples' ancestral belongings; not presented as a journey)
 
 **Done when:** Powell's 1869 river route, the Hance trail and James's other Grand Canyon trips, and Lummis's tramp are on the map. Lummis's tramp is split into sections, with "walk it today" where roads allow.
+
+*(Built Dec 14. **Mapped, 3 Pro journeys**, every passage checked against its text (Lummis against the Internet Archive's scan of the 1892 first edition, as OCR), stops placed from named places (OpenStreetMap's Nominatim) and, on the rivers, from points set by hand, tiers with reasons, and a walk-it-today route for each:*
+
+- *Powell's First Voyage down the Green and Colorado (May 24 to August 30, 1869, from Canyons of the Colorado, 1895, ch. V–XI): Green River City, Flaming Gorge, Lodore and Disaster Falls, Echo Park, the Uinta, Desolation, Gunnison's Crossing, the confluence, Cataract, the Dirty Devil, Glen Canyon, the Paria, Vasey's Paradise, the Little Colorado, Bright Angel, Separation Rapid, the Grand Wash and the Virgin. Four sections. The river lines are approximate points down the canyons, not traced from a map. Walk today: the Confluence Overlook Trail.*
+- *Grand View and the Old Hance Trail, as James's Guide Gave It (The Grand Canyon of Arizona: How to See It, 1912 revised edition, ch. IX): the Grand View Hotel, the Grand View Trail to Horseshoe Mesa, Hance Canyon and the Temple of Set, Mineral Canyon, camp at the foot of Red Canyon and out by the Red Canyon (New Hance) Trail. A route description, not one dated trip. Walk today: the Grandview Trail to Horseshoe Mesa. James's Bright Angel trip was already mapped in v1.*
+- *A Tramp Across the Continent: Cincinnati to Los Angeles on Foot (Lummis, September 12, 1884 to February 1, 1885): 40 stops in five sections (Ohio to Denver, Colorado, New Mexico, Arizona and the Grand Canyon, the Mojave and Cajon Pass). Dates the book doesn't give are written as months or "about". Walk today: the Barr Trail up Pikes Peak; most of his way is now highway and railroad.*
+
+***Deferred:** Dellenbaugh's A Canyon Voyage (on Gutenberg, the 1871–72 voyage, a large second river journey) and The Romance of the Colorado River (context only); James's Bass Trail and Point Sublime trips (ch. XI–XII of How to See It, good next journeys), the Hermit road and trail (ch. X), and In and Around the Grand Canyon (not on Gutenberg; needs a scan checked as OCR); James's The Wonders of the Colorado Desert (not found on Gutenberg); Manly's Death Valley in '49 (on Gutenberg; needs the care of a tragedy); Van Dyke's The Desert; Zane Grey's Tales of Lonely Trails and The Last of the Plainsmen (both on Gutenberg); Lummis's The Land of Poco Tiempo and Some Strange Corners of Our Country. Uncertain: Lummis's exact way through Kansas and over the Sangre de Cristo, and the places of his unplaced stops; Powell's camps between the named places.*
+
+***Owner:** review the 3 journeys in the app on a Pro account, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H07: Alaska and Arctic Wilderness
 

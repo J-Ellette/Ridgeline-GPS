@@ -1,0 +1,914 @@
+{
+  "id": "lummis-tramp",
+  "title": "A Tramp Across the Continent: Cincinnati to Los Angeles on Foot",
+  "source": "lummis-tramp",
+  "travelled": "September 12, 1884 to February 1, 1885",
+  "year": 1884,
+  "method": "on foot, 143 days and about 3,500 miles",
+  "categories": [
+    "SOUTHWEST",
+    "ROCKIES"
+  ],
+  "summary": "Charles Lummis, a 25-year-old newspaperman, walked from Cincinnati to Los Angeles to take up a job on the Los Angeles Times, sending letters back to the paper as he went. He walked west across Missouri and Kansas to Denver, climbed Pikes Peak, crossed the Sangre de Cristo into the San Luis Valley and went down the Rio Grande to Santa Fe and the pueblos. He spent Christmas at the Laguna dances, visited Acoma, and broke his arm in a fall in the Arizona desert on January 6. He set it himself and walked the last 700 miles with it in a sling. He went down Diamond Creek to the Colorado River in the Grand Canyon, had to shoot his dog Shadow when it went mad in the Mojave, and came over Cajon Pass into Los Angeles at midnight on February 1.",
+  "context": "Most of the way west of Kansas he followed the new railroads, sleeping in section houses, ranches and camps. He crossed the lands of many nations, among them the Pueblos, the Navajo, the Hualapai and the Mojave, and later lived four years at Isleta. Some of his remarks about the peoples he met are those of his time. The book says he was 26; he was born in March 1859, so he was 25 when he set out.",
+  "stops": [
+    {
+      "id": "cincinnati",
+      "name": "Cincinnati",
+      "date": "September 12, 1884",
+      "lat": 39.1013,
+      "lon": -84.5127,
+      "placed": "Cincinnati",
+      "chapter": "I. The Start and the Reasons",
+      "passage": "It was nine o'clock Friday morning, September 12, when I turned my back on Cincinnati and trudged down the dusty \"river road\" toward Lawrenceburg."
+    },
+    {
+      "id": "st-louis",
+      "name": "St. Louis",
+      "date": "September 1884",
+      "lat": 38.627,
+      "lon": -90.1994,
+      "placed": "St. Louis, at the Eads Bridge",
+      "chapter": "I. The Start and the Reasons",
+      "passage": "Crossing the noble bridge which wades, with giant legs of granite, across the Father of Waters at St. Louis, I followed the general course of the Missouri Pacific Railroad across Missouri,"
+    },
+    {
+      "id": "independence",
+      "name": "Independence",
+      "date": "Autumn 1884",
+      "lat": 39.0911,
+      "lon": -94.4155,
+      "placed": "Independence, Missouri",
+      "chapter": "I. The Start and the Reasons",
+      "passage": "At Independence, Missouri, I heard a good deal of the notorious train robbers and murderers, the James \"boys,\" and had a long talk with Frank James,"
+    },
+    {
+      "id": "lawrence",
+      "name": "Lawrence",
+      "date": "Autumn 1884",
+      "lat": 38.9717,
+      "lon": -95.2353,
+      "placed": "Lawrence, Kansas",
+      "chapter": "I. The Start and the Reasons",
+      "passage": "At Lawrence, Kansas, I bought a piece of netting, sewed it into a long cylinder open at the bottom, and gathered at the top so that it would just go over the crown of my broad hat,"
+    },
+    {
+      "id": "ellis",
+      "name": "Ellis",
+      "date": "October 1884",
+      "lat": 38.9381,
+      "lon": -99.5607,
+      "placed": "Ellis, Kansas",
+      "chapter": "I. The Start and the Reasons",
+      "passage": "In twenty-four hours I had trotted to Ellis, an even seventy-nine miles."
+    },
+    {
+      "id": "denver",
+      "name": "Denver",
+      "date": "October 23, 1884",
+      "lat": 39.7392,
+      "lon": -104.9849,
+      "placed": "Denver",
+      "chapter": "II. Really \"Out West\"",
+      "passage": "I came, on the 23d of October, to handsome, wide-awake Denver, the Queen City of the plains."
+    },
+    {
+      "id": "plum-creek",
+      "name": "The little ranch on Plum Creek",
+      "date": "Late October 1884",
+      "placed": "Not placed: a cabin on Plum Creek, south of Denver",
+      "chapter": "III. In and Out among the Rockies",
+      "passage": "Just in the edge of night I found a shabby little cabin on Plum Creek, whose kindly, inquisitive folk found a good supper and a good bed for me."
+    },
+    {
+      "id": "pikes-peak",
+      "name": "Pikes Peak",
+      "date": "November 4, 1884",
+      "lat": 38.8405,
+      "lon": -105.0442,
+      "placed": "The summit of Pikes Peak",
+      "chapter": "IV. Mountain Days",
+      "passage": "Sallying forth from pretty little Manitou at 10 A.M. on November 4 I strode up the steep trail to Engleman's Canon, bound for Pike's Peak."
+    },
+    {
+      "id": "royal-gorge",
+      "name": "The Royal Gorge",
+      "date": "November 1884",
+      "lat": 38.4613,
+      "lon": -105.3252,
+      "placed": "The Royal Gorge of the Arkansas, west of Canon City",
+      "chapter": "V. Skirting the Rockies",
+      "passage": "About midway of the canon is the famous Royal Gorge, with sheer walls a thousand feet in air."
+    },
+    {
+      "id": "west-of-pueblo",
+      "name": "Back to the railroad",
+      "date": "November 1884",
+      "lat": 38.38,
+      "lon": -104.89,
+      "placed": "Approximate: the railroad along the Arkansas, fifteen miles west of Pueblo",
+      "chapter": "V. Skirting the Rockies",
+      "passage": "Getting back to the railroad fifteen miles west of Pueblo, I found adversity."
+    },
+    {
+      "id": "fort-garland",
+      "name": "Fort Garland",
+      "date": "November 1884",
+      "lat": 37.4228,
+      "lon": -105.4325,
+      "placed": "Fort Garland, in the San Luis Valley",
+      "chapter": "VI. Over the Divide",
+      "passage": "Almost before we knew it, we had passed deserted Fort Garland and came in sight of an ancient adobe hut on the banks of Trincheras Creek."
+    },
+    {
+      "id": "alamosa",
+      "name": "Alamosa",
+      "date": "November 1884",
+      "lat": 37.4695,
+      "lon": -105.87,
+      "placed": "Alamosa",
+      "chapter": "VI. Over the Divide",
+      "passage": "At Alamosa we regained the railroad and found a landlord who charged me full hotel rates for Shadow."
+    },
+    {
+      "id": "state-line",
+      "name": "Into New Mexico",
+      "date": "November 1884",
+      "lat": 37.0,
+      "lon": -106.035,
+      "placed": "Approximate: the Colorado-New Mexico line south of Antonito",
+      "chapter": "VI. Over the Divide",
+      "passage": "Five miles south of Antonito stands the stone post which marks the State line, and with one step beyond it we were upon the there unprepossessing soil of New Mexico."
+    },
+    {
+      "id": "embudo",
+      "name": "Embudo",
+      "date": "Late November 1884",
+      "lat": 36.2072,
+      "lon": -105.961,
+      "placed": "Embudo, on the Rio Grande",
+      "chapter": "VI. Over the Divide",
+      "passage": "For several miles below Embudo (\"the funnel\") the Rio Grande pours through a curious, narrow little canon which fully justifies its name,"
+    },
+    {
+      "id": "santa-fe",
+      "name": "Santa Fe",
+      "date": "Late November 1884",
+      "lat": 35.687,
+      "lon": -105.9378,
+      "placed": "Santa Fe",
+      "chapter": "VII. The Land of the Adobe",
+      "passage": "From San Yldefonso to Santa Fe is less than thirty miles, but it gave me a hard day."
+    },
+    {
+      "id": "cerrillos",
+      "name": "Cerrillos",
+      "date": "Early December 1884",
+      "lat": 35.4386,
+      "lon": -106.1237,
+      "placed": "Los Cerrillos",
+      "chapter": "VIII. The Mineral Belt",
+      "passage": "Crossing the Atchison, Topeka and Santa Fe Railroad at Cerillos and wading the icy Galisteo, we entered upon the most elastic road of my experience."
+    },
+    {
+      "id": "golden",
+      "name": "Golden",
+      "date": "December 5, 1884",
+      "lat": 35.267,
+      "lon": -106.2139,
+      "placed": "Golden, New Mexico",
+      "chapter": "VIII. The Mineral Belt",
+      "passage": "It is a unique and interesting camp, this to which we came so tired and hungry on the evening of December 5th, Golden, or the New Placers."
+    },
+    {
+      "id": "isleta",
+      "name": "Isleta",
+      "date": "December 1884",
+      "lat": 34.9086,
+      "lon": -106.6928,
+      "placed": "The Pueblo of Isleta",
+      "chapter": "IX. Pulling Through",
+      "passage": "Three hours' walk thence to the south along the river, which was fairly alive with wild geese and ducks, brought us to the quaint Pueblo Indian town of Isleta."
+    },
+    {
+      "id": "el-rito",
+      "name": "Christmas Eve at El Rito",
+      "date": "December 24, 1884",
+      "placed": "Not placed: the section house at El Rito, on the railroad east of Laguna",
+      "chapter": "XI. Across the Rio Grande",
+      "passage": "It was Christmas Eve when we reached El Rito and its lone section-house,"
+    },
+    {
+      "id": "laguna",
+      "name": "The dances at Laguna",
+      "date": "Christmas 1884",
+      "lat": 35.0367,
+      "lon": -107.3845,
+      "placed": "The Pueblo of Laguna",
+      "chapter": "XI. Across the Rio Grande",
+      "passage": "At noon we came to Laguna, where the Indians were holding their remarkable holiday dances, as the wild yells that came down the wind apprised us miles away."
+    },
+    {
+      "id": "cubero",
+      "name": "Cubero",
+      "date": "Late December 1884",
+      "lat": 35.0859,
+      "lon": -107.5181,
+      "placed": "Cubero",
+      "chapter": "XI. Across the Rio Grande",
+      "passage": "Cubero is the nearest station to the most wonderful aboriginal city on earth, cliff-built, cloud-swept, matchless Acoma."
+    },
+    {
+      "id": "acoma",
+      "name": "Acoma",
+      "date": "Late December 1884",
+      "lat": 34.8964,
+      "lon": -107.5821,
+      "placed": "Acoma Sky City, on its mesa",
+      "chapter": "XI. Across the Rio Grande",
+      "passage": "There was a wonderful foot-race that day, too, between half a dozen young men of Acoma and an equal number from Laguna."
+    },
+    {
+      "id": "san-mateo",
+      "name": "San Mateo",
+      "date": "About New Year 1885",
+      "lat": 35.3297,
+      "lon": -107.6473,
+      "placed": "San Mateo, a side trip north from Grants",
+      "chapter": "XII. From Cubero to San Mateo",
+      "passage": "From Grant's I was to make a side-trip of twenty-five miles up to the quaint Mexican hamlet of San Mateo to visit Colonel Manuel Chaves,"
+    },
+    {
+      "id": "gallup",
+      "name": "Gallup",
+      "date": "Early January 1885",
+      "lat": 35.5281,
+      "lon": -108.7426,
+      "placed": "Gallup",
+      "chapter": "XIII. Territorial Types",
+      "passage": "We passed the little town of Gallup, famous for its great deposits of bituminous coal, and sustained entirely by the miners."
+    },
+    {
+      "id": "broken-arm",
+      "name": "The fall",
+      "date": "January 6, 1885",
+      "placed": "Not placed: a shale mesa among the petrified trees, east of Winslow",
+      "chapter": "XIV. With the Nomads",
+      "passage": "Half-way up, as my weight came upon a jutting shelf, it suddenly broke beneath my feet."
+    },
+    {
+      "id": "winslow",
+      "name": "Winslow",
+      "date": "January 1885",
+      "lat": 35.0242,
+      "lon": -110.6974,
+      "placed": "Winslow",
+      "chapter": "XV. A Streak of Lean",
+      "passage": "Winslow was a curious little town, supported entirely by the railroad and distant cattle-ranches."
+    },
+    {
+      "id": "flagstaff",
+      "name": "Flagstaff",
+      "date": "January 1885",
+      "lat": 35.1983,
+      "lon": -111.6513,
+      "placed": "Flagstaff",
+      "chapter": "XVI. Western Arizona",
+      "passage": "The day after passing the little saw-mill town of Flagstaff brought us glorious sport."
+    },
+    {
+      "id": "williams",
+      "name": "Camp on the Arizona Divide",
+      "date": "January 1885",
+      "lat": 35.2494,
+      "lon": -112.191,
+      "placed": "Approximate: just west of Williams",
+      "chapter": "XVI. Western Arizona",
+      "passage": "It was well past midnight when we camped in the snow a little west of Williams, and on the summit of the Arizona Divide, 7345 feet above the sea."
+    },
+    {
+      "id": "peach-springs",
+      "name": "Peach Springs",
+      "date": "January 1885",
+      "lat": 35.5294,
+      "lon": -113.4252,
+      "placed": "Peach Springs",
+      "chapter": "XVI. Western Arizona",
+      "passage": "At that little station on the railroad I stopped to visit the greatest wonder of the world, the Grand Canon of the Colorado."
+    },
+    {
+      "id": "diamond-creek",
+      "name": "Diamond Creek and the Grand Canyon",
+      "date": "January 1885",
+      "lat": 35.7731,
+      "lon": -113.3708,
+      "placed": "Approximate: the mouth of Diamond Creek on the Colorado River",
+      "chapter": "XVII. The Verge of the Desert",
+      "passage": "I SHALL not attempt to describe the Grand Canon of the Colorado, for language cannot touch that utmost wonder of creation."
+    },
+    {
+      "id": "kingman",
+      "name": "Kingman",
+      "date": "January 1885",
+      "lat": 35.1894,
+      "lon": -114.053,
+      "placed": "Kingman",
+      "chapter": "XVII. The Verge of the Desert",
+      "passage": "Below Kingman we got our first glimpse of that tree of tatters which was ever after to have for me a tragic association, the yucca palm."
+    },
+    {
+      "id": "needles",
+      "name": "Needles",
+      "date": "January 1885",
+      "lat": 34.8483,
+      "lon": -114.6141,
+      "placed": "Needles",
+      "chapter": "XVIII. The Worst of It",
+      "passage": "A night at the rather pretty little railroad town of Needles, and I started off again into the grim Mojave Desert."
+    },
+    {
+      "id": "shadow",
+      "name": "Shadow's grave",
+      "date": "January 1885",
+      "placed": "Not placed: under a yucca in the Mojave",
+      "chapter": "XVIII. The Worst of It",
+      "passage": "Weak and faint and heavy-hearted, I dug with my hunting-knife a little grave beneath a tattered yucca and laid the poor clay tenderly therein,"
+    },
+    {
+      "id": "amboy",
+      "name": "Amboy",
+      "date": "January 1885",
+      "lat": 34.5578,
+      "lon": -115.7444,
+      "placed": "Amboy",
+      "chapter": "XVIII. The Worst of It",
+      "passage": "Starting out from the little bunk-house of Amboy at sunset, I left behind the beloved low shoes which I had worn 3300 miles,"
+    },
+    {
+      "id": "daggett",
+      "name": "Daggett",
+      "date": "About January 28, 1885",
+      "lat": 34.8636,
+      "lon": -116.8875,
+      "placed": "Daggett",
+      "chapter": "XIX. On the Home Stretch",
+      "passage": "Getting to Daggett, the station for the rich silver-mining camp of Calico, about midday, I took a brief rest and then turned southward."
+    },
+    {
+      "id": "stoddard",
+      "name": "Stoddard's Wells",
+      "date": "About January 28, 1885",
+      "placed": "Not placed: the old well on the desert road north-east of Victorville",
+      "chapter": "XIX. On the Home Stretch",
+      "passage": "And just at sunset we came, more dead than alive, to Stoddard's Wells, the only water in fifty miles."
+    },
+    {
+      "id": "mojave-river",
+      "name": "The Mojave River",
+      "date": "About January 29, 1885",
+      "lat": 34.5361,
+      "lon": -117.2912,
+      "placed": "Approximate: the river crossing at Victorville",
+      "chapter": "XIX. On the Home Stretch",
+      "passage": "We stopped at a pleasant little ranch, where gray-headed Rogers had his 2000 snowy-fleeced Angora goats, and next day, crossing the river where the little railroad town of Victor has since been built,"
+    },
+    {
+      "id": "cajon",
+      "name": "Cajon Pass",
+      "date": "About January 30, 1885",
+      "lat": 34.3253,
+      "lon": -117.4287,
+      "placed": "Cajon Pass",
+      "chapter": "XIX. On the Home Stretch",
+      "passage": "Up the long, smooth slope we came with the afternoon, paused on the brink of the sudden \"jumping-off place,\" and plunged down into the steep depths of the strange Cajon (box pass, pronounced Cah'hone) Pass."
+    },
+    {
+      "id": "pomona",
+      "name": "Pomona",
+      "date": "January 31, 1885",
+      "lat": 34.0551,
+      "lon": -117.75,
+      "placed": "Pomona",
+      "chapter": "XIX. On the Home Stretch",
+      "passage": "It was the last day of January. The ground was carpeted with myriad wild flowers, birds filled the air with song, and clouds of butterflies fluttered past me."
+    },
+    {
+      "id": "los-angeles",
+      "name": "Los Angeles",
+      "date": "Midnight, February 1, 1885",
+      "lat": 34.0572,
+      "lon": -118.2378,
+      "placed": "Approximate: the old Plaza, the heart of Los Angeles in 1885",
+      "chapter": "XIX. On the Home Stretch",
+      "passage": "Pretty Pomona gave me pleasant lodgings that night, and next day, February 1, 1885, a thirty-mile walk through beautiful towns, past the picturesque old Mission of San Gabriel, and down a matchless valley, brought me at midnight to my unknown home in the City of the Angels."
+    }
+  ],
+  "segments": [
+    {
+      "to": "st-louis",
+      "tier": "approximate",
+      "why": "Down the river road to Lawrenceburg, then west across Indiana and Illinois; the book names no towns on the way.",
+      "via": [
+        [
+          39.0909,
+          -84.85
+        ],
+        [
+          39.006,
+          -85.624
+        ],
+        [
+          38.677,
+          -87.529
+        ],
+        [
+          38.627,
+          -88.946
+        ]
+      ]
+    },
+    {
+      "to": "independence",
+      "tier": "approximate",
+      "why": "\"The general course of the Missouri Pacific Railroad across Missouri.\"",
+      "via": [
+        [
+          38.577,
+          -92.173
+        ],
+        [
+          38.704,
+          -93.228
+        ],
+        [
+          38.763,
+          -93.736
+        ]
+      ]
+    },
+    {
+      "to": "lawrence",
+      "tier": "approximate",
+      "why": "Through Kansas City and up the Kaw valley.",
+      "via": [
+        [
+          39.0997,
+          -94.5786
+        ]
+      ]
+    },
+    {
+      "to": "ellis",
+      "tier": "approximate",
+      "why": "Up the Kansas Pacific line by Topeka, Salina and Ellsworth, from where he made his 79-mile day to Ellis.",
+      "via": [
+        [
+          39.0483,
+          -95.678
+        ],
+        [
+          39.0286,
+          -96.8314
+        ],
+        [
+          38.8403,
+          -97.6114
+        ],
+        [
+          38.7306,
+          -98.2282
+        ],
+        [
+          38.8792,
+          -99.3268
+        ]
+      ]
+    },
+    {
+      "to": "denver",
+      "tier": "approximate",
+      "why": "Across the plains along the Kansas Pacific.",
+      "via": [
+        [
+          38.913,
+          -101.593
+        ],
+        [
+          38.763,
+          -102.792
+        ],
+        [
+          39.135,
+          -103.47
+        ],
+        [
+          39.614,
+          -104.044
+        ]
+      ]
+    },
+    {
+      "to": "pikes-peak",
+      "tier": "approximate",
+      "why": "South along the Front Range by Plum Creek to Manitou, then up Engelmann Canyon to the summit.",
+      "via": [
+        [
+          39.372,
+          -104.856
+        ],
+        [
+          39.122,
+          -104.917
+        ],
+        [
+          38.8339,
+          -104.8214
+        ],
+        [
+          38.8597,
+          -104.9172
+        ]
+      ]
+    },
+    {
+      "to": "royal-gorge",
+      "tier": "approximate",
+      "why": "Down from the peak and south to Canon City and the gorge.",
+      "via": [
+        [
+          38.8597,
+          -104.9172
+        ],
+        [
+          38.8339,
+          -104.8214
+        ],
+        [
+          38.441,
+          -105.242
+        ]
+      ]
+    },
+    {
+      "to": "west-of-pueblo",
+      "tier": "approximate",
+      "why": "Through the hills south of the Arkansas, by the mining camps around Rosita, and back to the railroad.",
+      "via": [
+        [
+          38.1,
+          -105.33
+        ]
+      ]
+    },
+    {
+      "to": "fort-garland",
+      "tier": "approximate",
+      "why": "South past the Spanish Peaks and over the Sangre de Cristo by the railroad's La Veta Pass.",
+      "via": [
+        [
+          37.624,
+          -104.78
+        ],
+        [
+          37.505,
+          -105.008
+        ],
+        [
+          37.59,
+          -105.2
+        ]
+      ]
+    },
+    {
+      "to": "alamosa",
+      "tier": "approximate",
+      "why": "West across the San Luis Valley and the Rio Grande."
+    },
+    {
+      "to": "state-line",
+      "tier": "approximate",
+      "why": "South to Antonito, \"two days in getting twenty miles\", and five miles on.",
+      "via": [
+        [
+          37.0792,
+          -106.0086
+        ]
+      ]
+    },
+    {
+      "to": "embudo",
+      "tier": "approximate",
+      "why": "South across the high plateau toward the Rio Grande.",
+      "via": [
+        [
+          36.648,
+          -105.968
+        ]
+      ]
+    },
+    {
+      "to": "santa-fe",
+      "tier": "approximate",
+      "why": "Down the Rio Grande by Espanola and San Ildefonso, then over to Santa Fe.",
+      "via": [
+        [
+          35.991,
+          -106.08
+        ],
+        [
+          35.893,
+          -106.12
+        ]
+      ]
+    },
+    {
+      "to": "cerrillos",
+      "tier": "approximate",
+      "why": "South-west to the railroad at Cerrillos."
+    },
+    {
+      "to": "golden",
+      "tier": "approximate",
+      "why": "South through the mining country to Golden."
+    },
+    {
+      "to": "isleta",
+      "tier": "approximate",
+      "why": "Through the Sandias' passes to Albuquerque and three hours down the river.",
+      "via": [
+        [
+          35.08,
+          -106.38
+        ],
+        [
+          35.0844,
+          -106.6504
+        ]
+      ]
+    },
+    {
+      "to": "laguna",
+      "tier": "approximate",
+      "why": "West along the Atlantic and Pacific Railroad over the Rio Puerco, by El Rito.",
+      "via": [
+        [
+          34.97,
+          -106.99
+        ],
+        [
+          34.9986,
+          -107.3044
+        ]
+      ]
+    },
+    {
+      "to": "cubero",
+      "tier": "approximate",
+      "why": "On west along the railroad."
+    },
+    {
+      "to": "acoma",
+      "tier": "approximate",
+      "why": "South to the mesa of Acoma."
+    },
+    {
+      "to": "san-mateo",
+      "tier": "approximate",
+      "why": "Back to the railroad, through McCarty's to Grants, and twenty-five miles north to San Mateo.",
+      "via": [
+        [
+          35.0859,
+          -107.5181
+        ],
+        [
+          35.05,
+          -107.67
+        ],
+        [
+          35.1473,
+          -107.8514
+        ]
+      ]
+    },
+    {
+      "to": "gallup",
+      "tier": "approximate",
+      "why": "Back to Grants and west along the railroad over the Continental Divide.",
+      "via": [
+        [
+          35.1473,
+          -107.8514
+        ],
+        [
+          35.4,
+          -108.15
+        ]
+      ]
+    },
+    {
+      "to": "winslow",
+      "tier": "approximate",
+      "why": "Along the railroad through the Navajo country and the petrified forest; he fell on January 6 and walked on to Winslow.",
+      "via": [
+        [
+          35.3,
+          -109.3
+        ],
+        [
+          34.902,
+          -110.158
+        ]
+      ]
+    },
+    {
+      "to": "flagstaff",
+      "tier": "approximate",
+      "why": "West past Canyon Diablo and up into the pines.",
+      "via": [
+        [
+          35.15,
+          -111.1
+        ]
+      ]
+    },
+    {
+      "to": "williams",
+      "tier": "approximate",
+      "why": "On through the pine forest."
+    },
+    {
+      "to": "peach-springs",
+      "tier": "approximate",
+      "why": "Down the railroad by Ash Fork and Seligman.",
+      "via": [
+        [
+          35.225,
+          -112.484
+        ],
+        [
+          35.326,
+          -112.877
+        ]
+      ]
+    },
+    {
+      "to": "diamond-creek",
+      "tier": "approximate",
+      "why": "Twenty-three miles north down the Peach Springs Wash and Diamond Creek to the river.",
+      "via": [
+        [
+          35.65,
+          -113.36
+        ]
+      ]
+    },
+    {
+      "to": "kingman",
+      "tier": "approximate",
+      "why": "Back to Peach Springs and west along the railroad.",
+      "via": [
+        [
+          35.5294,
+          -113.4252
+        ],
+        [
+          35.369,
+          -113.725
+        ]
+      ]
+    },
+    {
+      "to": "needles",
+      "tier": "approximate",
+      "why": "Down to the Colorado River and across to Needles.",
+      "via": [
+        [
+          34.87,
+          -114.14
+        ],
+        [
+          34.718,
+          -114.486
+        ]
+      ]
+    },
+    {
+      "to": "amboy",
+      "tier": "approximate",
+      "why": "West into the Mojave along the railroad.",
+      "via": [
+        [
+          34.919,
+          -115.064
+        ],
+        [
+          34.65,
+          -115.36
+        ]
+      ]
+    },
+    {
+      "to": "daggett",
+      "tier": "approximate",
+      "why": "On along the railroad by Ludlow.",
+      "via": [
+        [
+          34.721,
+          -116.163
+        ],
+        [
+          34.828,
+          -116.689
+        ]
+      ]
+    },
+    {
+      "to": "mojave-river",
+      "tier": "approximate",
+      "why": "South off the railroad by Stoddard's Wells to the Mojave River.",
+      "via": [
+        [
+          34.64,
+          -117.15
+        ]
+      ]
+    },
+    {
+      "to": "cajon",
+      "tier": "approximate",
+      "why": "Up the long slope to the pass."
+    },
+    {
+      "to": "pomona",
+      "tier": "approximate",
+      "why": "Down the canyon past Vincent's, then west along the foothills.",
+      "via": [
+        [
+          34.217,
+          -117.402
+        ],
+        [
+          34.11,
+          -117.59
+        ]
+      ]
+    },
+    {
+      "to": "los-angeles",
+      "tier": "approximate",
+      "why": "Thirty miles west past the San Gabriel Mission.",
+      "via": [
+        [
+          34.0969,
+          -118.1069
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Ohio to Denver",
+      "from": "cincinnati",
+      "to": "denver"
+    },
+    {
+      "name": "Colorado",
+      "from": "denver",
+      "to": "state-line"
+    },
+    {
+      "name": "New Mexico",
+      "from": "state-line",
+      "to": "gallup"
+    },
+    {
+      "name": "Arizona and the Grand Canyon",
+      "from": "gallup",
+      "to": "needles"
+    },
+    {
+      "name": "The Mojave and Cajon Pass",
+      "from": "needles",
+      "to": "los-angeles"
+    }
+  ],
+  "walk_today": {
+    "name": "Barr Trail up Pikes Peak",
+    "note": "From Manitou Springs to the summit of Pikes Peak, about 13 miles and 7,800 feet of climbing one way; most people take two days with a night at Barr Camp, or ride the cog railway down. Most of the rest of Lummis's way is now highway and railroad.",
+    "differs": "Lummis went up the old trail in Engelmann Canyon, where the cog railway now runs; the Barr Trail, built in the 1910s, climbs the slope beside it to the same summit.",
+    "points": [
+      {
+        "name": "Barr Trail trailhead, Manitou Springs",
+        "lat": 38.8571,
+        "lon": -104.9319
+      },
+      {
+        "name": "Pikes Peak",
+        "lat": 38.8405,
+        "lon": -105.0442,
+        "stop": "pikes-peak"
+      }
+    ]
+  },
+  "pro": true
+}

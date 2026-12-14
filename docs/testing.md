@@ -580,6 +580,14 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] The Rainier journey runs from the Tatoosh to the camp above Sluiskin Falls, then past Camp Muir and Gibraltar to Point Success and the crater; its walk-it-today route ends at the Stevens-Van Trump monument.
 - [ ] Winthrop's passages read cleanly though they come from an OCR scan.
 
+### H06: Southwest and the Grand Canyon
+
+- [ ] Under Southwest, 3 new Pro journeys: Powell's First Voyage down the Green and Colorado, Grand View and the Old Hance Trail, and A Tramp Across the Continent.
+- [ ] Powell's line follows the Green from Wyoming to the confluence and the Colorado through Glen, Marble and Grand canyons to the Virgin; its four sections can be picked, and the unplaced names (Ashley's inscription, Cataract, Music Temple, Glen Canyon, Marble Canyon, the Great Unknown) are listed in order.
+- [ ] The Hance journey goes from the Grand View Hotel down to Horseshoe Mesa, across to the river at Red Canyon and back up to the rim.
+- [ ] Lummis's walk runs from Cincinnati to Los Angeles in five sections, each pickable; the long map zooms out to the whole country and back in to a section.
+- [ ] Lummis's passages read cleanly though they come from an OCR scan.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

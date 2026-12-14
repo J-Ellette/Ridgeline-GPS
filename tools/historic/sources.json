@@ -288,5 +288,25 @@
     "url": "https://www.gutenberg.org/ebooks/22056",
     "text_url": "https://www.gutenberg.org/cache/epub/22056/pg22056.txt",
     "ocr": false
+  },
+  "lummis-tramp": {
+    "book": "A Tramp Across the Continent",
+    "author": "Charles F. Lummis",
+    "published": 1892,
+    "edition": "First edition, Charles Scribner's Sons, New York, 1892; the Internet Archive's scan of a University of California, Berkeley copy",
+    "public_domain": "Published in the US in 1892, before 1931.",
+    "url": "https://archive.org/details/acrosscontitramp00lummrich",
+    "text_url": "https://archive.org/download/acrosscontitramp00lummrich/acrosscontitramp00lummrich_djvu.txt",
+    "ocr": true
+  },
+  "powell-canyons": {
+    "book": "Canyons of the Colorado",
+    "author": "J. W. Powell",
+    "published": 1895,
+    "edition": "Flood & Vincent, The Chautauqua-Century Press, Meadville, Pennsylvania, 1895",
+    "public_domain": "Published in the US in 1895, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/8082",
+    "text_url": "https://www.gutenberg.org/cache/epub/8082/pg8082.txt",
+    "ocr": false
   }
 }
