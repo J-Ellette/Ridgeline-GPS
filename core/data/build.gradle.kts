@@ -66,6 +66,5 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(project(":core:database"))
     testImplementation(libs.androidx.room.runtime)
 }

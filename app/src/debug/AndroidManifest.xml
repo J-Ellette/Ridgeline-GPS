@@ -5,6 +5,7 @@
         <!-- A pretend heart-rate strap for the emulator (Session 19B), driven from adb: see DebugStrapReceiver. -->
         <receiver
             android:name=".DebugStrapReceiver"
-            android:exported="true" />
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 </manifest>

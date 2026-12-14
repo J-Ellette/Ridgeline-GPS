@@ -58,7 +58,11 @@ class TrailMasterApplication : Application(), Configuration.Provider {
         // Session 23G: hikes not yet counted towards trail completion (older ones, imported files), and
         // the photos of hikes deleted since.
         com.jamesellette.trailmaster.core.data.story.TrailProgressWorker.enqueue(this)
-        @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
-        kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { hikePhotos.cleanUp() } }
+        applicationScope.launch { runCatching { hikePhotos.cleanUp() } }
     }
+
+    /** Start-up work that outlives any screen; a failure in one job doesn't cancel the others. */
+    private val applicationScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO,
+    )
 }

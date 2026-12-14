@@ -27,6 +27,7 @@ android {
         buildConfigField("String", "AUTH_BASE_URL", "\"$authBaseUrl\"")
         // Strava's API; overridable only to point a debug build at a local fake for testing.
         val stravaApiBase = providers.gradleProperty("RIDGELINE_STRAVA_API_BASE").orElse("https://www.strava.com/api/v3").get().trimEnd('/')
+                require(stravaApiBase.startsWith("https://")) { "RIDGELINE_STRAVA_API_BASE must use https://" }
         buildConfigField("String", "STRAVA_API_BASE", "\"$stravaApiBase\"")
         // Session 22: the Live Locator backend (Supabase). The URL and publishable key are public by design;
         // row-level security on the server decides what each signed-in user can reach. No URL, no trip plans.
