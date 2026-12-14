@@ -1,0 +1,1543 @@
+{
+  "id": "lewis-clark-1806-west",
+  "title": "Lewis and Clark: Homeward over the Mountains",
+  "source": "lewis-clark-journals",
+  "travelled": "March 23 to July 3, 1806",
+  "year": 1806,
+  "method": "by canoe, on foot and on horseback",
+  "categories": [
+    "EXPLORATION"
+  ],
+  "summary": "In March 1806 the expedition left Fort Clatsop and fought its way back up the Columbia, traded for horses at the Dalles, and crossed to the Nez Perce, who had kept their horses through the winter. Snow held them a month at Camp Chopunnish on the Clearwater; with Nez Perce guides they recrossed the Lolo Trail in June to Travelers' Rest, where the captains split up to explore two ways home.",
+  "context": "Each day's camp is placed from Robert N. Bergantino's campsite locations, published by the National Park Service; the line between camps follows the Park Service's map of the expedition's route. Spelling is the captains' own.",
+  "stops": [
+    {
+      "id": "1806-03-23",
+      "name": "Leaving Fort Clatsop",
+      "date": "March 23, 1806",
+      "lat": 46.19344,
+      "lon": -123.76014,
+      "placed": "Camp: Mouth of Mill Creek, OR",
+      "chapter": "Clark, March 23, 1806",
+      "passage": "This morning proved So raney and uncertain that we were undeturmined for Some time whether we had best Set out & risque the river which appeared to be riseing or not."
+    },
+    {
+      "id": "1806-03-24",
+      "name": "Camp: Left shore Columbia, 2 mi",
+      "date": "March 24, 1806",
+      "lat": 46.23206,
+      "lon": -123.49236,
+      "placed": "Camp: Left shore Columbia, 2 mi NE Brownsmead, OR",
+      "chapter": "Clark, March 24, 1806",
+      "passage": "Sent out 15 men verry early this morning for the flesh of the two Elk killed by Drewyer and Fields yesterday."
+    },
+    {
+      "id": "1806-03-25",
+      "name": "Camp: Left shore Columbia at mouth Clatskanine River",
+      "date": "March 25, 1806",
+      "lat": 46.13733,
+      "lon": -123.22984,
+      "placed": "Camp: Left shore Columbia at mouth Clatskanine River, OR",
+      "chapter": "Clark, March 25, 1806",
+      "passage": "Last night and this morning are cool wend hard a head and tide going out, after an early brackfast we proceeded on about 4 miles and came too on the South Side to worm and dry our Selves a little."
+    },
+    {
+      "id": "1806-03-26",
+      "name": "Camp: Left shore, west of Longview",
+      "date": "March 26, 1806",
+      "lat": 46.12789,
+      "lon": -123.01734,
+      "placed": "Camp: Left shore, west of Longview, OR",
+      "chapter": "Clark, March 26, 1806",
+      "passage": "The wind blew So hard untill 8 A M."
+    },
+    {
+      "id": "1806-03-27",
+      "name": "Camp: Left shore, west of Kalama",
+      "date": "March 27, 1806",
+      "lat": 46.00456,
+      "lon": -122.87566,
+      "placed": "Camp: Left shore, west of Kalama, OR",
+      "chapter": "Clark, March 27, 1806",
+      "passage": "a rainey disagreeable night rained the greater part of the night we Set out this morning verry early and proceeded on to two houses of the Skil-lute Indians on the South Side here we found our hunters who had Seperated from us last evening."
+    },
+    {
+      "id": "1806-03-28",
+      "name": "Camp: North end Deer Island SW of Kalama",
+      "date": "March 28, 1806",
+      "lat": 45.98678,
+      "lon": -122.85344,
+      "placed": "Camp: North end Deer Island SW of Kalama, OR",
+      "chapter": "Clark, March 28, 1806",
+      "passage": "This morning we Set out verry early and at 9 A.M."
+    },
+    {
+      "id": "1806-03-29",
+      "name": "Camp: NW of Ridgefield, Batchelor Island",
+      "date": "March 29, 1806",
+      "lat": 45.83095,
+      "lon": -122.75816,
+      "placed": "Camp: NW of Ridgefield, Batchelor Island, WA",
+      "chapter": "Clark, March 29, 1806",
+      "passage": "we Set out very early this morning and proceeded to the head of deer island and took brackfast."
+    },
+    {
+      "id": "1806-03-30",
+      "name": "Camp: Right shore, Vancouver",
+      "date": "March 30, 1806",
+      "lat": 45.61678,
+      "lon": -122.65871,
+      "placed": "Camp: Right shore, Vancouver, WA",
+      "chapter": "Clark, March 30, 1806",
+      "passage": "we got under way verry early and had not proceeded to the head of the island before we met with the three men of the Clan-nar-min-a-mon's who met us yesterday brackfast at the upper point of the Island we met"
+    },
+    {
+      "id": "1806-03-31",
+      "name": "Camp: Right shore at Washougal",
+      "date": "March 31 to April 5, 1806",
+      "lat": 45.57456,
+      "lon": -122.35287,
+      "placed": "Camp: Right shore at Washougal, WA",
+      "chapter": "Clark, March 31, 1806",
+      "passage": "we Set out this morning and proceeded untill 8 oClock when we landed on the N."
+    },
+    {
+      "id": "1806-04-02-c",
+      "name": "Clark's camp, apart from the main party",
+      "date": "April 2, 1806",
+      "placed": "Not placed on the line: Clark's camp, away from the main party: Right bank Willamette River, University Park, Portlandl, OR",
+      "chapter": "Clark, April 2, 1806",
+      "passage": "This morning we came to a resolution to remain at our present encampment or Some where in this neighbourhood untill we had obtained as much dried meat as would be necessary for our voyage as far as the Chopunnish."
+    },
+    {
+      "id": "1806-04-06",
+      "name": "Camp: Dalton Point",
+      "date": "April 6 to 8, 1806",
+      "lat": 45.57345,
+      "lon": -122.15731,
+      "placed": "Camp: Dalton Point, OR",
+      "chapter": "Clark, April 6, 1806",
+      "passage": "Two Indians Came last night very late to our Camp and continued all night."
+    },
+    {
+      "id": "1806-04-09",
+      "name": "Camp: Left bank near Bonneville",
+      "date": "April 9, 1806",
+      "lat": 45.63873,
+      "lon": -121.95425,
+      "placed": "Camp: Left bank near Bonneville, in OR",
+      "chapter": "Clark, April 9, 1806",
+      "passage": "last night at a late hour the old amsiated Indian who was detected in Stealing a Spoon yesterday, Crept upon his belley with his hands and feet"
+    },
+    {
+      "id": "1806-04-10",
+      "name": "Camp: Right bank near Fort Rains",
+      "date": "April 10 to 11, 1806",
+      "lat": 45.65373,
+      "lon": -121.91425,
+      "placed": "Camp: Right bank near Fort Rains, WA",
+      "chapter": "Clark, April 10, 1806",
+      "passage": "Collins went out in the bottom to hunt agreeable to the order of last evening"
+    },
+    {
+      "id": "1806-04-12",
+      "name": "Camp: Right bank NW of Cascade Locks",
+      "date": "April 12, 1806",
+      "lat": 45.67123,
+      "lon": -121.9078,
+      "placed": "Camp: Right bank NW of Cascade Locks, in WA",
+      "chapter": "Clark, April 12, 1806",
+      "passage": "rained the greater part of the last night and this morning untile 10 A.M."
+    },
+    {
+      "id": "1806-04-13",
+      "name": "Camp: Right bank, SW of Cook",
+      "date": "April 13, 1806",
+      "lat": 45.69845,
+      "lon": -121.7048,
+      "placed": "Camp: Right bank, SW of Cook, in WA",
+      "chapter": "Clark, April 13, 1806",
+      "passage": "The loss of one of our large Canoes rendered it necessary to divide the loading and men of that Canoe between the remaining four, which was done and we loaded and Set out at 8 oClock A.M."
+    },
+    {
+      "id": "1806-04-14",
+      "name": "Camp: Right bank at mouth of Major Creek",
+      "date": "April 14, 1806",
+      "lat": 45.70818,
+      "lon": -121.35146,
+      "placed": "Camp: Right bank at mouth of Major Creek, WA",
+      "chapter": "Clark, April 14, 1806",
+      "passage": "This morning at 7 oClock we were joined by Sgt. Pryor and they three hunters they brought with them 4 deer which drewyer had killed yesterday."
+    },
+    {
+      "id": "1806-04-15",
+      "name": "Camp: Left (south) bank Fort Rock, The Dalles",
+      "date": "April 15 to 17, 1806",
+      "lat": 45.60651,
+      "lon": -121.18785,
+      "placed": "Camp: Left (south) bank Fort Rock, The Dalles, OR",
+      "chapter": "Clark, April 15, 1806",
+      "passage": "We delayed this morning untill after brackfast in order to purchase Some horses of the Indians"
+    },
+    {
+      "id": "1806-04-16-c",
+      "name": "Clark's camp, apart from the main party",
+      "date": "April 16 to 17, 1806",
+      "placed": "Not placed on the line: Clark's camp, away from the main party: Right bank 7 mi above Dallesport, in WA",
+      "chapter": "Clark, April 16, 1806",
+      "passage": "Crossed the river and Sent Drewyer & Goodrich to the Skil lute village to envite the Indians to trade horses with us"
+    },
+    {
+      "id": "1806-04-18",
+      "name": "Camp: Right bank, Basin",
+      "date": "April 18, 1806",
+      "lat": 45.62929,
+      "lon": -121.13035,
+      "placed": "Camp: Right bank, Basin, WA",
+      "chapter": "Clark, April 18, 1806",
+      "passage": "early this morning I was awoke by a Indian from the nieghbourhood of our horses"
+    },
+    {
+      "id": "1806-04-19",
+      "name": "Camp: Right bank, near Horsethief Lake",
+      "date": "April 19 to 20, 1806",
+      "lat": 45.6479,
+      "lon": -121.10313,
+      "placed": "Camp: Right bank, near Horsethief Lake, WA",
+      "chapter": "Lewis, April 19, 1806",
+      "passage": "This morning early we had our small canoes drawn out, and employed all hands in transporting our baggage on their backs and by means of the four pack horses, over the portage."
+    },
+    {
+      "id": "1806-04-19-c",
+      "name": "Clark's camp, apart from the main party",
+      "date": "April 19 to 20, 1806",
+      "placed": "Not placed on the line: Clark's camp, away from the main party: Right bank, near Wishram, WA",
+      "chapter": "Clark, April 19, 1806",
+      "passage": "this morning early Some rain had the Small Canoes hauled out to dry every man Capable of Carrying a load Comencd the portage and by 5 P."
+    },
+    {
+      "id": "1806-04-21",
+      "name": "Camp: Right bank, 2 mi east of Wishram",
+      "date": "April 21, 1806",
+      "lat": 45.65929,
+      "lon": -120.9334,
+      "placed": "Camp: Right bank, 2 mi east of Wishram, WA",
+      "chapter": "Clark, April 21, 1806",
+      "passage": "a fair Cold morning. I find it useless to offer any articles or attempt to trade at this village and therefore deturmine to ____ before I rose the house was Crouded with Indians to Smoke I gave them none."
+    },
+    {
+      "id": "1806-04-22",
+      "name": "Camp: Right bank, near John Day Dam",
+      "date": "April 22, 1806",
+      "lat": 45.72151,
+      "lon": -120.69339,
+      "placed": "Camp: Right bank, near John Day Dam, in WA",
+      "chapter": "Clark, April 22, 1806",
+      "passage": "last night 2 of our horses broke loose and Strayed of at a Short dis-tance."
+    },
+    {
+      "id": "1806-04-23",
+      "name": "Camp: Right bank, east of mouth Rock Creek, in Wa",
+      "date": "April 23, 1806",
+      "lat": 45.70124,
+      "lon": -120.46033,
+      "placed": "Camp: Right bank, east of mouth Rock Creek, in Wa",
+      "chapter": "Clark, April 23, 1806",
+      "passage": "at day light this morning we were informed that the two horses of our interpreter Shabono were missing on enquirey we were informed that he had neglected to tie up his horses as derected last evening."
+    },
+    {
+      "id": "1806-04-24",
+      "name": "Camp: Right bank, 2 mi west of Arlington",
+      "date": "April 24, 1806",
+      "lat": 45.72596,
+      "lon": -120.25231,
+      "placed": "Camp: Right bank, 2 mi west of Arlington, in WA",
+      "chapter": "Clark, April 24, 1806",
+      "passage": "rose early this morning and Sent out after the horses all of which were found except McNeals which I hired an Indian to find and gave him a Tomahawk had 4 pack Saddles made ready to pack the horses which we may purchase."
+    },
+    {
+      "id": "1806-04-25",
+      "name": "Camp: Right bank, near Alderdale",
+      "date": "April 25, 1806",
+      "lat": 45.8343,
+      "lon": -119.92642,
+      "placed": "Camp: Right bank, near Alderdale, in WA",
+      "chapter": "Clark, April 25, 1806",
+      "passage": "This morning we Collected our horses very conveniently and Set out at 9 A M and proceeded on to a village of Pish-quit-pahs of 52 mat Lodges 11 miles this village Contains about 700 Soles here we turned out our"
+    },
+    {
+      "id": "1806-04-26",
+      "name": "Camp: Right bank, near Plymouth",
+      "date": "April 26, 1806",
+      "lat": 45.92208,
+      "lon": -119.39808,
+      "placed": "Camp: Right bank, near Plymouth, in WA",
+      "chapter": "Clark, April 26, 1806",
+      "passage": "This morning early we proceeded on and at the distance of three miles entered a low leavel plain Country of great extent."
+    },
+    {
+      "id": "1806-04-27",
+      "name": "Among the Walla Walla",
+      "date": "April 27 to 28, 1806",
+      "lat": 46.06347,
+      "lon": -118.95028,
+      "placed": "Camp: South of Yellepit, WA",
+      "chapter": "Clark, April 27, 1806",
+      "passage": "This morning we were detained untill 9 A M in consequence of the absence of one of Shabono's horses."
+    },
+    {
+      "id": "1806-04-29",
+      "name": "Camp: Right (north) bank of Walla Walla River near its mouth",
+      "date": "April 29, 1806",
+      "lat": 46.07162,
+      "lon": -118.92139,
+      "placed": "Camp: Right (north) bank of Walla Walla River near its mouth",
+      "chapter": "Clark, April 29, 1806",
+      "passage": "This Morning Yelleppit furnished us with 2 Canoes, and We began to transport our baggage over the river"
+    },
+    {
+      "id": "1806-04-30",
+      "name": "Camp: North of Touchet",
+      "date": "April 30, 1806",
+      "lat": 46.19819,
+      "lon": -118.63638,
+      "placed": "Camp: North of Touchet, WA",
+      "chapter": "Clark, April 30, 1806",
+      "passage": "This morning we had Some dificuelty in Collecting our horses notwithstanding we had hobbled & Picqueted those we obtained of those people."
+    },
+    {
+      "id": "1806-05-01",
+      "name": "Camp: West of Waitsburg",
+      "date": "May 1, 1806",
+      "lat": 46.27681,
+      "lon": -118.22746,
+      "placed": "Camp: West of Waitsburg, WA",
+      "chapter": "Clark, May 1, 1806",
+      "passage": "This morning we collected our horses and made an early Start, haveing preveously Sent a hed 4 hunters with derections to proceed up the Creek and kill every Species of game which they might meet with."
+    },
+    {
+      "id": "1806-05-02",
+      "name": "Camp: 8 mi east of Dayton",
+      "date": "May 2, 1806",
+      "lat": 46.33598,
+      "lon": -117.85326,
+      "placed": "Camp: 8 mi east of Dayton, WA",
+      "chapter": "Clark, May 2, 1806",
+      "passage": "This morning we dispatched two hunters a head. we had much dificuelty in Collecting our horses."
+    },
+    {
+      "id": "1806-05-03",
+      "name": "Camp: 7 mi east of Pomeroy",
+      "date": "May 3, 1806",
+      "lat": 46.46432,
+      "lon": -117.47796,
+      "placed": "Camp: 7 mi east of Pomeroy, WA",
+      "chapter": "Clark, May 3, 1806",
+      "passage": "This morning we Set out at 7 A.M. Steared N. 25° E 12 m."
+    },
+    {
+      "id": "1806-05-04",
+      "name": "Camp: Right bank of Snake River, 5 mi east of Clarkston",
+      "date": "May 4, 1806",
+      "lat": 46.42933,
+      "lon": -117.13683,
+      "placed": "Camp: Right bank of Snake River, 5 mi east of Clarkston, WA",
+      "chapter": "Clark, May 4, 1806",
+      "passage": "Collected our horses and Set out early; the morning was Cold and disagreeable."
+    },
+    {
+      "id": "1806-05-05",
+      "name": "Camp: Right bank of Clearwater River, near Arrow",
+      "date": "May 5, 1806",
+      "lat": 46.47489,
+      "lon": -116.76765,
+      "placed": "Camp: Right bank of Clearwater River, near Arrow, ID",
+      "chapter": "Clark, May 5, 1806",
+      "passage": "Collected our horses and Set out at 7 A M. at 41/2 ms."
+    },
+    {
+      "id": "1806-05-06",
+      "name": "Camp: Right bank of Clearwater River, at mouth of Hubbard Gulch",
+      "date": "May 6, 1806",
+      "lat": 46.51989,
+      "lon": -116.66432,
+      "placed": "Camp: Right bank of Clearwater River, at mouth of Hubbard Gulch, ID",
+      "chapter": "Clark, May 6, 1806",
+      "passage": "This morning the Susband of the Sick woman was as good as his word."
+    },
+    {
+      "id": "1806-05-07",
+      "name": "Camp: Near mouth Big Canyon Creek",
+      "date": "May 7, 1806",
+      "lat": 46.46895,
+      "lon": -116.41876,
+      "placed": "Camp: Near mouth Big Canyon Creek, ID",
+      "chapter": "Clark, May 7, 1806",
+      "passage": "This morning we collected our horses and Set out early accompanied by the brother of the twisted hair as a guide"
+    },
+    {
+      "id": "1806-05-08",
+      "name": "Camp: Junction Big and Little Canyon Creeks",
+      "date": "May 8, 1806",
+      "lat": 46.45434,
+      "lon": -116.28903,
+      "placed": "Camp: Junction Big and Little Canyon Creeks, ID",
+      "chapter": "Clark, May 8, 1806",
+      "passage": "This morning our hunters was out by the time it was light."
+    },
+    {
+      "id": "1806-05-09",
+      "name": "Camp: 3 mi E of Mohler",
+      "date": "May 9, 1806",
+      "lat": 46.37212,
+      "lon": -116.26236,
+      "placed": "Camp: 3 mi E of Mohler, ID",
+      "chapter": "Clark, May 9, 1806",
+      "passage": "The hunters Set out very early agreeable to their derections. we were detained untill 9 A.M."
+    },
+    {
+      "id": "1806-05-10",
+      "name": "Camp: 4 mi west of Kamiah",
+      "date": "May 10 to 12, 1806",
+      "lat": 46.2085,
+      "lon": -116.09347,
+      "placed": "Camp: 4 mi west of Kamiah, ID",
+      "chapter": "Clark, May 10, 1806",
+      "passage": "This morning the Snow continued falling untill 1/2 past 6 A M when it Seased."
+    },
+    {
+      "id": "1806-05-13",
+      "name": "Camp: West (left) side of Clearwater River at Kamiah",
+      "date": "May 13 to June 9, 1806",
+      "lat": 46.23712,
+      "lon": -116.02903,
+      "placed": "Camp: West (left) side of Clearwater River at Kamiah, ID",
+      "chapter": "Clark, May 13, 1806",
+      "passage": "a fine morning I administered to the Sick and gave directions. we collected all our horses and Set out at 1 P.M."
+    },
+    {
+      "id": "1806-06-10",
+      "name": "Camp: Near east Nez Perce village of 1805",
+      "date": "June 10 to 14, 1806",
+      "lat": 46.33824,
+      "lon": -115.90958,
+      "placed": "Camp: Near east Nez Perce village of 1805, ID",
+      "chapter": "Clark, June 10, 1806",
+      "passage": "rose early this morning and had all the horses Collected except one of Whitehouses horses which could not be found"
+    },
+    {
+      "id": "1806-06-15",
+      "name": "Camp: Eldorado Creek",
+      "date": "June 15, 1806",
+      "lat": 46.29074,
+      "lon": -115.66208,
+      "placed": "Camp: Eldorado Creek, ID",
+      "chapter": "Clark, June 15, 1806",
+      "passage": "Collected our horses early with the intention of makeing an early Start."
+    },
+    {
+      "id": "1806-06-16",
+      "name": "Camp: Boundary Peak area",
+      "date": "June 16, 1806",
+      "lat": 46.38686,
+      "lon": -115.50152,
+      "placed": "Camp: Boundary Peak area, ID",
+      "chapter": "Clark, June 16, 1806",
+      "passage": "Collected our horses early and Set Out 7 A M proceeded on up the Creek through a gladey Swompy bottom with grass and quawmash Crossed the Creek to the East and proceeded on through most intolerable bad fallen timber over"
+    },
+    {
+      "id": "1806-06-17",
+      "name": "Camp: Hungary Creek",
+      "date": "June 17, 1806",
+      "lat": 46.36964,
+      "lon": -115.43958,
+      "placed": "Camp: Hungary Creek, ID",
+      "chapter": "Clark, June 17, 1806",
+      "passage": "We Collected our horses and Set out early; we proceeded down hungary Creek about 7 miles passing it twice"
+    },
+    {
+      "id": "1806-06-18",
+      "name": "Camp: Same as USFS Salmon Trout Camp",
+      "date": "June 18 to 20, 1806",
+      "lat": 46.29852,
+      "lon": -115.64569,
+      "placed": "Camp: Same as USFS Salmon Trout Camp, ID",
+      "chapter": "Clark, June 18, 1806",
+      "passage": "This morning we had considerable dificuelty in collecting our horses they haveing Strageled of to a considerable distance in Serch of food on the Sides of the mountains among the thick timber"
+    },
+    {
+      "id": "1806-06-21",
+      "name": "Camp: Near east Nez Perce village of 1805",
+      "date": "June 21 to 23, 1806",
+      "lat": 46.33824,
+      "lon": -115.90958,
+      "placed": "Camp: Near east Nez Perce village of 1805, ID",
+      "chapter": "Clark, June 21, 1806",
+      "passage": "We collected our horses early and Set out on our return to the flatts."
+    },
+    {
+      "id": "1806-06-24",
+      "name": "Camp: Eldorado and Dollar Creeks",
+      "date": "June 24, 1806",
+      "lat": 46.29852,
+      "lon": -115.64569,
+      "placed": "Camp: Eldorado and Dollar Creeks, ID",
+      "chapter": "Clark, June 24, 1806",
+      "passage": "We collected our horses early this morning and Set out accompanied by our 3 guides."
+    },
+    {
+      "id": "1806-06-25",
+      "name": "Camp: Hungary Creek",
+      "date": "June 25, 1806",
+      "lat": 46.38867,
+      "lon": -115.47761,
+      "placed": "Camp: Hungary Creek, ID",
+      "chapter": "Clark, June 25, 1806",
+      "passage": "last evening the indians entertained us with Setting the fir trees on fire."
+    },
+    {
+      "id": "1806-06-26",
+      "name": "Camp: Bald Mtn area",
+      "date": "June 26, 1806",
+      "lat": 46.45297,
+      "lon": -115.24902,
+      "placed": "Camp: Bald Mtn area, ID",
+      "chapter": "Clark, June 26, 1806",
+      "passage": "We collected our horses and Set out early and proceeded on Down hungary Creek a fiew miles and assended to the Summit of the mountain where we deposited our baggage on the 17th inst."
+    },
+    {
+      "id": "1806-06-27",
+      "name": "Camp: Spring Mtn area",
+      "date": "June 27, 1806",
+      "lat": 46.57214,
+      "lon": -114.91262,
+      "placed": "Camp: Spring Mtn area, ID",
+      "chapter": "Clark, June 27, 1806",
+      "passage": "We collected our horses early and Set out. the road Still Continue on the hights of the Dividing ridge on which we had traveled yesterday for 9 Ms."
+    },
+    {
+      "id": "1806-06-28",
+      "name": "Camp: 7 mi WNW Lochsa Ranger Station",
+      "date": "June 28, 1806",
+      "lat": 46.5792,
+      "lon": -114.7215,
+      "placed": "Camp: 7 mi WNW Lochsa Ranger Station, ID",
+      "chapter": "Clark, June 28, 1806",
+      "passage": "This morning we Colected our horses and Set out as usial after an early brackfast."
+    },
+    {
+      "id": "1806-06-29",
+      "name": "Camp: At Lolo Hot Springs",
+      "date": "June 29, 1806",
+      "lat": 46.72575,
+      "lon": -114.53262,
+      "placed": "Camp: At Lolo Hot Springs, MT",
+      "chapter": "Clark, June 29, 1806",
+      "passage": "We colected our horses and Set out haveing previously dispatched Drewyer & R."
+    },
+    {
+      "id": "1806-06-30",
+      "name": "Travelers' Rest",
+      "date": "June 30 to July 2, 1806",
+      "lat": 46.74937,
+      "lon": -114.08872,
+      "placed": "Camp: Travelers Rest Camp, Lolo, MT",
+      "chapter": "Clark, June 30, 1806",
+      "passage": "We dispatched Drewyer & Jo. Field early this morning ahead to hunt."
+    },
+    {
+      "id": "1806-07-03",
+      "name": "Camp: North of Clark Fork, SE of Council Hill, Missoula",
+      "date": "July 3, 1806",
+      "lat": 46.87932,
+      "lon": -114.09709,
+      "placed": "Camp: North of Clark Fork, SE of Council Hill, Missoula, MT",
+      "chapter": "Lewis, July 3, 1806",
+      "passage": "All arrangements being now compleated for carrying into effect the several scheemes we had planed for execution on our return, we saddled our horses and set out I took leave of my worthy friend and companion Capt."
+    },
+    {
+      "id": "1806-07-03-c",
+      "name": "Clark's camp, apart from the main party",
+      "date": "July 3, 1806",
+      "placed": "Not placed on the line: Clark's camp, away from the main party: On Blodgett Creek, 4 mi north of Hamilton, MT",
+      "chapter": "Clark, July 3, 1806",
+      "passage": "we colected our horses and after brackfast I took My leave of Capt Lewis and the indians and at 8 A M Set out with ____ men interpreter Shabono & his wife & child (as an interpreter & interpretess for"
+    }
+  ],
+  "segments": [
+    {
+      "to": "1806-03-24",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.172,
+          -123.6984
+        ],
+        [
+          46.189,
+          -123.6093
+        ],
+        [
+          46.2218,
+          -123.5573
+        ],
+        [
+          46.239,
+          -123.5104
+        ]
+      ]
+    },
+    {
+      "to": "1806-03-25",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.2004,
+          -123.4343
+        ],
+        [
+          46.1524,
+          -123.3876
+        ],
+        [
+          46.1441,
+          -123.3345
+        ]
+      ]
+    },
+    {
+      "to": "1806-03-26",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.1817,
+          -123.1872
+        ],
+        [
+          46.1727,
+          -123.0984
+        ],
+        [
+          46.1448,
+          -123.0379
+        ]
+      ]
+    },
+    {
+      "to": "1806-03-27",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.1035,
+          -122.9583
+        ],
+        [
+          46.0786,
+          -122.899
+        ],
+        [
+          46.029,
+          -122.8749
+        ]
+      ]
+    },
+    {
+      "to": "1806-03-28",
+      "tier": "approximate",
+      "why": "Straight between the two camps; the route line doesn't follow this stretch."
+    },
+    {
+      "to": "1806-03-29",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.9436,
+          -122.8079
+        ],
+        [
+          45.8811,
+          -122.7967
+        ]
+      ]
+    },
+    {
+      "to": "1806-03-30",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.7762,
+          -122.7685
+        ],
+        [
+          45.7347,
+          -122.7609
+        ],
+        [
+          45.6832,
+          -122.7741
+        ],
+        [
+          45.6477,
+          -122.7459
+        ]
+      ]
+    },
+    {
+      "to": "1806-03-31",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.5785,
+          -122.4698
+        ],
+        [
+          45.5686,
+          -122.4046
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-06",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.545,
+          -122.2804
+        ],
+        [
+          45.5517,
+          -122.2279
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-09",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.6154,
+          -122.0227
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-10",
+      "tier": "approximate",
+      "why": "Straight between the two camps; the route line doesn't follow this stretch."
+    },
+    {
+      "to": "1806-04-12",
+      "tier": "approximate",
+      "why": "Straight between the two camps; the route line doesn't follow this stretch."
+    },
+    {
+      "to": "1806-04-13",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.7001,
+          -121.8307
+        ],
+        [
+          45.6932,
+          -121.7303
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-14",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.7052,
+          -121.6218
+        ],
+        [
+          45.7211,
+          -121.5367
+        ],
+        [
+          45.7017,
+          -121.4595
+        ],
+        [
+          45.6932,
+          -121.3923
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-15",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.683,
+          -121.2756
+        ],
+        [
+          45.6701,
+          -121.2161
+        ],
+        [
+          45.6346,
+          -121.1958
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-18",
+      "tier": "approximate",
+      "why": "Straight between the two camps; the route line doesn't follow this stretch."
+    },
+    {
+      "to": "1806-04-19",
+      "tier": "approximate",
+      "why": "Straight between the two camps; the route line doesn't follow this stretch."
+    },
+    {
+      "to": "1806-04-21",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.6525,
+          -121.0241
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-22",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.6613,
+          -120.8676
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-23",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.7448,
+          -120.6357
+        ],
+        [
+          45.7381,
+          -120.5608
+        ],
+        [
+          45.7124,
+          -120.5225
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-24",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.7198,
+          -120.2814
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-25",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.7572,
+          -120.1806
+        ],
+        [
+          45.7753,
+          -120.1358
+        ],
+        [
+          45.7896,
+          -120.0497
+        ],
+        [
+          45.8273,
+          -119.9702
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-26",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.8496,
+          -119.8008
+        ],
+        [
+          45.8484,
+          -119.705
+        ],
+        [
+          45.9034,
+          -119.6228
+        ],
+        [
+          45.9232,
+          -119.5713
+        ],
+        [
+          45.9041,
+          -119.5032
+        ],
+        [
+          45.9185,
+          -119.4425
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-27",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.9371,
+          -119.3043
+        ],
+        [
+          45.9338,
+          -119.2412
+        ],
+        [
+          45.9254,
+          -119.1357
+        ],
+        [
+          45.9532,
+          -119.0853
+        ],
+        [
+          45.9706,
+          -119.0292
+        ],
+        [
+          46.0066,
+          -118.9873
+        ]
+      ]
+    },
+    {
+      "to": "1806-04-29",
+      "tier": "approximate",
+      "why": "Straight between the two camps; the route line doesn't follow this stretch."
+    },
+    {
+      "to": "1806-04-30",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.1221,
+          -118.7245
+        ],
+        [
+          46.15,
+          -118.6634
+        ]
+      ]
+    },
+    {
+      "to": "1806-05-01",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.2256,
+          -118.5919
+        ],
+        [
+          46.2479,
+          -118.581
+        ],
+        [
+          46.2722,
+          -118.5451
+        ],
+        [
+          46.2884,
+          -118.4705
+        ],
+        [
+          46.2949,
+          -118.3906
+        ],
+        [
+          46.2944,
+          -118.2906
+        ]
+      ]
+    },
+    {
+      "to": "1806-05-02",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.2732,
+          -118.1544
+        ],
+        [
+          46.29,
+          -118.0895
+        ],
+        [
+          46.2929,
+          -118.0208
+        ],
+        [
+          46.3118,
+          -117.9729
+        ],
+        [
+          46.3457,
+          -117.9377
+        ]
+      ]
+    },
+    {
+      "to": "1806-05-03",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.3689,
+          -117.805
+        ],
+        [
+          46.4023,
+          -117.7842
+        ],
+        [
+          46.4295,
+          -117.752
+        ],
+        [
+          46.4574,
+          -117.7234
+        ],
+        [
+          46.4714,
+          -117.6699
+        ],
+        [
+          46.4723,
+          -117.5857
+        ],
+        [
+          46.471,
+          -117.5212
+        ]
+      ]
+    },
+    {
+      "to": "1806-05-04",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.4411,
+          -117.3938
+        ],
+        [
+          46.4328,
+          -117.3348
+        ],
+        [
+          46.4102,
+          -117.2682
+        ],
+        [
+          46.4158,
+          -117.206
+        ]
+      ]
+    },
+    {
+      "to": "1806-05-05",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.4323,
+          -117.0471
+        ],
+        [
+          46.4359,
+          -116.9596
+        ],
+        [
+          46.4463,
+          -116.8857
+        ],
+        [
+          46.4531,
+          -116.8155
+        ]
+      ]
+    },
+    {
+      "to": "1806-05-06",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.4937,
+          -116.7285
+        ],
+        [
+          46.5194,
+          -116.6752
+        ],
+        [
+          46.5228,
+          -116.608
+        ],
+        [
+          46.5263,
+          -116.6312
+        ]
+      ]
+    },
+    {
+      "to": "1806-05-07",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.5164,
+          -116.5956
+        ],
+        [
+          46.4933,
+          -116.5278
+        ],
+        [
+          46.4728,
+          -116.461
+        ]
+      ]
+    },
+    {
+      "to": "1806-05-08",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.4736,
+          -116.3449
+        ]
+      ]
+    },
+    {
+      "to": "1806-05-09",
+      "tier": "approximate",
+      "why": "Straight between the two camps; the route line doesn't follow this stretch."
+    },
+    {
+      "to": "1806-05-10",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.3353,
+          -116.2421
+        ],
+        [
+          46.2946,
+          -116.2304
+        ],
+        [
+          46.2395,
+          -116.1909
+        ],
+        [
+          46.2197,
+          -116.1459
+        ]
+      ]
+    },
+    {
+      "to": "1806-05-13",
+      "tier": "approximate",
+      "why": "Straight between the two camps; the route line doesn't follow this stretch."
+    },
+    {
+      "to": "1806-06-10",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.2745,
+          -115.9908
+        ],
+        [
+          46.3011,
+          -115.9666
+        ],
+        [
+          46.327,
+          -115.9253
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-15",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.3289,
+          -115.8573
+        ],
+        [
+          46.3218,
+          -115.8107
+        ],
+        [
+          46.2944,
+          -115.7653
+        ],
+        [
+          46.3051,
+          -115.7253
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-16",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.3214,
+          -115.6238
+        ],
+        [
+          46.3375,
+          -115.578
+        ],
+        [
+          46.3715,
+          -115.5694
+        ],
+        [
+          46.3777,
+          -115.524
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-17",
+      "tier": "approximate",
+      "why": "Straight between the two camps; the route line doesn't follow this stretch."
+    },
+    {
+      "to": "1806-06-18",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.3774,
+          -115.5301
+        ],
+        [
+          46.3642,
+          -115.5679
+        ],
+        [
+          46.3444,
+          -115.5869
+        ],
+        [
+          46.3146,
+          -115.6366
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-21",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.3005,
+          -115.6909
+        ],
+        [
+          46.295,
+          -115.7515
+        ],
+        [
+          46.3094,
+          -115.7973
+        ],
+        [
+          46.3198,
+          -115.8421
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-24",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.3289,
+          -115.8573
+        ],
+        [
+          46.3218,
+          -115.8107
+        ],
+        [
+          46.2944,
+          -115.7653
+        ],
+        [
+          46.3051,
+          -115.7253
+        ],
+        [
+          46.2979,
+          -115.6792
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-25",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.3377,
+          -115.6066
+        ],
+        [
+          46.359,
+          -115.564
+        ],
+        [
+          46.3774,
+          -115.5301
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-26",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.4173,
+          -115.4235
+        ],
+        [
+          46.4198,
+          -115.3765
+        ],
+        [
+          46.4191,
+          -115.3299
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-27",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.468,
+          -115.1751
+        ],
+        [
+          46.4997,
+          -115.1469
+        ],
+        [
+          46.5335,
+          -115.1227
+        ],
+        [
+          46.5325,
+          -115.0692
+        ],
+        [
+          46.5401,
+          -115.0209
+        ],
+        [
+          46.5513,
+          -114.9636
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-28",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.5907,
+          -114.8633
+        ],
+        [
+          46.5855,
+          -114.8325
+        ],
+        [
+          46.5941,
+          -114.7906
+        ],
+        [
+          46.5971,
+          -114.7363
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-29",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.5812,
+          -114.6685
+        ],
+        [
+          46.59,
+          -114.618
+        ],
+        [
+          46.6146,
+          -114.5808
+        ],
+        [
+          46.645,
+          -114.5594
+        ],
+        [
+          46.6811,
+          -114.5481
+        ]
+      ]
+    },
+    {
+      "to": "1806-06-30",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.754,
+          -114.5032
+        ],
+        [
+          46.7705,
+          -114.4464
+        ],
+        [
+          46.7844,
+          -114.4
+        ],
+        [
+          46.778,
+          -114.3224
+        ],
+        [
+          46.7653,
+          -114.2668
+        ],
+        [
+          46.7553,
+          -114.2099
+        ],
+        [
+          46.7432,
+          -114.1519
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-03",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.7863,
+          -114.0985
+        ],
+        [
+          46.8212,
+          -114.0824
+        ],
+        [
+          46.8574,
+          -114.1151
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Up the Columbia",
+      "from": "1806-03-23",
+      "to": "1806-04-27"
+    },
+    {
+      "name": "Across to the Nez Perce",
+      "from": "1806-04-27",
+      "to": "1806-05-13"
+    },
+    {
+      "name": "Camp Chopunnish and the Lolo Trail",
+      "from": "1806-06-10",
+      "to": "1806-07-03"
+    }
+  ],
+  "walk_today": {
+    "name": "Fort Clatsop, Lewis and Clark National Historical Park",
+    "note": "From the visitor center, a short path through the forest to the replica of the fort where the expedition spent the winter of 1805-06 and from which it set out for home on March 23, 1806.",
+    "differs": "The fort is a replica near the original site.",
+    "points": [
+      {
+        "name": "Visitor center",
+        "lat": 46.1347,
+        "lon": -123.8794
+      },
+      {
+        "name": "Fort Clatsop",
+        "lat": 46.1338,
+        "lon": -123.8781
+      }
+    ]
+  },
+  "pro": true
+}

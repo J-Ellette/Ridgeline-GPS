@@ -1,0 +1,1685 @@
+{
+  "id": "clark-1806-yellowstone",
+  "title": "Clark's Return by the Yellowstone",
+  "source": "lewis-clark-journals",
+  "travelled": "July 3 to August 12, 1806",
+  "year": 1806,
+  "method": "on horseback and by canoe",
+  "categories": [
+    "EXPLORATION"
+  ],
+  "summary": "From Travelers' Rest Clark led the rest of the party south over the Divide to the canoes cached at Camp Fortunate and down to the Three Forks, then, guided by Sacagawea, crossed Bozeman Pass to the Yellowstone. Below the pass they made dugout canoes and went down the river; on July 25 Clark climbed a sandstone butte he named Pompy's Tower for Sacagawea's son and carved his name on it, and in August they waited for Lewis on the Missouri.",
+  "context": "Clark's signature on Pompeys Pillar is the only physical mark of the expedition still where it was made. Each day's camp is placed from Robert N. Bergantino's campsite locations, published by the National Park Service; the line between camps follows the Park Service's map of the expedition's route. Spelling is the captains' own.",
+  "stops": [
+    {
+      "id": "1806-07-03",
+      "name": "Travelers' Rest",
+      "date": "July 3, 1806",
+      "lat": 46.2877,
+      "lon": -114.1676,
+      "placed": "Camp: On Blodgett Creek, 4 mi north of Hamilton, MT",
+      "chapter": "Clark, July 3, 1806",
+      "passage": "we colected our horses and after brackfast I took My leave of Capt Lewis and the indians and at 8 A M Set out with ____ men interpreter Shabono & his wife & child (as an interpreter & interpretess for"
+    },
+    {
+      "id": "1806-07-04",
+      "name": "Camp: North side of West Fork Bitterroot River at Conner",
+      "date": "July 4, 1806",
+      "lat": 45.92714,
+      "lon": -114.13842,
+      "placed": "Camp: North side of West Fork Bitterroot River at Conner, MT",
+      "chapter": "Clark, July 4, 1806",
+      "passage": "I order three hunters to Set out early this morning to hunt & kill Some meat and by 7 A.M."
+    },
+    {
+      "id": "1806-07-05",
+      "name": "Camp: East side of Camp Creek, just south of Sula Ranger Station, Sula",
+      "date": "July 5, 1806",
+      "lat": 45.81409,
+      "lon": -113.95369,
+      "placed": "Camp: East side of Camp Creek, just south of Sula Ranger Station, Sula, MT",
+      "chapter": "Clark, July 5, 1806",
+      "passage": "I rose at day light this morning despatched Labeash after a Buck which he killed late last evening"
+    },
+    {
+      "id": "1806-07-06",
+      "name": "Camp: Area between streams, 8 mi SW of Wisdom",
+      "date": "July 6, 1806",
+      "lat": 45.57964,
+      "lon": -113.60979,
+      "placed": "Camp: Area between streams, 8 mi SW of Wisdom, MT",
+      "chapter": "Clark, July 6, 1806",
+      "passage": "Some frost this morning the last night was so cold that I could not Sleep."
+    },
+    {
+      "id": "1806-07-07",
+      "name": "Camp: East of summit of Big Hole Pass, 9 mi SE Jackson",
+      "date": "July 7, 1806",
+      "lat": 45.32298,
+      "lon": -113.22783,
+      "placed": "Camp: East of summit of Big Hole Pass, 9 mi SE Jackson, MT",
+      "chapter": "Clark, July 7, 1806",
+      "passage": "This morning our horses were very much Scattered; I Sent out men in every direction in Serch of them."
+    },
+    {
+      "id": "1806-07-08",
+      "name": "Camp: Fortunate Camp, just south of Clark Canyon Dam",
+      "date": "July 8 to 9, 1806",
+      "lat": 44.99325,
+      "lon": -112.8628,
+      "placed": "Camp: Fortunate Camp, just south of Clark Canyon Dam, MT",
+      "chapter": "Clark, July 8, 1806",
+      "passage": "Our horses being Scattered we were detained unill 8 A. M before we Set out."
+    },
+    {
+      "id": "1806-07-10",
+      "name": "Camp: In the \"3000-mile-Island\" area south of Beaverhead Rock",
+      "date": "July 10, 1806",
+      "lat": 45.35409,
+      "lon": -112.53863,
+      "placed": "Camp: In the \"3000-mile-Island\" area south of Beaverhead Rock, MT",
+      "chapter": "Clark, July 10, 1806",
+      "passage": "last night was very cold and this morning everything was white with frost and the grass Stiff frozend."
+    },
+    {
+      "id": "1806-07-11",
+      "name": "Camp: 1805 junction point of Big Hole River-Beaverhead/Jefferson river",
+      "date": "July 11, 1806",
+      "lat": 45.57243,
+      "lon": -112.34278,
+      "placed": "Camp: 1805 junction point of Big Hole River-Beaverhead/Jefferson river, MT",
+      "chapter": "Clark, July 11, 1806",
+      "passage": "Sent on 4 of the best hunters in 2 Canoes to proceed on a fiew miles a head and hunt untill I came up with them, after an early brackfast I proceeded on down a very crooked Chanel, at 8 a."
+    },
+    {
+      "id": "1806-07-12",
+      "name": "Camp: North bank of the Jefferson River near Sappington Fishing Access",
+      "date": "July 12, 1806",
+      "lat": 45.80298,
+      "lon": -111.74776,
+      "placed": "Camp: North bank of the Jefferson River near Sappington Fishing Access, MT",
+      "chapter": "Clark, July 12, 1806",
+      "passage": "Sergt. Pryor did not join me last night he has proceeded on down."
+    },
+    {
+      "id": "1806-07-13",
+      "name": "The Three Forks",
+      "date": "July 13, 1806",
+      "lat": 45.88826,
+      "lon": -111.40885,
+      "placed": "Camp: North side of Gallatin River, 1Â½ mi east of Logan, MT",
+      "chapter": "Clark, July 13, 1806",
+      "passage": "Set out early this morning and proceded on very well to the enterance of Madicines river at our old Encampment of the 27th July last at 12 where I found Sergt."
+    },
+    {
+      "id": "1806-07-14",
+      "name": "Camp: Mouth of Kelly Creek, Bozeman",
+      "date": "July 14, 1806",
+      "lat": 45.66826,
+      "lon": -110.95244,
+      "placed": "Camp: Mouth of Kelly Creek, Bozeman, MT",
+      "chapter": "Clark, July 14, 1806",
+      "passage": "Sent Sheilds a head to kill a deer for our brackfast and at an early hour Set out with the party Crossed Gallitines river which makes a Considerable bend to the N."
+    },
+    {
+      "id": "1806-07-15",
+      "name": "Camp: North side Yellowstone River east of Shields Creek",
+      "date": "July 15, 1806",
+      "lat": 45.73077,
+      "lon": -110.40883,
+      "placed": "Camp: North side Yellowstone River east of Shields Creek, 7 mi east of Livingston, MT",
+      "chapter": "Clark, July 15, 1806",
+      "passage": "we collected our horses and after an early brackft at 8 A M Set out and proceeded up the branch to the head thence over a low gap in the mountain thence across the heads of the N E."
+    },
+    {
+      "id": "1806-07-16",
+      "name": "Camp: North side of Yellowstone River, 3 mi west of Big Timber",
+      "date": "July 16, 1806",
+      "lat": 45.82383,
+      "lon": -110.02547,
+      "placed": "Camp: North side of Yellowstone River, 3 mi west of Big Timber, MT",
+      "chapter": "Clark, July 16, 1806",
+      "passage": "I gave Labeech promission to proceed on early this morning a head and kill a fat Elk or Buffalow."
+    },
+    {
+      "id": "1806-07-17",
+      "name": "Camp: North side of Yellowstone River, 2 mi west of Reed Point",
+      "date": "July 17, 1806",
+      "lat": 45.71994,
+      "lon": -109.56851,
+      "placed": "Camp: North side of Yellowstone River, 2 mi west of Reed Point, MT",
+      "chapter": "Clark, July 17, 1806",
+      "passage": "The rain of last night wet us all."
+    },
+    {
+      "id": "1806-07-18",
+      "name": "Camp: North side of Yellowstone River, 2Â½ mi west of Columbus",
+      "date": "July 18, 1806",
+      "lat": 45.638,
+      "lon": -109.31711,
+      "placed": "Camp: North side of Yellowstone River, 2Â½ mi west of Columbus, MT",
+      "chapter": "Clark, July 18, 1806",
+      "passage": "as we were about Setting out this morning two Buffalow Bulls came near our Camp Several of the men Shot at one of them."
+    },
+    {
+      "id": "1806-07-19",
+      "name": "Camp: Canoe Camp, just west of Park City",
+      "date": "July 19 to 23, 1806",
+      "lat": 45.60828,
+      "lon": -108.92348,
+      "placed": "Camp: Canoe Camp, just west of Park City, MT",
+      "chapter": "Clark, July 19, 1806",
+      "passage": "I rose early and dressed Gibsons wound. he Slept but very little last night and complains of great pain in his Knee and hip as well as his thy."
+    },
+    {
+      "id": "1806-07-24",
+      "name": "Camp: South side of Yellowstone River, east Billings",
+      "date": "July 24, 1806",
+      "lat": 45.82245,
+      "lon": -108.41624,
+      "placed": "Camp: South side of Yellowstone River, east Billings, MT",
+      "chapter": "Clark, July 24, 1806",
+      "passage": "had all our baggage put on board of the two Small Canoes which when lashed together is very Study and I am Convinced will the party I intend takeing down with me."
+    },
+    {
+      "id": "1806-07-25",
+      "name": "Pompy's Tower",
+      "date": "July 25, 1806",
+      "lat": 45.99858,
+      "lon": -107.93371,
+      "placed": "Camp: South side of Yellowstone River, 2 mi east of town of Pompeys Pillar, MT",
+      "chapter": "Clark, July 25, 1806",
+      "passage": "We Set out at Sunrise and proceeded on very well for three hours."
+    },
+    {
+      "id": "1806-07-26",
+      "name": "Camp: SW side of junction point of mouth Big Horn River and",
+      "date": "July 26, 1806",
+      "lat": 46.15471,
+      "lon": -107.4709,
+      "placed": "Camp: SW side of junction point of mouth Big Horn River and Yellowstone River, MT",
+      "chapter": "Clark, July 26, 1806",
+      "passage": "Set out this morning very early proceeded on Passed Creeks very well."
+    },
+    {
+      "id": "1806-07-27",
+      "name": "Camp: On island in Yellowstone River, 8 mi west of Forsyth",
+      "date": "July 27, 1806",
+      "lat": 46.29277,
+      "lon": -106.84365,
+      "placed": "Camp: On island in Yellowstone River, 8 mi west of Forsyth, MT",
+      "chapter": "Clark, July 27, 1806",
+      "passage": "I marked my name with red paint on a Cotton tree near my Camp, and Set out at an early hour and proceeded on very well the river is much wider from 4 to 600 yards much divided by Islands and Sand bars"
+    },
+    {
+      "id": "1806-07-28",
+      "name": "Camp: South bank opposite mouth of Graveyard Creek near Hathaway",
+      "date": "July 28, 1806",
+      "lat": 46.28361,
+      "lon": -106.17779,
+      "placed": "Camp: South bank opposite mouth of Graveyard Creek near Hathaway, MT",
+      "chapter": "Clark, July 28, 1806",
+      "passage": "Set out this morning at day light and proceeded on glideing down this Smooth Stream passing maney Isld."
+    },
+    {
+      "id": "1806-07-29",
+      "name": "Camp: Left bank of Yellowstone River, 2 mi",
+      "date": "July 29, 1806",
+      "lat": 46.43389,
+      "lon": -105.82861,
+      "placed": "Camp: Left bank of Yellowstone River, 2 mi NE of Miles City, MT",
+      "chapter": "Clark, July 29, 1806",
+      "passage": "a Slight rain last night with hard thunder and Sharp lightening accompanied with a violent N."
+    },
+    {
+      "id": "1806-07-30",
+      "name": "Camp: Left bank of Yellowstone River, 6 mi SW of Terry",
+      "date": "July 30, 1806",
+      "lat": 46.75084,
+      "lon": -105.43666,
+      "placed": "Camp: Left bank of Yellowstone River, 6 mi SW of Terry, MT",
+      "chapter": "Clark, July 30, 1806",
+      "passage": "Set out early this morning at 12 miles arived at the Commencement of Shoals the Chanel on the Stard Side near a high bluff."
+    },
+    {
+      "id": "1806-07-31",
+      "name": "Camp: Right bank of Yellowstone River, 8 mi SSW of Glendive",
+      "date": "July 31, 1806",
+      "lat": 47.01001,
+      "lon": -104.78024,
+      "placed": "Camp: Right bank of Yellowstone River, 8 mi SSW of Glendive, MT",
+      "chapter": "Clark, July 31, 1806",
+      "passage": "I was much disturbed last night by the noise of the buffalow which were about me."
+    },
+    {
+      "id": "1806-08-01",
+      "name": "Camp: Right bank of Yellowstone River,19 mi",
+      "date": "August 1, 1806",
+      "lat": 47.33307,
+      "lon": -104.43773,
+      "placed": "Camp: Right bank of Yellowstone River,19 mi NE of Glendive, MT",
+      "chapter": "Clark, August 1, 1806",
+      "passage": "We Set out early as usial the wind was high and ahead which caused the water to be a little rough and delayed us very much aded to this we had Showers of rain repeetedly all day at the intermition"
+    },
+    {
+      "id": "1806-08-02",
+      "name": "Camp: Right bank of Yellowstone River, 3 mi east of Fairview",
+      "date": "August 2, 1806",
+      "lat": 47.83585,
+      "lon": -103.96521,
+      "placed": "Camp: Right bank of Yellowstone River, 3 mi east of Fairview, MT",
+      "chapter": "Clark, August 2, 1806",
+      "passage": "Musquetors very troublesom this morning I Set out early river wide and very much divided by islands and Sand and Mud bars."
+    },
+    {
+      "id": "1806-08-03",
+      "name": "The mouth of the Yellowstone",
+      "date": "August 3, 1806",
+      "lat": 47.96696,
+      "lon": -103.98604,
+      "placed": "Camp: Junction Missouri on point at mouth of Yellowstone River, ND",
+      "chapter": "Clark, August 3, 1806",
+      "passage": "last night the Musquetors was so troublesom that no one of the party Slept half the night."
+    },
+    {
+      "id": "1806-08-04",
+      "name": "Camp: Sand bar",
+      "date": "August 4, 1806",
+      "lat": 47.99335,
+      "lon": -103.94215,
+      "placed": "Camp: Sand bar, ND",
+      "chapter": "Clark, August 4, 1806",
+      "passage": "Musquetors excessively troublesom So much So that the men complained that they could not work at their Skins for those troublesom insects."
+    },
+    {
+      "id": "1806-08-05",
+      "name": "Camp: ND",
+      "date": "August 5, 1806",
+      "lat": 48.06502,
+      "lon": -103.81381,
+      "placed": "Camp: ND",
+      "chapter": "Clark, August 5, 1806",
+      "passage": "The Musquetors was So troublesom to the men last night that they Slept but very little."
+    },
+    {
+      "id": "1806-08-06",
+      "name": "Camp: Bar?",
+      "date": "August 6, 1806",
+      "lat": 48.10058,
+      "lon": -103.56214,
+      "placed": "Camp: Bar?, ND",
+      "chapter": "Clark, August 6, 1806",
+      "passage": "about 11 P M last night the wind become very hard for a fiew minits Suckceeded by Sharp lightning and hard Claps of Thunder and rained for about 2 hours very hard after which it continued Cloudy the balance of the night."
+    },
+    {
+      "id": "1806-08-07",
+      "name": "Camp: Sand bar",
+      "date": "August 7 to 8, 1806",
+      "lat": 48.12002,
+      "lon": -103.22213,
+      "placed": "Camp: Sand bar, ND",
+      "chapter": "Clark, August 7, 1806",
+      "passage": "Some hard rain this morning after daylight which wet us all. I formed a Sort of Camped and delayed untill 11 a.m."
+    },
+    {
+      "id": "1806-08-09",
+      "name": "Camp: Star'd?",
+      "date": "August 9 to 10, 1806",
+      "lat": 48.13002,
+      "lon": -102.91546,
+      "placed": "Camp: Star'd?, ND",
+      "chapter": "Clark, August 9, 1806",
+      "passage": "loaded the Canoes and proceeded on down about 6 miles and landed at the Camp of the 2 hunters Shields and Gibson whome I had Sent down to hunt last evening"
+    },
+    {
+      "id": "1806-08-11",
+      "name": "Camp: South side?",
+      "date": "August 11, 1806",
+      "lat": 48.00335,
+      "lon": -102.56546,
+      "placed": "Camp: South side?, ND",
+      "chapter": "Clark, August 11, 1806",
+      "passage": "I set out early this morning. at 10 A.M. landed on a Sand bar and brackfast dureing brackfast and my delay at this place which was 2 hours had the Elk meat exposed to the Sun."
+    },
+    {
+      "id": "1806-08-12",
+      "name": "Reunited with Lewis",
+      "date": "August 12, 1806",
+      "lat": 47.76834,
+      "lon": -102.46546,
+      "placed": "Camp: Sand bar, ND",
+      "chapter": "Clark, August 12, 1806",
+      "passage": "I set out early this morning and had not proceeded on far before Shannon discovered he had lost his Tomahk."
+    }
+  ],
+  "segments": [
+    {
+      "to": "1806-07-04",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.2437,
+          -114.1865
+        ],
+        [
+          46.1917,
+          -114.1797
+        ],
+        [
+          46.1428,
+          -114.1875
+        ],
+        [
+          46.1165,
+          -114.1994
+        ],
+        [
+          46.0823,
+          -114.1751
+        ],
+        [
+          46.011,
+          -114.1781
+        ],
+        [
+          45.9738,
+          -114.144
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-05",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.9073,
+          -114.0848
+        ],
+        [
+          45.8768,
+          -114.0621
+        ],
+        [
+          45.8596,
+          -114.0226
+        ],
+        [
+          45.8589,
+          -113.9751
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-06",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.7647,
+          -113.9492
+        ],
+        [
+          45.7426,
+          -113.9118
+        ],
+        [
+          45.7059,
+          -113.8666
+        ],
+        [
+          45.673,
+          -113.8279
+        ],
+        [
+          45.6542,
+          -113.7858
+        ],
+        [
+          45.6589,
+          -113.7273
+        ],
+        [
+          45.6421,
+          -113.6825
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-07",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.526,
+          -113.5429
+        ],
+        [
+          45.4727,
+          -113.4896
+        ],
+        [
+          45.4405,
+          -113.4649
+        ],
+        [
+          45.3974,
+          -113.4277
+        ],
+        [
+          45.3488,
+          -113.3926
+        ],
+        [
+          45.3162,
+          -113.3218
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-08",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.2936,
+          -113.1541
+        ],
+        [
+          45.2394,
+          -113.1149
+        ],
+        [
+          45.2168,
+          -113.0576
+        ],
+        [
+          45.1695,
+          -113.0434
+        ],
+        [
+          45.1099,
+          -113.0606
+        ],
+        [
+          45.0734,
+          -113.0589
+        ],
+        [
+          45.0307,
+          -113.0197
+        ],
+        [
+          45.0108,
+          -112.9834
+        ],
+        [
+          44.9803,
+          -112.9468
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-10",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.0227,
+          -112.8435
+        ],
+        [
+          45.0512,
+          -112.815
+        ],
+        [
+          45.0739,
+          -112.7917
+        ],
+        [
+          45.1033,
+          -112.7786
+        ],
+        [
+          45.1353,
+          -112.7342
+        ],
+        [
+          45.1672,
+          -112.6954
+        ],
+        [
+          45.1977,
+          -112.6772
+        ],
+        [
+          45.2191,
+          -112.6528
+        ],
+        [
+          45.2563,
+          -112.6231
+        ],
+        [
+          45.2751,
+          -112.5914
+        ],
+        [
+          45.2973,
+          -112.5759
+        ],
+        [
+          45.3243,
+          -112.5538
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-11",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.3724,
+          -112.507
+        ],
+        [
+          45.3819,
+          -112.4755
+        ],
+        [
+          45.3892,
+          -112.4362
+        ],
+        [
+          45.4224,
+          -112.4289
+        ],
+        [
+          45.4505,
+          -112.411
+        ],
+        [
+          45.472,
+          -112.3963
+        ],
+        [
+          45.4999,
+          -112.368
+        ],
+        [
+          45.5156,
+          -112.3452
+        ],
+        [
+          45.5437,
+          -112.3328
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-12",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.6056,
+          -112.3303
+        ],
+        [
+          45.6404,
+          -112.3143
+        ],
+        [
+          45.6619,
+          -112.2761
+        ],
+        [
+          45.6883,
+          -112.2576
+        ],
+        [
+          45.7083,
+          -112.2349
+        ],
+        [
+          45.7285,
+          -112.2184
+        ],
+        [
+          45.753,
+          -112.1585
+        ],
+        [
+          45.791,
+          -112.1289
+        ],
+        [
+          45.8125,
+          -112.1166
+        ],
+        [
+          45.8298,
+          -112.0823
+        ],
+        [
+          45.8477,
+          -112.0564
+        ],
+        [
+          45.8589,
+          -112.0176
+        ],
+        [
+          45.8489,
+          -111.9676
+        ],
+        [
+          45.8495,
+          -111.9202
+        ],
+        [
+          45.831,
+          -111.8834
+        ],
+        [
+          45.8154,
+          -111.8406
+        ],
+        [
+          45.7961,
+          -111.8031
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-13",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.801,
+          -111.6975
+        ],
+        [
+          45.8279,
+          -111.6604
+        ],
+        [
+          45.8487,
+          -111.6367
+        ],
+        [
+          45.8753,
+          -111.6123
+        ],
+        [
+          45.8927,
+          -111.583
+        ],
+        [
+          45.9113,
+          -111.5438
+        ],
+        [
+          45.9318,
+          -111.5189
+        ],
+        [
+          45.9217,
+          -111.4815
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-14",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.8526,
+          -111.321
+        ],
+        [
+          45.7746,
+          -111.1938
+        ],
+        [
+          45.7472,
+          -111.1255
+        ],
+        [
+          45.7164,
+          -111.065
+        ],
+        [
+          45.6755,
+          -111.0302
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-15",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.6837,
+          -110.8799
+        ],
+        [
+          45.6544,
+          -110.7763
+        ],
+        [
+          45.6557,
+          -110.7046
+        ],
+        [
+          45.6505,
+          -110.6224
+        ],
+        [
+          45.6451,
+          -110.565
+        ],
+        [
+          45.6854,
+          -110.5347
+        ],
+        [
+          45.7234,
+          -110.4529
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-16",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.7102,
+          -110.3321
+        ],
+        [
+          45.6961,
+          -110.2793
+        ],
+        [
+          45.7354,
+          -110.2303
+        ],
+        [
+          45.7537,
+          -110.1738
+        ],
+        [
+          45.7862,
+          -110.0723
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-17",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.845,
+          -109.9791
+        ],
+        [
+          45.8548,
+          -109.92
+        ],
+        [
+          45.839,
+          -109.8704
+        ],
+        [
+          45.8026,
+          -109.8485
+        ],
+        [
+          45.7774,
+          -109.7831
+        ],
+        [
+          45.7491,
+          -109.7508
+        ],
+        [
+          45.7417,
+          -109.6811
+        ],
+        [
+          45.7112,
+          -109.6198
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-18",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.7169,
+          -109.5011
+        ],
+        [
+          45.6923,
+          -109.4584
+        ],
+        [
+          45.6914,
+          -109.3816
+        ],
+        [
+          45.6586,
+          -109.331
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-19",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.624,
+          -109.2007
+        ],
+        [
+          45.6028,
+          -109.1533
+        ],
+        [
+          45.586,
+          -109.1088
+        ],
+        [
+          45.5898,
+          -109.0531
+        ],
+        [
+          45.6118,
+          -108.9792
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-24",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.6132,
+          -108.8655
+        ],
+        [
+          45.6247,
+          -108.8087
+        ],
+        [
+          45.6461,
+          -108.7647
+        ],
+        [
+          45.6517,
+          -108.7246
+        ],
+        [
+          45.668,
+          -108.6739
+        ],
+        [
+          45.6986,
+          -108.6365
+        ],
+        [
+          45.7244,
+          -108.5865
+        ],
+        [
+          45.7391,
+          -108.5345
+        ],
+        [
+          45.7524,
+          -108.4861
+        ],
+        [
+          45.804,
+          -108.4649
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-25",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          45.8537,
+          -108.3919
+        ],
+        [
+          45.8852,
+          -108.3204
+        ],
+        [
+          45.9305,
+          -108.3072
+        ],
+        [
+          45.9539,
+          -108.2728
+        ],
+        [
+          45.9834,
+          -108.2284
+        ],
+        [
+          45.9945,
+          -108.1767
+        ],
+        [
+          45.9969,
+          -108.1219
+        ],
+        [
+          45.9939,
+          -108.0671
+        ],
+        [
+          45.9979,
+          -108.0014
+        ],
+        [
+          45.9986,
+          -107.9556
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-26",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.0256,
+          -107.8757
+        ],
+        [
+          46.0364,
+          -107.8262
+        ],
+        [
+          46.0577,
+          -107.781
+        ],
+        [
+          46.0759,
+          -107.7371
+        ],
+        [
+          46.0861,
+          -107.6882
+        ],
+        [
+          46.1127,
+          -107.6533
+        ],
+        [
+          46.1331,
+          -107.6004
+        ],
+        [
+          46.1395,
+          -107.5319
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-27",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.1922,
+          -107.423
+        ],
+        [
+          46.2304,
+          -107.4194
+        ],
+        [
+          46.2444,
+          -107.367
+        ],
+        [
+          46.2741,
+          -107.3368
+        ],
+        [
+          46.2835,
+          -107.3059
+        ],
+        [
+          46.2997,
+          -107.2777
+        ],
+        [
+          46.3187,
+          -107.2275
+        ],
+        [
+          46.3162,
+          -107.1801
+        ],
+        [
+          46.3084,
+          -107.1593
+        ],
+        [
+          46.3086,
+          -107.1155
+        ],
+        [
+          46.3015,
+          -107.0786
+        ],
+        [
+          46.3088,
+          -107.0118
+        ],
+        [
+          46.3012,
+          -106.9579
+        ],
+        [
+          46.277,
+          -106.8807
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-28",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.2762,
+          -106.8201
+        ],
+        [
+          46.2865,
+          -106.789
+        ],
+        [
+          46.2625,
+          -106.7639
+        ],
+        [
+          46.2656,
+          -106.7078
+        ],
+        [
+          46.2745,
+          -106.6488
+        ],
+        [
+          46.2911,
+          -106.5992
+        ],
+        [
+          46.3018,
+          -106.5521
+        ],
+        [
+          46.2863,
+          -106.5151
+        ],
+        [
+          46.2756,
+          -106.4827
+        ],
+        [
+          46.2884,
+          -106.4261
+        ],
+        [
+          46.292,
+          -106.3738
+        ],
+        [
+          46.2873,
+          -106.3229
+        ],
+        [
+          46.2651,
+          -106.2599
+        ],
+        [
+          46.2928,
+          -106.2211
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-29",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.3256,
+          -106.163
+        ],
+        [
+          46.3297,
+          -106.1007
+        ],
+        [
+          46.3597,
+          -106.0536
+        ],
+        [
+          46.3511,
+          -106.0065
+        ],
+        [
+          46.3471,
+          -105.9471
+        ],
+        [
+          46.3867,
+          -105.9126
+        ],
+        [
+          46.4056,
+          -105.8727
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-30",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.4731,
+          -105.8024
+        ],
+        [
+          46.5019,
+          -105.739
+        ],
+        [
+          46.5328,
+          -105.7095
+        ],
+        [
+          46.559,
+          -105.637
+        ],
+        [
+          46.597,
+          -105.594
+        ],
+        [
+          46.6262,
+          -105.5651
+        ],
+        [
+          46.6626,
+          -105.5415
+        ],
+        [
+          46.6818,
+          -105.4929
+        ],
+        [
+          46.7196,
+          -105.463
+        ]
+      ]
+    },
+    {
+      "to": "1806-07-31",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          46.7846,
+          -105.4209
+        ],
+        [
+          46.8047,
+          -105.3642
+        ],
+        [
+          46.8042,
+          -105.3033
+        ],
+        [
+          46.8025,
+          -105.2322
+        ],
+        [
+          46.8252,
+          -105.1823
+        ],
+        [
+          46.8546,
+          -105.1438
+        ],
+        [
+          46.854,
+          -105.0743
+        ],
+        [
+          46.8548,
+          -105.0312
+        ],
+        [
+          46.8767,
+          -104.9637
+        ],
+        [
+          46.9149,
+          -104.9115
+        ],
+        [
+          46.9397,
+          -104.8787
+        ],
+        [
+          46.9472,
+          -104.8166
+        ],
+        [
+          46.9735,
+          -104.7782
+        ],
+        [
+          46.9971,
+          -104.7844
+        ]
+      ]
+    },
+    {
+      "to": "1806-08-01",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          47.0623,
+          -104.7554
+        ],
+        [
+          47.097,
+          -104.7408
+        ],
+        [
+          47.1265,
+          -104.701
+        ],
+        [
+          47.1604,
+          -104.6558
+        ],
+        [
+          47.1968,
+          -104.6644
+        ],
+        [
+          47.2355,
+          -104.6352
+        ],
+        [
+          47.2521,
+          -104.5935
+        ],
+        [
+          47.2691,
+          -104.5789
+        ],
+        [
+          47.2802,
+          -104.5383
+        ],
+        [
+          47.2961,
+          -104.4713
+        ]
+      ]
+    },
+    {
+      "to": "1806-08-02",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          47.355,
+          -104.3982
+        ],
+        [
+          47.3824,
+          -104.3627
+        ],
+        [
+          47.4175,
+          -104.3492
+        ],
+        [
+          47.4465,
+          -104.3213
+        ],
+        [
+          47.465,
+          -104.283
+        ],
+        [
+          47.4999,
+          -104.2738
+        ],
+        [
+          47.5285,
+          -104.2653
+        ],
+        [
+          47.5602,
+          -104.2391
+        ],
+        [
+          47.5957,
+          -104.2194
+        ],
+        [
+          47.6121,
+          -104.1856
+        ],
+        [
+          47.6522,
+          -104.1806
+        ],
+        [
+          47.6789,
+          -104.1528
+        ],
+        [
+          47.6994,
+          -104.093
+        ],
+        [
+          47.7376,
+          -104.0954
+        ],
+        [
+          47.7584,
+          -104.0538
+        ],
+        [
+          47.7938,
+          -104.0718
+        ],
+        [
+          47.804,
+          -104.0054
+        ]
+      ]
+    },
+    {
+      "to": "1806-08-03",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          47.8962,
+          -103.9565
+        ],
+        [
+          47.9312,
+          -103.9471
+        ]
+      ]
+    },
+    {
+      "to": "1806-08-04",
+      "tier": "approximate",
+      "why": "Straight between the two camps; the route line doesn't follow this stretch."
+    },
+    {
+      "to": "1806-08-05",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          47.9654,
+          -103.8828
+        ],
+        [
+          47.9988,
+          -103.8886
+        ],
+        [
+          48.0009,
+          -103.809
+        ],
+        [
+          48.0324,
+          -103.7982
+        ]
+      ]
+    },
+    {
+      "to": "1806-08-06",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          48.0492,
+          -103.7872
+        ],
+        [
+          48.0648,
+          -103.7382
+        ],
+        [
+          48.0711,
+          -103.7176
+        ],
+        [
+          48.0798,
+          -103.6728
+        ],
+        [
+          48.0999,
+          -103.7223
+        ],
+        [
+          48.108,
+          -103.6121
+        ],
+        [
+          48.1226,
+          -103.5669
+        ]
+      ]
+    },
+    {
+      "to": "1806-08-07",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          48.0693,
+          -103.5628
+        ],
+        [
+          48.0439,
+          -103.5437
+        ],
+        [
+          48.0133,
+          -103.5523
+        ],
+        [
+          48.0149,
+          -103.4979
+        ],
+        [
+          48.002,
+          -103.4472
+        ],
+        [
+          48.0326,
+          -103.4204
+        ],
+        [
+          48.0298,
+          -103.3694
+        ],
+        [
+          48.0541,
+          -103.353
+        ],
+        [
+          48.0354,
+          -103.3012
+        ],
+        [
+          48.0617,
+          -103.2382
+        ]
+      ]
+    },
+    {
+      "to": "1806-08-09",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          48.1412,
+          -103.1599
+        ],
+        [
+          48.134,
+          -103.0865
+        ],
+        [
+          48.1235,
+          -102.9989
+        ],
+        [
+          48.1392,
+          -102.951
+        ]
+      ]
+    },
+    {
+      "to": "1806-08-11",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          48.1449,
+          -102.8506
+        ],
+        [
+          48.1276,
+          -102.7705
+        ],
+        [
+          48.092,
+          -102.7479
+        ],
+        [
+          48.0834,
+          -102.6704
+        ],
+        [
+          48.0473,
+          -102.657
+        ],
+        [
+          48.0384,
+          -102.6061
+        ]
+      ]
+    },
+    {
+      "to": "1806-08-12",
+      "tier": "reconstructed",
+      "why": "Between camps, on the National Park Service's line of the expedition's route.",
+      "via": [
+        [
+          47.9589,
+          -102.5764
+        ],
+        [
+          47.9357,
+          -102.6195
+        ],
+        [
+          47.9002,
+          -102.6473
+        ],
+        [
+          47.8605,
+          -102.6478
+        ],
+        [
+          47.8255,
+          -102.6444
+        ],
+        [
+          47.7991,
+          -102.6077
+        ],
+        [
+          47.7793,
+          -102.5142
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "To the Three Forks",
+      "from": "1806-07-03",
+      "to": "1806-07-13"
+    },
+    {
+      "name": "Over to the Yellowstone",
+      "from": "1806-07-13",
+      "to": "1806-07-24"
+    },
+    {
+      "name": "Down the Yellowstone",
+      "from": "1806-07-24",
+      "to": "1806-08-12"
+    }
+  ],
+  "walk_today": {
+    "name": "Pompeys Pillar National Monument",
+    "note": "From the visitor center, a boardwalk and stairs to Clark's signature, carved on July 25, 1806, and up to the top of the butte, with the Yellowstone below.",
+    "differs": "The same rock and the same view; the boardwalk protects the signature.",
+    "points": [
+      {
+        "name": "Visitor center",
+        "lat": 45.9938,
+        "lon": -108.0037
+      },
+      {
+        "name": "Clark's signature",
+        "lat": 45.9952,
+        "lon": -108.0052
+      }
+    ]
+  },
+  "pro": true
+}

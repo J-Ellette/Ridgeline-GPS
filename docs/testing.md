@@ -607,6 +607,16 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Nuttall's journey shows the Red River trip and the Grand River trip as side trips from the river, and lists the August and September land journey as unplaced stops.
 - [ ] First aid no longer shows the "Draft: not medically reviewed" banner in a debug build (the EMT sign-off, Dec 14).
 
+### H09: Early American Exploration Expeditions
+
+- [ ] Under Early American Exploration Expeditions, 9 new Pro journeys: six for Lewis and Clark (Up the Missouri, To the Pacific, Homeward over the Mountains, Lewis's Return by the Marias, Clark's Return by the Yellowstone, Down to St. Louis) and three for Long's 1820 expedition (Up the Platte to the Mountains, Pikes Peak and the Arkansas, Down the Canadian).
+- [ ] Lewis and Clark: a stop for every camp; the big journeys open quickly and scroll smoothly (To the Pacific has 208 stops), and each section can be picked.
+- [ ] The Lewis and Clark lines follow the rivers' curves, not straight lines between camps, and Lewis's and Clark's 1806 journeys meet again on the Missouri on August 12.
+- [ ] On split days in 1805 (the Great Falls, the Three Forks, Lemhi Pass), the other captain's camp is in the list without a dot on the map.
+- [ ] The v1 Lolo Trail journey is still there and unchanged.
+- [ ] Long: the Pikes Peak journey has a stop on the summit dated July 14, 1820, and the Canadian journey lists its unplaced stops without dots.
+- [ ] Each journey's page credits Bergantino's campsites and the NPS route line (Lewis and Clark) or says the camps are approximate (Long).
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

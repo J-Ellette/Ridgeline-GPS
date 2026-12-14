@@ -3345,7 +3345,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H09: Early American Exploration Expeditions
 
-- [ ] **Map:**
+- [x] **Map:**
   - **Lewis and Clark:** the Thwaites *Original Journals* (1904–05), with Biddle's 1814 *History*. The whole route out and back, 1804–06, is split into sections, with the Lolo Trail crossing (1805) first. (part done in v1, Session 23C)
   - **Pike:** the 1806–07 expedition (the Pikes Peak attempt, the Colorado mountains, and the Rio Grande)
   - **Long's expedition:** Edwin James's *Account of an Expedition from Pittsburgh to the Rocky Mountains* (1820, including the first recorded ascent of Pikes Peak)
@@ -3360,6 +3360,24 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - **Henry and Thompson:** Coues's edition of *The Journals of Alexander Henry and David Thompson* (only the US parts: the Red River, Montana and Idaho; the rest goes with the Canada pack)
 
 **Done when:** Lewis and Clark's whole route out and back is on the map in sections with daily stops, and Long's expedition shows the 1820 Pikes Peak ascent.
+
+*(Built Dec 14. **Mapped, 9 Pro journeys**, every passage checked against its Project Gutenberg text, tiers with reasons, and a walk-it-today route for each:*
+
+- ***Lewis and Clark, out and back, with a stop for every camp** (the captains' own entries in Thwaites's Original Journals; 506 stops, 450 on the line). Each day's camp is placed from Robert N. Bergantino's campsite locations, published by the National Park Service, and the line between camps follows the NPS map of the expedition's route ("reconstructed"); a few stretches the route map doesn't reach are drawn straight between camps ("approximate"). Several days at one camp are merged into one stop. On days the captains were apart in 1805 the line follows the main party, and the other captain's camp is listed, unplaced. Six journeys:*
+  - *Up the Missouri (May 14, 1804 to April 6, 1805): Camp Dubois to Fort Mandan, 134 camps in four sections. Walk today: Spirit Mound.*
+  - *To the Pacific (April 7, 1805 to March 22, 1806): Fort Mandan, the Great Falls, the Three Forks, over the Divide, the Lolo Trail, down the Columbia and the winter at Fort Clatsop, 208 stops in seven sections. Walk today: Lemhi Pass.*
+  - *Homeward over the Mountains (March 23 to July 3, 1806): up the Columbia, Camp Chopunnish and back over the Lolo Trail to Travelers' Rest, in three sections. Walk today: Fort Clatsop.*
+  - *Lewis's Return by the Marias and Clark's Return by the Yellowstone (July 3 to August 12, 1806): the two parties apart, each its own journey of three sections, meeting again on the Missouri. Walks today: Giant Springs at Great Falls, and Pompeys Pillar.*
+  - *Down to St. Louis (August 12 to September 26, 1806), in two sections. Walk today: the Katy Trail at St. Charles.*
+  - *The v1 journey of the Lolo Trail crossing is kept as it was, as the closer look at that stretch.*
+- ***Long's expedition of 1820** (Edwin James's Account, Thwaites's reprint, vols. 15 and 16), in three journeys. James's longitudes were well off, as Thwaites notes, so most camps are approximate:*
+  - *Up the Platte to the Mountains (June 6 to July 12): Engineer Cantonment, the Pawnee Loup village, up the north side of the Platte (drawn along the Mormon Pioneer Trail's line on the same bank) to the forks, up the South Platte to the first sight of the mountains on June 30, and south past Denver's site and over the divide, 20 stops in four sections. Walk today: Waterton Canyon.*
+  - *Pikes Peak and the Arkansas (July 13 to 24): the boiling spring at Manitou, **the summit on July 14, the first recorded ascent**, the Royal Gorge, and down the Arkansas to the parting, in three sections. Walk today: the summit of Pikes Peak.*
+  - *Down the Canadian (July 24 to September 13): Long's ten men south to the Purgatoire and down the river they took for the Red, to the Arkansas and Belle Point; only 5 of its 9 stops are placed. Walk today: Belle Point.*
+
+***Deferred:** Bell's party down the Arkansas (July 24 to September 9, 1820, vol. 16 ch. IX–XIV; a good next journey) and the 1819 voyage up the Missouri in the Western Engineer (vols. 14–15); Pike (Coues's 1895 edition is on Gutenberg, vols. 1–3 as 43774–43776; the 1806–07 Arkansaw journey and the Pikes Peak attempt are in vol. 2, the best next journey); Frémont's Report (on Gutenberg as 9294); Maximilian (Thwaites's reprint, on Gutenberg) and Bradbury (not found on Gutenberg yet); Ives, Macomb and Emory; Bartram (with H11); Carver and Hennepin, to be marked doubtful; Henry and Thompson (the US parts). Uncertain: the Long camps between the Platte's forks and the mountains, and Long's whole route between the Purgatoire and the Antelope Hills, which is drawn by hand.*
+
+***Owner:** review the 9 journeys in the app on a Pro account, then build and publish (`tools/mapbuild/README.md`, "Historical journeys"). The Bergantino campsite layer has no licence terms stated; see `docs/permissions.md`.)*
 
 ### Session H10: Great Plains, Midwest and Great Lakes
 

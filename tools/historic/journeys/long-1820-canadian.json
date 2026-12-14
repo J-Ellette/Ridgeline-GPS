@@ -1,0 +1,230 @@
+{
+  "id": "long-1820-canadian",
+  "title": "Long's Expedition: Down the Canadian",
+  "source": "james-long-2",
+  "travelled": "July 24 to September 13, 1820",
+  "year": 1820,
+  "method": "on horseback",
+  "categories": [
+    "EXPLORATION",
+    "PLAINS"
+  ],
+  "summary": "At the parting on the Arkansas, Long took ten men south to find the head of the Red River. They crossed the Purgatoire, went on south, and struck a river they took for the Red. Hungry and short of water, they followed it east for six weeks across today's Texas Panhandle and Oklahoma, until on September 10 it ran into the Arkansas and they knew it had been the Canadian all along. They reached the garrison at Belle Point on September 13, where Captain Bell's party, which had come down the Arkansas, was waiting. Edwin James, the expedition's botanist, geologist and surgeon, wrote up its account from the journals.",
+  "context": "The country they crossed belonged to the Comanche, Kiowa and Plains Apache, and further east to the Wichita and Osage; the expedition traded with a camp of the people they called Kaskaia. The editor notes that the camps on this stretch can only be guessed at, so only a few stops are placed, and the line is drawn by hand down the Canadian.",
+  "stops": [
+    {
+      "id": "parting",
+      "name": "The party divides",
+      "date": "July 24, 1820",
+      "lat": 38.06,
+      "lon": -103.72,
+      "placed": "Approximate: on the Arkansas near today's Rocky Ford",
+      "chapter": "III",
+      "passage": "Major Long, with the division destined to Red river, crossed the Arkansa at five A. M. On arriving at the opposite bank three cheers were given, which our late companions returned from the other side."
+    },
+    {
+      "id": "purgatoire",
+      "name": "The Purgatoire",
+      "date": "July 25, 1820",
+      "lat": 37.62,
+      "lon": -103.55,
+      "placed": "Approximate: on the Purgatoire near the north edge of Las Animas County",
+      "chapter": "III",
+      "passage": "In the middle of the day on the 25th, we fell in with a small river, at the distance of thirty-six miles from the point where we had left the Arkansa."
+    },
+    {
+      "id": "high-peak",
+      "name": "A last look at the Peak",
+      "date": "July 28, 1820",
+      "placed": "Not placed: on the high plains south of the Purgatoire",
+      "chapter": "III",
+      "passage": "From an elevated point, about eight miles south of our encampment of last evening, the high peak at the head of the Arkansa was still visible when we passed this morning."
+    },
+    {
+      "id": "down-the-creek",
+      "name": "Down the creek",
+      "date": "August 2, 1820",
+      "placed": "Not placed: on a creek running down to the Canadian",
+      "chapter": "IV",
+      "passage": "The rain which had fallen during great part of the preceding day and night, had considerably raised the water in the small creek on which we were encamped."
+    },
+    {
+      "id": "kaskaias",
+      "name": "Leaving the Kaskaia camp",
+      "date": "August 12, 1820",
+      "placed": "Not placed: on the Canadian, perhaps in today's Texas Panhandle",
+      "chapter": "V",
+      "passage": "At eight o'clock on the morning of the 12th of August we took our leave of the Kaskaias"
+    },
+    {
+      "id": "antelope-hills",
+      "name": "Near the Antelope Hills",
+      "date": "August 17, 1820",
+      "lat": 35.93,
+      "lon": -99.89,
+      "placed": "Approximate: on the Canadian near the Antelope Hills, by the Texas–Oklahoma line",
+      "chapter": "VI",
+      "passage": "Our camp was placed on the south-west side of the river, under a low bluff, which separates the half-wooded valley from the open and elevated plains."
+    },
+    {
+      "id": "sunday-rest",
+      "name": "A Sunday's rest",
+      "date": "August 27, 1820",
+      "placed": "Not placed: on the Canadian in today's Oklahoma",
+      "chapter": "VII",
+      "passage": "We were able to select for this day's rest a delightful situation at the confluence of a small creek from the south."
+    },
+    {
+      "id": "canadian-mouth",
+      "name": "Not the Red River",
+      "date": "September 10, 1820",
+      "lat": 35.45,
+      "lon": -95.05,
+      "placed": "Approximate: where the Canadian meets the Arkansas",
+      "chapter": "VIII",
+      "passage": "We left our camp at the usual hour, and after riding eight or ten miles, arrived at the confluence of our supposed Red river with another of a much greater size, which we at once perceived to be the Arkansa."
+    },
+    {
+      "id": "belle-point",
+      "name": "Belle Point",
+      "date": "September 13, 1820",
+      "lat": 35.3898,
+      "lon": -94.4325,
+      "placed": "Belle Point, Fort Smith National Historic Site",
+      "chapter": "VIII",
+      "passage": "Early on the 13th we took up our march in a heavy fall of rain, which continued until we arrived at the little plantation opposite Belle Point."
+    }
+  ],
+  "segments": [
+    {
+      "to": "purgatoire",
+      "tier": "approximate",
+      "why": "Over the Arkansas and south across the plain."
+    },
+    {
+      "to": "antelope-hills",
+      "tier": "approximate",
+      "why": "South to a river they took for the Red, then down it: drawn by hand down the Canadian.",
+      "via": [
+        [
+          37.0,
+          -103.75
+        ],
+        [
+          36.3,
+          -103.55
+        ],
+        [
+          35.55,
+          -103.25
+        ],
+        [
+          35.55,
+          -102.6
+        ],
+        [
+          35.55,
+          -102.2
+        ],
+        [
+          35.69,
+          -101.4
+        ],
+        [
+          35.9,
+          -100.4
+        ]
+      ]
+    },
+    {
+      "to": "canadian-mouth",
+      "tier": "approximate",
+      "why": "Down the Canadian, drawn by hand.",
+      "via": [
+        [
+          35.88,
+          -99.4
+        ],
+        [
+          35.75,
+          -98.9
+        ],
+        [
+          35.55,
+          -98.35
+        ],
+        [
+          35.27,
+          -97.65
+        ],
+        [
+          35.02,
+          -97.36
+        ],
+        [
+          34.96,
+          -96.75
+        ],
+        [
+          34.97,
+          -96.25
+        ],
+        [
+          35.18,
+          -95.85
+        ],
+        [
+          35.33,
+          -95.45
+        ]
+      ]
+    },
+    {
+      "to": "belle-point",
+      "tier": "approximate",
+      "why": "Down the Arkansas to the garrison.",
+      "via": [
+        [
+          35.43,
+          -94.75
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "South from the Arkansas",
+      "from": "parting",
+      "to": "purgatoire"
+    },
+    {
+      "name": "Down the river they took for the Red",
+      "from": "purgatoire",
+      "to": "antelope-hills"
+    },
+    {
+      "name": "To the Arkansas and Belle Point",
+      "from": "antelope-hills",
+      "to": "belle-point"
+    }
+  ],
+  "walk_today": {
+    "name": "Belle Point, Fort Smith National Historic Site",
+    "note": "From the visitor center, a short walk to Belle Point, where the Poteau meets the Arkansas. Long's party came out of the woods opposite the point, at the end of the journey, on September 13, 1820.",
+    "differs": "The first fort that stood here in 1820 is gone; its outline is marked on the ground beside the later fort.",
+    "points": [
+      {
+        "name": "Visitor center",
+        "lat": 35.387,
+        "lon": -94.4296
+      },
+      {
+        "name": "Belle Point",
+        "lat": 35.3898,
+        "lon": -94.4325,
+        "stop": "belle-point"
+      }
+    ]
+  },
+  "pro": true
+}

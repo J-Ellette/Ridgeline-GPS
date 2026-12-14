@@ -368,5 +368,25 @@
     "url": "https://www.gutenberg.org/ebooks/77978",
     "text_url": "https://www.gutenberg.org/cache/epub/77978/pg77978.txt",
     "ocr": false
+  },
+  "james-long-1": {
+    "book": "Account of an Expedition from Pittsburgh to the Rocky Mountains, part 2",
+    "author": "Edwin James",
+    "published": 1823,
+    "edition": "Early Western Travels, vol. 15, ed. Reuben Gold Thwaites, Arthur H. Clark Company, Cleveland, 1905 (reprinting the London edition, 1823)",
+    "public_domain": "Published in the US in 1823, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/49071",
+    "text_url": "https://www.gutenberg.org/cache/epub/49071/pg49071.txt",
+    "ocr": false
+  },
+  "james-long-2": {
+    "book": "Account of an Expedition from Pittsburgh to the Rocky Mountains, part 3",
+    "author": "Edwin James",
+    "published": 1823,
+    "edition": "Early Western Travels, vol. 16, ed. Reuben Gold Thwaites, Arthur H. Clark Company, Cleveland, 1905 (reprinting the London edition, 1823)",
+    "public_domain": "Published in the US in 1823, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/46280",
+    "text_url": "https://www.gutenberg.org/cache/epub/46280/pg46280.txt",
+    "ocr": false
   }
 }

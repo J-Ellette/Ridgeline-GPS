@@ -1,0 +1,486 @@
+{
+  "id": "long-1820-platte",
+  "title": "Long's Expedition: Up the Platte to the Mountains",
+  "source": "james-long-1",
+  "travelled": "June 6 to July 12, 1820",
+  "year": 1820,
+  "method": "on horseback, with pack horses and mules",
+  "categories": [
+    "EXPLORATION",
+    "PLAINS"
+  ],
+  "summary": "In June 1820 Major Stephen H. Long led a small army exploring party of about twenty men west from Engineer Cantonment, its winter camp on the Missouri near Council Bluff. They went by the Pawnee villages on the Loup, up the north side of the Platte to its forks, and up the South Platte across the plains until the Rocky Mountains came into view on June 30. They followed the mountains south past the site of Denver and over the divide to the Arkansas waters below Pikes Peak. Edwin James, the expedition's botanist, geologist and surgeon, wrote up its account from the journals.",
+  "context": "The plains they crossed were the homes and hunting grounds of the Pawnee, and further west of the Arapaho, Cheyenne and other peoples. Long's map later labelled the high plains a Great Desert, an idea that shaped American views of the region for decades. Few of the camps can be placed exactly: the expedition's own longitudes were well off, as the editor notes, so most stops here are approximate, and the line is drawn by hand except along the Platte's north bank, where it follows the later Mormon Pioneer Trail on the same side of the river.",
+  "stops": [
+    {
+      "id": "engineer-cantonment",
+      "name": "Setting out from Engineer Cantonment",
+      "date": "June 6, 1820",
+      "lat": 41.42,
+      "lon": -95.99,
+      "placed": "Approximate: Engineer Cantonment, on the Missouri north of today's Omaha",
+      "chapter": "VII",
+      "passage": "we departed from Engineer Cantonment, at 11 o'clock, on the 6th of June."
+    },
+    {
+      "id": "pawnee-loup",
+      "name": "The Pawnee Loup village",
+      "date": "June 12 to 13, 1820",
+      "lat": 41.3,
+      "lon": -98.2,
+      "placed": "Approximate: on the Loup River, upstream of today's Fullerton",
+      "chapter": "VII",
+      "passage": "We slept on the night of 12th at our encampment in front of the Pawnee Loup village."
+    },
+    {
+      "id": "wood-river",
+      "name": "Wood River",
+      "date": "June 15, 1820",
+      "lat": 40.87,
+      "lon": -98.4,
+      "placed": "Approximate: north of the Platte near today's Grand Island",
+      "chapter": "VII",
+      "passage": "Soon after leaving our camp we crossed a small stream, tributary to the Platte, from the north."
+    },
+    {
+      "id": "sunday-18",
+      "name": "A Sunday in camp",
+      "date": "June 18, 1820",
+      "lat": 40.73,
+      "lon": -99.35,
+      "placed": "Approximate: on the north bank of the Platte near today's Elm Creek",
+      "chapter": "VII",
+      "passage": "The 18th, being Sunday, we remained in camp."
+    },
+    {
+      "id": "storm",
+      "name": "The storm",
+      "date": "June 21, 1820",
+      "lat": 41.0,
+      "lon": -100.3,
+      "placed": "Approximate: on the north bank of the Platte near today's Brady",
+      "chapter": "VIII",
+      "passage": "The storm continued throughout the night, and the following day was cold, with a heavy mist from the south-east."
+    },
+    {
+      "id": "forks",
+      "name": "The forks of the Platte",
+      "date": "June 22, 1820",
+      "lat": 41.12,
+      "lon": -100.73,
+      "placed": "Approximate: the point between the forks, at today's North Platte",
+      "chapter": "VIII",
+      "passage": "After fording the north fork, we crossed a narrow point of low prairie to the Platte"
+    },
+    {
+      "id": "south-side",
+      "name": "Up the South Platte",
+      "date": "June 23, 1820",
+      "lat": 41.11,
+      "lon": -101.33,
+      "placed": "Approximate: on the South Platte near today's Paxton",
+      "chapter": "VIII",
+      "passage": "During all the day on the 23d we travelled along the south side of the Platte, our course inclining something more towards the south-west than heretofore."
+    },
+    {
+      "id": "bison",
+      "name": "Bison in camp",
+      "date": "June 24 to 25, 1820",
+      "lat": 41.1,
+      "lon": -101.85,
+      "placed": "Approximate: on the South Platte near today's Brule",
+      "chapter": "VIII",
+      "passage": "On the evening of the twenty-fourth, after we had encamped, several bull bisons, being on the windward side, came so near us as to create a disturbance among our horses"
+    },
+    {
+      "id": "state-line",
+      "name": "Towards the mountains",
+      "date": "June 26, 1820",
+      "lat": 40.99,
+      "lon": -102.27,
+      "placed": "Approximate: on the South Platte near the Nebraska–Colorado line",
+      "chapter": "VIII",
+      "passage": "The weather had now been for some days fair. As we approached the mountains, we felt or fancied, a very manifest change in the character of the weather"
+    },
+    {
+      "id": "springs",
+      "name": "The first springs",
+      "date": "June 27, 1820",
+      "lat": 40.76,
+      "lon": -103.07,
+      "placed": "Approximate: on the South Platte near today's Iliff",
+      "chapter": "VIII",
+      "passage": "Towards evening we passed two springs of transparent, but impure and brackish water. They were the first we had met with on the Platte."
+    },
+    {
+      "id": "first-sight",
+      "name": "First sight of the Rocky Mountains",
+      "date": "June 30, 1820",
+      "lat": 40.28,
+      "lon": -103.95,
+      "placed": "Approximate: on the South Platte near the mouth of Bijou Creek",
+      "chapter": "VIII",
+      "passage": "On the 30th we left the encampment at our accustomed early hour, and at eight o'clock were cheered by a distant view of the Rocky Mountains."
+    },
+    {
+      "id": "poudre",
+      "name": "Near the Cache la Poudre",
+      "date": "July 1 to 2, 1820",
+      "lat": 40.42,
+      "lon": -104.6,
+      "placed": "Approximate: on the South Platte near the mouth of the Cache la Poudre, by today's Greeley",
+      "chapter": "VIII",
+      "passage": "We left our camp at a very early hour, and travelled over a tract differing in no respect but its greater barrenness from that passed on the preceding day."
+    },
+    {
+      "id": "st-vrain",
+      "name": "Towards Long's Peak",
+      "date": "July 3, 1820",
+      "lat": 40.27,
+      "lon": -104.86,
+      "placed": "Approximate: on the South Platte near the mouth of St. Vrain Creek",
+      "chapter": "VIII",
+      "passage": "Breakfast was despatched, and we had mounted our horses before five o'clock."
+    },
+    {
+      "id": "fourth-of-july",
+      "name": "The Fourth of July",
+      "date": "July 4, 1820",
+      "lat": 39.95,
+      "lon": -104.87,
+      "placed": "Approximate: on the South Platte near today's Henderson",
+      "chapter": "VIII",
+      "passage": "We had hoped to celebrate our great national festival on the Rocky Mountains; but the day had arrived, and they were still at a distance."
+    },
+    {
+      "id": "denver",
+      "name": "Near the site of Denver",
+      "date": "July 5, 1820",
+      "lat": 39.7,
+      "lon": -105.01,
+      "placed": "Approximate: on the South Platte in today's Denver",
+      "chapter": "VIII",
+      "passage": "On the 5th of July we left our camp at an early hour, and ascended the Platte about ten miles."
+    },
+    {
+      "id": "platte-canyon",
+      "name": "At the foot of the mountains",
+      "date": "July 6 to 7, 1820",
+      "lat": 39.49,
+      "lon": -105.09,
+      "placed": "Approximate: at the mouth of the South Platte's canyon, by today's Waterton Canyon",
+      "chapter": "VIII",
+      "passage": "At eleven o'clock we arrived at the boundary of that vast plain, across which we had held our weary march for a distance of near one thousand miles, and encamped at the base of the mountain."
+    },
+    {
+      "id": "plum-creek",
+      "name": "A Sunday on Plum Creek",
+      "date": "July 8 to 9, 1820",
+      "lat": 39.44,
+      "lon": -104.96,
+      "placed": "Approximate: on Plum Creek near today's Sedalia",
+      "chapter": "IX",
+      "passage": "Here we encamped with the intention of resting on the following day, which was Sunday."
+    },
+    {
+      "id": "castle-rock",
+      "name": "Below Castle Rock",
+      "date": "July 10, 1820",
+      "lat": 39.38,
+      "lon": -104.86,
+      "placed": "Approximate: on Plum Creek below Castle Rock",
+      "chapter": "IX",
+      "passage": "In the evening, a favourable opportunity, the first for several days, presented, and observations for latitude were taken."
+    },
+    {
+      "id": "divide",
+      "name": "Over the divide",
+      "date": "July 11, 1820",
+      "lat": 39.06,
+      "lon": -104.85,
+      "placed": "Approximate: on the headwaters of Monument Creek, over the divide",
+      "chapter": "IX",
+      "passage": "From our encampment we travelled nearly south, and crossing a small ridge dividing the waters of the Platte from those of the Arkansa, we halted to dine on a tributary of the latter river."
+    },
+    {
+      "id": "below-the-peak",
+      "name": "Camp below the Peak",
+      "date": "July 12, 1820",
+      "lat": 38.8,
+      "lon": -104.82,
+      "placed": "Approximate: where Cheyenne Creek meets Fountain Creek, south of today's Colorado Springs",
+      "chapter": "IX",
+      "passage": "On descending to the plain, it became as usual desirable to find a good situation for an encampment, abounding with grass for the horses, and convenient to a water course."
+    }
+  ],
+  "segments": [
+    {
+      "to": "pawnee-loup",
+      "tier": "approximate",
+      "why": "West across the Elkhorn to the Loup and up it to the Pawnee villages.",
+      "via": [
+        [
+          41.3,
+          -96.35
+        ],
+        [
+          41.4,
+          -97.0
+        ],
+        [
+          41.4,
+          -97.6
+        ],
+        [
+          41.36,
+          -97.97
+        ]
+      ]
+    },
+    {
+      "to": "wood-river",
+      "tier": "approximate",
+      "why": "South from the Loup across the sandhills to the Platte."
+    },
+    {
+      "to": "sunday-18",
+      "tier": "approximate",
+      "why": "Up the north side of the Platte, drawn along the later Mormon Pioneer Trail line on the same bank.",
+      "via": [
+        [
+          40.8208,
+          -98.5421
+        ],
+        [
+          40.7717,
+          -98.6833
+        ],
+        [
+          40.7289,
+          -98.8146
+        ],
+        [
+          40.6984,
+          -99.0
+        ],
+        [
+          40.6812,
+          -99.1201
+        ],
+        [
+          40.6903,
+          -99.2397
+        ]
+      ]
+    },
+    {
+      "to": "storm",
+      "tier": "approximate",
+      "why": "Up the north side of the Platte, drawn along the Mormon Pioneer Trail line.",
+      "via": [
+        [
+          40.7254,
+          -99.5732
+        ],
+        [
+          40.7377,
+          -99.7068
+        ],
+        [
+          40.7676,
+          -99.817
+        ],
+        [
+          40.856,
+          -99.982
+        ],
+        [
+          40.9046,
+          -100.1144
+        ]
+      ]
+    },
+    {
+      "to": "forks",
+      "tier": "approximate",
+      "why": "Up the north side of the Platte to the forks, drawn along the Mormon Pioneer Trail line.",
+      "via": [
+        [
+          41.0459,
+          -100.3876
+        ],
+        [
+          41.096,
+          -100.5379
+        ]
+      ]
+    },
+    {
+      "to": "south-side",
+      "tier": "approximate",
+      "why": "Over the Platte and up the south side of the South Platte."
+    },
+    {
+      "to": "bison",
+      "tier": "approximate",
+      "why": "Up the South Platte."
+    },
+    {
+      "to": "state-line",
+      "tier": "approximate",
+      "why": "Up the South Platte."
+    },
+    {
+      "to": "springs",
+      "tier": "approximate",
+      "why": "Up the South Platte.",
+      "via": [
+        [
+          40.9,
+          -102.6
+        ]
+      ]
+    },
+    {
+      "to": "first-sight",
+      "tier": "approximate",
+      "why": "Up the South Platte.",
+      "via": [
+        [
+          40.62,
+          -103.2
+        ],
+        [
+          40.4,
+          -103.6
+        ]
+      ]
+    },
+    {
+      "to": "poudre",
+      "tier": "approximate",
+      "why": "Up the South Platte.",
+      "via": [
+        [
+          40.3,
+          -104.2
+        ],
+        [
+          40.4,
+          -104.4
+        ]
+      ]
+    },
+    {
+      "to": "st-vrain",
+      "tier": "approximate",
+      "why": "Up the South Platte past the Cache la Poudre."
+    },
+    {
+      "to": "fourth-of-july",
+      "tier": "approximate",
+      "why": "Up the South Platte.",
+      "via": [
+        [
+          40.1,
+          -104.85
+        ]
+      ]
+    },
+    {
+      "to": "denver",
+      "tier": "approximate",
+      "why": "Up the South Platte.",
+      "via": [
+        [
+          39.8,
+          -104.95
+        ]
+      ]
+    },
+    {
+      "to": "platte-canyon",
+      "tier": "approximate",
+      "why": "Up the South Platte to the mouth of its canyon.",
+      "via": [
+        [
+          39.6,
+          -105.02
+        ]
+      ]
+    },
+    {
+      "to": "plum-creek",
+      "tier": "approximate",
+      "why": "Back out of the hills and south-east to Plum Creek."
+    },
+    {
+      "to": "castle-rock",
+      "tier": "approximate",
+      "why": "Up Plum Creek."
+    },
+    {
+      "to": "divide",
+      "tier": "approximate",
+      "why": "Over the low divide between the Platte and the Arkansas.",
+      "via": [
+        [
+          39.2,
+          -104.87
+        ]
+      ]
+    },
+    {
+      "to": "below-the-peak",
+      "tier": "approximate",
+      "why": "Down Monument Creek to Fountain Creek.",
+      "via": [
+        [
+          38.95,
+          -104.82
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "To the Pawnee villages",
+      "from": "engineer-cantonment",
+      "to": "pawnee-loup"
+    },
+    {
+      "name": "Up the Platte to the forks",
+      "from": "pawnee-loup",
+      "to": "forks"
+    },
+    {
+      "name": "Up the South Platte",
+      "from": "forks",
+      "to": "first-sight"
+    },
+    {
+      "name": "Along the mountains",
+      "from": "first-sight",
+      "to": "below-the-peak"
+    }
+  ],
+  "walk_today": {
+    "name": "Waterton Canyon",
+    "note": "From the Waterton Canyon trailhead, the gravel road runs up beside the South Platte into the canyon where the party camped at the foot of the mountains on July 6 and 7, and where James and Peale tried to climb into the range.",
+    "differs": "A service road now runs up the canyon, and the river is dammed further up. The trail is closed to dogs, and bighorn sheep are often seen.",
+    "points": [
+      {
+        "name": "Waterton Canyon trailhead",
+        "lat": 39.4913,
+        "lon": -105.0947,
+        "stop": "platte-canyon"
+      },
+      {
+        "name": "Up the canyon",
+        "lat": 39.4766,
+        "lon": -105.1125
+      }
+    ]
+  },
+  "pro": true
+}
