@@ -511,6 +511,18 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] The moon line against a moon table for the place (timeanddate.com): the percentage lit within a few percent, rise and set within about 10 minutes; a night with the moon down all night or up all night says so.
 - [ ] In airplane mode after the band has been fetched once: the band, the moon and the overlay still show. Before it has ever been fetched: the moon line shows on its own, no band.
 
+### L1: More long-distance routes
+
+- [ ] After the next monthly rebuild (or `python tools/mapbuild/longdistance.py` and `publish.py trails --product trails`), its log has a line for each of the 54 routes ("arizona: 1 sections, 780 mi …", "north-country: 8 sections, 4,772 mi …") and "Wrote long-distance.ndjson.gz (about 3.8 MB, 54 routes)".
+- [ ] Offline tab → the long-distance routes file updates (about 3.8 MB) and installs in reasonable time on the phone; the trail list shows the new routes with the long-distance ones first.
+- [ ] Search "Colorado Trail" (or "ct"): its route page opens with 10 sections (the two long stretches and Segments 9 to 15, from Waterton Canyon to Durango), the profile, about 7 resupply towns, and miles hidden as approximate (Done when).
+- [ ] Search "North Country" (or "nct"): 8 sections by state from Vermont to North Dakota, about 4,770 mi; the flyover runs and a stage downloads (Done when).
+- [ ] The Boundary Trail (Mount St. Helens) runs from the Hummocks to Council Bluff, about 57 mi (Done when).
+- [ ] A part-mapped route: the Sky Islands Traverse shows its 70 km gap as a gap, not a straight line; the Grand Enchantment Trail has its segments as sections and 15 alternates.
+- [ ] Loops: the Tahoe Rim, Wonderland and Big SEKI loops start and end at the same place and go all the way round.
+- [ ] The Western Rim Trail (Hells Canyon) runs from Dug Bar about 54 mi south along the rim, on paths and tracks.
+- [ ] Spot checks against each trail's own map: the Laurel Highlands (about 65 mi from Ohiopyle to Seward, no shelter spurs), the Bay Circuit (Plum Island to Duxbury Bay, with its gaps), the Buckeye (26 sections around Ohio; the jumps between its branches show as gaps).
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

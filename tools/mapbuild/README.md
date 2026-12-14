@@ -171,7 +171,7 @@ translucent band under the trails, coloured by network, with route names from zo
 ### Long-distance routes
 
 [longdistance.py](longdistance.py) builds one national file of long-distance routes (the AT, PCT, CDT,
-John Muir Trail and Long Trail) from the trail extract, after `trails.py`:
+John Muir Trail and Long Trail, and since Session L1 49 more) from the trail extract, after `trails.py`:
 
 ```
 python tools/mapbuild/longdistance.py                       # all routes, version = today
@@ -185,6 +185,19 @@ python tools/mapbuild/publish.py trails --product trails    # uploads it with th
 - **Each section** has its length, its climb and descent in the route's direction (as `trails.py`
   measures them), its line, and an elevation profile every 100 m, so a whole route's profile works
   offline. Gaps between sections are recorded, not bridged.
+- **Session L1 (Dec 13): 49 more US long trails** (`MORE_ROUTES`: the Arizona, Colorado, Florida, North Country,
+  Pacific Northwest, Superior Hiking, Tahoe Rim and Wonderland trails, the Mountains-to-Sea, the Sheltowee Trace and
+  the rest of the owner's list, plus the Laurel Highlands Hiking Trail and the Big SEKI Loop). Each is picked by its
+  OSM relation IDs or names (OpenLongTrails' list gave the IDs for many), and its line is the shortest way along
+  them between its two ends (`main_line`): spurs, side trails and doubled segment relations drop out, gaps of more
+  than 200 m stay gaps, and a section starts where the relation changes. A jump across a gap costs 100 times its
+  length, so it's taken only where no trail goes round. Loops go round from their northern (or other) extreme;
+  the Buckeye Trail, a loop with a branch, keeps every section in order; the Bay Circuit's ends are given.
+  Grand Enchantment, Sky Islands Traverse, Sheltowee Trace and Tuscarora are only part mapped and ship with
+  their gaps. The **Western Rim Trail** (Hells Canyon), which OSM has only as three pieces, is joined from
+  waypoints by BRouter along mapped paths and tracks: [waypoint_routes.py](waypoint_routes.py) writes
+  `routes/western-rim.json` (53.6 mi, 26 mi on the named pieces), which the build reads; run it again (with a local
+  BRouter server and our routing tiles) when OSM maps more of it. Their miles are approximate and hidden in the app.
 - **Checked** against USGS National Digital Trails segments designated as the National Scenic Trail.
 - **Trail miles:** the PCT's are calibrated to the Pacific Crest Trail Association's miles (CC BY 4.0, credit in the
   file and on the route page): `landmarks/pct-miles.json` has a landmark every mile, made from the PCTA's
@@ -197,7 +210,7 @@ python tools/mapbuild/publish.py trails --product trails    # uploads it with th
   with OSM's positions. The Long Trail has no landmark miles yet, so
   their miles are marked approximate and the app hides them. Tests: `python -m unittest tools/mapbuild/test_longdistance.py`.
 - **File:** `trails/<version>/long-distance.ndjson.gz` (a header, then one route per line), listed as
-  `long_distance` in `trails/manifest.json`. About 1.2 MB.
+  `long_distance` in `trails/manifest.json`. About 3.8 MB with the 54 routes (1.2 MB before Session L1).
 
 ## Routing data
 

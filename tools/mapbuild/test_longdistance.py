@@ -58,6 +58,68 @@ class MileAnchorsTest(unittest.TestCase):
         self.assertNotIn("credit", miles)
 
 
+def _rel(tid, name, *parts):
+    ps = [np.asarray(p, dtype=float) for p in parts]
+    return {"trail_id": tid, "name": name, "line": ps[0], "parts": ps}
+
+
+def _north(lon, lat0, lat1, n=20):
+    return [(lon, lat0 + (lat1 - lat0) * k / n) for k in range(n + 1)]
+
+
+class MainLineTest(unittest.TestCase):
+    """Session L1: a route's main line from its relations."""
+    spec = {"from": "S"}
+
+    def test_a_spur_drops_out_and_the_line_runs_south_to_north(self):
+        main = _north(-110.0, 40.0, 40.5)
+        spur = [(-110.0, 40.25), (-109.98, 40.25)]  # to a shelter, from the middle
+        sections = L.main_line([_rel("r1", "Trail", main, spur)], self.spec)
+        self.assertEqual(1, len(sections))
+        line = sections[0]["line"]
+        self.assertAlmostEqual(40.0, line[0][1])
+        self.assertAlmostEqual(40.5, line[-1][1])
+        self.assertTrue(all(abs(x + 110.0) < 1e-9 for x in line[:, 0]))
+
+    def test_a_long_gap_stays_a_gap_and_starts_a_section(self):
+        a, b = _north(-110.0, 40.0, 40.3), _north(-110.0, 40.4, 40.7)
+        sections = L.main_line([_rel("r1", "Trail", b, a)], self.spec)
+        self.assertEqual(2, len(sections))
+        self.assertAlmostEqual(11_120, sections[1]["gap_before_m"], delta=50)
+        self.assertEqual(0.0, sections[0]["gap_before_m"])
+
+    def test_segments_name_their_stretch_of_the_whole_trail(self):
+        whole = _north(-110.0, 40.0, 40.6, 60)
+        seg = _north(-110.0, 40.2, 40.4, 20)
+        sections = L.main_line([_rel("r1", "Trail", whole), _rel("r2", "Segment 2", seg)], self.spec)
+        self.assertEqual(["Trail", "Segment 2", "Trail"], [s["name"] for s in sections])
+        self.assertEqual(["r1", "r2", "r1"], [s["trail_id"] for s in sections])
+
+    def test_a_winding_trail_isnt_cut_by_a_short_jump_across(self):
+        # A horseshoe: its two arms end 2 km apart, 60 km round by the trail.
+        arm1, top, arm2 = _north(-110.0, 40.0, 40.25), [(-110.0 + k * 0.0025, 40.25) for k in range(11)], _north(-109.975, 40.25, 40.0)
+        line = arm1 + top[1:] + arm2[1:]
+        sections = L.main_line([_rel("r1", "Trail", line[:30], line[29:])], {"from": "W", "ends": (line[0], line[-1])})
+        total = sum(L.T.line_length(s["line"]) for s in sections)
+        self.assertGreater(total, 50_000)
+
+    def test_a_loop_goes_round_from_its_extreme_point(self):
+        ring = [(-110.0 + 0.1 * np.cos(a), 40.0 + 0.1 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 73)]
+        sections = L.main_line([_rel("r1", "Loop", ring[:40], ring[39:])], {"from": "N", "loop": True})
+        line = np.concatenate([s["line"] for s in sections])
+        self.assertAlmostEqual(40.1, line[0][1], places=3)
+        circumference = 2 * np.pi * 0.1 * 111_320 * (1 + np.cos(np.radians(40))) / 2
+        self.assertAlmostEqual(1.0, sum(L.T.line_length(s["line"]) for s in sections) / circumference, delta=0.15)
+
+    def test_the_new_routes_have_unique_ids_and_every_one_a_way_to_pick_or_a_file(self):
+        routes = L.ROUTES + L.MORE_ROUTES
+        self.assertEqual(len(routes), len({r["id"] for r in routes}))
+        self.assertEqual(54, len(routes))
+        for r in L.MORE_ROUTES:
+            self.assertTrue("pick" in r or Path(r["file"]).exists(), r["id"])
+            self.assertIn(r["from"], "SNWE")
+
+
 class PctMilesTest(unittest.TestCase):
     def test_a_landmark_every_mile_along_the_line(self):
         # About 3.45 mi due north.

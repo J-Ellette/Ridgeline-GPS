@@ -31,6 +31,15 @@ Session 17C adds, as extra fields that older apps ignore (so the format stays 1)
   distance off trail and its nearest services (from pois.py's store); in a cluster closer than
   TOWN_SPACING_M along the trail, the one with the most services, then nearest the trail.
 
+Session L1 (Dec 13) adds 49 more US long trails (MORE_ROUTES), from the Arizona Trail to the Wonderland Trail.
+Their relations are messier (spurs to shelters, side trails, overlapping segment and whole-trail relations,
+pieces that don't quite meet), so each is found as the shortest way along its relations between its two ends
+(main_line): spurs and doubled stretches drop out, gaps of more than JOIN_M stay gaps between sections, and
+sections are cut where the relation changes (a segment relation names its stretch). Loops go round from their
+extreme point; the Buckeye Trail, a loop with a branch, keeps every section. The Western Rim Trail, which OSM
+has only in pieces, is a line made from waypoints by BRouter (waypoint_routes.py, routes/western-rim.json).
+Their miles are approximate (no official mile source yet), so the app hides them, as for routes without one.
+
 National Scenic Trails are checked against the USGS National Digital Trails segments that carry the
 trail's designation (agency data, public domain): the share of the route within 25 m of one.
 
@@ -44,6 +53,7 @@ import datetime
 import gzip
 import hashlib
 import json
+import re
 import sqlite3
 import sys
 import time
@@ -130,6 +140,289 @@ ROUTES = [
 ]
 
 
+def ids(*numbers: int):
+    """Picks these OSM route relations."""
+    want = {f"r{n}" for n in numbers}
+    return lambda tid, name, t: tid in want
+
+
+def named(pattern: str, exclude: str | None = None, also: tuple[int, ...] = (), without: tuple[int, ...] = ()):
+    """Picks route relations whose name matches [pattern] (and not [exclude]), plus the relations [also]."""
+    rx, ex = re.compile(pattern), re.compile(exclude) if exclude else None
+    add, drop = {f"r{n}" for n in also}, {f"r{n}" for n in without}
+    return lambda tid, name, t: tid in add or (tid not in drop and bool(rx.search(name)) and not (ex and ex.search(name)))
+
+
+def renamed(pattern: str, template: str, otherwise: str):
+    """Section names from relation names: [template] filled from [pattern]'s groups, or [otherwise] where it doesn't match."""
+    rx = re.compile(pattern)
+    return lambda name, t: (lambda m: m.expand(template).strip() if m else otherwise)(rx.search(name))
+
+
+STATE_NAMES = {"MI": "Michigan", "OH": "Ohio", "MN": "Minnesota", "NY": "New York", "ND": "North Dakota",
+               "PA": "Pennsylvania", "WI": "Wisconsin", "VT": "Vermont"}
+
+# Session L1 (Dec 13): more US long trails. Each is found as the shortest way along its OSM relations between its
+# two ends (see main_line), so spurs, side trails, overlaps and doubled alternates drop out and gaps stay gaps.
+# "from" is the end it starts at, as most walk it: the more southern (S), northern (N), western (W) or eastern (E).
+# Loops ("loop") start at that extreme and go round. States are only for the USGS check of National Scenic Trails.
+
+
+def _more(id: str, name: str, pick, start_from: str = "S", official: str | None = None, section=None,
+          nst: str | None = None, states: str = "", alternate=None, loop: bool = False, ends=None, whole: bool = False) -> dict:
+    return {"id": id, "name": name, "official": official, "pick": pick, "section": section or (lambda n, t: name),
+            "from": start_from, "nst": nst, "states": states, "graph": not whole, "loop": loop, "ends": ends,
+            **({"start": None, "whole": True} if whole else {}),
+            **({"alternate": alternate} if alternate else {})}
+
+
+MORE_ROUTES = [
+    _more("arizona", "Arizona Trail", ids(2804113), "S", "Arizona National Scenic Trail", nst="Arizona", states="AZ",
+          alternate=named(r"^Arizona Trail .*Bypass")),
+    _more("backbone", "Backbone Trail", ids(2748910), "E"),
+    _more("baker", "Baker Trail", ids(9078832), "S"),
+    _more("bartram", "Bartram Trail", ids(9955138), "S"),
+    _more("batona", "Batona Trail", ids(4129027), "N"),
+    # Plum Island to Duxbury Bay (its farthest-apart ends are the north end and a branch's end).
+    _more("bay-circuit", "Bay Circuit Trail", ids(363668), "N", ends=((-70.809, 42.799), (-70.718, 42.003))),
+    _more("benton-mackaye", "Benton MacKaye Trail", ids(1675439), "S"),
+    _more("bigfoot", "Bigfoot Trail", ids(18971291), "S"),
+    _more("big-seki", "Big SEKI Loop", ids(11628437), "N", loop=True),
+    _more("border-route", "Border Route Trail", ids(5996078), "E"),
+    _more("boundary-msh", "Boundary Trail (Mount St. Helens)", ids(5628775), "W"),
+    # A loop with a branch: every section is the trail, so all are kept, in order from Headlands Beach.
+    _more("buckeye", "Buckeye Trail", named(r"^Buckeye Trail \("), "N",
+          section=renamed(r"^Buckeye Trail \((.*)\)", r"\1", "Buckeye Trail"), whole=True),
+    _more("cohos", "Cohos Trail", ids(14765821), "S"),
+    _more("colorado-trail", "Colorado Trail", named(r"^Colorado Trail Seg\. \d+", also=(19469030, 19469031)), "N",
+          section=renamed(r"^Colorado Trail Seg\. (\d+) (.*)", r"Segment \1: \2", "Colorado Trail")),
+    _more("finger-lakes", "Finger Lakes Trail", named(r"^Finger Lakes Trail \(.* Region\)$"), "W",
+          section=renamed(r"^Finger Lakes Trail \((.*)\)", r"\1", "Finger Lakes Trail"),
+          alternate=named(r"^Finger Lakes Trail .*Bypass")),
+    _more("florida", "Florida Trail", named(r"^Florida National Scenic Trail - (Southern|Central|Northern|Panhandle) Region$"), "S",
+          "Florida National Scenic Trail", section=renamed(r" - (.*)$", r"\1", "Florida Trail"), nst="Florida", states="FL",
+          alternate=named(r"^Florida Trail High Water")),
+    _more("foothills", "Foothills Trail", ids(4572989), "W"),
+    _more("knobstone", "Knobstone Trail", ids(4644135), "S"),
+    _more("laurel-highlands", "Laurel Highlands Hiking Trail", ids(7192246), "S"),
+    _more("lone-star", "Lone Star Hiking Trail", ids(7014936), "W"),
+    _more("long-path", "Long Path", named(r"^Long Path - Section \d+$", also=(919642,)), "S",
+          section=renamed(r"^Long Path - (Section \d+)$", r"\1", "Long Path")),
+    _more("loyalsock", "Loyalsock Trail", ids(19820621), "W"),
+    _more("maah-daah-hey", "Maah Daah Hey Trail", ids(11562289), "S"),
+    _more("midstate-ma", "Midstate Trail (Massachusetts)", ids(5503042), "S"),
+    _more("mid-state-pa", "Mid State Trail (Pennsylvania)", ids(1022044), "S"),
+    _more("monadnock-sunapee", "Monadnock-Sunapee Greenway", ids(3888871), "S"),
+    _more("mountains-to-sea", "Mountains-to-Sea Trail", named(r"^Mountains-to-Sea Trail: Segment \d+A?$"), "W",
+          section=renamed(r": (Segment .*)$", r"\1", "Mountains-to-Sea Trail"),
+          alternate=named(r"^Mountains-to-Sea Trail(: Hunting Season Detour| Alternate)")),
+    _more("new-england", "New England Trail", ids(3672563), "S", "New England National Scenic Trail", nst="New England", states="CT MA"),
+    _more("north-country", "North Country Trail", named(r"^North Country National Scenic Trail \([A-Z]{2}\)$"), "E",
+          "North Country National Scenic Trail", nst="North Country", states="VT NY PA OH MI WI MN ND",
+          section=lambda n, t: STATE_NAMES.get(n[-3:-1], n)),
+    _more("northville-placid", "Northville-Placid Trail", ids(4286650), "S"),
+    _more("oregon-coast", "Oregon Coast Trail", ids(8310290), "N"),
+    _more("ouachita", "Ouachita Trail", ids(3838499), "W"),
+    _more("ozark-highlands", "Ozark Highlands Trail", ids(10868744), "W"),
+    _more("ozark", "Ozark Trail", ids(16710911, 21428987), "N"),
+    _more("pacific-northwest", "Pacific Northwest Trail", named(r"^Pacific Northwest Trail 0\d "), "E",
+          "Pacific Northwest National Scenic Trail", nst="Pacific Northwest", states="MT ID WA",
+          section=renamed(r"^Pacific Northwest Trail 0\d (.*)$", r"\1", "Pacific Northwest Trail")),
+    _more("palmetto", "Palmetto Trail", named(r"^Palmetto Trail|Passage [Oo]f [Tt]he Palmetto Trail$", exclude=r"Connector|to Gate", without=(13490565,)), "E",
+          section=renamed(r"^(?:Palmetto Trail: )?(.*?)(?: [Oo]f [Tt]he Palmetto Trail)?$", r"\1", "Palmetto Trail")),
+    _more("pinhoti", "Pinhoti Trail", ids(1642836), "S"),
+    _more("centennial-sd", "Centennial Trail (South Dakota)", ids(7330792), "S"),
+    _more("superior-hiking", "Superior Hiking Trail", ids(1612587), "S"),
+    _more("susquehannock", "Susquehannock Trail", ids(13079897), "N", loop=True),
+    _more("tahoe-rim", "Tahoe Rim Trail", ids(3094865), "N", loop=True),
+    _more("theodore-solomons", "Theodore Solomons Trail", ids(5549623), "N"),
+    _more("uinta-highline", "Uinta Highline Trail", ids(13716825), "W"),
+    _more("wonderland", "Wonderland Trail", ids(4111743), "W", loop=True),
+    # Group B: mostly mapped; their gaps are shown as gaps.
+    _more("grand-enchantment", "Grand Enchantment Trail", named(r"^Grand Enchantment Trail Segment \d+:", also=(4485206,)), "W",
+          section=renamed(r"^Grand Enchantment Trail (Segment \d+): (.*)$", r"\1: \2", "Grand Enchantment Trail"),
+          alternate=named(r"^Grand Enchantment Trail (Alternative|Segment \d+ Alternative)")),
+    _more("sky-islands", "Sky Islands Traverse", ids(3296063), "N", loop=True),
+    _more("sheltowee", "Sheltowee Trace", named(r"^Sheltowee Trace NRT Section \d+"), "N",
+          section=renamed(r"^Sheltowee Trace NRT (Section \d+)(?: \"(.*)\")?$", r"\1 \2", "Sheltowee Trace")),
+    _more("tuscarora", "Tuscarora Trail", ids(10449263), "S"),
+    # Built from waypoints (waypoint_routes.py): its line is kept in routes/western-rim.json.
+    {"id": "western-rim", "name": "Western Rim Trail", "official": "Western Rim National Recreation Trail",
+     "file": T.HERE / "routes" / "western-rim.json", "from": "N", "whole": True, "start": None, "nst": None, "states": ""},
+]
+
+SMALL_GAP_M = 50.0    # finding a main line, gaps this small (pieces that don't quite meet) count as trail,
+SHORT_GAP_M = 1_000.0  # a metre across a gap up to this counts as SHORT_GAP_COST metres of trail,
+SHORT_GAP_COST = 3.0
+GAP_COST = 100.0      # and across a longer gap as GAP_COST: a gap is crossed only where no trail goes round
+JOIN_M = 200.0        # gaps up to this are joined into the line; longer ones start a new section
+SNAP_M = 150.0        # a piece's end this close to another piece's line connects to it there
+MIN_RUN_M = 3_000.0   # a stretch along one relation shorter than this is named as the stretch before it
+
+
+def _graph(picked: list[dict]):
+    """The picked relations' lines as a graph: vertices shared by position, each edge with its length and the
+    relation it's from (the shortest relation that has it, so a segment names its stretch, not the whole trail)."""
+    index: dict[tuple[float, float], int] = {}
+    coords: list[tuple[float, float]] = []
+    adj: dict[int, dict[int, tuple[float, int | None]]] = {}
+    ends: list[int] = []
+    order = sorted(range(len(picked)), key=lambda i: -sum(T.line_length(p) for p in picked[i]["parts"]))
+    for label in order:
+        for part in picked[label]["parts"]:
+            if len(part) < 2:
+                continue
+            nodes = []
+            for lon, lat in part[:, :2]:
+                key = (round(float(lon), 6), round(float(lat), 6))
+                i = index.get(key)
+                if i is None:
+                    i = index[key] = len(coords)
+                    coords.append(key)
+                nodes.append(i)
+            seg = T.haversine(part[:-1, 0], part[:-1, 1], part[1:, 0], part[1:, 1])
+            for a, b, w in zip(nodes[:-1], nodes[1:], seg):
+                if a != b:
+                    adj.setdefault(a, {})[b] = (float(w), label)
+                    adj.setdefault(b, {})[a] = (float(w), label)
+            ends += [nodes[0], nodes[-1]]
+    xy = np.asarray(coords)
+    ends = sorted(set(ends))
+
+    def gap(a: int, b: int, d: float):
+        if a != b and b not in adj.get(a, {}):
+            w = d if d <= SMALL_GAP_M else d * (SHORT_GAP_COST if d <= SHORT_GAP_M else GAP_COST)
+            adj.setdefault(a, {})[b] = (w, None)
+            adj.setdefault(b, {})[a] = (w, None)
+
+    # Across gaps: every end to every other end (Group B's gaps run to tens of km)...
+    e = xy[ends]
+    for k, a in enumerate(ends):
+        d = T.haversine(e[k, 0], e[k, 1], e[:, 0], e[:, 1])
+        for j in np.nonzero(d > 0)[0]:
+            gap(a, ends[j], float(d[j]))
+    # ...and an end to the nearest point of a line it stops just short of.
+    cell = SNAP_M / 111_320.0
+    grid: dict[tuple[int, int], list[int]] = {}
+    for i, (lon, lat) in enumerate(coords):
+        grid.setdefault((int(lon // cell), int(lat // cell)), []).append(i)
+    for a in ends:
+        cx, cy = int(xy[a, 0] // cell), int(xy[a, 1] // cell)
+        near = [i for dx in (-1, 0, 1) for dy in (-1, 0, 1) for i in grid.get((cx + dx, cy + dy), []) if i != a and i not in adj.get(a, {})]
+        if near:
+            d = T.haversine(xy[a, 0], xy[a, 1], xy[near, 0], xy[near, 1])
+            j = int(np.argmin(d))
+            if d[j] <= SNAP_M:
+                gap(a, near[j], float(d[j]))
+    return xy, adj, ends
+
+
+def _shortest(adj: dict, src: int, dst: int, avoid: set | None = None) -> list[int] | None:
+    import heapq
+    dist, prev, heap = {src: 0.0}, {}, [(0.0, src)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u == dst:
+            break
+        if d > dist[u]:
+            continue
+        for v, (w, _) in adj.get(u, {}).items():
+            if avoid and (min(u, v), max(u, v)) in avoid:
+                w *= 50.0
+            nd = d + w
+            if nd < dist.get(v, float("inf")):
+                dist[v], prev[v] = nd, u
+                heapq.heappush(heap, (nd, v))
+    if dst != src and dst not in prev:
+        return None
+    path = [dst]
+    while path[-1] != src:
+        path.append(prev[path[-1]])
+    return path[::-1]
+
+
+def _extreme(xy: np.ndarray, nodes, side: str) -> int:
+    nodes = list(nodes)
+    key = {"S": lambda i: xy[i, 1], "N": lambda i: -xy[i, 1], "W": lambda i: xy[i, 0], "E": lambda i: -xy[i, 0]}[side]
+    return min(nodes, key=key)
+
+
+def main_line(picked: list[dict], spec: dict) -> list[dict]:
+    """A route's line, as the shortest way along its relations between its two ends (the two piece ends furthest
+    apart), or for a loop from its extreme point to the point furthest from it and back the other way. Spurs and
+    doubled stretches drop out; gaps over JOIN_M stay gaps. Then cut into sections where the relation changes."""
+    xy, adj, ends = _graph(picked)
+    if spec.get("loop"):
+        start = _extreme(xy, range(len(xy)), spec["from"])
+        far = int(np.argmax(T.haversine(xy[start, 0], xy[start, 1], xy[:, 0], xy[:, 1])))
+        out = _shortest(adj, start, far)
+        back = _shortest(adj, far, start, avoid={(min(a, b), max(a, b)) for a, b in zip(out, out[1:])})
+        path = out + back[1:]
+    elif spec.get("ends"):
+        (x0, y0), (x1, y1) = spec["ends"]
+        e = xy[ends]
+        start = ends[int(np.argmin(T.haversine(x0, y0, e[:, 0], e[:, 1])))]
+        path = _shortest(adj, start, ends[int(np.argmin(T.haversine(x1, y1, e[:, 0], e[:, 1])))])
+    else:
+        e = xy[ends]
+        best = (0.0, ends[0], ends[-1])
+        for k, a in enumerate(ends):
+            d = T.haversine(e[k, 0], e[k, 1], e[:, 0], e[:, 1])
+            j = int(np.argmax(d))
+            if d[j] > best[0]:
+                best = (float(d[j]), a, ends[j])
+        _, a, b = best
+        start = _extreme(xy, (a, b), spec["from"])
+        path = _shortest(adj, start, b if start == a else a)
+    if not path or len(path) < 2:
+        raise ValueError("no way between its ends")
+
+    # Walk the path: (node, label of the edge into it, metres of gap before it).
+    steps, label = [], None
+    for u, v in zip(path, path[1:]):
+        w, lab = adj[u][v]
+        d = float(T.haversine(xy[u, 0], xy[u, 1], xy[v, 0], xy[v, 1]))
+        if lab is None:
+            steps.append((v, label, d if d > JOIN_M else 0.0))
+        else:
+            label = lab
+            steps.append((v, lab, 0.0))
+    first = next((lab for _, lab, _ in steps if lab is not None), 0)
+
+    # Runs of one relation, a new run at each gap.
+    runs: list[dict] = []
+    for i, (v, lab, gap_m) in enumerate(steps):
+        lab = first if lab is None else lab
+        if not runs or gap_m > 0 or lab != runs[-1]["label"]:
+            prev_node = path[0] if i == 0 else steps[i - 1][0]
+            runs.append({"label": lab, "gap": gap_m, "nodes": [v] if gap_m > 0 else [prev_node, v]})
+        else:
+            runs[-1]["nodes"].append(v)
+    # Short runs take the name of the run before them (or after, at the start or after a gap).
+    for r in runs:
+        r["m"] = T.line_length(xy[r["nodes"]]) if len(r["nodes"]) > 1 else 0.0
+    merged: list[dict] = []
+    for r in runs:
+        if merged and r["gap"] == 0 and (r["m"] < MIN_RUN_M or r["label"] == merged[-1]["label"]):
+            merged[-1]["nodes"] += r["nodes"][1:]
+            merged[-1]["m"] += r["m"]
+        elif merged and merged[-1]["m"] < MIN_RUN_M and r["gap"] == 0:
+            r["nodes"] = merged[-1]["nodes"] + r["nodes"][1:]
+            r["gap"] = merged[-1]["gap"]
+            r["m"] += merged[-1]["m"]
+            merged[-1] = r
+        else:
+            merged.append(r)
+    sections = []
+    for r in merged:
+        if len(r["nodes"]) < 2:
+            continue
+        p = picked[r["label"]]
+        sections.append({"trail_id": p["trail_id"], "name": p["name"], "line": xy[r["nodes"]],
+                         "gap_before_m": round(r["gap"], 1) if sections else 0.0, "start_offset_m": 0.0 if not sections else None})
+    return sections
+
+
 def chain(sections: list[dict], start: tuple[float, float]) -> list[dict]:
     """Orders and orients the sections from [start]: each next one is the section with an end nearest
     the current end, turned to start there. Records the gap to the previous section in metres."""
@@ -184,15 +477,26 @@ class NationalScenicTrail:
 def build_route(spec: dict, db: sqlite3.Connection, dem: "T.Dem", names: dict) -> dict | None:
     import shapely
     picked = []
-    for tid, name, tags, parts in db.execute("SELECT id, name, tags, parts FROM trails WHERE id LIKE 'r%'"):
+    if spec.get("file"):
+        doc = json.loads(Path(spec["file"]).read_text(encoding="utf-8"))
+        line = np.asarray(doc["line"], dtype=float)
+        picked.append({"trail_id": doc["trail_id"], "name": doc["name"], "line": line, "parts": [line]})
+    for tid, name, tags, parts in [] if spec.get("file") else db.execute("SELECT id, name, tags, parts FROM trails WHERE id LIKE 'r%'"):
         t = json.loads(tags)
         if spec["pick"](tid, name, t):
-            main = np.asarray(json.loads(parts)[0])
-            picked.append({"trail_id": tid, "name": spec["section"](name, t), "line": main})
+            ps = [np.asarray(p, dtype=float) for p in json.loads(parts)]
+            picked.append({"trail_id": tid, "name": spec["section"](name, t), "line": ps[0], "parts": ps})
     if not picked:
         T.log(f"{spec['id']}: no relations matched; skipped")
         return None
-    sections = chain(picked, spec["start"])
+    if spec.get("whole"):
+        # Every relation is a section, in order from the route's extreme end.
+        allends = np.array([pt[:2] for p in picked for pt in (p["line"][0], p["line"][-1])])
+        side = {"S": (1, 1), "N": (1, -1), "W": (0, 1), "E": (0, -1)}[spec["from"]]
+        start = tuple(allends[int(np.argmin(allends[:, side[0]] * side[1]))])
+        sections = chain(picked, start)
+    else:
+        sections = main_line(picked, spec) if spec.get("graph") else chain(picked, spec["start"])
 
     tiles = set()
     for s in sections:
@@ -444,8 +748,18 @@ def main():
     db = sqlite3.connect(store)
     dem = T.Dem()
     names = T.state_names()
-    specs = [r for r in ROUTES if not args.routes or r["id"] in args.routes]
-    routes = [r for r in (build_route(spec, db, dem, names) for spec in specs) if r is not None]
+    specs = [r for r in ROUTES + MORE_ROUTES if not args.routes or r["id"] in args.routes]
+    routes = []
+    for spec in specs:
+        try:
+            rec = build_route(spec, db, dem, names)
+        except Exception as e:  # noqa: BLE001  one route's odd data (a new OSM edit) mustn't stop the rest
+            if spec in ROUTES:
+                raise
+            T.log(f"{spec['id']}: skipped ({type(e).__name__}: {e})")
+            rec = None
+        if rec is not None:
+            routes.append(rec)
 
     out_dir = T.WORK / "out" / args.version
     out_dir.mkdir(parents=True, exist_ok=True)
