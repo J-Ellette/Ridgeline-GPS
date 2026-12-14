@@ -6,7 +6,9 @@
  */
 package com.jamesellette.trailmaster.core.data
 
+import com.jamesellette.trailmaster.core.data.hazards.NightSkyFiles
 import com.jamesellette.trailmaster.core.data.hazards.SnowFiles
+import com.jamesellette.trailmaster.core.model.SkyBand
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.io.IOException
@@ -42,10 +44,10 @@ class SnowFilesTest {
     }.build()
 
     /** A one-cell grid of [inches] for [day], as snow.py writes it (a block of one cell, stored as is). */
-    private fun grid(day: LocalDate, inches: Int): ByteArray {
+    private fun grid(day: LocalDate, inches: Int, magic: String = "RSNOW1\n\u0000"): ByteArray {
         val out = ByteArrayOutputStream()
         DataOutputStream(out).apply {
-            write("RSNOW1\n\u0000".toByteArray(Charsets.ISO_8859_1))
+            write(magic.toByteArray(Charsets.ISO_8859_1))
             writeInt(day.year * 10_000 + day.monthValue * 100 + day.dayOfMonth)
             writeInt(1)
             writeInt(1)
@@ -124,6 +126,24 @@ class SnowFilesTest {
     fun noSignalChangesNothing() = runBlocking {
         host = null
         assertFalse(files().refresh())
+        assertNull(files().grid())
+    }
+
+    @Test
+    fun theNightSkyYearComesTheSameWay() = runBlocking {
+        // Session M3: the night sky bands share the snow file's blocks and the fetch; a yearly file, read as 1 January.
+        val bytes = grid(LocalDate.of(2025, 1, 1), SkyBand.DARK.ordinal, magic = "RNSKY1\n\u0000")
+        val sum = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        host!!["nightsky/v1/us-2025.bin"] = bytes
+        host!!["nightsky/v1/manifest.json"] = ("""{"format":"ridgeline-nightsky","format_version":1,"year":2025,"date":"2025-01-01",""" +
+            """"path":"nightsky/v1/us-2025.bin","bytes":${bytes.size},"sha256":"$sum"}""").toByteArray()
+        val sky = NightSkyFiles(folder.root, "https://maps.example", http) { time }
+        assertTrue(sky.refresh())
+        host = null
+        val grid = NightSkyFiles(folder.root, "https://maps.example", http) { time }.grid()!!
+        assertEquals(2025, grid.year)
+        assertEquals(SkyBand.DARK, grid.band(39.995, -105.995))
+        // The snow reader doesn't take it, even in the same folder.
         assertNull(files().grid())
     }
 

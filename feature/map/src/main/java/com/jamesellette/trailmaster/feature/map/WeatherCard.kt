@@ -147,6 +147,7 @@ fun WeatherCard(
                 HourlyStrip(r.hoursFrom(now).take(HOURS_SHOWN), zone)
             }
             SunRow(start, now, zone)
+            NightSkyRow(start, now, zone)
             UvRow(uvFor(r, start, LocalDate.now(zone), elevationMeters))
             if (watchFor.isNotEmpty()) WatchForBlock(watchFor)
             Text(stringResource(R.string.weather_sources), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -324,6 +325,88 @@ fun SunRow(point: GeoPoint, now: Instant, zone: ZoneId = ZoneId.systemDefault())
         }
     }
 }
+
+/**
+ * How dark the sky is here (Session M3: a band estimated from satellite night light, when the phone has the
+ * year's bands) and the moon tonight: how much is lit and when it rises or sets before dawn. Offline.
+ */
+@Composable
+fun NightSkyRow(point: GeoPoint, now: Instant, zone: ZoneId = ZoneId.systemDefault()) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val today = now.atZone(zone).toLocalDate()
+    // Before today's sunrise, "tonight" is the night already under way.
+    val night = remember((point.latitude * 10).roundToInt(), (point.longitude * 10).roundToInt(), today) {
+        val sunrise = SunTimes.of(point, today).sunrise
+        if (sunrise != null && now.isBefore(sunrise)) today.minusDays(1) else today
+    }
+    val moon = remember((point.latitude * 10).roundToInt(), (point.longitude * 10).roundToInt(), night) {
+        com.jamesellette.trailmaster.core.model.MoonTonight.of(point, night, zone)
+    }
+    val sky by androidx.compose.runtime.produceState<Pair<com.jamesellette.trailmaster.core.model.SkyBand, Int>?>(null, point.latitude, point.longitude) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val repo = dagger.hilt.android.EntryPointAccessors.fromApplication(
+                    context.applicationContext, com.jamesellette.trailmaster.core.data.offline.TileNetworkEntryPoint::class.java,
+                ).nightSky()
+                val grid = repo.grid() ?: run {
+                    repo.refresh()
+                    repo.grid()
+                }
+                grid?.band(point.latitude, point.longitude)?.let { it to grid.year }
+            }.getOrNull()
+        }
+    }
+    Column(Modifier.testTag(WEATHER_NIGHT_SKY_TAG)) {
+        sky?.let { (band, year) ->
+            Text(stringResource(R.string.night_sky_row, stringResource(skyBandName(band))), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.night_sky_estimate, year),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(moonText(moon, zone), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun moonText(moon: com.jamesellette.trailmaster.core.model.MoonTonight, zone: ZoneId): String {
+    val lit = stringResource(R.string.moon_lit, (moon.illumination * 100).roundToInt(), stringResource(moonPhaseName(moon.phase)))
+    val rises = moon.rises
+    val sets = moon.sets
+    val when_ = when {
+        rises != null && sets != null && rises.isBefore(sets) -> stringResource(R.string.moon_rises_sets, time(rises, zone), time(sets, zone))
+        rises != null && sets != null -> stringResource(R.string.moon_sets_rises, time(sets, zone), time(rises, zone))
+        sets != null -> stringResource(R.string.moon_sets, time(sets, zone))
+        rises != null -> stringResource(R.string.moon_rises, time(rises, zone))
+        moon.upAtDusk -> stringResource(R.string.moon_up_all_night)
+        else -> stringResource(R.string.moon_down_all_night)
+    }
+    return "$lit · $when_"
+}
+
+@androidx.annotation.StringRes
+fun skyBandName(band: com.jamesellette.trailmaster.core.model.SkyBand): Int = when (band) {
+    com.jamesellette.trailmaster.core.model.SkyBand.VERY_DARK -> R.string.sky_band_very_dark
+    com.jamesellette.trailmaster.core.model.SkyBand.DARK -> R.string.sky_band_dark
+    com.jamesellette.trailmaster.core.model.SkyBand.RURAL -> R.string.sky_band_rural
+    com.jamesellette.trailmaster.core.model.SkyBand.SUBURBAN -> R.string.sky_band_suburban
+    com.jamesellette.trailmaster.core.model.SkyBand.CITY -> R.string.sky_band_city
+}
+
+@androidx.annotation.StringRes
+private fun moonPhaseName(phase: com.jamesellette.trailmaster.core.model.MoonPhase): Int = when (phase) {
+    com.jamesellette.trailmaster.core.model.MoonPhase.NEW -> R.string.moon_new
+    com.jamesellette.trailmaster.core.model.MoonPhase.WAXING_CRESCENT -> R.string.moon_waxing_crescent
+    com.jamesellette.trailmaster.core.model.MoonPhase.FIRST_QUARTER -> R.string.moon_first_quarter
+    com.jamesellette.trailmaster.core.model.MoonPhase.WAXING_GIBBOUS -> R.string.moon_waxing_gibbous
+    com.jamesellette.trailmaster.core.model.MoonPhase.FULL -> R.string.moon_full
+    com.jamesellette.trailmaster.core.model.MoonPhase.WANING_GIBBOUS -> R.string.moon_waning_gibbous
+    com.jamesellette.trailmaster.core.model.MoonPhase.LAST_QUARTER -> R.string.moon_last_quarter
+    com.jamesellette.trailmaster.core.model.MoonPhase.WANING_CRESCENT -> R.string.moon_waning_crescent
+}
+
+const val WEATHER_NIGHT_SKY_TAG = "weather-night-sky"
 
 /** Today's UV index: the EPA's forecast for the ZIP code, or else a clear-sky estimate, labelled as such. */
 @Composable

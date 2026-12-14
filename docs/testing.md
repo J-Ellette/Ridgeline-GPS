@@ -502,6 +502,15 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] A trail through a burn of the last 5 years: Good Today has the note "Through the 20xx … burn for X mi: deadfall, washouts, flash floods after rain" (a note, not Check first on its own).
 - [ ] Open that trail with signal, then in airplane mode: the burn line still shows (the tiles read are kept). A downloaded area with Fire history ticked shows the overlay offline.
 
+### M3: Night sky
+
+- [ ] The "Yearly night sky" workflow runs (Actions, or `gh workflow run nightsky-yearly.yml`): its log lists the 28 Black Marble tiles (a few are "all sea"), each band's share and a line per check place, and ends "Published nightsky/v1/us-<year>.bin"; `<map host>/nightsky/v1/manifest.json` names `nightsky/v1/us-<year>.bin`. A missing or expired `EARTHDATA_TOKEN` secret fails early with a message saying so.
+- [ ] From that log: Great Sand Dunes and the West Elks come out very dark, Denver, Boulder and Manhattan city, Cherry Springs (PA) dark or very dark. If not, the band thresholds in `nightsky.py` are moved and the workflow run again.
+- [ ] Layers → Overlays → Night sky: Colorado shows Great Sand Dunes and the West Elks darkest (deep blue) and the Front Range cities brightest (yellow), with orange suburbs and a glow spreading out from the cities (Done when). Outside the lower 48: nothing drawn.
+- [ ] A backcountry campsite or shelter (tap it on the map): "Night sky: very dark" (or its band), the estimate line with the year, and "Moon N% lit (phase) · rises/sets …". A trail's weather card shows the same lines under the sunrise and sunset.
+- [ ] The moon line against a moon table for the place (timeanddate.com): the percentage lit within a few percent, rise and set within about 10 minutes; a night with the moon down all night or up all night says so.
+- [ ] In airplane mode after the band has been fetched once: the band, the moon and the overlay still show. Before it has ever been fetched: the moon line shows on its own, no band.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

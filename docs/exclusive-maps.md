@@ -209,11 +209,16 @@ sky places for stargazing and camping. For Outdoors.
 **Source:** NASA's Black Marble (VIIRS night lights), public domain, about 500 m. The well-known World
 Atlas of sky brightness is non-commercial (CC BY-NC), so it isn't used.
 
-**Pipeline (`tools/mapbuild/nightsky.py`):** a yearly composite of night radiance, classed into darkness
-bands (city, suburban, rural, dark, very dark), as a raster PMTiles overlay. Yearly.
+**Pipeline (`tools/mapbuild/nightsky.py`, built Dec 13):** the yearly VNP46A4 composite (snow-free, all angles)
+for the lower 48, averaged to 1 arc-minute, each place's light spread over the sky around it (distance^-2.5 out
+to 150 km), classed into darkness bands (city, suburban, rural, dark, very dark). One small grid file
+(`nightsky/v1/us-<year>.bin`, the snow grid's format) rather than PMTiles: the phone draws the overlay and
+reads a place's band from it, offline. Checked every quarter on GitHub's own runner
+(`.github/workflows/nightsky-yearly.yml`); the download needs a free NASA Earthdata token (a GitHub secret).
 
-**In the app:** a "Night sky" overlay; campsite and trail pages show "dark sky: very dark" and, with the
-existing sun and moon times, tonight's moon phase and set time.
+**In the app:** a "Night sky" overlay; campsite and shelter pages and the trail weather card show "Night sky:
+very dark", saying it's a satellite estimate, and tonight's moon: how much is lit, its phase and when it rises
+or sets. The app had no moon times, so they were added (computed on the phone, offline).
 
 **Risks:** satellite light isn't the same as sky brightness overhead (light carries sideways into the
 sky). The bands are an estimate, and the wording says so.

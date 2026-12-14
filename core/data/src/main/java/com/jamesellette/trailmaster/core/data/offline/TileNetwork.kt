@@ -141,6 +141,7 @@ interface TileNetworkEntryPoint {
     fun offlineRegions(): com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
     fun snow(): com.jamesellette.trailmaster.core.data.hazards.SnowRepository
     fun burns(): com.jamesellette.trailmaster.core.data.hazards.BurnRepository
+    fun nightSky(): com.jamesellette.trailmaster.core.data.hazards.NightSkyRepository
 }
 
 /** Answers from the offline tile store when the tile has been downloaded. */

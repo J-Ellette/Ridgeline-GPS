@@ -126,6 +126,11 @@ internal val MapLayer.ui: LayerUi
             R.string.attribution_mtbs_title, R.string.attribution_mtbs_body,
             "https://www.mtbs.gov/" to R.string.attribution_open_source,
         )
+        MapLayers.NIGHT_SKY.id -> LayerUi(
+            R.string.layer_night_sky_name, R.string.layer_night_sky_description, R.drawable.map_layer_preview_night_sky,
+            R.string.attribution_black_marble_title, R.string.attribution_black_marble_body,
+            "https://blackmarble.gsfc.nasa.gov/" to R.string.attribution_open_source,
+        )
         MapLayers.TRUE_COLOR.id -> LayerUi(
             R.string.layer_true_color_name, R.string.layer_true_color_description, R.drawable.map_layer_preview_true_color,
             R.string.attribution_gibs_title, R.string.attribution_gibs_body,

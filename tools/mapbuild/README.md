@@ -306,6 +306,32 @@ The app colours burns by years since the fire, and reads the same tiles at zoom 
 route runs through each burn. [.github/workflows/burns-monthly.yml](../../.github/workflows/burns-monthly.yml)
 runs it on GitHub's own runner on the 2nd of each month, with the same R2 secrets as the monthly rebuild.
 
+## Night sky
+
+`nightsky.py` (Session M3) builds the Night sky bands: NASA's Black Marble yearly night lights (VNP46A4, the
+snow-free, all-angle composite, public domain, 15 arc-seconds) for the 28 tiles over the lower 48. It averages
+them to 1 arc-minute cells, spreads each cell's light over the sky around it (weights falling as distance^-2.5
+out to 150 km, so a city's glow reaches the mountains beside it), and sorts the result into five bands: very
+dark, dark, rural, suburban, city. The file has the snow grid's blocks with its own tag (`RNSKY1`), and goes to
+`nightsky/v1/us-<year>.bin` with `nightsky/v1/manifest.json`. The phone draws the overlay and reads a place's
+band from it, offline.
+
+The downloads need a free NASA Earthdata login: make a token at urs.earthdata.nasa.gov (Generate Token) and set
+it as `EARTHDATA_TOKEN`. It's kept only as a GitHub secret; the listing itself needs no login. Raw tiles are
+deleted as they're read unless `NIGHTSKY_KEEP_RAW` is set.
+
+```sh
+EARTHDATA_TOKEN=... python tools/mapbuild/nightsky.py               # the newest year: work/nightsky-us-<year>.bin
+EARTHDATA_TOKEN=... python tools/mapbuild/nightsky.py --year 2024
+python tools/mapbuild/nightsky.py --publish                         # ... and put it on R2 (R2_* as for publish.py)
+python -m unittest tools/mapbuild/test_nightsky.py
+```
+
+The band thresholds (`THRESHOLDS`) are set from the log's check places (Great Sand Dunes and the West Elks
+darkest, Denver and Manhattan city). [.github/workflows/nightsky-yearly.yml](../../.github/workflows/nightsky-yearly.yml)
+runs it on GitHub's own runner on the 15th of January, April, July and October (a new year's composite comes
+out in the spring), with `EARTHDATA_TOKEN` and the R2 secrets.
+
 ## Try a build on the emulator without uploading
 
 Debug builds read `files/dev-outdoors.pmtiles` (and `files/dev-historic.pmtiles`) in the app's data,

@@ -2716,9 +2716,17 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 #### Session M3: Night sky
 
-- [ ] A yearly composite of NASA's Black Marble night lights (VIIRS, public domain, about 500 m) classed into darkness bands (city, suburban, rural, dark, very dark): `tools/mapbuild/nightsky.py`, a raster overlay on R2. Not the World Atlas of sky brightness, which is non-commercial
-- [ ] A "Night sky" overlay; campsite and trail pages show the band, with tonight's moon phase and moonset from the existing sun and moon times
-- [ ] Wording: an estimate from satellite light, not a measurement of the sky overhead
+- [x] A yearly composite of NASA's Black Marble night lights (VIIRS, public domain, about 500 m) classed into darkness bands (city, suburban, rural, dark, very dark): `tools/mapbuild/nightsky.py`, run by `.github/workflows/nightsky-yearly.yml`, a grid file on R2 (`nightsky/v1/us-<year>.bin`). Not the World Atlas of sky brightness, which is non-commercial
+- [x] A "Night sky" overlay; campsite and shelter pages and the trail weather card show the band, with tonight's moon: how much is lit, its phase, and when it rises or sets
+- [x] Wording: an estimate from satellite light, not a measurement of the sky overhead
+
+**How it went (Dec 13):**
+
+- **Data:** VNP46A4 from NASA's LAADS archive, newest year 2025: 28 tiles of 10° for the lower 48 (plus a 2° margin, so light from just over the border counts). The listing needs no login; the downloads need a free Earthdata token, which the owner keeps as the `EARTHDATA_TOKEN` GitHub secret, so the build runs only on GitHub. NASA's GIBS has night lights only for 2012 and 2016, so it wasn't used.
+- **Method:** light averaged to 1 arc-minute cells, then spread over the sky around each place (weights falling as distance^-2.5 out to 150 km), so a city's glow reaches the mountains beside it, as the risk above says. Five bands from fixed thresholds that are a first guess until the first run's log is read (check places: Great Sand Dunes, West Elk, Denver, Boulder, Colorado Springs, Grand Canyon North Rim, Big Bend, Cherry Springs, Turkey Mountain, Manhattan).
+- **Changed from the plan:** no raster PMTiles. The bands are one small grid file in the snow grid's format (the reader and downloader are now shared: `BlockGrid`, `GridFiles`), and the phone draws the overlay itself, so it works offline everywhere once fetched. There were no moon times in the app to reuse: `MoonTonight` computes the moon's illumination, phase, and rise and set between dusk and dawn on the phone. Lower 48 only, like the snow grid; Alaska and Hawaii later.
+- **Tested:** `test_nightsky.py` (6: tiles, reading the HDF5, averaging, spreading keeps the light, bands, a city against a dark park and the file); `NightSkyTest` (5: bands and tiles, files refused by the other reader, the December 2026 full, new and first-quarter moons at Boulder); `SnowFilesTest` (5, with the night sky fetch); the full unit tests and lint.
+- **Not yet:** the first published year (the owner runs `gh workflow run nightsky-yearly.yml`), setting the thresholds from its log, and the Done-when check on a phone.
 
 **Done when:** the Colorado overlay shows Great Sand Dunes and the West Elks as darkest and the Front Range cities as brightest, and a campsite page shows its band.
 

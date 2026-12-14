@@ -1,0 +1,44 @@
+# Night sky darkness for the app (Session M3, tools/mapbuild/nightsky.py): NASA's Black Marble yearly night
+# lights (VNP46A4) for the lower 48, turned into darkness bands in the phone's compact file and published to R2
+# with nightsky/v1/manifest.json. About 4 GB of downloads, processed one tile at a time on GitHub's own runner.
+#
+# Repository secrets: EARTHDATA_TOKEN (a NASA Earthdata download token, urs.earthdata.nasa.gov) and
+# R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (the same as the monthly rebuild).
+name: Yearly night sky
+
+on:
+  schedule:
+    # NASA publishes a year's composite in the spring or summer after; checking each quarter picks it up.
+    - cron: "0 10 15 1,4,7,10 *"
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "The composite's year (default: the newest on LAADS)"
+        required: false
+
+concurrency:
+  group: nightsky-yearly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  nightsky:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy h5py boto3
+      - run: python -m unittest tools/mapbuild/test_nightsky.py tools/mapbuild/test_snow.py
+      - name: Build and publish
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          YEAR: ${{ inputs.year }}
+        run: python -u tools/mapbuild/nightsky.py --publish ${YEAR:+--year "$YEAR"}

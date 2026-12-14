@@ -46,6 +46,7 @@ internal object MapHttp {
         val entry = EntryPointAccessors.fromApplication(context, TileNetworkEntryPoint::class.java)
         val network = entry.tileNetwork().mapClient
         val snow = entry.snow()
+        val nightSky = entry.nightSky()
         // Slope reads elevation through the same client, so it works from downloaded elevation offline.
         return network.newBuilder()
             .addInterceptor(GlyphInterceptor(context.assets))
@@ -53,6 +54,8 @@ internal object MapHttp {
             .addInterceptor(ContourTileInterceptor(network))
             // The UTM grid overlay (Session 20B), drawn on the phone.
             .addInterceptor(GridTileInterceptor())
+            // Night sky bands (Session M3), drawn on the phone from the year's grid.
+            .addInterceptor(NightSkyTileInterceptor { nightSky.grid().also { if (it == null) nightSky.refreshInBackground() } })
             // Satellite, snow and radar (Session 21B), fetched live with cache times that suit each; snow depth
             // drawn on the phone from the day's grid when it has one (Session M1).
             .addInterceptor(
@@ -204,6 +207,45 @@ internal class LiveTileInterceptor(
 
     private companion object {
         const val SNOW_GRID_CACHE_SECONDS = 3600
+    }
+}
+
+/**
+ * Answers `https://nightsky.ridgeline.invalid/{z}/{x}/{y}.png` (Session M3) from the night sky bands on the phone;
+ * nothing to draw (for now) when the phone has no bands yet.
+ */
+internal class NightSkyTileInterceptor(private val grid: () -> com.jamesellette.trailmaster.core.model.NightSkyGrid?) : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        if (request.url.host != MapLayers.NIGHT_SKY_HOST) return chain.proceed(request)
+        val tile = SlopeTiles.parse(request.url.pathSegments) ?: return respond(request, 400, null, 0)
+        val g = runCatching { grid() }.getOrNull() ?: return respond(request, 204, null, NO_GRID_SECONDS)
+        val pixels = g.tile(tile.z, tile.x, tile.y) ?: return respond(request, 204, null, DRAWN_SECONDS)
+        val size = com.jamesellette.trailmaster.core.model.BlockGrid.TILE
+        val bitmap = Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
+        val png = ByteArrayOutputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            bitmap.recycle()
+            out.toByteArray()
+        }
+        return respond(request, 200, png, DRAWN_SECONDS)
+    }
+
+    private fun respond(request: Request, code: Int, body: ByteArray?, maxAge: Int) = Response.Builder()
+        .request(request)
+        .protocol(Protocol.HTTP_1_1)
+        .code(code)
+        .message(if (code == 200) "OK" else "No night sky here")
+        .header("Cache-Control", "public, max-age=$maxAge")
+        .body((body ?: ByteArray(0)).toResponseBody("image/png".toMediaType()))
+        .build()
+
+    private companion object {
+        /** Ask again soon while the phone is fetching the bands. */
+        const val NO_GRID_SECONDS = 60
+
+        /** The bands change once a year. */
+        const val DRAWN_SECONDS = 7 * 24 * 3600
     }
 }
 

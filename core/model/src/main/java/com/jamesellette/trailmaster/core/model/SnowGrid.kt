@@ -17,19 +17,19 @@ import kotlin.math.floor
 import kotlin.math.sinh
 
 /**
- * Today's snow depth across the lower 48 (Session M1): NOAA NOHRSC's SNODAS analysis, about 1 km, in whole
- * inches, as tools/mapbuild/snow.py writes it (format v1). Blocks of cells are inflated only when asked for,
- * and the last few are kept, so the whole country costs a few hundred KB of memory at most.
+ * A grid of one-byte values in compressed blocks, as tools/mapbuild/snow.py writes it (snow depth, and the night
+ * sky bands of Session M3 with their own [magic]). Blocks are inflated only when asked for, and the last few are
+ * kept, so the whole country costs a few hundred KB of memory at most.
  */
-class SnowGrid private constructor(
+class BlockGrid private constructor(
     private val data: ByteArray,
-    /** The day of the analysis (valid at 06 UTC). */
+    /** The file's day (the snow analysis day; the night sky composite's year, as 1 January). */
     val date: LocalDate,
     private val cols: Int,
     private val rows: Int,
-    private val west: Double,
-    private val north: Double,
-    private val cell: Double,
+    val west: Double,
+    val north: Double,
+    val cell: Double,
     private val block: Int,
     private val offsets: IntArray,
     private val lengths: IntArray,
@@ -39,11 +39,10 @@ class SnowGrid private constructor(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, ByteArray>?) = size > CACHE_BLOCKS
     }
 
-    /** When the analysis is valid: 06 UTC on [date]. */
-    val validAt: Instant get() = date.atTime(VALID_HOUR, 0).toInstant(ZoneOffset.UTC)
+    val south: Double get() = north - rows * cell
 
-    /** Snow depth in whole inches at a place, or null outside the grid or where it has no data (sea, Canada). */
-    fun depthInches(latitude: Double, longitude: Double): Int? {
+    /** The value at a place (0..254), or null outside the grid or where it has no data. */
+    fun valueAt(latitude: Double, longitude: Double): Int? {
         val col = floor((longitude - west) / cell).toInt()
         val row = floor((north - latitude) / cell).toInt()
         if (col !in 0 until cols || row !in 0 until rows) return null
@@ -67,7 +66,7 @@ class SnowGrid private constructor(
                     if (r == 0 && (finished() || needsInput() || needsDictionary())) break
                     n += r
                 }
-                check(n == out.size) { "Short snow block" }
+                check(n == out.size) { "Short grid block" }
                 out
             } finally {
                 end()
@@ -76,20 +75,20 @@ class SnowGrid private constructor(
     }
 
     /**
-     * A web-map tile [z]/[x]/[y] coloured by depth (ARGB, 256 × 256, rows from the top), or null when none
-     * of it has an inch of snow (nothing to draw).
+     * A web-map tile [z]/[x]/[y] (ARGB, 256 × 256, rows from the top) with [color] for each value (0: clear),
+     * or null when nothing in it has a colour.
      */
-    fun tile(z: Int, x: Int, y: Int): IntArray? {
+    fun tile(z: Int, x: Int, y: Int, color: (Int) -> Int): IntArray? {
         val n = TILE * (1 shl z).toDouble()
         val out = IntArray(TILE * TILE)
         val lons = DoubleArray(TILE) { i -> (x * TILE + i + 0.5) / n * 360.0 - 180.0 }
         var any = false
         for (j in 0 until TILE) {
             val lat = atan(sinh(PI * (1 - 2 * (y * TILE + j + 0.5) / n))) * 180.0 / PI
-            if (lat > north || lat < north - rows * cell) continue
+            if (lat > north || lat < south) continue
             for (i in 0 until TILE) {
-                val inches = depthInches(lat, lons[i]) ?: continue
-                val c = SnowRamp.color(inches)
+                val v = valueAt(lat, lons[i]) ?: continue
+                val c = color(v)
                 if (c != 0) {
                     out[j * TILE + i] = c
                     any = true
@@ -102,13 +101,12 @@ class SnowGrid private constructor(
     companion object {
         const val NO_DATA = 255
         const val TILE = 256
-        const val VALID_HOUR = 6
         private const val CACHE_BLOCKS = 64
-        private val MAGIC = "RSNOW1\n\u0000".toByteArray(Charsets.ISO_8859_1)
 
-        /** Reads a file from snow.py; throws on anything that isn't one. */
-        fun read(data: ByteArray): SnowGrid {
-            require(data.size >= 48 && data.copyOfRange(0, 8).contentEquals(MAGIC)) { "Not a snow file" }
+        /** Reads a file tagged [magic] (8 bytes); throws on anything that isn't one. */
+        fun read(data: ByteArray, magic: String): BlockGrid {
+            val tag = magic.toByteArray(Charsets.ISO_8859_1)
+            require(data.size >= 48 && data.copyOfRange(0, 8).contentEquals(tag)) { "Not a grid file of this kind" }
             val b = ByteBuffer.wrap(data) // big-endian
             val day = b.getInt(8)
             val date = LocalDate.of(day / 10_000, day / 100 % 100, day % 100)
@@ -118,18 +116,49 @@ class SnowGrid private constructor(
             val north = b.getDouble(28)
             val cell = b.getDouble(36)
             val block = b.getInt(44)
-            require(cols in 1..100_000 && rows in 1..100_000 && block in 1..4096 && cell > 0) { "Bad snow file header" }
+            require(cols in 1..100_000 && rows in 1..100_000 && block in 1..4096 && cell > 0) { "Bad grid header" }
             val count = ((cols + block - 1) / block) * ((rows + block - 1) / block)
-            require(data.size >= 48 + count * 8) { "Short snow file" }
+            require(data.size >= 48 + count * 8) { "Short grid file" }
             val offsets = IntArray(count)
             val lengths = IntArray(count)
             for (k in 0 until count) {
                 offsets[k] = b.getInt(48 + k * 8)
                 lengths[k] = b.getInt(52 + k * 8)
-                require(lengths[k] >= -1 && (lengths[k] <= 0 || (offsets[k] >= 0 && offsets[k].toLong() + lengths[k] <= data.size))) { "Bad snow block" }
+                require(lengths[k] >= -1 && (lengths[k] <= 0 || (offsets[k] >= 0 && offsets[k].toLong() + lengths[k] <= data.size))) { "Bad grid block" }
             }
-            return SnowGrid(data, date, cols, rows, west, north, cell, block, offsets, lengths)
+            return BlockGrid(data, date, cols, rows, west, north, cell, block, offsets, lengths)
         }
+    }
+}
+
+/**
+ * Today's snow depth across the lower 48 (Session M1): NOAA NOHRSC's SNODAS analysis, about 1 km, in whole
+ * inches, as tools/mapbuild/snow.py writes it (format v1).
+ */
+class SnowGrid private constructor(private val grid: BlockGrid) {
+    /** The day of the analysis (valid at 06 UTC). */
+    val date: LocalDate get() = grid.date
+
+    /** When the analysis is valid: 06 UTC on [date]. */
+    val validAt: Instant get() = date.atTime(VALID_HOUR, 0).toInstant(ZoneOffset.UTC)
+
+    /** Snow depth in whole inches at a place, or null outside the grid or where it has no data (sea, Canada). */
+    fun depthInches(latitude: Double, longitude: Double): Int? = grid.valueAt(latitude, longitude)
+
+    /**
+     * A web-map tile [z]/[x]/[y] coloured by depth (ARGB, 256 × 256, rows from the top), or null when none
+     * of it has an inch of snow (nothing to draw).
+     */
+    fun tile(z: Int, x: Int, y: Int): IntArray? = grid.tile(z, x, y, SnowRamp::color)
+
+    companion object {
+        const val NO_DATA = BlockGrid.NO_DATA
+        const val TILE = BlockGrid.TILE
+        const val VALID_HOUR = 6
+        const val MAGIC = "RSNOW1\n\u0000"
+
+        /** Reads a file from snow.py; throws on anything that isn't one. */
+        fun read(data: ByteArray): SnowGrid = SnowGrid(BlockGrid.read(data, MAGIC))
     }
 }
 

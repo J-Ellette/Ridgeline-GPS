@@ -107,11 +107,12 @@ def to_inches(mm: np.ndarray, no_data: int = -9999) -> np.ndarray:
     return inches
 
 
-def encode(inches: np.ndarray, day: datetime.date, west: float, north: float, cell: float) -> bytes:
+def encode(inches: np.ndarray, day: datetime.date, west: float, north: float, cell: float, magic: bytes = MAGIC) -> bytes:
+    """The grid in the block format above; [magic] names what it holds (night sky files use the same layout)."""
     rows, cols = inches.shape
     bx, by = -(-cols // BLOCK), -(-rows // BLOCK)
     blobs, index = [], []
-    offset = len(MAGIC) + 4 + 8 + 24 + 4 + bx * by * 8
+    offset = len(magic) + 4 + 8 + 24 + 4 + bx * by * 8
     for j in range(by):
         for i in range(bx):
             blk = inches[j * BLOCK:(j + 1) * BLOCK, i * BLOCK:(i + 1) * BLOCK]
@@ -128,7 +129,7 @@ def encode(inches: np.ndarray, day: datetime.date, west: float, north: float, ce
             index.append((offset, len(data)))
             blobs.append(data)
             offset += len(data)
-    out = bytearray(MAGIC)
+    out = bytearray(magic)
     out += struct.pack(">i", int(day.strftime("%Y%m%d")))
     out += struct.pack(">ii", cols, rows)
     out += struct.pack(">ddd", west, north, cell)
@@ -140,9 +141,9 @@ def encode(inches: np.ndarray, day: datetime.date, west: float, north: float, ce
     return bytes(out)
 
 
-def decode(data: bytes) -> tuple[datetime.date, np.ndarray, tuple[float, float, float]]:
+def decode(data: bytes, magic: bytes = MAGIC) -> tuple[datetime.date, np.ndarray, tuple[float, float, float]]:
     """Reads a file back (for tests and checks): the day, the inches grid and west, north, cell."""
-    if data[:8] != MAGIC:
+    if data[:8] != magic:
         raise ValueError("Not a snow file")
     day = datetime.datetime.strptime(str(struct.unpack_from(">i", data, 8)[0]), "%Y%m%d").date()
     cols, rows = struct.unpack_from(">ii", data, 12)

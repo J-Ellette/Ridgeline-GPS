@@ -9,6 +9,7 @@ package com.jamesellette.trailmaster.core.data.hazards
 import android.content.Context
 import com.jamesellette.trailmaster.core.data.BuildConfig
 import com.jamesellette.trailmaster.core.data.offline.TileNetwork
+import com.jamesellette.trailmaster.core.model.NightSkyGrid
 import com.jamesellette.trailmaster.core.model.SnowGrid
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -36,43 +37,54 @@ import kotlinx.serialization.json.longOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-/** snow/v1/manifest.json on our map host (tools/mapbuild/snow.py): the newest day's file. */
-data class SnowManifest(val date: LocalDate, val path: String, val bytes: Long, val sha256: String) {
+/** A grid's manifest on our map host (snow/v1/manifest.json, nightsky/v1/manifest.json): the current file. */
+data class GridManifest(val date: LocalDate, val path: String, val bytes: Long, val sha256: String) {
     companion object {
-        fun parse(text: String): SnowManifest {
+        fun parse(text: String, format: String): GridManifest {
             val o = Json.parseToJsonElement(text) as JsonObject
             fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull ?: throw IOException("Manifest has no $k")
-            require(s("format") == "ridgeline-snow") { "Not a snow manifest" }
+            require(s("format") == format) { "Not a $format manifest" }
             val bytes = (o["bytes"] as? JsonPrimitive)?.longOrNull ?: throw IOException("Manifest has no bytes")
             val path = s("path")
             require(!path.contains("..") && !path.startsWith("/")) { "Bad path" }
-            return SnowManifest(LocalDate.parse(s("date")), path, bytes, s("sha256"))
+            return GridManifest(LocalDate.parse(s("date")), path, bytes, s("sha256"))
         }
     }
 }
 
+/** What a kind of grid file is: where its manifest lives, what it's saved as, how it's read and dated. */
+class GridKind<T>(
+    val format: String,
+    val manifestPath: String,
+    val saved: String,
+    val checkEvery: Duration,
+    val read: (ByteArray) -> T,
+    val date: (T) -> LocalDate,
+)
+
 /**
- * The day's snow depth grid on the phone (Session M1): the last file fetched from our map host into [dir],
- * so snow along trails and the Snow depth overlay work offline from the last refresh. A fetched file is kept
- * only once its size, checksum and header check out; a bad one leaves what the phone had.
+ * A grid file on the phone (the day's snow, Session M1; the year's night sky, M3): the last file fetched from our
+ * map host into [dir], so it works offline from the last refresh. A fetched file is kept only once its size,
+ * checksum and header check out; a bad one leaves what the phone had.
  */
-class SnowFiles(
+open class GridFiles<T : Any>(
     private val dir: File,
     private val baseUrl: String,
     private val http: OkHttpClient,
+    private val kind: GridKind<T>,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val refreshing = Mutex()
-    @Volatile private var memo: Pair<Long, SnowGrid>? = null
+    @Volatile private var memo: Pair<Long, T>? = null
     @Volatile private var checkedAt: Long? = null
-    private val file get() = File(dir, SAVED)
+    private val file get() = File(dir, kind.saved)
 
     /** The grid on the phone, or null if there's none (or it doesn't read). No network. */
-    fun grid(): SnowGrid? {
+    fun grid(): T? {
         val f = file
         if (!f.exists()) return null
         memo?.takeIf { it.first == f.lastModified() }?.let { return it.second }
-        val grid = runCatching { SnowGrid.read(f.readBytes()) }.getOrNull()
+        val grid = runCatching { kind.read(f.readBytes()) }.getOrNull()
         if (grid == null) {
             f.delete() // damaged: the next refresh fetches it again
             return null
@@ -82,28 +94,28 @@ class SnowFiles(
     }
 
     /**
-     * Fetches a newer day if the host has one, asking at most once every [CHECK_EVERY]. True if a newer grid
-     * came; no signal or a bad file changes nothing.
+     * Fetches a newer file if the host has one, asking at most once every [GridKind.checkEvery]. True if a newer
+     * grid came; no signal or a bad file changes nothing.
      */
     suspend fun refresh(): Boolean = refreshing.withLock {
         val last = checkedAt
-        if (baseUrl.isBlank() || (last != null && now() - last < CHECK_EVERY.toMillis())) return false
+        if (baseUrl.isBlank() || (last != null && now() - last < kind.checkEvery.toMillis())) return false
         try {
             withContext(Dispatchers.IO) {
-                val have = grid()?.date
-                val manifest = SnowManifest.parse(get("snow/v$FORMAT/manifest.json", MAX_MANIFEST_BYTES).toString(Charsets.UTF_8))
+                val have = grid()?.let(kind.date)
+                val manifest = GridManifest.parse(get(kind.manifestPath, MAX_MANIFEST_BYTES).toString(Charsets.UTF_8), kind.format)
                 if (have != null && !manifest.date.isAfter(have)) {
                     checkedAt = now()
                     return@withContext false
                 }
                 val bytes = get(manifest.path, manifest.bytes)
-                if (bytes.size.toLong() != manifest.bytes) throw IOException("Snow file is the wrong size")
+                if (bytes.size.toLong() != manifest.bytes) throw IOException("Grid file is the wrong size")
                 val sum = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-                if (!sum.equals(manifest.sha256, ignoreCase = true)) throw IOException("Snow file checksum differs")
-                val grid = SnowGrid.read(bytes)
-                if (grid.date != manifest.date) throw IOException("Snow file is for another day")
+                if (!sum.equals(manifest.sha256, ignoreCase = true)) throw IOException("Grid file checksum differs")
+                val grid = kind.read(bytes)
+                if (kind.date(grid) != manifest.date) throw IOException("Grid file is for another date")
                 dir.mkdirs()
-                val part = File(dir, "$SAVED.part")
+                val part = File(dir, "${kind.saved}.part")
                 part.writeBytes(bytes)
                 java.nio.file.Files.move(part.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
                 memo = file.lastModified() to grid
@@ -136,10 +148,29 @@ class SnowFiles(
         }
 
     companion object {
+        const val MAX_MANIFEST_BYTES = 16L * 1024
+    }
+}
+
+/** The day's snow depth grid on the phone (Session M1): snow/v1/ on our map host, checked every 3 hours. */
+class SnowFiles(dir: File, baseUrl: String, http: OkHttpClient, now: () -> Long = System::currentTimeMillis) :
+    GridFiles<SnowGrid>(dir, baseUrl, http, KIND, now) {
+    companion object {
         const val FORMAT = 1
         const val SAVED = "snow.bin"
-        const val MAX_MANIFEST_BYTES = 16L * 1024
         val CHECK_EVERY: Duration = Duration.ofHours(3)
+        val KIND = GridKind("ridgeline-snow", "snow/v$FORMAT/manifest.json", SAVED, CHECK_EVERY, SnowGrid::read) { it.date }
+    }
+}
+
+/** The year's night sky bands on the phone (Session M3): nightsky/v1/ on our map host, checked once a week. */
+class NightSkyFiles(dir: File, baseUrl: String, http: OkHttpClient, now: () -> Long = System::currentTimeMillis) :
+    GridFiles<NightSkyGrid>(dir, baseUrl, http, KIND, now) {
+    companion object {
+        const val FORMAT = 1
+        val KIND = GridKind(
+            "ridgeline-nightsky", "nightsky/v$FORMAT/manifest.json", "nightsky.bin", Duration.ofDays(7), NightSkyGrid::read,
+        ) { LocalDate.of(it.year, 1, 1) }
     }
 }
 
@@ -181,5 +212,37 @@ class SnowRepository @Inject constructor(
 
         /** The overlay draws from the phone's grid up to this old; past it, NOAA's own map online. */
         val OVERLAY_FOR: Duration = Duration.ofDays(3)
+    }
+}
+
+/**
+ * The night sky bands for the rest of the app: the Night sky overlay and the night sky line on campsite and
+ * trail pages. Fetched in the background when something asks and the phone has none or hasn't checked in a week.
+ */
+@Singleton
+class NightSkyRepository @Inject constructor(
+    @ApplicationContext context: Context,
+    network: TileNetwork,
+    private val clock: Clock,
+) {
+    private val files = NightSkyFiles(File(context.filesDir, "nightsky"), BuildConfig.MAP_BASE_URL, network.downloadClient, clock::millis)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val inFlight = AtomicBoolean(false)
+
+    /** The bands on the phone (any year: dark places change slowly), or null if none yet. No network. */
+    fun grid(): NightSkyGrid? = files.grid()
+
+    suspend fun refresh(): Boolean = files.refresh()
+
+    /** [refresh] without waiting, one at a time. */
+    fun refreshInBackground() {
+        if (!inFlight.compareAndSet(false, true)) return
+        scope.launch {
+            try {
+                files.refresh()
+            } finally {
+                inFlight.set(false)
+            }
+        }
     }
 }

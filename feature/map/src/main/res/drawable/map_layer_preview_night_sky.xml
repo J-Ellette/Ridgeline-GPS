@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Session M3: the Night sky overlay's tile in the layer picker: a city's bright core fading through
+     suburban and rural glow into dark and very dark sky. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path android:fillColor="#0B1033" android:pathData="M0,0h96v96h-96z" />
+    <path android:fillColor="#26306B" android:pathData="M70,60m-52,0a52,52 0,1 1,104 0a52,52 0,1 1,-104 0" />
+    <path android:fillColor="#5B5FA8" android:pathData="M70,60m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0" />
+    <path android:fillColor="#E0A33A" android:pathData="M70,60m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0" />
+    <path android:fillColor="#F5E27A" android:pathData="M70,60m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M14,14h2v2h-2z M28,8h1.5v1.5h-1.5z M8,32h1.5v1.5h-1.5z M22,26h2v2h-2z M40,12h1.5v1.5h-1.5z M12,50h1.5v1.5h-1.5z" />
+</vector>
