@@ -3107,7 +3107,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H03: Rocky Mountains and Continental Divide
 
-- [ ] **Map:**
+- [x] **Map:**
   - **Isabella Bird:** *A Lady's Life in the Rocky Mountains* (1873: Estes Park, the Longs Peak ascent and her Colorado ride) (part done in v1, Session 23C)
   - **Enos Mills:** the dated trips in *The Rocky Mountain Wonderland*, *Wild Life on the Rockies* (his snow-survey crossings of the Divide), *The Spell of the Rockies*, *The Story of Estes Park* and *The Adventures of a Nature Guide*
   - **Yellowstone:**
@@ -3121,14 +3121,28 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
     - Osborne Russell's *Journal of a Trapper* (1834–43, the 1914 edition)
     - Ferris's *Life in the Rocky Mountains*, from the original 1842–44 Western Literary Messenger serial (the later book edition isn't used)
     - Beckwourth's *Life and Adventures* (marked as a doubtful account)
-- [ ] **Built elsewhere, listed here too:** *The Mountain That Was God* is built in H05 (it's about Mount Rainier).
-- [ ] **Left out:**
+- [x] **Built elsewhere, listed here too:** *The Mountain That Was God* is built in H05 (it's about Mount Rainier).
+- [x] **Left out:**
   - *Your National Parks* (a park overview; quotations only)
   - *The Grizzly* (natural history)
   - the Colorado Mountain Club publications, which go to H15
   - the Robert H. Bates lead (not public domain)
 
 **Done when:** the rest of Bird's Colorado ride, an Enos Mills Divide crossing, Bonneville's or the Astorians' route and Osborne Russell's journal are on the map.
+
+*(Built Dec 14. **Mapped, 5 Pro journeys**, every passage checked against its text (Russell's against the 1914 scan, as OCR), stops placed from named places (OpenStreetMap's Nominatim), tiers with reasons, and a walk-it-today route for each:*
+
+- *Isabella Bird's Ride through the Colorado Rockies (Oct. 20 – Nov. 20, 1873, Letters IX–XIII): 22 stops, about 500 miles alone on Birdie, from Estes Park to Denver, south through the snow to Colorado Springs, up the Ute Pass, by Tarryall Creek into South Park and up to the Divide (probably Boreas Pass, her "Breckenridge Pass"), down the Platte canyon to Denver, by train and stage to Green Lake, and home by Boulder and the St. Vrain. Walk today: Boreas Pass Road from Como to the Divide.*
+- *Enos Mills Crosses the Divide on Snowshoes (Wild Life on the Rockies, "Colorado Snow Observer", one February in the early 1900s): Estes Park to Grand Lake and back, the cornice fall, the bear's den, the stream, the snow-slide; five stops placed, five listed only (he'd left the trail). Walk today: Flattop Mountain from Bear Lake.*
+- *The Overland Astorians (Irving's Astoria, July 18, 1811 – Feb. 15, 1812): 21 stops from the Arikara village past the Black Hills and over the Bighorns, up the Wind River to the "Pilot Knobs", over Teton Pass to Henry's fort, down the Snake to the Caldron Linn, through the winter on foot to the Blue Mountains, and down the Columbia to Astoria. Listed under Rockies and Pacific Northwest. Walk today: Caldron Linn.*
+- *Osborne Russell's Yellowstone Hunt, 1839 (Journal of a Trapper, ch. XXV–XXVI): 22 stops from Fort Hall by Jackson's Lake to Shoshone Geyser Basin, the Firehole and Grand Prismatic Spring, Yellowstone Lake, the Lamar and the Gardner; the Blackfoot attack at the lake, and the walk back, wounded, over the Tetons to Fort Hall. Walk today: DeLacy Creek to the Shoshone Geyser Basin.*
+- *Camping with President Roosevelt in Yellowstone (Burroughs, April 1903): Gardiner, three horseback camps in the elk country to Tower Falls, then by sleigh to Norris, the Fountain Hotel and the Grand Canyon. Walk today: Lost Lake from Roosevelt Lodge, and the Tower Fall overlook.*
+
+***Also:** Astoria is a source (Irving, 1836) and Russell's journal is the first OCR source in the collection (the 1914 Boise edition, from the Internet Archive's scan).*
+
+***Deferred:** Bonneville (Irving, 1832–35: three years of wandering, many routes; a later session or H15); Stuart's return party of 1812–13 in Astoria (South Pass), a natural second Astorian journey; the rest of Russell's nine years (his first Yellowstone visits of 1835–38, the Secluded Valley, the Wyeth expedition of 1834); Mills's other books (The Spell of the Rockies, The Rocky Mountain Wonderland: their trips are mostly undated or single places) and The Story of Estes Park and The Adventures of a Nature Guide (not on Gutenberg); Raynolds, Dunraven's The Great Divide, Ferris's Western Literary Messenger serial and Beckwourth (not on Gutenberg; each needs a scan checked as OCR); the rest of the Washburn expedition beyond the free journey; Chittenden is used for context only. Uncertain: Mills's year, and where his crossing left the trail.*
+
+***Owner:** review the 5 journeys in the app on a Pro account, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H04: California and Sierra Nevada
 

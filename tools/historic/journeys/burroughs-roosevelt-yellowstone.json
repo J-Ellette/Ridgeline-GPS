@@ -1,0 +1,294 @@
+{
+  "id": "burroughs-roosevelt-yellowstone",
+  "title": "Camping with President Roosevelt in Yellowstone",
+  "source": "burroughs-roosevelt",
+  "travelled": "Two weeks in April 1903",
+  "year": 1903,
+  "method": "horseback for the first week, then four-horse sleighs over the snow",
+  "categories": [
+    "ROCKIES"
+  ],
+  "summary": "President Theodore Roosevelt brought John Burroughs, then sixty-five, on his spring tour of 1903 and left the reporters and secret service men at Gardiner to spend two weeks in Yellowstone. The first week they rode with a pack train to three camps in the elk country of the park's northeast corner, by the Yellowstone's gorges, Hellroaring and Tower Falls, the President off alone on foot all day; the second week they crossed the snow in big sleighs to Norris, the Fountain Hotel and the Grand Canyon of the Yellowstone, Roosevelt catching a mouse with his hat for the Biological Survey.",
+  "context": "Roosevelt didn't hunt in the park: 'I will not fire a gun in the Park.' As he left, he laid the cornerstone of the arch at the north entrance, and as president he went on to set aside some 230 million acres of public land. The park had been the hunting country of the Crow, Shoshone, Bannock and others; the Army ran it from Fort Yellowstone until 1918.",
+  "stops": [
+    {
+      "id": "gardiner",
+      "name": "Gardiner",
+      "date": "April 1903",
+      "lat": 45.0295,
+      "lon": -110.7087,
+      "placed": "Gardiner, at today's Roosevelt Arch",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "Even the secret service men and his physician and private secretaries were left at Gardiner."
+    },
+    {
+      "id": "fort",
+      "name": "Fort Yellowstone",
+      "date": "April 1903",
+      "lat": 44.9763,
+      "lon": -110.7008,
+      "placed": "Fort Yellowstone, at Mammoth Hot Springs",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "On we tore, along the smooth, hard road, and did not slacken our pace till, at the end of a mile or two, we began to mount the hill toward Fort Yellowstone."
+    },
+    {
+      "id": "camp1",
+      "name": "A gorge on the Yellowstone",
+      "date": "First week",
+      "lat": 45.0,
+      "lon": -110.53,
+      "placed": "Approximate: about ten miles from the fort, on the Yellowstone",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "The first camp was in a wild, rocky, and picturesque gorge on the Yellowstone, about ten miles from the fort."
+    },
+    {
+      "id": "camp2",
+      "name": "Cottonwood Creek, near Hellroaring",
+      "date": "First week",
+      "lat": 44.995,
+      "lon": -110.44,
+      "placed": "Approximate: Cottonwood Creek, by the Hellroaring country",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "Our second camp, which we reached in mid-afternoon, was in the edge of the woods on the banks of a fine, large trout stream, where ice and snow still lingered in patches."
+    },
+    {
+      "id": "tower",
+      "name": "Tower Falls",
+      "date": "First week",
+      "lat": 44.8938,
+      "lon": -110.3872,
+      "placed": "Approximate: above Tower Fall and the Yellowstone's canyon",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "Our camp at Tower Falls was amid the spruces above a canyon of the Yellowstone, five or six hundred feet deep."
+    },
+    {
+      "id": "return",
+      "name": "Back by Yancey's",
+      "date": "End of the first week",
+      "lat": 44.9763,
+      "lon": -110.7008,
+      "placed": "Fort Yellowstone, by way of Yancey's in Pleasant Valley",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "We spent two nights in our Tower Falls camp, and on the morning of the third day set out on our return to Fort Yellowstone, pausing at Yancey's on our way,"
+    },
+    {
+      "id": "golden-gate",
+      "name": "Through the snow to the Golden Gate",
+      "date": "Second week",
+      "lat": 44.933,
+      "lon": -110.729,
+      "placed": "Approximate: the Golden Gate, above Mammoth",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "A big snow-bank had to be shoveled through for us before we got to the Golden Gate, two miles above Mammoth Hot Springs."
+    },
+    {
+      "id": "norris",
+      "name": "Norris's",
+      "date": "Second week",
+      "lat": 44.7261,
+      "lon": -110.6983,
+      "placed": "Norris Geyser Basin",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "At Norris's there is a big vent where the steam comes tearing out of a recent hole in the ground with terrific force."
+    },
+    {
+      "id": "fountain",
+      "name": "The President's mouse",
+      "date": "Second week",
+      "lat": 44.553,
+      "lon": -110.807,
+      "placed": "Approximate: toward the old Fountain Hotel, by the Lower Geyser Basin",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "As we were riding along in our big sleigh toward the Fountain Hotel, the President suddenly jumped out, and, with his soft hat as a shield to his hand, captured a mouse that was running along over the ground near us."
+    },
+    {
+      "id": "canyon",
+      "name": "The Grand Canyon of the Yellowstone",
+      "date": "Second week",
+      "lat": 44.7231,
+      "lon": -110.4892,
+      "placed": "Approximate: the canyon's brink, near Lookout Point",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "The Canyon was nearly free from snow, and was a grand spectacle, by far the grandest to be seen in the Park."
+    },
+    {
+      "id": "mammoth",
+      "name": "Back to Mammoth",
+      "date": "End of the second week",
+      "lat": 44.9763,
+      "lon": -110.7008,
+      "placed": "Mammoth Hot Springs",
+      "chapter": "Camping with President Roosevelt",
+      "passage": "The snow was getting so soft in the middle of the day that our return to the Mammoth Hot Springs could no longer be delayed."
+    }
+  ],
+  "segments": [
+    {
+      "to": "fort",
+      "tier": "high",
+      "why": "Up the road from Gardiner, the President driving at full speed.",
+      "via": [
+        [
+          45.0,
+          -110.705
+        ]
+      ]
+    },
+    {
+      "to": "camp1",
+      "tier": "approximate",
+      "why": "On horseback with the pack train east toward the Yellowstone.",
+      "via": [
+        [
+          44.96,
+          -110.6
+        ]
+      ]
+    },
+    {
+      "to": "camp2",
+      "tier": "approximate",
+      "why": "Ten or a dozen miles along the river, past the chasm where the solitaire sang.",
+      "via": [
+        [
+          45.01,
+          -110.49
+        ]
+      ]
+    },
+    {
+      "to": "tower",
+      "tier": "approximate",
+      "why": "Down the valley among thousands of elk to Tower Falls.",
+      "via": [
+        [
+          44.93,
+          -110.42
+        ]
+      ]
+    },
+    {
+      "to": "return",
+      "tier": "approximate",
+      "why": "Back past Yancey's to the fort.",
+      "via": [
+        [
+          44.915,
+          -110.415
+        ],
+        [
+          44.94,
+          -110.55
+        ]
+      ]
+    },
+    {
+      "to": "golden-gate",
+      "tier": "high",
+      "why": "By sleigh up the road through Golden Gate."
+    },
+    {
+      "to": "norris",
+      "tier": "high",
+      "why": "By sleigh south along the road to Norris.",
+      "via": [
+        [
+          44.86,
+          -110.73
+        ],
+        [
+          44.79,
+          -110.72
+        ]
+      ]
+    },
+    {
+      "to": "fountain",
+      "tier": "high",
+      "why": "On by the road to the Fountain Hotel.",
+      "via": [
+        [
+          44.65,
+          -110.86
+        ],
+        [
+          44.59,
+          -110.83
+        ]
+      ]
+    },
+    {
+      "to": "canyon",
+      "tier": "approximate",
+      "why": "Back to Norris and across to the Canyon, Burroughs walking ahead over the snow.",
+      "via": [
+        [
+          44.65,
+          -110.86
+        ],
+        [
+          44.7261,
+          -110.6983
+        ],
+        [
+          44.73,
+          -110.6
+        ]
+      ]
+    },
+    {
+      "to": "mammoth",
+      "tier": "high",
+      "why": "Back to Mammoth by Norris.",
+      "via": [
+        [
+          44.73,
+          -110.6
+        ],
+        [
+          44.7261,
+          -110.6983
+        ],
+        [
+          44.86,
+          -110.73
+        ],
+        [
+          44.933,
+          -110.729
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "On horseback in the elk country",
+      "from": "gardiner",
+      "to": "return"
+    },
+    {
+      "name": "By sleigh to the geysers and the Canyon",
+      "from": "return",
+      "to": "mammoth"
+    }
+  ],
+  "walk_today": {
+    "name": "Lost Lake loop and the Tower Fall overlook",
+    "note": "Two short walks in the country of the President's camps: the 4-mile Lost Lake loop from Roosevelt Lodge, near the site of Yancey's, and the Tower Fall overlook above the Yellowstone's canyon where they camped. Elk and bison still use the valley; keep your distance from both.",
+    "differs": "Yancey's hotel is gone; Roosevelt Lodge, named for the President, stands close by.",
+    "points": [
+      {
+        "name": "Roosevelt Lodge",
+        "lat": 44.915,
+        "lon": -110.415
+      },
+      {
+        "name": "Tower Fall overlook",
+        "lat": 44.8938,
+        "lon": -110.3872,
+        "stop": "tower"
+      }
+    ]
+  },
+  "pro": true
+}

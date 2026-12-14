@@ -554,6 +554,16 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Walden opens as a place story around the pond, with its three sections.
 - [ ] ✈ "Walk it today" for Mount Mansfield makes a route along the Long Trail from the top of the toll road to the Chin.
 
+### H03: Rocky Mountains and Continental Divide
+
+- [ ] Under Rockies, 5 new Pro journeys: Isabella Bird's Ride through the Colorado Rockies, Enos Mills Crosses the Divide on Snowshoes, The Overland Astorians, Osborne Russell's Yellowstone Hunt (1839), Camping with President Roosevelt in Yellowstone. The Astorians also show under Pacific Northwest.
+- [ ] Bird's ride: 22 stops in a loop from Estes Park south to Colorado Springs, west into South Park and up to the Divide, back by Denver, Green Lake and Boulder; its five sections can be picked.
+- [ ] Mills's crossing shows five stops on the map and five in the list without points; its walk-it-today route climbs Flattop Mountain from Bear Lake.
+- [ ] The Astorians' line runs from the Arikara village on the Missouri to Astoria, down the Snake past the Caldron Linn, without crossing back over itself in Hells Canyon by much.
+- [ ] Russell: the stop list shows the Hour Spring and three other unplaced stops; "Wounded, back to Fort Hall" draws the line from the lake round to Heart Lake, over the Tetons and down the Snake.
+- [ ] Russell's passages read cleanly though they come from an OCR scan (no stray page headers or broken words).
+- [ ] ✈ "Walk it today" for Roosevelt in Yellowstone makes a route from Roosevelt Lodge toward Tower Fall.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

@@ -1,0 +1,528 @@
+{
+  "id": "bird-colorado-ride",
+  "title": "Isabella Bird's Ride through the Colorado Rockies",
+  "source": "bird-rocky-mountains",
+  "travelled": "Oct. 20 – Nov. 20, 1873",
+  "year": 1873,
+  "method": "horseback, alone, with a stretch by train and stage",
+  "categories": [
+    "ROCKIES"
+  ],
+  "summary": "With her bay pony Birdie and luggage for some weeks behind the saddle, Isabella Bird left Estes Park and rode some 500 miles alone through the Colorado Territory in the first snows of winter: down to Denver, south along the mountains through a snowstorm to Colorado Springs, up the Ute Pass into the high parks, by Tarryall Creek into South Park and up to the Continental Divide, down the Platte canyon on the Denver stage road, by train and stage to Green Lake above Georgetown, and home by Boulder and the St. Vrain, with the banks of the 1873 panic closed and no money in her purse.",
+  "context": "Colorado was still a territory, three years from statehood. The plains were Cheyenne and Arapaho country, taken after the Sand Creek massacre of 1864; the mountain parks were Ute country, and in the autumn of Bird's ride the Utes were pressed to give up the San Juan Mountains in the Brunot Agreement. Bird passed a large Ute camp near Denver on her way back.",
+  "stops": [
+    {
+      "id": "estes",
+      "name": "Leaving Estes Park",
+      "date": "Oct. 20",
+      "lat": 40.3772,
+      "lon": -105.5232,
+      "placed": "Estes Park",
+      "chapter": "Letter IX",
+      "passage": "We were to have left at 8 but the horses were lost, so it was 9:30 before we started, the WE being the musical young French Canadian and myself."
+    },
+    {
+      "id": "longmont",
+      "name": "Longmount",
+      "date": "Oct. 20",
+      "lat": 40.1672,
+      "lon": -105.1019,
+      "placed": "Longmont (Bird's Longmount)",
+      "chapter": "Letter IX",
+      "passage": "emerged from the brilliantly-colored canyon of the St. Vrain just at dusk upon the featureless prairies, when we had some trouble in finding Longmount in the dark."
+    },
+    {
+      "id": "denver",
+      "name": "Denver, the City of the Plains",
+      "date": "Oct. 21",
+      "lat": 39.7478,
+      "lon": -104.9992,
+      "placed": "Approximate: old Denver, by today's Larimer Square",
+      "chapter": "Letter IX",
+      "passage": "At the top of every prairie roll I expected to see Denver, but it was not till nearly five that from a considerable height I looked down upon the great \"City of the Plains,\" the metropolis of the Territories."
+    },
+    {
+      "id": "plum-creek",
+      "name": "Snowbound on Plum Creek",
+      "date": "Oct. 22 – 24",
+      "lat": 39.41,
+      "lon": -104.95,
+      "placed": "Approximate: a cabin on Plum Creek, south of today's Sedalia",
+      "chapter": "Letter IX",
+      "passage": "When the snow darkness began to deepen towards evening, the track became quite illegible, and when I found myself at this romantically situated cabin, I was thankful to find that they could give me shelter."
+    },
+    {
+      "id": "perry",
+      "name": "Perry's Park",
+      "date": "Oct. 25",
+      "lat": 39.2588,
+      "lon": -104.9875,
+      "placed": "Approximate: Perry Park",
+      "chapter": "Letter X",
+      "passage": "Perry's Park is one of the great cattle-raising ranches in Colorado."
+    },
+    {
+      "id": "arkansas-divide",
+      "name": "Over the Arkansas Divide",
+      "date": "Sunday, Oct. 26",
+      "lat": 39.1222,
+      "lon": -104.9172,
+      "placed": "Approximate: the top of the divide, by today's Palmer Lake",
+      "chapter": "Letter X",
+      "passage": "The snow was thirteen inches deep, and grew deeper as I ascended in silence and loneliness, but just as the sun sank behind a snowy peak I reached the top of the Divide, 7,975 feet above the sea level."
+    },
+    {
+      "id": "springs",
+      "name": "Colorado Springs",
+      "date": "Oct. 26 – 28",
+      "lat": 38.834,
+      "lon": -104.8254,
+      "placed": "Colorado Springs",
+      "chapter": "Letter X",
+      "passage": "To me no place could be more unattractive than Colorado Springs, from its utter treelessness."
+    },
+    {
+      "id": "manitou",
+      "name": "The Manitou and the Ute Pass",
+      "date": "Oct. 29 – 30",
+      "lat": 38.8586,
+      "lon": -104.9179,
+      "placed": "Manitou Springs, at the foot of the Ute Pass",
+      "chapter": "Letter X",
+      "passage": "The mineral fountains were sparkling in their basins and sending up their full perennial jets but the snow-clad, pine-skirted mountains frowned and darkened over the Ute Pass as I entered it to ascend it for twenty miles."
+    },
+    {
+      "id": "bergens",
+      "name": "Bergens Park",
+      "date": "Oct. 30",
+      "lat": 38.9939,
+      "lon": -105.0569,
+      "placed": "Approximate: Bergen's Park, where Woodland Park is now",
+      "chapter": "Letter X",
+      "passage": "As the sun was getting low I reached Bergens Park, which was to put me out of conceit with Estes Park."
+    },
+    {
+      "id": "hayden",
+      "name": "Hayden's Divide",
+      "date": "Oct. 31",
+      "lat": 38.9419,
+      "lon": -105.1572,
+      "placed": "Approximate: the divide by today's town of Divide",
+      "chapter": "Letter X",
+      "passage": "After starting again I came on a hideous place, of which I had not heard before, Hayden's Divide, one of the great back-bones of the region, a weary expanse of deep snow eleven miles across, and fearfully lonely."
+    },
+    {
+      "id": "twin-rock",
+      "name": "Twin Rock and Oil Creek",
+      "date": "Nov. 1 – 2",
+      "lat": 38.925,
+      "lon": -105.24,
+      "placed": "Approximate: near Florissant; Oil Creek was a day's ride beyond",
+      "chapter": "Letter X",
+      "passage": "On leaving Twin Rock on Saturday I had a short day's ride to Colonel Kittridge's cabin at Oil Creek, where I spent a quiet Sunday with agreeable people."
+    },
+    {
+      "id": "links",
+      "name": "Link's ranch",
+      "date": "Nov. 3",
+      "lat": 39.03,
+      "lon": -105.38,
+      "placed": "Approximate: toward the mouth of Tarryall Creek",
+      "chapter": "Letter X",
+      "passage": "There I found the ranch to which I had been recommended, the quarters of a great hunter named Link, which much resembled a good country inn."
+    },
+    {
+      "id": "south-park",
+      "name": "Up Tarryall Creek into South Park",
+      "date": "Nov. 4",
+      "lat": 39.3775,
+      "lon": -105.8002,
+      "placed": "Approximate: the north side of South Park, near Jefferson",
+      "chapter": "Letter XI",
+      "passage": "By that time my spirit for overcoming difficulties had somewhat returned, for I saw a lie of country which I knew must contain South Park, and we had got under cover of a hill which kept off the sun."
+    },
+    {
+      "id": "great-divide",
+      "name": "The crest of the Continental Divide",
+      "date": "Nov. 4",
+      "lat": 39.4104,
+      "lon": -105.9684,
+      "placed": "Approximate: probably Boreas Pass, then called the Breckenridge Pass",
+      "chapter": "Letter XI",
+      "passage": "We rode on again, and reached the crest of the Divide (see engraving), and saw snow-born streams starting within a quarter of a mile from each other, one for the Colorado and the Pacific, the other for the Platte and the Atlantic."
+    },
+    {
+      "id": "halls-gulch",
+      "name": "Down the Platte canyon to Hall's Gulch",
+      "date": "Nov. 4 – 5",
+      "lat": 39.4575,
+      "lon": -105.7203,
+      "placed": "Approximate: Hall's Gulch, by today's Webster",
+      "chapter": "Letter XI",
+      "passage": "\"Denver stage road!\" The worst, rudest, dismallest, darkest road I have yet traveled on, nothing but a winding ravine, the Platte canyon, pine crowded and pine darkened, walled in on both sides for six miles by pine-skirted mountains 12,000 feet high!"
+    },
+    {
+      "id": "deer-valley",
+      "name": "Deer Valley",
+      "date": "Nov. 6",
+      "lat": 39.47,
+      "lon": -105.39,
+      "placed": "Approximate: twenty-two miles on down the stage road, near today's Pine Junction",
+      "chapter": "Letter XII",
+      "passage": "I only rode twenty-two miles, for the difficulty of riding on ice was great, and there is no blacksmith within thirty-five miles of Hall's Gulch."
+    },
+    {
+      "id": "turkey-creek",
+      "name": "Down Turkey Creek to Denver",
+      "date": "Nov. 7 – 10",
+      "lat": 39.7478,
+      "lon": -104.9992,
+      "placed": "Approximate: Denver, after Turkey Creek Canyon",
+      "chapter": "Letter XII",
+      "passage": "It was a short eighteen miles' ride to Denver down the Turkey Creek Canyon, which contains some magnificent scenery,"
+    },
+    {
+      "id": "golden",
+      "name": "Golden City",
+      "date": "Nov. 10",
+      "lat": 39.7546,
+      "lon": -105.2206,
+      "placed": "Golden",
+      "chapter": "Letter XII",
+      "passage": "At Golden City I parted for a time from my faithful pony, as Clear Creek Canyon, which leads from it to Idaho, is entirely monopolized by a narrow-gauge railroad, and is inaccessible for horses or mules."
+    },
+    {
+      "id": "green-lake",
+      "name": "Green Lake above Georgetown",
+      "date": "Nov. 11",
+      "lat": 39.675,
+      "lon": -105.7052,
+      "placed": "Green Lake, above Georgetown",
+      "chapter": "Letter XIII",
+      "passage": "At a height of nearly 12,000 feet I halted on a steep declivity, and below me, completely girdled by dense forests of pines, with mountains red and glorified in the sunset rising above them, was Green Lake, looking like water, but in reality a sheet of ice two feet thick."
+    },
+    {
+      "id": "boulder",
+      "name": "Lost on the way to Boulder",
+      "date": "Nov. 12 – 16",
+      "lat": 40.015,
+      "lon": -105.2705,
+      "placed": "Boulder",
+      "chapter": "Letter XIII",
+      "passage": "I left early, but soon lost the track and was lost; but knowing that a sublime gash in the mountains was Bear Canyon, quite near Boulder, I struck across the prairie for it, and then found the Boulder track."
+    },
+    {
+      "id": "st-vrain",
+      "name": "Up the St. Vrain",
+      "date": "Mid-November",
+      "lat": 40.2244,
+      "lon": -105.2705,
+      "placed": "Approximate: the mouth of the St. Vrain canyon, at today's Lyons",
+      "chapter": "Letter XIII",
+      "passage": "It was a lonely, mournful-looking morning, but when I reached the beautiful canyon of the St. Vrain, the sad blue became brilliant, and the sun warm and scintillating."
+    },
+    {
+      "id": "home",
+      "name": "Back in Estes Park",
+      "date": "Nov. 20",
+      "lat": 40.3772,
+      "lon": -105.5232,
+      "placed": "Estes Park",
+      "chapter": "Letter XIII",
+      "passage": "Would that three notes of admiration were all I need give to my grand, solitary, uplifted, sublime, remote, beast-haunted lair, which seems more indescribable than ever;"
+    }
+  ],
+  "segments": [
+    {
+      "to": "longmont",
+      "tier": "approximate",
+      "why": "Down by the St. Vrain's canyon to the prairie, as she came back by it a month later.",
+      "via": [
+        [
+          40.3,
+          -105.43
+        ],
+        [
+          40.2244,
+          -105.2705
+        ]
+      ]
+    },
+    {
+      "to": "denver",
+      "tier": "approximate",
+      "why": "Thirty miles south over the plains to Denver.",
+      "via": [
+        [
+          39.95,
+          -105.05
+        ]
+      ]
+    },
+    {
+      "to": "plum-creek",
+      "tier": "approximate",
+      "why": "South along the foot of the mountains, then up Plum Creek.",
+      "via": [
+        [
+          39.6,
+          -105.02
+        ]
+      ]
+    },
+    {
+      "to": "perry",
+      "tier": "approximate",
+      "why": "On through the snow by Pleasant Park.",
+      "via": [
+        [
+          39.35,
+          -104.97
+        ]
+      ]
+    },
+    {
+      "to": "arkansas-divide",
+      "tier": "approximate",
+      "why": "Up the long ascent of the divide between the Platte and the Arkansas.",
+      "via": [
+        [
+          39.18,
+          -104.92
+        ]
+      ]
+    },
+    {
+      "to": "springs",
+      "tier": "approximate",
+      "why": "Down past Monument Park to the Springs.",
+      "via": [
+        [
+          39.0,
+          -104.87
+        ]
+      ]
+    },
+    {
+      "to": "manitou",
+      "tier": "approximate",
+      "why": "Three miles west to the springs."
+    },
+    {
+      "to": "bergens",
+      "tier": "reconstructed",
+      "why": "Twenty miles up the Ute Pass, where US 24 runs now.",
+      "via": [
+        [
+          38.87,
+          -104.96
+        ],
+        [
+          38.93,
+          -105.0
+        ]
+      ]
+    },
+    {
+      "to": "hayden",
+      "tier": "approximate",
+      "why": "West over the snow of Hayden's Divide."
+    },
+    {
+      "to": "twin-rock",
+      "tier": "approximate",
+      "why": "On through parks and gorges toward the South Platte."
+    },
+    {
+      "to": "links",
+      "tier": "approximate",
+      "why": "Back to Twin Rock and on with a teamster to Link's; Oil Creek was a side trip."
+    },
+    {
+      "to": "south-park",
+      "tier": "approximate",
+      "why": "Up Tarryall Creek with a stranger, through deep drifts, to the edge of South Park.",
+      "via": [
+        [
+          39.12,
+          -105.48
+        ],
+        [
+          39.25,
+          -105.6
+        ]
+      ]
+    },
+    {
+      "to": "great-divide",
+      "tier": "approximate",
+      "why": "Across South Park and up the wagon road toward Breckenridge.",
+      "via": [
+        [
+          39.3165,
+          -105.8928
+        ]
+      ]
+    },
+    {
+      "to": "halls-gulch",
+      "tier": "approximate",
+      "why": "Back across the park, over Kenosha Pass and down the Platte canyon in the dark.",
+      "via": [
+        [
+          39.3165,
+          -105.8928
+        ],
+        [
+          39.4141,
+          -105.7577
+        ]
+      ]
+    },
+    {
+      "to": "deer-valley",
+      "tier": "approximate",
+      "why": "Down the stage road on the ice.",
+      "via": [
+        [
+          39.4065,
+          -105.4717
+        ]
+      ]
+    },
+    {
+      "to": "turkey-creek",
+      "tier": "approximate",
+      "why": "Down Turkey Creek Canyon to the plains and Denver.",
+      "via": [
+        [
+          39.6,
+          -105.25
+        ],
+        [
+          39.64,
+          -105.15
+        ]
+      ]
+    },
+    {
+      "to": "golden",
+      "tier": "approximate",
+      "why": "Sixteen miles west to Golden City."
+    },
+    {
+      "to": "green-lake",
+      "tier": "approximate",
+      "why": "By the narrow-gauge up Clear Creek, on by stage through Idaho Springs to Georgetown, then up to the lake on a hired horse.",
+      "via": [
+        [
+          39.74,
+          -105.35
+        ],
+        [
+          39.7426,
+          -105.5136
+        ],
+        [
+          39.7062,
+          -105.6971
+        ]
+      ]
+    },
+    {
+      "to": "boulder",
+      "tier": "approximate",
+      "why": "Back to Golden by stage and train, then north, lost at night on the prairie, to Boulder.",
+      "via": [
+        [
+          39.7062,
+          -105.6971
+        ],
+        [
+          39.7426,
+          -105.5136
+        ],
+        [
+          39.7546,
+          -105.2206
+        ],
+        [
+          39.9,
+          -105.2
+        ]
+      ]
+    },
+    {
+      "to": "st-vrain",
+      "tier": "approximate",
+      "why": "North to Longmount, then to the mouth of the St. Vrain.",
+      "via": [
+        [
+          40.1672,
+          -105.1019
+        ]
+      ]
+    },
+    {
+      "to": "home",
+      "tier": "approximate",
+      "why": "Up the St. Vrain and over the ranges to Estes Park, the road she took in September; today's route is close to Colorado 7.",
+      "via": [
+        [
+          40.26,
+          -105.37
+        ],
+        [
+          40.3,
+          -105.43
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Down to Denver",
+      "from": "estes",
+      "to": "denver"
+    },
+    {
+      "name": "South through the snow",
+      "from": "denver",
+      "to": "manitou"
+    },
+    {
+      "name": "Into the high parks",
+      "from": "manitou",
+      "to": "halls-gulch"
+    },
+    {
+      "name": "Denver to Green Lake",
+      "from": "halls-gulch",
+      "to": "green-lake"
+    },
+    {
+      "name": "Home to Estes Park",
+      "from": "green-lake",
+      "to": "home"
+    }
+  ],
+  "walk_today": {
+    "name": "Boreas Pass Road from Como to the Divide",
+    "note": "About 11 miles on the old wagon road, later a narrow-gauge railbed and now a dirt road, from Como on the edge of South Park up to the Continental Divide, where Bird watched the streams part for the Pacific and the Atlantic. Open to walkers, riders and cyclists; snow closes it in winter, as it nearly closed it to her in November.",
+    "differs": "Bird rode it in November snow and turned back at the crest; whether her 'Breckenridge Pass' was Boreas or Hoosier isn't certain.",
+    "points": [
+      {
+        "name": "Como",
+        "lat": 39.3165,
+        "lon": -105.8928
+      },
+      {
+        "name": "Boreas Pass",
+        "lat": 39.4104,
+        "lon": -105.9684,
+        "stop": "great-divide"
+      }
+    ]
+  },
+  "pro": true
+}

@@ -1,0 +1,501 @@
+{
+  "id": "astorians-overland",
+  "title": "The Overland Astorians: Hunt's Party to the Pacific",
+  "source": "irving-astoria",
+  "travelled": "July 18, 1811 – Feb. 15, 1812",
+  "year": 1811,
+  "method": "horseback and foot, then canoe, then foot again, and canoe down the Columbia",
+  "categories": [
+    "ROCKIES",
+    "PACIFIC_NORTHWEST"
+  ],
+  "summary": "John Jacob Astor sent Wilson Price Hunt and some sixty men overland to his new post at the mouth of the Columbia. Leaving the Missouri at the Arikara village to avoid the Blackfeet, they rode west past the Black Hills, over the Bighorns and up the Wind River, saw the Tetons from the pass they called the 'Pilot Knobs,' and crossed by the Hoback and Teton Pass to Henry's abandoned fort. There they made canoes, and the Snake broke them at the Caldron Linn. Split into parties, starving through the winter along the Snake and its canyon, Hunt's men crossed the Blue Mountains, reached the Columbia and came down to Astoria in February, after about 3,500 miles.",
+  "context": "Irving wrote the book in 1836 for Astor, from Hunt's and Stuart's journals; it's a careful history but not an eyewitness account, and Irving's words about the native peoples are of his time. The route crossed the lands of the Arikara, Lakota, Cheyenne, Crow, Shoshone, Bannock, Nez Perce, Cayuse, Umatilla, Wasco and Wishram, Chinook and others; the party lived on their help and their horses. Stuart's return party in 1812 found South Pass, later the Oregon Trail.",
+  "stops": [
+    {
+      "id": "arikara",
+      "name": "Leaving the Arikara village",
+      "date": "July 18, 1811",
+      "lat": 45.5372,
+      "lon": -100.4279,
+      "placed": "Approximate: the Arikara villages on the Missouri, near today's Mobridge",
+      "chapter": "Chapter XXII",
+      "passage": "On the 18th of July, Mr. Hunt took up his line of march by land from the Arickara village,"
+    },
+    {
+      "id": "cheyennes",
+      "name": "With the Cheyennes",
+      "date": "Late July – Aug. 6",
+      "placed": "Not placed: a Cheyenne camp on the plains to the west",
+      "chapter": "Chapter XXIV",
+      "passage": "ON the sixth of August the travellers bade farewell to the friendly band of Cheyennes, and resumed their journey."
+    },
+    {
+      "id": "black-hills",
+      "name": "Past the Black Hills",
+      "date": "Mid-August",
+      "lat": 44.65,
+      "lon": -104.4,
+      "placed": "Approximate: the north side of the Black Hills",
+      "chapter": "Chapter XXVI",
+      "passage": "The Black Hills are chiefly composed of sandstone, and in many places are broken into savage cliffs and precipices, and present the most singular and fantastic forms; sometimes resembling towns and castellated fortresses."
+    },
+    {
+      "id": "bighorn-view",
+      "name": "The Bighorns in sight",
+      "date": "Aug. 17",
+      "placed": "Not placed: a hill about 250 miles from the Arikara village",
+      "chapter": "Chapter XXVI",
+      "passage": "Far off in the west they descried a range of lofty mountains printing the clear horizon, some of them evidently capped with snow."
+    },
+    {
+      "id": "powder",
+      "name": "Powder River",
+      "date": "Late August",
+      "lat": 44.6536,
+      "lon": -106.1311,
+      "placed": "Approximate: the Powder River, near today's Arvada",
+      "chapter": "Chapter XXVII",
+      "passage": "At length they emerged upon a stream of clear water, one of the forks of Powder River, and to their great joy beheld once more wide grassy meadows, stocked with herds of buffalo."
+    },
+    {
+      "id": "bighorn-base",
+      "name": "Under the Bighorns",
+      "date": "Aug. 30",
+      "lat": 44.15,
+      "lon": -106.8,
+      "placed": "Approximate: the east foot of the Bighorn Mountains",
+      "chapter": "Chapter XXVII",
+      "passage": "Here they encamped on the 30th of August, having come nearly four hundred miles since leaving the Arickara village."
+    },
+    {
+      "id": "wind-river",
+      "name": "Wind River",
+      "date": "Sept. 9",
+      "lat": 43.13,
+      "lon": -108.65,
+      "placed": "Approximate: where they struck the Wind River, west of today's Riverton",
+      "chapter": "Chapter XXIX",
+      "passage": "On the morning of the 9th of September, the travellers parted company with their Indian friends, and continued on their course to the west."
+    },
+    {
+      "id": "pilot-knobs",
+      "name": "The Pilot Knobs",
+      "date": "Mid-September",
+      "lat": 43.481,
+      "lon": -109.8769,
+      "placed": "Approximate: the height they crossed from the Wind River, probably Union Pass",
+      "chapter": "Chapter XXIX",
+      "passage": "Here one of the guides paused, and, after considering the vast landscape attentively, pointed to three mountain peaks glistening with snow, which rose, he said, above a fork of Columbia River."
+    },
+    {
+      "id": "spanish-river",
+      "name": "Spanish River",
+      "date": "Sept. 16 – 24",
+      "lat": 43.1,
+      "lon": -110.05,
+      "placed": "Approximate: the upper Green River, the Spanish River of the hunters",
+      "chapter": "Chapter XXIX",
+      "passage": "At length they came to the desired stream, the object of their search, the waters of which flowed to the west."
+    },
+    {
+      "id": "mad-river",
+      "name": "Mad River",
+      "date": "Late September",
+      "lat": 43.3223,
+      "lon": -110.7307,
+      "placed": "Approximate: where the Hoback meets the Snake, at Hoback Junction",
+      "chapter": "Chapter XXX",
+      "passage": "Here it was joined by a river of greater magnitude and swifter current, and their united waters swept off through the valley in one impetuous stream, which, from its rapidity and turbulence, had received the name of the Mad River."
+    },
+    {
+      "id": "fort-henry",
+      "name": "Henry's fort",
+      "date": "Oct. 8 – 19",
+      "lat": 43.9663,
+      "lon": -111.6822,
+      "placed": "Approximate: Andrew Henry's abandoned post on Henry's Fork, near St. Anthony",
+      "chapter": "Chapter XXXII",
+      "passage": "By the 18th of October, fifteen canoes were completed, and on the following day the party embarked with their effects;"
+    },
+    {
+      "id": "caldron-linn",
+      "name": "The Caldron Linn",
+      "date": "Oct. 28 – Nov. 9",
+      "lat": 42.4956,
+      "lon": -114.1319,
+      "placed": "Caldron Linn, on the Snake",
+      "chapter": "Chapter XXXIII",
+      "passage": "HUNT and his companions encamped upon the borders of the Caldron Linn, and held gloomy counsel as to their future course."
+    },
+    {
+      "id": "defile",
+      "name": "Into the mountains",
+      "date": "Nov. 27",
+      "lat": 44.45,
+      "lon": -117.15,
+      "placed": "Approximate: where the Snake enters its canyon below today's Farewell Bend",
+      "chapter": "Chapter XXXIV",
+      "passage": "On the 27th of November the river led them into the mountains through a rocky defile where there was scarcely room to pass."
+    },
+    {
+      "id": "canyon",
+      "name": "Turned back in the canyon",
+      "date": "Dec. 6",
+      "lat": 44.837,
+      "lon": -116.9007,
+      "placed": "Approximate: somewhere in the canyon, by today's Brownlee Dam",
+      "chapter": "Chapter XXXV",
+      "passage": "On the morning of the 6th of December, they left their dismal encampment, but had scarcely begun their march when, to their surprise, they beheld a party of white men coming up along the opposite bank of the river."
+    },
+    {
+      "id": "crossing",
+      "name": "Across the Snake",
+      "date": "Dec. 23 – 24",
+      "lat": 44.3066,
+      "lon": -117.2254,
+      "placed": "Approximate: the crossing, near today's Farewell Bend",
+      "chapter": "Chapter XXXVI",
+      "passage": "At an early hour of the morning, December 23d, they began to cross the river."
+    },
+    {
+      "id": "valley",
+      "name": "A fine level valley",
+      "date": "Dec. 28",
+      "lat": 44.85,
+      "lon": -117.85,
+      "placed": "Approximate: the valley of the Powder River of Oregon, by today's Baker City",
+      "chapter": "Chapter XXXVII",
+      "passage": "On the 28th, they came upon a small stream winding to the north, through a fine level valley; the mountains receding on each side."
+    },
+    {
+      "id": "blue-mountains",
+      "name": "Over the Blue Mountains",
+      "date": "Jan. 6, 1812",
+      "lat": 45.51,
+      "lon": -118.42,
+      "placed": "Approximate: the summit of the Blue Mountains",
+      "chapter": "Chapter XXXVII",
+      "passage": "On the 6th of January, however, they had crossed the dividing summit of the chain, and were evidently under the influence of a milder climate."
+    },
+    {
+      "id": "umatilla",
+      "name": "The Umatilla",
+      "date": "Jan. 8 – 20",
+      "lat": 45.6721,
+      "lon": -118.7886,
+      "placed": "Approximate: the camp on the Umatilla, near today's Pendleton",
+      "chapter": "Chapter XXXVII",
+      "passage": "The river on the banks of which they were encamped, emptied into the Columbia, was called by the natives the Eu-o-tal-la, or Umatilla, and abounded with beaver."
+    },
+    {
+      "id": "columbia",
+      "name": "The Columbia",
+      "date": "Jan. 21",
+      "lat": 45.92,
+      "lon": -119.34,
+      "placed": "Approximate: the Columbia, below the mouth of the Umatilla",
+      "chapter": "Chapter XXXVII",
+      "passage": "At length, on the following day, the wayworn travellers lifted up their eyes and beheld before them the long-sought waters of the Columbia."
+    },
+    {
+      "id": "wishram",
+      "name": "Wishram, at the Long Narrows",
+      "date": "Jan. 31",
+      "lat": 45.63,
+      "lon": -121.07,
+      "placed": "Approximate: the Wishram village above the Long Narrows, now under the Dalles Dam's lake",
+      "chapter": "Chapter XXXVII",
+      "passage": "Hunt arrived at the falls of the Columbia, and encamped at the village of the Wish-ram,"
+    },
+    {
+      "id": "astoria",
+      "name": "Astoria",
+      "date": "Feb. 15, 1812",
+      "lat": 46.1882,
+      "lon": -123.832,
+      "placed": "Approximate: Fort Astoria, in today's Astoria",
+      "chapter": "Chapter XXXVIII",
+      "passage": "on the afternoon of the 15th of February, swept round an intervening cape, and came in sight of the infant settlement of Astoria."
+    }
+  ],
+  "segments": [
+    {
+      "to": "black-hills",
+      "tier": "approximate",
+      "why": "West across the plains by the Grand River country to the Cheyenne camp, then on toward the Black Hills; the exact line isn't known.",
+      "via": [
+        [
+          45.6,
+          -102.0
+        ],
+        [
+          45.2,
+          -103.3
+        ]
+      ]
+    },
+    {
+      "to": "powder",
+      "tier": "approximate",
+      "why": "Through the broken country west of the Black Hills, hungry and thirsty, to the Powder River.",
+      "via": [
+        [
+          44.6,
+          -105.3
+        ]
+      ]
+    },
+    {
+      "to": "bighorn-base",
+      "tier": "approximate",
+      "why": "On toward the great mountain they'd seen since Aug. 17."
+    },
+    {
+      "to": "wind-river",
+      "tier": "approximate",
+      "why": "With the Crows' help over the Bighorns and across the basin to the Wind River.",
+      "via": [
+        [
+          44.0,
+          -107.4
+        ],
+        [
+          43.6,
+          -108.2
+        ]
+      ]
+    },
+    {
+      "to": "pilot-knobs",
+      "tier": "approximate",
+      "why": "Up the Wind River, then over the height where the guide showed them the Tetons.",
+      "via": [
+        [
+          43.3,
+          -109.0
+        ],
+        [
+          43.5336,
+          -109.631
+        ]
+      ]
+    },
+    {
+      "to": "spanish-river",
+      "tier": "approximate",
+      "why": "About forty miles south of west to the Green River."
+    },
+    {
+      "to": "mad-river",
+      "tier": "approximate",
+      "why": "Over a ridge to the Hoback and down its canyon to the Snake.",
+      "via": [
+        [
+          43.15,
+          -110.35
+        ],
+        [
+          43.28,
+          -110.55
+        ]
+      ]
+    },
+    {
+      "to": "fort-henry",
+      "tier": "reconstructed",
+      "why": "Over Teton Pass, by the Indian trail, and across the plains to Henry's fort.",
+      "via": [
+        [
+          43.48,
+          -110.8
+        ],
+        [
+          43.4975,
+          -110.9553
+        ],
+        [
+          43.6,
+          -111.15
+        ],
+        [
+          43.8,
+          -111.45
+        ]
+      ]
+    },
+    {
+      "to": "caldron-linn",
+      "tier": "approximate",
+      "why": "By canoe down Henry's Fork and the Snake, losing boats and a man, until the Caldron Linn stopped them.",
+      "via": [
+        [
+          43.8,
+          -111.85
+        ],
+        [
+          43.49,
+          -112.03
+        ],
+        [
+          43.18,
+          -112.35
+        ],
+        [
+          42.78,
+          -112.86
+        ],
+        [
+          42.62,
+          -113.67
+        ]
+      ]
+    },
+    {
+      "to": "defile",
+      "tier": "approximate",
+      "why": "On foot down the Snake, Hunt's party on the east side, through the desert.",
+      "via": [
+        [
+          42.93,
+          -115.3
+        ],
+        [
+          43.22,
+          -116.35
+        ],
+        [
+          43.65,
+          -116.9
+        ],
+        [
+          44.05,
+          -116.96
+        ]
+      ]
+    },
+    {
+      "to": "canyon",
+      "tier": "approximate",
+      "why": "Into the canyon until there was no way on."
+    },
+    {
+      "to": "crossing",
+      "tier": "approximate",
+      "why": "Back up the river, starving, to cross with Shoshone help.",
+      "via": [
+        [
+          44.45,
+          -117.15
+        ]
+      ]
+    },
+    {
+      "to": "valley",
+      "tier": "approximate",
+      "why": "West into the mountains with a guide, by the Burnt River country.",
+      "via": [
+        [
+          44.5,
+          -117.5
+        ]
+      ]
+    },
+    {
+      "to": "blue-mountains",
+      "tier": "approximate",
+      "why": "North through the Grande Ronde valley and west over the Blue Mountains, close to the later Oregon Trail.",
+      "via": [
+        [
+          45.3246,
+          -118.0879
+        ]
+      ]
+    },
+    {
+      "to": "umatilla",
+      "tier": "approximate",
+      "why": "Down to the great camp on the Umatilla."
+    },
+    {
+      "to": "columbia",
+      "tier": "approximate",
+      "why": "Down the Umatilla to the Columbia."
+    },
+    {
+      "to": "wishram",
+      "tier": "approximate",
+      "why": "Down the south bank of the Columbia.",
+      "via": [
+        [
+          45.7,
+          -120.2
+        ]
+      ]
+    },
+    {
+      "to": "astoria",
+      "tier": "approximate",
+      "why": "By canoe down the Columbia, with a portage at the Cascades.",
+      "via": [
+        [
+          45.64,
+          -121.95
+        ],
+        [
+          45.58,
+          -122.4
+        ],
+        [
+          46.1,
+          -122.9
+        ],
+        [
+          46.2,
+          -123.4
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Across the plains",
+      "from": "arikara",
+      "to": "bighorn-base"
+    },
+    {
+      "name": "Over the Rockies",
+      "from": "bighorn-base",
+      "to": "fort-henry"
+    },
+    {
+      "name": "Down the Snake",
+      "from": "fort-henry",
+      "to": "crossing"
+    },
+    {
+      "name": "To the Columbia and Astoria",
+      "from": "crossing",
+      "to": "astoria"
+    }
+  ],
+  "walk_today": {
+    "name": "Caldron Linn and the Snake River canyon rim",
+    "note": "A short walk at Caldron Linn, near Murtaugh, Idaho, where the river that wrecked Hunt's canoes still drops through a narrow slot of black rock; best in spring when the water runs high. The rapids are dangerous; stay back from the edge.",
+    "differs": "Milner Dam upstream takes much of the water for irrigation, so the Linn is tamer than the 'caldron' the Astorians saw.",
+    "points": [
+      {
+        "name": "Caldron Linn",
+        "lat": 42.4956,
+        "lon": -114.1319,
+        "stop": "caldron-linn"
+      },
+      {
+        "name": "Down the canyon rim",
+        "lat": 42.498,
+        "lon": -114.155
+      }
+    ]
+  },
+  "pro": true
+}

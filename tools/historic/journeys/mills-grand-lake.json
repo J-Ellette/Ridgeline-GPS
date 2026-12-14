@@ -1,0 +1,208 @@
+{
+  "id": "mills-grand-lake",
+  "title": "Enos Mills Crosses the Divide on Snowshoes",
+  "source": "mills-wild-life",
+  "travelled": "Two days one February, in his three winters as State Snow Observer, in the early 1900s (the book doesn't give the year)",
+  "year": 1905,
+  "method": "snowshoes, alone, unarmed, with raisins for food",
+  "categories": [
+    "ROCKIES"
+  ],
+  "summary": "Sent to measure the snow on the crest of the continent, Enos Mills set off alone on snowshoes from the east side of the range to cross to Grand Lake, twenty-five miles of trail without a house. Caught by a blizzard on the heights, he left the trail, walked out onto a snow-cornice and fell with it onto a ledge above a thousand-foot drop, slid into the woods, fled a bear's den, fell through the ice of a stream at two degrees above zero, and reached a Grand Lake hotel at eleven at night. The next day he came back by another way, spent a sleepless night in a roofless hunter's cabin, started a snow-slide on the climb and rode its tail, and walked south along the crest to pick up his first day's trail.",
+  "context": "The crossing is now in Rocky Mountain National Park, which Mills spent years campaigning for; it was created in 1915. The Ute and Arapaho crossed these passes long before the trails; Trail Ridge Road follows one of their routes.",
+  "stops": [
+    {
+      "id": "start",
+      "name": "Setting out",
+      "date": "February, day 1",
+      "lat": 40.3537,
+      "lon": -105.5972,
+      "placed": "Approximate: Mills doesn't say where he set out; the trail to Grand Lake started up from Moraine Park",
+      "chapter": "Colorado Snow Observer",
+      "passage": "One February morning I set off alone on snowshoes to cross the \"range,\" for the purpose of making some snow-measurements."
+    },
+    {
+      "id": "timber-line",
+      "name": "Timber-line, under Long's Peak",
+      "date": "Day 1",
+      "lat": 40.3165,
+      "lon": -105.67,
+      "placed": "Approximate: timber-line on the way up Flattop Mountain",
+      "chapter": "Colorado Snow Observer",
+      "passage": "Five hours were spent in gaining timber-line, which was only six miles from my starting-place, but four thousand feet above it."
+    },
+    {
+      "id": "roof",
+      "name": "On the roof of the continent",
+      "date": "Day 1",
+      "lat": 40.3089,
+      "lon": -105.6902,
+      "placed": "Approximate: the crest by Flattop Mountain, where the trail crossed",
+      "chapter": "Colorado Snow Observer",
+      "passage": "I was every moment in fear of slipping or being blown over a precipice, but there was no shelter; I was on the roof of the continent, twelve thousand five hundred feet above sea-level, and to stop in the bitter cold meant death."
+    },
+    {
+      "id": "cornice",
+      "name": "Over the snow-cornice",
+      "date": "Day 1",
+      "placed": "Not placed: he had left the trail and couldn't see",
+      "chapter": "Colorado Snow Observer",
+      "passage": "In the midst of these illusions I walked out on a snow-cornice that overhung a precipice!"
+    },
+    {
+      "id": "stream",
+      "name": "Through the ice",
+      "date": "Day 1",
+      "placed": "Not placed: a stream in a canyon on the west side",
+      "chapter": "Colorado Snow Observer",
+      "passage": "My pocket thermometer showed two degrees above zero."
+    },
+    {
+      "id": "grand-lake",
+      "name": "Grand Lake at eleven at night",
+      "date": "Day 1",
+      "lat": 40.2522,
+      "lon": -105.8231,
+      "placed": "Grand Lake",
+      "chapter": "Colorado Snow Observer",
+      "passage": "I met with too much resistance in the thickets and too little on the slippery places, so that when, at eleven o'clock that night, I entered a Grand Lake Hotel, my appearance was not prepossessing."
+    },
+    {
+      "id": "cabin",
+      "name": "A hunter's cabin with no door",
+      "date": "Day 2",
+      "placed": "Not placed: on a longer way back that he doesn't name",
+      "chapter": "Colorado Snow Observer",
+      "passage": "The cabin had no door, and I could see the stars through the roof."
+    },
+    {
+      "id": "slide",
+      "name": "Riding a snow-slide",
+      "date": "Day 3",
+      "placed": "Not placed: the icy slope below the crest, north of his first day's trail",
+      "chapter": "Colorado Snow Observer",
+      "passage": "As I stopped, I was startled by sounds like the creaking of wheels on a cold, snowy street. The snow beneath me was slipping! I had started a snow-slide."
+    },
+    {
+      "id": "polar",
+      "name": "The margin of the polar world",
+      "date": "Day 3",
+      "placed": "Not placed: on the crest, walking south",
+      "chapter": "Colorado Snow Observer",
+      "passage": "I was twelve thousand five hundred feet above sea-level when the clouds broke up, and from this great height I looked down upon what seemed to be the margin of the polar world."
+    },
+    {
+      "id": "home",
+      "name": "Coasting home",
+      "date": "Day 3",
+      "lat": 40.3537,
+      "lon": -105.5972,
+      "placed": "Approximate: back where he set out",
+      "chapter": "Colorado Snow Observer",
+      "passage": "After five hours on these silent but imposing heights I struck my first day's trail, and began a wild and merry coast down among the rocks and trees to my starting-place."
+    }
+  ],
+  "segments": [
+    {
+      "to": "timber-line",
+      "tier": "approximate",
+      "why": "Up the trail through soft snow; the Flattop trail was the way across then.",
+      "via": [
+        [
+          40.34,
+          -105.62
+        ],
+        [
+          40.3131,
+          -105.6456
+        ]
+      ]
+    },
+    {
+      "to": "roof",
+      "tier": "approximate",
+      "why": "Up onto the heights in the storm."
+    },
+    {
+      "to": "grand-lake",
+      "tier": "approximate",
+      "why": "Off the trail down a gorge, past the bear's den, along a frozen stream and over the ridges in the dark; the North Inlet valley is the likely way.",
+      "via": [
+        [
+          40.295,
+          -105.73
+        ],
+        [
+          40.275,
+          -105.77
+        ],
+        [
+          40.2566,
+          -105.8147
+        ]
+      ]
+    },
+    {
+      "to": "home",
+      "tier": "approximate",
+      "why": "Back by a longer way he doesn't name, north through the forest and up the range, then south along the crest to his first day's trail and down it.",
+      "via": [
+        [
+          40.297,
+          -105.8128
+        ],
+        [
+          40.33,
+          -105.75
+        ],
+        [
+          40.3089,
+          -105.6902
+        ],
+        [
+          40.3165,
+          -105.67
+        ],
+        [
+          40.3131,
+          -105.6456
+        ],
+        [
+          40.34,
+          -105.62
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Over the range in a blizzard",
+      "from": "start",
+      "to": "grand-lake"
+    },
+    {
+      "name": "Back by another way",
+      "from": "grand-lake",
+      "to": "home"
+    }
+  ],
+  "walk_today": {
+    "name": "Flattop Mountain from Bear Lake",
+    "note": "About 4.4 miles and 2,800 feet up from Bear Lake to the broad top of Flattop Mountain on the Continental Divide, the way Mills went up onto the 'roof of the continent.' In winter it's a snowshoe and ski route with real avalanche danger, the danger Mills met; go in summer unless you know the snow.",
+    "differs": "The trail now starts at Bear Lake, reached by a park road; Mills climbed six miles from the valley.",
+    "points": [
+      {
+        "name": "Bear Lake",
+        "lat": 40.3131,
+        "lon": -105.6456
+      },
+      {
+        "name": "Flattop Mountain",
+        "lat": 40.3089,
+        "lon": -105.6902,
+        "stop": "roof"
+      }
+    ]
+  },
+  "pro": true
+}

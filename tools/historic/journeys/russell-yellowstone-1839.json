@@ -1,0 +1,514 @@
+{
+  "id": "russell-yellowstone-1839",
+  "title": "Osborne Russell's Yellowstone Hunt, 1839",
+  "source": "russell-journal",
+  "travelled": "June 26 – Sept. 5, 1839",
+  "year": 1839,
+  "method": "horseback, then on foot, wounded",
+  "categories": [
+    "ROCKIES"
+  ],
+  "summary": "Osborne Russell, a Maine-born trapper in his sixth year in the mountains, set out from Fort Hall with three companions to trap the Yellowstone country. They rode through Jackson's Hole, spent the Fourth of July at Jackson's Lake, went up the Lewis Fork past Lewis and Shoshone lakes to a basin of geysers, saw the Firehole's white cones and a boiling lake of three colors (Grand Prismatic Spring), and trapped Yellowstone Lake, the 'Secluded Valley' and the Gardner. Back at the lake on August 28, Blackfeet surprised the camp; Russell was shot with two arrows, lost everything but his rifle, and limped with two others round the lake, over the Tetons and down the Snake to Fort Hall, 'naked, hungry, wounded, sleepy and fatigued.'",
+  "context": "Russell's journal is one of the best first-hand records of the fur trade's last years, and one of the earliest descriptions of Yellowstone's geysers, 33 years before the park. The country was the hunting ground of the Shoshone, the Crow, the Bannock and the Blackfeet; the Sheepeater Shoshone lived in it year-round. Fort Hall, built by Nathaniel Wyeth in 1834, was then a Hudson's Bay post; the Fort Hall Reservation of the Shoshone-Bannock Tribes now surrounds its site.",
+  "stops": [
+    {
+      "id": "fort-hall",
+      "name": "Fort Hall",
+      "date": "June 26, 1839",
+      "lat": 43.04,
+      "lon": -112.63,
+      "placed": "Approximate: the old fort's site on the Snake River bottoms",
+      "chapter": "Chapter XXV",
+      "passage": "We stopped at the fort until the 26th of June, then made up a party of four for the purpose of trapping in the Yellowstone and Wind mountains,"
+    },
+    {
+      "id": "salt-river",
+      "name": "Salt River valley and Gray's River",
+      "date": "June 28 – 30",
+      "lat": 42.7253,
+      "lon": -110.9334,
+      "placed": "Approximate: the Salt River valley, now Star Valley",
+      "chapter": "Chapter XXV",
+      "passage": "We crossed the valley northeast, then left it, ascending Gray's river in an easterly direction about four miles, into a narrow, rugged pass, encamped and killed a sheep."
+    },
+    {
+      "id": "jackson-lake",
+      "name": "The Fourth at Jackson's Lake",
+      "date": "July 3 – 5",
+      "lat": 43.8633,
+      "lon": -110.5937,
+      "placed": "Approximate: the lake's outlet, where the dam is now",
+      "chapter": "Chapter XXV",
+      "passage": "I caught about 20 very fine silver trout which, together with fat mutton, buffalo beef and coffee, and the manner in which it was ground up, constituted a dinner that ought to be considered independent even by Britons."
+    },
+    {
+      "id": "forks",
+      "name": "Two equal forks",
+      "date": "July 8",
+      "lat": 44.13,
+      "lon": -110.67,
+      "placed": "Approximate: where the Lewis River meets the Snake",
+      "chapter": "Chapter XXV",
+      "passage": "On the day following we traveled about five miles, when we came to the junction of two equal forks."
+    },
+    {
+      "id": "lewis-lake",
+      "name": "A lake fifteen miles round",
+      "date": "July 8",
+      "lat": 44.3001,
+      "lon": -110.631,
+      "placed": "Lewis Lake",
+      "chapter": "Chapter XXV",
+      "passage": "At night we encamped at a lake about 15 miles in circumference, which formed the stream we had ascended."
+    },
+    {
+      "id": "shoshone-basin",
+      "name": "Fifty boiling springs",
+      "date": "July 10",
+      "lat": 44.3543,
+      "lon": -110.7987,
+      "placed": "Shoshone Geyser Basin, at the northwest end of Shoshone Lake",
+      "chapter": "Chapter XXV",
+      "passage": "The next day we traveled along the border of the lake till we came to the northwest extremity, where we found about 50 springs of boiling hot water."
+    },
+    {
+      "id": "hour-spring",
+      "name": "The Hour Spring",
+      "date": "July 10",
+      "placed": "Not placed separately: a geyser in the same basin",
+      "chapter": "Chapter XXV",
+      "passage": "After surveying these natural wonders for some time my comrade conducted me to what he called the \"Hour Spring.\""
+    },
+    {
+      "id": "firehole",
+      "name": "White cones among the pines",
+      "date": "July 10 – 14",
+      "lat": 44.4623,
+      "lon": -110.8374,
+      "placed": "Approximate: the Upper Geyser Basin on the Firehole, which he took for a branch of the Jefferson",
+      "chapter": "Chapter XXV",
+      "passage": "At this place there was also a large number of hot springs, some of which had formed cones of limestone 20 feet high of a snowy whiteness, which make a splendid appearance standing among the evergreen pines."
+    },
+    {
+      "id": "prismatic",
+      "name": "A boiling lake of three colors",
+      "date": "July 15",
+      "lat": 44.5251,
+      "lon": -110.8382,
+      "placed": "Grand Prismatic Spring, which his description fits",
+      "chapter": "Chapter XXV",
+      "passage": "At length we came to a boiling lake about 300 feet in diameter, forming nearly a complete circle as we approached on the south side."
+    },
+    {
+      "id": "lake-outlet",
+      "name": "Yellowstone Lake",
+      "date": "July 18 – 28",
+      "lat": 44.565,
+      "lon": -110.378,
+      "placed": "Approximate: the outlet of the lake, at today's Fishing Bridge",
+      "chapter": "Chapter XXV",
+      "passage": "we came into a large plain on the Yellowstone river, about eight miles below the lake, and followed up the Yellowstone to the outlet of the lake and encamped and set our traps for beaver."
+    },
+    {
+      "id": "secluded",
+      "name": "The Secluded Valley",
+      "date": "July 29",
+      "lat": 44.859,
+      "lon": -110.188,
+      "placed": "Approximate: the Lamar Valley, his 'Secluded Valley'",
+      "chapter": "Chapter XXV",
+      "passage": "We stopped here trapping until the 28th and from thence we traveled to the \"Secluded Valley,\" where we staid one day."
+    },
+    {
+      "id": "clarks-fork",
+      "name": "The head of Clark's Fork",
+      "date": "To Aug. 4",
+      "placed": "Not placed: the small branches at the head of the Clarks Fork",
+      "chapter": "Chapter XXV",
+      "passage": "From there we traveled east to the head of Clark's Fork, where we stopped and hunted the small branches until the 4th of August, and then returned to the valley."
+    },
+    {
+      "id": "blackfeet-sign",
+      "name": "Sign of a Blackfoot village",
+      "date": "Aug. 19",
+      "placed": "Not placed: a stream running into the Yellowstone plains",
+      "chapter": "Chapter XXV",
+      "passage": "They told me they had seen where a village of 300 or 400 lodges of Blackfeet had left the Yellowstone in a northwesterly direction but three or four days previous."
+    },
+    {
+      "id": "gardner",
+      "name": "The mouth of Gardner's Fork",
+      "date": "Aug. 23 – 24",
+      "lat": 45.0351,
+      "lon": -110.7127,
+      "placed": "Approximate: the Gardner's mouth, at today's Gardiner",
+      "chapter": "Chapter XXV",
+      "passage": "The next day we crossed the Yellowstone river and traveled up the river on the west side to the mouth of Gardner's Fork, where we staid the next day."
+    },
+    {
+      "id": "gardners-hole",
+      "name": "Gardner's Hole",
+      "date": "Aug. 25",
+      "lat": 44.92,
+      "lon": -110.73,
+      "placed": "Approximate: Gardner's Hole, by Swan Lake Flat",
+      "chapter": "Chapter XXV",
+      "passage": "We traveled to \"Gardner's Hole,\" then altered our course southeast, crossing the eastern point of the valley, and encamped on a small branch among the pines."
+    },
+    {
+      "id": "attack",
+      "name": "The Blackfeet",
+      "date": "Aug. 28",
+      "lat": 44.56,
+      "lon": -110.33,
+      "placed": "Approximate: a stream into the lake near the outlet on the northeast side, probably Pelican Creek",
+      "chapter": "Chapter XXVI",
+      "passage": "Presently I cast my eyes toward the horses which were feeding in the valley, and discovered the heads of some Indians who were gliding round under the bench within 30 steps of me."
+    },
+    {
+      "id": "west-thumb",
+      "name": "Hot springs by the lake",
+      "date": "Aug. 30",
+      "lat": 44.417,
+      "lon": -110.572,
+      "placed": "Approximate: the hot springs on the lake's west side, at West Thumb",
+      "chapter": "Chapter XXVI",
+      "passage": "At 12 o'clock it began to rain, but we still kept on until the sun was two hours high in the evening, when the weather clearing away, we encamped at some hot springs and killed a couple of geese."
+    },
+    {
+      "id": "heart-lake",
+      "name": "A deerskin mantle",
+      "date": "Aug. 30 – 31",
+      "lat": 44.2676,
+      "lon": -110.4873,
+      "placed": "Approximate: Heart Lake, the head of the right branch, where there are hot springs",
+      "chapter": "Chapter XXVI",
+      "passage": "This night I slept more than four hours, which was more than I had slept at any one time since I was wounded, and arose the next morning much refreshed."
+    },
+    {
+      "id": "forks-again",
+      "name": "Back at the forks",
+      "date": "Aug. 31",
+      "lat": 44.13,
+      "lon": -110.67,
+      "placed": "Approximate: the forks of July 8",
+      "chapter": "Chapter XXVI",
+      "passage": "We had passed up the left hand fork on the 9th of July on horseback, in good health and spirits, and down on the right bank on the 31st of August on foot, with weary limbs and sorrowful countenances."
+    },
+    {
+      "id": "teton",
+      "name": "Over the Teton mountain",
+      "date": "Sept. 1",
+      "lat": 43.9881,
+      "lon": -110.9435,
+      "placed": "Approximate: the range north of the Tetons, perhaps by Conant Pass",
+      "chapter": "Chapter XXVI",
+      "passage": "We then had the Teton mountain to cross, which looked like a laborious undertaking, as it was steep and the top covered with snow."
+    },
+    {
+      "id": "henrys-fork",
+      "name": "The forks of Henry's Fork",
+      "date": "Sept. 2",
+      "lat": 43.93,
+      "lon": -111.7,
+      "placed": "Approximate: the forks of Henry's Fork, near today's St. Anthony",
+      "chapter": "Chapter XXVI",
+      "passage": "we were descending the mountain through the pines at daylight and the next night reached the forks of Henry's Fork of Snake river."
+    },
+    {
+      "id": "home",
+      "name": "Back at Fort Hall",
+      "date": "Sept. 5",
+      "lat": 43.04,
+      "lon": -112.63,
+      "placed": "Approximate: the old fort's site",
+      "chapter": "Chapter XXVI",
+      "passage": "where we arrived about sun an hour high, being naked, hungry, wounded, sleepy and fatigued."
+    }
+  ],
+  "segments": [
+    {
+      "to": "salt-river",
+      "tier": "approximate",
+      "why": "East from the fort to the Salt River valley.",
+      "via": [
+        [
+          43.0,
+          -112.0
+        ],
+        [
+          42.85,
+          -111.3
+        ]
+      ]
+    },
+    {
+      "to": "jackson-lake",
+      "tier": "approximate",
+      "why": "Up Gray's River through the pass, into the south end of Jackson's Hole and north through the valley.",
+      "via": [
+        [
+          43.05,
+          -110.9
+        ],
+        [
+          43.4,
+          -110.74
+        ],
+        [
+          43.65,
+          -110.69
+        ]
+      ]
+    },
+    {
+      "to": "forks",
+      "tier": "approximate",
+      "why": "Up the east side of the lake to the inlet, then up the Lewis Fork (the Snake).",
+      "via": [
+        [
+          44.06,
+          -110.69
+        ]
+      ]
+    },
+    {
+      "to": "lewis-lake",
+      "tier": "reconstructed",
+      "why": "Up the left-hand fork, the Lewis River, through fallen timber to the lake that forms it.",
+      "via": [
+        [
+          44.2,
+          -110.66
+        ]
+      ]
+    },
+    {
+      "to": "shoshone-basin",
+      "tier": "approximate",
+      "why": "Round Lewis Lake to the inlet, up to Shoshone Lake and along it to the northwest end.",
+      "via": [
+        [
+          44.34,
+          -110.66
+        ],
+        [
+          44.38,
+          -110.73
+        ]
+      ]
+    },
+    {
+      "to": "firehole",
+      "tier": "approximate",
+      "why": "North over rising ground, then down a steep mountain to the Firehole.",
+      "via": [
+        [
+          44.4,
+          -110.81
+        ]
+      ]
+    },
+    {
+      "to": "prismatic",
+      "tier": "approximate",
+      "why": "Down the Firehole about twelve miles past more springs."
+    },
+    {
+      "to": "lake-outlet",
+      "tier": "approximate",
+      "why": "East up a fork, likely Nez Perce Creek, over a low spur into Hayden Valley and up the Yellowstone to the lake.",
+      "via": [
+        [
+          44.55,
+          -110.73
+        ],
+        [
+          44.62,
+          -110.53
+        ],
+        [
+          44.64,
+          -110.46
+        ]
+      ]
+    },
+    {
+      "to": "secluded",
+      "tier": "approximate",
+      "why": "To the Secluded Valley.",
+      "via": [
+        [
+          44.7,
+          -110.3
+        ]
+      ]
+    },
+    {
+      "to": "gardner",
+      "tier": "approximate",
+      "why": "To the head of the Clarks Fork and back, then northwest over the mountains to streams of the Yellowstone plains, and up the river to the Gardner.",
+      "via": [
+        [
+          44.95,
+          -110.0
+        ],
+        [
+          45.15,
+          -110.4
+        ],
+        [
+          45.25,
+          -110.65
+        ]
+      ]
+    },
+    {
+      "to": "gardners-hole",
+      "tier": "approximate",
+      "why": "Up the Gardner to Gardner's Hole."
+    },
+    {
+      "to": "attack",
+      "tier": "approximate",
+      "why": "Southeast through the pines to Hayden Valley and the lake.",
+      "via": [
+        [
+          44.77,
+          -110.55
+        ],
+        [
+          44.64,
+          -110.46
+        ],
+        [
+          44.565,
+          -110.378
+        ]
+      ]
+    },
+    {
+      "to": "west-thumb",
+      "tier": "approximate",
+      "why": "Hobbling round the lake shore to the west side.",
+      "via": [
+        [
+          44.53,
+          -110.43
+        ],
+        [
+          44.5,
+          -110.5
+        ]
+      ]
+    },
+    {
+      "to": "heart-lake",
+      "tier": "approximate",
+      "why": "Eight miles southwest over a low ridge in snow and rain, as he gives it; Heart Lake lies south.",
+      "via": [
+        [
+          44.34,
+          -110.53
+        ]
+      ]
+    },
+    {
+      "to": "forks-again",
+      "tier": "approximate",
+      "why": "Along the lake's south shore, due south to the Snake and down it to the forks.",
+      "via": [
+        [
+          44.2,
+          -110.55
+        ],
+        [
+          44.15,
+          -110.64
+        ]
+      ]
+    },
+    {
+      "to": "teton",
+      "tier": "approximate",
+      "why": "Down near the west side of Jackson's Lake, then west up a branch to the crest.",
+      "via": [
+        [
+          44.05,
+          -110.76
+        ]
+      ]
+    },
+    {
+      "to": "henrys-fork",
+      "tier": "approximate",
+      "why": "Down through the pines to the plains and the forks of Henry's Fork.",
+      "via": [
+        [
+          44.0,
+          -111.2
+        ]
+      ]
+    },
+    {
+      "to": "home",
+      "tier": "approximate",
+      "why": "To the fork of the Snake, fording it, then sixty-five miles in two days without food down the Snake to the fort.",
+      "via": [
+        [
+          43.8,
+          -111.92
+        ],
+        [
+          43.49,
+          -112.03
+        ],
+        [
+          43.2,
+          -112.35
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "To Jackson's Lake",
+      "from": "fort-hall",
+      "to": "jackson-lake"
+    },
+    {
+      "name": "The geyser country",
+      "from": "jackson-lake",
+      "to": "prismatic"
+    },
+    {
+      "name": "Trapping the Yellowstone",
+      "from": "prismatic",
+      "to": "gardners-hole"
+    },
+    {
+      "name": "Wounded, back to Fort Hall",
+      "from": "attack",
+      "to": "home"
+    }
+  ],
+  "walk_today": {
+    "name": "Shoshone Lake to the Shoshone Geyser Basin",
+    "note": "About 8.5 miles one way from the DeLacy Creek trailhead down to Shoshone Lake and along its north shore to the Shoshone Geyser Basin, the backcountry basin where Russell saw his fifty boiling springs and the 'Hour Spring.' Keep to the trail in the basin: the crust is thin and the water scalding. Overnight trips need a park backcountry permit.",
+    "differs": "Russell came along the lake from Lewis Lake on horseback; the trail from the north is the usual way now.",
+    "points": [
+      {
+        "name": "DeLacy Creek trailhead",
+        "lat": 44.4468,
+        "lon": -110.7016
+      },
+      {
+        "name": "Shoshone Geyser Basin",
+        "lat": 44.3543,
+        "lon": -110.7987,
+        "stop": "shoshone-basin"
+      }
+    ]
+  },
+  "pro": true
+}

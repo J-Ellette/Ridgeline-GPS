@@ -208,5 +208,45 @@
     "url": "https://www.gutenberg.org/ebooks/27285",
     "text_url": "https://www.gutenberg.org/cache/epub/27285/pg27285.txt",
     "ocr": false
+  },
+  "mills-wild-life": {
+    "book": "Wild Life on the Rockies",
+    "author": "Enos A. Mills",
+    "published": 1909,
+    "edition": "Houghton Mifflin Company, Boston and New York, 1909",
+    "public_domain": "Published in the US in 1909, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/28562",
+    "text_url": "https://www.gutenberg.org/cache/epub/28562/pg28562.txt",
+    "ocr": false
+  },
+  "irving-astoria": {
+    "book": "Astoria; or, Anecdotes of an Enterprise Beyond the Rocky Mountains",
+    "author": "Washington Irving",
+    "published": 1836,
+    "edition": "first published by Carey, Lea, & Blanchard, Philadelphia, 1836; Gutenberg doesn't name the printing it used",
+    "public_domain": "First published in the US in 1836; Irving died in 1859, so every printing of his text is public domain.",
+    "url": "https://www.gutenberg.org/ebooks/1371",
+    "text_url": "https://www.gutenberg.org/cache/epub/1371/pg1371.txt",
+    "ocr": false
+  },
+  "russell-journal": {
+    "book": "Journal of a Trapper; or, Nine Years in the Rocky Mountains, 1834-1843",
+    "author": "Osborne Russell",
+    "published": 1914,
+    "edition": "Syms-York Company, Boise, Idaho, 1914, from the original manuscript; the Internet Archive's scan of the Brigham Young University copy",
+    "public_domain": "Published in the US in 1914, before 1931.",
+    "url": "https://archive.org/details/journaloftrapper1914russ",
+    "text_url": "https://archive.org/download/journaloftrapper1914russ/journaloftrapper1914russ_djvu.txt",
+    "ocr": true
+  },
+  "burroughs-roosevelt": {
+    "book": "Camping & Tramping with Roosevelt",
+    "author": "John Burroughs",
+    "published": 1907,
+    "edition": "Houghton, Mifflin and Company, Boston and New York, 1907",
+    "public_domain": "Published in the US in 1907, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/33053",
+    "text_url": "https://www.gutenberg.org/cache/epub/33053/pg33053.txt",
+    "ocr": false
   }
 }
