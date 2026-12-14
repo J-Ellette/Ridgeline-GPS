@@ -1,0 +1,236 @@
+{
+  "id": "stevenson-silverado",
+  "title": "The Silverado Squatters on Mount Saint Helena",
+  "source": "stevenson-silverado",
+  "travelled": "Late May to July 1880",
+  "year": 1880,
+  "method": "rail and stage, then on foot about the mountain",
+  "categories": [
+    "CALIFORNIA"
+  ],
+  "summary": "Newly married and ill, Robert Louis Stevenson came with his wife Fanny and her son Lloyd by ferry and rail up the Napa Valley to Calistoga, looked at the Petrified Forest and Schram's vineyard, and was sent up the mountain to Silverado, a dead silver-mining town. They squatted for the summer in the mine's ruined bunkhouse on a platform above the dump, fetched their mail from the Toll House where the Lakeport stage stopped, watched the sea fog fill the valleys below like an ocean, and went down to Calistoga when they fell sick, then back up again.",
+  "context": "Mount Saint Helena was Kanamota to the Wappo, Pomo and Lake Miwok peoples whose lands met on it; it was named by Russian explorers in 1841. The mine had boomed for barely two years. The book is a place story: Stevenson describes the mountain and its people over a summer, not a route.",
+  "stops": [
+    {
+      "id": "vallejo",
+      "name": "The Vallejo ferry",
+      "date": "May 1880",
+      "lat": 38.1041,
+      "lon": -122.2566,
+      "placed": "Vallejo",
+      "chapter": "The Silverado Squatters (opening)",
+      "passage": "In all the contractions and expansions of that inland sea, the Bay of San Francisco, there can be few drearier scenes than the Vallejo Ferry."
+    },
+    {
+      "id": "calistoga",
+      "name": "Calistoga",
+      "date": "May 1880",
+      "lat": 38.5788,
+      "lon": -122.5797,
+      "placed": "Calistoga",
+      "chapter": "The Silverado Squatters (opening)",
+      "passage": "There, at Calistoga, the railroad ceases, and the traveller who intends faring farther, to the Geysers or to the springs in Lake County, must cross the spurs of the mountain by stage."
+    },
+    {
+      "id": "petrified",
+      "name": "The Petrified Forest",
+      "date": "May 1880",
+      "lat": 38.5558,
+      "lon": -122.639,
+      "placed": "The Petrified Forest, west of Calistoga",
+      "chapter": "In the Valley: The Petrified Forest",
+      "passage": "A little farther, and we struck to the left up a mountain road, and for two hours threaded one valley after another, green, tangled, full of noble timber, giving us every now and again a sight of Mount Saint Helena and the blue hilly distance,"
+    },
+    {
+      "id": "schram",
+      "name": "Schram's vineyard",
+      "date": "May 1880",
+      "lat": 38.5496,
+      "lon": -122.5386,
+      "placed": "Schramsberg, on the slope south of the valley",
+      "chapter": "In the Valley: Napa Wine",
+      "passage": "Schram, who has been to Europe and apparently all about the States for pleasure, entertained Fanny in the verandah, while I was tasting wines in the cellar."
+    },
+    {
+      "id": "toll-house",
+      "name": "The Toll House",
+      "date": "June 1880",
+      "lat": 38.653,
+      "lon": -122.5995,
+      "placed": "Approximate: the Toll House at the top of the stage road, now Highway 29's summit",
+      "chapter": "With the Children of Israel: First Impressions of Silverado",
+      "passage": "We came up the one side, were caught upon the summit by the whole weight of the wind as it poured over into Napa Valley, and a minute after had drawn up in shelter, but all buffetted and breathless, at the Toll House door."
+    },
+    {
+      "id": "silverado",
+      "name": "Silverado",
+      "date": "June 1880",
+      "lat": 38.6565,
+      "lon": -122.6045,
+      "placed": "Approximate: the Silverado mine, in Robert Louis Stevenson State Park",
+      "chapter": "With the Children of Israel: First Impressions of Silverado",
+      "passage": "A canyon, woody below, red, rocky, and naked overhead, was here walled across by a dump of rolling stones, dangerously steep, and from twenty to thirty feet in height."
+    },
+    {
+      "id": "bunks",
+      "name": "Eighteen bunks",
+      "date": "June 1880",
+      "placed": "Not placed separately: the bunkhouse on the mine's platform",
+      "chapter": "The Act of Squatting",
+      "passage": "There were the eighteen bunks in a double tier, nine on either hand, where from eighteen to thirty-six miners had once snored together all night long,"
+    },
+    {
+      "id": "fogs",
+      "name": "The sea fogs",
+      "date": "Summer 1880",
+      "placed": "Not placed: the view from the canyon over the valleys below",
+      "chapter": "The Sea Fogs",
+      "passage": "The colour of that fog ocean was a thing never to be forgotten."
+    },
+    {
+      "id": "starry-drive",
+      "name": "A starry drive down to Calistoga",
+      "date": "Summer 1880",
+      "lat": 38.5788,
+      "lon": -122.5797,
+      "placed": "Calistoga, where they went when they fell sick",
+      "chapter": "A Starry Drive",
+      "passage": "our lone position on Mount Saint Helena was no longer tenable, and we had to hurry back to Calistoga and a cottage on the green."
+    },
+    {
+      "id": "back-up",
+      "name": "Back to the canyon",
+      "date": "July 1880",
+      "lat": 38.6565,
+      "lon": -122.6045,
+      "placed": "Approximate: the Silverado mine",
+      "chapter": "Toils and Pleasures",
+      "passage": "Miles and miles away upon the opposite hill-tops, if there were any hunter belated or any traveller who had lost his way, he must have stood, and watched and wondered,"
+    }
+  ],
+  "segments": [
+    {
+      "to": "calistoga",
+      "tier": "approximate",
+      "why": "By the ferry and the Napa Valley railroad to its end at Calistoga.",
+      "via": [
+        [
+          38.297,
+          -122.286
+        ],
+        [
+          38.505,
+          -122.47
+        ]
+      ]
+    },
+    {
+      "to": "petrified",
+      "tier": "approximate",
+      "why": "West over the hills by buggy."
+    },
+    {
+      "to": "schram",
+      "tier": "approximate",
+      "why": "Back down the valley to the vineyard.",
+      "via": [
+        [
+          38.5788,
+          -122.5797
+        ]
+      ]
+    },
+    {
+      "to": "toll-house",
+      "tier": "reconstructed",
+      "why": "Up the stage road over the mountain's spurs; Highway 29 follows it.",
+      "via": [
+        [
+          38.5788,
+          -122.5797
+        ],
+        [
+          38.61,
+          -122.59
+        ]
+      ]
+    },
+    {
+      "to": "silverado",
+      "tier": "approximate",
+      "why": "On foot up the trail from the road to the mine."
+    },
+    {
+      "to": "starry-drive",
+      "tier": "approximate",
+      "why": "Down the mountain by night.",
+      "via": [
+        [
+          38.653,
+          -122.5995
+        ],
+        [
+          38.61,
+          -122.59
+        ]
+      ]
+    },
+    {
+      "to": "back-up",
+      "tier": "approximate",
+      "why": "Back up to the mine.",
+      "via": [
+        [
+          38.61,
+          -122.59
+        ],
+        [
+          38.653,
+          -122.5995
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "In the valley",
+      "from": "vallejo",
+      "to": "schram"
+    },
+    {
+      "name": "Up the mountain",
+      "from": "schram",
+      "to": "silverado"
+    },
+    {
+      "name": "The summer at Silverado",
+      "from": "silverado",
+      "to": "back-up"
+    }
+  ],
+  "walk_today": {
+    "name": "Stevenson Memorial Trail to Mount Saint Helena",
+    "note": "From the trailhead at the top of Highway 29, near the old Toll House, about a mile up through the woods to the site of the Silverado bunkhouse, marked by a stone monument with an open book, and on by the fire road to the summit, about 5 miles in all, with a view to the Sierra and the Golden Gate on a clear day.",
+    "differs": "The bunkhouse and the mine buildings are gone; only the monument and the old dump remain.",
+    "points": [
+      {
+        "name": "Trailhead on Highway 29",
+        "lat": 38.653,
+        "lon": -122.5995,
+        "stop": "toll-house"
+      },
+      {
+        "name": "Silverado monument",
+        "lat": 38.6565,
+        "lon": -122.6045,
+        "stop": "silverado"
+      },
+      {
+        "name": "Mount Saint Helena",
+        "lat": 38.6694,
+        "lon": -122.6333
+      }
+    ]
+  },
+  "pro": true
+}

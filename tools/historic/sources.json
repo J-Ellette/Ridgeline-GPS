@@ -248,5 +248,25 @@
     "url": "https://www.gutenberg.org/ebooks/33053",
     "text_url": "https://www.gutenberg.org/cache/epub/33053/pg33053.txt",
     "ocr": false
+  },
+  "whitney-yosemite-guide": {
+    "book": "The Yosemite Guide-Book",
+    "author": "J. D. Whitney (Geological Survey of California)",
+    "published": 1869,
+    "edition": "published by authority of the Legislature; University Press: Welch, Bigelow, & Co., Cambridge, 1869; the Internet Archive's scan of the University of Toronto copy",
+    "public_domain": "Published in the US in 1869, before 1931.",
+    "url": "https://archive.org/details/yosemiteguideboo00whituoft",
+    "text_url": "https://archive.org/download/yosemiteguideboo00whituoft/yosemiteguideboo00whituoft_djvu.txt",
+    "ocr": true
+  },
+  "stevenson-silverado": {
+    "book": "The Silverado Squatters",
+    "author": "Robert Louis Stevenson",
+    "published": 1883,
+    "edition": "first published by Chatto & Windus, London, 1883, and Roberts Brothers, Boston, 1884; Gutenberg's text is the 1906 Chatto & Windus edition",
+    "public_domain": "Published in 1883; the 1906 edition used is also before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/516",
+    "text_url": "https://www.gutenberg.org/cache/epub/516/pg516.txt",
+    "ocr": false
   }
 }

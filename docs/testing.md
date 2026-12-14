@@ -564,6 +564,14 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Russell's passages read cleanly though they come from an OCR scan (no stray page headers or broken words).
 - [ ] ✈ "Walk it today" for Roosevelt in Yellowstone makes a route from Roosevelt Lodge toward Tower Fall.
 
+### H04: California and Sierra Nevada
+
+- [ ] Under California, 4 new Pro journeys: Clarence King's First "Mount Whitney", Clarence King Climbs the True Mount Whitney, The Mariposa Trail to Yosemite (1869), The Silverado Squatters on Mount Saint Helena.
+- [ ] King's 1871 journey ends on Mount Langley, and its summary says so; the 1873 journey ends on Mount Whitney with its walk-it-today route from Guitar Lake.
+- [ ] The Mariposa trail runs from Mariposa by Wawona (Clark's) out to the Mariposa Grove and back, then north to Old Inspiration Point and down into the Valley; its three sections can be picked.
+- [ ] Silverado opens as a place story; the bunkhouse and the sea fogs are listed without points.
+- [ ] Whitney's guide passages read cleanly though they come from an OCR scan.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

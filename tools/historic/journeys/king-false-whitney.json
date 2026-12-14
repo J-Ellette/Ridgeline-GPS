@@ -1,0 +1,184 @@
+{
+  "id": "king-false-whitney",
+  "title": "Clarence King's First 'Mount Whitney'",
+  "source": "king-sierra",
+  "travelled": "Summer 1871",
+  "year": 1871,
+  "method": "stage down the east side, then on foot with Paul Pinson",
+  "categories": [
+    "CALIFORNIA"
+  ],
+  "summary": "Seven years after the survey named the highest peak in the Sierra for its chief, Clarence King rode 280 miles by stage from Carson down the east base of the range to Lone Pine, waited out two days of storm, and climbed with the French mountaineer Paul Pinson up a glacier valley and over ice and granite blocks to a summit in the clouds. He found an Indian hunter's stone mound on top and believed he stood on Mount Whitney. Two years later a clear day showed that his peak was the one now called Mount Langley, about five miles south.",
+  "context": "Owens Valley was the home of the Paiute (Nüümü), whose irrigated fields the settlers took over; the valley's wars of 1862–63 had ended with the forced removal of many to Fort Tejon. King found the mound of 'our Indian predecessor' on the summit: native hunters had been up these peaks long before the survey. The book's 1872 edition carried this chapter as the ascent of Whitney; King added the correction in 1874.",
+  "stops": [
+    {
+      "id": "carson",
+      "name": "Carson",
+      "date": "1871",
+      "lat": 39.1663,
+      "lon": -119.767,
+      "placed": "Carson City",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "There lay between Carson and Mount Whitney a ride of two hundred and eighty miles along the east base of the Sierra."
+    },
+    {
+      "id": "aurora",
+      "name": "Past Aurora",
+      "date": "1871",
+      "lat": 38.2876,
+      "lon": -118.9019,
+      "placed": "Approximate: the mining town of Aurora, now a ruin",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "From Aurora my road, still parallel with the mountains, though now hidden from them by banks of volcanic hills, climbed a long, wearisome slope from whose summit a glorious panorama of snowy Sierras lay before us."
+    },
+    {
+      "id": "owens",
+      "name": "Down Owen's Valley",
+      "date": "1871",
+      "lat": 36.822,
+      "lon": -118.2051,
+      "placed": "Approximate: Owens Valley, by Independence",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "As we rolled on down Owen's Valley, he sang, chatted and drove in a manner which showed him capable of three distinct, yet simultaneous, mental processes."
+    },
+    {
+      "id": "lone-pine",
+      "name": "Lone Pine",
+      "date": "1871",
+      "lat": 36.5832,
+      "lon": -118.0783,
+      "placed": "Lone Pine",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "My long ride ended in a few hours at Lone Pine, where, from the hotel window, I watched a dark-blue mass of storm which covered and veiled the region where I knew my goal, the Whitney summit, must stand."
+    },
+    {
+      "id": "camp",
+      "name": "Up the glacier valley",
+      "date": "1871",
+      "lat": 36.545,
+      "lon": -118.205,
+      "placed": "Approximate: his camp in a canyon below the peak; which canyon isn't certain",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "Up the glacier valley above camp we slowly tramped through a forest of noble Pinus Flexilis, the trunks of bright sienna contrasting richly with deep bronze foliage."
+    },
+    {
+      "id": "summit",
+      "name": "The summit in the clouds",
+      "date": "1871",
+      "lat": 36.5234,
+      "lon": -118.2395,
+      "placed": "Mount Langley, the peak King took for Whitney",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "I dared not think it the summit till we stood there and Mount Whitney was under our feet."
+    },
+    {
+      "id": "down",
+      "name": "Down to the plain",
+      "date": "1871",
+      "lat": 36.55,
+      "lon": -118.12,
+      "placed": "Approximate: the foot of the range",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "From here, an exhausting tramp of five hours through the pine forest to our camp, and on down the rough, wearying slopes of the lower cañon, brought us to the plain"
+    }
+  ],
+  "segments": [
+    {
+      "to": "aurora",
+      "tier": "approximate",
+      "why": "By stage south from Carson by the Carson and Walker valleys.",
+      "via": [
+        [
+          38.95,
+          -119.77
+        ],
+        [
+          38.6,
+          -119.45
+        ]
+      ]
+    },
+    {
+      "to": "owens",
+      "tier": "approximate",
+      "why": "Over the volcanic hills and down into Owens Valley.",
+      "via": [
+        [
+          37.95,
+          -118.95
+        ],
+        [
+          37.64,
+          -118.97
+        ],
+        [
+          37.36,
+          -118.39
+        ]
+      ]
+    },
+    {
+      "to": "lone-pine",
+      "tier": "approximate",
+      "why": "On down the valley road, now US 395."
+    },
+    {
+      "to": "camp",
+      "tier": "approximate",
+      "why": "Up a canyon beside the spur that runs out toward the plain; the line is a guess.",
+      "via": [
+        [
+          36.56,
+          -118.15
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "approximate",
+      "why": "Up the glacier valley and over snow and granite blocks to the crest."
+    },
+    {
+      "to": "down",
+      "tier": "approximate",
+      "why": "Down through the storm to camp and the plain.",
+      "via": [
+        [
+          36.545,
+          -118.205
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Down the east side",
+      "from": "carson",
+      "to": "lone-pine"
+    },
+    {
+      "name": "The climb",
+      "from": "lone-pine",
+      "to": "down"
+    }
+  ],
+  "walk_today": {
+    "name": "Cottonwood Lakes and New Army Pass toward Mount Langley",
+    "note": "The usual way up Mount Langley now starts at Horseshoe Meadow, high above Lone Pine: about 11 miles and 4,000 feet to the summit by the Cottonwood Lakes and New Army Pass, a long day or two. It needs an Inyo National Forest wilderness permit; the top is an exposed, high-altitude walk-up.",
+    "differs": "King and Pinson came up from Owens Valley by a canyon he doesn't name; the trailhead road came much later.",
+    "points": [
+      {
+        "name": "Horseshoe Meadow trailhead",
+        "lat": 36.4485,
+        "lon": -118.17
+      },
+      {
+        "name": "Mount Langley",
+        "lat": 36.5234,
+        "lon": -118.2395,
+        "stop": "summit"
+      }
+    ]
+  },
+  "pro": true
+}

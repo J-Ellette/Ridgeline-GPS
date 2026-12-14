@@ -3146,7 +3146,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H04: California and Sierra Nevada
 
-- [ ] **Map:**
+- [x] **Map:**
   - Clarence King's *Mountaineering in the Sierra Nevada* (Mount Tyndall in 1864, and his Whitney attempts) (part done in v1, Session 23C)
   - Whitney's *The Yosemite Book* and *The Yosemite Guide-Book* (the survey's routes and the trails of 1868–69)
   - Hutchings's *In the Heart of the Sierras*
@@ -3157,14 +3157,25 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - George Wharton James's *The Lake of the Sky* (Tahoe trips)
   - Stevenson's *The Silverado Squatters* (1880, Mount St. Helena)
   - Mary Austin's *The Land of Little Rain* (Owens Valley and the desert edge, as a place story) and *The Flock* (the sheep routes)
-- [ ] **Built elsewhere, listed here too:** *The California and Oregon Trail* is Parkman's *The Oregon Trail* under another title, built in H08.
-- [ ] **Left out:**
+- [x] **Built elsewhere, listed here too:** *The California and Oregon Trail* is Parkman's *The Oregon Trail* under another title, built in H08.
+- [x] **Left out:**
   - *Indians of the Yosemite Valley and Vicinity* (an ethnography by an outsider, not a journey)
   - *California Romantic and Beautiful* (description; quotations only)
   - *In and Out of the Old Missions of California* (mission visits; considered for H14's El Camino Real only if it adds dated travel)
   - the Sierra Club Bulletin, which goes to H15
 
 **Done when:** King's Whitney attempts and a Yosemite trail as Whitney's guide gave it are on the map, and Stevenson's Mount St. Helena shows as a place story.
+
+*(Built Dec 14. **Mapped, 4 Pro journeys**, every passage checked against its text (Whitney's guide against the 1869 scan, as OCR, with the figures checked against the 1870 scan too), stops placed from named places (OpenStreetMap's Nominatim), tiers with reasons, and a walk-it-today route for each:*
+
+- *Clarence King's First "Mount Whitney" (1871, ch. XIII): by stage from Carson down the east side to Lone Pine, and up with Paul Pinson to a summit in the clouds that was really Mount Langley. Walk today: Cottonwood Lakes and New Army Pass to Mount Langley.*
+- *Clarence King Climbs the True Mount Whitney (September 1873, ch. XIII): from the Tule River country by the Hockett Trail and the Kern Plateau, snowbound under the 1871 peak, then up the west side with Knowles. Walk today: Guitar Lake to the summit.*
+- *The Mariposa Trail to Yosemite, as the 1869 Guide-Book Gave It (Whitney, ch. III): Mariposa, White and Hatch's, Clark's ranch and the Big Trees, Empire Camp, Westfall's, Inspiration Point and the descent into the Valley. A route description, not one dated trip. Walk today: Tunnel View to Old Inspiration Point.*
+- *The Silverado Squatters on Mount Saint Helena (Stevenson, May–July 1880), as a place story: the Vallejo ferry, Calistoga, the Petrified Forest, Schram's vineyard, the Toll House, the Silverado mine and its bunkhouse, the sea fogs. Walk today: the Stevenson Memorial Trail to the Silverado monument and the summit.*
+
+***Deferred:** Whitney's The Yosemite Book (1868; its routes are the guide's) and the guide's Mono trail excursion to Soda Springs and Mount Dana (a good second journey); King's 1864 attempts on Whitney from the Kern side (ch. V–VI), and the rest of the book's chapters ("Merced Ramblings", "Shasta Flanks"); Hutchings's In the Heart of the Sierras, Kneeland, Galen Clark's books, Palmer and Jeffers (not on Gutenberg; each needs a scan checked as OCR); George Wharton James's The Lake of the Sky (on Gutenberg, a Tahoe guide; its trips need dates); Mary Austin's The Land of Little Rain (on Gutenberg, a place story to build) and The Flock (not on Gutenberg). Uncertain: which canyon King climbed in 1871, and his exact line in 1873.*
+
+***Owner:** review the 4 journeys in the app on a Pro account, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H05: Pacific Northwest
 

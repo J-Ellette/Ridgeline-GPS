@@ -1,0 +1,243 @@
+{
+  "id": "whitney-mariposa-trail",
+  "title": "The Mariposa Trail to Yosemite, as the 1869 Guide-Book Gave It",
+  "source": "whitney-yosemite-guide",
+  "travelled": "The route as the State Geological Survey's guide gave it in 1869",
+  "year": 1869,
+  "method": "horseback, the usual way in; a stage road reached Clark's only in 1875",
+  "categories": [
+    "CALIFORNIA"
+  ],
+  "summary": "Before the stage roads, most visitors reached Yosemite on horseback by one of two trails. J. D. Whitney's Yosemite Guide-Book, written from the California Geological Survey's work, took the traveller in by the Mariposa side: through the dusty foothills from Mariposa and Mormon Bar to White and Hatch's, up the Chowchilla through 'the finest forests of the Sierra' and down to Galen Clark's ranch on the South Fork, a day's stop to see the Big Trees, then up Alder Creek past Empire Camp to the tin-can lunch stop at Westfall's meadow, over the plateau to Inspiration Point, and down 2,973 feet into the Valley.",
+  "context": "Yosemite Valley was Ahwahnee, home of the Ahwahneechee, until the Mariposa Battalion drove them out in 1851; Galen Clark's Wawona was Pallachun, a Miwok village site. Congress granted the Valley and the Mariposa Grove to California in 1864, the first land set aside for public enjoyment, and Clark was the grant's first guardian. The guide is a description of the way, not one dated trip.",
+  "stops": [
+    {
+      "id": "mariposa",
+      "name": "Mariposa and the foothills",
+      "date": "1869",
+      "lat": 37.4849,
+      "lon": -119.9663,
+      "placed": "Mariposa",
+      "chapter": "Chapter III",
+      "passage": "The road from Bear Valley to Mariposa passes through a region which gives as good an idea as any in the State of equal extent can of the peculiar foot-hill scenery of the Sierra Nevada."
+    },
+    {
+      "id": "white-hatch",
+      "name": "White and Hatch's",
+      "date": "Day 1",
+      "lat": 37.5,
+      "lon": -119.82,
+      "placed": "Approximate: White and Hatch's, on the Chowchilla below the mountain",
+      "chapter": "Chapter III",
+      "passage": "At Mormon Bar we leave the Mariposa Estate, and, traversing a not particularly interesting, but particularly dusty, region of foot-hills, crossing numerous small branches of the Chowchilla, arrive, after twelve miles of riding, at White and Hatch's, a little over 3,000 feet above the sea-level."
+    },
+    {
+      "id": "summit",
+      "name": "Over the Chowchilla divide",
+      "date": "Day 2",
+      "lat": 37.545,
+      "lon": -119.735,
+      "placed": "Approximate: the summit of the trail, between Devil Peak (the guide's Devil's Mountain) and Chowchilla Mountain",
+      "chapter": "Chapter III",
+      "passage": "Nearly the whole way is among the finest forests of the Sierra, the summit on the trail being about 2,800 feet above White and Hatch's."
+    },
+    {
+      "id": "clarks",
+      "name": "Clark's ranch",
+      "date": "Day 2",
+      "lat": 37.5362,
+      "lon": -119.6554,
+      "placed": "Approximate: Clark's ranch on the South Fork, where the Wawona Hotel is now",
+      "chapter": "Chapter III",
+      "passage": "reaches Clark's ranch, on the banks of the South Merced, after a descent of about 1,700 feet from the summit of the trail."
+    },
+    {
+      "id": "grove",
+      "name": "A day for the Big Trees",
+      "date": "Day 3",
+      "lat": 37.509,
+      "lon": -119.6019,
+      "placed": "The Mariposa Grove",
+      "chapter": "Chapter III",
+      "passage": "Here travellers usually remain over a day, to visit the Big Tree Grove, four miles distant, of which more in a subsequent chapter."
+    },
+    {
+      "id": "empire",
+      "name": "Alder Creek and Empire Camp",
+      "date": "Day 4",
+      "lat": 37.605,
+      "lon": -119.64,
+      "placed": "Approximate: Empire Camp, up Alder Creek",
+      "chapter": "Chapter III",
+      "passage": "After about six miles' travel, pretty steadily up-hill, we reach Alder Creek, 1,900 feet above Clark's, and follow this up about a mile to Empire Camp, not now inhabited,"
+    },
+    {
+      "id": "westfall",
+      "name": "Westfall's, the half-way house",
+      "date": "Day 4",
+      "lat": 37.6527,
+      "lon": -119.6338,
+      "placed": "Westfall Meadows",
+      "chapter": "Chapter III",
+      "passage": "Usually, however, this is the lunch place, or half-way house between Clark's and the Valley, as will be easily recognized from the number of empty tin cans lying about."
+    },
+    {
+      "id": "inspiration",
+      "name": "Inspiration Point",
+      "date": "Day 4",
+      "lat": 37.7051,
+      "lon": -119.6754,
+      "placed": "Old Inspiration Point, above today's Tunnel View",
+      "chapter": "Chapter III",
+      "passage": "At Inspiration Point the traveller gets his first view of a portion of the Yosemite, and here we will leave him,"
+    },
+    {
+      "id": "valley",
+      "name": "Down into the Valley",
+      "date": "Day 4",
+      "lat": 37.7227,
+      "lon": -119.6457,
+      "placed": "Approximate: the foot of the trail, by Bridalveil Meadow",
+      "chapter": "Chapter III",
+      "passage": "In descending the Mariposa trail, a steep climb of 2,973 feet down to the bottom of the Valley, the traveller has presented to him a succession of views,"
+    }
+  ],
+  "segments": [
+    {
+      "to": "white-hatch",
+      "tier": "approximate",
+      "why": "By the road to Mormon Bar, then twelve dusty miles across the foothills.",
+      "via": [
+        [
+          37.4622,
+          -119.948
+        ],
+        [
+          37.48,
+          -119.88
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "approximate",
+      "why": "Up the Chowchilla and over the ridge; Chowchilla Mountain Road keeps close to the old line.",
+      "via": [
+        [
+          37.52,
+          -119.78
+        ]
+      ]
+    },
+    {
+      "to": "clarks",
+      "tier": "approximate",
+      "why": "Down across Big Creek and round the spur to the South Fork.",
+      "via": [
+        [
+          37.54,
+          -119.69
+        ]
+      ]
+    },
+    {
+      "to": "grove",
+      "tier": "reconstructed",
+      "why": "Four miles to the Big Trees and back the same day.",
+      "via": [
+        [
+          37.525,
+          -119.63
+        ]
+      ]
+    },
+    {
+      "to": "empire",
+      "tier": "approximate",
+      "why": "Back to Clark's, across the South Fork and up onto the plateau to Alder Creek.",
+      "via": [
+        [
+          37.525,
+          -119.63
+        ],
+        [
+          37.5362,
+          -119.6554
+        ],
+        [
+          37.57,
+          -119.645
+        ]
+      ]
+    },
+    {
+      "to": "westfall",
+      "tier": "approximate",
+      "why": "Up Alder Creek to its source in Westfall's meadow.",
+      "via": [
+        [
+          37.63,
+          -119.635
+        ]
+      ]
+    },
+    {
+      "to": "inspiration",
+      "tier": "approximate",
+      "why": "Over the rolling plateau, its highest point about 7,400 feet, to the rim.",
+      "via": [
+        [
+          37.68,
+          -119.66
+        ]
+      ]
+    },
+    {
+      "to": "valley",
+      "tier": "approximate",
+      "why": "Down the steep zigzags to the valley floor.",
+      "via": [
+        [
+          37.712,
+          -119.66
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Mariposa to Clark's",
+      "from": "mariposa",
+      "to": "clarks"
+    },
+    {
+      "name": "The Big Trees",
+      "from": "clarks",
+      "to": "grove"
+    },
+    {
+      "name": "Clark's to the Valley",
+      "from": "grove",
+      "to": "valley"
+    }
+  ],
+  "walk_today": {
+    "name": "Tunnel View to Old Inspiration Point",
+    "note": "About 1.3 miles and 1,000 feet up from Tunnel View on the Pohono Trail, which follows the last stretch of the old Mariposa trail, to Old Inspiration Point, where the guide 'left' its traveller at the first view of the Valley. The trees have grown in; the view from Tunnel View, below, is the open one now.",
+    "differs": "The Wawona Road and its tunnel replaced the trail; the stretch from Clark's to the rim is now mostly the Wawona Road and the Alder Creek Trail.",
+    "points": [
+      {
+        "name": "Tunnel View",
+        "lat": 37.7156,
+        "lon": -119.6769
+      },
+      {
+        "name": "Old Inspiration Point",
+        "lat": 37.7051,
+        "lon": -119.6754,
+        "stop": "inspiration"
+      }
+    ]
+  },
+  "pro": true
+}

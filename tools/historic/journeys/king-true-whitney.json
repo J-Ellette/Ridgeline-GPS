@@ -1,0 +1,227 @@
+{
+  "id": "king-true-whitney",
+  "title": "Clarence King Climbs the True Mount Whitney",
+  "source": "king-sierra",
+  "travelled": "September 1873",
+  "year": 1873,
+  "method": "horseback with a pack train, then on foot",
+  "categories": [
+    "CALIFORNIA"
+  ],
+  "summary": "Reading on the train west in September 1873 that his 'Mount Whitney' of 1871 was the wrong peak, King went straight to put it right. With two Tule River settlers, Seaman and Knowles, he rode up through the forest, crossed the Kern Canyon by the Hockett Trail to the sheep-cropped Kern Plateau, and camped in the canyon below his false Whitney, where snow and sleet held them for days and Seaman had to turn back. On the clear-up they went down the brook, over a plateau of foxtail pines, and up the long canyon to the foot of the true peak; at eleven the next morning King and Knowles stood on top, the third party there that month.",
+  "context": "The peaks were the Western Mono and Tübatulabal people's summer country on the west side and the Paiute's on the east; King met a Paiute elder in Owens Valley a week later who told him the mountain was 'an old, old man' who watched over his people. The sheep King saw everywhere were the 'hoofed locusts' Muir fought; the high country became Sequoia National Park's in 1926.",
+  "stops": [
+    {
+      "id": "start",
+      "name": "Into the Sierra forest",
+      "date": "September 1873",
+      "lat": 36.0652,
+      "lon": -119.0168,
+      "placed": "Approximate: the Tule River country, where his companions lived",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "Thus, when, from the heat and pressure of town in September, 1873, I suddenly plunged into the heart of the Sierra forest,"
+    },
+    {
+      "id": "hockett",
+      "name": "Up the Hockett Trail",
+      "date": "September",
+      "lat": 36.37,
+      "lon": -118.5,
+      "placed": "Approximate: where the Hockett Trail climbed the Kern Canyon's east wall",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "It was only when we ascended the east wall of the Kern Cañon on the Hockett Trail, and reached the nebulous plateau where pine and granite and cloud form the three elements of a severe picture,"
+    },
+    {
+      "id": "plateau",
+      "name": "A shepherd's camp on the Kern Plateau",
+      "date": "September",
+      "lat": 36.4,
+      "lon": -118.4,
+      "placed": "Approximate: the Kern Plateau",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "Judge of my feelings, therefore, on the night we reached the Kern Plateau and camped with a solitary shepherd, to hear without giving direction to it myself, the conversation turn on volcanoes,"
+    },
+    {
+      "id": "rock-creek",
+      "name": "Under the false Mount Whitney",
+      "date": "September",
+      "lat": 36.5,
+      "lon": -118.3,
+      "placed": "Approximate: the canyon west of Mount Langley, probably Rock Creek",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "we entered the rough, rocky cañon which leads down from the false Mount Whitney, in whose depths, among glacier erratics and dark pines, we selected a spot where a vocal brook and patches of carex meadow seemed to welcome us."
+    },
+    {
+      "id": "crest",
+      "name": "Seaman turns back",
+      "date": "September",
+      "lat": 36.545,
+      "lon": -118.27,
+      "placed": "Approximate: the crest north of Mount Langley",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "We parted at the very crown of the ridge, on the verge of a gulf which plunges down from Mount Whitney to Owen's Valley."
+    },
+    {
+      "id": "guyot",
+      "name": "A plateau of foxtail pines",
+      "date": "After the storm",
+      "lat": 36.5232,
+      "lon": -118.3543,
+      "placed": "Approximate: the plateau above the brook, probably Guyot Flat",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "We ascended the north wall, zigzagging to and fro among pines, till, having climbed a thousand feet, we found ourselves upon a plateau of granite sand,"
+    },
+    {
+      "id": "foot",
+      "name": "The foot of Mount Whitney",
+      "date": "Evening",
+      "lat": 36.5739,
+      "lon": -118.3166,
+      "placed": "Approximate: the head of the canyon below the peak's west side, by today's Guitar Lake",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "At evening we entered the long-hoped-for cañon, and threaded our way up among moraines and forest close to the foot of Mount Whitney,"
+    },
+    {
+      "id": "whitney",
+      "name": "The topmost rock",
+      "date": "Next morning",
+      "lat": 36.5785,
+      "lon": -118.2923,
+      "placed": "Mount Whitney",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "At eleven o'clock next morning Knowles and I stood together on the topmost rock of Mount Whitney."
+    },
+    {
+      "id": "inyo",
+      "name": "A week later, on the Inyo sands",
+      "date": "A week later",
+      "lat": 36.6,
+      "lon": -118.03,
+      "placed": "Approximate: Owens Valley at the foot of the Inyo Range",
+      "chapter": "XIII. Mount Whitney",
+      "passage": "A week after my climb I lay on the desert sand at the foot of the Inyo Range and looked up at Mount Whitney,"
+    }
+  ],
+  "segments": [
+    {
+      "to": "hockett",
+      "tier": "approximate",
+      "why": "Day after day up through the forest, then down to the Kern and up its east wall by the Hockett Trail.",
+      "via": [
+        [
+          36.15,
+          -118.8
+        ],
+        [
+          36.374,
+          -118.6546
+        ]
+      ]
+    },
+    {
+      "to": "plateau",
+      "tier": "approximate",
+      "why": "Onto the plateau."
+    },
+    {
+      "to": "rock-creek",
+      "tier": "approximate",
+      "why": "North over the grazed plateau to the canyon below the 1871 peak.",
+      "via": [
+        [
+          36.46,
+          -118.35
+        ]
+      ]
+    },
+    {
+      "to": "crest",
+      "tier": "approximate",
+      "why": "Up toward the crest, hoping to follow it to Whitney."
+    },
+    {
+      "to": "guyot",
+      "tier": "approximate",
+      "why": "Back to camp through days of snow, then down the brook and up the north wall.",
+      "via": [
+        [
+          36.5,
+          -118.3
+        ],
+        [
+          36.505,
+          -118.33
+        ]
+      ]
+    },
+    {
+      "to": "foot",
+      "tier": "approximate",
+      "why": "North across the plateau and up the long canyon to the foot of the peak.",
+      "via": [
+        [
+          36.55,
+          -118.355
+        ]
+      ]
+    },
+    {
+      "to": "whitney",
+      "tier": "reconstructed",
+      "why": "Up the west side, 'a simple, brief walk of a few hours'; the John Muir Trail climbs the same slope.",
+      "via": [
+        [
+          36.572,
+          -118.3
+        ]
+      ]
+    },
+    {
+      "to": "inyo",
+      "tier": "approximate",
+      "why": "He doesn't say how he came down; a week later he was in Owens Valley.",
+      "via": [
+        [
+          36.5891,
+          -118.2271
+        ],
+        [
+          36.5832,
+          -118.0783
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Across the Kern",
+      "from": "start",
+      "to": "rock-creek"
+    },
+    {
+      "name": "To the summit",
+      "from": "rock-creek",
+      "to": "whitney"
+    }
+  ],
+  "walk_today": {
+    "name": "Guitar Lake to Mount Whitney",
+    "note": "From Guitar Lake, where the John Muir Trail camps below Whitney's west face, about 5 miles and 3,000 feet up to Trail Crest and the summit, close to King's line of 1873. It's the last stage of the JMT and needs a wilderness permit; most people now come over from Whitney Portal on the east side instead.",
+    "differs": "King came from the Kern side with horses and no trail; the switchbacks to Trail Crest were built in the 1930s.",
+    "points": [
+      {
+        "name": "Guitar Lake",
+        "lat": 36.5739,
+        "lon": -118.3166,
+        "stop": "foot"
+      },
+      {
+        "name": "Mount Whitney",
+        "lat": 36.5785,
+        "lon": -118.2923,
+        "stop": "whitney"
+      }
+    ]
+  },
+  "pro": true
+}
