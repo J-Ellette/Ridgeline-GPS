@@ -408,5 +408,25 @@
     "url": "https://www.gutenberg.org/ebooks/18359",
     "text_url": "https://www.gutenberg.org/cache/epub/18359/pg18359.txt",
     "ocr": false
+  },
+  "bartram-travels": {
+    "book": "Travels through North and South Carolina, Georgia, East and West Florida",
+    "author": "William Bartram",
+    "published": 1791,
+    "edition": "Philadelphia, James and Johnson, 1791 (Project Gutenberg edition)",
+    "public_domain": "Published in the US in 1791, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/63678",
+    "text_url": "https://www.gutenberg.org/cache/epub/63678/pg63678.txt",
+    "ocr": false
+  },
+  "olmsted-cotton-kingdom-2": {
+    "book": "The Cotton Kingdom, volume 2",
+    "author": "Frederick Law Olmsted",
+    "published": 1861,
+    "edition": "New York, Mason Brothers, 1861",
+    "public_domain": "Published in the US in 1861, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/72677",
+    "text_url": "https://www.gutenberg.org/cache/epub/72677/pg72677.txt",
+    "ocr": false
   }
 }

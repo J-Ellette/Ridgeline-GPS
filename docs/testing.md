@@ -624,6 +624,13 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Muir's journey lists Scotland and Buffalo as unplaced stops, starts its line at Milwaukee, and its walk today is John Muir Memorial County Park.
 - [ ] The Twain journey's page credits Natural Earth for the river line.
 
+### H11: Southern United States and Florida
+
+- [ ] Under the South, 4 new Pro journeys: Bartram in Florida, 1774; Bartram in the Cherokee Mountains, 1776; Bartram to the Creeks, Mobile and the Mississippi; and Olmsted Across Texas, 1854.
+- [ ] The Bartram lines are all marked approximate, with reasons, and dated by year or month.
+- [ ] Each journey has a walk today: Paynes Prairie, the Bartram Trail, Pensacola's old town and Nacogdoches.
+- [ ] The Olmsted journey's notes explain that he was a critic of slavery and that the text is the 1861 Cotton Kingdom.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

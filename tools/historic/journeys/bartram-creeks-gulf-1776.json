@@ -1,0 +1,152 @@
+{
+  "id": "bartram-creeks-gulf-1776",
+  "title": "Bartram to the Creeks, Mobile and the Mississippi",
+  "source": "bartram-travels",
+  "travelled": "1776 to 1777",
+  "year": 1776,
+  "method": "on horseback and by boat",
+  "categories": [
+    "SOUTH",
+    "EXPLORATION"
+  ],
+  "summary": "After the Cherokee country, Bartram joined traders going from Augusta to the Creek country, rode with them to Apalachucla, and went on to the Alabama river and the town of Mobile. From Mobile he went by Pensacola, and with a trading party in the Mississippi country, to Manchac and Point Coupee. Then his plans changed, and he returned east.",
+  "context": "Bartram dates this part of the journey only loosely, so the stops are dated by year. The lines are straight reckonings between places he names, and several of the sites are approximate. His account of the Creek towns reflects his own view and the language of the time.",
+  "stops": [
+    {
+      "id": "augusta-start",
+      "name": "Leaving Augusta for the Creeks",
+      "date": "1776",
+      "lat": 33.471,
+      "lon": -81.9748,
+      "placed": "Augusta, Georgia",
+      "chapter": "Part III, ch. IV",
+      "passage": "we crossed over into Georgia"
+    },
+    {
+      "id": "apalachucla",
+      "name": "Apalachucla",
+      "date": "1776",
+      "lat": 32.471,
+      "lon": -85.0008,
+      "placed": "Approximate: the Creek town on the Chattahoochee, near Phenix City",
+      "chapter": "Part III, ch. V",
+      "passage": "we resumed our journey for Mobile"
+    },
+    {
+      "id": "taensa",
+      "name": "Taensa",
+      "date": "1776 to 1777",
+      "lat": 31.0852,
+      "lon": -88.0133,
+      "placed": "Approximate: a bluff on the Mobile River, above Mobile",
+      "chapter": "Part III, ch. VI",
+      "passage": "Arrived at Taensa, a pretty high bluff"
+    },
+    {
+      "id": "pensacola",
+      "name": "Pensacola",
+      "date": "1777",
+      "lat": 30.4213,
+      "lon": -87.2169,
+      "placed": "Pensacola, Florida",
+      "chapter": "Part III, ch. VI",
+      "passage": "our captain kept on for Pensacola, where we arrived late in the evening."
+    },
+    {
+      "id": "manchac",
+      "name": "Manchac",
+      "date": "1777",
+      "lat": 30.3454,
+      "lon": -90.9577,
+      "placed": "Approximate: Bayou Manchac, Louisiana",
+      "chapter": "Part III, ch. VII",
+      "passage": "arrived at Manchac, when I directed my steps to the banks of the Mississippi"
+    },
+    {
+      "id": "point-coupee",
+      "name": "Point Coupè",
+      "date": "1777",
+      "lat": 30.6933,
+      "lon": -91.4343,
+      "placed": "Approximate: Pointe Coupee, Louisiana",
+      "chapter": "Part III, ch. VII",
+      "passage": "sat off for Point Coupè"
+    }
+  ],
+  "segments": [
+    {
+      "to": "apalachucla",
+      "tier": "approximate",
+      "why": "Across Georgia on the trading path to the Creek nation; the path is not recorded.",
+      "via": [
+        [
+          32.9,
+          -83.5
+        ]
+      ]
+    },
+    {
+      "to": "taensa",
+      "tier": "approximate",
+      "why": "South-west across the Creek country to the Alabama, by eye.",
+      "via": [
+        [
+          32.3,
+          -86.5
+        ]
+      ]
+    },
+    {
+      "to": "pensacola",
+      "tier": "approximate",
+      "why": "By boat along the coast from Mobile bay."
+    },
+    {
+      "to": "manchac",
+      "tier": "approximate",
+      "why": "By sea and the lakes to the Mississippi; straight reckoning.",
+      "via": [
+        [
+          30.2,
+          -89.0
+        ]
+      ]
+    },
+    {
+      "to": "point-coupee",
+      "tier": "approximate",
+      "why": "Across the Mississippi."
+    }
+  ],
+  "sections": [
+    {
+      "name": "To the Creek country",
+      "from": "augusta-start",
+      "to": "apalachucla"
+    },
+    {
+      "name": "Mobile, Pensacola and the Mississippi",
+      "from": "apalachucla",
+      "to": "point-coupee"
+    }
+  ],
+  "walk_today": {
+    "name": "Pensacola's old town: Plaza Ferdinand VII to Seville Square",
+    "note": "A short walk through Pensacola's historic district, from Plaza Ferdinand VII east to Seville Square, in the old town where Bartram's boat came in on the evening he arrived.",
+    "differs": "The British fort and town of 1777 are gone; the streets and squares are of the later Spanish and American town.",
+    "points": [
+      {
+        "name": "Plaza Ferdinand VII",
+        "lat": 30.40882,
+        "lon": -87.21395,
+        "stop": "pensacola"
+      },
+      {
+        "name": "Seville Square",
+        "lat": 30.40955,
+        "lon": -87.20977
+      }
+    ]
+  },
+  "pro": true
+}

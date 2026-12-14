@@ -3412,7 +3412,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H11: Southern United States and Florida
 
-- [ ] **Map:**
+- [x] **Map:**
   - Bartram's *Travels* (from H09, with its Southern stops filled in here)
   - Torrey's *A Florida Sketch-Book* (also listed under Appalachian Mountains and Eastern United States)
   - **Olmsted's journeys through the South:** *A Journey in the Seaboard Slave States* (1853), *A Journey Through Texas* (1854) and *A Journey in the Back Country* (1854; *The Cotton Kingdom* is their 1861 condensation, used only to cross-check)
@@ -3427,6 +3427,17 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - the "In the Everglades" and Frank Stoneman leads, until verified
 
 **Done when:** Bartram's Southern travels and Olmsted's Texas journey are on the map.
+
+*(Built Dec 14. **Mapped, 4 Pro journeys**, every passage checked against its Project Gutenberg text, tiers with reasons, and a walk-it-today route for each, except the Cherokee and Creek-and-Gulf lines which share the Bartram Trail and a Pensacola walk as noted:*
+
+- *Bartram in Florida, 1774 (Travels, Part II, ch. I–VIII): Savannah by sea to Frederica, up the St. Johns by the Cow-ford and Picolata to Mount Royal and Six Mile Springs, west to Cuscowilla and the Alachua savanna, on to Talahasochte and the Manatee Spring, and back to the isle Edelano. 11 stops in three sections, dated by year. Every segment is "approximate": the St. Johns and the old trading paths aren't traced. Walk today: La Chua Trail on Paynes Prairie.*
+- *Bartram in the Cherokee Mountains, 1776 (Part III, ch. I–III): Charleston (April 22), Silver Bluff, Augusta, Fort Prince George Keowe and Cowe. 5 stops, 2 sections. Walk today: the Bartram Trail near Warwoman Dell, Georgia.*
+- *Bartram to the Creeks, Mobile and the Mississippi, 1776 to 1777 (Part III, ch. IV–VII): Augusta, Apalachucla, Taensa on the Mobile River, Pensacola, Manchac and Point Coupee. 6 stops, 2 sections. Walk today: Pensacola's old town, Plaza Ferdinand VII to Seville Square.*
+- *Olmsted Across Texas, 1854 (The Cotton Kingdom, vol. 2, ch. I): Nacogdoches, Crockett, Caldwell, Manchaca, the Guadalupe, Houston, the Sabine and the Big Woods of Louisiana. 8 stops in two sections, dated by year, with the slavery context in the journey's notes and no cruel scenes quoted. Walk today: Nacogdoches, from the Old Stone Fort.*
+
+***Deferred:** Olmsted's three original volumes (A Journey Through Texas, the Seaboard Slave States and the Back Country) aren't on Project Gutenberg, so the Texas journey uses The Cotton Kingdom's condensation of the Texas trip (only its eastern half and the way back east); the full Texas route, the Seaboard and the Back Country journeys need the original books from an Internet Archive scan (OCR check). Torrey's A Florida Sketch-Book, Barbour's Florida for Tourists and Davidson's The Florida of Today (the last two weren't found on Gutenberg; Brinton's A Guide-Book of Florida and the South, #53130, is a possible stand-in). Uncertain: Bartram's dates after April 1776 and the exact places of Mount Royal, Talahasochte, Keowe, Apalachucla, Taensa and Manchac; the Olmsted trip's dates.*
+
+***Owner:** review the 4 journeys in the app on a Pro account, especially the Olmsted context text, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H12: Hawaii
 

@@ -1,0 +1,256 @@
+{
+  "id": "bartram-florida-1774",
+  "title": "Bartram in Florida, 1774",
+  "source": "bartram-travels",
+  "travelled": "1774",
+  "year": 1774,
+  "method": "by boat, on horseback and on foot",
+  "categories": [
+    "SOUTH",
+    "EXPLORATION"
+  ],
+  "summary": "In March 1774 the Philadelphia botanist William Bartram sailed from Savannah for East Florida to collect plants for his patron John Fothergill. He went up the St. Johns River past the Cowford and Picolata to the trading posts and orange groves near Mount Royal, camped at the Six Mile Springs, rode west with the traders to the Seminole town of Cuscowilla and the great Alachua savanna, and went on to the Suwannee country and the Manatee Spring. Travels (1791) is the book Coleridge and Wordsworth read.",
+  "context": "Bartram gives few dates, so the stops are dated by year only, and the lines between them are approximate: the St. Johns River, the Alachua trails and the coast have changed, and the old town sites are best guesses. The book calls the Seminole and Creek people by the names and in the manner of the 1770s.",
+  "stops": [
+    {
+      "id": "savannah",
+      "name": "Sailing from Savannah",
+      "date": "March 1774",
+      "lat": 32.079,
+      "lon": -81.0921,
+      "placed": "Savannah, Georgia",
+      "chapter": "Part II, ch. I",
+      "passage": "In the month of March, 1774, I sat off from Savanna, for Florida"
+    },
+    {
+      "id": "frederica",
+      "name": "Frederica",
+      "date": "1774",
+      "lat": 31.2217,
+      "lon": -81.3917,
+      "placed": "Fort Frederica National Monument, St. Simons Island",
+      "chapter": "Part II, ch. I",
+      "passage": "I arrived at Frederica, on the island of St."
+    },
+    {
+      "id": "cowford",
+      "name": "The Cow-ford",
+      "date": "1774",
+      "lat": 30.3322,
+      "lon": -81.6557,
+      "placed": "The Jacksonville riverfront, the old Cow-ford",
+      "chapter": "Part II, ch. III",
+      "passage": "we arrived at the Cow-ford, a public ferry"
+    },
+    {
+      "id": "picolata",
+      "name": "Picolata",
+      "date": "1774",
+      "lat": 29.9728,
+      "lon": -81.5528,
+      "placed": "Picolata, on the east bank of the St. Johns",
+      "chapter": "Part II, ch. III",
+      "passage": "Leaving Picolata, I continued to ascend the river"
+    },
+    {
+      "id": "mount-royal",
+      "name": "Mount Royal",
+      "date": "1774",
+      "lat": 29.4811,
+      "lon": -81.6683,
+      "placed": "Mount Royal, near Welaka",
+      "chapter": "Part II, ch. IV",
+      "passage": "In the evening we arrived at Mount Royal, where we came to, and stayed all night"
+    },
+    {
+      "id": "six-mile-springs",
+      "name": "Six Mile Springs",
+      "date": "1774",
+      "lat": 29.2458,
+      "lon": -81.6435,
+      "placed": "Silver Glen Springs, on Lake George",
+      "chapter": "Part II, ch. V",
+      "passage": "descending from Six Mile Springs"
+    },
+    {
+      "id": "cuscowilla",
+      "name": "Cuscowilla",
+      "date": "1774",
+      "lat": 29.5045,
+      "lon": -82.2796,
+      "placed": "Micanopy, near the old Seminole town",
+      "chapter": "Part II, ch. VI",
+      "passage": "After riding near a mile farther, we arrived at Cuscowilla, near the banks"
+    },
+    {
+      "id": "alachua",
+      "name": "The Alachua savanna",
+      "date": "1774",
+      "lat": 29.5724,
+      "lon": -82.2943,
+      "placed": "Paynes Prairie, south of Gainesville",
+      "chapter": "Part II, ch. VI",
+      "passage": "The extensive Alachua savanna is a level green plain, above fifteen miles over"
+    },
+    {
+      "id": "talahasochte",
+      "name": "Talahasochte",
+      "date": "1774",
+      "lat": 29.6014,
+      "lon": -82.9818,
+      "placed": "Approximate: the old Creek town near Old Town, on the Suwannee",
+      "chapter": "Part II, ch. VII",
+      "passage": "we entered open fields and arrived at the town of Talahasochte"
+    },
+    {
+      "id": "manatee",
+      "name": "The Manatee Spring",
+      "date": "1774",
+      "lat": 29.4904,
+      "lon": -82.9683,
+      "placed": "Manatee Springs State Park",
+      "chapter": "Part II, ch. VII",
+      "passage": "About noon we approached the admirable Manate Spring, three or four miles down the river."
+    },
+    {
+      "id": "edelano",
+      "name": "The isle Edelano",
+      "date": "1774",
+      "lat": 29.3623,
+      "lon": -81.6409,
+      "placed": "Drayton Island, in Lake George",
+      "chapter": "Part II, ch. VIII",
+      "passage": "In the evening I took up my quarters in the beautiful isle in sight of Mount Royal."
+    }
+  ],
+  "segments": [
+    {
+      "to": "frederica",
+      "tier": "approximate",
+      "why": "By sea along the Georgia coast; the line is a straight reckoning between the two ports.",
+      "via": [
+        [
+          31.6,
+          -81.05
+        ]
+      ]
+    },
+    {
+      "to": "cowford",
+      "tier": "approximate",
+      "why": "By the inland passage and coast to the mouth of the St. Johns, then up the river; straight reckoning.",
+      "via": [
+        [
+          30.8,
+          -81.45
+        ]
+      ]
+    },
+    {
+      "to": "picolata",
+      "tier": "approximate",
+      "why": "Up the St. Johns, following the river's winding by eye.",
+      "via": [
+        [
+          30.2,
+          -81.62
+        ]
+      ]
+    },
+    {
+      "to": "mount-royal",
+      "tier": "approximate",
+      "why": "Up the St. Johns past Palatka's reach, following the river by eye.",
+      "via": [
+        [
+          29.6488,
+          -81.6372
+        ]
+      ]
+    },
+    {
+      "to": "six-mile-springs",
+      "tier": "approximate",
+      "why": "Up the river and across Lake George, by eye.",
+      "via": [
+        [
+          29.35,
+          -81.6
+        ]
+      ]
+    },
+    {
+      "to": "cuscowilla",
+      "tier": "approximate",
+      "why": "On horseback west with the traders; the trading path is not recorded, so the line is straight."
+    },
+    {
+      "to": "alachua",
+      "tier": "approximate",
+      "why": "A few miles on across the savanna."
+    },
+    {
+      "to": "talahasochte",
+      "tier": "approximate",
+      "why": "West through the pine barrens to the Suwannee; the path is not recorded.",
+      "via": [
+        [
+          29.6,
+          -82.65
+        ]
+      ]
+    },
+    {
+      "to": "manatee",
+      "tier": "approximate",
+      "why": "Down the Suwannee side."
+    },
+    {
+      "to": "edelano",
+      "tier": "approximate",
+      "why": "The return east to the St. Johns country, by eye.",
+      "via": [
+        [
+          29.45,
+          -82.3
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Up the St. Johns",
+      "from": "savannah",
+      "to": "six-mile-springs"
+    },
+    {
+      "name": "Alachua and the Suwannee",
+      "from": "six-mile-springs",
+      "to": "manatee"
+    },
+    {
+      "name": "Back to the river",
+      "from": "manatee",
+      "to": "edelano"
+    }
+  ],
+  "walk_today": {
+    "name": "La Chua Trail, Paynes Prairie",
+    "note": "From the La Chua trailhead in Gainesville, a boardwalk and a trail south across the edge of Paynes Prairie, Bartram's Alachua savanna, with alligators, wading birds and wild horses.",
+    "differs": "The prairie is no longer the cattle range of Bartram's day and is partly wet,; the trail follows the old prairie's north edge, not Bartram's route.",
+    "points": [
+      {
+        "name": "La Chua trailhead",
+        "lat": 29.61,
+        "lon": -82.301
+      },
+      {
+        "name": "Prairie edge",
+        "lat": 29.596,
+        "lon": -82.304,
+        "stop": "alachua"
+      }
+    ]
+  },
+  "pro": true
+}

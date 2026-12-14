@@ -1,0 +1,137 @@
+{
+  "id": "bartram-cherokee-1776",
+  "title": "Bartram in the Cherokee Mountains, 1776",
+  "source": "bartram-travels",
+  "travelled": "April to June 1776",
+  "year": 1776,
+  "method": "on horseback",
+  "categories": [
+    "SOUTH",
+    "APPALACHIAN",
+    "EXPLORATION"
+  ],
+  "summary": "On April 22, 1776, William Bartram rode out of Charleston for the Cherokee country, as the American Revolution began. He went by Silver Bluff and Augusta, up the Savannah River country to Sinica and Fort Prince George at Keowe, and over the Blue Ridge to the Cherokee towns on the Tennessee side, where he reached Cowe.",
+  "context": "Bartram dates this trip only at the start; the later stops are dated by month from his sequence of days. The lines are straight rides between recorded places, since his road is not recorded. Fort Prince George and the town of Keowe are under Lake Keowee now.",
+  "stops": [
+    {
+      "id": "charleston",
+      "name": "Leaving Charleston",
+      "date": "April 22, 1776",
+      "lat": 32.7884,
+      "lon": -79.9399,
+      "placed": "Charleston, South Carolina",
+      "chapter": "Part III, ch. I",
+      "passage": "April 22d, 1776, I sat off from Charleston for the Cherokee nation"
+    },
+    {
+      "id": "silver-bluff",
+      "name": "Silver Bluff",
+      "date": "April 1776",
+      "lat": 33.355,
+      "lon": -81.857,
+      "placed": "Silver Bluff, on the Savannah River",
+      "chapter": "Part III, ch. I",
+      "passage": "Silver Bluff is a very celebrated place"
+    },
+    {
+      "id": "augusta",
+      "name": "Augusta",
+      "date": "April 1776",
+      "lat": 33.471,
+      "lon": -81.9748,
+      "placed": "Augusta, Georgia",
+      "chapter": "Part III, ch. I",
+      "passage": "The site of Augusta is perhaps"
+    },
+    {
+      "id": "keowe",
+      "name": "Fort Prince George Keowe",
+      "date": "May 1776",
+      "lat": 34.79,
+      "lon": -82.88,
+      "placed": "Approximate: under Lake Keowee, South Carolina",
+      "chapter": "Part III, ch. II",
+      "passage": "arrived in the evening at fort Prince George Keowe"
+    },
+    {
+      "id": "cowe",
+      "name": "Cowe",
+      "date": "May 1776",
+      "lat": 35.226,
+      "lon": -83.325,
+      "placed": "Approximate: the Cowee valley near Franklin, North Carolina",
+      "chapter": "Part III, ch. III",
+      "passage": "I arrived at Cowe about noon."
+    }
+  ],
+  "segments": [
+    {
+      "to": "silver-bluff",
+      "tier": "approximate",
+      "why": "From the coast to the Savannah River by the trading road; the road is not recorded, so a straight reckoning.",
+      "via": [
+        [
+          33.0,
+          -80.9
+        ]
+      ]
+    },
+    {
+      "to": "augusta",
+      "tier": "approximate",
+      "why": "A short ride up the Savannah River."
+    },
+    {
+      "to": "keowe",
+      "tier": "approximate",
+      "why": "Northwest to the Cherokee country by Sinica; straight reckoning.",
+      "via": [
+        [
+          34.6865,
+          -82.9527
+        ]
+      ]
+    },
+    {
+      "to": "cowe",
+      "tier": "approximate",
+      "why": "Over the Blue Ridge to the Little Tennessee, by eye.",
+      "via": [
+        [
+          35.0,
+          -83.1
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Charleston to Augusta",
+      "from": "charleston",
+      "to": "augusta"
+    },
+    {
+      "name": "Into the Cherokee country",
+      "from": "augusta",
+      "to": "cowe"
+    }
+  ],
+  "walk_today": {
+    "name": "Bartram Trail, Rabun County",
+    "note": "Part of the Bartram Trail near Warwoman Dell, a trail that follows the line he is thought to have taken over the mountains from Georgia into North Carolina.",
+    "differs": "The marked trail is modern and approximate, and Bartram's own path through the hills is uncertain.",
+    "points": [
+      {
+        "name": "Warwoman Dell",
+        "lat": 34.8821,
+        "lon": -83.3499
+      },
+      {
+        "name": "Bartram Trail",
+        "lat": 34.9004,
+        "lon": -83.1996
+      }
+    ]
+  },
+  "pro": true
+}

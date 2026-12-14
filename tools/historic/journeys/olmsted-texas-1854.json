@@ -1,0 +1,192 @@
+{
+  "id": "olmsted-texas-1854",
+  "title": "Olmsted Across Texas, 1854",
+  "source": "olmsted-cotton-kingdom-2",
+  "travelled": "1854",
+  "year": 1854,
+  "method": "on horseback",
+  "categories": [
+    "SOUTH",
+    "EXPLORATION"
+  ],
+  "summary": "Frederick Law Olmsted, later the designer of Central Park, travelled through the South in the 1850s as a correspondent for the New York Daily Times, to see slavery at first hand. In 1854 he and his brother rode across Texas on horseback with a camping train. This journey follows the part of the trip in his Cotton Kingdom (1861): from Nacogdoches by Crockett and the Trinity bottom to Caldwell, to the springs and the Guadalupe country of the west, then back east by Houston and the Sabine into Louisiana.",
+  "context": "Olmsted wrote about the slave economy and its victims as a critic of slavery and slaveholding, and his pages record plain scenes of cruelty and the racial language of the time, which this app does not quote. The text used is The Cotton Kingdom (1861), Olmsted's own condensed account based on his three earlier books, so only the parts of the Texas trip kept in it are here; his earlier A Journey Through Texas (1857) has the rest. He gives no dates for the Texas stops, so they are dated by year, and the lines are straight reckonings between the places he names.",
+  "stops": [
+    {
+      "id": "nacogdoches",
+      "name": "Nacogdoches",
+      "date": "1854",
+      "lat": 31.6035,
+      "lon": -94.6555,
+      "placed": "Nacogdoches, Texas",
+      "chapter": "Vol. 2, ch. I",
+      "passage": "In this town of 500 inhabitants, we found there was no flour."
+    },
+    {
+      "id": "crockett",
+      "name": "Crockett",
+      "date": "1854",
+      "lat": 31.3185,
+      "lon": -95.4563,
+      "placed": "Crockett, Texas",
+      "chapter": "Vol. 2, ch. I",
+      "passage": "The second day’s camp was a few miles beyond the town of Crockett, the shire-town of Houston County."
+    },
+    {
+      "id": "caldwell",
+      "name": "Caldwell",
+      "date": "1854",
+      "lat": 30.5306,
+      "lon": -96.697,
+      "placed": "Caldwell, Texas",
+      "chapter": "Vol. 2, ch. I",
+      "passage": "Late in the same evening we reached a hamlet, the “seat of justice” of Burleson County."
+    },
+    {
+      "id": "manchaca",
+      "name": "Manchac Spring",
+      "date": "1854",
+      "lat": 30.1408,
+      "lon": -97.8331,
+      "placed": "Manchaca, south of Austin",
+      "chapter": "Vol. 2, ch. I",
+      "passage": "We found a plantation that would have done no discredit to Virginia."
+    },
+    {
+      "id": "guadalupe",
+      "name": "The lower Guadalupe",
+      "date": "1854",
+      "lat": 29.57,
+      "lon": -97.9647,
+      "placed": "Approximate: the Guadalupe River bottom, near Seguin",
+      "chapter": "Vol. 2, ch. I",
+      "passage": "Not finding a suitable camping place, we stumbled, after dark, into a large plantation upon the river bottom."
+    },
+    {
+      "id": "houston",
+      "name": "Houston",
+      "date": "1854",
+      "lat": 29.7589,
+      "lon": -95.3677,
+      "placed": "Houston, Texas",
+      "chapter": "Vol. 2, ch. I",
+      "passage": "We were unable to procure at Houston any definite information with regard to our proposed route."
+    },
+    {
+      "id": "sabine",
+      "name": "The Sabine",
+      "date": "1854",
+      "lat": 30.093,
+      "lon": -93.7366,
+      "placed": "Approximate: Turner's Ferry, on the Sabine near Orange",
+      "chapter": "Vol. 2, ch. I",
+      "passage": "thence by Beaumont to the Sabine at Turner’s ferry"
+    },
+    {
+      "id": "big-woods",
+      "name": "The Big Woods",
+      "date": "1854",
+      "lat": 30.1908,
+      "lon": -93.5813,
+      "placed": "Approximate: the oak woods east of the Sabine, near Vinton, Louisiana",
+      "chapter": "Vol. 2, ch. I",
+      "passage": "Soon after crossing the Sabine, we entered a “hummock,” or tract of more fertile, oak-bearing land, known as the Big Woods."
+    }
+  ],
+  "segments": [
+    {
+      "to": "crockett",
+      "tier": "approximate",
+      "why": "South-west on the road through the pine and oak country; the road is not recorded, so a straight reckoning."
+    },
+    {
+      "to": "caldwell",
+      "tier": "approximate",
+      "why": "West over the Trinity bottom and the prairies, by eye.",
+      "via": [
+        [
+          31.0,
+          -96.0
+        ]
+      ]
+    },
+    {
+      "to": "manchaca",
+      "tier": "approximate",
+      "why": "South-west across the Brazos and Colorado country, by eye.",
+      "via": [
+        [
+          30.35,
+          -97.2
+        ]
+      ]
+    },
+    {
+      "to": "guadalupe",
+      "tier": "approximate",
+      "why": "South-west to the Guadalupe, by eye."
+    },
+    {
+      "to": "houston",
+      "tier": "approximate",
+      "why": "East across the coastal prairies, by eye.",
+      "via": [
+        [
+          29.65,
+          -96.5
+        ]
+      ]
+    },
+    {
+      "to": "sabine",
+      "tier": "approximate",
+      "why": "East by Harrisburg, San Jacinto, Liberty and Beaumont, as he gives them; the road is straight-lined.",
+      "via": [
+        [
+          29.75,
+          -94.9
+        ],
+        [
+          30.1,
+          -94.1
+        ]
+      ]
+    },
+    {
+      "to": "big-woods",
+      "tier": "approximate",
+      "why": "A short ride across the Sabine into Louisiana."
+    }
+  ],
+  "sections": [
+    {
+      "name": "East Texas to the Colorado",
+      "from": "nacogdoches",
+      "to": "manchaca"
+    },
+    {
+      "name": "To Houston and the Sabine",
+      "from": "manchaca",
+      "to": "big-woods"
+    }
+  ],
+  "walk_today": {
+    "name": "Nacogdoches: the Old Stone Fort",
+    "note": "A short walk through the old town of Nacogdoches, from the Old Stone Fort Museum west to the downtown streets, on the old Camino Real that carried Texas travellers like Olmsted.",
+    "differs": "Olmsted found a town of about 500 people with little in its stores; the downtown is much larger now, and the Old Stone Fort building is a 1936 reconstruction.",
+    "points": [
+      {
+        "name": "Old Stone Fort Museum",
+        "lat": 31.603,
+        "lon": -94.649,
+        "stop": "nacogdoches"
+      },
+      {
+        "name": "Downtown Nacogdoches",
+        "lat": 31.6039,
+        "lon": -94.6558
+      }
+    ]
+  },
+  "pro": true
+}
