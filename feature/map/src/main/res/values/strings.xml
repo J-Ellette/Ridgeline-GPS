@@ -393,6 +393,14 @@
     <string name="attribution_mrms_body">Base reflectivity from NOAA\'s Multi-Radar Multi-Sensor system, served by nowCOAST and the National Weather Service. Public domain.</string>
     <string name="attribution_avalanche_title">avalanche.org</string>
     <string name="attribution_avalanche_body">Avalanche danger ratings from the avalanche.org public map layer (National Avalanche Center and the regional avalanche centers). Each rating is shown only between its forecast\'s start and end, with a link to the full forecast; always read it before going.</string>
+    <string name="layer_burns_name">Fire history</string>
+    <string name="layer_burns_description">Where wildfires have burned since 1984, coloured by how long ago (MTBS, with NIFC for the newest fires). Larger fires only. Tap a burn for its name, year and size.</string>
+    <string name="attribution_mtbs_title">MTBS and NIFC fire history</string>
+    <string name="attribution_mtbs_body">Burned area boundaries since 1984 from Monitoring Trends in Burn Severity (MTBS), a USGS and US Forest Service program, for fires of about 1,000 acres or more in the West and 500 in the East; MTBS runs a year or so behind, so the newest wildfires of 500 acres or more come from the National Interagency Fire Center\'s perimeters (WFIGS). A boundary includes unburned patches inside it. Public domain.</string>
+    <string name="burn_sheet_title">%1$s fire</string>
+    <string name="burn_sheet_unnamed">Unnamed fire</string>
+    <string name="burn_sheet_body">Burned in %1$d · %2$s acres · %3$s</string>
+    <string name="burn_sheet_ago">%1$d years ago. Burned areas can mean deadfall, washouts, little shade, closures, and flash floods and debris flows after heavy rain.</string>
     <string name="attribution_nifc_title">NIFC wildfire perimeters</string>
     <string name="attribution_nifc_body">Current interagency wildfire perimeters (WFIGS) from the National Interagency Fire Center. Perimeters are mapped from the air and can lag a fast-moving fire. Public domain.</string>
 
@@ -676,6 +684,13 @@
         <item quantity="one">No snow reported at the nearest SNOTEL station.</item>
         <item quantity="other">No snow reported at the %1$d nearest SNOTEL stations.</item>
     </plurals>
+    <string name="summary_burn">Crosses the %1$d %2$s burn (%3$s).</string>
+    <string name="summary_burn_unnamed">Crosses a %1$d burn (%2$s).</string>
+    <plurals name="summary_burns_more">
+        <item quantity="one">And %d other burn.</item>
+        <item quantity="other">And %d other burns.</item>
+    </plurals>
+    <string name="summary_burn_means">Burned areas can mean deadfall, washouts, little shade, closures, and flash floods and debris flows after heavy rain.</string>
     <string name="summary_fire_on">The %1$s fire crosses the line.</string>
     <string name="summary_fire_near">The %1$s fire is %2$s away.</string>
     <string name="summary_no_fire">No mapped fires reported within %1$s.</string>
@@ -687,6 +702,7 @@
     <string name="summary_source_nps">National Park Service</string>
     <string name="summary_source_nws">National Weather Service</string>
     <string name="summary_source_snotel">NRCS SNOTEL</string>
+    <string name="summary_source_mtbs">Fire history (MTBS, NIFC)</string>
     <string name="summary_source_snodas">NOAA snow analysis (SNODAS)</string>
     <string name="summary_source_nifc">NIFC fire perimeters</string>
 <!-- Session 23G: Your map -->
@@ -727,6 +743,8 @@
     <string name="today_snow">Snow nearby (up to %1$d in)</string>
     <string name="today_snow_above">Snow only above %1$s, higher than the trail</string>
     <string name="today_snow_free">Snow-free at nearby stations</string>
+    <string name="today_recent_burn">Through the %1$d %2$s burn for %3$s: deadfall, washouts, flash floods after rain</string>
+    <string name="today_recent_burn_unnamed">Through a %1$d burn for %2$s: deadfall, washouts, flash floods after rain</string>
     <string name="today_snow_on_trail">Snow on %1$s (up to %2$d in)</string>
     <string name="today_snow_free_along">Snow-free along it</string>
     <string name="today_fire">%1$s fire %2$s away</string>

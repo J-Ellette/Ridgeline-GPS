@@ -87,7 +87,7 @@ internal object MapStyle {
 
     /** The style layer ids that draw [layer], bottom to top. */
     fun styleLayerIds(layer: MapLayer): List<String> = when {
-        layer.geoJson -> listOf("${layer.id}-fill", "${layer.id}-line")
+        layer.geoJson || layer.id == MapLayers.BURNS.id -> listOf("${layer.id}-fill", "${layer.id}-line")
         layer.bands.isEmpty() -> listOf(TRAILS_CASING_LAYER, TRAILS_LAYER)
         layer.id == MapLayers.WINTER.id -> OutdoorsStyle.layerIds(layer.id) + WinterStyle.layerIds(layer.id)
         layer.bands.first().vector -> OutdoorsStyle.layerIds(layer.id)
@@ -158,7 +158,7 @@ internal object MapStyle {
                 add(""""$HAZARD_SOURCE": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }""")
             }
             // Elevation feeds 3D terrain and the Outdoors map's hillshade; contours are traced from it on the phone.
-            val outdoors = layers.any { it.bands.firstOrNull()?.vector == true }
+            val outdoors = layers.any { MapLayers.usesOutdoorsTiles(it.id) }
             if (terrain || outdoors) {
                 add(
                     """"$DEM_SOURCE": { "type": "raster-dem", "encoding": "terrarium", "tiles": [${jsonString(MapLayers.TERRAIN_DEM_TILES)}], """ +
@@ -190,7 +190,9 @@ internal object MapStyle {
         val styleLayers = buildList {
             add("""{ "id": "background", "type": "background", "paint": { "background-color": "$backgroundColor" } }""")
             layers.forEach { layer ->
-                if (layer.bands.firstOrNull()?.vector == true) {
+                if (layer.id == MapLayers.BURNS.id) {
+                    addAll(burnLayers(layer, visibility(layer)))
+                } else if (layer.bands.firstOrNull()?.vector == true) {
                     val winter = layer.id == MapLayers.WINTER.id
                     val p = if (winter) OutdoorsPalette.winter(palette) else palette
                     addAll(OutdoorsStyle.base(layer.id, "${layer.id}-0", DEM_SOURCE, CONTOUR_SOURCE, visibility(layer), p))
@@ -286,6 +288,30 @@ internal object MapStyle {
                 """"paint": { "fill-color": $fillColor, "fill-opacity": $fillOpacity } }""",
             """{ "id": "${layer.id}-line", "type": "line", "source": $src, "layout": { "visibility": "$visibility", "line-join": "round" }, """ +
                 """"paint": { "line-color": $lineColor, "line-width": $lineWidth } }""",
+        )
+    }
+
+    /** Fire history by years since the fire (Session M2): darkest for the newest, faded brown past 20 years. */
+    val BURN_COLORS = listOf(2 to "#8E1B10", 5 to "#C43E1A", 10 to "#E8772E", 20 to "#E9B44C")
+    const val BURN_OLD = "#A1887F"
+
+    /** The year-since stops as a MapLibre step expression, counted from [year]. */
+    fun burnColor(year: Int = java.time.Year.now().value): String {
+        // Up to 2 years: the first colour; from 3: the second; ... from 21: faded.
+        val next = BURN_COLORS.drop(1).map { it.second } + BURN_OLD
+        val stops = BURN_COLORS.zip(next).joinToString(", ") { (band, color) -> "${band.first + 1}, \"$color\"" }
+        return """["step", ["-", $year, ["to-number", ["get", "year"], 0]], "${BURN_COLORS.first().second}", $stops]"""
+    }
+
+    private fun burnLayers(layer: MapLayer, visibility: String): List<String> {
+        val src = "\"${rasterId(layer, 0)}\""
+        val color = burnColor()
+        return listOf(
+            """{ "id": "${layer.id}-fill", "type": "fill", "source": $src, "source-layer": "${MapLayers.BURNS_SOURCE_LAYER}", """ +
+                """"layout": { "visibility": "$visibility" }, "paint": { "fill-color": $color, "fill-opacity": ${layer.opacity} } }""",
+            """{ "id": "${layer.id}-line", "type": "line", "source": $src, "source-layer": "${MapLayers.BURNS_SOURCE_LAYER}", """ +
+                """"layout": { "visibility": "$visibility", "line-join": "round" }, """ +
+                """"paint": { "line-color": $color, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.4, 12, 1.2] } }""",
         )
     }
 

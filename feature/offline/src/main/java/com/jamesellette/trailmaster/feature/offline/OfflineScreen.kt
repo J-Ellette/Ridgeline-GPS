@@ -320,6 +320,7 @@ internal fun layerName(id: String): String = stringResource(
         MapLayers.HILLSHADE.id -> R.string.offline_layer_hillshade
         MapLayers.SLOPE.id -> R.string.offline_layer_slope
         MapLayers.PUBLIC_LANDS.id -> R.string.offline_layer_public_lands
+        MapLayers.BURNS.id -> R.string.offline_layer_burns
         else -> R.string.offline_layer_other
     },
 )

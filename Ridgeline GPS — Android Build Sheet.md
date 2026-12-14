@@ -2700,9 +2700,17 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 #### Session M2: Fire history
 
-- [ ] Burned areas since 1984 from MTBS (USGS and USFS, public domain), with NIFC's historic perimeters for the last two years that MTBS hasn't reached: `tools/mapbuild/burns.py`, monthly, a vector overlay on R2
-- [ ] A "Fire history" overlay coloured by years since the fire; tap for the fire's name, year and size
-- [ ] Trail pages: "Crosses the 2020 Cameron Peak burn (4.1 mi)" and what a burn can mean (deadfall, washouts, little shade, flash floods after rain); Good Today notes recent burns
+- [x] Burned areas since 1984 from MTBS (USGS and USFS, public domain), with NIFC's all-years perimeters (WFIGS) for the wildfires of the last three years that MTBS hasn't reached: `tools/mapbuild/burns.py`, run monthly by `.github/workflows/burns-monthly.yml` on GitHub's own runner, a vector overlay on R2 (`burns/us-<YYYY-MM>.pmtiles`, 71 MB)
+- [x] A "Fire history" overlay coloured by years since the fire (up to 2, 5, 10, 20 years, then faded); tap for the fire's name, year, size and source
+- [x] Trail and route pages: "Crosses the 2020 Cameron Peak burn (4.6 mi)." and what a burn can mean (deadfall, washouts, little shade, closures, flash floods and debris flows after rain), on the conditions card; Good Today notes burns of the last 5 years
+
+**How it went (Dec 13):**
+
+- **Data:** 17,247 MTBS wildfires (1984 to August 2026; its prescribed burns and "Other" left out) and 1,131 NIFC fires of 500 acres or more from 2024–2026 that MTBS doesn't have yet (matched by IRWIN ID, by name and year, or by place: 33 were fires MTBS mapped inside a complex). Cameron Peak and East Troublesome (2020) and Hayman (2002) are there with those years. About 3 minutes to build on a laptop after the 420 MB MTBS download.
+- **Changed from the plan:** burns aren't added to the trail files. The phone reads the overlay's own zoom-12 tiles along the line (a look every 50 m), so it works for planned routes too, needs no database change or rebuild of the trail files, and arrives with the overlay. Tiles read are kept in the app's cache, so a trail looked at once with signal knows its burns offline; downloaded areas can include the overlay. NIFC dates the newest fires; the workflow runs apart from the big monthly rebuild.
+- **Checked against real data:** 99 Colorado trails cross Cameron Peak. The Big South Trail runs 4.57 of its 6.92 mi through it measured on the full MTBS boundary; the app's reading of the two real tiles agrees within 5% (a unit test with those tiles).
+- **Tested:** `test_burns.py` (5: names, IRWIN IDs, polygons only, what NIFC adds, the schema); `BurnsTest` (5: metres and where a burn starts, unknown, none, recent, the card and Good Today); `BurnTilesTest` (4: decoding, the lookup, a damaged tile, the Big South Trail); the full unit tests and lint.
+- **Not yet:** the first published overlay (the owner runs the workflow once: `gh workflow run burns-monthly.yml`), and the Done-when check on a phone.
 
 **Done when:** in Colorado, the Cameron Peak, East Troublesome and Hayman burns show with the right years, and a trail through Cameron Peak says how many miles cross it.
 

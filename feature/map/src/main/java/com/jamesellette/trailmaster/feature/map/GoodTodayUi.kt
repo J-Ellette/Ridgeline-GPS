@@ -245,6 +245,11 @@ fun reasonText(reason: TodayReason): String {
         TodayReason.SnowFree -> stringResource(R.string.today_snow_free)
         is TodayReason.SnowOnTrail -> stringResource(R.string.today_snow_on_trail, units.distance(reason.snowMeters).toString(), reason.inches)
         TodayReason.SnowFreeAlong -> stringResource(R.string.today_snow_free_along)
+        is TodayReason.RecentBurn -> if (reason.name.isBlank()) {
+            stringResource(R.string.today_recent_burn_unnamed, reason.year, units.distance(reason.meters).toString())
+        } else {
+            stringResource(R.string.today_recent_burn, reason.year, reason.name, units.distance(reason.meters).toString())
+        }
         is TodayReason.Fire -> stringResource(R.string.today_fire, reason.name, units.distance(reason.meters).toString())
         is TodayReason.NoFire -> stringResource(R.string.today_no_fire, units.distance(reason.withinMeters).toString())
         is TodayReason.Air -> stringResource(R.string.today_air, stringResource(aqiLabel(reason.category)).lowercase())

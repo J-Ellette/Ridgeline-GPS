@@ -121,6 +121,11 @@ internal val MapLayer.ui: LayerUi
             R.string.layer_public_lands_name, R.string.layer_public_lands_description, R.drawable.map_layer_preview_padus_public_lands,
             R.string.attribution_padus_title, R.string.attribution_padus_body,
         )
+        MapLayers.BURNS.id -> LayerUi(
+            R.string.layer_burns_name, R.string.layer_burns_description, R.drawable.map_layer_preview_burns,
+            R.string.attribution_mtbs_title, R.string.attribution_mtbs_body,
+            "https://www.mtbs.gov/" to R.string.attribution_open_source,
+        )
         MapLayers.TRUE_COLOR.id -> LayerUi(
             R.string.layer_true_color_name, R.string.layer_true_color_description, R.drawable.map_layer_preview_true_color,
             R.string.attribution_gibs_title, R.string.attribution_gibs_body,

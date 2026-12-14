@@ -58,6 +58,8 @@ class TileNetwork @Inject constructor(
     private val historicArchives = VectorMapArchives(context, rangeClient, VectorMapArchives.HISTORIC)
     private val vectorTiles = VectorTileInterceptor(archives)
     private val historicTiles = VectorTileInterceptor(historicArchives, MapLayers.HISTORIC_HOST, VectorTileInterceptor.WEBP)
+    private val burnsArchives = VectorMapArchives(context, rangeClient, VectorMapArchives.BURNS)
+    private val burnsTiles = VectorTileInterceptor(burnsArchives, MapLayers.BURNS_HOST)
     private val userMapTiles = UserMapInterceptor(userMaps)
 
     /** The Ridgeline Outdoors map version on our host. Blocking (may read the manifest): call off the main thread. */
@@ -85,8 +87,27 @@ class TileNetwork @Inject constructor(
         .addInterceptor(OfflineFirstInterceptor(tiles))
         .addInterceptor(vectorTiles)
         .addInterceptor(historicTiles)
+        .addInterceptor(burnsTiles)
         .addInterceptor(userAgent)
         .build()
+
+    /**
+     * A fire history tile at [BURNS_MAX_ZOOM][MapLayers.BURNS_MAX_ZOOM] (Session M2), as the map gets it: from a
+     * downloaded area, the map's disk cache, or our host. Empty when there are no burns there; null when it
+     * can't be known now (no signal and no saved copy). Blocking: call off the main thread.
+     */
+    fun burnsTile(x: Int, y: Int): ByteArray? {
+        val url = "https://${MapLayers.BURNS_HOST}/${MapLayers.BURNS_MAX_ZOOM}/$x/$y.mvt"
+        return runCatching {
+            mapClient.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { response ->
+                when {
+                    response.code == 204 || response.code == 404 -> ByteArray(0)
+                    response.isSuccessful -> response.body?.bytes()
+                    else -> null
+                }
+            }
+        }.getOrNull()
+    }
 
     /** No cache (the tile store is the copy) and a few requests at a time, to be kind to the tile servers. */
     val downloadClient: OkHttpClient = OkHttpClient.Builder()
@@ -100,6 +121,7 @@ class TileNetwork @Inject constructor(
         .readTimeout(30, TimeUnit.SECONDS)
         .addInterceptor(vectorTiles)
         .addInterceptor(historicTiles)
+        .addInterceptor(burnsTiles)
         .addInterceptor(userAgent)
         .build()
 
@@ -118,6 +140,7 @@ interface TileNetworkEntryPoint {
     fun tileNetwork(): TileNetwork
     fun offlineRegions(): com.jamesellette.trailmaster.core.data.repository.OfflineRegionRepository
     fun snow(): com.jamesellette.trailmaster.core.data.hazards.SnowRepository
+    fun burns(): com.jamesellette.trailmaster.core.data.hazards.BurnRepository
 }
 
 /** Answers from the offline tile store when the tile has been downloaded. */

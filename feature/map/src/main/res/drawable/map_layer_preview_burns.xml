@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Session M2: the Fire history overlay's tile in the layer picker: burns of different ages (dark red for
+     the newest, orange, yellow, faded brown for the oldest) over a pale map. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path android:fillColor="#EEF0E6" android:pathData="M0,0h96v96h-96z" />
+    <path android:fillColor="#DCE6CF" android:pathData="M0,64 C20,56 38,72 58,60 C74,50 86,58 96,52 V96 H0 Z" />
+    <path android:fillColor="#80A1887F" android:strokeColor="#A1887F" android:strokeWidth="1"
+        android:pathData="M54,58 C62,50 80,52 86,62 C90,72 80,84 68,82 C58,80 50,68 54,58 Z" />
+    <path android:fillColor="#80E9B44C" android:strokeColor="#E9B44C" android:strokeWidth="1"
+        android:pathData="M8,52 C14,40 30,42 34,54 C36,64 24,72 14,68 C8,64 6,58 8,52 Z" />
+    <path android:fillColor="#80E8772E" android:strokeColor="#E8772E" android:strokeWidth="1"
+        android:pathData="M40,10 C52,4 70,10 72,24 C74,36 60,44 48,40 C38,36 32,18 40,10 Z" />
+    <path android:fillColor="#998E1B10" android:strokeColor="#8E1B10" android:strokeWidth="1.2"
+        android:pathData="M22,20 C28,14 40,18 42,28 C44,40 34,46 26,44 C18,42 16,28 22,20 Z" />
+</vector>

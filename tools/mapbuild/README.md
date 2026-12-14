@@ -286,6 +286,26 @@ python -m unittest tools/mapbuild/test_snow.py
 13:30 and 19:30 UTC (a day already published is skipped) and keeps a week of files on R2. It needs the same
 R2 secrets as the monthly rebuild.
 
+## Fire history
+
+`burns.py` (Session M2) builds the Fire history overlay: MTBS's burned area boundaries since 1984 (USGS and
+USFS, wildfires of about 1,000 acres in the West and 500 in the East; prescribed burns left out), plus NIFC's
+all-years WFIGS perimeters for the wildfires of 500 acres or more of this year and the two before that MTBS
+hasn't assessed yet (matched by IRWIN ID, name and year, or place). Both are public domain. Planetiler turns them
+into vector tiles to zoom 12, one `burns` layer with `name`, `year`, `acres` and `src`. Dec 13: 18,378 burns
+(17,247 MTBS, 1,131 NIFC), 71 MB, about 3 minutes on a laptop after the 420 MB MTBS download.
+
+```sh
+python tools/mapbuild/burns.py                                  # work/burns-us.pmtiles (MTBS kept in work/burns/)
+python tools/mapbuild/burns.py --refresh                        # ... downloading MTBS again
+python tools/mapbuild/publish.py us --product burns --prune     # burns/us-<YYYY-MM>.pmtiles and burns/manifest.json
+python -m unittest tools/mapbuild/test_burns.py
+```
+
+The app colours burns by years since the fire, and reads the same tiles at zoom 12 to say how far a trail or
+route runs through each burn. [.github/workflows/burns-monthly.yml](../../.github/workflows/burns-monthly.yml)
+runs it on GitHub's own runner on the 2nd of each month, with the same R2 secrets as the monthly rebuild.
+
 ## Try a build on the emulator without uploading
 
 Debug builds read `files/dev-outdoors.pmtiles` (and `files/dev-historic.pmtiles`) in the app's data,

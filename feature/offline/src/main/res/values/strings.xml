@@ -34,6 +34,7 @@
     <string name="offline_layer_hillshade">Hillshade</string>
     <string name="offline_layer_slope">Slope angle</string>
     <string name="offline_layer_public_lands">Public lands</string>
+    <string name="offline_layer_burns">Fire history</string>
     <string name="offline_layer_other">Other layer</string>
     <string name="offline_layer_elevation">Elevation</string>
     <string name="offline_layer_elevation_long">Elevation (3D view and slope angle)</string>

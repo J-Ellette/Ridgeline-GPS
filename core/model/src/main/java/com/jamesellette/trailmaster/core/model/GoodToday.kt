@@ -54,6 +54,11 @@ sealed interface TodayReason {
         override val tone get() = ReasonTone.GOOD
     }
 
+    /** A wildfire burned [meters] of the line in [year] (Session M2): deadfall, washouts, flash floods after rain. */
+    data class RecentBurn(val name: String, val year: Int, val meters: Double) : TodayReason {
+        override val tone get() = ReasonTone.NOTE
+    }
+
     data class Fire(val name: String, val meters: Double) : TodayReason {
         override val tone get() = if (meters <= RouteConditions.FIRE_WARN_METERS) ReasonTone.BAD else ReasonTone.NOTE
     }
@@ -177,6 +182,9 @@ object GoodToday {
                 is SummaryLine.NoSnow -> {
                     known++
                     reasons += TodayReason.SnowFree
+                }
+                is SummaryLine.Burns -> line.burns.recent(now.atZone(zone).year).firstOrNull()?.let {
+                    reasons += TodayReason.RecentBurn(it.burn.name, it.burn.year, it.meters)
                 }
                 is SummaryLine.Fire -> {
                     known++

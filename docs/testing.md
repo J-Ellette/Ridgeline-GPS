@@ -492,6 +492,16 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Spring check (Done when): on a Colorado trail with patchy snow, the covered miles agree with SNOTEL stations and NOHRSC's own map (nohrsc.noaa.gov/interactive) at three points; it works in flight mode.
 - [ ] A trail outside the lower 48 (Alaska, Canada): no SNODAS line; the SNOTEL stations line shows as before.
 
+### M2: Fire history
+
+- [ ] The "Monthly fire history" workflow runs (Actions, or `gh workflow run burns-monthly.yml`): its log shows the MTBS and NIFC counts and ends "Published.", and `<map host>/burns/manifest.json` names `burns/us-<YYYY-MM>.pmtiles`.
+- [ ] Layers → Overlays → Fire history: burns draw across the West, darkest red for the last 2 years, then orange, yellow, and faded brown past 20 years. In Colorado: Cameron Peak and East Troublesome (2020) and Hayman (2002, southwest of Denver) show, with those years.
+- [ ] Tap a burn: "Cameron Peak fire", "Burned in 2020 · 208,743 acres · MTBS", how many years ago and what a burn can mean. Where burns overlap, the newer one opens.
+- [ ] A trail through Cameron Peak (say, Big South or Blue Lake Trail): the conditions card reads "Crosses the 2020 Cameron Peak burn (X mi)." with "Fire history (MTBS, NIFC)", and the miles look right against the overlay (Done when).
+- [ ] A trail in no burn (say, Turkey Mountain, Tulsa): no fire history line.
+- [ ] A trail through a burn of the last 5 years: Good Today has the note "Through the 20xx … burn for X mi: deadfall, washouts, flash floods after rain" (a note, not Check first on its own).
+- [ ] Open that trail with signal, then in airplane mode: the burn line still shows (the tiles read are kept). A downloaded area with Fire history ticked shows the overlay offline.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

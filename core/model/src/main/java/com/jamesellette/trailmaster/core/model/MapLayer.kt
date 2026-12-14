@@ -217,6 +217,31 @@ object MapLayers {
         offlineAllowed = true,
     )
 
+    /** Our map host answers this reserved host on the device, from the fire history archive. */
+    const val BURNS_HOST = "burns.ridgeline.invalid"
+
+    /** The burns overlay's tiles stop here; how far a line runs through each burn is read at this zoom. */
+    const val BURNS_MAX_ZOOM = 12
+
+    /** The burns' layer in the tiles, and its fields: name, year, acres, src (MTBS or NIFC). */
+    const val BURNS_SOURCE_LAYER = "burns"
+
+    /**
+     * Fire history (Session M2): where wildfires have burned since 1984, from MTBS (USGS and USFS) and, for the
+     * newest fires, NIFC; vector tiles built by tools/mapbuild/burns.py, hosted on R2. Coloured by years since.
+     */
+    val BURNS = MapLayer(
+        id = "fire-history",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(
+            TileBand("https://$BURNS_HOST/{z}/{x}/{y}.mvt", minZoom = 4, maxZoom = BURNS_MAX_ZOOM, typicalTileBytes = 8_000, vector = true),
+        ),
+        attribution = "MTBS, NIFC",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = true,
+        opacity = 0.4f,
+    )
+
     /** Zoom at which public lands switch from the national overview to federal detail. */
     const val PUBLIC_LANDS_DETAIL_ZOOM = 8
 
@@ -427,7 +452,7 @@ object MapLayers {
     fun drawnOnPhone(layer: MapLayer): Boolean = layer.id == SLOPE.id || layer.id == GRID.id
 
     /** The layers the app ships with, in drawing order. */
-    val builtIn: List<MapLayer> = listOf(OUTDOORS, WINTER, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + conditions + listOf(TRAILS, GRID)
+    val builtIn: List<MapLayer> = listOf(OUTDOORS, WINTER, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, BURNS) + conditions + listOf(TRAILS, GRID)
 
     /** Our host answers this reserved host on the device, from the user's MBTiles files. */
     const val USER_MAPS_HOST = "mbtiles.ridgeline.invalid"
@@ -453,7 +478,7 @@ object MapLayers {
         get() {
             val user = _userMaps.value
             return listOf(OUTDOORS, WINTER, TOPO, AERIAL) + user.filter { it.kind == LayerKind.BASE } +
-                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS) + conditions + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
+                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, BURNS) + conditions + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
         }
     val bases: List<MapLayer> get() = all.filter { it.kind == LayerKind.BASE }
     val overlays: List<MapLayer> get() = all.filter { it.kind == LayerKind.OVERLAY }

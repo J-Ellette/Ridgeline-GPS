@@ -2,6 +2,7 @@
 
     python tools/mapbuild/publish.py colorado                      # uploads work/outdoors-colorado.pmtiles
     python tools/mapbuild/publish.py co --product historic         # uploads work/historic-co.pmtiles
+    python tools/mapbuild/publish.py us --product burns            # uploads work/burns-us.pmtiles (burns.py)
     python tools/mapbuild/publish.py colorado --dry-run            # shows what would happen
     python tools/mapbuild/publish.py trails --product trails       # uploads new trail files (and the long-distance routes file), then trails/manifest.json
     python tools/mapbuild/publish.py routing --product routing     # uploads new routing tiles (routing.py), then routing/manifest.json
@@ -321,7 +322,7 @@ def sync_cache(push: bool) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("region")
-    parser.add_argument("--product", default="outdoors", choices=["outdoors", "historic", "trails", "routing", "journeys"])
+    parser.add_argument("--product", default="outdoors", choices=["outdoors", "historic", "burns", "trails", "routing", "journeys"])
     parser.add_argument("--version", default=datetime.date.today().strftime("%Y-%m"))
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--prune", action="store_true", help="then delete superseded versions, keeping one")
@@ -356,7 +357,7 @@ def main() -> None:
 
     archive = HERE / "work" / f"{args.product}-{args.region}.pmtiles"
     if not archive.exists():
-        sys.exit(f"{archive} not found; run build.py (or historic.py) first")
+        sys.exit(f"{archive} not found; run build.py (or historic.py, burns.py) first")
     key = f"{args.product}/{args.region}-{args.version}.pmtiles"
     manifest = {"version": args.version, "region": args.region, "archive": key}
     print(f"Upload {archive.name} ({archive.stat().st_size / 1e6:.0f} MB) as {key}")

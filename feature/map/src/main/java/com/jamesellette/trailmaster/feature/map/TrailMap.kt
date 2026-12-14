@@ -255,6 +255,23 @@ class TrailMapController internal constructor() {
         return null
     }
 
+    /** The newest burn (Session M2) the fire history overlay draws under [point], or null. */
+    internal fun burnAt(point: PointF): com.jamesellette.trailmaster.core.model.Burn? {
+        val map = map ?: return null
+        val box = RectF(point.x - 1f, point.y - 1f, point.x + 1f, point.y + 1f)
+        return map.queryRenderedFeatures(box, "${MapLayers.BURNS.id}-fill").mapNotNull { f ->
+            runCatching {
+                val year = f.getNumberProperty("year")?.toInt() ?: return@runCatching null
+                com.jamesellette.trailmaster.core.model.Burn(
+                    name = f.getStringProperty("name").orEmpty(),
+                    year = year,
+                    acres = f.getNumberProperty("acres")?.toLong() ?: 0L,
+                    source = f.getStringProperty("src").orEmpty(),
+                )
+            }.getOrNull()
+        }.maxByOrNull { it.year }
+    }
+
     internal fun setTrailsGeoJson(json: String) {
         style?.getSourceAs<GeoJsonSource>(MapStyle.TRAILS_SOURCE)?.setGeoJson(json)
     }

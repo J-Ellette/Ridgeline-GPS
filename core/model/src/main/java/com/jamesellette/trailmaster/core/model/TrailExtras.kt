@@ -166,7 +166,7 @@ object ShareLinks {
 data class WaterNear(val poi: Poi, val alongMeters: Double, val report: WaterReport)
 
 /** Where a summary line's facts came from, named on the card. */
-enum class ConditionSource { HIKERS, NPS, NWS, SNOTEL, SNODAS, NIFC }
+enum class ConditionSource { HIKERS, NPS, NWS, SNOTEL, SNODAS, NIFC, MTBS }
 
 /** One line of the conditions summary; [at] is when its source said so (or was checked). */
 sealed interface SummaryLine {
@@ -212,6 +212,12 @@ sealed interface SummaryLine {
     /** The nearby stations had no snow; [highestFeet] is the highest of them. */
     data class NoSnow(val stations: Int, val highestFeet: Double?, override val at: Instant?) : SummaryLine {
         override val source get() = ConditionSource.SNOTEL
+    }
+
+    /** Burned areas the line runs through (Session M2), from the fire history overlay's tiles. */
+    data class Burns(val burns: BurnsOnLine) : SummaryLine {
+        override val source get() = ConditionSource.MTBS
+        override val at: Instant? get() = null
     }
 
     data class Fire(val name: String, val distanceMeters: Double, override val at: Instant?) : SummaryLine {
@@ -301,6 +307,9 @@ object ConditionsSummary {
                 add(SummaryLine.NoSnow(conditions.snotel.size, conditions.snotel.mapNotNull { it.elevationFeet }.maxOrNull(), conditions.snotelFetchedAt))
             }
         }
+
+        // Past fires the line runs through; nothing when it crosses none (MTBS maps only larger fires).
+        conditions?.burns?.takeIf { it.crossings.isNotEmpty() }?.let { add(SummaryLine.Burns(it)) }
 
         if (conditions?.firesFetchedAt != null) {
             val nearest = conditions.fires.minByOrNull { it.distanceMeters }

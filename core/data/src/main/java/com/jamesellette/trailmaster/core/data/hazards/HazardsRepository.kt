@@ -73,6 +73,7 @@ class HazardsRepository @Inject constructor(
     private val gauges: StreamGauges,
     private val weather: WeatherRepository,
     private val snow: SnowRepository,
+    private val burns: BurnRepository,
     private val clock: Clock,
 ) {
     private val dir = File(context.filesDir, "hazards")
@@ -158,6 +159,8 @@ class HazardsRepository @Inject constructor(
             airForecastFetchedAt = near?.forecastAt,
             airForecasts = AirAndHotspots.forecastsFor(near?.forecasts.orEmpty(), today),
             snowOnLine = snow.grid()?.let { SnowAlong.of(line, it) },
+            // May fetch a few tiles from our host; downloaded areas and the map's cache answer offline.
+            burns = withContext(Dispatchers.IO) { runCatching { burns.along(line) }.getOrNull() },
         )
     }
 

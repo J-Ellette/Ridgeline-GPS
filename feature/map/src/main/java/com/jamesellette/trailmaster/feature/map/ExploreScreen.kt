@@ -240,6 +240,7 @@ fun ExploreScreen(
     val liveTimes by viewModel.liveTimes.collectAsStateWithLifecycle()
     val overlaysOn = layers?.overlayIds.orEmpty()
     val firesOn = MapLayers.FIRES.id in overlaysOn
+    val burnsOn = MapLayers.BURNS.id in overlaysOn
     val avalancheOn = MapLayers.AVALANCHE.id in overlaysOn
     val hotspotsOn = MapLayers.HOTSPOTS.id in overlaysOn
     val airOn = MapLayers.AIR_QUALITY.id in overlaysOn
@@ -281,6 +282,7 @@ fun ExploreScreen(
         }
     }
     var tappedFire by remember { mutableStateOf<String?>(null) }
+    var tappedBurn by remember { mutableStateOf<com.jamesellette.trailmaster.core.model.Burn?>(null) }
     var tappedZone by remember { mutableStateOf<String?>(null) }
     var tappedHotspot by remember { mutableStateOf<String?>(null) }
     var tappedAir by remember { mutableStateOf<String?>(null) }
@@ -416,6 +418,13 @@ fun ExploreScreen(
                         else -> tappedZone = areaId
                     }
                     return@TrailMap true
+                }
+                // A past fire (Session M2), under today's conditions.
+                if (burnsOn) {
+                    controller.burnAt(point)?.let { burn ->
+                        tappedBurn = burn
+                        return@TrailMap true
+                    }
                 }
                 // A path the Outdoors map draws but the trail list doesn't have (Session 21B).
                 controller.basemapPathAt(point, tapSlop)?.let { at ->
@@ -733,6 +742,7 @@ fun ExploreScreen(
             FireSheet(fire, areaLayers.firesAt, onDismiss = { tappedFire = null })
         }
     }
+    tappedBurn?.let { burn -> BurnSheet(burn, onDismiss = { tappedBurn = null }) }
     tappedHotspot?.let { id ->
         areaLayers.hotspots.getOrNull(id.removePrefix("h").toIntOrNull() ?: -1)?.let { spot ->
             HotspotSheet(spot, areaLayers.hotspotsAt, onDismiss = { tappedHotspot = null })

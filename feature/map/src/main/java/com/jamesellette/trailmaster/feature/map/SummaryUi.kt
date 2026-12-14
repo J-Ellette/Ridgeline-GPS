@@ -217,6 +217,21 @@ fun SummaryRow(line: SummaryLine, now: Instant, onDetail: (SummaryDetail) -> Uni
             text = pluralStringResource(R.plurals.summary_no_snow, line.stations, line.stations)
             detail = SummaryDetail.Conditions
         }
+        is SummaryLine.Burns -> {
+            val year = java.time.LocalDate.now().year
+            val longest = line.burns.crossings.first()
+            warn = line.burns.recent(year).isNotEmpty()
+            val miles = units.distance(longest.meters).toString()
+            val first = if (longest.burn.name.isBlank()) {
+                stringResource(R.string.summary_burn_unnamed, longest.burn.year, miles)
+            } else {
+                stringResource(R.string.summary_burn, longest.burn.year, longest.burn.name, miles)
+            }
+            val others = line.burns.crossings.size - 1
+            text = first + (if (others > 0) " " + pluralStringResource(R.plurals.summary_burns_more, others, others) else "") +
+                " " + stringResource(R.string.summary_burn_means)
+            detail = SummaryDetail.Conditions
+        }
         is SummaryLine.Fire -> {
             warn = line.distanceMeters <= RouteConditions.FIRE_WARN_METERS
             text = if (line.distanceMeters < 1.0) stringResource(R.string.summary_fire_on, line.name)
@@ -274,4 +289,5 @@ private fun sourceLabel(s: ConditionSource) = when (s) {
     ConditionSource.SNOTEL -> R.string.summary_source_snotel
     ConditionSource.SNODAS -> R.string.summary_source_snodas
     ConditionSource.NIFC -> R.string.summary_source_nifc
+    ConditionSource.MTBS -> R.string.summary_source_mtbs
 }

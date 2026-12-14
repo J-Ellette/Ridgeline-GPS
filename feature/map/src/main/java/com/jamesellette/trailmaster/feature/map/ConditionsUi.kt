@@ -177,6 +177,26 @@ internal fun FireSheet(fire: FirePerimeter, fetchedAt: Instant?, onDismiss: () -
     }
 }
 
+/** A past fire's sheet (Session M2): its name, year, size and source, and what a burn can mean on the trail. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun BurnSheet(burn: com.jamesellette.trailmaster.core.model.Burn, onDismiss: () -> Unit) {
+    val number = NumberFormat.getIntegerInstance()
+    val title = if (burn.name.isBlank()) stringResource(R.string.burn_sheet_unnamed) else stringResource(R.string.burn_sheet_title, burn.name)
+    TrailMasterBottomSheet(onDismissRequest = onDismiss) {
+        BottomSheetBody(title = title) {
+            Column(Modifier.testTag(BURN_SHEET_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text(stringResource(R.string.burn_sheet_body, burn.year, number.format(burn.acres), burn.source), style = MaterialTheme.typography.titleMedium)
+                val ago = (java.time.LocalDate.now().year - burn.year).coerceAtLeast(0)
+                Text(stringResource(R.string.burn_sheet_ago, ago), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.attribution_mtbs_title), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+const val BURN_SHEET_TAG = "burn-sheet"
+
 private const val INCIWEB_URL = "https://inciweb.wildfire.gov/"
 private const val AIRNOW_URL = "https://www.airnow.gov/"
 

@@ -183,14 +183,18 @@ areas mean deadfall, washouts, closures and little shade. For Outdoors, Offroad 
   or two behind.
 - **NIFC's historic perimeters** (WFIGS) for the last two years, to cover MTBS's gap.
 
-**Pipeline (`tools/mapbuild/burns.py`):** download both, join by fire, keep year, name and acres; write a
-vector PMTiles overlay; severity as a later raster layer if worth the size. Monthly.
+**Pipeline (`tools/mapbuild/burns.py`, built Dec 13):** MTBS's wildfires (prescribed burns and its "Other" left out), plus NIFC's
+wildfires of 500 acres or more of this year and the two before that MTBS doesn't have yet (matched by IRWIN ID,
+name and year, or place); name, year, acres and source; Planetiler vector tiles to zoom 12 as
+`burns/us-<YYYY-MM>.pmtiles`. Monthly, on GitHub's own runner (`.github/workflows/burns-monthly.yml`), apart
+from the big rebuild. Severity as a later raster layer if worth the size.
 
-**In the app:** a "Fire history" overlay coloured by years since the fire; tap for the fire's name, year
-and size. Trail pages say "Crosses the 2020 Cameron Peak burn (4.1 mi)" with what that can mean. Good
-Today notes recent burns (deadfall, flash floods after rain).
+**In the app:** a "Fire history" overlay coloured by years since the fire (2, 5, 10 and 20 years); tap for the
+fire's name, year and size. The phone reads the same tiles at zoom 12 to measure how far a trail or route runs
+through each burn ("Crosses the 2020 Cameron Peak burn (4.6 mi)", with what that can mean), keeping the tiles it
+reads for offline. Good Today notes burns of the last 5 years (deadfall, flash floods after rain).
 
-**Size:** small (tens of MB).
+**Size:** 71 MB for the US (18,378 burns, Dec 13); a trail page reads one to a few tiles of a few KB.
 
 **Done when:** in Colorado, the Cameron Peak, East Troublesome and Hayman burns show with the right
 years, and a trail through Cameron Peak says how many miles cross it.
