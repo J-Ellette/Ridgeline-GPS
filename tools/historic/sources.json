@@ -388,5 +388,25 @@
     "url": "https://www.gutenberg.org/ebooks/46280",
     "text_url": "https://www.gutenberg.org/cache/epub/46280/pg46280.txt",
     "ocr": false
+  },
+  "twain-life-on-the-mississippi": {
+    "book": "Life on the Mississippi",
+    "author": "Mark Twain",
+    "published": 1883,
+    "edition": "James R. Osgood and Company, Boston, 1883 (Gutenberg's text)",
+    "public_domain": "Published in the US in 1883, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/245",
+    "text_url": "https://www.gutenberg.org/cache/epub/245/pg245.txt",
+    "ocr": false
+  },
+  "muir-boyhood-and-youth": {
+    "book": "The Story of My Boyhood and Youth",
+    "author": "John Muir",
+    "published": 1913,
+    "edition": "Houghton Mifflin Company, Boston and New York, 1913",
+    "public_domain": "Published in the US in 1913, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/18359",
+    "text_url": "https://www.gutenberg.org/cache/epub/18359/pg18359.txt",
+    "ocr": false
   }
 }

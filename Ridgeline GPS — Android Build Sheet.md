@@ -3381,7 +3381,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H10: Great Plains, Midwest and Great Lakes
 
-- [ ] **Map:**
+- [x] **Map:**
   - Muir's *The Story of My Boyhood and Youth* (Fountain Lake and Hickory Hill farms in Wisconsin, and his walks from them, as a place story; also listed under John Muir)
   - Twain's *Life on the Mississippi* (the 1882 river trip, by boat)
   - Chambers's *The Mississippi River and Its Wonderful Valley* (his upper Mississippi canoe trip, if its dates and places hold up)
@@ -3400,6 +3400,15 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - the "Song of the Prairie" lead
 
 **Done when:** Muir's boyhood places and Twain's 1882 river trip are on the map.
+
+*(Built Dec 14. **Mapped, 2 Pro journeys**, every passage checked against its Project Gutenberg text, tiers with reasons, and a walk-it-today route for each:*
+
+- *Twain Goes Back to the River (April and May 1882, from Life on the Mississippi, ch. XXII–LX): from St. Louis down past Chester, Cairo, Hickman, New Madrid, Memphis, Helena, the vanished Napoleon, Vicksburg, Natchez and Baton Rouge to New Orleans; meeting Horace Bixby and back up in his City of Baton Rouge; then up past Hannibal, Keokuk, Muscatine, Dubuque and La Crosse to St. Paul. 21 stops in four sections, dated by month, since Twain gives no days. The line follows Natural Earth's public-domain line of the Mississippi ("reconstructed"), routed between stops like the trail lines in H08. Walk today: Hannibal, from the Boyhood Home up Cardiff Hill.*
+- *Muir's Wisconsin Boyhood (1849 to 1863, from The Story of My Boyhood and Youth, ch. II–VIII), as a place story: Scotland and Buffalo unplaced, then Milwaukee, Kingston, Fountain Lake Meadow and the lake, Portage, the Fox River meadows, Hickory Hill (placed from the book's "nine miles south of the Hickory Hill home" to Pardeeville), Pardeeville, the 1860 State Fair in Madison, Prairie du Chien, the University and the last view from above Lake Mendota. 14 stops in three sections. Walk today: John Muir Memorial County Park, on Fountain Lake (Ennis Lake).*
+
+***Deferred:** Chambers, White's The Forest, Curwood's The Great Lakes and Eastman's Indian Boyhood, each only if a dated US journey turns up in it; Muir's walks out from the farms, which the book describes without places. Uncertain: where on the hill Hickory Hill's house stood, and Twain's exact days.*
+
+***Owner:** review the 2 journeys in the app on a Pro account, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H11: Southern United States and Florida
 

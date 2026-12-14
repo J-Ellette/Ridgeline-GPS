@@ -1,0 +1,1045 @@
+{
+  "id": "twain-mississippi-1882",
+  "title": "Twain Goes Back to the River",
+  "source": "twain-life-on-the-mississippi",
+  "travelled": "April and May 1882",
+  "year": 1882,
+  "method": "by steamboat",
+  "categories": [
+    "PLAINS",
+    "SOUTH"
+  ],
+  "summary": "Twenty-one years after the Civil War ended his piloting, Mark Twain went back to the Mississippi in the spring of 1882, at first under a false name, with a companion and a stenographer. He went down from St. Louis by packet past Cairo, Memphis, the vanished town of Napoleon and Vicksburg to New Orleans, came back up in the pilot-house of his old teacher Horace Bixby's City of Baton Rouge, and went on up the river past Hannibal, his boyhood town, to St. Paul. He wrote it up as the second half of Life on the Mississippi (1883).",
+  "context": "Twain gives almost no dates for the trip, so the stops are dated by month. The river he describes was already changing course, cutting off bends and leaving towns like Napoleon behind, and it has moved again since; the line follows the river today (river line: Natural Earth). His account of the South after the war uses the racial language of its time.",
+  "stops": [
+    {
+      "id": "st-louis",
+      "name": "Boarding the Gold Dust at St. Louis",
+      "date": "April 1882",
+      "lat": 38.6265,
+      "lon": -90.1845,
+      "placed": "The St. Louis levee, below the Gateway Arch",
+      "chapter": "XXIII",
+      "passage": "We had one more arrow in our quiver: a Vicksburg packet, the 'Gold Dust,' was to leave at 5 P.M."
+    },
+    {
+      "id": "chester",
+      "name": "Chester",
+      "date": "April 1882",
+      "lat": 37.9064,
+      "lon": -89.8226,
+      "placed": "Chester, Illinois",
+      "chapter": "XXV",
+      "passage": "We found a railway intruding at Chester, Illinois; Chester has also a penitentiary now, and is otherwise marching on."
+    },
+    {
+      "id": "cairo",
+      "name": "Cairo",
+      "date": "April 1882",
+      "lat": 37.0034,
+      "lon": -89.1764,
+      "placed": "Cairo, Illinois, where the Ohio comes in",
+      "chapter": "XXV",
+      "passage": "Going into Cairo, we came near killing a steamboat which paid no attention to our whistle and then tried to cross our bows."
+    },
+    {
+      "id": "hickman",
+      "name": "Hickman",
+      "date": "April 1882",
+      "lat": 36.5712,
+      "lon": -89.1862,
+      "placed": "Hickman, Kentucky",
+      "chapter": "XXV",
+      "passage": "When I turned out, in the morning, we had passed Columbus, Kentucky, and were approaching Hickman, a pretty town, perched on a handsome hill."
+    },
+    {
+      "id": "new-madrid",
+      "name": "New Madrid",
+      "date": "April 1882",
+      "lat": 36.5866,
+      "lon": -89.5279,
+      "placed": "New Madrid, Missouri",
+      "chapter": "XXVII",
+      "passage": "WE met two steamboats at New Madrid."
+    },
+    {
+      "id": "memphis",
+      "name": "Memphis",
+      "date": "April 1882",
+      "lat": 35.145,
+      "lon": -90.057,
+      "placed": "The Memphis riverfront",
+      "chapter": "XXIX",
+      "passage": "As we neared Memphis, we began to cast about for an excuse to stay with the 'Gold Dust' to the end of her course--Vicksburg."
+    },
+    {
+      "id": "helena",
+      "name": "Helena",
+      "date": "April 1882",
+      "lat": 34.529,
+      "lon": -90.588,
+      "placed": "Helena, Arkansas",
+      "chapter": "XXX",
+      "passage": "Helena we visited, and also a town I had not heard of before, it being of recent birth--Arkansas City."
+    },
+    {
+      "id": "napoleon",
+      "name": "Where Napoleon was",
+      "date": "April 1882",
+      "lat": 33.79,
+      "lon": -91.07,
+      "placed": "Approximate: the lost town of Napoleon, Arkansas, at the old mouth of the Arkansas",
+      "chapter": "XXXII",
+      "passage": "Why, hang it, don't you know? There isn't any Napoleon any more."
+    },
+    {
+      "id": "vicksburg",
+      "name": "Vicksburg",
+      "date": "April 1882",
+      "lat": 32.3526,
+      "lon": -90.881,
+      "placed": "The Vicksburg riverfront",
+      "chapter": "XXXV",
+      "passage": "There is currentless water--also a big island--in front of Vicksburg now."
+    },
+    {
+      "id": "natchez",
+      "name": "Natchez",
+      "date": "April 1882",
+      "lat": 31.5577,
+      "lon": -91.4066,
+      "placed": "Natchez Under-the-Hill",
+      "chapter": "XXXIX",
+      "passage": "In due time we passed Grand Gulf and Rodney, of war fame, and reached Natchez, the last of the beautiful hill-cities--for Baton Rouge, yet to come, is not on a hill, but only on high ground."
+    },
+    {
+      "id": "baton-rouge",
+      "name": "Baton Rouge",
+      "date": "April 1882",
+      "lat": 30.4467,
+      "lon": -91.189,
+      "placed": "The Baton Rouge riverfront, by the Old State Capitol",
+      "chapter": "XL",
+      "passage": "BATON ROUGE was clothed in flowers, like a bride--no, much more so; like a greenhouse."
+    },
+    {
+      "id": "new-orleans",
+      "name": "New Orleans",
+      "date": "April to May 1882",
+      "lat": 29.955,
+      "lon": -90.062,
+      "placed": "The New Orleans riverfront, by the French Quarter",
+      "chapter": "XLI",
+      "passage": "THE approaches to New Orleans were familiar; general aspects were unchanged."
+    },
+    {
+      "id": "bixby",
+      "name": "Horace Bixby",
+      "date": "May 1882",
+      "lat": 29.955,
+      "lon": -90.062,
+      "placed": "New Orleans",
+      "chapter": "XLVIII",
+      "passage": "ONE day, on the street, I encountered the man whom, of all men, I most wished to see--Horace Bixby; formerly pilot under me--or rather, over me--now captain of the great steamer 'City of Baton Rouge,' the latest and swiftest addition to the Anchor Line."
+    },
+    {
+      "id": "leaving-new-orleans",
+      "name": "Up the river with Bixby",
+      "date": "May 1882",
+      "lat": 29.955,
+      "lon": -90.062,
+      "placed": "New Orleans",
+      "chapter": "LI",
+      "passage": "WE left for St. Louis in the 'City of Baton Rouge,' on a delightfully hot day"
+    },
+    {
+      "id": "st-louis-again",
+      "name": "St. Louis again",
+      "date": "May 1882",
+      "lat": 38.6265,
+      "lon": -90.1845,
+      "placed": "The St. Louis levee",
+      "chapter": "LIII",
+      "passage": "WE took passage in one of the fast boats of the St. Louis and St. Paul Packet Company, and started up the river."
+    },
+    {
+      "id": "hannibal",
+      "name": "Hannibal",
+      "date": "May 1882",
+      "lat": 39.7084,
+      "lon": -91.358,
+      "placed": "The Hannibal riverfront",
+      "chapter": "LIII",
+      "passage": "At seven in the morning we reached Hannibal, Missouri, where my boyhood was spent."
+    },
+    {
+      "id": "keokuk",
+      "name": "Keokuk by night",
+      "date": "May 1882",
+      "lat": 40.3973,
+      "lon": -91.3846,
+      "placed": "Keokuk, Iowa, at the foot of the Des Moines Rapids",
+      "chapter": "LVII",
+      "passage": "It was night, and we could not see details, for which we were sorry, for Keokuk has the reputation of being a beautiful city."
+    },
+    {
+      "id": "muscatine",
+      "name": "Muscatine",
+      "date": "May 1882",
+      "lat": 41.4245,
+      "lon": -91.0432,
+      "placed": "Muscatine, Iowa",
+      "chapter": "LVII",
+      "passage": "We had not time to go ashore in Muscatine, but had a daylight view of it from the boat."
+    },
+    {
+      "id": "dubuque",
+      "name": "Above Dubuque",
+      "date": "May 1882",
+      "lat": 42.497,
+      "lon": -90.6645,
+      "placed": "Dubuque, Iowa",
+      "chapter": "LVIII",
+      "passage": "We noticed that above Dubuque the water of the Mississippi was olive-green--rich and beautiful and semi-transparent, with the sun on it."
+    },
+    {
+      "id": "la-crosse",
+      "name": "La Crosse",
+      "date": "May 1882",
+      "lat": 43.8138,
+      "lon": -91.2519,
+      "placed": "La Crosse, Wisconsin",
+      "chapter": "LVIII",
+      "passage": "We passed Prairie du Chien, another of Father Marquette's camping-places; and after some hours of progress through varied and beautiful scenery, reached La Crosse."
+    },
+    {
+      "id": "st-paul",
+      "name": "St. Paul",
+      "date": "May 1882",
+      "lat": 44.944,
+      "lon": -93.088,
+      "placed": "The St. Paul riverfront, at the old head of navigation",
+      "chapter": "LX",
+      "passage": "WE reached St. Paul, at the head of navigation of the Mississippi, and there our voyage of two thousand miles from New Orleans ended."
+    }
+  ],
+  "segments": [
+    {
+      "to": "chester",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          38.4315,
+          -90.3149
+        ],
+        [
+          38.2542,
+          -90.3732
+        ],
+        [
+          38.1009,
+          -90.2254
+        ],
+        [
+          37.9702,
+          -90.0206
+        ]
+      ]
+    },
+    {
+      "to": "cairo",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          37.7543,
+          -89.6691
+        ],
+        [
+          37.6319,
+          -89.5205
+        ],
+        [
+          37.4402,
+          -89.4513
+        ],
+        [
+          37.2679,
+          -89.5234
+        ],
+        [
+          37.12,
+          -89.4016
+        ],
+        [
+          37.011,
+          -89.2702
+        ]
+      ]
+    },
+    {
+      "to": "hickman",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          36.9619,
+          -89.119
+        ],
+        [
+          36.8702,
+          -89.1308
+        ],
+        [
+          36.7832,
+          -89.1346
+        ],
+        [
+          36.6652,
+          -89.1808
+        ]
+      ]
+    },
+    {
+      "to": "new-madrid",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          36.5975,
+          -89.3109
+        ],
+        [
+          36.6274,
+          -89.3765
+        ],
+        [
+          36.5572,
+          -89.4034
+        ],
+        [
+          36.4708,
+          -89.4498
+        ],
+        [
+          36.4929,
+          -89.4974
+        ]
+      ]
+    },
+    {
+      "to": "memphis",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          36.4061,
+          -89.534
+        ],
+        [
+          36.2879,
+          -89.5923
+        ],
+        [
+          36.1822,
+          -89.6404
+        ],
+        [
+          36.0346,
+          -89.7158
+        ],
+        [
+          35.9185,
+          -89.7189
+        ],
+        [
+          35.7908,
+          -89.7851
+        ],
+        [
+          35.6818,
+          -89.9381
+        ],
+        [
+          35.5301,
+          -89.9513
+        ],
+        [
+          35.3854,
+          -90.1032
+        ]
+      ]
+    },
+    {
+      "to": "helena",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          35.0477,
+          -90.2223
+        ],
+        [
+          34.923,
+          -90.2719
+        ],
+        [
+          34.8278,
+          -90.464
+        ],
+        [
+          34.7198,
+          -90.568
+        ]
+      ]
+    },
+    {
+      "to": "napoleon",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          34.3682,
+          -90.7276
+        ],
+        [
+          34.2796,
+          -90.8257
+        ],
+        [
+          34.1288,
+          -90.9551
+        ],
+        [
+          34.0303,
+          -90.9753
+        ],
+        [
+          33.9305,
+          -91.0358
+        ]
+      ]
+    },
+    {
+      "to": "vicksburg",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          33.6807,
+          -91.2288
+        ],
+        [
+          33.5742,
+          -91.2197
+        ],
+        [
+          33.4309,
+          -91.1254
+        ],
+        [
+          33.2891,
+          -91.1263
+        ],
+        [
+          33.1309,
+          -91.1528
+        ],
+        [
+          32.9595,
+          -91.1324
+        ],
+        [
+          32.8104,
+          -91.15
+        ],
+        [
+          32.6855,
+          -91.105
+        ],
+        [
+          32.5668,
+          -91.0994
+        ],
+        [
+          32.4228,
+          -91.029
+        ]
+      ]
+    },
+    {
+      "to": "natchez",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          32.1475,
+          -91.0323
+        ],
+        [
+          32.014,
+          -91.0915
+        ],
+        [
+          31.8816,
+          -91.2576
+        ],
+        [
+          31.7383,
+          -91.4043
+        ]
+      ]
+    },
+    {
+      "to": "baton-rouge",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          31.4171,
+          -91.4974
+        ],
+        [
+          31.2799,
+          -91.6095
+        ],
+        [
+          31.1417,
+          -91.6275
+        ],
+        [
+          30.9971,
+          -91.6617
+        ],
+        [
+          30.8823,
+          -91.5212
+        ],
+        [
+          30.7426,
+          -91.546
+        ],
+        [
+          30.7029,
+          -91.3463
+        ],
+        [
+          30.5452,
+          -91.2568
+        ]
+      ]
+    },
+    {
+      "to": "new-orleans",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          30.3435,
+          -91.157
+        ],
+        [
+          30.2673,
+          -91.1168
+        ],
+        [
+          30.2098,
+          -91.0455
+        ],
+        [
+          30.1269,
+          -90.9212
+        ],
+        [
+          30.0176,
+          -90.7741
+        ],
+        [
+          30.066,
+          -90.5892
+        ],
+        [
+          29.9968,
+          -90.4083
+        ],
+        [
+          29.9637,
+          -90.2314
+        ]
+      ]
+    },
+    {
+      "to": "bixby",
+      "tier": "high",
+      "why": "In the city."
+    },
+    {
+      "to": "leaving-new-orleans",
+      "tier": "high",
+      "why": "In the city."
+    },
+    {
+      "to": "st-louis-again",
+      "tier": "reconstructed",
+      "why": "Back up the Mississippi in the City of Baton Rouge, along Natural Earth's line of the river.",
+      "via": [
+        [
+          29.9549,
+          -90.3033
+        ],
+        [
+          30.0595,
+          -90.5007
+        ],
+        [
+          30.0215,
+          -90.7351
+        ],
+        [
+          30.1269,
+          -90.9212
+        ],
+        [
+          30.2094,
+          -91.1098
+        ],
+        [
+          30.3116,
+          -91.2132
+        ],
+        [
+          30.4445,
+          -91.1921
+        ],
+        [
+          30.5882,
+          -91.2674
+        ],
+        [
+          30.7417,
+          -91.4376
+        ],
+        [
+          30.8367,
+          -91.5183
+        ],
+        [
+          30.9971,
+          -91.6617
+        ],
+        [
+          31.1795,
+          -91.6133
+        ],
+        [
+          31.3089,
+          -91.5224
+        ],
+        [
+          31.5299,
+          -91.506
+        ],
+        [
+          31.7383,
+          -91.4043
+        ],
+        [
+          31.8943,
+          -91.2383
+        ],
+        [
+          32.0847,
+          -91.069
+        ],
+        [
+          32.2615,
+          -90.9667
+        ],
+        [
+          32.4228,
+          -91.029
+        ],
+        [
+          32.5947,
+          -91.1409
+        ],
+        [
+          32.7475,
+          -91.1422
+        ],
+        [
+          32.9436,
+          -91.0914
+        ],
+        [
+          33.1309,
+          -91.1528
+        ],
+        [
+          33.3005,
+          -91.1682
+        ],
+        [
+          33.5071,
+          -91.161
+        ],
+        [
+          33.6465,
+          -91.1677
+        ],
+        [
+          33.7896,
+          -91.0684
+        ],
+        [
+          33.9757,
+          -91.0892
+        ],
+        [
+          34.0994,
+          -90.8826
+        ],
+        [
+          34.2796,
+          -90.8257
+        ],
+        [
+          34.3794,
+          -90.6629
+        ],
+        [
+          34.6423,
+          -90.594
+        ],
+        [
+          34.7976,
+          -90.4713
+        ],
+        [
+          34.9652,
+          -90.2707
+        ],
+        [
+          35.1298,
+          -90.1779
+        ],
+        [
+          35.2805,
+          -90.1144
+        ],
+        [
+          35.4947,
+          -90.0169
+        ],
+        [
+          35.6521,
+          -89.91
+        ],
+        [
+          35.7908,
+          -89.7851
+        ],
+        [
+          35.8995,
+          -89.6896
+        ],
+        [
+          36.0926,
+          -89.6811
+        ],
+        [
+          36.2547,
+          -89.5836
+        ],
+        [
+          36.3834,
+          -89.5309
+        ],
+        [
+          36.5543,
+          -89.5028
+        ],
+        [
+          36.5572,
+          -89.4034
+        ],
+        [
+          36.5804,
+          -89.2264
+        ],
+        [
+          36.8183,
+          -89.1498
+        ],
+        [
+          36.9894,
+          -89.1975
+        ],
+        [
+          37.011,
+          -89.2702
+        ],
+        [
+          37.1649,
+          -89.4415
+        ],
+        [
+          37.3625,
+          -89.4587
+        ],
+        [
+          37.5802,
+          -89.5242
+        ],
+        [
+          37.7543,
+          -89.6691
+        ],
+        [
+          37.9317,
+          -89.8888
+        ],
+        [
+          38.0374,
+          -90.1381
+        ],
+        [
+          38.2071,
+          -90.3464
+        ],
+        [
+          38.4315,
+          -90.3149
+        ]
+      ]
+    },
+    {
+      "to": "hannibal",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          38.8124,
+          -90.1348
+        ],
+        [
+          38.9381,
+          -90.3328
+        ],
+        [
+          38.8939,
+          -90.5421
+        ],
+        [
+          38.9953,
+          -90.7027
+        ],
+        [
+          39.1873,
+          -90.7289
+        ],
+        [
+          39.4523,
+          -91.051
+        ]
+      ]
+    },
+    {
+      "to": "keokuk",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          39.8771,
+          -91.4503
+        ],
+        [
+          40.1749,
+          -91.519
+        ]
+      ]
+    },
+    {
+      "to": "muscatine",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          40.5637,
+          -91.4125
+        ],
+        [
+          40.6531,
+          -91.1879
+        ],
+        [
+          40.8235,
+          -91.0936
+        ],
+        [
+          40.9821,
+          -90.9491
+        ],
+        [
+          41.1765,
+          -91.0478
+        ]
+      ]
+    },
+    {
+      "to": "dubuque",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          41.4511,
+          -90.7046
+        ],
+        [
+          41.5308,
+          -90.483
+        ],
+        [
+          41.6558,
+          -90.341
+        ],
+        [
+          41.8045,
+          -90.2189
+        ],
+        [
+          41.9763,
+          -90.1495
+        ],
+        [
+          42.1534,
+          -90.2262
+        ],
+        [
+          42.2683,
+          -90.4122
+        ],
+        [
+          42.4172,
+          -90.5492
+        ]
+      ]
+    },
+    {
+      "to": "la-crosse",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          42.6552,
+          -90.7031
+        ],
+        [
+          42.7015,
+          -90.9667
+        ],
+        [
+          42.8528,
+          -91.0863
+        ],
+        [
+          43.0564,
+          -91.1548
+        ],
+        [
+          43.2492,
+          -91.1036
+        ],
+        [
+          43.3834,
+          -91.2166
+        ],
+        [
+          43.5759,
+          -91.2501
+        ]
+      ]
+    },
+    {
+      "to": "st-paul",
+      "tier": "reconstructed",
+      "why": "On the Mississippi, along Natural Earth's line of the river (public domain). The channel has moved since 1882, as Twain himself describes.",
+      "via": [
+        [
+          43.9794,
+          -91.392
+        ],
+        [
+          44.0656,
+          -91.6378
+        ],
+        [
+          44.1818,
+          -91.837
+        ],
+        [
+          44.4368,
+          -92.1027
+        ],
+        [
+          44.533,
+          -92.3311
+        ],
+        [
+          44.6079,
+          -92.5848
+        ],
+        [
+          44.7405,
+          -92.7931
+        ],
+        [
+          44.8218,
+          -93.022
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "St. Louis to Memphis",
+      "from": "st-louis",
+      "to": "memphis"
+    },
+    {
+      "name": "Memphis to New Orleans",
+      "from": "memphis",
+      "to": "new-orleans"
+    },
+    {
+      "name": "Back up with Bixby",
+      "from": "new-orleans",
+      "to": "st-louis-again"
+    },
+    {
+      "name": "Up to St. Paul",
+      "from": "st-louis-again",
+      "to": "st-paul"
+    }
+  ],
+  "walk_today": {
+    "name": "Hannibal: the Boyhood Home to Cardiff Hill",
+    "note": "From the Mark Twain Boyhood Home on Hill Street, a short walk north and up the steps of Cardiff Hill to the lighthouse, looking out over the river Twain came back to on the way north in 1882.",
+    "differs": "The lighthouse was built long after Twain's boyhood, as a memorial to him, and the riverfront has a floodwall now.",
+    "points": [
+      {
+        "name": "Mark Twain Boyhood Home",
+        "lat": 39.7117,
+        "lon": -91.3584,
+        "stop": "hannibal"
+      },
+      {
+        "name": "Cardiff Hill lighthouse",
+        "lat": 39.7145,
+        "lon": -91.357
+      }
+    ]
+  },
+  "pro": true
+}

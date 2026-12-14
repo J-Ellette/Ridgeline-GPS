@@ -617,6 +617,13 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Long: the Pikes Peak journey has a stop on the summit dated July 14, 1820, and the Canadian journey lists its unplaced stops without dots.
 - [ ] Each journey's page credits Bergantino's campsites and the NPS route line (Lewis and Clark) or says the camps are approximate (Long).
 
+### H10: Great Plains, Midwest and Great Lakes
+
+- [ ] Under Great Plains, Midwest and Great Lakes, 2 new Pro journeys: Twain Goes Back to the River (also under the South) and Muir's Wisconsin Boyhood (also under John Muir).
+- [ ] Twain's line follows the Mississippi's bends from St. Louis down to New Orleans, back up, and on to St. Paul, in four sections; its stops are dated by month.
+- [ ] Muir's journey lists Scotland and Buffalo as unplaced stops, starts its line at Milwaukee, and its walk today is John Muir Memorial County Park.
+- [ ] The Twain journey's page credits Natural Earth for the river line.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

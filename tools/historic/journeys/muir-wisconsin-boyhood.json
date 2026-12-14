@@ -1,0 +1,261 @@
+{
+  "id": "muir-wisconsin-boyhood",
+  "title": "Muir's Wisconsin Boyhood",
+  "source": "muir-boyhood-and-youth",
+  "travelled": "1849 to 1863",
+  "year": 1849,
+  "method": "on foot, by ox wagon and by train",
+  "categories": [
+    "JOHN_MUIR",
+    "PLAINS"
+  ],
+  "summary": "John Muir was eleven when his father brought him, his sister Sarah and his brother David from Dunbar to the Wisconsin backwoods in 1849. The family farmed beside a small glacial lake they called Fountain Lake, and from 1857 at Hickory Hill a few miles away, where the boy worked from dawn to dark and filled his spare hours with birds, swimming and inventions. In 1860 he carried his clocks to the State Fair in Madison, worked a few months in Prairie du Chien, and studied at the University of Wisconsin until 1863, when he left it, as he wrote, for the University of the Wilderness.",
+  "context": "This is a place story more than one trip: the stops are the places the book describes, in the order Muir came to them, and few have exact dates. The land the Muirs farmed had been Ho-Chunk (Winnebago) country until the treaty of 1837, and Muir writes about the Ho-Chunk and Menominee people he met there in the language and attitudes of his time. Hickory Hill farm is placed from the book's own clue, nine miles north of Pardeeville; the other places are named ones.",
+  "stops": [
+    {
+      "id": "leaving-scotland",
+      "name": "Leaving Scotland",
+      "date": "1849",
+      "placed": "Not placed: Dunbar and Glasgow, Scotland",
+      "chapter": "II",
+      "passage": "Next morning we went by rail to Glasgow and thence joyfully sailed away from beloved Scotland, flying to our fortunes on the wings of the winds, care-free as thistle seeds."
+    },
+    {
+      "id": "buffalo",
+      "name": "Buffalo",
+      "date": "1849",
+      "placed": "Not placed: Buffalo, New York, on the way west",
+      "chapter": "II",
+      "passage": "On our wavering westward way a grain-dealer in Buffalo told father that most of the wheat he handled came from Wisconsin; and this influential information finally determined my father’s choice."
+    },
+    {
+      "id": "milwaukee",
+      "name": "Milwaukee",
+      "date": "1849",
+      "lat": 43.0389,
+      "lon": -87.9065,
+      "placed": "Milwaukee",
+      "chapter": "II",
+      "passage": "At Milwaukee a farmer who had come in from the country near Fort Winnebago with a load of wheat agreed to haul us and our formidable load of stuff to a little town called Kingston for thirty dollars."
+    },
+    {
+      "id": "kingston",
+      "name": "Kingston",
+      "date": "1849",
+      "lat": 43.6949,
+      "lon": -89.1278,
+      "placed": "Kingston, Wisconsin",
+      "chapter": "II",
+      "passage": "So father went away to spy out the land, and in the mean time left us children in Kingston in a rented room."
+    },
+    {
+      "id": "fountain-lake-meadow",
+      "name": "Fountain Lake Meadow",
+      "date": "1849",
+      "lat": 43.6905,
+      "lon": -89.3965,
+      "placed": "John Muir Memorial County Park, on the old Fountain Lake farm",
+      "chapter": "II",
+      "passage": "When we first saw Fountain Lake Meadow, on a sultry evening, sprinkled with millions of lightning-bugs throbbing with light, the effect was so strange and beautiful that it seemed far too marvelous to be real."
+    },
+    {
+      "id": "fountain-lake",
+      "name": "Fountain Lake",
+      "date": "1849 to 1856",
+      "lat": 43.6884,
+      "lon": -89.391,
+      "placed": "Ennis Lake, once Fountain Lake, in John Muir Memorial County Park",
+      "chapter": "III",
+      "passage": "Our beautiful lake, named Fountain Lake by father, but Muir’s Lake by the neighbors, is one of the many small glacier lakes that adorn the Wisconsin landscapes."
+    },
+    {
+      "id": "portage",
+      "name": "To Portage and back",
+      "date": "1850s",
+      "lat": 43.5395,
+      "lon": -89.4613,
+      "placed": "Portage, Wisconsin",
+      "chapter": "III",
+      "passage": "One hot summer day father drove Nob to Portage and back, twenty-four miles over a sandy road."
+    },
+    {
+      "id": "fox-river",
+      "name": "The Fox River meadows",
+      "date": "1850s",
+      "lat": 43.7,
+      "lon": -89.355,
+      "placed": "Approximate: the Fox River meadows east of the farm",
+      "chapter": "IV",
+      "passage": "After the arrival of the thrushes came the bobolinks, gushing, gurgling, inexhaustible fountains of song, pouring forth floods of sweet notes over the broad Fox River meadows in wonderful variety and volume"
+    },
+    {
+      "id": "hickory-hill",
+      "name": "Hickory Hill",
+      "date": "1857",
+      "lat": 43.665,
+      "lon": -89.31,
+      "placed": "Approximate: Hickory Hill farm, nine miles north of Pardeeville",
+      "chapter": "VI",
+      "passage": "We called our second farm Hickory Hill, from its many fine hickory trees and the long gentle slope leading up to it."
+    },
+    {
+      "id": "pardeeville",
+      "name": "Leaving home by Pardeeville",
+      "date": "1860",
+      "lat": 43.5378,
+      "lon": -89.3001,
+      "placed": "Pardeeville, Wisconsin",
+      "chapter": "VIII",
+      "passage": "Father let David drive me down to Pardeeville, a place I had never before seen, though it was only nine miles south of the Hickory Hill home."
+    },
+    {
+      "id": "state-fair",
+      "name": "The State Fair at Madison",
+      "date": "1860",
+      "lat": 43.07,
+      "lon": -89.4127,
+      "placed": "Approximate: the old fairground in Madison, later Camp Randall",
+      "chapter": "VIII",
+      "passage": "When I got to Madison, I thanked the kind conductor and engineer for my glorious ride, inquired the way to the Fair, shouldered my inventions, and walked to the Fair Ground."
+    },
+    {
+      "id": "prairie-du-chien",
+      "name": "Prairie du Chien",
+      "date": "1860 to 1861",
+      "lat": 43.0519,
+      "lon": -91.141,
+      "placed": "Prairie du Chien, on the Mississippi",
+      "chapter": "VIII",
+      "passage": "So I made up my mind to accept his offer and rode with him to Prairie du Chien in his iceboat, which was mounted on a flat car."
+    },
+    {
+      "id": "university",
+      "name": "The University",
+      "date": "1861 to 1863",
+      "lat": 43.0763,
+      "lon": -89.404,
+      "placed": "North Hall, University of Wisconsin–Madison, the north dormitory where Muir lived",
+      "chapter": "VIII",
+      "passage": "After hearing my story, the kind professor welcomed me to the glorious University—next, it seemed to me, to the Kingdom of Heaven."
+    },
+    {
+      "id": "last-view",
+      "name": "A last look at the University",
+      "date": "1863",
+      "lat": 43.125,
+      "lon": -89.4,
+      "placed": "Approximate: a hill on the north side of Lake Mendota",
+      "chapter": "VIII",
+      "passage": "From the top of a hill on the north side of Lake Mendota I gained a last wistful, lingering view of the beautiful University grounds and buildings where I had spent so many hungry and happy and hopeful days."
+    }
+  ],
+  "segments": [
+    {
+      "to": "kingston",
+      "tier": "approximate",
+      "why": "A hundred miles by farm wagon over the muddy spring prairies.",
+      "via": [
+        [
+          43.25,
+          -88.4
+        ],
+        [
+          43.5,
+          -88.85
+        ]
+      ]
+    },
+    {
+      "to": "fountain-lake-meadow",
+      "tier": "approximate",
+      "why": "By ox wagon through the woods to Mr. Gray's, then west to the new farm."
+    },
+    {
+      "to": "fountain-lake",
+      "tier": "high",
+      "why": "Down from the meadow to the lake shore."
+    },
+    {
+      "to": "portage",
+      "tier": "approximate",
+      "why": "To Portage by the sandy road."
+    },
+    {
+      "to": "fox-river",
+      "tier": "approximate",
+      "why": "Back from Portage up the Fox River.",
+      "via": [
+        [
+          43.6,
+          -89.43
+        ]
+      ]
+    },
+    {
+      "to": "hickory-hill",
+      "tier": "approximate",
+      "why": "A few miles south-east to the second farm."
+    },
+    {
+      "to": "pardeeville",
+      "tier": "approximate",
+      "why": "Nine miles south by wagon."
+    },
+    {
+      "to": "state-fair",
+      "tier": "approximate",
+      "why": "By train to Madison, part of the way riding on the locomotive."
+    },
+    {
+      "to": "prairie-du-chien",
+      "tier": "approximate",
+      "why": "West by rail, in Wiard's iceboat on a flat car."
+    },
+    {
+      "to": "university",
+      "tier": "approximate",
+      "why": "Back to Madison."
+    },
+    {
+      "to": "last-view",
+      "tier": "approximate",
+      "why": "Round the lake to the hill on its north side."
+    }
+  ],
+  "sections": [
+    {
+      "name": "Coming to Wisconsin",
+      "from": "milwaukee",
+      "to": "fountain-lake-meadow"
+    },
+    {
+      "name": "Fountain Lake and Hickory Hill",
+      "from": "fountain-lake-meadow",
+      "to": "hickory-hill"
+    },
+    {
+      "name": "Out into the world",
+      "from": "hickory-hill",
+      "to": "last-view"
+    }
+  ],
+  "walk_today": {
+    "name": "John Muir Memorial County Park",
+    "note": "From the park's parking area, a short trail down to the shore of Ennis Lake, the Fountain Lake where Muir learned to swim, through the meadow and oak openings of the old farm.",
+    "differs": "The Muirs' shanty and frame house are gone, and the lake has its later name; the park keeps the lake and its meadows much as Muir described them.",
+    "points": [
+      {
+        "name": "Parking area",
+        "lat": 43.6899,
+        "lon": -89.3952
+      },
+      {
+        "name": "Fountain Lake shore",
+        "lat": 43.6884,
+        "lon": -89.391,
+        "stop": "fountain-lake"
+      }
+    ]
+  },
+  "pro": true
+}
