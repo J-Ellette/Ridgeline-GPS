@@ -65,6 +65,25 @@ class BuildTest(unittest.TestCase):
             with self.assertRaisesRegex(build.Problem, message):
                 self.build(bad)
 
+    def test_then_lines(self):
+        """How places looked then (Session H07): lines from a file in then/, such as Glacier Bay's 1879 ice fronts."""
+        j = copy.deepcopy(JOURNEY)
+        j["then_lines"] = [{"name": "The ice in 1879", "note": "From the USGS.", "file": "glacier-bay-ice-fronts", "key": 1879}]
+        out = self.build(j)
+        line = out["thenLines"][0]
+        self.assertEqual(("The ice in 1879", "From the USGS."), (line["name"], line["note"]))
+        self.assertTrue(line["lines"] and all(len(part) >= 2 for part in line["lines"]))
+        self.assertNotIn("thenLines", self.build(JOURNEY))
+        for change, message in [
+            (dict(note=""), "needs a name, a note"),
+            (dict(file="no-such-file"), "no file"),
+            (dict(key=1066), "no lines"),
+        ]:
+            bad = copy.deepcopy(j)
+            bad["then_lines"][0].update(change)
+            with self.assertRaisesRegex(build.Problem, message):
+                self.build(bad)
+
     def test_only_books_published_before_1931(self):
         late = {"book": dict(SOURCES["book"], published=1931)}
         with self.assertRaisesRegex(build.Problem, "1931"):

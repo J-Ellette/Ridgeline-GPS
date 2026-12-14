@@ -1,6 +1,6 @@
 # Exclusive maps: build plan
 
-Five maps and layers that Ridgeline GPS builds and hosts itself, for its own apps. Planned Dec 13, 2026.
+Six maps and layers that Ridgeline GPS builds and hosts itself, for its own apps. Planned Dec 13, 2026.
 
 "Exclusive" means built, styled and kept fresh by us, from sources we may use commercially, and drawn
 only in Ridgeline apps. It doesn't mean nobody else can have the data: every source below is public
@@ -14,6 +14,7 @@ each one feeds the apps (Good Today, route checks, offline downloads).
 | [Snow today](#3-snow-today) | Outdoors, Offroad, MTB | NOAA NOHRSC SNODAS | Public domain | today's online snow-depth overlay, Good Today |
 | [Fire history](#4-fire-history) | Outdoors, Offroad, MTB | MTBS, NIFC | Public domain | today's current-fire layers |
 | [Night sky](#5-night-sky) | Outdoors | NASA Black Marble | Public domain | none |
+| [Cell signal](#6-cell-signal) | Outdoors, Offroad, MTB | FCC National Broadband Map (BDC) | Public domain; credit asked | Live Locator, offline readiness |
 
 ## Shared ground rules
 
@@ -228,36 +229,7 @@ Range cities as brightest, and a campsite page shows its band.
 
 ---
 
-## Order and sessions
-
-Sessions M1–M5. **M1–M3 are prioritised for the current app** (owner, Dec 13) and are in the build sheet
-before Session 25. Legal to Drive and Ride wait for the Offroad and MTB apps.
-
-| Session | Map | Needs first | Effort |
-| --- | --- | --- | --- |
-| M1 | Snow today | nothing (extends 21B and Good Today) | small |
-| M2 | Fire history | nothing | small |
-| M3 | Night sky | nothing | small |
-| M4 | Legal to Drive | the Offroad app's start | medium |
-| M5 | Ride | the MTB app's start | medium |
-
-## For the owner to decide
-
-- **Pro or Free** for each map (`docs/Free-Pro-Settings.md`).
-- **Order:** the table above is a proposal.
-
-## Later
-
-### Our own aerial imagery
-
-Left out of this plan (owner, Dec 13): the maps here have to work in the Free tier, and hosting our own
-aerial imagery doesn't fit that. The Aerial base map stays on USGS's `USGSImageryOnly` service (USDA NAIP
-up close, to zoom 16, downloadable with an area). Notes for when it's taken up: NAIP is public domain,
-each state flown every 2–3 years, free bulk copies on Microsoft's Planetary Computer; the lower 48 would
-be roughly 1 TB of tiles at zoom 16 (about $15–20 a month on R2) or 4–5 TB at zoom 17 (about $60–75), to
-be measured on Colorado first.
-
-### Cell signal
+## 6. Cell signal
 
 **What it shows:** where each carrier says it has mobile coverage (4G LTE and 5G), as a shaded overlay
 with a carrier picker. For all the apps.
@@ -267,7 +239,7 @@ and where to send a check-in. It pairs with the Live Locator and offline readine
 
 **Source:** the FCC's National Broadband Map, mobile coverage data: each provider's coverage by
 technology (4G LTE, 5G-NR) and setting (outdoor stationary, in-vehicle), filed twice a year. US
-government work; confirm the FCC's terms for redistribution before building (`docs/permissions.md`).
+government work, free to redistribute (owner checked the FCC's terms Dec 14, 2026); credit it as "Map layer based on FCC BDC" (`docs/permissions.md`).
 
 **Pipeline (`tools/mapbuild/coverage.py`):**
 
@@ -287,4 +259,36 @@ anonymous "signal seen here" reports, with consent; not part of this plan.
 **Done when:** in Colorado, the overlay matches the FCC's own map for each carrier at a few checked
 places, and a route through a coverage gap is flagged with its length.
 
-Moved to later by the owner (Dec 13), with the aerial imagery.
+Moved to later by the owner on Dec 13; brought back into the current app, before release, on Dec 14 (Session M6), once the FCC's terms were checked.
+
+---
+
+## Order and sessions
+
+Sessions M1–M6. **M1–M3 and M6 are in the current app** (owner, Dec 13; cell signal, M6, added back Dec 14) and are in the
+build sheet before Session 25. Legal to Drive and Ride wait for the Offroad and MTB apps.
+
+| Session | Map | Needs first | Effort |
+| --- | --- | --- | --- |
+| M1 | Snow today | nothing (extends 21B and Good Today) | small |
+| M2 | Fire history | nothing | small |
+| M3 | Night sky | nothing | small |
+| M4 | Legal to Drive | the Offroad app's start | medium |
+| M5 | Ride | the MTB app's start | medium |
+| M6 | Cell signal | nothing (pairs with Live Locator and offline readiness) | medium |
+
+## For the owner to decide
+
+- **Pro or Free** for each map (`docs/Free-Pro-Settings.md`).
+- **Order:** the table above is a proposal.
+
+## Later
+
+### Our own aerial imagery
+
+Left out of this plan (owner, Dec 13): the maps here have to work in the Free tier, and hosting our own
+aerial imagery doesn't fit that. The Aerial base map stays on USGS's `USGSImageryOnly` service (USDA NAIP
+up close, to zoom 16, downloadable with an area). Notes for when it's taken up: NAIP is public domain,
+each state flown every 2–3 years, free bulk copies on Microsoft's Planetary Computer; the lower 48 would
+be roughly 1 TB of tiles at zoom 16 (about $15–20 a month on R2) or 4–5 TB at zoom 17 (about $60–75), to
+be measured on Colorado first.

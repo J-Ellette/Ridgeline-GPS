@@ -1,0 +1,379 @@
+{
+  "id": "stuck-denali-1913",
+  "title": "The First Ascent of Denali",
+  "source": "stuck-denali",
+  "travelled": "March 17 to June 20, 1913",
+  "year": 1913,
+  "method": "by dog sled and on foot",
+  "categories": [
+    "ALASKA"
+  ],
+  "summary": "Hudson Stuck, Archdeacon of the Yukon, set out from Nenana with Harry Karstens, Walter Harper, Robert Tatum and two mission boys, Johnny Fred and Esaias, to climb the mountain the Athabascan people of the Tanana country call Denali. They hauled their stores by dog team to a base camp on Cache Creek, relayed them up the Muldrow Glacier, cut a three-mile staircase up the earthquake-shattered Northeast Ridge, and on June 7 stood on the true summit. Walter Harper, a young Alaska Native man, was the first to set foot on top.",
+  "context": "Denali is the Koyukon Athabascan name for the mountain, and Stuck argued in this book that the mountain should keep it. Stuck's party followed the route of the Kantishna miners who reached the lower North Peak in 1910, and of Parker and Browne, who were turned back a few hundred feet from the top in 1912. The high camps are placed only roughly, on today's map of the Muldrow route.",
+  "stops": [
+    {
+      "id": "nenana",
+      "name": "Setting out",
+      "date": "March 17, 1913",
+      "lat": 64.5635,
+      "lon": -149.096,
+      "placed": "Nenana, on the Tanana River",
+      "chapter": "I. Preparation and Approach",
+      "passage": "Tatum and the two boys, Johnny and Esaias, joined the company, which, thus increased to six persons, two sleds, and fourteen dogs, set out from Nenana across country to the Kantishna on St. Patrick's day."
+    },
+    {
+      "id": "eureka",
+      "name": "Eureka, on Good Friday",
+      "date": "March 21, 1913",
+      "lat": 63.5381,
+      "lon": -150.9292,
+      "placed": "Approximate: Eureka Creek, by today's Kantishna",
+      "chapter": "I. Preparation and Approach",
+      "passage": "One more run, of much the same character as the previous day, and we were at Eureka, in the heart of the Kantishna country, on Friday, 21st March, being Good Friday."
+    },
+    {
+      "id": "base-camp",
+      "name": "The base camp on Cache Creek",
+      "date": "April 15, 1913",
+      "lat": 63.339,
+      "lon": -150.806,
+      "placed": "Approximate: Cache Creek, at about 4,000 feet",
+      "chapter": "I. Preparation and Approach",
+      "passage": "On 15th April Esaias and one of the teams were sent back to Nenana."
+    },
+    {
+      "id": "mcphee-pass",
+      "name": "The pass to the glacier",
+      "date": "Mid-April 1913",
+      "lat": 63.302,
+      "lon": -150.765,
+      "placed": "Approximate: the pass from Cache Creek onto the Muldrow Glacier",
+      "chapter": "I. Preparation and Approach",
+      "passage": "This breach, thus reached, is the pass which the Kantishna miners of the \"pioneer\" expedition discovered and named \"McPhee Pass,\" after a Fairbanks saloon-keeper."
+    },
+    {
+      "id": "first-bend",
+      "name": "Round the first bend",
+      "date": "April 18, 1913",
+      "placed": "Not placed: on the Muldrow Glacier above the pass",
+      "chapter": "II. The Muldrow Glacier",
+      "passage": "A week after our first sight of the glacier, or on the 18th April, we were camped at about the farthest point we had been able to see on that occasion--just round the first bend."
+    },
+    {
+      "id": "ascension",
+      "name": "Ascension Day",
+      "date": "May 1, 1913",
+      "placed": "Not placed: relaying loads up the Muldrow Glacier",
+      "chapter": "II. The Muldrow Glacier",
+      "passage": "I shall never forget Ascension Day, which occurred this year on the 1st May."
+    },
+    {
+      "id": "ridge-camp",
+      "name": "Camp at 13,000 feet",
+      "date": "May 25, 1913",
+      "lat": 63.135,
+      "lon": -150.895,
+      "placed": "Approximate: on the Northeast (Karstens) Ridge",
+      "chapter": "III. The Northeast Ridge",
+      "passage": "On Sunday, 25th May, the first Sunday after Trinity, we took up the rest of the stuff, and established ourselves at a new climbing base, about thirteen thousand feet high and one thousand five hundred feet above the glacier floor, not to descend again until we descended for good."
+    },
+    {
+      "id": "parker-pass",
+      "name": "Parker Pass",
+      "date": "May 30, 1913",
+      "lat": 63.1,
+      "lon": -150.93,
+      "placed": "Approximate: the head of Karstens Ridge, by the Browne Tower",
+      "chapter": "III. The Northeast Ridge",
+      "passage": "When we reached the Parker Pass all the world beneath us was shrouded in dense mist, but all above us was bathed in bright sunshine."
+    },
+    {
+      "id": "grand-basin",
+      "name": "Into the Grand Basin",
+      "date": "June 2, 1913",
+      "placed": "Not placed: the Harper Glacier, at about 16,500 feet",
+      "chapter": "IV. The Grand Basin",
+      "passage": "On the 30th May we had made our camp at the Parker Pass; on the 2d June, the finest and brightest day in three weeks, we moved to our first camp in the Grand Basin."
+    },
+    {
+      "id": "high-camp",
+      "name": "The camp at 18,000 feet",
+      "date": "About June 5, 1913",
+      "lat": 63.08,
+      "lon": -151.005,
+      "placed": "Approximate: the upper Harper Glacier",
+      "chapter": "IV. The Grand Basin",
+      "passage": "The end of our painful transportation hither was accomplished; we were within one day's climb of the summit with supplies to besiege."
+    },
+    {
+      "id": "summit",
+      "name": "The top of Denali",
+      "date": "June 7, 1913",
+      "lat": 63.0691,
+      "lon": -151.0062,
+      "placed": "The south summit of Denali",
+      "chapter": "V. The Ultimate Height",
+      "passage": "Walter, who had been in the lead all day, was the first to scramble up; a native Alaskan, he is the first human being to set foot upon the top of Alaska's great mountain, and he had well earned the lifelong distinction."
+    },
+    {
+      "id": "te-deum",
+      "name": "The Te Deum",
+      "date": "June 7, 1913",
+      "placed": "Not placed: on the summit",
+      "chapter": "V. The Ultimate Height",
+      "passage": "Then we gathered about it and said the Te Deum."
+    },
+    {
+      "id": "down",
+      "name": "Down the mountain",
+      "date": "Sunday, June 8, 1913",
+      "placed": "Not placed: from the Grand Basin down Karstens Ridge to the glacier",
+      "chapter": "VI. The Return",
+      "passage": "June 8th was Sunday, but we had to take advantage of the clear, bright day to get as far down the mountain as possible."
+    },
+    {
+      "id": "johnny",
+      "name": "Johnny at the base camp",
+      "date": "June 9, 1913",
+      "lat": 63.339,
+      "lon": -150.806,
+      "placed": "Approximate: the base camp on Cache Creek",
+      "chapter": "VI. The Return",
+      "passage": "A shout brought him running, and he never stopped until he had met us and had taken the pack from my shoulders and put it on his own."
+    },
+    {
+      "id": "diamond-city",
+      "name": "Diamond City",
+      "date": "June 1913",
+      "lat": 63.887,
+      "lon": -150.9036,
+      "placed": "Approximate: Diamond, on the Bearpaw River",
+      "chapter": "VI. The Return",
+      "passage": "But the river was very low and we had much trouble getting the boat over riffles and bars, so that it was late at night when we reached that other habitation of dragons known as Diamond City."
+    },
+    {
+      "id": "tanana",
+      "name": "Journey's end",
+      "date": "June 20, 1913",
+      "lat": 65.1719,
+      "lon": -152.0789,
+      "placed": "Tanana, where the Tanana River joins the Yukon",
+      "chapter": "VI. The Return",
+      "passage": "So down these rivers we drifted, sometimes in sunshine, sometimes in rain, until early in the morning of the 20th June, we reached Tanana, and our journey was concluded three months and four days after it was begun."
+    }
+  ],
+  "segments": [
+    {
+      "to": "eureka",
+      "tier": "approximate",
+      "why": "Across the Tanana flats to the Nenana River, then to the road-house on the Toklat, up the Toklat and its Clearwater Fork to the Kantishna diggings.",
+      "via": [
+        [
+          64.3,
+          -149.4
+        ],
+        [
+          64.05,
+          -150.0
+        ],
+        [
+          63.97,
+          -150.09
+        ],
+        [
+          63.75,
+          -150.3
+        ],
+        [
+          63.66,
+          -150.41
+        ]
+      ]
+    },
+    {
+      "to": "base-camp",
+      "tier": "approximate",
+      "why": "Relaying the stores south along the Clearwater and into the range by Cache Creek.",
+      "via": [
+        [
+          63.48,
+          -150.85
+        ],
+        [
+          63.39,
+          -150.83
+        ]
+      ]
+    },
+    {
+      "to": "mcphee-pass",
+      "tier": "approximate",
+      "why": "Up Cache Creek to its head and the pass."
+    },
+    {
+      "to": "ridge-camp",
+      "tier": "reconstructed",
+      "why": "Up the Muldrow Glacier to the foot of the Northeast Ridge, the route most north-side parties still take.",
+      "via": [
+        [
+          63.24,
+          -150.72
+        ],
+        [
+          63.2,
+          -150.78
+        ],
+        [
+          63.165,
+          -150.86
+        ]
+      ]
+    },
+    {
+      "to": "parker-pass",
+      "tier": "reconstructed",
+      "why": "Up the ridge by the staircase Karstens and Walter cut."
+    },
+    {
+      "to": "high-camp",
+      "tier": "reconstructed",
+      "why": "Up the Harper Glacier through the Grand Basin.",
+      "via": [
+        [
+          63.095,
+          -150.955
+        ],
+        [
+          63.087,
+          -150.98
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "reconstructed",
+      "why": "Around the peak and up the last ridge to the top."
+    },
+    {
+      "to": "johnny",
+      "tier": "reconstructed",
+      "why": "Back down the ridge and the glacier, over the pass to the base camp.",
+      "via": [
+        [
+          63.08,
+          -151.005
+        ],
+        [
+          63.095,
+          -150.955
+        ],
+        [
+          63.1,
+          -150.93
+        ],
+        [
+          63.135,
+          -150.895
+        ],
+        [
+          63.165,
+          -150.86
+        ],
+        [
+          63.2,
+          -150.78
+        ],
+        [
+          63.24,
+          -150.72
+        ],
+        [
+          63.302,
+          -150.765
+        ]
+      ]
+    },
+    {
+      "to": "diamond-city",
+      "tier": "approximate",
+      "why": "On foot with the dogs carrying packs, down to the Clearwater and across to the McKinley Fork, past Glacier City to the Bearpaw.",
+      "via": [
+        [
+          63.45,
+          -150.88
+        ],
+        [
+          63.6,
+          -151.0
+        ],
+        [
+          63.78,
+          -150.98
+        ]
+      ]
+    },
+    {
+      "to": "tanana",
+      "tier": "approximate",
+      "why": "By poling boat down the Bearpaw and the Kantishna to the Tanana, and down the Tanana.",
+      "via": [
+        [
+          64.1,
+          -150.8
+        ],
+        [
+          64.45,
+          -150.7
+        ],
+        [
+          64.75,
+          -150.9
+        ],
+        [
+          65.0,
+          -151.5
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Nenana to the base camp",
+      "from": "nenana",
+      "to": "base-camp"
+    },
+    {
+      "name": "The glacier and the ridge",
+      "from": "base-camp",
+      "to": "parker-pass"
+    },
+    {
+      "name": "The Grand Basin and the summit",
+      "from": "parker-pass",
+      "to": "summit"
+    },
+    {
+      "name": "The return",
+      "from": "summit",
+      "to": "tanana"
+    }
+  ],
+  "walk_today": {
+    "name": "McKinley Bar Trail, Denali National Park",
+    "note": "From the Wonder Lake Campground, about 2.5 miles each way through spruce and tundra to the gravel bars of the McKinley River, with the mountain ahead when the clouds allow. Parties bound for the Muldrow route still set out from near here, across the river toward Cache Creek and the pass.",
+    "differs": "Stuck's party came in by dog team from the Kantishna side in winter, before the park road; beyond the river the route to the pass is trackless, and the climb itself is a serious expedition.",
+    "points": [
+      {
+        "name": "Wonder Lake Campground",
+        "lat": 63.4539,
+        "lon": -150.8628
+      },
+      {
+        "name": "McKinley River bar",
+        "lat": 63.4298,
+        "lon": -150.8182
+      }
+    ]
+  },
+  "pro": true
+}

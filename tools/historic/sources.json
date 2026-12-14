@@ -308,5 +308,25 @@
     "url": "https://www.gutenberg.org/ebooks/8082",
     "text_url": "https://www.gutenberg.org/cache/epub/8082/pg8082.txt",
     "ocr": false
+  },
+  "muir-travels-alaska": {
+    "book": "Travels in Alaska",
+    "author": "John Muir",
+    "published": 1915,
+    "edition": "Houghton Mifflin, Boston, 1915",
+    "public_domain": "Published in the US in 1915, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/7345",
+    "text_url": "https://www.gutenberg.org/cache/epub/7345/pg7345.txt",
+    "ocr": false
+  },
+  "stuck-denali": {
+    "book": "The Ascent of Denali (Mount McKinley)",
+    "author": "Hudson Stuck",
+    "published": 1914,
+    "edition": "Charles Scribner's Sons, New York, 1914",
+    "public_domain": "Published in the US in 1914, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/26059",
+    "text_url": "https://www.gutenberg.org/cache/epub/26059/pg26059.txt",
+    "ocr": false
   }
 }

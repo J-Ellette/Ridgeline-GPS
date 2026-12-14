@@ -81,6 +81,7 @@ const val WALK_BUTTON_TAG = "historic:walk"
 const val JOURNEY_PROGRESS_TAG = "historic:progress"
 const val JOURNEY_CLIMB_TAG = "historic:climb"
 const val JOURNEY_MAP_BUTTON_TAG = "historic:open-map"
+const val JOURNEY_THEN_TAG = "historic:then-and-now"
 const val JOURNEY_LIVE_MAP_TAG = "historic:live-map"
 const val JOURNEY_OLD_MAPS_TAG = "historic:old-maps"
 
@@ -271,7 +272,7 @@ private fun JourneyLiveMap(journey: HistoricJourney, viewModel: JourneyViewModel
     val focus = remember(journey) { journey.bounds ?: BoundingBox.of(journey.line) ?: BoundingBox(24.5, -125.0, 49.5, -66.9) }
     androidx.compose.foundation.layout.Box(modifier.fillMaxSize()) {
         HistoricJourneyMap(
-            segments = journey.segments.map { it.line to it.confidence.code },
+            segments = journey.mapLines(),
             stops = journey.stops.mapNotNull { s -> s.point?.let { it to number.getValue(s.id).toString() } },
             focus = focus,
             layers = layers,
@@ -304,7 +305,7 @@ private fun JourneyPage(journey: HistoricJourney, viewModel: JourneyViewModel, o
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         HistoricMap(
-            segments = journey.segments.map { it.line to it.confidence.code },
+            segments = journey.mapLines(),
             stops = journey.stops.mapNotNull { s -> s.point?.let { it to number.getValue(s.id).toString() } },
             focus = focus,
             layers = layers,
@@ -329,6 +330,7 @@ private fun JourneyPage(journey: HistoricJourney, viewModel: JourneyViewModel, o
                     }
                 }
             }
+            if (journey.thenLines.isNotEmpty()) ThenAndNowCard(journey)
             if (journey.sections.isNotEmpty()) Sections(journey.sections, sectionName) { sectionName = it }
             ProgressCard(journey, viewModel)
             WalkTodayCard(journey, viewModel, onOpenRoute)
@@ -521,6 +523,26 @@ private fun TierSample(tier: Confidence) {
             HISTORIC_INK, Offset(w, y), Offset(size.width - w, y), strokeWidth = w,
             cap = if (tier == Confidence.RECONSTRUCTED) StrokeCap.Butt else StrokeCap.Round, pathEffect = effect,
         )
+    }
+}
+
+/** The journey's line by tier, then its "then" lines (Session H07) in their own look. */
+private fun HistoricJourney.mapLines(): List<Pair<List<com.jamesellette.trailmaster.core.model.GeoPoint>, String>> =
+    segments.map { it.line to it.confidence.code } +
+        thenLines.flatMap { t -> t.lines.map { it to com.jamesellette.trailmaster.core.model.ThenLine.TIER } }
+
+/** What the dashed blue lines are (Session H07): each with where it comes from. */
+@Composable
+private fun ThenAndNowCard(journey: HistoricJourney) {
+    Card(modifier = Modifier.testTag(JOURNEY_THEN_TAG)) {
+        Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(stringResource(R.string.journey_then_now), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.journey_then_now_key), style = MaterialTheme.typography.bodySmall)
+            journey.thenLines.forEach { t ->
+                Text(t.name, style = MaterialTheme.typography.labelLarge, color = androidx.compose.ui.graphics.Color(0xFF2F7FB8))
+                Text(t.note, style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }
 

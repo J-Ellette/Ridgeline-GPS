@@ -38,6 +38,8 @@
 
     <string name="journey_facts">%1$s · %2$s · about %3$s of historic line</string>
     <string name="journey_context">Whose land, and about the source</string>
+    <string name="journey_then_now">Then and now</string>
+    <string name="journey_then_now_key">The dashed blue lines show where things stood then; the map behind them is today\'s.</string>
     <string name="journey_whole">Whole journey</string>
     <string name="journey_sections">Sections</string>
     <string name="journey_stops">Story stops</string>

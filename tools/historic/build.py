@@ -190,7 +190,9 @@ def build_journey(j: dict, sources: dict, texts: dict | None) -> dict:
         "points": [dict(name=p["name"], at=point(p, f"{jid}/walk"), **({"stop": p["stop"]} if p.get("stop") else {})) for p in pts],
     }
 
-    return {
+    then_lines = [then_line(t, jid) for t in j.get("then_lines", [])]
+
+    out = {
         "id": jid, "title": j["title"], "author": src["author"], "book": src["book"], "published": src["published"],
         "edition": src["edition"], "publicDomain": src["public_domain"], "url": src["url"],
         "travelled": j["travelled"], "year": j["year"], "method": j["method"], "categories": categories,
@@ -198,6 +200,30 @@ def build_journey(j: dict, sources: dict, texts: dict | None) -> dict:
         "stops": stops, "segments": segments, "sections": sections, "walkToday": walk_out,
         "pro": bool(j.get("pro", False)),
     }
+    if then_lines:
+        out["thenLines"] = then_lines
+    return out
+
+
+THEN_DIR = HERE / "then"
+
+
+def then_line(t: dict, jid: str) -> dict:
+    """How a place looked then (Session H07), such as an old ice front: lines from a file in then/.
+
+    The journey gives a name, a note saying where the line comes from, and the file and key of its lines.
+    Older apps skip the journeys file's `thenLines` key, so this stays within format 2.
+    """
+    where = f"{jid}: then line {t.get('name')}"
+    if not t.get("name") or not t.get("note") or not t.get("file") or t.get("key") is None:
+        raise Problem(f"{where} needs a name, a note, a file and a key")
+    path = THEN_DIR / f"{t['file']}.json"
+    if not path.exists():
+        raise Problem(f"{where}: no file then/{t['file']}.json")
+    lines = json.loads(path.read_text(encoding="utf-8"))["lines"].get(str(t["key"]))
+    if not lines or any(len(line) < 2 for line in lines):
+        raise Problem(f"{where}: then/{t['file']}.json has no lines of two points or more for {t['key']}")
+    return {"name": t["name"], "note": t["note"], "lines": [[[round(a, 5), round(b, 5)] for a, b in line] for line in lines]}
 
 
 def build(journeys_dir: Path, sources: dict, offline: bool) -> dict:

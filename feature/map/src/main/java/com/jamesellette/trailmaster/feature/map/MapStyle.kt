@@ -9,6 +9,7 @@ package com.jamesellette.trailmaster.feature.map
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
+import com.jamesellette.trailmaster.core.model.ThenLine
 import com.jamesellette.trailmaster.core.model.Trail
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import com.jamesellette.trailmaster.feature.map.terrain.ContourIntervals
@@ -69,6 +70,11 @@ internal object MapStyle {
     const val HISTORIC_SOLID_LAYER = "historic-solid"
     const val HISTORIC_DASHED_LAYER = "historic-dashed"
     const val HISTORIC_DOTTED_LAYER = "historic-dotted"
+
+    /** How a place looked then (Session H07), such as an old ice front: tier `then`, in ice blue. */
+    const val HISTORIC_THEN_LAYER = "historic-then"
+    const val HISTORIC_THEN_TIER = ThenLine.TIER
+    const val HISTORIC_THEN_COLOR = "#2F7FB8"
     /** A sepia brown, like ink on an old map, apart from every trail and route colour. */
     const val HISTORIC_COLOR = "#7B4B2A"
     const val DEM_SOURCE = "terrain-dem"
@@ -509,6 +515,13 @@ internal object MapStyle {
             line(HISTORIC_SOLID_LAYER, "\"verified\", \"high\"", null, "round"),
             line(HISTORIC_DASHED_LAYER, "\"reconstructed\"", "[2.5, 1.5]", "butt"),
             line(HISTORIC_DOTTED_LAYER, "\"approximate\"", "[0, 2]", "round"),
+            """
+            {
+              "id": "$HISTORIC_THEN_LAYER", "type": "line", "source": "$HISTORIC_SOURCE", "filter": ["==", ["get", "tier"], "$HISTORIC_THEN_TIER"],
+              "layout": { "line-join": "round", "line-cap": "butt" },
+              "paint": { "line-color": "$HISTORIC_THEN_COLOR", "line-width": $width, "line-dasharray": [3, 1] }
+            }
+            """.trimIndent(),
         )
     }
 

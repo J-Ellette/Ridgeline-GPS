@@ -70,6 +70,18 @@ data class WalkPoint(val name: String, val point: GeoPoint, val stopId: String? 
  */
 data class WalkToday(val name: String, val note: String, val differs: String, val points: List<WalkPoint>)
 
+/**
+ * How a place looked then, drawn beside the journey (Session H07): for example where a glacier's ice front
+ * stood the year of the trip, against today's shoreline on the map. [lines] may be several pieces (one per
+ * glacier); [note] says where the line comes from.
+ */
+data class ThenLine(val name: String, val note: String, val lines: List<List<GeoPoint>>) {
+    companion object {
+        /** The map draws then lines in their own look, beside the confidence tiers' codes. */
+        const val TIER = "then"
+    }
+}
+
 data class HistoricJourney(
     val id: String,
     val title: String,
@@ -94,6 +106,8 @@ data class HistoricJourney(
     val walkToday: WalkToday,
     /** Part of the Pro collection (Version 2, Sessions H01-H15): a Free account sees its summary only. */
     val pro: Boolean = false,
+    /** How places on the way looked then (Session H07); most journeys have none. */
+    val thenLines: List<ThenLine> = emptyList(),
 ) {
     /** The whole historic line. */
     val line: List<GeoPoint> get() = segments.flatMapIndexed { i, s -> if (i == 0) s.line else s.line.drop(1) }

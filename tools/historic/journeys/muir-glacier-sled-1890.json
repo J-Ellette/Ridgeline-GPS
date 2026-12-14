@@ -1,0 +1,153 @@
+{
+  "id": "muir-glacier-sled-1890",
+  "title": "Alone on the Muir Glacier",
+  "source": "muir-travels-alaska",
+  "travelled": "July 11 to 21, 1890",
+  "year": 1890,
+  "method": "on foot, hauling a sled",
+  "categories": [
+    "JOHN_MUIR",
+    "ALASKA"
+  ],
+  "summary": "In 1890 John Muir came back to Glacier Bay and camped by the front of the great glacier named for him, where Harry Fielding Reid's party was surveying it. On July 11 he set off alone with a small sled, a sack of hardtack, tea and a sleeping-bag to see the glacier's upper basin and its tributaries, camping on the ice every night. He crossed fifteen miles of broken ice in two days, went snow-blind, fell into a hidden crevasse full of water, and was ferried back to camp on the 21st.",
+  "context": "The Muir Glacier then filled the inlet that bears its name, and its front was a wall of ice above the sea near the inlet's mouth. The blue dashed line shows that front in 1890; the map behind it is today's, and most of the ice Muir crossed is now open water and bare mountainside.",
+  "stops": [
+    {
+      "id": "camp",
+      "name": "Setting out",
+      "date": "July 11, 1890",
+      "lat": 58.826,
+      "lon": -136.065,
+      "placed": "Approximate: the camp by the glacier's 1890 front, on the east side of today's Muir Inlet",
+      "chapter": "XVIII. My Sled-Trip on the Muir Glacier",
+      "passage": "A sack of hardtack, a little tea and sugar, and a sleeping-bag were firmly lashed on it so that nothing could drop off however much it might be jarred and dangled in crossing crevasses."
+    },
+    {
+      "id": "nunatak",
+      "name": "The Nunatak Islands",
+      "date": "July 11, 1890",
+      "lat": 58.9868,
+      "lon": -136.1014,
+      "placed": "Approximate: The Nunatak, then an island of rock in the ice",
+      "chapter": "XVIII. My Sled-Trip on the Muir Glacier",
+      "passage": "We arrived at the middle Nunatak Island about nine o'clock."
+    },
+    {
+      "id": "hemlock",
+      "name": "Trees on Hemlock Mountain",
+      "date": "July 13, 1890",
+      "placed": "Not placed: Hemlock Mountain, by the glacier",
+      "chapter": "XVIII. My Sled-Trip on the Muir Glacier",
+      "passage": "I skirted the mountain to eastward a few miles and was delighted to discover a group of trees high up on its ragged rocky side, the first trees I had seen on the shores of Glacier Bay or on those of any of its glaciers."
+    },
+    {
+      "id": "snow-dome",
+      "name": "Camp at Snow Dome",
+      "date": "July 14, 1890",
+      "placed": "Not placed: the foot of Snow Dome, in the upper basin",
+      "chapter": "XVIII. My Sled-Trip on the Muir Glacier",
+      "passage": "After waiting half an hour or so to see what these wild dogs meant to do, I ventured to proceed on my journey to the foot of Snow Dome, where I camped for the night."
+    },
+    {
+      "id": "quarry",
+      "name": "Across the main glacier",
+      "date": "July 17, 1890",
+      "placed": "Not placed: Quarry Mountain, seven or eight miles above the glacier's front",
+      "chapter": "XVIII. My Sled-Trip on the Muir Glacier",
+      "passage": "I am camped to-night on what I call Quarry Mountain from its raw, loose, plantless condition, seven or eight miles above the front of the glacier."
+    },
+    {
+      "id": "snow-blind",
+      "name": "Snow-blind",
+      "date": "July 19, 1890",
+      "placed": "Not placed: on the glacier",
+      "chapter": "XVIII. My Sled-Trip on the Muir Glacier",
+      "passage": "The light is intolerable and I fear I may be long unfitted for work."
+    },
+    {
+      "id": "crevasse",
+      "name": "The hidden crevasse",
+      "date": "July 20, 1890",
+      "placed": "Not placed: near a nunatak, on the way down",
+      "chapter": "XVIII. My Sled-Trip on the Muir Glacier",
+      "passage": "I had not gone a dozen steps toward the island when I suddenly dropped into a concealed water-filled crevasse, which on the surface showed not the slightest sign of its existence."
+    },
+    {
+      "id": "forest",
+      "name": "The buried forest",
+      "date": "July 21, 1890",
+      "placed": "Not placed: near the southwest corner of the glacier",
+      "chapter": "XVIII. My Sled-Trip on the Muir Glacier",
+      "passage": "I have had a fine telling day examining the ruins of the old forest of Sitka spruce that no great time ago grew in a shallow mud-filled basin near the southwest corner of the glacier."
+    },
+    {
+      "id": "back",
+      "name": "Ferried back to camp",
+      "date": "July 21, 1890",
+      "lat": 58.826,
+      "lon": -136.065,
+      "placed": "Approximate: the camp by the glacier's 1890 front",
+      "chapter": "XVIII. My Sled-Trip on the Muir Glacier",
+      "passage": "I got supper early and was just going to bed, when I was startled by seeing a man coming across the moraine, Professor Reid, who had seen me from the main camp and who came with Mr. Loomis and the cook in their boat to ferry me over."
+    }
+  ],
+  "segments": [
+    {
+      "to": "nunatak",
+      "tier": "approximate",
+      "why": "Over the moraine and up the ice, which then filled today's Muir Inlet.",
+      "via": [
+        [
+          58.87,
+          -136.07
+        ],
+        [
+          58.93,
+          -136.09
+        ]
+      ]
+    },
+    {
+      "to": "back",
+      "tier": "approximate",
+      "why": "Ten days on the upper glacier, beyond the map's open water; the camps can't be placed, so only the return down the ice is drawn.",
+      "via": [
+        [
+          58.93,
+          -136.11
+        ],
+        [
+          58.87,
+          -136.09
+        ]
+      ]
+    }
+  ],
+  "sections": [],
+  "walk_today": {
+    "name": "Bartlett River Trail, Glacier Bay",
+    "note": "From Glacier Bay Lodge at Bartlett Cove, about 2 miles each way through young spruce forest to the Bartlett River's estuary. Muir Inlet is reached only by boat or kayak, from the cove.",
+    "differs": "The glacier Muir crossed has gone back far up the inlet; most of his way is open water now, and there is no trail.",
+    "points": [
+      {
+        "name": "Glacier Bay Lodge",
+        "lat": 58.4546,
+        "lon": -135.8825
+      },
+      {
+        "name": "Bartlett River Trail",
+        "lat": 58.4681,
+        "lon": -135.8545
+      }
+    ]
+  },
+  "then_lines": [
+    {
+      "name": "The ice in 1890",
+      "note": "Where the Muir Glacier's front stood in the summer of 1890, from Harry Fielding Reid's survey that year, in the U.S. Geological Survey's compilation of Glacier Bay's ice fronts (2023). The ice then filled today's Muir Inlet; it has since gone back far up the inlet.",
+      "file": "glacier-bay-ice-fronts",
+      "key": 1890
+    }
+  ],
+  "pro": true
+}

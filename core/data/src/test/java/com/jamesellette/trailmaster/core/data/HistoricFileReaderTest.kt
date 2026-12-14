@@ -58,6 +58,23 @@ class HistoricFileReaderTest {
         assertEquals(true, HistoricFileReader.read(pro).single().pro)
     }
 
+    /** Then lines (Session H07): how places looked then; a line of one point is dropped, and so is a then line left empty. */
+    @Test
+    fun readsThenLines() {
+        assertTrue(HistoricFileReader.read(small).single().thenLines.isEmpty())
+        val then = small.replace(
+            "\"sections\":[],",
+            "\"sections\":[],\"thenLines\":[" +
+                "{\"name\":\"The ice in 1879\",\"note\":\"From the USGS.\",\"lines\":[[[58.8,-136.6],[58.9,-136.5]],[[58.7,-136.4]]]}," +
+                "{\"name\":\"Nothing\",\"note\":\"\",\"lines\":[[[58.0,-136.0]]]}],",
+        )
+        val line = HistoricFileReader.read(then).single().thenLines.single()
+        assertEquals("The ice in 1879", line.name)
+        assertEquals("From the USGS.", line.note)
+        assertEquals(1, line.lines.size)
+        assertEquals(2, line.lines.single().size)
+    }
+
     /** The file the app ships, as tools/historic/build.py wrote it. */
     @Test
     fun readsTheShippedJourneys() {

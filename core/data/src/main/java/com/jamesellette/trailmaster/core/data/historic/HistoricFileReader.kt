@@ -13,6 +13,7 @@ import com.jamesellette.trailmaster.core.model.HistoricJourney
 import com.jamesellette.trailmaster.core.model.HistoricSection
 import com.jamesellette.trailmaster.core.model.HistoricSegment
 import com.jamesellette.trailmaster.core.model.StoryStop
+import com.jamesellette.trailmaster.core.model.ThenLine
 import com.jamesellette.trailmaster.core.model.WalkPoint
 import com.jamesellette.trailmaster.core.model.WalkToday
 import java.io.ByteArrayInputStream
@@ -145,6 +146,15 @@ object HistoricFileReader {
         },
         walkToday = walk(o.getValue("walkToday").jsonObject),
         pro = o["pro"]?.jsonPrimitive?.booleanOrNull ?: false,
+        // Added in Session H07 within format 2: older apps skip the key.
+        thenLines = o["thenLines"]?.jsonArray.orEmpty().map { t ->
+            val then = t.jsonObject
+            ThenLine(
+                name = then.str("name"),
+                note = then.str("note"),
+                lines = then["lines"]?.jsonArray.orEmpty().map { l -> l.jsonArray.map { point(it.jsonArray) } }.filter { it.size >= 2 },
+            )
+        }.filter { it.lines.isNotEmpty() },
     )
 
     private fun walk(o: JsonObject) = WalkToday(

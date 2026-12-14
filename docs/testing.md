@@ -588,6 +588,15 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Lummis's walk runs from Cincinnati to Los Angeles in five sections, each pickable; the long map zooms out to the whole country and back in to a section.
 - [ ] Lummis's passages read cleanly though they come from an OCR scan.
 
+### H07: Alaska and Arctic Wilderness
+
+- [ ] Under Alaska and Arctic Wilderness (and John Muir, for the two Muir journeys), 3 new Pro journeys: Muir Finds Glacier Bay, Alone on the Muir Glacier, and The First Ascent of Denali.
+- [ ] On the Glacier Bay journeys, dashed blue lines across the inlets show the old ice fronts (1879 and 1794; 1890 on the sled trip), over today's map, and they're easy to tell apart from the journey's own line.
+- [ ] The journey page has a "Then and now" card before the sections, naming each line and saying where it comes from; journeys without then lines don't show it.
+- [ ] An older app (format 2 without then lines) still opens the journeys file and shows the journeys without the blue lines.
+- [ ] Stuck's journey runs from Nenana to the Kantishna, up Cache Creek and the Muldrow Glacier to the summit, and back by the rivers to Tanana; its four sections can be picked, and the unplaced stops (round the first bend, Ascension Day, the Grand Basin, the Te Deum, down the mountain) are listed in order.
+- [ ] The Muir Glacier sled trip draws only the start, the Nunataks and the return, and lists its unplaced camps in order.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

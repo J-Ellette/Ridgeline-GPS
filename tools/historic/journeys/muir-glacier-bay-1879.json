@@ -1,0 +1,217 @@
+{
+  "id": "muir-glacier-bay-1879",
+  "title": "Muir Finds Glacier Bay",
+  "source": "muir-travels-alaska",
+  "travelled": "October 24 to about October 30, 1879",
+  "year": 1879,
+  "method": "by Tlingit canoe",
+  "categories": [
+    "JOHN_MUIR",
+    "ALASKA"
+  ],
+  "summary": "Late in the season, John Muir, the missionary S. Hall Young and a Tlingit crew, Toyatte, Kadachan, John and Charley the guide, paddled from the Huna country north into a bay of ice that no outsider had charted since Vancouver found only a wall of ice at its mouth. In a week of sleet and snow they found the great glaciers Muir named Geikie and Hugh Miller, camped by the front of the Pacific Glacier, watched the dawn light up the Fairweather Range, and turned back only when the fiords began to freeze.",
+  "context": "Glacier Bay is the homeland of the Huna Tlingit, whose stories tell of villages in the bay overrun by the advancing ice before Vancouver came; the seal-hunters Muir met there were Huna. The blue dashed lines show where the ice stood in 1879; the map behind them is today's shoreline, and the ice has gone far back up the inlets since.",
+  "stops": [
+    {
+      "id": "hoonah",
+      "name": "Setting out",
+      "date": "October 24, 1879",
+      "lat": 58.1102,
+      "lon": -135.4444,
+      "placed": "Approximate: the Huna village, today's Hoonah",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "From here, on October 24, we set sail for Guide Charley's ice-mountains."
+    },
+    {
+      "id": "cold-camp",
+      "name": "A cold camp at the mouth",
+      "date": "October 24, 1879",
+      "placed": "Not placed: a small inlet near the bay's mouth, on the west side",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "We held a northwesterly course until long after dark, when we reached a small inlet that sets in near the mouth of Glacier Bay, on the west side."
+    },
+    {
+      "id": "geikie",
+      "name": "The first great glacier",
+      "date": "October 25, 1879",
+      "lat": 58.6357,
+      "lon": -136.412,
+      "placed": "Approximate: Geikie Inlet",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "About noon we discovered the first of the great glaciers, the one I afterward named for James Geikie, the noted Scotch geologist."
+    },
+    {
+      "id": "first-view",
+      "name": "A first view of the bay",
+      "date": "Sunday, October 26, 1879",
+      "placed": "Not placed: the slopes above the storm camp",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "This was my first general view of Glacier Bay, a solitude of ice and snow and newborn rocks, dim, dreary, mysterious."
+    },
+    {
+      "id": "hugh-miller",
+      "name": "The Hugh Miller Glacier",
+      "date": "October 27, 1879",
+      "lat": 58.764,
+      "lon": -136.514,
+      "placed": "Hugh Miller Inlet, where the 1879 ice front stood",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "In about an hour we reached the second of the big glaciers, which I afterwards named for Hugh Miller."
+    },
+    {
+      "id": "pacific-camp",
+      "name": "Camp by the Pacific Glacier",
+      "date": "About October 27, 1879",
+      "lat": 58.87,
+      "lon": -136.78,
+      "placed": "Approximate: by the 1879 ice front in the West Arm, near today's Reid Inlet",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "The camp was made on a rocky bench near the front of the Pacific Glacier, and the canoe was carried beyond the reach of the bergs and berg-waves."
+    },
+    {
+      "id": "dividing-rock",
+      "name": "On the dividing rock",
+      "date": "About October 28, 1879",
+      "placed": "Not placed: the rock that divided the glacier's front",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "Leaving the Indians in charge of the canoe, I managed to climb to the top of the wall by a good deal of step-cutting between the ice and dividing rock, and gained a good general view of the glacier."
+    },
+    {
+      "id": "sunrise",
+      "name": "The holy vision",
+      "date": "About October 29, 1879",
+      "placed": "Not placed: the fiord by the Pacific Glacier, at sunrise",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "Beneath the frosty shadows of the fiord we stood hushed and awe-stricken, gazing at the holy vision;"
+    },
+    {
+      "id": "carroll",
+      "name": "The Carroll Glacier",
+      "date": "About October 29, 1879",
+      "lat": 58.95,
+      "lon": -136.55,
+      "placed": "Approximate: Queen Inlet, by the 1879 front of the Carroll Glacier",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "Thence, after steering northeastward a few miles, we discovered still another large glacier, now named the Carroll."
+    },
+    {
+      "id": "starlight",
+      "name": "A climb by starlight",
+      "date": "Night of about October 29, 1879",
+      "placed": "Not placed: the mountain between two glaciers, up a fiord on the east side",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "The starlight was so full that I distinctly saw not only the berg-filled bay, but most of the lower portions of the glaciers, lying pale and spirit-like amid the mountains."
+    },
+    {
+      "id": "freezing",
+      "name": "The fiords freezing",
+      "date": "About October 30, 1879",
+      "placed": "Not placed: on the way back down the bay",
+      "chapter": "X. The Discovery of Glacier Bay",
+      "passage": "But winter had come, and the freezing of its fiords was an insurmountable obstacle."
+    }
+  ],
+  "segments": [
+    {
+      "to": "geikie",
+      "tier": "approximate",
+      "why": "West along Icy Strait and up the bay, then on into Geikie Inlet.",
+      "via": [
+        [
+          58.25,
+          -135.7
+        ],
+        [
+          58.3789,
+          -135.9141
+        ],
+        [
+          58.55,
+          -136.05
+        ],
+        [
+          58.62,
+          -136.2
+        ]
+      ]
+    },
+    {
+      "to": "hugh-miller",
+      "tier": "approximate",
+      "why": "North up the west side of the bay and into the Hugh Miller fiord.",
+      "via": [
+        [
+          58.72,
+          -136.3
+        ],
+        [
+          58.76,
+          -136.42
+        ]
+      ]
+    },
+    {
+      "to": "pacific-camp",
+      "tier": "approximate",
+      "why": "Up the West Arm to the ice; the arm was much shorter then.",
+      "via": [
+        [
+          58.8,
+          -136.38
+        ],
+        [
+          58.84,
+          -136.55
+        ],
+        [
+          58.86,
+          -136.7
+        ]
+      ]
+    },
+    {
+      "to": "carroll",
+      "tier": "approximate",
+      "why": "\"Northeastward a few miles\" to the Carroll Glacier.",
+      "via": [
+        [
+          58.88,
+          -136.6
+        ]
+      ]
+    }
+  ],
+  "sections": [],
+  "walk_today": {
+    "name": "Bartlett River Trail, Glacier Bay",
+    "note": "From Glacier Bay Lodge at Bartlett Cove, about 2 miles each way through young spruce forest to the Bartlett River's estuary. The forest has grown up since the ice left this end of the bay around Vancouver's time; the upper bay can be seen only by boat.",
+    "differs": "Muir travelled the upper bay by canoe; no trail reaches the places he found, and the ice fronts he saw are now open water.",
+    "points": [
+      {
+        "name": "Glacier Bay Lodge",
+        "lat": 58.4546,
+        "lon": -135.8825
+      },
+      {
+        "name": "Bartlett River Trail",
+        "lat": 58.4681,
+        "lon": -135.8545
+      }
+    ]
+  },
+  "then_lines": [
+    {
+      "name": "The ice in 1879",
+      "note": "Where the glaciers' fronts stood in 1879, from the U.S. Geological Survey's compilation of Glacier Bay's ice fronts (2023): three lines from Gilbert's 1904 map of Muir's observations, and three rough ones from his own account, which the survey marks as very uncertain. Today the ice is far back up the inlets.",
+      "file": "glacier-bay-ice-fronts",
+      "key": 1879
+    },
+    {
+      "name": "The ice in 1794",
+      "note": "Where Vancouver's men found the ice in 1794, near the bay's mouth, from the same USGS compilation.",
+      "file": "glacier-bay-ice-fronts",
+      "key": 1794
+    }
+  ],
+  "pro": true
+}

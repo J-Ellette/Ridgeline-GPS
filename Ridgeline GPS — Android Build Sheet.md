@@ -2678,9 +2678,9 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Delivers:** a watch map you can navigate by.
 **Done when:** on the Galaxy Watch9, on a hike with the phone in airplane mode inside a downloaded area, the Outdoors map shows under the route, moves on as the hiker walks, and goes away when the setting is off.
 
-### Sessions M1–M3: Maps of our own for Outdoors
+### Sessions M1–M3 and M6: Maps of our own for Outdoors
 
-**Goal:** three maps Ridgeline builds and hosts itself, from public-domain sources, all fitting the Free tier. Planned and prioritised for the current app by the owner, Dec 13; the full plan, with sources, pipelines, sizes and risks, is [docs/exclusive-maps.md](docs/exclusive-maps.md). Legal to Drive (M4) and Ride (M5) wait for the Offroad and MTB apps; cell signal and our own aerial imagery are left for later (owner, Dec 13). Each is checked in Colorado first, then the US.
+**Goal:** three maps Ridgeline builds and hosts itself, from public-domain sources, all fitting the Free tier. Planned and prioritised for the current app by the owner, Dec 13; the full plan, with sources, pipelines, sizes and risks, is [docs/exclusive-maps.md](docs/exclusive-maps.md). Legal to Drive (M4) and Ride (M5) wait for the Offroad and MTB apps; our own aerial imagery is left for later (owner, Dec 13). Cell signal, left for later on Dec 13, is back in the current app as Session M6 (owner, Dec 14), before release. Each is checked in Colorado first, then the US.
 
 #### Session M1: Snow today
 
@@ -2730,6 +2730,17 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - **Not yet:** the Done-when check on a phone.
 
 **Done when:** the Colorado overlay shows Great Sand Dunes and the West Elks as darkest and the Front Range cities as brightest, and a campsite page shows its band.
+
+#### Session M6: Cell signal
+
+- [ ] `tools/mapbuild/coverage.py`: each major carrier's outdoor mobile coverage from the FCC's National Broadband Map (Broadband Data Collection; AT&T, T-Mobile and Verizon, others where present; 4G LTE and 5G-NR), simplified into one vector PMTiles overlay with carrier and technology fields, on R2 with a manifest. Rebuilt twice a year, when the FCC publishes a new filing. Check the download format and sizes first, on Colorado
+- [ ] A "Cell coverage" overlay with a carrier picker, downloadable with an area like the other overlays
+- [ ] The offline readiness check and Live Locator setup say "the carrier claims no coverage along this route for X miles"
+- [ ] Wording: the carriers' own claims, not measured signal ("the carrier claims coverage here", never "you'll have signal"), above all in mountains and canyons
+- [ ] Credit: "Map layer based on FCC BDC" on the map and "Source data: FCC Broadband Data Collection" in About. The data is public domain; the FCC asks for the credit (`docs/permissions.md`, checked by the owner Dec 14)
+- [ ] Pro or Free decided in `docs/Free-Pro-Settings.md`; checks in `docs/testing.md`
+
+**Done when:** in Colorado, the overlay matches the FCC's own map for each carrier at a few checked places, and a route through a coverage gap is flagged with its length.
 
 ### Session L1: More long-distance routes (US)
 
@@ -3249,7 +3260,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H07: Alaska and Arctic Wilderness
 
-- [ ] **Map:**
+- [x] **Map:**
   - **Muir** (also listed under John Muir):
     - *Travels in Alaska* (the 1879, 1880 and 1890 trips, by canoe and on foot, including Glacier Bay)
     - *Stickeen* (the 1880 glacier crossing)
@@ -3269,12 +3280,24 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
     - Elliott's *Our Arctic Province* (the Pribilofs and the coast)
     - the Harriman Alaska Expedition reports (1899; the landings)
     - Higginson's *Alaska: The Great Country* (only its dated travel)
-- [ ] **Left out:**
+- [x] **Left out:**
   - *In the Heart of the Canadian Rockies* (Canada)
   - *To the Top of the Continent* (Cook's Denali summit claim was shown to be false)
   - "The Alaskan" lead (not verified)
 
 **Done when:** Stuck's Denali ascent and Muir's Glacier Bay trips are on the map, with the 1879 ice front shown against today's.
+
+*(Built Dec 14. **Mapped, 3 Pro journeys**, every passage checked against its Project Gutenberg text, stops placed from named places (OpenStreetMap's Nominatim) and, on the ice and the rivers, from points set by hand, tiers with reasons, and a walk-it-today route for each:*
+
+- *Muir Finds Glacier Bay (October 24 to about 30, 1879, from Travels in Alaska, 1915, ch. X): Hoonah, the Geikie and Hugh Miller glaciers, camp by the Pacific Glacier, the dawn on the Fairweather Range, the Carroll Glacier, and back as the fiords froze. Walk today: the Bartlett River Trail at Bartlett Cove.*
+- *Alone on the Muir Glacier (July 11 to 21, 1890, ch. XVIII): the sled trip from the camp by the glacier's front to the Nunatak Islands, Hemlock Mountain, Snow Dome, Quarry Mountain, snow-blindness, the hidden crevasse and the buried forest. Most camps can't be placed, so only the start, the Nunataks and the return are drawn. Walk today: the Bartlett River Trail.*
+- *The First Ascent of Denali (Stuck, March 17 to June 20, 1913, from The Ascent of Denali, 1914, ch. I–VI): Nenana, Eureka in the Kantishna, the base camp on Cache Creek, the pass onto the Muldrow Glacier, the ridge camp at 13,000 feet, Parker Pass, the Grand Basin, the camp at 18,000 feet, the summit on June 7 (Walter Harper first on top), and back by Diamond City and the rivers to Tanana. Four sections. The high camps are placed roughly on the Muldrow route. Walk today: the McKinley Bar Trail from Wonder Lake.*
+
+*New in the app, **then and now:** a journey can carry lines showing where things stood then, drawn dashed blue over today's map, with a "Then and now" card on its page saying where each line comes from. The Glacier Bay journeys show the ice fronts of 1879, 1794 and 1890 from the U.S. Geological Survey's compilation of Glacier Bay's ice fronts (Avdievitch, Bliss and Coe, 2023, a public-domain data release), converted by `tools/historic/then/glacier_bay_ice_fronts.py`. In the journeys file it's a `thenLines` key within format 2, which older apps skip.*
+
+***Deferred:** Muir's other Alaska trips in Travels in Alaska (the 1879 canoe voyage to the Chilcat and the Stickeen, the 1880 trip to Taylor Bay, Sum Dum and the Taku, and the 1890 camp, ch. XVI–XVII), Stickeen (1880; the dog and the crevasse on the Brady Glacier, best built with the 1880 Taylor Bay chapter), The Cruise of the Corwin's landings, and Young's Alaska Days with John Muir as a second source; Stuck's Ten Thousand Miles with a Dog Sled, Voyages on the Yukon and Its Tributaries and A Winter Circuit of Our Arctic Coast; De Filippi's The Ascent of Mount St. Elias; Adney's The Klondike Stampede and Heilprin's Alaska and the Klondike; Spurr, Scidmore, Elliott, the Harriman reports and Higginson. Uncertain: Muir's 1879 camps in the West Arm (the USGS marks the 1879 West Arm fronts as very uncertain), his 1890 camps on the upper glacier, and Stuck's high camps, placed only roughly.*
+
+***Owner:** review the 3 journeys and the blue ice-front lines in the app on a Pro account, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H08: Historic Overland and Pioneer Trails
 
