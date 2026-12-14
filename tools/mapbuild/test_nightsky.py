@@ -60,7 +60,7 @@ class NightSkyTest(unittest.TestCase):
         self.assertLess(sky[150, 0], 1e-6)
 
     def test_bands(self):
-        sky = np.array([0.1, 0.6, 2.0, 6.0, 40.0, 3.0])
+        sky = np.array([0.1, 0.6, 2.0, 15.0, 50.0, 3.0])
         known = np.array([True, True, True, True, True, False])
         self.assertEqual(N.classify(sky, known).tolist(), [0, 1, 2, 3, 4, N.NO_DATA])
 
@@ -68,7 +68,7 @@ class NightSkyTest(unittest.TestCase):
         west, north = N.WEST - N.MARGIN, N.NORTH + N.MARGIN
         rows = int(round((north - (N.SOUTH - N.MARGIN)) * N.PER_DEGREE))
         cols = int(round((N.EAST + N.MARGIN - west) * N.PER_DEGREE))
-        light = np.full((rows, cols), 0.2)
+        light = np.full((rows, cols), 0.05)
         # A city 20 km across where Denver is.
         r, c = int((north - 39.74) * N.PER_DEGREE), int((-104.99 - west) * N.PER_DEGREE)
         light[r - 5:r + 6, c - 7:c + 8] = 80.0

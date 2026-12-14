@@ -60,9 +60,11 @@ POWER = 2.5
 
 # Sky light (weighted radiance, nW/cm²/sr) where each band ends: very dark below the first, city from the last.
 BANDS = ("very dark", "dark", "rural", "suburban", "city")
-# Dec 13, first run (2025): dark parks 0.00-0.06, Boulder 20.8, Tulsa's Turkey Mountain 19.8, Colorado Springs 55,
-# Denver 94, Manhattan 103; city moved from 15 to 40 so Boulder reads suburban.
-THRESHOLDS = (0.5, 1.5, 5.0, 40.0)
+# Set Dec 13 from the 2025 runs, against what's known of each check place's sky: the darkest parks 0.00-0.06
+# (Great Sand Dunes, Cherry Springs); Bear Lake, Joshua Tree, Iowa farmland and Shenandoah 0.26-0.59 (dark, a town's
+# glow on the horizon); small towns 4.7-5.8 (Estes Park, Gunnison, Bucyrus); Boulder, Fort Collins, Littleton and
+# Tulsa 20-27; Colorado Springs 55, Denver 94, Manhattan 103. Half the lower 48 is under 0.04, 99% under 15.
+THRESHOLDS = (0.15, 1.5, 10.0, 40.0)
 
 # Places to check the bands by (printed with each build).
 CHECKS = {
@@ -83,7 +85,7 @@ CHECKS = {
     "Joshua Tree NP, CA": (33.98, -116.05),
     "Shenandoah NP, Big Meadows, VA": (38.52, -78.44),
     "Iowa farmland, near Jefferson": (42.0, -94.5),
-    "Ohio farmland, near Bucyrus": (40.8, -83.0),
+    "Bucyrus, OH (small town)": (40.8, -83.0),
     "Manhattan, NY": (40.75, -73.99),
 }
 
