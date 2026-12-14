@@ -170,6 +170,11 @@ def build_journey(j: dict, sources: dict, texts: dict | None) -> dict:
     for sec in j.get("sections", []):
         if sec.get("from") not in ids or sec.get("to") not in ids or not sec.get("name"):
             raise Problem(f"{jid}: section {sec.get('name')} needs a name and stops that exist")
+        # The app draws a section as the segments from its first stop to its last, so both must be on the line.
+        start = next((i for i, g in enumerate(segments) if g["from"] == sec["from"]), -1)
+        end = next((i for i, g in enumerate(segments) if g["to"] == sec["to"]), -1)
+        if start < 0 or end < start:
+            raise Problem(f"{jid}: section {sec['name']} must run between placed stops, in order")
         sections.append({"name": sec["name"], "from": sec["from"], "to": sec["to"]})
 
     # Only journeys someone can walk today are mapped (owner, Dec 7): every one needs a route.

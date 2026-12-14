@@ -128,5 +128,85 @@
     "url": "https://www.gutenberg.org/ebooks/60929",
     "text_url": "https://www.gutenberg.org/cache/epub/60929/pg60929.txt",
     "ocr": false
+  },
+  "thoreau-cape-cod": {
+    "book": "Cape Cod",
+    "author": "Henry David Thoreau",
+    "published": 1865,
+    "edition": "Thomas Y. Crowell, New York, 1908, illustrated by Clifton Johnson (first published by Ticknor and Fields, 1865)",
+    "public_domain": "First published in the US in 1865; the edition used is also before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/34392",
+    "text_url": "https://www.gutenberg.org/cache/epub/34392/pg34392.txt",
+    "ocr": false
+  },
+  "drake-white-mountains": {
+    "book": "The Heart of the White Mountains, Their Legend and Scenery",
+    "author": "Samuel Adams Drake",
+    "published": 1882,
+    "edition": "Harper & Brothers, New York, 1882, Tourist's Edition (the holiday edition appeared late in 1881)",
+    "public_domain": "Published in the US in 1882, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/42447",
+    "text_url": "https://www.gutenberg.org/cache/epub/42447/pg42447.txt",
+    "ocr": false
+  },
+  "burroughs-riverby": {
+    "book": "Riverby",
+    "author": "John Burroughs",
+    "published": 1894,
+    "edition": "Houghton, Mifflin and Company, Boston and New York, 1894",
+    "public_domain": "Published in the US in 1894, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/45307",
+    "text_url": "https://www.gutenberg.org/cache/epub/45307/pg45307.txt",
+    "ocr": false
+  },
+  "thoreau-walden": {
+    "book": "Walden",
+    "author": "Henry David Thoreau",
+    "published": 1854,
+    "edition": "Ticknor and Fields, Boston, 1854 (Gutenberg's text adds the essay on civil disobedience)",
+    "public_domain": "Published in the US in 1854, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/205",
+    "text_url": "https://www.gutenberg.org/cache/epub/205/pg205.txt",
+    "ocr": false
+  },
+  "thoreau-week": {
+    "book": "A Week on the Concord and Merrimack Rivers",
+    "author": "Henry David Thoreau",
+    "published": 1849,
+    "edition": "first published by James Munroe and Company, Boston and Cambridge, 1849; Gutenberg's text follows a later printing that names Thoreau as the author of Walden",
+    "public_domain": "First published in the US in 1849; the edition used is also before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/4232",
+    "text_url": "https://www.gutenberg.org/cache/epub/4232/pg4232.txt",
+    "ocr": false
+  },
+  "burroughs-wake-robin": {
+    "book": "Wake-Robin",
+    "author": "John Burroughs",
+    "published": 1871,
+    "edition": "first published by Hurd and Houghton, New York, 1871; Gutenberg's text is the Riverside Edition, Houghton, Mifflin and Company, 1895",
+    "public_domain": "First published in the US in 1871; the edition used is also before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/4203",
+    "text_url": "https://www.gutenberg.org/cache/epub/4203/pg4203.txt",
+    "ocr": false
+  },
+  "torrey-tennessee": {
+    "book": "Spring Notes from Tennessee",
+    "author": "Bradford Torrey",
+    "published": 1896,
+    "edition": "Houghton, Mifflin and Company, Boston and New York, 1896",
+    "public_domain": "Published in the US in 1896, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/45708",
+    "text_url": "https://www.gutenberg.org/cache/epub/45708/pg45708.txt",
+    "ocr": false
+  },
+  "torrey-foot-path-way": {
+    "book": "The Foot-path Way",
+    "author": "Bradford Torrey",
+    "published": 1892,
+    "edition": "Houghton, Mifflin and Company, Boston and New York, 1892",
+    "public_domain": "Published in the US in 1892, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/27285",
+    "text_url": "https://www.gutenberg.org/cache/epub/27285/pg27285.txt",
+    "ocr": false
   }
 }

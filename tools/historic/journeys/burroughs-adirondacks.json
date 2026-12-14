@@ -1,0 +1,170 @@
+{
+  "id": "burroughs-adirondacks",
+  "title": "Burroughs in the Adirondacks, 1863",
+  "source": "burroughs-wake-robin",
+  "travelled": "August 1863",
+  "year": 1863,
+  "method": "foot and boat",
+  "categories": [
+    "APPALACHIAN"
+  ],
+  "summary": "In his first flush of bird study, the young John Burroughs went into the Adirondacks from Lake George. With a hunter's son as guide he fished the Stillwater of the Boreas, floated for deer by jacklight on a lonely pond, tramped twelve miles in the rain to the old Lower Iron Works, and walked on past Lake Sandford to the abandoned iron-mining village of the Upper Works, under the Indian Pass and Mount Marcy, where one family still lived among the empty houses.",
+  "context": "These mountains were hunting grounds of the Mohawk and the Abenaki. The deserted village of Adirondac at the Upper Works is now in the Forest Preserve, with its stone blast furnace still standing.",
+  "stops": [
+    {
+      "id": "hewetts",
+      "name": "Hewett's clearing",
+      "date": "August 1863",
+      "lat": 43.8697,
+      "lon": -73.9752,
+      "placed": "Approximate: by Hewitt Pond in Minerva, which keeps the name",
+      "chapter": "III. The Adirondacks",
+      "passage": "At the clearing of an old hunter and pioneer by the name of Hewett, where we paused a couple of days on first entering the woods, I saw many old friends and made some new acquaintances."
+    },
+    {
+      "id": "stillwater",
+      "name": "The Stillwater of the Boreas",
+      "date": "August 1863",
+      "placed": "Not placed: which reach of the Boreas he meant isn't known",
+      "chapter": "III. The Adirondacks",
+      "passage": "we took to the woods in good earnest, our destination being the Stillwater of the Boreas,--a long, deep, dark reach in one of the remotest branches of the Hudson, about six miles distant."
+    },
+    {
+      "id": "trout",
+      "name": "Six trout on chub",
+      "date": "August 1863",
+      "placed": "Not placed: the Stillwater",
+      "chapter": "III. The Adirondacks",
+      "passage": "In less than twenty minutes I had landed six noble fellows, three of them over one foot long each."
+    },
+    {
+      "id": "bloody-moose",
+      "name": "Bloody-Moose Pond",
+      "date": "August 1863",
+      "placed": "Not placed: the pond hasn't been identified under a modern name",
+      "chapter": "III. The Adirondacks",
+      "passage": "About noon, we came out upon a long, shallow sheet of water which the guide called Bloody-Moose Pond, from the tradition that a moose had been slaughtered there many years before."
+    },
+    {
+      "id": "lower",
+      "name": "The Lower Iron Works",
+      "date": "August 1863",
+      "lat": 43.963,
+      "lon": -74.044,
+      "placed": "Approximate: the Lower Works, where Lower Works Road and the Tahawus Club are now",
+      "chapter": "III. The Adirondacks",
+      "passage": "Our next move was a tramp of about twelve miles through the wilderness, most of the way in a drenching rain, to a place called the Lower Iron Works,"
+    },
+    {
+      "id": "village",
+      "name": "The deserted village",
+      "date": "August 1863",
+      "lat": 44.0887,
+      "lon": -74.0557,
+      "placed": "Adirondac, the Upper Works",
+      "chapter": "III. The Adirondacks",
+      "passage": "Pressing on, just as the sun was setting we entered the deserted village."
+    },
+    {
+      "id": "sandford",
+      "name": "Lake Sandford",
+      "date": "August 1863",
+      "lat": 44.06,
+      "lon": -74.06,
+      "placed": "Approximate: Lake Sandford (now Sanford Lake), south of the village",
+      "chapter": "III. The Adirondacks",
+      "passage": "From some parts of it Mount Marcy and the gorge of the Indian Pass are seen to excellent advantage."
+    }
+  ],
+  "segments": [
+    {
+      "to": "lower",
+      "tier": "approximate",
+      "why": "Six miles to the Stillwater, a day's hunt to the pond, then twelve miles through the woods in the rain; the line isn't known."
+    },
+    {
+      "to": "village",
+      "tier": "reconstructed",
+      "why": "Up the old road past a few stumpy farms and along Lake Sandford; Upper Works Road follows it.",
+      "via": [
+        [
+          44.0,
+          -74.05
+        ],
+        [
+          44.0429,
+          -74.0584
+        ],
+        [
+          44.0466,
+          -74.0618
+        ],
+        [
+          44.0494,
+          -74.0628
+        ],
+        [
+          44.0546,
+          -74.0655
+        ],
+        [
+          44.0615,
+          -74.0633
+        ],
+        [
+          44.0665,
+          -74.0621
+        ],
+        [
+          44.0724,
+          -74.0574
+        ],
+        [
+          44.0829,
+          -74.0546
+        ]
+      ]
+    },
+    {
+      "to": "sandford",
+      "tier": "approximate",
+      "why": "Down to the lake to fish and row."
+    }
+  ],
+  "sections": [
+    {
+      "name": "Into the woods by the Boreas",
+      "from": "hewetts",
+      "to": "lower"
+    },
+    {
+      "name": "To the Upper Works",
+      "from": "lower",
+      "to": "sandford"
+    }
+  ],
+  "walk_today": {
+    "name": "The Upper Works: the old furnace to Henderson Lake",
+    "note": "From the McIntyre Blast Furnace on Upper Works Road, walk up past the remains of the deserted village to the Upper Works trailhead, then along the Indian Pass trail to Henderson Lake, about two miles each way. The furnace and village sites are fragile; look, don't climb.",
+    "differs": "Burroughs came by road from the Lower Works; the furnace he saw stands, but most of the village has fallen in.",
+    "points": [
+      {
+        "name": "McIntyre Blast Furnace",
+        "lat": 44.0789,
+        "lon": -74.0563
+      },
+      {
+        "name": "The deserted village, Upper Works",
+        "lat": 44.0887,
+        "lon": -74.0557,
+        "stop": "village"
+      },
+      {
+        "name": "Henderson Lake",
+        "lat": 44.0925,
+        "lon": -74.068
+      }
+    ]
+  },
+  "pro": true
+}

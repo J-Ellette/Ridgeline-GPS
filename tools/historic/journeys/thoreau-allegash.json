@@ -1,0 +1,1174 @@
+{
+  "id": "thoreau-allegash",
+  "title": "The Allegash and East Branch with Joe Polis",
+  "source": "thoreau-maine-woods",
+  "travelled": "July 20 – Aug. 3, 1857",
+  "year": 1857,
+  "method": "canoe and foot",
+  "categories": [
+    "APPALACHIAN"
+  ],
+  "summary": "Thoreau's longest trip into the Maine woods, with his friend Edward Hoar and the Penobscot guide Joseph Polis. They paddled the length of Moosehead Lake, crossed to the Penobscot, and pushed up the Umbazookskus to the Allagash lakes, getting lost on the Mud Pond carry. From Chamberlain Lake they crossed by the Telos canal to Webster Stream and ran the East Branch of the Penobscot all the way home to Polis's island at Oldtown. Polis, his skill and his songs are at the heart of the book.",
+  "context": "Joseph Polis was a Penobscot leader; Indian Island at Old Town is still the Penobscot Nation's home. Much of the route is in the Allagash Wilderness Waterway and Katahdin Woods and Waters National Monument today, and the whole of it is part of the Thoreau-Wabanaki Trail.",
+  "stops": [
+    {
+      "id": "bangor",
+      "name": "Bangor",
+      "date": "July 21, 1857",
+      "lat": 44.8016,
+      "lon": -68.7713,
+      "placed": "The city",
+      "chapter": "The Allegash and East Branch",
+      "passage": "I started on my third excursion to the Maine woods Monday, July 20, 1857, with one companion, arriving at Bangor the next day at noon."
+    },
+    {
+      "id": "oldtown",
+      "name": "Indian Island, Oldtown",
+      "date": "July 22, 1857",
+      "lat": 44.9464,
+      "lon": -68.6531,
+      "placed": "Indian Island, the Penobscot village",
+      "chapter": "The Allegash and East Branch",
+      "passage": "The first man we saw on the island was an Indian named Joseph Polis, whom my relative had known from a boy, and now addressed familiarly as “Joe.”"
+    },
+    {
+      "id": "greenville",
+      "name": "Greenville",
+      "date": "July 23, 1857",
+      "lat": 45.4598,
+      "lon": -69.5906,
+      "placed": "The village at the foot of Moosehead Lake",
+      "chapter": "The Allegash and East Branch",
+      "passage": "When we reached the lake, about half past eight in the evening, it was still steadily raining, and harder than before;"
+    },
+    {
+      "id": "kineo",
+      "name": "Mount Kineo",
+      "date": "July 24, 1857",
+      "lat": 45.6998,
+      "lon": -69.7338,
+      "placed": "The summit cliff; they camped about a mile north of the Kineo House",
+      "chapter": "The Allegash and East Branch",
+      "passage": "From the summit of the precipice which forms the southern and eastern sides of this mountain peninsula, and is its most remarkable feature, being described as five or six hundred feet high, we looked, and probably might have jumped, down to the water,"
+    },
+    {
+      "id": "carry",
+      "name": "The Northeast Carry",
+      "date": "July 25, 1857",
+      "lat": 45.8678,
+      "lon": -69.6309,
+      "placed": "The pier at the head of the lake",
+      "chapter": "The Allegash and East Branch",
+      "passage": "The last bay which we crossed before reaching the desolate pier at the Northeast Carry was two or three miles over, and the wind was southwesterly."
+    },
+    {
+      "id": "lobster",
+      "name": "Camp below Lobster Stream",
+      "date": "July 25, 1857",
+      "lat": 45.8935,
+      "lon": -69.568,
+      "placed": "Approximate: just below the mouth of Lobster Stream",
+      "chapter": "The Allegash and East Branch",
+      "passage": "we looked out a camping-place in good season, about five o’clock, on the west side, not far below the mouth of what Joe Aitteon, in ’53, called Lobster Stream, coming from Lobster Pond."
+    },
+    {
+      "id": "old-island",
+      "name": "The island of 1853",
+      "date": "July 26, 1857",
+      "lat": 45.9152,
+      "lon": -69.5477,
+      "placed": "Approximate: the island at the head of the Moosehorn Deadwater",
+      "chapter": "The Allegash and East Branch",
+      "passage": "We soon passed the island where I had camped four years before, and I recognized the very spot."
+    },
+    {
+      "id": "umbazookskus",
+      "name": "Mouth of the Umbazookskus",
+      "date": "July 26, 1857",
+      "lat": 46.0819,
+      "lon": -69.4067,
+      "placed": "Where the Umbazooksus meets the Caucomgomoc",
+      "chapter": "The Allegash and East Branch",
+      "passage": "About noon we turned northward, up a broad kind of estuary, and at its northeast corner found the Caucomgomoc River, and after going about a mile from the lake, reached the Umbazookskus,"
+    },
+    {
+      "id": "mud-pond-carry",
+      "name": "The Mud Pond carry",
+      "date": "July 27, 1857",
+      "lat": 46.1471,
+      "lon": -69.351,
+      "placed": "The south end of Umbazooksus Lake, where the carry starts",
+      "chapter": "The Allegash and East Branch",
+      "passage": "We crossed the southeast end of the lake to the carry into Mud Pond."
+    },
+    {
+      "id": "lost",
+      "name": "Lost on the supply road",
+      "date": "July 27, 1857",
+      "lat": 46.188,
+      "lon": -69.335,
+      "placed": "Approximate: somewhere on the old supply road toward Chamberlain Lake",
+      "chapter": "The Allegash and East Branch",
+      "passage": "Having held a consultation, and eaten a mouthful of bread, we concluded that it would perhaps be nearer for us two now to keep on to Chamberlain Lake, omitting Mud Pond, than to go back and start anew for the last place,"
+    },
+    {
+      "id": "point",
+      "name": "Camp on Chamberlain Lake",
+      "date": "July 27, 1857",
+      "lat": 46.205,
+      "lon": -69.325,
+      "placed": "Approximate: a point west of where Mud Pond's outlet enters the lake",
+      "chapter": "The Allegash and East Branch",
+      "passage": "We had come out on a point extending into Apmoojenegamook, or Chamberlain Lake, west of the outlet of Mud Pond, where there was a broad, gravelly, and rocky shore, encumbered with bleached logs and trees."
+    },
+    {
+      "id": "lock-dam",
+      "name": "The dam at Chamberlain's outlet",
+      "date": "July 28, 1857",
+      "lat": 46.2746,
+      "lon": -69.3521,
+      "placed": "Lock Dam, at the old outlet toward Eagle Lake",
+      "chapter": "The Allegash and East Branch",
+      "passage": "We reached the outlet in about an hour, and carried over the dam there, which is quite a solid structure, and about one quarter of a mile farther there was a second dam."
+    },
+    {
+      "id": "pillsbury",
+      "name": "An island in Heron (Eagle) Lake",
+      "date": "July 28, 1857",
+      "lat": 46.3118,
+      "lon": -69.3284,
+      "placed": "Pillsbury Island, as most readers place it",
+      "chapter": "The Allegash and East Branch",
+      "passage": "We made this island the limit of our excursion in this direction."
+    },
+    {
+      "id": "farm",
+      "name": "Chamberlain Farm",
+      "date": "July 28, 1857",
+      "lat": 46.2351,
+      "lon": -69.3112,
+      "placed": "The farm clearing on the lake's south shore",
+      "chapter": "The Allegash and East Branch",
+      "passage": "It was a pleasant excitement, yet we were glad to reach, at length, in the dusk, the cleared shore of the Chamberlain Farm."
+    },
+    {
+      "id": "telos",
+      "name": "The Telos canal",
+      "date": "July 29, 1857",
+      "lat": 46.1511,
+      "lon": -69.122,
+      "placed": "Telos Cut",
+      "chapter": "The Allegash and East Branch",
+      "passage": "This canal, which is something less than a mile long and about four rods wide, was made a few years before my first visit to Maine."
+    },
+    {
+      "id": "burnt-land",
+      "name": "Camp in the burnt lands",
+      "date": "July 29, 1857",
+      "lat": 46.199,
+      "lon": -68.961,
+      "placed": "Approximate: by Webster Stream, a few miles above Second Lake",
+      "chapter": "The Allegash and East Branch",
+      "passage": "It was the most wild and desolate region we had camped in, where, if anywhere, one might expect to meet with befitting inhabitants, but I heard only the squeak of a nighthawk flitting over."
+    },
+    {
+      "id": "grand-lake",
+      "name": "Dinner on a rocky island, Grand Lake",
+      "date": "July 30, 1857",
+      "lat": 46.187,
+      "lon": -68.865,
+      "placed": "Approximate: an island in the upper part of Grand Lake Matagamon",
+      "chapter": "The Allegash and East Branch",
+      "passage": "We stopped to dine on an interesting high rocky island, soon after entering Matungamook Lake, securing our canoe to the cliffy shore."
+    },
+    {
+      "id": "hunts",
+      "name": "Above Hunt's",
+      "date": "July 31 – Aug. 1, 1857",
+      "lat": 45.9,
+      "lon": -68.62,
+      "placed": "Approximate: about a mile above the Hunt Farm",
+      "chapter": "The Allegash and East Branch",
+      "passage": "We found that we had camped about a mile above Hunt’s, which is on the east bank, and is the last house for those who ascend Ktaadn on this side."
+    },
+    {
+      "id": "nicketow",
+      "name": "Below Nicketow",
+      "date": "Aug. 1, 1857",
+      "lat": 45.594,
+      "lon": -68.49,
+      "placed": "Approximate: two miles below Medway",
+      "chapter": "The Allegash and East Branch",
+      "passage": "We camped about two miles below Nicketow, on the south side of the West Branch, covering with fresh twigs the withered bed of a former traveler,"
+    },
+    {
+      "id": "mattawamkeag",
+      "name": "Mattawamkeag",
+      "date": "Aug. 2, 1857",
+      "lat": 45.516,
+      "lon": -68.362,
+      "placed": "The mouth of the Mattawamkeag",
+      "chapter": "The Allegash and East Branch",
+      "passage": "We reached the Mattawamkeag at half past eight in the morning, in the midst of a drizzling rain, and, after buying some sugar, set out again."
+    },
+    {
+      "id": "chester",
+      "name": "A barn in Chester",
+      "date": "Aug. 2, 1857",
+      "lat": 45.384,
+      "lon": -68.521,
+      "placed": "Approximate: the west bank a mile above Lincoln",
+      "chapter": "The Allegash and East Branch",
+      "passage": "As a thunder-shower appeared to be coming up, we stopped opposite a barn on the west bank, in Chester, about a mile above Lincoln."
+    },
+    {
+      "id": "home",
+      "name": "Home to Oldtown",
+      "date": "Aug. 3, 1857",
+      "lat": 44.9464,
+      "lon": -68.6531,
+      "placed": "Indian Island",
+      "chapter": "The Allegash and East Branch",
+      "passage": "As we drew near to Oldtown I asked Polis if he was not glad to get home again; but there was no relenting to his wildness, and he said, “It makes no difference to me where I am.”"
+    }
+  ],
+  "segments": [
+    {
+      "to": "oldtown",
+      "tier": "reconstructed",
+      "why": "By wagon up the river to Oldtown.",
+      "via": [
+        [
+          44.87,
+          -68.72
+        ]
+      ]
+    },
+    {
+      "to": "greenville",
+      "tier": "approximate",
+      "why": "Back to Bangor, then by stage to Moosehead Lake; the stage road isn't named.",
+      "via": [
+        [
+          44.8016,
+          -68.7713
+        ],
+        [
+          44.9201,
+          -68.9317
+        ],
+        [
+          45.0037,
+          -69.0234
+        ],
+        [
+          45.0851,
+          -69.0406
+        ],
+        [
+          45.1835,
+          -69.2276
+        ],
+        [
+          45.1675,
+          -69.3856
+        ],
+        [
+          45.1861,
+          -69.4524
+        ],
+        [
+          45.2875,
+          -69.5016
+        ]
+      ]
+    },
+    {
+      "to": "kineo",
+      "tier": "approximate",
+      "why": "Paddled up the lake, crossing to Sand-bar Island and making a traverse to the narrows at Kineo; about twenty miles.",
+      "via": [
+        [
+          45.52,
+          -69.6
+        ],
+        [
+          45.58,
+          -69.64
+        ],
+        [
+          45.645,
+          -69.715
+        ]
+      ]
+    },
+    {
+      "to": "carry",
+      "tier": "approximate",
+      "why": "Up the eastern side of the lake to the carry.",
+      "via": [
+        [
+          45.75,
+          -69.71
+        ],
+        [
+          45.82,
+          -69.66
+        ]
+      ]
+    },
+    {
+      "to": "lobster",
+      "tier": "reconstructed",
+      "why": "Over the carry and three miles down the West Branch.",
+      "via": [
+        [
+          45.9066,
+          -69.623
+        ],
+        [
+          45.9045,
+          -69.6203
+        ],
+        [
+          45.8946,
+          -69.6113
+        ],
+        [
+          45.8882,
+          -69.5913
+        ],
+        [
+          45.8912,
+          -69.5812
+        ],
+        [
+          45.892,
+          -69.5675
+        ]
+      ]
+    },
+    {
+      "to": "old-island",
+      "tier": "reconstructed",
+      "why": "Down the river.",
+      "via": [
+        [
+          45.897,
+          -69.5656
+        ],
+        [
+          45.9022,
+          -69.5624
+        ],
+        [
+          45.9102,
+          -69.5512
+        ]
+      ]
+    },
+    {
+      "to": "umbazookskus",
+      "tier": "reconstructed",
+      "why": "Down the West Branch to Chesuncook, then north up the head of the lake to the Caucomgomoc.",
+      "via": [
+        [
+          45.9211,
+          -69.5473
+        ],
+        [
+          45.9307,
+          -69.5532
+        ],
+        [
+          45.9498,
+          -69.5481
+        ],
+        [
+          45.9638,
+          -69.5301
+        ],
+        [
+          45.9718,
+          -69.52
+        ],
+        [
+          45.9902,
+          -69.5236
+        ],
+        [
+          45.9952,
+          -69.5147
+        ],
+        [
+          46.0033,
+          -69.4979
+        ],
+        [
+          46.0148,
+          -69.498
+        ],
+        [
+          46.02,
+          -69.4953
+        ],
+        [
+          46.0223,
+          -69.4803
+        ],
+        [
+          46.0267,
+          -69.48
+        ],
+        [
+          46.0379,
+          -69.4806
+        ],
+        [
+          46.0509,
+          -69.4761
+        ],
+        [
+          46.049,
+          -69.456
+        ],
+        [
+          46.047,
+          -69.4362
+        ],
+        [
+          46.0544,
+          -69.4316
+        ],
+        [
+          46.0674,
+          -69.4322
+        ],
+        [
+          46.0672,
+          -69.4092
+        ]
+      ]
+    },
+    {
+      "to": "mud-pond-carry",
+      "tier": "reconstructed",
+      "why": "Up the Umbazookskus to its lake.",
+      "via": [
+        [
+          46.0844,
+          -69.4064
+        ],
+        [
+          46.0963,
+          -69.3958
+        ],
+        [
+          46.1006,
+          -69.378
+        ],
+        [
+          46.1121,
+          -69.3737
+        ],
+        [
+          46.1258,
+          -69.368
+        ],
+        [
+          46.1336,
+          -69.3612
+        ],
+        [
+          46.1366,
+          -69.3635
+        ],
+        [
+          46.1406,
+          -69.3647
+        ],
+        [
+          46.1425,
+          -69.3621
+        ],
+        [
+          46.142,
+          -69.3586
+        ],
+        [
+          46.144,
+          -69.3542
+        ],
+        [
+          46.1453,
+          -69.3532
+        ]
+      ]
+    },
+    {
+      "to": "lost",
+      "tier": "approximate",
+      "why": "Thoreau and Hoar took the wrong path, the supply road, and lost Polis; where they went is uncertain.",
+      "via": [
+        [
+          46.168,
+          -69.345
+        ]
+      ]
+    },
+    {
+      "to": "point",
+      "tier": "approximate",
+      "why": "On toward Chamberlain Lake, through swamp; Polis crossed Mud Pond and came down its outlet to meet them."
+    },
+    {
+      "to": "lock-dam",
+      "tier": "approximate",
+      "why": "Up Chamberlain Lake to its outlet.",
+      "via": [
+        [
+          46.24,
+          -69.34
+        ]
+      ]
+    },
+    {
+      "to": "pillsbury",
+      "tier": "reconstructed",
+      "why": "Down two miles of river into Eagle Lake, then three or four miles down the lake to the island.",
+      "via": [
+        [
+          46.29,
+          -69.345
+        ]
+      ]
+    },
+    {
+      "to": "farm",
+      "tier": "approximate",
+      "why": "Back up to the dam, then down the lake to the farm in the dusk.",
+      "via": [
+        [
+          46.29,
+          -69.345
+        ],
+        [
+          46.2746,
+          -69.3521
+        ],
+        [
+          46.25,
+          -69.33
+        ]
+      ]
+    },
+    {
+      "to": "telos",
+      "tier": "reconstructed",
+      "why": "East along Chamberlain Lake, through Round Pond and Telos Lake to the dam and the canal.",
+      "via": [
+        [
+          46.2,
+          -69.25
+        ],
+        [
+          46.1614,
+          -69.1947
+        ],
+        [
+          46.145,
+          -69.15
+        ]
+      ]
+    },
+    {
+      "to": "burnt-land",
+      "tier": "reconstructed",
+      "why": "Webster Lake, then down Webster Stream; the men walked a path on the south side while Polis ran the rapids.",
+      "via": [
+        [
+          46.1555,
+          -69.0898
+        ],
+        [
+          46.1582,
+          -69.06
+        ],
+        [
+          46.1644,
+          -69.0553
+        ],
+        [
+          46.1678,
+          -69.0544
+        ],
+        [
+          46.1687,
+          -69.0514
+        ],
+        [
+          46.1727,
+          -69.0512
+        ],
+        [
+          46.1745,
+          -69.0497
+        ],
+        [
+          46.1754,
+          -69.0453
+        ],
+        [
+          46.1801,
+          -69.0383
+        ],
+        [
+          46.1818,
+          -69.0318
+        ],
+        [
+          46.1845,
+          -69.0266
+        ],
+        [
+          46.1868,
+          -69.0241
+        ],
+        [
+          46.1864,
+          -69.0213
+        ],
+        [
+          46.1872,
+          -69.0197
+        ],
+        [
+          46.1907,
+          -69.0101
+        ],
+        [
+          46.1947,
+          -69.0016
+        ],
+        [
+          46.1962,
+          -68.996
+        ],
+        [
+          46.1984,
+          -68.9896
+        ],
+        [
+          46.198,
+          -68.9815
+        ],
+        [
+          46.2008,
+          -68.9717
+        ]
+      ]
+    },
+    {
+      "to": "grand-lake",
+      "tier": "reconstructed",
+      "why": "Down to the East Branch, through Second Lake and into Grand Lake.",
+      "via": [
+        [
+          46.1995,
+          -68.9586
+        ],
+        [
+          46.1985,
+          -68.9555
+        ],
+        [
+          46.1996,
+          -68.9542
+        ],
+        [
+          46.1999,
+          -68.9482
+        ],
+        [
+          46.2013,
+          -68.9445
+        ],
+        [
+          46.2032,
+          -68.9413
+        ],
+        [
+          46.2053,
+          -68.9407
+        ],
+        [
+          46.2054,
+          -68.9387
+        ],
+        [
+          46.2068,
+          -68.9368
+        ],
+        [
+          46.2059,
+          -68.9292
+        ],
+        [
+          46.2063,
+          -68.9245
+        ],
+        [
+          46.206,
+          -68.9236
+        ],
+        [
+          46.2056,
+          -68.923
+        ],
+        [
+          46.2051,
+          -68.9223
+        ],
+        [
+          46.205,
+          -68.922
+        ],
+        [
+          46.2,
+          -68.89
+        ]
+      ]
+    },
+    {
+      "to": "hunts",
+      "tier": "reconstructed",
+      "why": "Down the lake to its outlet dam and down the East Branch past its falls.",
+      "via": [
+        [
+          46.17,
+          -68.82
+        ],
+        [
+          46.1381,
+          -68.7927
+        ],
+        [
+          46.1358,
+          -68.7944
+        ],
+        [
+          46.1331,
+          -68.7934
+        ],
+        [
+          46.1282,
+          -68.7967
+        ],
+        [
+          46.1185,
+          -68.7997
+        ],
+        [
+          46.1104,
+          -68.7963
+        ],
+        [
+          46.1037,
+          -68.7991
+        ],
+        [
+          46.101,
+          -68.795
+        ],
+        [
+          46.1032,
+          -68.7944
+        ],
+        [
+          46.0982,
+          -68.7951
+        ],
+        [
+          46.0964,
+          -68.7915
+        ],
+        [
+          46.0893,
+          -68.7791
+        ],
+        [
+          46.0846,
+          -68.7693
+        ],
+        [
+          46.0735,
+          -68.7684
+        ],
+        [
+          46.0698,
+          -68.7598
+        ],
+        [
+          46.0608,
+          -68.7516
+        ],
+        [
+          46.0569,
+          -68.7433
+        ],
+        [
+          46.0512,
+          -68.7379
+        ],
+        [
+          46.0456,
+          -68.7376
+        ],
+        [
+          46.0415,
+          -68.7322
+        ],
+        [
+          46.0373,
+          -68.7284
+        ],
+        [
+          46.0304,
+          -68.7262
+        ],
+        [
+          46.0232,
+          -68.7267
+        ],
+        [
+          46.0089,
+          -68.7121
+        ],
+        [
+          46.004,
+          -68.7154
+        ],
+        [
+          45.9931,
+          -68.7007
+        ],
+        [
+          45.9879,
+          -68.6994
+        ],
+        [
+          45.9838,
+          -68.6848
+        ],
+        [
+          45.9758,
+          -68.6768
+        ],
+        [
+          45.9671,
+          -68.6534
+        ],
+        [
+          45.96,
+          -68.6537
+        ],
+        [
+          45.9516,
+          -68.6476
+        ],
+        [
+          45.9484,
+          -68.6508
+        ],
+        [
+          45.944,
+          -68.6463
+        ],
+        [
+          45.9387,
+          -68.6432
+        ],
+        [
+          45.9342,
+          -68.6388
+        ],
+        [
+          45.9319,
+          -68.6317
+        ],
+        [
+          45.9189,
+          -68.6292
+        ],
+        [
+          45.9132,
+          -68.6195
+        ]
+      ]
+    },
+    {
+      "to": "nicketow",
+      "tier": "reconstructed",
+      "why": "Down the East Branch to Nicketow (Medway), where it meets the West Branch, and two miles on.",
+      "via": [
+        [
+          45.894,
+          -68.6145
+        ],
+        [
+          45.8851,
+          -68.6175
+        ],
+        [
+          45.8765,
+          -68.6185
+        ],
+        [
+          45.8648,
+          -68.6229
+        ],
+        [
+          45.8553,
+          -68.6163
+        ],
+        [
+          45.8508,
+          -68.6099
+        ],
+        [
+          45.8409,
+          -68.6107
+        ],
+        [
+          45.8365,
+          -68.6017
+        ],
+        [
+          45.832,
+          -68.6045
+        ],
+        [
+          45.8259,
+          -68.607
+        ],
+        [
+          45.8181,
+          -68.5994
+        ],
+        [
+          45.8078,
+          -68.6021
+        ],
+        [
+          45.8018,
+          -68.5996
+        ],
+        [
+          45.7901,
+          -68.5894
+        ],
+        [
+          45.7817,
+          -68.5871
+        ],
+        [
+          45.7761,
+          -68.5807
+        ],
+        [
+          45.7654,
+          -68.5734
+        ],
+        [
+          45.7527,
+          -68.5801
+        ],
+        [
+          45.7398,
+          -68.5861
+        ],
+        [
+          45.725,
+          -68.5884
+        ],
+        [
+          45.7108,
+          -68.595
+        ],
+        [
+          45.7028,
+          -68.5897
+        ],
+        [
+          45.6917,
+          -68.5876
+        ],
+        [
+          45.6794,
+          -68.5727
+        ],
+        [
+          45.6694,
+          -68.5678
+        ],
+        [
+          45.6518,
+          -68.5524
+        ],
+        [
+          45.6431,
+          -68.5511
+        ],
+        [
+          45.637,
+          -68.5436
+        ],
+        [
+          45.6255,
+          -68.5426
+        ],
+        [
+          45.6082,
+          -68.5335
+        ]
+      ]
+    },
+    {
+      "to": "mattawamkeag",
+      "tier": "reconstructed",
+      "why": "Down the Penobscot.",
+      "via": [
+        [
+          45.584,
+          -68.457
+        ],
+        [
+          45.581,
+          -68.436
+        ],
+        [
+          45.548,
+          -68.382
+        ]
+      ]
+    },
+    {
+      "to": "chester",
+      "tier": "reconstructed",
+      "why": "Down the river past Lincoln.",
+      "via": [
+        [
+          45.49,
+          -68.37
+        ],
+        [
+          45.468,
+          -68.399
+        ],
+        [
+          45.439,
+          -68.448
+        ],
+        [
+          45.425,
+          -68.474
+        ],
+        [
+          45.401,
+          -68.498
+        ]
+      ]
+    },
+    {
+      "to": "home",
+      "tier": "reconstructed",
+      "why": "Down the river to Oldtown.",
+      "via": [
+        [
+          45.357,
+          -68.557
+        ],
+        [
+          45.334,
+          -68.592
+        ],
+        [
+          45.311,
+          -68.632
+        ],
+        [
+          45.271,
+          -68.642
+        ],
+        [
+          45.242,
+          -68.654
+        ],
+        [
+          45.21,
+          -68.638
+        ],
+        [
+          45.186,
+          -68.62
+        ],
+        [
+          45.155,
+          -68.63
+        ],
+        [
+          45.118,
+          -68.644
+        ],
+        [
+          45.075,
+          -68.662
+        ],
+        [
+          45.021,
+          -68.649
+        ],
+        [
+          44.962,
+          -68.649
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Up Moosehead Lake",
+      "from": "bangor",
+      "to": "carry"
+    },
+    {
+      "name": "To the Allagash lakes",
+      "from": "lobster",
+      "to": "farm"
+    },
+    {
+      "name": "Down the East Branch",
+      "from": "telos",
+      "to": "home"
+    }
+  ],
+  "walk_today": {
+    "name": "Mount Kineo by the Indian Trail",
+    "note": "A boat shuttle runs from Rockwood across to Kineo in summer. The Indian Trail climbs along the top of the cliff Thoreau looked down from, to the summit and its fire tower; it's steep and exposed in places.",
+    "differs": "Thoreau's party paddled over from the west shore and camped under the mountain; there was no trail then.",
+    "points": [
+      {
+        "name": "Foot of the Indian Trail",
+        "lat": 45.6923,
+        "lon": -69.7458
+      },
+      {
+        "name": "Mount Kineo summit",
+        "lat": 45.6998,
+        "lon": -69.7338,
+        "stop": "kineo"
+      }
+    ]
+  },
+  "pro": true
+}

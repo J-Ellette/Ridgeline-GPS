@@ -542,6 +542,18 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] The San Gabriel journey shows its three unplaced camps in the list, without points on the map.
 - [ ] ✈ "Walk it today" for Half Dome makes a route from Happy Isles to the summit along the trail.
 
+### H02: Appalachian Mountains and Eastern United States
+
+- [ ] Under Appalachian, 10 new Pro journeys: Chesuncook, The Allegash and East Branch, Cape Cod, A Week on the Concord and Merrimack, Walden, Up the Crawford Path in a Snowstorm, Burroughs Lays Siege to Slide Mountain, Burroughs in the Adirondacks, Torrey's Five Days on Mount Mansfield, Torrey's Spring on the Chattanooga Ridges. On a Free account each shows "· Pro" and only its summary.
+- [ ] The Allegash: the line follows Moosehead Lake, the West Branch, the lakes to the Telos Cut and down the East Branch to Mattawamkeag, with no jump to the East Branch's headwaters; its three sections can be picked.
+- [ ] Chesuncook and the Allegash both pass the Northeast Carry; the Allegash's walk-it-today route climbs Mount Kineo.
+- [ ] Cape Cod runs up the outer beach from Nauset to Highland Light and Provincetown, not across the bay.
+- [ ] A Week: "Up the Merrimack" ends at the Pinnacle; the "mountains" stop is in the list without a point.
+- [ ] Burroughs in the Adirondacks shows three unplaced stops in the list (the Stillwater, the trout camp, Bloody-Moose Pond); picking "Into the woods by the Boreas" draws the line from Hewitt's to the Lower Works.
+- [ ] Slide Mountain: "Up the north side of Slide" ends at the summit; the thrush and the snow are listed without points.
+- [ ] Walden opens as a place story around the pond, with its three sections.
+- [ ] ✈ "Walk it today" for Mount Mansfield makes a route along the Long Trail from the top of the toll road to the Chin.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

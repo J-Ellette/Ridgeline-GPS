@@ -1,0 +1,348 @@
+{
+  "id": "thoreau-cape-cod",
+  "title": "Cape Cod: On Foot up the Great Beach",
+  "source": "thoreau-cape-cod",
+  "travelled": "Oct. 9 – 15, 1849",
+  "year": 1849,
+  "method": "train, stage and foot",
+  "categories": [
+    "APPALACHIAN"
+  ],
+  "summary": "In October 1849 Thoreau and William Ellery Channing went to see the ocean. A shipwreck at Cohasset turned them aside on the first day; then they took the cars and a stage down the Cape to Orleans, and walked the rest: across the Plains of Nauset to the outer beach, and up the beach and the high bank, in rain and wind, past Wellfleet and the Highland Light to Provincetown. The book also draws on his trips of 1850 and 1855, which followed the same shore.",
+  "context": "This was the land of the Nauset and the Wampanoag before the Pilgrims; the Wampanoag are still here. The bank has retreated a few hundred feet since 1849, and most of the outer shore is now Cape Cod National Seashore.",
+  "stops": [
+    {
+      "id": "cohasset",
+      "name": "The wreck at Cohasset",
+      "date": "Oct. 9, 1849",
+      "lat": 42.2463,
+      "lon": -70.7904,
+      "placed": "Whitehead, the promontory on the Cohasset shore",
+      "chapter": "Cape Cod",
+      "passage": "We kept on down the shore as far as a promontory called Whitehead, that we might see more of the Cohasset Rocks."
+    },
+    {
+      "id": "sandwich",
+      "name": "Sandwich",
+      "date": "Oct. 10, 1849",
+      "lat": 41.759,
+      "lon": -70.495,
+      "placed": "The village",
+      "chapter": "Cape Cod",
+      "passage": "After spending the night in Bridgewater, and picking up a few arrow-heads there in the morning, we took the cars for Sandwich, where we arrived before noon."
+    },
+    {
+      "id": "orleans",
+      "name": "Higgins's tavern, Orleans",
+      "date": "Oct. 10, 1849",
+      "lat": 41.7897,
+      "lon": -69.9898,
+      "placed": "Approximate: the village of Orleans",
+      "chapter": "Cape Cod",
+      "passage": "At length we stopped for the night at Higgins’s tavern, in Orleans, feeling very much as if we were on a sand-bar in the ocean, and not knowing whether we should see land or water ahead when the mist cleared away."
+    },
+    {
+      "id": "gutter",
+      "name": "Jeremiah's Gutter",
+      "date": "Oct. 11, 1849",
+      "lat": 41.8016,
+      "lon": -69.9866,
+      "placed": "The old ditch between Orleans and Eastham",
+      "chapter": "Cape Cod",
+      "passage": "We crossed a brook, not more than fourteen rods long, between Orleans and Eastham, called Jeremiah’s Gutter."
+    },
+    {
+      "id": "plains",
+      "name": "The Plains of Nauset",
+      "date": "Oct. 11, 1849",
+      "lat": 41.834,
+      "lon": -69.969,
+      "placed": "Approximate: the plain between the road and Nauset Lights",
+      "chapter": "Cape Cod",
+      "passage": "At length, before we got to Eastham meeting-house, we left the road and struck across the country for the eastern shore at Nauset Lights,"
+    },
+    {
+      "id": "nauset",
+      "name": "Nauset Lights and the beach",
+      "date": "Oct. 11, 1849",
+      "lat": 41.8601,
+      "lon": -69.953,
+      "placed": "Nauset Light; the three lights of 1849 stood close by",
+      "chapter": "Cape Cod",
+      "passage": "There were these two roads for us,--an upper and a lower one,--the bank and the beach; both stretching twenty-eight miles northwest, from Nauset Harbor to Race Point, without a single opening into the beach,"
+    },
+    {
+      "id": "oysterman",
+      "name": "The Wellfleet oysterman",
+      "date": "Oct. 11 – 12, 1849",
+      "lat": 41.962,
+      "lon": -70.004,
+      "placed": "Approximate: inland from Newcomb Hollow; the house is usually identified as John Newcomb's",
+      "chapter": "Cape Cod",
+      "passage": "He was an old Wellfleet oysterman, who had acquired a competency in that business, and had sons still engaged in it."
+    },
+    {
+      "id": "truro",
+      "name": "Back to the beach in Truro",
+      "date": "Oct. 12, 1849",
+      "lat": 41.98,
+      "lon": -70.009,
+      "placed": "Approximate: the shore in the south part of Truro",
+      "chapter": "Cape Cod",
+      "passage": "We struck the beach again in the south part of Truro."
+    },
+    {
+      "id": "highland",
+      "name": "The Highland Light",
+      "date": "Oct. 12, 1849",
+      "lat": 42.0392,
+      "lon": -70.0621,
+      "placed": "Highland Light (moved back from the eroding bank in 1996)",
+      "chapter": "Cape Cod",
+      "passage": "Early in the afternoon we reached the Highland Light, whose white tower we had seen rising out of the bank in front of us for the last mile or two."
+    },
+    {
+      "id": "east-harbor",
+      "name": "The wrist of the Cape",
+      "date": "Oct. 13, 1849",
+      "lat": 42.0583,
+      "lon": -70.1148,
+      "placed": "Approximate: High Head, at the head of East Harbor (today's Pilgrim Lake)",
+      "chapter": "Cape Cod",
+      "passage": "At the head of East Harbor Creek, the Atlantic is separated but by half a dozen rods of sand from the tide-waters of the Bay."
+    },
+    {
+      "id": "race-point",
+      "name": "Nearly to Race Point",
+      "date": "Oct. 13, 1849",
+      "lat": 42.076,
+      "lon": -70.215,
+      "placed": "Approximate: the beach east of Race Point",
+      "chapter": "Cape Cod",
+      "passage": "As we did not wish to enter Provincetown before night, though it was cold and windy, we returned across the Deserts to the Atlantic side, and walked along the beach again nearly to Race Point,"
+    },
+    {
+      "id": "provincetown",
+      "name": "Into Provincetown",
+      "date": "Oct. 13, 1849",
+      "lat": 42.0565,
+      "lon": -70.168,
+      "placed": "Approximate: the east end of the town's street",
+      "chapter": "Cape Cod",
+      "passage": "we came down upon the eastern extremity of the four planks which run the whole length of Provincetown street."
+    },
+    {
+      "id": "blast",
+      "name": "The breakers in a northeaster",
+      "date": "Oct. 14, 1849",
+      "lat": 42.077,
+      "lon": -70.155,
+      "placed": "Approximate: the outer shore northeast of the town",
+      "chapter": "Cape Cod",
+      "passage": "so we kept on eastward through the Desert, till we struck the shore again northeast of Provincetown, and exposed ourselves to the full force of the piercing blast."
+    },
+    {
+      "id": "steamer",
+      "name": "The steamer home",
+      "date": "Oct. 15, 1849",
+      "lat": 42.0493,
+      "lon": -70.1817,
+      "placed": "Approximate: the harbor, where MacMillan Pier is today",
+      "chapter": "Cape Cod",
+      "passage": "This Monday morning was beautifully mild and calm, both on land and water, promising us a smooth passage across the Bay,"
+    }
+  ],
+  "segments": [
+    {
+      "to": "sandwich",
+      "tier": "approximate",
+      "why": "To Bridgewater for the night, then by the cars to Sandwich; the railroad's line isn't traced.",
+      "via": [
+        [
+          41.9902,
+          -70.9754
+        ]
+      ]
+    },
+    {
+      "to": "orleans",
+      "tier": "reconstructed",
+      "why": "By stage along the Bay side through Barnstable, Yarmouth, Dennis and Brewster, as he lists them.",
+      "via": [
+        [
+          41.7004,
+          -70.3002
+        ],
+        [
+          41.7082,
+          -70.2217
+        ],
+        [
+          41.7354,
+          -70.1939
+        ],
+        [
+          41.7601,
+          -70.0828
+        ]
+      ]
+    },
+    {
+      "to": "gutter",
+      "tier": "reconstructed",
+      "why": "On foot up the road north from Orleans."
+    },
+    {
+      "to": "plains",
+      "tier": "reconstructed",
+      "why": "Up the road toward Eastham, leaving it before the meeting-house.",
+      "via": [
+        [
+          41.82,
+          -69.979
+        ]
+      ]
+    },
+    {
+      "to": "nauset",
+      "tier": "approximate",
+      "why": "'A direction a little north of east' across the plains; the exact line isn't known."
+    },
+    {
+      "to": "oysterman",
+      "tier": "high",
+      "why": "North up the beach and the bank, then inland to the oysterman's; the shore has retreated since.",
+      "via": [
+        [
+          41.8911,
+          -69.9614
+        ],
+        [
+          41.93,
+          -69.976
+        ],
+        [
+          41.96,
+          -69.993
+        ]
+      ]
+    },
+    {
+      "to": "truro",
+      "tier": "approximate",
+      "why": "'Athwart the fields' back to the shore."
+    },
+    {
+      "to": "highland",
+      "tier": "high",
+      "why": "Up the beach and the bank to the Highland Light.",
+      "via": [
+        [
+          42.0006,
+          -70.0209
+        ],
+        [
+          42.015,
+          -70.033
+        ]
+      ]
+    },
+    {
+      "to": "east-harbor",
+      "tier": "high",
+      "why": "On up the shore toward Provincetown.",
+      "via": [
+        [
+          42.0545,
+          -70.0805
+        ],
+        [
+          42.066,
+          -70.11
+        ]
+      ]
+    },
+    {
+      "to": "race-point",
+      "tier": "approximate",
+      "why": "To a sand hill above Provincetown, then back across the dunes to the Atlantic beach and along it.",
+      "via": [
+        [
+          42.06,
+          -70.15
+        ],
+        [
+          42.07,
+          -70.14
+        ],
+        [
+          42.078,
+          -70.17
+        ]
+      ]
+    },
+    {
+      "to": "provincetown",
+      "tier": "approximate",
+      "why": "Across the dunes, a swamp and shrub-oak hills, without a path.",
+      "via": [
+        [
+          42.065,
+          -70.19
+        ]
+      ]
+    },
+    {
+      "to": "blast",
+      "tier": "approximate",
+      "why": "Out through the dunes to the outer shore again."
+    },
+    {
+      "to": "steamer",
+      "tier": "approximate",
+      "why": "Back to the town and the harbor.",
+      "via": [
+        [
+          42.056,
+          -70.17
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Down the Cape",
+      "from": "cohasset",
+      "to": "orleans"
+    },
+    {
+      "name": "Up the Great Beach",
+      "from": "gutter",
+      "to": "highland"
+    },
+    {
+      "name": "Provincetown",
+      "from": "east-harbor",
+      "to": "steamer"
+    }
+  ],
+  "walk_today": {
+    "name": "The Great Beach, Nauset Light to Marconi Beach",
+    "note": "About three miles up the outer beach of the Cape Cod National Seashore, the first stretch of Thoreau's walk. Go at low tide, stay off the bank and the dunes, and watch for shorebird closures; the beach is wilder in October, as he had it.",
+    "differs": "Thoreau walked on from here to Provincetown, about twenty-five miles more; the beach can still be walked most of that way at low tide.",
+    "points": [
+      {
+        "name": "Nauset Light Beach",
+        "lat": 41.8591,
+        "lon": -69.9512,
+        "stop": "nauset"
+      },
+      {
+        "name": "Marconi Beach",
+        "lat": 41.8911,
+        "lon": -69.9614
+      }
+    ]
+  },
+  "pro": true
+}

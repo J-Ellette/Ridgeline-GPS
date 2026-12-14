@@ -1,0 +1,318 @@
+{
+  "id": "drake-crawford-path",
+  "title": "Up the Crawford Path in a Snowstorm",
+  "source": "drake-white-mountains",
+  "travelled": "Autumn, between 1875 and 1881 (Drake doesn't give the year)",
+  "year": 1881,
+  "method": "foot",
+  "categories": [
+    "APPALACHIAN"
+  ],
+  "summary": "Samuel Adams Drake and two friends walked up the Saco from Bartlett and through Crawford Notch to the Crawford House, climbed Mount Willard to see Mount Washington white with new snow, and set out before dawn to climb it by the bridle path. Above the trees a storm caught them on the ridge of Clinton, Pleasant, Franklin and Monroe; they lost the path in the drifts, the colonel lost his hat, and they found the Summit House by a glimpse through the clouds just before dark. His guide at the back of the book gives the same path as the handbooks did: nine miles from the hotel, four mountains crossed, and a shelter hut near Clinton.",
+  "context": "This was Abenaki country. The bridle path is today's Crawford Path, cut by Abel and Ethan Allen Crawford in 1819 and widened later; it's often called the oldest continuously used hiking trail in America. Mount Clinton is now Mount Pierce and Mount Pleasant is Mount Eisenhower.",
+  "stops": [
+    {
+      "id": "bartlett",
+      "name": "Bartlett",
+      "date": "Autumn",
+      "lat": 44.0781,
+      "lon": -71.2821,
+      "placed": "The village",
+      "chapter": "First Journey, VIII. Through the Notch",
+      "passage": "We breakfasted at Bartlett, and have passed six hours fasting."
+    },
+    {
+      "id": "willey",
+      "name": "The Willey House",
+      "date": "Autumn",
+      "lat": 44.1821,
+      "lon": -71.3992,
+      "placed": "The Willey House site, where the family died in the slide of 1826",
+      "chapter": "First Journey, VIII. Through the Notch",
+      "passage": "We reached the public-house, at the side of the Willey house, with appetites whetted by our long walk."
+    },
+    {
+      "id": "gate",
+      "name": "The Gate of the Notch",
+      "date": "Autumn",
+      "lat": 44.2138,
+      "lon": -71.4097,
+      "placed": "The narrow gate at the head of Crawford Notch",
+      "chapter": "First Journey, VIII. Through the Notch",
+      "passage": "Now and here we entered a close, dark defile hewn down between cliffs, ascending on the right in regular terraces, on the left in ruptured masses."
+    },
+    {
+      "id": "crawford",
+      "name": "The Crawford House",
+      "date": "Autumn",
+      "lat": 44.2185,
+      "lon": -71.411,
+      "placed": "Approximate: the hotel stood by Saco Lake, near today's Crawford Depot",
+      "chapter": "First Journey, IX. Crawford's",
+      "passage": "The Crawford House, being built at the highest point of the pass, nearly two thousand feet above the sea, is not merely a hotel--it is a water-shed."
+    },
+    {
+      "id": "willard",
+      "name": "Mount Willard in new snow",
+      "date": "Autumn, the next day",
+      "lat": 44.203,
+      "lon": -71.4122,
+      "placed": "The ledges of Mount Willard, above the Notch",
+      "chapter": "First Journey, IX. Crawford's",
+      "passage": "all at once, through a rift, there burst upon the sight the grand mass of Washington, all resplendent in silvery whiteness."
+    },
+    {
+      "id": "gibbs",
+      "name": "Gibbs's Falls",
+      "date": "Autumn, before dawn",
+      "lat": 44.2215,
+      "lon": -71.4035,
+      "placed": "Gibbs Falls, on the first part of the path",
+      "chapter": "First Journey, X. The Ascent from Crawford's",
+      "passage": "A détour as far as Gibbs's Falls cost a good half-hour in recovering the bridle-path; but we were at length en route, myself at the head, George behind."
+    },
+    {
+      "id": "clinton",
+      "name": "Mount Clinton",
+      "date": "Autumn",
+      "lat": 44.2269,
+      "lon": -71.3657,
+      "placed": "The summit of Mount Clinton, now Mount Pierce",
+      "chapter": "First Journey, X. The Ascent from Crawford's",
+      "passage": "here, on this summit, the surfaces of the rocks actually bristled with spikes, spear-heads, and lance-points, all of ice, all shooting in the direction of the north wind."
+    },
+    {
+      "id": "pleasant",
+      "name": "Round Mount Pleasant",
+      "date": "Autumn",
+      "lat": 44.2395,
+      "lon": -71.353,
+      "placed": "Approximate: the path round the side of Mount Pleasant, now Mount Eisenhower",
+      "chapter": "First Journey, X. The Ascent from Crawford's",
+      "passage": "The burly side of Mount Pleasant was safely turned, but beyond this snow had obliterated the path, which was only here and there indicated by little heaps of loose stones."
+    },
+    {
+      "id": "oakes",
+      "name": "Above Oakes's Gulf",
+      "date": "Autumn",
+      "lat": 44.245,
+      "lon": -71.3435,
+      "placed": "Approximate: the col north of Mount Pleasant, at the head of Oakes Gulf",
+      "chapter": "First Journey, X. The Ascent from Crawford's",
+      "passage": "\"This is Oakes's Gulf--agreed; but where in perdition is my hat?\" demanded the colonel,"
+    },
+    {
+      "id": "franklin",
+      "name": "Mount Franklin",
+      "date": "Autumn",
+      "lat": 44.2494,
+      "lon": -71.3308,
+      "placed": "Mount Franklin",
+      "chapter": "First Journey, X. The Ascent from Crawford's",
+      "passage": "We arose, shook off the snow, and slowly mounted the long, steep, and rocky side of Franklin."
+    },
+    {
+      "id": "monroe",
+      "name": "Mount Monroe",
+      "date": "Autumn",
+      "lat": 44.2551,
+      "lon": -71.3215,
+      "placed": "Mount Monroe",
+      "chapter": "First Journey, X. The Ascent from Crawford's",
+      "passage": "In this way we reached Mount Monroe, last of the peaks in our route to the summit, where we were forced to pick our way among the rocks, struggling forward through drifts frequently waist deep."
+    },
+    {
+      "id": "summit",
+      "name": "The Summit House",
+      "date": "Autumn, at dusk",
+      "lat": 44.2705,
+      "lon": -71.3033,
+      "placed": "The summit of Mount Washington",
+      "chapter": "First Journey, X. The Ascent from Crawford's",
+      "passage": "In five minutes more we were within the hotel, thawing our frozen clothing before a rousing fire."
+    }
+  ],
+  "segments": [
+    {
+      "to": "willey",
+      "tier": "reconstructed",
+      "why": "Up the Saco on foot by the Notch road, eleven miles; US 302 follows the old road.",
+      "via": [
+        [
+          44.089,
+          -71.311
+        ],
+        [
+          44.108,
+          -71.348
+        ],
+        [
+          44.138,
+          -71.376
+        ],
+        [
+          44.164,
+          -71.388
+        ]
+      ]
+    },
+    {
+      "to": "gate",
+      "tier": "reconstructed",
+      "why": "On up the Notch past the Silver Cascade and the Flume, under Mount Willard.",
+      "via": [
+        [
+          44.196,
+          -71.403
+        ],
+        [
+          44.207,
+          -71.408
+        ]
+      ]
+    },
+    {
+      "to": "crawford",
+      "tier": "high",
+      "why": "Through the gate to the hotel."
+    },
+    {
+      "to": "willard",
+      "tier": "high",
+      "why": "Two and a half miles by the carriage road; the trail up Mount Willard follows it.",
+      "via": [
+        [
+          44.212,
+          -71.415
+        ],
+        [
+          44.206,
+          -71.416
+        ]
+      ]
+    },
+    {
+      "to": "gibbs",
+      "tier": "high",
+      "why": "Back down, and the next morning into the woods by the hotel to Gibbs's Falls.",
+      "via": [
+        [
+          44.212,
+          -71.415
+        ],
+        [
+          44.2185,
+          -71.411
+        ]
+      ]
+    },
+    {
+      "to": "clinton",
+      "tier": "high",
+      "why": "Up the steep side of Clinton, by the Crawford Path's old line.",
+      "via": [
+        [
+          44.2235,
+          -71.39
+        ],
+        [
+          44.2255,
+          -71.376
+        ]
+      ]
+    },
+    {
+      "to": "pleasant",
+      "tier": "high",
+      "why": "Into the bushy ravine and round the side of Mount Pleasant.",
+      "via": [
+        [
+          44.233,
+          -71.357
+        ]
+      ]
+    },
+    {
+      "to": "oakes",
+      "tier": "high",
+      "why": "Along the ridge in the snow, where the path was lost."
+    },
+    {
+      "to": "franklin",
+      "tier": "high",
+      "why": "Up the long, rocky side of Franklin."
+    },
+    {
+      "to": "monroe",
+      "tier": "high",
+      "why": "Over Franklin and on to Monroe through deep drifts.",
+      "via": [
+        [
+          44.2525,
+          -71.3255
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "reconstructed",
+      "why": "Up the last cone in the storm, searching for the path; they found the hotel only when the clouds parted.",
+      "via": [
+        [
+          44.2588,
+          -71.3189
+        ],
+        [
+          44.262,
+          -71.314
+        ],
+        [
+          44.2672,
+          -71.308
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Through the Notch",
+      "from": "bartlett",
+      "to": "willard"
+    },
+    {
+      "name": "The bridle path in the storm",
+      "from": "gibbs",
+      "to": "summit"
+    }
+  ],
+  "walk_today": {
+    "name": "The Crawford Path to Mount Washington",
+    "note": "About eight and a half miles from the trailhead by the old Crawford House site, over the shoulders of Pierce, Eisenhower, Franklin and Monroe, past the Lakes of the Clouds Hut to the summit. Most of it is above treeline, where the weather turns fast and has killed people in every month; turn back early, as Drake wished he had.",
+    "differs": "The hotel and the Summit House of Drake's day are gone; the trail skirts most of the summits it once crossed.",
+    "points": [
+      {
+        "name": "Crawford Path trailhead",
+        "lat": 44.2192,
+        "lon": -71.4098
+      },
+      {
+        "name": "Mount Pierce",
+        "lat": 44.2269,
+        "lon": -71.3657,
+        "stop": "clinton"
+      },
+      {
+        "name": "Lakes of the Clouds Hut",
+        "lat": 44.2588,
+        "lon": -71.3189
+      },
+      {
+        "name": "Mount Washington summit",
+        "lat": 44.2705,
+        "lon": -71.3033,
+        "stop": "summit"
+      }
+    ]
+  },
+  "pro": true
+}

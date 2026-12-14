@@ -1,0 +1,916 @@
+{
+  "id": "thoreau-week",
+  "title": "A Week on the Concord and Merrimack",
+  "source": "thoreau-week",
+  "travelled": "Aug. 31 – Sept. 13, 1839",
+  "year": 1839,
+  "method": "boat, and on foot to the White Mountains",
+  "categories": [
+    "APPALACHIAN"
+  ],
+  "summary": "Henry Thoreau and his brother John built a fifteen-foot boat, painted it green and blue, and rowed it down the Concord River, through the Middlesex Canal and up the Merrimack into New Hampshire. They camped each night on the bank, left the boat with a melon farmer below Hooksett, and walked on to the White Mountains and up Agiocochook (Mount Washington). Then they sailed home in two days. Thoreau wrote the book after John's death in 1842, folding the two weeks into seven days.",
+  "context": "The Concord was the Musketaquid of the Massachusett and Nipmuc; the Merrimack valley was the homeland of the Pennacook, whose sachems Passaconaway and Wannalancet Thoreau writes about. The dams, the canal and the falls of 1839 are mostly gone or changed.",
+  "stops": [
+    {
+      "id": "concord",
+      "name": "Out of Concord",
+      "date": "Aug. 31, 1839",
+      "lat": 42.466,
+      "lon": -71.3555,
+      "placed": "Approximate: the river by Concord village",
+      "chapter": "Saturday",
+      "passage": "we weighed anchor again, and were soon out of sight of our native village."
+    },
+    {
+      "id": "billerica",
+      "name": "First camp, Billerica",
+      "date": "Aug. 31, 1839",
+      "lat": 42.552,
+      "lon": -71.286,
+      "placed": "Approximate: seven river miles down, a rise that's an island in spring",
+      "chapter": "Saturday",
+      "passage": "At length, when we had made about seven miles, as far as Billerica, we moored our boat on the west side of a little rising ground which in the spring forms an island in the river."
+    },
+    {
+      "id": "canal",
+      "name": "The Middlesex Canal",
+      "date": "Sept. 1, 1839",
+      "lat": 42.622,
+      "lon": -71.3413,
+      "placed": "The canal's line in Chelmsford",
+      "chapter": "Sunday",
+      "passage": "This canal, which is the oldest in the country, and has even an antique look beside the more modern railroads, is fed by the Concord, so that we were still floating on its familiar waters."
+    },
+    {
+      "id": "locks",
+      "name": "Into the Merrimack",
+      "date": "Sept. 1, 1839, noon",
+      "lat": 42.6348,
+      "lon": -71.3467,
+      "placed": "Middlesex Village, where the canal met the Merrimack above Pawtucket Falls",
+      "chapter": "Sunday",
+      "passage": "By noon we were let down into the Merrimack through the locks at Middlesex, just above Pawtucket Falls,"
+    },
+    {
+      "id": "oak",
+      "name": "Under an oak",
+      "date": "Sept. 1, 1839",
+      "lat": 42.649,
+      "lon": -71.382,
+      "placed": "Approximate: the bank below Tyngsborough",
+      "chapter": "Sunday",
+      "passage": "There we lay under an oak on the bank of the stream, near to some farmer’s cornfield, getting sleep, and forgetting where we were;"
+    },
+    {
+      "id": "penichook",
+      "name": "Camp by Penichook Brook",
+      "date": "Sept. 2, 1839",
+      "lat": 42.798,
+      "lon": -71.472,
+      "placed": "Approximate: near the mouth of Pennichuck Brook, above Nashua",
+      "chapter": "Monday",
+      "passage": "We camped at length near Penichook Brook, on the confines of what is now Nashville, by a deep ravine, under the skirts of a pine wood, where the dead pine-leaves were our carpet,"
+    },
+    {
+      "id": "cromwell",
+      "name": "Cromwell's Falls",
+      "date": "Sept. 3, 1839",
+      "lat": 42.826,
+      "lon": -71.479,
+      "placed": "Approximate: Cromwell's Falls, in Merrimack",
+      "chapter": "Tuesday",
+      "passage": "We passed Cromwell’s Falls, the first we met with on this river, this forenoon, by means of locks, without using our wheels."
+    },
+    {
+      "id": "thornton",
+      "name": "Thornton's Ferry",
+      "date": "Sept. 3, 1839, noon",
+      "lat": 42.84,
+      "lon": -71.483,
+      "placed": "Thornton's Ferry, in Merrimack",
+      "chapter": "Tuesday",
+      "passage": "About noon we passed a small village in Merrimack at Thornton’s Ferry,"
+    },
+    {
+      "id": "coos",
+      "name": "Camp at Coos Falls",
+      "date": "Sept. 3, 1839",
+      "lat": 42.9,
+      "lon": -71.459,
+      "placed": "Approximate: falls in Bedford below Goff's Falls",
+      "chapter": "Tuesday",
+      "passage": "Just before sundown we reached some more falls in the town of Bedford, where some stone-masons were employed repairing the locks in a solitary part of the river."
+    },
+    {
+      "id": "manchester",
+      "name": "Amoskeag and Manchester",
+      "date": "Sept. 4, 1839",
+      "lat": 43.0025,
+      "lon": -71.4708,
+      "placed": "Amoskeag Falls",
+      "chapter": "Wednesday",
+      "passage": "At the time of our voyage Manchester was a village of about two thousand inhabitants, where we landed for a moment to get some cool water,"
+    },
+    {
+      "id": "melons",
+      "name": "The melon farmer's creek",
+      "date": "Sept. 4, 1839",
+      "lat": 43.055,
+      "lon": -71.46,
+      "placed": "Approximate: a creek mouth on the west bank below Hooksett",
+      "chapter": "Wednesday",
+      "passage": "We set one of our largest melons to cool in the still water among the alders at the mouth of this creek, but when our tent was pitched and ready, and we went to get it, it had floated out into the stream,"
+    },
+    {
+      "id": "pinnacle",
+      "name": "Hooksett Pinnacle",
+      "date": "Sept. 5, 1839",
+      "lat": 43.0966,
+      "lon": -71.4707,
+      "placed": "The Pinnacle, at Hooksett Falls",
+      "chapter": "Thursday",
+      "passage": "We could see rising before us through the mist a dark conical eminence called Hooksett Pinnacle, a landmark to boatmen,"
+    },
+    {
+      "id": "mountains",
+      "name": "On foot to the White Mountains",
+      "date": "Sept. 5 – 11, 1839",
+      "placed": "Not placed: the book doesn't trace the walk to Agiocochook",
+      "chapter": "Thursday",
+      "passage": "Wandering on through notches which the streams had made, by the side and over the brows of hoar hills and mountains, across the stumpy, rocky, forested, and bepastured country, we at length crossed on prostrate trees over the Amonoosuck,"
+    },
+    {
+      "id": "return",
+      "name": "The boat safe in its harbor",
+      "date": "Sept. 12, 1839, noon",
+      "lat": 43.055,
+      "lon": -71.46,
+      "placed": "Approximate: the melon farmer's creek again",
+      "chapter": "Thursday",
+      "passage": "Finding our boat safe in its harbor, under Uncannunuc Mountain, with a fair wind and the current in our favor, we commenced our return voyage at noon,"
+    },
+    {
+      "id": "merrimack-camp",
+      "name": "Camp in Merrimack",
+      "date": "Sept. 12, 1839",
+      "lat": 42.872,
+      "lon": -71.478,
+      "placed": "Approximate: the west bank in the north of Merrimack",
+      "chapter": "Thursday",
+      "passage": "at length we pitched our camp on the west bank, in the northern part of Merrimack, nearly opposite to the large island on which we had spent the noon in our way up the river."
+    },
+    {
+      "id": "home",
+      "name": "Home to the wild apple-tree",
+      "date": "Sept. 13, 1839",
+      "lat": 42.466,
+      "lon": -71.3555,
+      "placed": "Approximate: the river by Concord village",
+      "chapter": "Friday",
+      "passage": "we leaped gladly on shore, drawing it up, and fastening it to the wild apple-tree, whose stem still bore the mark which its chain had worn in the chafing of the spring freshets."
+    }
+  ],
+  "segments": [
+    {
+      "to": "billerica",
+      "tier": "reconstructed",
+      "why": "Down the Concord past Ball's Hill and the Great Meadows.",
+      "via": [
+        [
+          42.468,
+          -71.3537
+        ],
+        [
+          42.4685,
+          -71.3509
+        ],
+        [
+          42.4712,
+          -71.3511
+        ],
+        [
+          42.4716,
+          -71.3478
+        ],
+        [
+          42.4741,
+          -71.3444
+        ],
+        [
+          42.4768,
+          -71.3375
+        ],
+        [
+          42.4788,
+          -71.3363
+        ],
+        [
+          42.4806,
+          -71.3321
+        ],
+        [
+          42.4819,
+          -71.3333
+        ],
+        [
+          42.4833,
+          -71.3315
+        ],
+        [
+          42.4834,
+          -71.3299
+        ],
+        [
+          42.4819,
+          -71.3275
+        ],
+        [
+          42.4828,
+          -71.3249
+        ],
+        [
+          42.4823,
+          -71.3208
+        ],
+        [
+          42.4833,
+          -71.3174
+        ],
+        [
+          42.4847,
+          -71.3172
+        ],
+        [
+          42.4869,
+          -71.3196
+        ],
+        [
+          42.4912,
+          -71.3186
+        ],
+        [
+          42.506,
+          -71.3172
+        ],
+        [
+          42.5097,
+          -71.3134
+        ],
+        [
+          42.5144,
+          -71.3063
+        ],
+        [
+          42.5224,
+          -71.3068
+        ],
+        [
+          42.5265,
+          -71.305
+        ],
+        [
+          42.529,
+          -71.3048
+        ],
+        [
+          42.5334,
+          -71.3015
+        ],
+        [
+          42.537,
+          -71.2969
+        ],
+        [
+          42.5415,
+          -71.2963
+        ]
+      ]
+    },
+    {
+      "to": "canal",
+      "tier": "reconstructed",
+      "why": "Over the Billerica falls and into the canal, which took its water from the Concord there.",
+      "via": [
+        [
+          42.555,
+          -71.2822
+        ],
+        [
+          42.5572,
+          -71.2824
+        ],
+        [
+          42.5601,
+          -71.2843
+        ],
+        [
+          42.5637,
+          -71.2842
+        ],
+        [
+          42.5685,
+          -71.2814
+        ],
+        [
+          42.5726,
+          -71.2813
+        ],
+        [
+          42.5744,
+          -71.2801
+        ],
+        [
+          42.5767,
+          -71.2815
+        ],
+        [
+          42.5788,
+          -71.2807
+        ],
+        [
+          42.5804,
+          -71.2825
+        ],
+        [
+          42.5814,
+          -71.2859
+        ],
+        [
+          42.5849,
+          -71.2872
+        ],
+        [
+          42.5874,
+          -71.2844
+        ],
+        [
+          42.59,
+          -71.285
+        ],
+        [
+          42.608,
+          -71.32
+        ]
+      ]
+    },
+    {
+      "to": "locks",
+      "tier": "reconstructed",
+      "why": "Along the canal to its locks at Middlesex."
+    },
+    {
+      "to": "oak",
+      "tier": "reconstructed",
+      "why": "Up the Merrimack past Wicasuck Island.",
+      "via": [
+        [
+          42.6374,
+          -71.3677
+        ],
+        [
+          42.6379,
+          -71.3707
+        ],
+        [
+          42.6397,
+          -71.3747
+        ],
+        [
+          42.6427,
+          -71.3771
+        ],
+        [
+          42.6474,
+          -71.3791
+        ]
+      ]
+    },
+    {
+      "to": "penichook",
+      "tier": "reconstructed",
+      "why": "Through Tyngsborough, Dunstable and past the mouth of the Nashua.",
+      "via": [
+        [
+          42.6496,
+          -71.3852
+        ],
+        [
+          42.6525,
+          -71.399
+        ],
+        [
+          42.6711,
+          -71.4182
+        ],
+        [
+          42.6822,
+          -71.4189
+        ],
+        [
+          42.6873,
+          -71.4132
+        ],
+        [
+          42.6951,
+          -71.4272
+        ],
+        [
+          42.7236,
+          -71.4382
+        ],
+        [
+          42.7318,
+          -71.434
+        ],
+        [
+          42.7411,
+          -71.4396
+        ],
+        [
+          42.7565,
+          -71.4399
+        ],
+        [
+          42.7754,
+          -71.4561
+        ],
+        [
+          42.7932,
+          -71.4586
+        ]
+      ]
+    },
+    {
+      "to": "cromwell",
+      "tier": "reconstructed",
+      "why": "Up the river through the fog.",
+      "via": [
+        [
+          42.8056,
+          -71.473
+        ],
+        [
+          42.8172,
+          -71.4743
+        ],
+        [
+          42.8197,
+          -71.4773
+        ],
+        [
+          42.8209,
+          -71.4802
+        ],
+        [
+          42.822,
+          -71.4805
+        ],
+        [
+          42.8242,
+          -71.4789
+        ]
+      ]
+    },
+    {
+      "to": "thornton",
+      "tier": "reconstructed",
+      "why": "On up the river."
+    },
+    {
+      "to": "coos",
+      "tier": "reconstructed",
+      "why": "Past the Souhegan's mouth and on into Bedford.",
+      "via": [
+        [
+          42.8448,
+          -71.4821
+        ],
+        [
+          42.8644,
+          -71.4858
+        ],
+        [
+          42.8701,
+          -71.4802
+        ],
+        [
+          42.8734,
+          -71.4765
+        ],
+        [
+          42.8758,
+          -71.4738
+        ],
+        [
+          42.8777,
+          -71.4747
+        ],
+        [
+          42.8785,
+          -71.4739
+        ],
+        [
+          42.8905,
+          -71.4624
+        ]
+      ]
+    },
+    {
+      "to": "manchester",
+      "tier": "reconstructed",
+      "why": "Past Goff's Falls and the Piscataquog's mouth to Amoskeag.",
+      "via": [
+        [
+          42.9097,
+          -71.4525
+        ],
+        [
+          42.9221,
+          -71.4531
+        ],
+        [
+          42.9304,
+          -71.4551
+        ],
+        [
+          42.936,
+          -71.4561
+        ],
+        [
+          42.9383,
+          -71.4582
+        ],
+        [
+          42.9473,
+          -71.4606
+        ],
+        [
+          42.951,
+          -71.4638
+        ],
+        [
+          42.9535,
+          -71.4706
+        ],
+        [
+          42.9664,
+          -71.4755
+        ],
+        [
+          42.9706,
+          -71.4739
+        ],
+        [
+          42.987,
+          -71.4705
+        ],
+        [
+          43.0014,
+          -71.4739
+        ]
+      ]
+    },
+    {
+      "to": "melons",
+      "tier": "reconstructed",
+      "why": "Above Amoskeag, between Manchester and Goffstown.",
+      "via": [
+        [
+          43.0043,
+          -71.4698
+        ],
+        [
+          43.0246,
+          -71.481
+        ],
+        [
+          43.036,
+          -71.4728
+        ],
+        [
+          43.0474,
+          -71.4522
+        ]
+      ]
+    },
+    {
+      "to": "pinnacle",
+      "tier": "approximate",
+      "why": "In the rain toward Hooksett; they left the boat at the creek and went on afoot.",
+      "via": [
+        [
+          43.0635,
+          -71.4634
+        ],
+        [
+          43.0789,
+          -71.4667
+        ]
+      ]
+    },
+    {
+      "to": "return",
+      "tier": "approximate",
+      "why": "Back to the boat a week later.",
+      "via": [
+        [
+          43.0687,
+          -71.4639
+        ],
+        [
+          43.0925,
+          -71.4665
+        ]
+      ]
+    },
+    {
+      "to": "merrimack-camp",
+      "tier": "reconstructed",
+      "why": "Down the river with a fair wind, past their Coos Falls camp.",
+      "via": [
+        [
+          43.0515,
+          -71.4529
+        ],
+        [
+          43.0422,
+          -71.4576
+        ],
+        [
+          43.0281,
+          -71.48
+        ],
+        [
+          43.0082,
+          -71.4731
+        ],
+        [
+          43.0014,
+          -71.4739
+        ],
+        [
+          42.987,
+          -71.4705
+        ],
+        [
+          42.9706,
+          -71.4739
+        ],
+        [
+          42.9664,
+          -71.4755
+        ],
+        [
+          42.9535,
+          -71.4706
+        ],
+        [
+          42.951,
+          -71.4638
+        ],
+        [
+          42.9473,
+          -71.4606
+        ],
+        [
+          42.9383,
+          -71.4582
+        ],
+        [
+          42.936,
+          -71.4561
+        ],
+        [
+          42.9304,
+          -71.4551
+        ],
+        [
+          42.9221,
+          -71.4531
+        ],
+        [
+          42.9097,
+          -71.4525
+        ],
+        [
+          42.8905,
+          -71.4624
+        ],
+        [
+          42.8785,
+          -71.4739
+        ],
+        [
+          42.8777,
+          -71.4747
+        ],
+        [
+          42.8758,
+          -71.4738
+        ],
+        [
+          42.8734,
+          -71.4765
+        ]
+      ]
+    },
+    {
+      "to": "home",
+      "tier": "reconstructed",
+      "why": "About fifty miles in a day with sail and oar, down the Merrimack, through the canal and up the Concord.",
+      "via": [
+        [
+          42.8705,
+          -71.4797
+        ],
+        [
+          42.8644,
+          -71.4858
+        ],
+        [
+          42.8384,
+          -71.4849
+        ],
+        [
+          42.8209,
+          -71.4802
+        ],
+        [
+          42.7984,
+          -71.4662
+        ],
+        [
+          42.7754,
+          -71.4561
+        ],
+        [
+          42.7543,
+          -71.4394
+        ],
+        [
+          42.7344,
+          -71.4349
+        ],
+        [
+          42.7236,
+          -71.4382
+        ],
+        [
+          42.6942,
+          -71.4233
+        ],
+        [
+          42.6832,
+          -71.4134
+        ],
+        [
+          42.6711,
+          -71.4182
+        ],
+        [
+          42.6496,
+          -71.397
+        ],
+        [
+          42.6474,
+          -71.3791
+        ],
+        [
+          42.6374,
+          -71.3677
+        ],
+        [
+          42.6348,
+          -71.3467
+        ],
+        [
+          42.608,
+          -71.32
+        ],
+        [
+          42.59,
+          -71.285
+        ],
+        [
+          42.5874,
+          -71.2844
+        ],
+        [
+          42.5814,
+          -71.2859
+        ],
+        [
+          42.5788,
+          -71.2807
+        ],
+        [
+          42.5744,
+          -71.2801
+        ],
+        [
+          42.5685,
+          -71.2814
+        ],
+        [
+          42.5601,
+          -71.2843
+        ],
+        [
+          42.555,
+          -71.2822
+        ],
+        [
+          42.5415,
+          -71.2963
+        ],
+        [
+          42.5334,
+          -71.3015
+        ],
+        [
+          42.5265,
+          -71.305
+        ],
+        [
+          42.5144,
+          -71.3063
+        ],
+        [
+          42.506,
+          -71.3172
+        ],
+        [
+          42.4869,
+          -71.3196
+        ],
+        [
+          42.4833,
+          -71.3174
+        ],
+        [
+          42.4828,
+          -71.3249
+        ],
+        [
+          42.4834,
+          -71.3299
+        ],
+        [
+          42.4819,
+          -71.3333
+        ],
+        [
+          42.4788,
+          -71.3363
+        ],
+        [
+          42.4741,
+          -71.3444
+        ],
+        [
+          42.4712,
+          -71.3511
+        ],
+        [
+          42.468,
+          -71.3537
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Down the Concord",
+      "from": "concord",
+      "to": "billerica"
+    },
+    {
+      "name": "Up the Merrimack",
+      "from": "canal",
+      "to": "pinnacle"
+    },
+    {
+      "name": "Home in two days",
+      "from": "return",
+      "to": "home"
+    }
+  ],
+  "walk_today": {
+    "name": "Great Meadows on the Concord River",
+    "note": "The dike trail at Great Meadows National Wildlife Refuge, about a mile and a half round, runs out across the marsh to the river the brothers rowed down on their first afternoon. It's flat and good for birds; there's a lookout tower at the start.",
+    "differs": "The meadows Thoreau knew as hay fields were flooded into ponds in the 1940s.",
+    "points": [
+      {
+        "name": "Great Meadows refuge, Monsen Road",
+        "lat": 42.4753,
+        "lon": -71.3295
+      },
+      {
+        "name": "The Concord River, beyond the dike",
+        "lat": 42.482,
+        "lon": -71.327
+      }
+    ]
+  },
+  "pro": true
+}

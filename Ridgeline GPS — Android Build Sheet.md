@@ -3056,7 +3056,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H02: Appalachian Mountains and Eastern United States
 
-- [ ] **Map:**
+- [x] **Map:**
   - **Thoreau:**
     - *A Walk to Wachusett* (1842, Concord to Mount Wachusett) (part done in v1, Session 23C)
     - *The Maine Woods* (Ktaadn 1846, Chesuncook 1853, the Allegash and East Branch 1857) (part done in v1, Session 23C)
@@ -3070,11 +3070,11 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - **Catskills:** Longstreth's *The Catskills*
   - **Burroughs:** the Catskills trips in *Locusts and Wild Honey*, *A Year in the Fields* and *In the Catskills* (Slide Mountain and the Neversink), and the dated trips in *Wake-Robin* and *Winter Sunshine*
   - **Kephart:** *Our Southern Highlanders* (the Hazel Creek and Smokies country, as a place story)
-- [ ] **Built elsewhere, listed here too:**
+- [x] **Built elsewhere, listed here too:**
   - *Camping and Tramping with Roosevelt* is built in H03 (its trips are Yellowstone and Yosemite in 1903).
   - *A Florida Sketch-Book* is built in H11.
   - *Camping and Woodcraft* is built in H13.
-- [ ] **Left out:**
+- [x] **Left out:**
   - *Walking* (an essay, with no route; quotations only)
   - *Fresh Fields* (England)
   - *Winter Sunshine*'s English chapters
@@ -3083,6 +3083,27 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - the "Mountains of New England" and Blue Ridge search leads, until a source is found
 
 **Done when:** Thoreau's Chesuncook and Allegash trips and his Cape Cod walks, a White Mountains route as the 1870s handbooks gave it, and a Catskills or Adirondacks trip are on the map with their stops.
+
+*(Built Dec 14. **Mapped, 10 Pro journeys**, every passage checked against its Gutenberg text, stops placed from named places (OpenStreetMap's Nominatim) and river lines from OpenStreetMap, tiers with reasons, and a walk-it-today route for each:*
+
+- *Chesuncook (Sept. 1853, The Maine Woods): 14 stops, Bangor by Moosehead Lake and the Northeast Carry down the West Branch to Ansell Smith's on Chesuncook Lake and back, about 244 miles. Walk today: the Northeast Carry.*
+- *The Allegash and East Branch (July 20 – Aug. 3, 1857, The Maine Woods): 22 stops, with Joe Polis over the Mud Pond carry to Chamberlain Lake, through the Telos Cut and down the East Branch to Mattawamkeag and home, about 300 miles. Walk today: Mount Kineo by the Indian Trail.*
+- *Cape Cod (Oct. 1849): 14 stops, Cohasset and Sandwich, then on foot up the Great Beach from Orleans to Highland Light and Provincetown. Walk today: Nauset Light to Marconi Beach.*
+- *A Week on the Concord and Merrimack (Aug. 31 – Sept. 13, 1839): 16 stops, down the Concord, through the Middlesex Canal and up the Merrimack past Manchester; the walk on to the White Mountains is listed but not placed (the book doesn't give the route). Walk today: the Great Meadows dike on the Concord.*
+- *Walden (1845–47), as a place story: the house, the railroad, the bean field, Brister's Hill, the village, Baker Farm, Fair Haven and Flint's Pond. Walk today: round the pond to the house site.*
+- *Up the Crawford Path in a Snowstorm (Drake, The Heart of the White Mountains, an autumn between 1875 and 1881): 12 stops from Bartlett through the Notch to the Crawford House and over the bridle path to the Summit House, with the path as Drake's Tourist's Appendix gives it. Walk today: the Crawford Path to Mount Washington.*
+- *Burroughs Lays Siege to Slide Mountain (Riverby, "The Heart of the Southern Catskills", a July and the next June in the mid-1880s): the failed try from the Wittenberg side, then up from Woodland Valley to the summit. Walk today: the Burroughs Range Trail.*
+- *Burroughs in the Adirondacks (Aug. 1863, Wake-Robin, "Adirondac"): from Hewitt's to the Lower Works and the deserted village of Adirondac on Lake Sanford; the Stillwater, the trout camp and Bloody-Moose Pond are listed but not placed. Walk today: the McIntyre furnace to Henderson Lake.*
+- *Torrey's Five Days on Mount Mansfield (The Foot-path Way, a July before 1892): the Summit House, the Nose, the crest to the Chin, the road among the thrushes, and down to Smugglers' Notch. Walk today: the Long Trail from the top of the toll road to the Chin.*
+- *Torrey's Spring on the Chattanooga Ridges (Spring Notes from Tennessee, 1896): Missionary Ridge, Lookout's western bluffs and the Point, and a week on Walden's Ridge. Walk today: the Bluff Trail, Sunset Rock to Point Park.*
+
+***Also changed:** build.py now refuses a section that doesn't start and end at placed stops in order (the app draws nothing for one); tested in `test_build.py`.*
+
+***Left out** (beyond the list above): Excursions' pieces other than A Walk to Wachusett (already free) aren't dated trips with a route; Cape Cod's 1850 and 1855 visits are folded into the book's single walk and aren't told separately.*
+
+***Deferred:** Starr King's The White Hills, Sweetser's handbook, the early AMC guides, Headley, Murray, Stoddard and Longstreth's Adirondacks and Catskills (not on Project Gutenberg; each needs an archive.org scan checked as OCR); Torrey's A World of Green Hills (the Highlands, North Carolina and Virginia trips) and "June in Franconia"; Kephart's Our Southern Highlanders (Hazel Creek, as a place story); Drake's other trips (Tuckerman's, Lafayette, Carter Notch, Moosilauke, Chocorua); Burroughs's "Birch Browsings" (Thomas's Lake can't be identified with certainty) and "A Bed of Boughs"; the Neversink. Uncertain years: Slide (set 1885) and Torrey's Tennessee spring (set 1895) aren't dated in the text.*
+
+***Owner:** review the 10 journeys in the app on a Pro account, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H03: Rocky Mountains and Continental Divide
 

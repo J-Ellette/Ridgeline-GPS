@@ -57,6 +57,7 @@ class BuildTest(unittest.TestCase):
             (lambda j: j["stops"][0].update(passage="word " * 71), "70"),
             (lambda j: j.update(walk_today={"name": "x", "note": "y", "points": [{"name": "a", "lat": 1, "lon": 1}]}), "two points"),
             (lambda j: j.update(walk_today={"none": "Under a lake."}), "can't be walked today"),
+            (lambda j: j.update(sections=[{"name": "Up", "from": "town", "to": "lost"}]), "between placed stops"),
         ]
         for change, message in cases:
             bad = copy.deepcopy(JOURNEY)

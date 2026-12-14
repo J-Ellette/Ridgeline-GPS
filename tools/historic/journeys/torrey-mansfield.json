@@ -1,0 +1,223 @@
+{
+  "id": "torrey-mansfield",
+  "title": "Torrey's Five Days on Mount Mansfield",
+  "source": "torrey-foot-path-way",
+  "travelled": "Five days one July (the book, published in 1892, doesn't give the year)",
+  "year": 1891,
+  "method": "wagon up and down, foot on the mountain",
+  "categories": [
+    "APPALACHIAN"
+  ],
+  "summary": "Bradford Torrey rode a wagon up the carriage road from Stowe into a cloud and a pouring rain, and spent five days at the little Summit House under the Nose of Mount Mansfield, Vermont's highest mountain. When the weather cleared he climbed the Nose to see Lake Champlain and the Adirondacks, walked the two-mile crest to the Chin, sauntered down the road among singing thrushes, and at the end rattled down with the hotel's owner in a carriage with no brake, to spend the next day in Smugglers' Notch.",
+  "context": "Mount Mansfield's long profile, Nose and Chin and Forehead, was seen as a face by the English-speaking settlers; to the Abenaki the mountain was Mozeodebe-Wadso, 'mountain with a head like a moose.' The Summit House stood from 1858 to 1964; the carriage road is today's Stowe Mountain toll road.",
+  "stops": [
+    {
+      "id": "stowe",
+      "name": "Stowe",
+      "date": "July, day 1",
+      "lat": 44.4654,
+      "lon": -72.6874,
+      "placed": "The village of Stowe",
+      "chapter": "Five Days on Mount Mansfield",
+      "passage": "I went up the mountain from the village of Stowe in very ignoble fashion,--in a wagon,--and was three hours on the passage."
+    },
+    {
+      "id": "summit-house",
+      "name": "The Summit House, in a cloud",
+      "date": "Day 1",
+      "lat": 44.5262,
+      "lon": -72.8128,
+      "placed": "Approximate: the site of the Summit House, by today's toll road parking",
+      "chapter": "Five Days on Mount Mansfield",
+      "passage": "The morning had promised well, but before we emerged from the forest as we neared the summit we drove into a cloud, and, shortly afterward, into a pouring rain."
+    },
+    {
+      "id": "nose",
+      "name": "The Nose",
+      "date": "Day 2",
+      "lat": 44.528,
+      "lon": -72.8146,
+      "placed": "Approximate: the Nose, above the hotel site",
+      "chapter": "Five Days on Mount Mansfield",
+      "passage": "Toward noon of the next day the rain ceased, the cloud vanished, and I made haste to clamber up the rocky peak--the Nose, so called--at the base of which the hotel is situated. Yes, there stretched Lake Champlain, visible for almost its entire length, and beyond it loomed the Adirondacks."
+    },
+    {
+      "id": "chin",
+      "name": "The Chin",
+      "date": "Day 2",
+      "lat": 44.5439,
+      "lon": -72.8143,
+      "placed": "The Chin, the highest point in Vermont",
+      "chapter": "Five Days on Mount Mansfield",
+      "passage": "During the afternoon, too, I had been over the long crest of the mountain to the northern peak, the highest point, belittled in local phraseology as the Chin; a delightful jaunt of two miles, with magnificent prospects all the way. It was like walking on the ridge-pole of Vermont, a truly exhilarating experience."
+    },
+    {
+      "id": "snow",
+      "name": "The snow cave",
+      "date": "Mid-July",
+      "lat": 44.5355,
+      "lon": -72.815,
+      "placed": "Approximate: somewhere on the crest between the Nose and the Chin",
+      "chapter": "Five Days on Mount Mansfield",
+      "passage": "So they were piloted to a cave midway between the Nose and the Chin, into which the sun never peeped, and wherein a snow-bank still lingered."
+    },
+    {
+      "id": "road",
+      "name": "Down the road among the thrushes",
+      "date": "Most days",
+      "lat": 44.524,
+      "lon": -72.799,
+      "placed": "Approximate: a mile or so down the carriage road",
+      "chapter": "Five Days on Mount Mansfield",
+      "passage": "While I was here upon Mount Mansfield I spent some happy hours almost every day in sauntering down the road for a mile or two, looking and listening."
+    },
+    {
+      "id": "base",
+      "name": "Down without a brake",
+      "date": "Day 5",
+      "lat": 44.5284,
+      "lon": -72.781,
+      "placed": "Approximate: the foot of the carriage road",
+      "chapter": "Five Days on Mount Mansfield",
+      "passage": "We reached the base in safety and I was left at the nearest farmhouse, where by dint of some persuasion the housewife was induced to give me a lodging for the night,"
+    },
+    {
+      "id": "notch",
+      "name": "Smugglers' Notch",
+      "date": "Day 6",
+      "lat": 44.5575,
+      "lon": -72.793,
+      "placed": "Smugglers' Notch, on today's Route 108",
+      "chapter": "Five Days on Mount Mansfield",
+      "passage": "so that on the morrow I might make a long day in Smugglers' Notch, a famous botanical resort between Mount Mansfield and Mount Sterling, which I had for years been desirous of visiting."
+    }
+  ],
+  "segments": [
+    {
+      "to": "summit-house",
+      "tier": "reconstructed",
+      "why": "Three hours by wagon up the carriage road, which the toll road follows.",
+      "via": [
+        [
+          44.48,
+          -72.72
+        ],
+        [
+          44.505,
+          -72.76
+        ],
+        [
+          44.5284,
+          -72.781
+        ],
+        [
+          44.524,
+          -72.799
+        ]
+      ]
+    },
+    {
+      "to": "nose",
+      "tier": "high",
+      "why": "A short scramble up from the hotel."
+    },
+    {
+      "to": "chin",
+      "tier": "reconstructed",
+      "why": "Two miles along the crest; the Long Trail follows it now.",
+      "via": [
+        [
+          44.532,
+          -72.8148
+        ],
+        [
+          44.5355,
+          -72.815
+        ],
+        [
+          44.54,
+          -72.815
+        ]
+      ]
+    },
+    {
+      "to": "snow",
+      "tier": "approximate",
+      "why": "Back along the crest; the cave lay midway.",
+      "via": [
+        [
+          44.54,
+          -72.815
+        ]
+      ]
+    },
+    {
+      "to": "road",
+      "tier": "approximate",
+      "why": "Back to the hotel, then down the carriage road.",
+      "via": [
+        [
+          44.532,
+          -72.8148
+        ],
+        [
+          44.5262,
+          -72.8128
+        ]
+      ]
+    },
+    {
+      "to": "base",
+      "tier": "reconstructed",
+      "why": "Down the carriage road at speed."
+    },
+    {
+      "to": "notch",
+      "tier": "approximate",
+      "why": "Up the notch road the next morning.",
+      "via": [
+        [
+          44.544,
+          -72.788
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Up into the cloud",
+      "from": "stowe",
+      "to": "summit-house"
+    },
+    {
+      "name": "On the ridge-pole of Vermont",
+      "from": "nose",
+      "to": "road"
+    },
+    {
+      "name": "Down to the notch",
+      "from": "base",
+      "to": "notch"
+    }
+  ],
+  "walk_today": {
+    "name": "The Long Trail from the toll road to the Chin",
+    "note": "About 2.5 miles along the open crest from the top of the toll road to the Chin, much as Torrey walked it; Bicknell's thrushes (his gray-cheeks) still sing in the spruce. The alpine plants are rare and fragile: keep to the trail and the bare rock.",
+    "differs": "The Summit House is gone, and the summit now has towers and a visitor center by the parking.",
+    "points": [
+      {
+        "name": "Top of the toll road",
+        "lat": 44.5262,
+        "lon": -72.8128,
+        "stop": "summit-house"
+      },
+      {
+        "name": "The Chin",
+        "lat": 44.5439,
+        "lon": -72.8143,
+        "stop": "chin"
+      }
+    ]
+  },
+  "pro": true
+}

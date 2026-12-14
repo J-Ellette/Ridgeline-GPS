@@ -1,0 +1,203 @@
+{
+  "id": "torrey-tennessee",
+  "title": "Torrey's Spring on the Chattanooga Ridges",
+  "source": "torrey-tennessee",
+  "travelled": "April 26 to late May (the book, published in 1896, doesn't give the year)",
+  "year": 1895,
+  "method": "foot, with streetcars and a mountain wagon",
+  "categories": [
+    "APPALACHIAN"
+  ],
+  "summary": "Bradford Torrey, a Boston bird man with an opera glass, spent three weeks of spring in Chattanooga. He walked the old battle ground of Missionary Ridge in the heat, spent whole days in the pine woods and under the oaks of Lookout Mountain's western bluffs, wandering along them to the Point, and for his last week rode a wagon up the 'new road' to the clearing of Fairmount on Walden's Ridge, where he walked the woods to Falling Water Creek and sat on the Brow looking down on the city and the river.",
+  "context": "This was Cherokee country until the removals of the 1830s; Chattanooga's Ross's Landing was a starting point of the Trail of Tears. The ridges were battlefields in 1863, and much of Lookout and Missionary Ridge is now Chickamauga and Chattanooga National Military Park.",
+  "stops": [
+    {
+      "id": "chattanooga",
+      "name": "Chattanooga",
+      "date": "April 26",
+      "lat": 35.0462,
+      "lon": -85.3111,
+      "placed": "Approximate: the Read House, where he stayed",
+      "chapter": "An Idler on Missionary Ridge",
+      "passage": "I reached Chattanooga on the evening of April 26th, in the midst of a rattling thunder-shower,"
+    },
+    {
+      "id": "missionary",
+      "name": "Missionary Ridge",
+      "date": "April 27 – 28",
+      "lat": 35.0193,
+      "lon": -85.2633,
+      "placed": "Approximate: the crest of the ridge, at today's Bragg Reservation",
+      "chapter": "An Idler on Missionary Ridge",
+      "passage": "In my delight at finding Missionary Ridge so happy a hunting-ground for an opera-glass naturalist, I went thither again the very next morning."
+    },
+    {
+      "id": "bluffs",
+      "name": "Lookout's western bluffs",
+      "date": "May 7",
+      "lat": 35.0004,
+      "lon": -85.3545,
+      "placed": "Approximate: the western bluffs, near Sunset Rock",
+      "chapter": "Lookout Mountain",
+      "passage": "Then (May 7) I made a day of it on the mountain, mostly in the woods along the western bluffs."
+    },
+    {
+      "id": "point",
+      "name": "The Point",
+      "date": "May",
+      "lat": 35.0114,
+      "lon": -85.3441,
+      "placed": "The Point, now Point Park",
+      "chapter": "Lookout Mountain",
+      "passage": "I left my boulder at last, though it would have been good to remain there till night, and wandered along the bluffs to the Point."
+    },
+    {
+      "id": "new-road",
+      "name": "Up the new road",
+      "date": "Mid-May",
+      "lat": 35.115,
+      "lon": -85.335,
+      "placed": "Approximate: the road up the face of Walden's Ridge",
+      "chapter": "A Week on Walden's Ridge",
+      "passage": "The road up the mountain--the \"new road,\" as it is called--is a notable piece of work, done, I was told, by the county chain-gangs."
+    },
+    {
+      "id": "fairmount",
+      "name": "Fairmount",
+      "date": "Mid-May",
+      "lat": 35.1766,
+      "lon": -85.327,
+      "placed": "Approximate: Fairmount, on the top of the ridge",
+      "chapter": "A Week on Walden's Ridge",
+      "passage": "Fairmount, as has already been said, is but a clearing in the forest."
+    },
+    {
+      "id": "falling-water",
+      "name": "Falling Water Creek",
+      "date": "Mid-May",
+      "lat": 35.183,
+      "lon": -85.315,
+      "placed": "Approximate: the creek below Fairmount, where the road forded it",
+      "chapter": "A Week on Walden's Ridge",
+      "passage": "Whenever nothing in particular offered itself, why, it was always pretty down at Falling Water Creek."
+    },
+    {
+      "id": "brow",
+      "name": "The Brow",
+      "date": "Late May",
+      "lat": 35.165,
+      "lon": -85.295,
+      "placed": "Approximate: the eastern brow of the ridge, looking toward the city",
+      "chapter": "A Week on Walden's Ridge",
+      "passage": "Meanwhile I had been to the Brow, where I had sat for an hour or more on the edge of the mountain, gazing down upon the world."
+    }
+  ],
+  "segments": [
+    {
+      "to": "missionary",
+      "tier": "approximate",
+      "why": "By electric car out to the ridge."
+    },
+    {
+      "to": "bluffs",
+      "tier": "approximate",
+      "why": "Back through the city and by car up Lookout Mountain.",
+      "via": [
+        [
+          35.0462,
+          -85.3111
+        ],
+        [
+          35.03,
+          -85.33
+        ],
+        [
+          35.0063,
+          -85.3421
+        ]
+      ]
+    },
+    {
+      "to": "point",
+      "tier": "reconstructed",
+      "why": "Along the bluffs to the Point; the Bluff Trail runs close to the edge today.",
+      "via": [
+        [
+          35.005,
+          -85.35
+        ]
+      ]
+    },
+    {
+      "to": "new-road",
+      "tier": "approximate",
+      "why": "Back to the city, then by wagon across the river bridge and up the ridge.",
+      "via": [
+        [
+          35.0462,
+          -85.3111
+        ],
+        [
+          35.06,
+          -85.309
+        ],
+        [
+          35.09,
+          -85.325
+        ]
+      ]
+    },
+    {
+      "to": "fairmount",
+      "tier": "approximate",
+      "why": "On over the top of the ridge to Fairmount."
+    },
+    {
+      "to": "falling-water",
+      "tier": "approximate",
+      "why": "Down through the woods to the creek."
+    },
+    {
+      "to": "brow",
+      "tier": "approximate",
+      "why": "Out by a fork in the road to the edge of the mountain."
+    }
+  ],
+  "sections": [
+    {
+      "name": "Missionary Ridge",
+      "from": "chattanooga",
+      "to": "missionary"
+    },
+    {
+      "name": "Lookout Mountain",
+      "from": "bluffs",
+      "to": "point"
+    },
+    {
+      "name": "A week on Walden's Ridge",
+      "from": "new-road",
+      "to": "brow"
+    }
+  ],
+  "walk_today": {
+    "name": "The Bluff Trail, Sunset Rock to Point Park",
+    "note": "About two miles along the western bluffs of Lookout Mountain from Sunset Rock to Point Park, under the cliffs where Torrey watched his warblers in May; spring migration is still the time to go. Point Park is part of the national military park.",
+    "differs": "Torrey walked through the woods on top of the bluffs; the trail runs along their foot, and the summit is now a town.",
+    "points": [
+      {
+        "name": "Sunset Rock",
+        "lat": 35.0004,
+        "lon": -85.3545,
+        "stop": "bluffs"
+      },
+      {
+        "name": "Point Park",
+        "lat": 35.0114,
+        "lon": -85.3441,
+        "stop": "point"
+      }
+    ]
+  },
+  "pro": true
+}

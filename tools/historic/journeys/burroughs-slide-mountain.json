@@ -1,0 +1,222 @@
+{
+  "id": "burroughs-slide-mountain",
+  "title": "Burroughs Lays Siege to Slide Mountain",
+  "source": "burroughs-riverby",
+  "travelled": "One July, then the next June, probably in the mid-1880s; he came down on June 10 (the essay doesn't give the year)",
+  "year": 1885,
+  "method": "foot",
+  "categories": [
+    "APPALACHIAN"
+  ],
+  "summary": "Slide, the highest of the Catskills, had challenged John Burroughs since boyhood. One July he tried it from the east and settled for a night on the Wittenberg, coming down into Woodland Valley, which he 'marked for my own'. The next June he and three friends went up the trailless north side from the head of Woodland Valley, seven hours for seven miles, up the stream to its forks and then ledge over ledge to the top. They spent two cold nights in a log hut on the summit, where he heard the new Bicknell's thrush at dawn, and came off the mountain in a snowstorm.",
+  "context": "This is Munsee Lenape and Mohican country. Slide is in the Catskill Forest Preserve, 'forever wild' under New York's constitution; a plaque to Burroughs is set in a ledge near the summit.",
+  "stops": [
+    {
+      "id": "wittenberg",
+      "name": "A night on the Wittenberg",
+      "date": "July, the year before",
+      "lat": 42.0082,
+      "lon": -74.3474,
+      "placed": "The summit of the Wittenberg",
+      "chapter": "II. The Heart of the Southern Catskills",
+      "passage": "We passed the night on the Wittenberg, sleeping on the moss, between two decayed logs, with balsam boughs thrust into the ground and meeting and forming a canopy over us."
+    },
+    {
+      "id": "woodland",
+      "name": "Down into Woodland Valley",
+      "date": "July, the year before",
+      "lat": 42.0351,
+      "lon": -74.3593,
+      "placed": "Approximate: Woodland Valley, where the state campground is now",
+      "chapter": "II. The Heart of the Southern Catskills",
+      "passage": "The trail to which we had committed ourselves led us down into Woodland Valley, a retreat which so took my eye by its fine trout brook, its superb mountain scenery, and its sweet seclusion, that I marked it for my own,"
+    },
+    {
+      "id": "larkins",
+      "name": "Camp by Larkins's clearing",
+      "date": "An early June morning",
+      "lat": 42.0342,
+      "lon": -74.3677,
+      "placed": "Approximate: the head of the settled valley",
+      "chapter": "II. The Heart of the Southern Catskills",
+      "passage": "Larkins is the upper inhabitant, and from our camping-ground near his clearing we set out early one June morning."
+    },
+    {
+      "id": "forks",
+      "name": "The forks of the stream",
+      "date": "June",
+      "lat": 42.0218,
+      "lon": -74.3752,
+      "placed": "Approximate: where the stream divides below Slide",
+      "chapter": "II. The Heart of the Southern Catskills",
+      "passage": "Near the forks we caught, or thought we caught, through an opening, a glimpse of Slide."
+    },
+    {
+      "id": "table",
+      "name": "The broad back of the mountain",
+      "date": "June",
+      "lat": 42.0045,
+      "lon": -74.384,
+      "placed": "Approximate: the level shoulder north of the summit",
+      "chapter": "II. The Heart of the Southern Catskills",
+      "passage": "Three hours from the forks brought us out on the broad level back of the mountain upon which Slide, considered as an isolated peak, is reared."
+    },
+    {
+      "id": "ledges",
+      "name": "The battlements of Slide",
+      "date": "June",
+      "lat": 42.0015,
+      "lon": -74.3858,
+      "placed": "Approximate: the ledges below the summit",
+      "chapter": "II. The Heart of the Southern Catskills",
+      "passage": "As we passed out of it, we came plump upon the almost perpendicular battlements of Slide."
+    },
+    {
+      "id": "summit",
+      "name": "The summit of Slide",
+      "date": "June, about two in the afternoon",
+      "lat": 41.9992,
+      "lon": -74.3859,
+      "placed": "The summit (4,180 feet), where there was a log hut and a lookout",
+      "chapter": "II. The Heart of the Southern Catskills",
+      "passage": "It was then nearly two o'clock, so that we had been about seven hours in coming seven miles."
+    },
+    {
+      "id": "thrush",
+      "name": "Bicknell's thrush at dawn",
+      "date": "June, the next morning",
+      "placed": "Not placed separately: by the hut on the summit",
+      "chapter": "II. The Heart of the Southern Catskills",
+      "passage": "With the first appearance of the dawn I had heard the new thrush in the scattered trees near the hut,"
+    },
+    {
+      "id": "snow",
+      "name": "Off the mountain in a snowstorm",
+      "date": "June 10",
+      "placed": "Not placed: Burroughs doesn't say which way they came down",
+      "chapter": "II. The Heart of the Southern Catskills",
+      "passage": "Round pellets of snow began to fall, and we came off the mountain on the 10th of June in a November storm and temperature."
+    }
+  ],
+  "segments": [
+    {
+      "to": "woodland",
+      "tier": "approximate",
+      "why": "Down the trail from the Wittenberg into the valley; today's Burroughs Range Trail comes down much the same slope.",
+      "via": [
+        [
+          42.0123,
+          -74.3462
+        ],
+        [
+          42.0165,
+          -74.3424
+        ],
+        [
+          42.0171,
+          -74.3418
+        ],
+        [
+          42.028,
+          -74.35
+        ]
+      ]
+    },
+    {
+      "to": "larkins",
+      "tier": "approximate",
+      "why": "A little way up the valley to their camp; they came back twice that summer and again the next June."
+    },
+    {
+      "to": "forks",
+      "tier": "reconstructed",
+      "why": "Up an old bark road that 'followed and crossed and recrossed the stream'.",
+      "via": [
+        [
+          42.0269,
+          -74.3741
+        ],
+        [
+          42.0256,
+          -74.3748
+        ],
+        [
+          42.0248,
+          -74.374
+        ]
+      ]
+    },
+    {
+      "to": "table",
+      "tier": "approximate",
+      "why": "Along a line of blazed trees for nearly a mile, then left up the mountain; through rain.",
+      "via": [
+        [
+          42.0205,
+          -74.3769
+        ],
+        [
+          42.0189,
+          -74.3831
+        ],
+        [
+          42.0134,
+          -74.385
+        ]
+      ]
+    },
+    {
+      "to": "ledges",
+      "tier": "approximate",
+      "why": "Through a dense growth of spruce, where they ate lunch."
+    },
+    {
+      "to": "summit",
+      "tier": "approximate",
+      "why": "Twelve or fifteen hundred feet of ledges, climbed with blankets on their backs."
+    }
+  ],
+  "sections": [
+    {
+      "name": "The first try, by the Wittenberg",
+      "from": "wittenberg",
+      "to": "woodland"
+    },
+    {
+      "name": "Up the north side of Slide",
+      "from": "larkins",
+      "to": "summit"
+    }
+  ],
+  "walk_today": {
+    "name": "The Burroughs Range Trail, Woodland Valley to Slide",
+    "note": "About seven miles one way from Woodland Valley campground, up over the Wittenberg (where Burroughs slept the first time) and Cornell to the top of Slide. It's steep with ledges to scramble, and there's no water on the ridge. Slide's summit spruce is breeding ground for Bicknell's thrush; stay on the trail.",
+    "differs": "Burroughs came up the trailless north side by the stream; the trail follows the ridge from the Wittenberg instead.",
+    "points": [
+      {
+        "name": "Woodland Valley campground",
+        "lat": 42.0351,
+        "lon": -74.3593,
+        "stop": "woodland"
+      },
+      {
+        "name": "The Wittenberg",
+        "lat": 42.0082,
+        "lon": -74.3474,
+        "stop": "wittenberg"
+      },
+      {
+        "name": "Cornell Mountain",
+        "lat": 42.0013,
+        "lon": -74.3562
+      },
+      {
+        "name": "Slide Mountain summit",
+        "lat": 41.9992,
+        "lon": -74.3859,
+        "stop": "summit"
+      }
+    ]
+  },
+  "pro": true
+}

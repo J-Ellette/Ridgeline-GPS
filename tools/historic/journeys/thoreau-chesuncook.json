@@ -1,0 +1,637 @@
+{
+  "id": "thoreau-chesuncook",
+  "title": "Chesuncook: Down the West Branch with Joe Aitteon",
+  "source": "thoreau-maine-woods",
+  "travelled": "Sept. 13 – 21, 1853",
+  "year": 1853,
+  "method": "wagon, steamer and canoe",
+  "categories": [
+    "APPALACHIAN"
+  ],
+  "summary": "Seven years after Ktaadn, Thoreau went back to the Maine woods with his cousin George Thatcher and the Penobscot guide Joe Aitteon. They rode the Avenue Road to Moosehead Lake, took the steamer to its head, crossed the Northeast Carry and paddled down the West Branch of the Penobscot to Chesuncook Lake, hunting moose on the way. A moose killed in Pine Stream turned Thoreau against the hunt, and the trip into a meditation on what the woods are for.",
+  "context": "This is the homeland of the Penobscot Nation; Joe Aitteon was the son of the Penobscot governor. Most of the land is now working forest with North Maine Woods checkpoints and fees; the West Branch is part of the Thoreau-Wabanaki Trail.",
+  "stops": [
+    {
+      "id": "bangor",
+      "name": "Bangor",
+      "date": "Sept. 13 – 14, 1853",
+      "lat": 44.8016,
+      "lon": -68.7713,
+      "placed": "The city",
+      "chapter": "Chesuncook",
+      "passage": "September 13, 1853, I left Boston, in the steamer, for Bangor, by the outside course."
+    },
+    {
+      "id": "monson",
+      "name": "Monson",
+      "date": "Sept. 15, 1853",
+      "lat": 45.2875,
+      "lon": -69.5016,
+      "placed": "The village",
+      "chapter": "Chesuncook",
+      "passage": "We reached Monson, fifty miles from Bangor, and thirteen from the lake, after dark."
+    },
+    {
+      "id": "greenville",
+      "name": "Greenville, at the foot of Moosehead Lake",
+      "date": "Sept. 16, 1853",
+      "lat": 45.4598,
+      "lon": -69.5906,
+      "placed": "The village",
+      "chapter": "Chesuncook",
+      "passage": "It was not till we were within a mile or two of its south end that we got our first view of it,--a suitably wild-looking sheet of water, sprinkled with small, low islands, which were covered with shaggy spruce and other wild wood,"
+    },
+    {
+      "id": "kineo",
+      "name": "Mount Kineo",
+      "date": "Sept. 16, 1853",
+      "lat": 45.6998,
+      "lon": -69.7338,
+      "placed": "The mountain; the steamer touched at the Kineo House below it",
+      "chapter": "Chesuncook",
+      "passage": "Mount Kineo, at which the boat touched, is a peninsula with a narrow neck, about midway the lake on the east side."
+    },
+    {
+      "id": "carry",
+      "name": "The Northeast Carry",
+      "date": "Sept. 16, 1853",
+      "lat": 45.8678,
+      "lon": -69.6309,
+      "placed": "The Moosehead end of the carry, where the pier was",
+      "chapter": "Chesuncook",
+      "passage": "The next thing was to get our canoe and effects over the carry from this lake, one of the heads of the Kennebec, into the Penobscot River."
+    },
+    {
+      "id": "island",
+      "name": "Camp at the head of the Moosehorn Deadwater",
+      "date": "Sept. 16, 1853",
+      "lat": 45.9152,
+      "lon": -69.5477,
+      "placed": "Approximate: a mile and three quarters below Lobster Stream, by the river",
+      "chapter": "Chesuncook",
+      "passage": "After proceeding a mile and three quarters below the mouth of the Lobster, we reached, about sundown, a small island at the head of what Joe called the Moosehorn Deadwater"
+    },
+    {
+      "id": "ragmuff",
+      "name": "Ragmuff Stream",
+      "date": "Sept. 17, 1853",
+      "lat": 45.9933,
+      "lon": -69.521,
+      "placed": "The mouth of Ragmuff Stream",
+      "chapter": "Chesuncook",
+      "passage": "We stopped to fish for trout at the mouth of a small stream called Ragmuff, which came in from the west, about two miles below the Moosehorn."
+    },
+    {
+      "id": "deadwater",
+      "name": "Pine Stream Deadwater",
+      "date": "Sept. 17, 1853",
+      "lat": 46.0429,
+      "lon": -69.4453,
+      "placed": "The mouth of Pine Stream, at the deadwater",
+      "chapter": "Chesuncook",
+      "passage": "we reached an interesting part of the river called the Pine Stream Deadwater, about six miles below Ragmuff, where the river expanded to thirty rods in width and had many islands in it, with elms and canoe-birches, now yellowing, along the shore, and we got our first sight of Ktaadn."
+    },
+    {
+      "id": "meadow",
+      "name": "The moose in Pine Stream",
+      "date": "Sept. 17, 1853",
+      "lat": 46.0428,
+      "lon": -69.445,
+      "placed": "Approximate: a small meadow a little way up Pine Stream",
+      "chapter": "Chesuncook",
+      "passage": "We soon reached a small meadow on the east side, at an angle in the stream, which was, for the most part, densely covered with alders."
+    },
+    {
+      "id": "pine-camp",
+      "name": "Camp below the fall on Pine Stream",
+      "date": "Sept. 17, 1853",
+      "lat": 46.0428,
+      "lon": -69.445,
+      "placed": "Approximate: about a mile farther up Pine Stream",
+      "chapter": "Chesuncook",
+      "passage": "This afternoon’s experience suggested to me how base or coarse are the motives which commonly carry men into the wilderness."
+    },
+    {
+      "id": "smiths",
+      "name": "Ansell Smith's, Chesuncook Lake",
+      "date": "Sept. 18, 1853",
+      "lat": 46.06,
+      "lon": -69.411,
+      "placed": "Approximate: Chesuncook Village, where Smith's clearing was",
+      "chapter": "Chesuncook",
+      "passage": "For my dessert, I helped myself to a large slice of the Chesuncook woods, and took a hearty draught of its waters with all my senses."
+    },
+    {
+      "id": "carry-again",
+      "name": "Back at the carry",
+      "date": "Sept. 19, 1853",
+      "lat": 45.9066,
+      "lon": -69.623,
+      "placed": "The West Branch end of the carry",
+      "chapter": "Chesuncook",
+      "passage": "About six miles from Moosehead, we began to see the mountains east of the north end of the lake, and at four o’clock we reached the carry."
+    },
+    {
+      "id": "head-of-lake",
+      "name": "Over the carry alone",
+      "date": "Sept. 20, 1853",
+      "lat": 45.8678,
+      "lon": -69.6309,
+      "placed": "The Moosehead end of the carry",
+      "chapter": "Chesuncook",
+      "passage": "I walked over the carry alone and waited at the head of the lake."
+    },
+    {
+      "id": "home",
+      "name": "Back to Bangor",
+      "date": "Sept. 21, 1853",
+      "lat": 44.8016,
+      "lon": -68.7713,
+      "placed": "The city",
+      "chapter": "Chesuncook",
+      "passage": "We reached Monson that night, and the next day rode to Bangor, all the way in the rain again, varying our route a little."
+    }
+  ],
+  "segments": [
+    {
+      "to": "monson",
+      "tier": "approximate",
+      "why": "By the Avenue Road northwest through a dozen towns; he names Guilford and Abbot. The line runs through the towns the road joined.",
+      "via": [
+        [
+          44.9201,
+          -68.9317
+        ],
+        [
+          45.0037,
+          -69.0234
+        ],
+        [
+          45.0851,
+          -69.0406
+        ],
+        [
+          45.1835,
+          -69.2276
+        ],
+        [
+          45.1675,
+          -69.3856
+        ],
+        [
+          45.1861,
+          -69.4524
+        ]
+      ]
+    },
+    {
+      "to": "greenville",
+      "tier": "reconstructed",
+      "why": "The road on to the foot of the lake, in the dark and the rain.",
+      "via": [
+        [
+          45.36,
+          -69.55
+        ]
+      ]
+    },
+    {
+      "to": "kineo",
+      "tier": "approximate",
+      "why": "By the steamer Moosehead up the lake, past Deer and Sugar islands; the steamer's course isn't known.",
+      "via": [
+        [
+          45.52,
+          -69.6
+        ],
+        [
+          45.58,
+          -69.64
+        ],
+        [
+          45.645,
+          -69.715
+        ]
+      ]
+    },
+    {
+      "to": "carry",
+      "tier": "approximate",
+      "why": "On up the lake to the pier at its head.",
+      "via": [
+        [
+          45.75,
+          -69.71
+        ],
+        [
+          45.82,
+          -69.66
+        ]
+      ]
+    },
+    {
+      "to": "island",
+      "tier": "reconstructed",
+      "why": "Over the carry, then down the West Branch; the island is placed from his distance below the Lobster.",
+      "via": [
+        [
+          45.9066,
+          -69.623
+        ],
+        [
+          45.9045,
+          -69.6203
+        ],
+        [
+          45.8946,
+          -69.6113
+        ],
+        [
+          45.8882,
+          -69.5913
+        ],
+        [
+          45.8912,
+          -69.5812
+        ],
+        [
+          45.892,
+          -69.5675
+        ],
+        [
+          45.897,
+          -69.5656
+        ],
+        [
+          45.9022,
+          -69.5624
+        ],
+        [
+          45.9102,
+          -69.5512
+        ]
+      ]
+    },
+    {
+      "to": "ragmuff",
+      "tier": "reconstructed",
+      "why": "Down the river, by his distances.",
+      "via": [
+        [
+          45.9211,
+          -69.5473
+        ],
+        [
+          45.9278,
+          -69.5513
+        ],
+        [
+          45.9378,
+          -69.5534
+        ],
+        [
+          45.9498,
+          -69.5481
+        ],
+        [
+          45.9631,
+          -69.5355
+        ],
+        [
+          45.9634,
+          -69.5249
+        ],
+        [
+          45.9718,
+          -69.52
+        ],
+        [
+          45.982,
+          -69.523
+        ],
+        [
+          45.9921,
+          -69.5224
+        ]
+      ]
+    },
+    {
+      "to": "deadwater",
+      "tier": "reconstructed",
+      "why": "Down the river through long rips.",
+      "via": [
+        [
+          45.9952,
+          -69.5147
+        ],
+        [
+          45.9965,
+          -69.5033
+        ],
+        [
+          46.0081,
+          -69.4975
+        ],
+        [
+          46.0148,
+          -69.498
+        ],
+        [
+          46.0181,
+          -69.4971
+        ],
+        [
+          46.0233,
+          -69.4873
+        ],
+        [
+          46.0223,
+          -69.4803
+        ],
+        [
+          46.0245,
+          -69.4783
+        ],
+        [
+          46.0298,
+          -69.4767
+        ],
+        [
+          46.0379,
+          -69.4806
+        ],
+        [
+          46.0431,
+          -69.4808
+        ],
+        [
+          46.053,
+          -69.472
+        ],
+        [
+          46.049,
+          -69.456
+        ]
+      ]
+    },
+    {
+      "to": "meadow",
+      "tier": "approximate",
+      "why": "Up Pine Stream; the meadow's place isn't known."
+    },
+    {
+      "to": "pine-camp",
+      "tier": "approximate",
+      "why": "About a mile of still water farther up."
+    },
+    {
+      "to": "smiths",
+      "tier": "reconstructed",
+      "why": "Back down Pine Stream, over Pine Stream Falls and on to the lake.",
+      "via": [
+        [
+          46.0429,
+          -69.4453
+        ],
+        [
+          46.0428,
+          -69.4427
+        ],
+        [
+          46.047,
+          -69.4362
+        ],
+        [
+          46.0518,
+          -69.4346
+        ],
+        [
+          46.0528,
+          -69.4326
+        ],
+        [
+          46.0544,
+          -69.4316
+        ],
+        [
+          46.0574,
+          -69.4312
+        ],
+        [
+          46.0674,
+          -69.4322
+        ]
+      ]
+    },
+    {
+      "to": "carry-again",
+      "tier": "reconstructed",
+      "why": "Back up the West Branch, stopping to dine at Ragmuff.",
+      "via": [
+        [
+          46.0674,
+          -69.4322
+        ],
+        [
+          46.0574,
+          -69.4312
+        ],
+        [
+          46.0518,
+          -69.4346
+        ],
+        [
+          46.0429,
+          -69.4453
+        ],
+        [
+          46.053,
+          -69.472
+        ],
+        [
+          46.0404,
+          -69.4813
+        ],
+        [
+          46.0298,
+          -69.4767
+        ],
+        [
+          46.0229,
+          -69.4784
+        ],
+        [
+          46.0233,
+          -69.4873
+        ],
+        [
+          46.0163,
+          -69.4981
+        ],
+        [
+          46.0081,
+          -69.4975
+        ],
+        [
+          45.9952,
+          -69.5078
+        ],
+        [
+          45.9921,
+          -69.5224
+        ],
+        [
+          45.9793,
+          -69.5239
+        ],
+        [
+          45.9634,
+          -69.5249
+        ],
+        [
+          45.9554,
+          -69.5484
+        ],
+        [
+          45.9378,
+          -69.5534
+        ],
+        [
+          45.9231,
+          -69.5498
+        ],
+        [
+          45.9141,
+          -69.5502
+        ],
+        [
+          45.9022,
+          -69.5624
+        ],
+        [
+          45.8931,
+          -69.5661
+        ],
+        [
+          45.8912,
+          -69.5812
+        ],
+        [
+          45.8926,
+          -69.5988
+        ],
+        [
+          45.9045,
+          -69.6203
+        ]
+      ]
+    },
+    {
+      "to": "head-of-lake",
+      "tier": "high",
+      "why": "The Northeast Carry, about two miles; the road over it today follows the same line.",
+      "via": [
+        [
+          45.888,
+          -69.625
+        ]
+      ]
+    },
+    {
+      "to": "home",
+      "tier": "approximate",
+      "why": "By the steamer to Greenville and by the road to Monson and Bangor, 'varying our route a little'.",
+      "via": [
+        [
+          45.82,
+          -69.66
+        ],
+        [
+          45.75,
+          -69.71
+        ],
+        [
+          45.645,
+          -69.715
+        ],
+        [
+          45.58,
+          -69.64
+        ],
+        [
+          45.52,
+          -69.6
+        ],
+        [
+          45.4598,
+          -69.5906
+        ],
+        [
+          45.2875,
+          -69.5016
+        ],
+        [
+          45.1861,
+          -69.4524
+        ],
+        [
+          45.1675,
+          -69.3856
+        ],
+        [
+          45.1835,
+          -69.2276
+        ],
+        [
+          45.0851,
+          -69.0406
+        ],
+        [
+          45.0037,
+          -69.0234
+        ],
+        [
+          44.9201,
+          -68.9317
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "To Moosehead Lake",
+      "from": "bangor",
+      "to": "carry"
+    },
+    {
+      "name": "Down the West Branch",
+      "from": "island",
+      "to": "smiths"
+    },
+    {
+      "name": "Home",
+      "from": "carry-again",
+      "to": "home"
+    }
+  ],
+  "walk_today": {
+    "name": "The Northeast Carry",
+    "note": "The carry between Moosehead Lake and the West Branch is a gravel road today, about two miles, through North Maine Woods land; canoeists on the Thoreau-Wabanaki Trail still use it. Check North Maine Woods for access and fees first.",
+    "differs": "In 1853 a horse and an ox hauled boats over a log railway; Thoreau walked it alone on his last morning.",
+    "points": [
+      {
+        "name": "Moosehead Lake, at the Northeast Carry canoe launch",
+        "lat": 45.8678,
+        "lon": -69.6309,
+        "stop": "head-of-lake"
+      },
+      {
+        "name": "The West Branch of the Penobscot",
+        "lat": 45.9066,
+        "lon": -69.623,
+        "stop": "carry-again"
+      }
+    ]
+  },
+  "pro": true
+}

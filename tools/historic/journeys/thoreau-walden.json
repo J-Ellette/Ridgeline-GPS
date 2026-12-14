@@ -1,0 +1,251 @@
+{
+  "id": "thoreau-walden",
+  "title": "Walden: Two Years by the Pond",
+  "source": "thoreau-walden",
+  "travelled": "July 4, 1845 – Sept. 6, 1847",
+  "year": 1845,
+  "method": "foot",
+  "categories": [
+    "APPALACHIAN"
+  ],
+  "summary": "Not a journey but a place: the small house Thoreau built on Emerson's woodlot above Walden Pond, and the walks that went out from it. He hoed his beans, strolled into Concord for the gossip, passed the cellar holes of the formerly enslaved people who had lived in Walden Woods, fished at Fair Haven, got caught in a storm at Baker Farm, and judged the neighboring ponds. The stops follow the book's places, not a day's route.",
+  "context": "Walden Woods was home before Thoreau to people pushed to the town's edge, among them Brister Freeman, Cato Ingraham and Zilpha White, who had been enslaved or were free Black residents; Thoreau records their cellar holes. This is Massachusett and Nipmuc land. The pond is now Walden Pond State Reservation.",
+  "stops": [
+    {
+      "id": "house",
+      "name": "The house above the cove",
+      "date": "July 4, 1845",
+      "lat": 42.4412,
+      "lon": -71.3418,
+      "placed": "The house site, marked by a cairn above Thoreau's Cove",
+      "chapter": "Where I Lived, and What I Lived For",
+      "passage": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived."
+    },
+    {
+      "id": "railroad",
+      "name": "The Fitchburg Railroad",
+      "date": "1845 – 1847",
+      "lat": 42.4385,
+      "lon": -71.3447,
+      "placed": "Approximate: where the tracks run by the pond's west shore",
+      "chapter": "Sounds",
+      "passage": "The Fitchburg Railroad touches the pond about a hundred rods south of where I dwell."
+    },
+    {
+      "id": "beans",
+      "name": "The bean-field",
+      "date": "Summer 1845",
+      "lat": 42.4418,
+      "lon": -71.3398,
+      "placed": "Approximate: his field lay between the house and the Concord road",
+      "chapter": "The Bean-Field",
+      "passage": "I began to level the ranks of haughty weeds in my bean-field and throw dust upon their heads."
+    },
+    {
+      "id": "brister",
+      "name": "Brister's Hill",
+      "date": "1845 – 1847",
+      "lat": 42.4469,
+      "lon": -71.3359,
+      "placed": "Brister's Hill, on the road toward the village",
+      "chapter": "Former Inhabitants and Winter Visitors",
+      "passage": "Down the road, on the right hand, on Brister’s Hill, lived Brister Freeman, “a handy Negro,” slave of Squire Cummings once,"
+    },
+    {
+      "id": "village",
+      "name": "Concord village",
+      "date": "1845 – 1847",
+      "lat": 42.4605,
+      "lon": -71.3494,
+      "placed": "The center of Concord",
+      "chapter": "The Village",
+      "passage": "Every day or two I strolled to the village to hear some of the gossip which is incessantly going on there,"
+    },
+    {
+      "id": "baker",
+      "name": "Baker Farm",
+      "date": "Summer",
+      "lat": 42.4325,
+      "lon": -71.3475,
+      "placed": "Approximate: the Baker Farm land between Walden and Fair Haven Bay, in Lincoln",
+      "chapter": "Baker Farm",
+      "passage": "I set out one afternoon to go a-fishing to Fair-Haven, through the woods, to eke out my scanty fare of vegetables."
+    },
+    {
+      "id": "fairhaven",
+      "name": "Fair Haven Bay",
+      "date": "Summer",
+      "lat": 42.429,
+      "lon": -71.3575,
+      "placed": "Approximate: the bay of the Sudbury River",
+      "chapter": "Baker Farm",
+      "passage": "The shower was now over, and a rainbow above the eastern woods promised a fair evening; so I took my departure."
+    },
+    {
+      "id": "flints",
+      "name": "Flint's Pond",
+      "date": "1845 – 1847",
+      "lat": 42.4354,
+      "lon": -71.3152,
+      "placed": "Flint's Pond (Sandy Pond), in Lincoln",
+      "chapter": "The Ponds",
+      "passage": "Flint’s Pond! Such is the poverty of our nomenclature."
+    },
+    {
+      "id": "leaving",
+      "name": "Leaving the woods",
+      "date": "Sept. 6, 1847",
+      "lat": 42.4412,
+      "lon": -71.3418,
+      "placed": "The house site",
+      "chapter": "Conclusion",
+      "passage": "I left the woods for as good a reason as I went there."
+    }
+  ],
+  "segments": [
+    {
+      "to": "railroad",
+      "tier": "approximate",
+      "why": "Down along the shore to the railroad's causeway; he walked the tracks to the village too.",
+      "via": [
+        [
+          42.44,
+          -71.344
+        ]
+      ]
+    },
+    {
+      "to": "beans",
+      "tier": "approximate",
+      "why": "Back up past the house to his field.",
+      "via": [
+        [
+          42.4412,
+          -71.3418
+        ]
+      ]
+    },
+    {
+      "to": "brister",
+      "tier": "reconstructed",
+      "why": "Up the Walden road toward the village; Walden Street follows it.",
+      "via": [
+        [
+          42.444,
+          -71.338
+        ]
+      ]
+    },
+    {
+      "to": "village",
+      "tier": "reconstructed",
+      "why": "On along the road into Concord.",
+      "via": [
+        [
+          42.452,
+          -71.342
+        ],
+        [
+          42.457,
+          -71.346
+        ]
+      ]
+    },
+    {
+      "to": "baker",
+      "tier": "approximate",
+      "why": "Back through the woods and south-west by Pleasant Meadow; his paths aren't recorded.",
+      "via": [
+        [
+          42.452,
+          -71.342
+        ],
+        [
+          42.444,
+          -71.338
+        ],
+        [
+          42.4412,
+          -71.3418
+        ]
+      ]
+    },
+    {
+      "to": "fairhaven",
+      "tier": "approximate",
+      "why": "On to the river, where he fished after the storm."
+    },
+    {
+      "to": "flints",
+      "tier": "approximate",
+      "why": "A walk east to Flint's Pond, put here only to join the places; he went many times by different ways.",
+      "via": [
+        [
+          42.437,
+          -71.34
+        ],
+        [
+          42.438,
+          -71.33
+        ]
+      ]
+    },
+    {
+      "to": "leaving",
+      "tier": "approximate",
+      "why": "Back to the house.",
+      "via": [
+        [
+          42.438,
+          -71.33
+        ],
+        [
+          42.4395,
+          -71.3385
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "The house and the pond",
+      "from": "house",
+      "to": "beans"
+    },
+    {
+      "name": "To the village",
+      "from": "brister",
+      "to": "village"
+    },
+    {
+      "name": "Walks to the south and east",
+      "from": "baker",
+      "to": "leaving"
+    }
+  ],
+  "walk_today": {
+    "name": "Walden Pond, round to the house site",
+    "note": "From the reservation's parking and the replica house by Route 126, the Pond Path follows the shore round to the house site and its cairn above Thoreau's Cove, and on round the pond, about two miles in all. Walden Pond State Reservation limits parking on busy days.",
+    "differs": "The woods are larger and older than the cut-over lots of Thoreau's day; the railroad still runs along the west shore.",
+    "points": [
+      {
+        "name": "Walden Pond State Reservation, by the replica house",
+        "lat": 42.4398,
+        "lon": -71.3352
+      },
+      {
+        "name": "Thoreau's house site",
+        "lat": 42.4412,
+        "lon": -71.3418,
+        "stop": "house"
+      },
+      {
+        "name": "Round the west shore by the railroad",
+        "lat": 42.4385,
+        "lon": -71.3447,
+        "stop": "railroad"
+      }
+    ]
+  },
+  "pro": true
+}
