@@ -597,6 +597,16 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Stuck's journey runs from Nenana to the Kantishna, up Cache Creek and the Muldrow Glacier to the summit, and back by the rivers to Tanana; its four sections can be picked, and the unplaced stops (round the first bend, Ascension Day, the Grand Basin, the Te Deum, down the mountain) are listed in order.
 - [ ] The Muir Glacier sled trip draws only the start, the Nunataks and the return, and lists its unplaced camps in order.
 
+### H08: Historic Overland and Pioneer Trails
+
+- [ ] Under Historic Overland and Pioneer Trails, 5 new Pro journeys: Parkman's Summer on the Oregon Trail, Ezra Meeker Crosses to Oregon, Ezra Meeker Marks the Old Trail, Gregg's Last Return on the Santa Fe Trail, and Nuttall's Year in the Arkansa Territory (also under Great Plains, Midwest and Great Lakes).
+- [ ] The lines along the Oregon and Santa Fe trails follow the trails' curves up the Platte, the Sweetwater, the Snake and the Arkansas, not straight lines between stops.
+- [ ] Parkman's loop goes out up the Platte and back down the Arkansas; its four sections can be picked.
+- [ ] Meeker's two journeys each name the other, and the 1906 one runs from The Dalles all the way to Washington, D.C., in four sections.
+- [ ] Gregg's line takes the Cimarron Route, past Middle Spring, not the Mountain Route by Bent's Fort.
+- [ ] Nuttall's journey shows the Red River trip and the Grand River trip as side trips from the river, and lists the August and September land journey as unplaced stops.
+- [ ] First aid no longer shows the "Draft: not medically reviewed" banner in a debug build (the EMT sign-off, Dec 14).
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

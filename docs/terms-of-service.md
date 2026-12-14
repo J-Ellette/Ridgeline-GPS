@@ -1,8 +1,6 @@
 # Ridgeline GPS Terms of Service
 
-> **DRAFT, not in effect.** Written Dec 8, 2026; the owner's decisions added Dec 9. For review by a lawyer before the first Play Store release (Session 27). It isn't published: the website builds `terms.html` only once this notice is removed. Notes for the review are at the end.
-
-**Effective date:** December 9, 2026
+**Effective date:** December 14, 2026
 **Contact:** [support@ridgelinegps.com](mailto:support@ridgelinegps.com)
 
 These terms are an agreement between you and Ridgeline GPS ("we", "us") about using the Ridgeline GPS apps, including Ridgeline GPS: Outdoors, and the websites and services that go with them, such as ridgelinegps.com and share.ridgelinegps.com (together, "the service"). By using the service you agree to these terms. If you don't agree, don't use it.
@@ -115,20 +113,3 @@ We may update these terms. We'll post the new version here and change the effect
 ## 16. Contact us
 
 Questions about these terms: [support@ridgelinegps.com](mailto:support@ridgelinegps.com).
-
----
-
-## Notes for the review (remove before publishing)
-
-Owner's decisions, Dec 9, 2026: the business is Ridgeline GPS, with no address shown; effective December 9, 2026; Oklahoma law and the courts of Tulsa County; no arbitration clause; the $50 liability cap and the content licence as written; minimum age 13; when Pro ends the account returns to Free, and Pro data is kept for a year and restored if Pro is bought again.
-
-For the lawyer:
-
-1. Ridgeline GPS isn't a registered company yet. Confirm how the contracting party should be named (the owner trading as Ridgeline GPS, or a company if one is formed) and whether an address must be shown.
-2. Section 14 follows the terms Apple requires in a developer's own licence (the App Store Review Guidelines and Apple's standard licensed application EULA). Confirm it, or use Apple's standard EULA instead for the iPhone apps.
-3. Google Play needs the subscription details (price, period, renewal, how to cancel, trial terms) on the purchase screen as well; that's built with Play Billing in Session 27.
-4. Section 1 is the source for the app's first-run safety disclaimer (Session 27): the disclaimer is a short summary of it with a link to the full terms, so the two always agree.
-5. Keeping Pro data for a year after Pro ends (section 4) also goes in the privacy policy when photo backup and the web profile are built (Sessions W3 and W4).
-6. The community board (Session W5A): check section 5's lines on public content, removal and ideas used without payment, and whether posts by 13 to 17 year olds need anything more.
-7. Pro and Pro Plus (owner, Dec 9): Pro covers one app, Pro Plus every app. Still to decide: whether Pro Plus, especially lifetime Pro Plus, includes apps added later (Fishing, Hunting). Section 4 says "every Ridgeline GPS app", which reads as yes; change it if that's not the intent.
-8. Messages between members (Session W5B, sections 2 and 5): 18 and over, shown by a birth date that isn't kept. Check whether stating an age is enough, the lines on meeting people (and that sections 1, 10 and 11 cover harm between members), and what we must do when a report shows a crime or a risk to someone, including a duty to report child sexual abuse material.

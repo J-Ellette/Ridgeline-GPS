@@ -1,0 +1,417 @@
+{
+  "id": "gregg-santa-fe-trail-1838",
+  "title": "Gregg's Last Return on the Santa Fe Trail",
+  "source": "gregg-commerce-prairies-2",
+  "travelled": "April 4 to May 11, 1838",
+  "year": 1838,
+  "method": "with a wagon caravan",
+  "categories": [
+    "OVERLAND"
+  ],
+  "summary": "Josiah Gregg, a Santa Fe trader for nine years, closed up his affairs in New Mexico in 1838 and started home with a small caravan: twenty-three Americans, twelve Mexican hands, seven wagons and two small cannon guarding about $150,000 in silver and gold. They buried one of the owners by Ocaté Creek, drove off a night raid on the Cimarron, crossed the dry stretch to the Arkansas and reached Independence in thirty-eight days.",
+  "context": "Gregg's Commerce of the Prairies (1844) is the classic account of the Santa Fe trade. This trip took the Cimarron Route, the shorter, drier way across today's Oklahoma panhandle and southwest Kansas. The line follows the National Park Service's map of the Santa Fe National Historic Trail. Gregg's first part, with his first crossing in 1831, isn't on Project Gutenberg, so it isn't mapped yet.",
+  "stops": [
+    {
+      "id": "santa-fe",
+      "name": "Leaving Santa Fé",
+      "date": "April 4, 1838",
+      "lat": 35.6874,
+      "lon": -105.9385,
+      "placed": "The Plaza, Santa Fe",
+      "chapter": "XVI. Incidents of a Return Trip from Santa Fé",
+      "passage": "On the 4th of April, 1838, we departed from Santa Fé."
+    },
+    {
+      "id": "ocate",
+      "name": "Ocaté Creek",
+      "date": "April 13, 1838",
+      "lat": 36.1623,
+      "lon": -104.9569,
+      "placed": "Approximate: Ocaté Creek, where the trail crossed it",
+      "chapter": "XVI. Incidents of a Return Trip from Santa Fé",
+      "passage": "We moved on at a brisk and joyous pace until we reached Ocaté creek, a tributary of the Colorado"
+    },
+    {
+      "id": "cimarron",
+      "name": "On the Cimarron",
+      "date": "April 19, 1838",
+      "placed": "Not placed: the Cimarron valley, about twelve miles below the Willow Bar",
+      "chapter": "XVI. Incidents of a Return Trip from Santa Fé",
+      "passage": "On the 19th we encamped in the Cimarron valley, about twelve miles below the Willow Bar."
+    },
+    {
+      "id": "morning",
+      "name": "After the raid",
+      "date": "April 20, 1838",
+      "placed": "Not placed: the same camp",
+      "chapter": "XVI. Incidents of a Return Trip from Santa Fé",
+      "passage": "All that we could discover the next morning was, that none of our party had sustained any injury, and that we had not lost a single animal."
+    },
+    {
+      "id": "arkansas",
+      "name": "The Arkansas",
+      "date": "Late April 1838",
+      "lat": 37.8065,
+      "lon": -100.3473,
+      "placed": "Approximate: the caravans' ford, near today's Cimarron, Kansas",
+      "chapter": "XVI. Incidents of a Return Trip from Santa Fé",
+      "passage": "We forded the Arkansas without difficulty"
+    },
+    {
+      "id": "independence",
+      "name": "Independence",
+      "date": "May 11, 1838",
+      "lat": 39.0918,
+      "lon": -94.4141,
+      "placed": "Independence Square, Missouri",
+      "chapter": "XVI. Incidents of a Return Trip from Santa Fé",
+      "passage": "On the 11th of May we arrived at Independence, after a propitious journey of only thirty-eight days."
+    }
+  ],
+  "segments": [
+    {
+      "to": "ocate",
+      "tier": "reconstructed",
+      "why": "From Santa Fé by San Miguel and Las Vegas to the Ocaté, on the National Park Service's line of the trail.",
+      "via": [
+        [
+          35.5837,
+          -105.8677
+        ],
+        [
+          35.5768,
+          -105.7616
+        ],
+        [
+          35.4822,
+          -105.6609
+        ],
+        [
+          35.416,
+          -105.5164
+        ],
+        [
+          35.3923,
+          -105.3822
+        ],
+        [
+          35.4614,
+          -105.281
+        ],
+        [
+          35.607,
+          -105.221
+        ],
+        [
+          35.6816,
+          -105.0812
+        ],
+        [
+          35.7709,
+          -105.0086
+        ],
+        [
+          35.8987,
+          -105.0128
+        ],
+        [
+          36.0246,
+          -104.9737
+        ]
+      ]
+    },
+    {
+      "to": "arkansas",
+      "tier": "reconstructed",
+      "why": "Down the Cimarron Route by the Rabbit Ears, the Cimarron valley and the dry stretch to the Arkansas.",
+      "via": [
+        [
+          36.0381,
+          -104.8511
+        ],
+        [
+          36.0107,
+          -104.7005
+        ],
+        [
+          36.1448,
+          -104.6146
+        ],
+        [
+          36.2325,
+          -104.5074
+        ],
+        [
+          36.3286,
+          -104.4283
+        ],
+        [
+          36.3798,
+          -104.2862
+        ],
+        [
+          36.4184,
+          -104.0935
+        ],
+        [
+          36.4634,
+          -103.9256
+        ],
+        [
+          36.5102,
+          -103.7796
+        ],
+        [
+          36.5466,
+          -103.622
+        ],
+        [
+          36.5999,
+          -103.474
+        ],
+        [
+          36.6292,
+          -103.2692
+        ],
+        [
+          36.6771,
+          -103.1064
+        ],
+        [
+          36.7172,
+          -102.9483
+        ],
+        [
+          36.7864,
+          -102.8001
+        ],
+        [
+          36.829,
+          -102.6354
+        ],
+        [
+          36.8948,
+          -102.4334
+        ],
+        [
+          36.9566,
+          -102.2962
+        ],
+        [
+          37.0568,
+          -102.1768
+        ],
+        [
+          37.0817,
+          -101.9984
+        ],
+        [
+          37.1531,
+          -101.835
+        ],
+        [
+          37.2122,
+          -101.6918
+        ],
+        [
+          37.2828,
+          -101.5259
+        ],
+        [
+          37.3887,
+          -101.412
+        ],
+        [
+          37.451,
+          -101.2793
+        ],
+        [
+          37.5577,
+          -101.0902
+        ],
+        [
+          37.6135,
+          -100.9371
+        ],
+        [
+          37.6631,
+          -100.7618
+        ],
+        [
+          37.745,
+          -100.5105
+        ]
+      ]
+    },
+    {
+      "to": "independence",
+      "tier": "reconstructed",
+      "why": "Down the Arkansas by Pawnee Rock and across by Council Grove to Independence.",
+      "via": [
+        [
+          37.772,
+          -100.1445
+        ],
+        [
+          37.7441,
+          -99.973
+        ],
+        [
+          37.6725,
+          -99.7541
+        ],
+        [
+          37.7021,
+          -99.5958
+        ],
+        [
+          37.8273,
+          -99.49
+        ],
+        [
+          37.94,
+          -99.3784
+        ],
+        [
+          38.0561,
+          -99.2677
+        ],
+        [
+          38.1715,
+          -99.1044
+        ],
+        [
+          38.2454,
+          -98.9625
+        ],
+        [
+          38.3394,
+          -98.8378
+        ],
+        [
+          38.359,
+          -98.6561
+        ],
+        [
+          38.36,
+          -98.4803
+        ],
+        [
+          38.3253,
+          -98.326
+        ],
+        [
+          38.3137,
+          -98.1295
+        ],
+        [
+          38.2973,
+          -97.97
+        ],
+        [
+          38.2678,
+          -97.8235
+        ],
+        [
+          38.3262,
+          -97.6587
+        ],
+        [
+          38.3464,
+          -97.5011
+        ],
+        [
+          38.4147,
+          -97.3435
+        ],
+        [
+          38.5286,
+          -97.2313
+        ],
+        [
+          38.5479,
+          -97.0334
+        ],
+        [
+          38.6067,
+          -96.8657
+        ],
+        [
+          38.6224,
+          -96.6914
+        ],
+        [
+          38.6542,
+          -96.5179
+        ],
+        [
+          38.6754,
+          -96.3532
+        ],
+        [
+          38.6918,
+          -96.1928
+        ],
+        [
+          38.7323,
+          -96.0269
+        ],
+        [
+          38.7621,
+          -95.8583
+        ],
+        [
+          38.7749,
+          -95.6767
+        ],
+        [
+          38.7786,
+          -95.5008
+        ],
+        [
+          38.8189,
+          -95.2941
+        ],
+        [
+          38.7726,
+          -95.1511
+        ],
+        [
+          38.7986,
+          -94.9661
+        ],
+        [
+          38.8338,
+          -94.8102
+        ],
+        [
+          38.8703,
+          -94.6627
+        ],
+        [
+          38.9495,
+          -94.5366
+        ]
+      ]
+    }
+  ],
+  "sections": [],
+  "walk_today": {
+    "name": "Santa Fe Companion Trail, Cimarron National Grassland",
+    "note": "A section of the trail the Forest Service keeps beside the old ruts of the Cimarron Route, between Middle Spring and Point of Rocks, a landmark the caravans watched for; about a mile and a half each way.",
+    "differs": "The path runs beside the ruts Gregg's caravan followed; it isn't the wagon road itself.",
+    "points": [
+      {
+        "name": "Middle Spring",
+        "lat": 37.1113,
+        "lon": -101.9272
+      },
+      {
+        "name": "Point of Rocks",
+        "lat": 37.1039,
+        "lon": -101.9386
+      }
+    ]
+  },
+  "pro": true
+}

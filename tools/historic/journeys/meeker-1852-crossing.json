@@ -1,0 +1,901 @@
+{
+  "id": "meeker-1852-crossing",
+  "title": "Ezra Meeker Crosses to Oregon",
+  "source": "meeker-ox-team-days",
+  "travelled": "May to October 1852",
+  "year": 1852,
+  "method": "by ox team",
+  "categories": [
+    "OVERLAND"
+  ],
+  "summary": "Ezra Meeker, 21, his wife Eliza Jane and their seven-week-old son left Eddyville, Iowa, with one wagon, two yoke of steers and a yoke of cows, crossed the Missouri at Kanesville in May 1852, and went up the north side of the Platte, over South Pass, by Soda Springs and down the Snake to The Dalles. There the family went down the Columbia by boat while Meeker's brother Oliver drove the oxen on to Portland.",
+  "context": "1852 was the peak year of the Oregon Trail and a year of cholera on the Platte. Meeker came back over the same trail in 1906, with an ox team, to mark it (see Ezra Meeker Marks the Old Trail). The line follows the National Park Service's maps of the Mormon Pioneer and Oregon National Historic Trails, which ran together on the north side of the Platte.",
+  "stops": [
+    {
+      "id": "eddyville",
+      "name": "Out of Eddyville",
+      "date": "Spring 1852",
+      "lat": 41.1562,
+      "lon": -92.6382,
+      "placed": "Eddyville, Iowa",
+      "chapter": "Four. Taking the Trail for Oregon",
+      "passage": "WHEN we drove out of Eddyville, headed for the Oregon Country, our train consisted of but one wagon, two yoke of four-year old steers, and one yoke of cows."
+    },
+    {
+      "id": "kanesville",
+      "name": "Kanesville",
+      "date": "May 1852",
+      "lat": 41.2588,
+      "lon": -95.852,
+      "placed": "Kanesville, today's Council Bluffs",
+      "chapter": "Four. Taking the Trail for Oregon",
+      "passage": "It was here at Kanesville that the last purchases were made, the last letter sent back to anxious friends."
+    },
+    {
+      "id": "missouri",
+      "name": "Across the Missouri",
+      "date": "May 17 and 18, 1852",
+      "placed": "Not placed: the ferry over the Missouri",
+      "chapter": "Five. The Westward Rush",
+      "passage": "WE crossed the Missouri on the seventeenth and eighteenth of May."
+    },
+    {
+      "id": "platte",
+      "name": "Cholera on the Platte",
+      "date": "Late May 1852",
+      "lat": 40.6994,
+      "lon": -99.0832,
+      "placed": "Approximate: the north side of the Platte, by today's Kearney",
+      "chapter": "Five. The Westward Rush",
+      "passage": "The cholera epidemic struck our moving column where the throng from the south side of the Platte began crossing."
+    },
+    {
+      "id": "stampede",
+      "name": "A night stampede",
+      "date": "June 1852",
+      "placed": "Not placed: on the Platte, below Fort Laramie",
+      "chapter": "Seven. Indians and Buffaloes on the Plains",
+      "passage": "Well up on the Platte, but below Fort Laramie, we had the experience of a night stampede that struck terror to the heart of man and beast."
+    },
+    {
+      "id": "south-pass",
+      "name": "South Pass",
+      "date": "Summer 1852",
+      "lat": 42.3697,
+      "lon": -108.9136,
+      "placed": "South Pass, Wyoming",
+      "chapter": "Eight. Trailing Through the Mountain Land",
+      "passage": "Passing Pacific Springs at the summit, we rolled over to Big Sandy Creek."
+    },
+    {
+      "id": "soda-springs",
+      "name": "Soda Springs",
+      "date": "Summer 1852",
+      "lat": 42.6546,
+      "lon": -111.6038,
+      "placed": "Soda Springs, Idaho",
+      "chapter": "Eight. Trailing Through the Mountain Land",
+      "passage": "The most attractive natural phenomenon encountered on the whole trip was found at the Soda Springs, near Bear River in Idaho."
+    },
+    {
+      "id": "snake",
+      "name": "Crossing the Snake",
+      "date": "Late summer 1852",
+      "lat": 42.9407,
+      "lon": -115.3182,
+      "placed": "Approximate: about thirty miles below Salmon Falls, near today's Glenns Ferry",
+      "chapter": "Eight. Trailing Through the Mountain Land",
+      "passage": "About thirty miles below Salmon Falls the dilemma confronted us of either crossing the Snake River or having our teams starve on the trip down the river on the south bank."
+    },
+    {
+      "id": "the-dalles",
+      "name": "The Dalles",
+      "date": "September 1852",
+      "lat": 45.6015,
+      "lon": -121.1842,
+      "placed": "The Dalles, Oregon",
+      "chapter": "Nine. Reaching the End of the Trail",
+      "passage": "On the September day in 1852 when we reached The Dalles, we found there a great crowd of travel-worn people."
+    },
+    {
+      "id": "portland",
+      "name": "Portland",
+      "date": "October 1852",
+      "lat": 45.5203,
+      "lon": -122.6742,
+      "placed": "Portland, Oregon",
+      "chapter": "Nine. Reaching the End of the Trail",
+      "passage": "As we neared Portland we felt that a long task had been completed."
+    }
+  ],
+  "segments": [
+    {
+      "to": "kanesville",
+      "tier": "approximate",
+      "why": "West across southern Iowa to the Missouri.",
+      "via": [
+        [
+          41.1,
+          -93.5
+        ],
+        [
+          41.05,
+          -94.4
+        ],
+        [
+          41.2,
+          -95.2
+        ]
+      ]
+    },
+    {
+      "to": "platte",
+      "tier": "reconstructed",
+      "why": "Over the Missouri and up the north side of the Platte, on the National Park Service's line of the Mormon Pioneer Trail.",
+      "via": [
+        [
+          41.3361,
+          -95.9648
+        ],
+        [
+          41.3173,
+          -96.1074
+        ],
+        [
+          41.366,
+          -96.232
+        ],
+        [
+          41.3871,
+          -96.4235
+        ],
+        [
+          41.4468,
+          -96.5493
+        ],
+        [
+          41.4611,
+          -96.7766
+        ],
+        [
+          41.4597,
+          -96.9425
+        ],
+        [
+          41.4392,
+          -97.0827
+        ],
+        [
+          41.4036,
+          -97.2498
+        ],
+        [
+          41.4255,
+          -97.3919
+        ],
+        [
+          41.4706,
+          -97.532
+        ],
+        [
+          41.4454,
+          -97.6985
+        ],
+        [
+          41.3872,
+          -97.8783
+        ],
+        [
+          41.3227,
+          -98.0005
+        ],
+        [
+          41.2776,
+          -98.1663
+        ],
+        [
+          41.1892,
+          -98.2683
+        ],
+        [
+          41.0899,
+          -98.226
+        ],
+        [
+          40.9758,
+          -98.2049
+        ],
+        [
+          40.8991,
+          -98.3392
+        ],
+        [
+          40.8315,
+          -98.5019
+        ],
+        [
+          40.7774,
+          -98.641
+        ],
+        [
+          40.7314,
+          -98.7868
+        ],
+        [
+          40.6984,
+          -99.0
+        ]
+      ]
+    },
+    {
+      "to": "south-pass",
+      "tier": "reconstructed",
+      "why": "Up the north side of the Platte to Fort Laramie, then on the Oregon Trail up the Sweetwater to South Pass.",
+      "via": [
+        [
+          40.6903,
+          -99.2397
+        ],
+        [
+          40.7112,
+          -99.4281
+        ],
+        [
+          40.7229,
+          -99.66
+        ],
+        [
+          40.7676,
+          -99.817
+        ],
+        [
+          40.856,
+          -99.982
+        ],
+        [
+          40.9173,
+          -100.1491
+        ],
+        [
+          40.9871,
+          -100.2981
+        ],
+        [
+          41.0841,
+          -100.4416
+        ],
+        [
+          41.112,
+          -100.6381
+        ],
+        [
+          41.2041,
+          -100.8257
+        ],
+        [
+          41.2152,
+          -101.0054
+        ],
+        [
+          41.1948,
+          -101.1641
+        ],
+        [
+          41.184,
+          -101.3472
+        ],
+        [
+          41.207,
+          -101.5198
+        ],
+        [
+          41.2288,
+          -101.6967
+        ],
+        [
+          41.267,
+          -101.8868
+        ],
+        [
+          41.3024,
+          -102.0589
+        ],
+        [
+          41.3538,
+          -102.205
+        ],
+        [
+          41.3978,
+          -102.3587
+        ],
+        [
+          41.4596,
+          -102.5049
+        ],
+        [
+          41.5179,
+          -102.6617
+        ],
+        [
+          41.5842,
+          -102.8319
+        ],
+        [
+          41.6475,
+          -103.0
+        ],
+        [
+          41.6926,
+          -103.173
+        ],
+        [
+          41.7543,
+          -103.3544
+        ],
+        [
+          41.8228,
+          -103.5566
+        ],
+        [
+          41.9036,
+          -103.7253
+        ],
+        [
+          41.9471,
+          -103.8968
+        ],
+        [
+          41.9957,
+          -104.0722
+        ],
+        [
+          42.0822,
+          -104.2382
+        ],
+        [
+          42.1409,
+          -104.382
+        ],
+        [
+          42.2033,
+          -104.558
+        ],
+        [
+          42.2471,
+          -104.7169
+        ],
+        [
+          42.31,
+          -104.8827
+        ],
+        [
+          42.4119,
+          -104.9772
+        ],
+        [
+          42.4979,
+          -105.1202
+        ],
+        [
+          42.5547,
+          -105.3079
+        ],
+        [
+          42.66,
+          -105.425
+        ],
+        [
+          42.7435,
+          -105.583
+        ],
+        [
+          42.8053,
+          -105.7129
+        ],
+        [
+          42.8645,
+          -105.8876
+        ],
+        [
+          42.8662,
+          -106.0662
+        ],
+        [
+          42.8575,
+          -106.2516
+        ],
+        [
+          42.8458,
+          -106.4025
+        ],
+        [
+          42.8336,
+          -106.5649
+        ],
+        [
+          42.7297,
+          -106.6638
+        ],
+        [
+          42.6638,
+          -106.8073
+        ],
+        [
+          42.6018,
+          -106.9753
+        ],
+        [
+          42.4957,
+          -107.123
+        ],
+        [
+          42.4389,
+          -107.2773
+        ],
+        [
+          42.4723,
+          -107.4667
+        ],
+        [
+          42.4871,
+          -107.63
+        ],
+        [
+          42.5236,
+          -107.8655
+        ],
+        [
+          42.5209,
+          -108.0608
+        ],
+        [
+          42.516,
+          -108.2501
+        ],
+        [
+          42.4718,
+          -108.4062
+        ],
+        [
+          42.4402,
+          -108.5938
+        ],
+        [
+          42.3459,
+          -108.7728
+        ]
+      ]
+    },
+    {
+      "to": "soda-springs",
+      "tier": "reconstructed",
+      "why": "On the Oregon Trail by the Big Sandy and the Bear River to Soda Springs.",
+      "via": [
+        [
+          42.2797,
+          -109.0761
+        ],
+        [
+          42.258,
+          -109.2282
+        ],
+        [
+          42.1534,
+          -109.405
+        ],
+        [
+          42.0504,
+          -109.5556
+        ],
+        [
+          41.9549,
+          -109.6937
+        ],
+        [
+          41.8723,
+          -109.8114
+        ],
+        [
+          41.732,
+          -109.8128
+        ],
+        [
+          41.6378,
+          -109.8955
+        ],
+        [
+          41.5605,
+          -110.0461
+        ],
+        [
+          41.4669,
+          -110.1687
+        ],
+        [
+          41.3652,
+          -110.2583
+        ],
+        [
+          41.3361,
+          -110.398
+        ],
+        [
+          41.45,
+          -110.4592
+        ],
+        [
+          41.5646,
+          -110.5151
+        ],
+        [
+          41.6007,
+          -110.6615
+        ],
+        [
+          41.6638,
+          -110.7733
+        ],
+        [
+          41.7235,
+          -110.8894
+        ],
+        [
+          41.7592,
+          -111.0102
+        ],
+        [
+          41.9106,
+          -110.9542
+        ],
+        [
+          42.0564,
+          -110.9307
+        ],
+        [
+          42.1901,
+          -111.0184
+        ],
+        [
+          42.2197,
+          -111.1731
+        ],
+        [
+          42.2987,
+          -111.293
+        ],
+        [
+          42.4325,
+          -111.3407
+        ],
+        [
+          42.5553,
+          -111.4392
+        ]
+      ]
+    },
+    {
+      "to": "snake",
+      "tier": "reconstructed",
+      "why": "Down the Snake on the Oregon Trail's south side to the crossing.",
+      "via": [
+        [
+          42.696,
+          -111.7539
+        ],
+        [
+          42.828,
+          -111.8702
+        ],
+        [
+          42.9243,
+          -111.9833
+        ],
+        [
+          42.9883,
+          -112.1337
+        ],
+        [
+          43.0293,
+          -112.2847
+        ],
+        [
+          43.0376,
+          -112.4498
+        ],
+        [
+          43.0179,
+          -112.6247
+        ],
+        [
+          42.8784,
+          -112.7379
+        ],
+        [
+          42.7624,
+          -112.8759
+        ],
+        [
+          42.6541,
+          -113.0074
+        ],
+        [
+          42.5833,
+          -113.1883
+        ],
+        [
+          42.5423,
+          -113.3981
+        ],
+        [
+          42.5288,
+          -113.631
+        ],
+        [
+          42.5078,
+          -113.8163
+        ],
+        [
+          42.5284,
+          -113.976
+        ],
+        [
+          42.4864,
+          -114.1479
+        ],
+        [
+          42.4603,
+          -114.3173
+        ],
+        [
+          42.5292,
+          -114.4585
+        ],
+        [
+          42.6082,
+          -114.5745
+        ],
+        [
+          42.6445,
+          -114.7055
+        ],
+        [
+          42.6944,
+          -114.8469
+        ],
+        [
+          42.768,
+          -114.9542
+        ],
+        [
+          42.8698,
+          -115.0833
+        ]
+      ]
+    },
+    {
+      "to": "the-dalles",
+      "tier": "reconstructed",
+      "why": "Over the Blue Mountains and down to the Columbia on the Oregon Trail.",
+      "via": [
+        [
+          43.0357,
+          -115.3979
+        ],
+        [
+          43.1407,
+          -115.4969
+        ],
+        [
+          43.2337,
+          -115.6363
+        ],
+        [
+          43.3394,
+          -115.764
+        ],
+        [
+          43.4191,
+          -115.9085
+        ],
+        [
+          43.5054,
+          -116.0662
+        ],
+        [
+          43.65,
+          -116.2812
+        ],
+        [
+          43.6671,
+          -116.4893
+        ],
+        [
+          43.6813,
+          -116.6716
+        ],
+        [
+          43.7406,
+          -116.8584
+        ],
+        [
+          43.8127,
+          -117.0123
+        ],
+        [
+          43.8818,
+          -117.1537
+        ],
+        [
+          43.9991,
+          -117.2376
+        ],
+        [
+          44.1273,
+          -117.2449
+        ],
+        [
+          44.2477,
+          -117.2305
+        ],
+        [
+          44.3626,
+          -117.2764
+        ],
+        [
+          44.477,
+          -117.3415
+        ],
+        [
+          44.557,
+          -117.4243
+        ],
+        [
+          44.6535,
+          -117.5752
+        ],
+        [
+          44.7929,
+          -117.6952
+        ],
+        [
+          44.8912,
+          -117.8173
+        ],
+        [
+          45.017,
+          -117.9049
+        ],
+        [
+          45.1389,
+          -117.9662
+        ],
+        [
+          45.2625,
+          -118.0105
+        ],
+        [
+          45.3313,
+          -118.208
+        ],
+        [
+          45.4155,
+          -118.3328
+        ],
+        [
+          45.5151,
+          -118.4342
+        ],
+        [
+          45.6027,
+          -118.5162
+        ],
+        [
+          45.6627,
+          -118.7158
+        ],
+        [
+          45.6884,
+          -118.9009
+        ],
+        [
+          45.6964,
+          -119.0956
+        ],
+        [
+          45.7254,
+          -119.2559
+        ],
+        [
+          45.6834,
+          -119.4426
+        ],
+        [
+          45.6616,
+          -119.6392
+        ],
+        [
+          45.634,
+          -119.8465
+        ],
+        [
+          45.615,
+          -120.0307
+        ],
+        [
+          45.608,
+          -120.1972
+        ],
+        [
+          45.5996,
+          -120.4044
+        ],
+        [
+          45.6198,
+          -120.5499
+        ],
+        [
+          45.6189,
+          -120.7254
+        ],
+        [
+          45.6519,
+          -120.873
+        ],
+        [
+          45.6048,
+          -121.0267
+        ]
+      ]
+    },
+    {
+      "to": "portland",
+      "tier": "approximate",
+      "why": "Down the Columbia: the family by boat, the oxen by land.",
+      "via": [
+        [
+          45.69,
+          -121.8
+        ],
+        [
+          45.61,
+          -122.2
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Iowa and the Platte",
+      "from": "eddyville",
+      "to": "platte"
+    },
+    {
+      "name": "Up the Platte to South Pass",
+      "from": "platte",
+      "to": "south-pass"
+    },
+    {
+      "name": "South Pass to the Columbia",
+      "from": "south-pass",
+      "to": "portland"
+    }
+  ],
+  "walk_today": {
+    "name": "Oregon Trail Pathway, Scotts Bluff National Monument",
+    "note": "From the visitor center, a short paved path west along the old trail toward Mitchell Pass, past a replica wagon train and the ruts. The trail Meeker's train followed up the north side of the Platte rejoined the emigrant road near here, below Fort Laramie.",
+    "differs": "Meeker's train went up the north bank of the Platte, across the river from Scotts Bluff; the path is on the south side, on the main Oregon Trail.",
+    "points": [
+      {
+        "name": "Scotts Bluff visitor center",
+        "lat": 41.8287,
+        "lon": -103.7072
+      },
+      {
+        "name": "Toward Mitchell Pass",
+        "lat": 41.831,
+        "lon": -103.715
+      }
+    ]
+  },
+  "pro": true
+}

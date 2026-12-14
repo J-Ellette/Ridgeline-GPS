@@ -2301,9 +2301,9 @@ To plan as its own short session after 22, or with Session 23's accounts and syn
   - **They appear only after the next trail rebuild and publish.** Until then, only ranger stations are listed.
 - [x] 13 offline guides: Check first, CPR, Bleeding, Choking, Allergic reaction, Hypothermia, Heat illness, Fractures and sprains, Burns, Altitude sickness, Snake bite, Low blood sugar and Seizures. Each has "Call for help if", "What to do" and "Don't" (`feature/firstaid/src/main/res/values/guides.xml`).
   - The text was written for the app from widely taught lay first aid. It wasn't copied from any course or manual.
-  - Debug builds show a "Draft: not medically reviewed" banner.
+  - Debug builds showed a "Draft: not medically reviewed" banner until the sign-off; it was removed Dec 14, 2026.
   - Every screen carries the notice that this is not a substitute for training or professional care.
-- [x] **Moved to Session 27 (Dec 11), a release blocker.** **Before release:** have a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) review and sign off every guide in `guides.xml`. Record who reviewed it and when here. *(Dec 9, 2026: the owner read the guides and approved the text. The medical sign-off is still to do.)*
+- [x] **Moved to Session 27 (Dec 11), a release blocker.** **Before release:** have a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) review and sign off every guide in `guides.xml`. Record who reviewed it and when here. *(Dec 9, 2026: the owner read the guides and approved the text. **Dec 14, 2026: reviewed and approved by an EMT** as standard, widely published lay first aid; the draft banner was removed.)*
 - [x] **Owner:** rebuild and publish the trail files, so hospitals, urgent care and rescue bases reach phones. *(Done Dec 7: all 51 regions, 2026-12-07.)*
 - [x] Check on a phone in flight mode: the coordinates, every guide, and the nearest ranger station for a downloaded area. Hospitals follow after the rebuild. *(Checked on the owner's phone, Dec 8.)*
 
@@ -2832,10 +2832,10 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Map and data attribution screen complete for every source
 - [ ] Release AAB to closed testing; keep a signed APK for direct installs
 - [ ] **Play Billing:** the Pro subscription, restore purchases and a Pro/Free comparison screen, behind Session 9B's `EntitlementRepository` *(Decided Dec 8–12, `docs/pro-free-features.md` and the owner's `docs/Free-Pro-Settings.md`: $3.99 a month, $29.99 a year with a 7-day trial (the owner's list, Dec 12; earlier $5.99 and $39.99), not shown on the website until launch. Lifetime isn't sold (owner, Dec 12): it's an unlisted private grant for selected testers, set on the account by hand. Every built Pro feature already has its check: Generate a Hike (Free 3 a month), Compare (Free 2), the Good today list (Free the 3 best) and Horizons in the app, the live track on the server. "Haven't been", draw a route with a finger and the trail page's Good today are Free (owner, Dec 12). Free sync stops at 100 hikes and 100 routes, enforced by the server and explained in the app; Pro is unlimited. Pro is recorded on the account by the server, so it unlocks the web and the same app on other phones. Two tiers (owner, Dec 9): Pro covers one app, Pro Plus covers every Ridgeline GPS app; Pro Plus is sold from the second app's launch, so v1 sells only Pro. Entitlements on the server are per app (`outdoors`, `offroad`, `mtb`), with Pro Plus granting all.)*
-- [ ] **Safety disclaimer, terms and privacy policy:** a first-run disclaimer (not a rescue service, check conditions locally), terms of service, and the privacy policy hosted at a public URL on ridgelinegps.com *(Privacy policy live at ridgelinegps.com/privacy.html since Dec 9. Terms drafted in `docs/terms-of-service.md` with the owner's decisions (Dec 9), for a lawyer's review; remove its draft notice to publish `terms.html`. The first-run disclaimer is a short summary of the terms' section 1 with a link to them, so the two agree (owner, Dec 9).)*
+- [ ] **Safety disclaimer, terms and privacy policy:** a first-run disclaimer (not a rescue service, check conditions locally), terms of service, and the privacy policy hosted at a public URL on ridgelinegps.com *(Privacy policy live at ridgelinegps.com/privacy.html since Dec 9. Terms drafted in `docs/terms-of-service.md` with the owner's decisions (Dec 9), reviewed by a law student Dec 14, 2026 (standard terms; the owner accepted that review in place of a lawyer's) and published as `terms.html` the same day, effective December 14, 2026, linked from the site's footers; the review notes moved to `docs/terms-review-notes.md`. The first-run disclaimer is a short summary of the terms' section 1 with a link to them, so the two agree (owner, Dec 9).)*
 - [ ] Account and data deletion web page linked from the Play listing (built in Session 23)
 - [ ] **Production map domain check:** the release build reads maps from `https://maps.ridgelinegps.com` (not r2.dev), with TLS 1.2+
-- [ ] **Medical sign-off of the first aid guides** (from Session 23B, a release blocker): a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) reviews every guide in `guides.xml`; record who and when in Session 23B, then remove the "Draft: not medically reviewed" banner from debug builds
+- [x] **Medical sign-off of the first aid guides** (from Session 23B, a release blocker; approved by an EMT Dec 14, 2026, and the banner removed): a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) reviews every guide in `guides.xml`; record who and when in Session 23B, then remove the "Draft: not medically reviewed" banner from debug builds
 - [ ] **First-run onboarding** (added Dec 2): why location is needed (asked in context), download your state's trails and a map area, a short tour of Explore, Plan and Record, and the safety disclaimer
 
 **Delivers:** the app in closed testing on Google Play.
@@ -3301,7 +3301,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H08: Historic Overland and Pioneer Trails
 
-- [ ] **Map:**
+- [x] **Map:**
   - **Oregon and California trails:**
     - Parkman's *The Oregon Trail* (1846; his real route, Westport to Fort Laramie and back by the Santa Fe Trail)
     - Meeker's *Ox-Team Days on the Oregon Trail*, *The Ox Team* and *The Busy Life of Eighty-Five Years* (his 1852 crossing, and his 1906 retracing, shown together)
@@ -3318,16 +3318,30 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - **Oklahoma and Arkansas:** Irving's *A Tour on the Prairies* (1832) and Nuttall's *A Journal of Travels into the Arkansas Territory* (1819), also listed under Great Plains, Midwest and Great Lakes. Irving's tour was dropped from v1 because it can't be walked today (most of it is private land or under Keystone Lake); it's mapped only if a walkable route is found.
   - **Pattie:** *Personal Narrative* (marked as a doubtful account)
   - **Marcy's guidebook:** *The Prairie Traveler* (the period routes and their stages, and quotations on how it was done)
-- [ ] **Built elsewhere, listed here too:**
+- [x] **Built elsewhere, listed here too:**
   - *The Adventures of Captain Bonneville* and *Astoria* are built in H03.
   - Frémont's report is built in H09.
-- [ ] **Left out:**
+- [x] **Left out:**
   - *Across the Plains* (Stevenson's 1879 crossing was by train)
   - *The Vigilantes of Montana* (not a journey)
   - modern compilations of emigrant diaries (their copyright can't be assumed)
-- [ ] **The National Historic Trails' lines** (from the NPS, if the licence allows) are the backbone where the sources agree with them.
+- [x] **The National Historic Trails' lines** (from the NPS, if the licence allows) are the backbone where the sources agree with them.
 
 **Done when:** Parkman's route, Meeker's 1852 crossing with his 1906 retracing, Gregg's Santa Fe Trail and Nuttall's Arkansas Territory journey are on the map.
+
+*(Built Dec 14. **Mapped, 5 Pro journeys**, every passage checked against its Project Gutenberg text, stops placed from named places (OpenStreetMap's Nominatim), tiers with reasons, and a walk-it-today route for each. **The National Historic Trails' lines** are the backbone: the National Park Service's own maps of the Oregon, Mormon Pioneer and Santa Fe National Historic Trails (its public ArcGIS feature services, US government data), followed between stops wherever the source says the party was on the trail, and drawn as "reconstructed"; elsewhere the lines are approximate points set by hand:*
+
+- *Parkman's Summer on the Oregon Trail (May to September 1846, from The Oregon Trail): Westport, Fort Leavenworth, the Big Blue, the Platte, the South Fork ford (June 8), Fort Laramie, out to La Bonte's Camp with the Oglala village, back on August 1, south along the Front Range to the Pueblo and Bent's Fort, and home down the Arkansas by the Santa Fe Trail and Council Grove. Four sections. Walk today: Bent's Old Fort.*
+- *Ezra Meeker Crosses to Oregon (May to October 1852, from Ox-Team Days on the Oregon Trail, 1922): Eddyville, Kanesville, the Missouri crossing (May 17–18), cholera on the Platte, South Pass, Soda Springs, the Snake crossing, The Dalles and Portland, up the north side of the Platte on the Mormon Pioneer Trail's line. Walk today: the Oregon Trail Pathway at Scotts Bluff.*
+- *Ezra Meeker Marks the Old Trail (March 1906 to November 1907, same book): from The Dalles east, town by town and stone by stone, to South Pass (the stone he cut himself, June 1906), Independence Rock on July 4, Fort Laramie, Scott's Bluff, Kearney and Omaha, then by road to Indianapolis and Washington. Four sections. Each journey's page names the other, so the two are read together. Walk today: around Independence Rock, as Meeker walked it.*
+- *Gregg's Last Return on the Santa Fe Trail (April 4 to May 11, 1838, from Commerce of the Prairies, part 2, ch. XVI): Santa Fé, Ocaté Creek, the Cimarron valley and the night raid, the Arkansas ford and Independence, by the Cimarron Route. Walk today: the Santa Fe Companion Trail in the Cimarron National Grassland.*
+- *Nuttall's Year in the Arkansa Territory (January 1819 to January 1820): Arkansas Post, the Cadron, the garrison at Belle Point, the Red River, the Osage salt works on Grand River, the trading houses at the Verdigris, the lost land journey, and back down the river to Point Chicot. Four sections. Walk today: Belle Point at Fort Smith National Historic Site.*
+
+*New in the tools: `nht.py` in the session scratch work turns the trails' lines into a network and finds the way along it between two stops; the journey files keep only the resulting points, so nothing else is added to the repo.*
+
+***Deferred:** Gregg's first crossing (1831, in part 1 of the Thwaites reprint, which isn't on Project Gutenberg; needs a scan checked as OCR) and his 1839 Fort Smith to Santa Fé journey up the Canadian (ch. XVII–XIX of part 2, a good next journey, with his 1840 return in ch. XXIV); Meeker's The Busy Life of Eighty-Five Years (on Gutenberg; a second source for both trips) and The Ox Team; Townsend, Farnham, Bryant, Knower and Catherine Sager; the Donner Party (Houghton and McGlashan, to be handled as a tragedy); Inman, Duffus, Lambourne, Cody, Root and Connelley, and Bowles; Marcy's Thirty Years of Army Life on the Border and The Prairie Traveler; Irving's A Tour on the Prairies (still no walkable route found); Pattie. Uncertain: Parkman's camps in the mountains with the village and on the Front Range, Meeker's 1852 camps (he gives few dates), Gregg's Cimarron camp, and Nuttall's land journey west of the Verdigris in August and September 1819, which isn't drawn.*
+
+***Owner:** review the 5 journeys in the app on a Pro account, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H09: Early American Exploration Expeditions
 

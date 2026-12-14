@@ -1,0 +1,366 @@
+{
+  "id": "nuttall-arkansa-1819",
+  "title": "Nuttall's Year in the Arkansa Territory",
+  "source": "nuttall-arkansa",
+  "travelled": "January 1819 to January 1820",
+  "year": 1819,
+  "method": "by flatboat, skiff and canoe, and on horseback",
+  "categories": [
+    "OVERLAND",
+    "PLAINS"
+  ],
+  "summary": "The English-born botanist Thomas Nuttall spent a year collecting plants up the Arkansas River, from Arkansas Post to the new garrison at Belle Point (Fort Smith), south over the Kiamichi Mountains to the Red River, and on up to the trading houses at the mouth of the Verdigris, the Osage salt works on Grand River and the prairies beyond, where fever nearly killed him. He came back down the river at the end of 1819.",
+  "context": "Arkansas Territory had just been created when Nuttall arrived, and the lands he crossed were the homes of the Quapaw, Cherokee, Osage and Caddo peoples, several of them already being pushed off them by treaties. Many of the plants he named were new to science. The river line is drawn by hand along the Arkansas, not traced from a map.",
+  "stops": [
+    {
+      "id": "arkansas-post",
+      "name": "Arkansas Post",
+      "date": "January 22, 1819",
+      "lat": 34.0186,
+      "lon": -91.3491,
+      "placed": "Arkansas Post National Memorial",
+      "chapter": "VI",
+      "passage": "The path, which I this morning pursued to the Post, now town of Arkansas, passed through remarkably contrasted situations and soil."
+    },
+    {
+      "id": "cadron",
+      "name": "The Cadron settlement",
+      "date": "March 27, 1819",
+      "lat": 35.1073,
+      "lon": -92.5429,
+      "placed": "Cadron Settlement Park, near Conway",
+      "chapter": "VII",
+      "passage": "On the 27th we arrived at the Cadron settlement"
+    },
+    {
+      "id": "belle-point",
+      "name": "The garrison at Belle Point",
+      "date": "April 24, 1819",
+      "lat": 35.3898,
+      "lon": -94.4325,
+      "placed": "Belle Point, Fort Smith National Historic Site",
+      "chapter": "VIII",
+      "passage": "This morning we passed the hills of Lee's creek, which for a short distance border the Arkansa; and about noon arrived at the garrison"
+    },
+    {
+      "id": "red-river",
+      "name": "The Red River",
+      "date": "May 24, 1819",
+      "lat": 33.86,
+      "lon": -95.46,
+      "placed": "Approximate: the Horse Prairie on the Red River, 15 miles above the mouth of the Kiamichi",
+      "chapter": "IX",
+      "passage": "To-day we continued to the Horse-prairie, 15 miles above the mouth of the Kiamesha."
+    },
+    {
+      "id": "up-the-arkansa",
+      "name": "Up the Arkansa",
+      "date": "July 6, 1819",
+      "lat": 35.3898,
+      "lon": -94.4325,
+      "placed": "Belle Point, Fort Smith",
+      "chapter": "X",
+      "passage": "Having obtained accommodation in the boat of Mr. Bougie,"
+    },
+    {
+      "id": "salt-works",
+      "name": "The Osage salt works",
+      "date": "July 19, 1819",
+      "lat": 36.2929,
+      "lon": -95.1533,
+      "placed": "Approximate: the salt springs on Grand River, at today's Salina",
+      "chapter": "XII",
+      "passage": "This morning, I walked with Mr. Slover to see the salt"
+    },
+    {
+      "id": "trading-houses",
+      "name": "The trading houses",
+      "date": "July 21, 1819",
+      "lat": 35.8,
+      "lon": -95.3,
+      "placed": "Approximate: the trading houses at the mouth of the Verdigris, near today's Okay",
+      "chapter": "XII",
+      "passage": "The next day, after spending considerable time in botanizing, I arrived at the trading houses."
+    },
+    {
+      "id": "land-journey",
+      "name": "A land journey up the Arkansa",
+      "date": "August 11, 1819",
+      "placed": "Not placed: setting out west from the Verdigris",
+      "chapter": "XIV",
+      "passage": "To-day I left the trading establishment of the Verdigris to proceed on a land journey up the Arkansa"
+    },
+    {
+      "id": "scrub-oaks",
+      "name": "Lost in the oaks",
+      "date": "September 1, 1819",
+      "placed": "Not placed: the Cross Timbers, looking for the Salt river",
+      "chapter": "XIV",
+      "passage": "We saw nothing far and wide but an endless scrubby forest of dwarfish oaks, chiefly the post, black, and red species."
+    },
+    {
+      "id": "garrison",
+      "name": "Sick at the garrison",
+      "date": "October 16, 1819",
+      "lat": 35.3898,
+      "lon": -94.4325,
+      "placed": "Belle Point, Fort Smith",
+      "chapter": "XV",
+      "passage": "In consequence of sickness, and an extreme debility, which deprived me of the pleasure of my usual excursions, I remained at the garrison until the 16th of October."
+    },
+    {
+      "id": "cadron-again",
+      "name": "The Cadron again",
+      "date": "December 18, 1819",
+      "lat": 35.1073,
+      "lon": -92.5429,
+      "placed": "Cadron Settlement Park, near Conway",
+      "chapter": "XVI",
+      "passage": "On the evening of the 18th of December, I again arrived at the Cadron"
+    },
+    {
+      "id": "point-chicot",
+      "name": "Leaving the territory",
+      "date": "January 24, 1820",
+      "lat": 33.3,
+      "lon": -91.17,
+      "placed": "Approximate: Point Chicot on the Mississippi, by Lake Chicot",
+      "chapter": "XVI",
+      "passage": "On the 24th, we arrived at Point Chicot"
+    }
+  ],
+  "segments": [
+    {
+      "to": "cadron",
+      "tier": "approximate",
+      "why": "Up the Arkansas by the Pine Bluffs and the Little Rock.",
+      "via": [
+        [
+          34.23,
+          -92.0
+        ],
+        [
+          34.6,
+          -92.15
+        ],
+        [
+          34.75,
+          -92.27
+        ],
+        [
+          34.9,
+          -92.4
+        ]
+      ]
+    },
+    {
+      "to": "belle-point",
+      "tier": "approximate",
+      "why": "Up the Arkansas past the Cherokee settlements at Dardanelle.",
+      "via": [
+        [
+          35.15,
+          -92.74
+        ],
+        [
+          35.23,
+          -93.16
+        ],
+        [
+          35.35,
+          -93.5
+        ],
+        [
+          35.48,
+          -93.83
+        ],
+        [
+          35.42,
+          -94.2
+        ]
+      ]
+    },
+    {
+      "to": "red-river",
+      "tier": "approximate",
+      "why": "South with Major Bradford up the Poteau, over the mountains and down the Kiamichi to the Red River.",
+      "via": [
+        [
+          35.05,
+          -94.62
+        ],
+        [
+          34.61,
+          -95.0
+        ],
+        [
+          34.2,
+          -95.3
+        ]
+      ]
+    },
+    {
+      "to": "up-the-arkansa",
+      "tier": "approximate",
+      "why": "Back to the garrison by the way they had come.",
+      "via": [
+        [
+          34.2,
+          -95.3
+        ],
+        [
+          34.61,
+          -95.0
+        ],
+        [
+          35.05,
+          -94.62
+        ]
+      ]
+    },
+    {
+      "to": "salt-works",
+      "tier": "approximate",
+      "why": "Up the Arkansas by boat to the Verdigris, then by canoe up Grand River.",
+      "via": [
+        [
+          35.45,
+          -94.75
+        ],
+        [
+          35.5,
+          -95.05
+        ],
+        [
+          35.78,
+          -95.27
+        ],
+        [
+          36.0,
+          -95.22
+        ]
+      ]
+    },
+    {
+      "to": "trading-houses",
+      "tier": "approximate",
+      "why": "Back across the prairie by compass to the Verdigris.",
+      "via": [
+        [
+          36.05,
+          -95.3
+        ]
+      ]
+    },
+    {
+      "to": "garrison",
+      "tier": "approximate",
+      "why": "West on the land journey and back, then down the river to the garrison; the land journey's camps can't be placed, so only the river is drawn.",
+      "via": [
+        [
+          35.5,
+          -95.05
+        ],
+        [
+          35.45,
+          -94.75
+        ]
+      ]
+    },
+    {
+      "to": "cadron-again",
+      "tier": "approximate",
+      "why": "Down the Arkansas.",
+      "via": [
+        [
+          35.42,
+          -94.2
+        ],
+        [
+          35.48,
+          -93.83
+        ],
+        [
+          35.23,
+          -93.16
+        ],
+        [
+          35.15,
+          -92.74
+        ]
+      ]
+    },
+    {
+      "to": "point-chicot",
+      "tier": "approximate",
+      "why": "Down the Arkansas past the Post, and down the Mississippi.",
+      "via": [
+        [
+          34.9,
+          -92.4
+        ],
+        [
+          34.75,
+          -92.27
+        ],
+        [
+          34.23,
+          -92.0
+        ],
+        [
+          34.0186,
+          -91.3491
+        ],
+        [
+          33.78,
+          -91.07
+        ],
+        [
+          33.5,
+          -91.12
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Up the Arkansas to Belle Point",
+      "from": "arkansas-post",
+      "to": "belle-point"
+    },
+    {
+      "name": "To the Red River and back",
+      "from": "belle-point",
+      "to": "up-the-arkansa"
+    },
+    {
+      "name": "The Verdigris and Grand River",
+      "from": "up-the-arkansa",
+      "to": "garrison"
+    },
+    {
+      "name": "Down the river",
+      "from": "garrison",
+      "to": "point-chicot"
+    }
+  ],
+  "walk_today": {
+    "name": "Belle Point, Fort Smith National Historic Site",
+    "note": "From the visitor center, a short walk to Belle Point, where the Poteau meets the Arkansas and the first fort stood when Nuttall arrived in 1819; the stone outline of that fort is marked on the ground.",
+    "differs": "The garrison Nuttall stayed at is gone; its foundations are traced at the site, beside the later fort.",
+    "points": [
+      {
+        "name": "Visitor center",
+        "lat": 35.387,
+        "lon": -94.4296
+      },
+      {
+        "name": "Belle Point",
+        "lat": 35.3898,
+        "lon": -94.4325,
+        "stop": "belle-point"
+      }
+    ]
+  },
+  "pro": true
+}

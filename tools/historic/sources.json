@@ -328,5 +328,45 @@
     "url": "https://www.gutenberg.org/ebooks/26059",
     "text_url": "https://www.gutenberg.org/cache/epub/26059/pg26059.txt",
     "ocr": false
+  },
+  "parkman-oregon-trail": {
+    "book": "The Oregon Trail",
+    "author": "Francis Parkman",
+    "published": 1849,
+    "edition": "Gutenberg's text of a later edition, under the 1872 title The Oregon Trail; first published 1849 as The California and Oregon Trail",
+    "public_domain": "First published in the US in 1849; the edition used is also before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/1015",
+    "text_url": "https://www.gutenberg.org/cache/epub/1015/pg1015.txt",
+    "ocr": false
+  },
+  "meeker-ox-team-days": {
+    "book": "Ox-Team Days on the Oregon Trail",
+    "author": "Ezra Meeker",
+    "published": 1922,
+    "edition": "World Book Company, Yonkers-on-Hudson, New York, 1922 (with Howard R. Driggs)",
+    "public_domain": "Published in the US in 1922, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/29543",
+    "text_url": "https://www.gutenberg.org/cache/epub/29543/pg29543.txt",
+    "ocr": false
+  },
+  "gregg-commerce-prairies-2": {
+    "book": "Commerce of the Prairies, part 2",
+    "author": "Josiah Gregg",
+    "published": 1844,
+    "edition": "Early Western Travels, vol. 20, ed. Reuben Gold Thwaites, Arthur H. Clark Company, Cleveland, 1905 (reprinting the second edition, New York, 1845)",
+    "public_domain": "Published in the US in 1844, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/44205",
+    "text_url": "https://www.gutenberg.org/cache/epub/44205/pg44205.txt",
+    "ocr": false
+  },
+  "nuttall-arkansa": {
+    "book": "A Journal of Travels into the Arkansa Territory",
+    "author": "Thomas Nuttall",
+    "published": 1821,
+    "edition": "Early Western Travels, vol. 13, ed. Reuben Gold Thwaites, Arthur H. Clark Company, Cleveland, 1905 (reprinting the first edition, Philadelphia, 1821)",
+    "public_domain": "Published in the US in 1821, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/77978",
+    "text_url": "https://www.gutenberg.org/cache/epub/77978/pg77978.txt",
+    "ocr": false
   }
 }

@@ -20,7 +20,6 @@ import android.location.LocationManager
 import android.net.Uri
 import android.os.Looper
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -109,7 +108,6 @@ fun FirstAidScreen(onBack: () -> Unit, viewModel: FirstAidViewModel = hiltViewMo
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            if (BuildConfig.DEBUG) DraftBanner()
             CallButton(viewModel.emergencyNumber)
             if (guide != null) {
                 GuideDetail(guide)
@@ -126,16 +124,6 @@ fun FirstAidScreen(onBack: () -> Unit, viewModel: FirstAidViewModel = hiltViewMo
             )
         }
     }
-}
-
-@Composable
-private fun DraftBanner() {
-    Text(
-        stringResource(R.string.first_aid_draft),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onTertiaryContainer,
-        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.tertiaryContainer).padding(Spacing.s),
-    )
 }
 
 @Composable

@@ -4,7 +4,7 @@ The Ridgeline GPS product site (Session W1): Ridgeline GPS: Outdoors, Pro, the a
 
 - `public/index.html`, `public/site.css`: the home page. Colours and lettering come from the app icons in `Icon/`.
 - `public/privacy.html`: **built, don't edit.** Made from `docs/privacy-policy.md` by `npm run build`; edit the Markdown and rebuild.
-- `public/terms.html`: built the same way from `docs/terms-of-service.md`, but only once its "DRAFT, not in effect" notice is removed after a lawyer's review. Until then the build leaves it out (and deletes an old copy), so a draft can't go live.
+- `public/terms.html`: built the same way from `docs/terms-of-service.md`, but only while it has no "DRAFT, not in effect" notice. Published Dec 14, 2026, after a law student's review the owner accepted. Until then the build leaves it out (and deletes an old copy), so a draft can't go live.
 - `public/_headers`: security headers (no inline scripts or styles allowed) and image caching.
 - `public/img/`: web sizes of the icons and the social preview image, made from `Icon/`.
 - `public/account.html`, `account.css`, `account-js/`: your account (W4). `session.js` signs in with Supabase (an email code, or Google), `data.js` reads what the app synced, `app.js` draws the pages. Only the signed-in member's own rows: row-level security on the server decides. Its timeline follows the app's `HikeTimeline`, so change both together.
@@ -43,5 +43,5 @@ ridgelinegps.com and www.ridgelinegps.com are both Worker custom domains. If www
 ## Before it goes live
 
 - The Pro list follows `docs/pro-free-features.md`; prices aren't shown until launch.
-- The terms of service are a draft for a lawyer's review (`docs/terms-of-service.md`, with the points to settle at its end). Link them from the footer once `terms.html` exists.
+- The terms of service are published (`docs/terms-of-service.md`, effective Dec 14, 2026) and linked from the footers; the points still to settle are in `docs/terms-review-notes.md`.
 - "Coming soon to Google Play" becomes the Play badge and link once the listing is public.

@@ -1,0 +1,765 @@
+{
+  "id": "parkman-oregon-trail-1846",
+  "title": "Parkman's Summer on the Oregon Trail",
+  "source": "parkman-oregon-trail",
+  "travelled": "May to September 1846",
+  "year": 1846,
+  "method": "on horseback, with a cart",
+  "categories": [
+    "OVERLAND"
+  ],
+  "summary": "Francis Parkman, just out of Harvard, rode out from Westport with his cousin Quincy Adams Shaw and the guide Henry Chatillon. They followed the emigrants' trail up the Platte to Fort Laramie, spent weeks with an Oglala Lakota village in the mountains west of the fort though Parkman was badly ill, then rode south along the foot of the Rockies to the Pueblo and Bent's Fort, and came home down the Arkansas by the Santa Fe Trail, passing the army marching west to war with Mexico.",
+  "context": "1846 was the year of the Donner Party, the Mormon exodus and the Mexican War, and Parkman's trail crossed all of them. His book reflects his time's contempt for the Native people he lived among and for the emigrants; the passages here were chosen from his descriptions of the way. The lines along the Oregon and Santa Fe trails follow the National Park Service's maps of the National Historic Trails.",
+  "stops": [
+    {
+      "id": "westport",
+      "name": "Westport",
+      "date": "May 1846",
+      "lat": 39.0537,
+      "lon": -94.5906,
+      "placed": "Westport, today part of Kansas City",
+      "chapter": "I. The Frontier",
+      "passage": "Being at leisure one day, I rode over to Independence."
+    },
+    {
+      "id": "fort-leavenworth",
+      "name": "Fort Leavenworth",
+      "date": "May 1846",
+      "lat": 39.3452,
+      "lon": -94.9217,
+      "placed": "Fort Leavenworth, Kansas",
+      "chapter": "III. Fort Leavenworth",
+      "passage": "On the next morning we rode to Fort Leavenworth."
+    },
+    {
+      "id": "jumping-off",
+      "name": "Jumping off",
+      "date": "May 1846",
+      "placed": "Not placed: the camp near Fort Leavenworth",
+      "chapter": "IV. Jumping Off",
+      "passage": "Thus we bade a long adieu to bed and board, and the principles of Blackstone's Commentaries."
+    },
+    {
+      "id": "big-blue",
+      "name": "The Big Blue",
+      "date": "May 1846",
+      "lat": 39.8417,
+      "lon": -96.6481,
+      "placed": "Approximate: the Big Blue at Marysville, on the St. Joseph road",
+      "chapter": "V. The Big Blue",
+      "passage": "In a day or two more we reached the river called the \"Big Blue.\""
+    },
+    {
+      "id": "junction",
+      "name": "On the Oregon Trail",
+      "date": "May 23, 1846",
+      "placed": "Not placed: where the St. Joseph road met the main trail",
+      "chapter": "VI. The Platte and the Desert",
+      "passage": "On the evening of the 23d of May we encamped near its junction with the old legitimate trail of the Oregon emigrants."
+    },
+    {
+      "id": "platte",
+      "name": "The valley of the Platte",
+      "date": "Late May 1846",
+      "lat": 40.65,
+      "lon": -98.9,
+      "placed": "Approximate: the Platte, near where the trail reached it",
+      "chapter": "VI. The Platte and the Desert",
+      "passage": "At length we gained the summit, and the long expected valley of the Platte lay before us."
+    },
+    {
+      "id": "south-fork",
+      "name": "Fording the South Fork",
+      "date": "June 8, 1846",
+      "lat": 41.09,
+      "lon": -101.9,
+      "placed": "Approximate: the emigrants' ford of the South Platte, near Brule",
+      "chapter": "VIII. Taking French Leave",
+      "passage": "On the 8th of June, at eleven o'clock, we reached the South Fork of the Platte, at the usual fording place."
+    },
+    {
+      "id": "fort-laramie",
+      "name": "Fort Laramie",
+      "date": "June 1846",
+      "lat": 42.2033,
+      "lon": -104.558,
+      "placed": "Fort Laramie National Historic Site",
+      "chapter": "VIII. Taking French Leave",
+      "passage": "Fort Laramie was but seven miles before us."
+    },
+    {
+      "id": "set-out",
+      "name": "To meet the village",
+      "date": "June 20, 1846",
+      "placed": "Not placed: up Laramie Creek from the fort",
+      "chapter": "X. The War Parties",
+      "passage": "So on the 20th of June we set out from Fort Laramie to meet The Whirlwind's village."
+    },
+    {
+      "id": "la-bonte",
+      "name": "La Bonte's Camp",
+      "date": "July 1846",
+      "lat": 42.5767,
+      "lon": -105.4064,
+      "placed": "Approximate: La Bonte Creek, where the trail crossed it",
+      "chapter": "XIII. Hunting Indians",
+      "passage": "At last we had reached La Bonte's Camp, toward which our eyes had turned so long."
+    },
+    {
+      "id": "august-first",
+      "name": "Back toward the fort",
+      "date": "August 1, 1846",
+      "placed": "Not placed: the village's camp in the mountains",
+      "chapter": "XIX. Passage of the Mountains",
+      "passage": "That day was the 1st of August, on which I had promised to meet Shaw at Fort Laramie."
+    },
+    {
+      "id": "south-platte",
+      "name": "The South Fork again",
+      "date": "August 1846",
+      "lat": 40.28,
+      "lon": -104.86,
+      "placed": "Approximate: the South Platte, near today's Platteville",
+      "chapter": "XX. The Lonely Journey",
+      "passage": "We forded the South Fork of the Platte."
+    },
+    {
+      "id": "pueblo",
+      "name": "The Pueblo",
+      "date": "August 1846",
+      "lat": 38.2674,
+      "lon": -104.6112,
+      "placed": "The Pueblo, by today's El Pueblo History Museum",
+      "chapter": "XXI. The Pueblo and Bent's Fort",
+      "passage": "We approached the gate of the Pueblo."
+    },
+    {
+      "id": "bents-fort",
+      "name": "Bent's Fort",
+      "date": "August 1846",
+      "lat": 38.0402,
+      "lon": -103.4296,
+      "placed": "Bent's Old Fort National Historic Site (the fort rebuilt)",
+      "chapter": "XXI. The Pueblo and Bent's Fort",
+      "passage": "Bent's Fort stands on the river, about seventy-five miles below the Pueblo."
+    },
+    {
+      "id": "caravan",
+      "name": "A Santa Fe caravan",
+      "date": "September 14, 1846",
+      "placed": "Not placed: on the Santa Fe Trail along the Arkansas",
+      "chapter": "XXVI. Down the Arkansas",
+      "passage": "At noon, on the 14th of September, a very large Santa Fe caravan came up."
+    },
+    {
+      "id": "council-grove",
+      "name": "Council Grove",
+      "date": "September 1846",
+      "lat": 38.6609,
+      "lon": -96.492,
+      "placed": "Council Grove, Kansas",
+      "chapter": "XXVI. Down the Arkansas",
+      "passage": "In three or four days we saw before us the broad woods and the emerald meadows of Council Grove, a scene of striking luxuriance and beauty."
+    },
+    {
+      "id": "westport-again",
+      "name": "Back in Westport",
+      "date": "Late September 1846",
+      "lat": 39.0537,
+      "lon": -94.5906,
+      "placed": "Westport, today part of Kansas City",
+      "chapter": "XXVII. The Settlements",
+      "passage": "A few moments after we were riding over the miserable log bridge that leads into the center of Westport."
+    }
+  ],
+  "segments": [
+    {
+      "to": "fort-leavenworth",
+      "tier": "approximate",
+      "why": "North from Westport by the Kansas River to the fort."
+    },
+    {
+      "to": "big-blue",
+      "tier": "approximate",
+      "why": "Northwest across Kansas on the St. Joseph road, which the party took rather than the main trail.",
+      "via": [
+        [
+          39.5,
+          -95.6
+        ],
+        [
+          39.7,
+          -96.2
+        ]
+      ]
+    },
+    {
+      "to": "platte",
+      "tier": "reconstructed",
+      "why": "On the Oregon Trail from the Big Blue to the Platte, along the National Park Service's line of the trail.",
+      "via": [
+        [
+          39.8907,
+          -96.8219
+        ],
+        [
+          39.982,
+          -96.895
+        ],
+        [
+          40.0656,
+          -96.9911
+        ],
+        [
+          40.1776,
+          -97.1718
+        ],
+        [
+          40.2257,
+          -97.3185
+        ],
+        [
+          40.2204,
+          -97.4742
+        ],
+        [
+          40.2028,
+          -97.621
+        ],
+        [
+          40.2273,
+          -97.8309
+        ],
+        [
+          40.27,
+          -97.9528
+        ],
+        [
+          40.3432,
+          -98.0731
+        ],
+        [
+          40.3901,
+          -98.2033
+        ],
+        [
+          40.4421,
+          -98.3231
+        ],
+        [
+          40.4963,
+          -98.4415
+        ],
+        [
+          40.5686,
+          -98.5587
+        ],
+        [
+          40.619,
+          -98.6857
+        ],
+        [
+          40.6551,
+          -98.8165
+        ]
+      ]
+    },
+    {
+      "to": "south-fork",
+      "tier": "reconstructed",
+      "why": "Up the Platte on the Oregon Trail to the South Fork ford.",
+      "via": [
+        [
+          40.6424,
+          -99.046
+        ],
+        [
+          40.6568,
+          -99.242
+        ],
+        [
+          40.6578,
+          -99.3984
+        ],
+        [
+          40.6757,
+          -99.615
+        ],
+        [
+          40.7197,
+          -99.7793
+        ],
+        [
+          40.7844,
+          -99.91
+        ],
+        [
+          40.8381,
+          -100.0418
+        ],
+        [
+          40.9095,
+          -100.2222
+        ],
+        [
+          40.9598,
+          -100.3444
+        ],
+        [
+          41.0148,
+          -100.5213
+        ],
+        [
+          41.0763,
+          -100.6609
+        ],
+        [
+          41.097,
+          -100.8492
+        ],
+        [
+          41.1334,
+          -100.9895
+        ],
+        [
+          41.1336,
+          -101.1434
+        ],
+        [
+          41.1096,
+          -101.3049
+        ],
+        [
+          41.104,
+          -101.4715
+        ],
+        [
+          41.1113,
+          -101.7027
+        ]
+      ]
+    },
+    {
+      "to": "fort-laramie",
+      "tier": "reconstructed",
+      "why": "Over to the North Platte and up it to the fort; the party cut across from the trail in places.",
+      "via": [
+        [
+          41.1317,
+          -102.0191
+        ],
+        [
+          41.2439,
+          -102.1024
+        ],
+        [
+          41.3183,
+          -102.1746
+        ],
+        [
+          41.3614,
+          -102.3088
+        ],
+        [
+          41.4232,
+          -102.4605
+        ],
+        [
+          41.4787,
+          -102.6035
+        ],
+        [
+          41.5187,
+          -102.7405
+        ],
+        [
+          41.57,
+          -102.8732
+        ],
+        [
+          41.627,
+          -103.0151
+        ],
+        [
+          41.6771,
+          -103.1815
+        ],
+        [
+          41.7265,
+          -103.3545
+        ],
+        [
+          41.7786,
+          -103.5121
+        ],
+        [
+          41.79,
+          -103.6653
+        ],
+        [
+          41.8039,
+          -103.808
+        ],
+        [
+          41.861,
+          -103.925
+        ],
+        [
+          41.9564,
+          -104.0398
+        ],
+        [
+          42.0395,
+          -104.1736
+        ],
+        [
+          42.0845,
+          -104.3052
+        ],
+        [
+          42.1452,
+          -104.4277
+        ]
+      ]
+    },
+    {
+      "to": "la-bonte",
+      "tier": "approximate",
+      "why": "West from the fort to La Bonte Creek, partly on the emigrant trail and partly off it.",
+      "via": [
+        [
+          42.2471,
+          -104.7169
+        ],
+        [
+          42.31,
+          -104.8827
+        ],
+        [
+          42.4388,
+          -104.9868
+        ],
+        [
+          42.5022,
+          -105.194
+        ]
+      ]
+    },
+    {
+      "to": "south-platte",
+      "tier": "approximate",
+      "why": "Into the mountains with the village and back to the fort by August 1, then south along the foot of the Rockies; the camps between can't be placed.",
+      "via": [
+        [
+          42.2033,
+          -104.558
+        ],
+        [
+          41.7,
+          -104.8
+        ],
+        [
+          41.1,
+          -104.85
+        ],
+        [
+          40.6,
+          -104.85
+        ]
+      ]
+    },
+    {
+      "to": "pueblo",
+      "tier": "approximate",
+      "why": "South along the Front Range, past where Denver and Colorado Springs are now.",
+      "via": [
+        [
+          39.75,
+          -104.95
+        ],
+        [
+          39.2,
+          -104.85
+        ],
+        [
+          38.83,
+          -104.8
+        ]
+      ]
+    },
+    {
+      "to": "bents-fort",
+      "tier": "approximate",
+      "why": "Down the Arkansas to Bent's Fort, three days.",
+      "via": [
+        [
+          38.23,
+          -104.3
+        ],
+        [
+          38.1,
+          -103.9
+        ],
+        [
+          38.06,
+          -103.6
+        ]
+      ]
+    },
+    {
+      "to": "council-grove",
+      "tier": "reconstructed",
+      "why": "Down the Arkansas and across to Council Grove on the Santa Fe Trail, along the National Park Service's line of the trail.",
+      "via": [
+        [
+          38.0889,
+          -103.2116
+        ],
+        [
+          38.0885,
+          -103.0216
+        ],
+        [
+          38.0924,
+          -102.8384
+        ],
+        [
+          38.1117,
+          -102.6153
+        ],
+        [
+          38.1135,
+          -102.4397
+        ],
+        [
+          38.075,
+          -102.2368
+        ],
+        [
+          38.0487,
+          -102.0611
+        ],
+        [
+          38.0104,
+          -101.8846
+        ],
+        [
+          37.955,
+          -101.6915
+        ],
+        [
+          37.9106,
+          -101.472
+        ],
+        [
+          37.9184,
+          -101.3119
+        ],
+        [
+          37.9783,
+          -101.1569
+        ],
+        [
+          37.9879,
+          -100.9894
+        ],
+        [
+          37.9463,
+          -100.8062
+        ],
+        [
+          37.8724,
+          -100.6344
+        ],
+        [
+          37.8445,
+          -100.4433
+        ],
+        [
+          37.7919,
+          -100.2245
+        ],
+        [
+          37.7441,
+          -99.973
+        ],
+        [
+          37.6725,
+          -99.7541
+        ],
+        [
+          37.7021,
+          -99.5958
+        ],
+        [
+          37.8273,
+          -99.49
+        ],
+        [
+          37.94,
+          -99.3784
+        ],
+        [
+          38.0561,
+          -99.2677
+        ],
+        [
+          38.1715,
+          -99.1044
+        ],
+        [
+          38.2613,
+          -98.9391
+        ],
+        [
+          38.354,
+          -98.7745
+        ],
+        [
+          38.3603,
+          -98.557
+        ],
+        [
+          38.3406,
+          -98.3871
+        ],
+        [
+          38.3276,
+          -98.1688
+        ],
+        [
+          38.2961,
+          -98.0028
+        ],
+        [
+          38.2678,
+          -97.8235
+        ],
+        [
+          38.3262,
+          -97.6587
+        ],
+        [
+          38.3521,
+          -97.4644
+        ],
+        [
+          38.4308,
+          -97.3221
+        ],
+        [
+          38.5391,
+          -97.2057
+        ],
+        [
+          38.5479,
+          -97.0334
+        ],
+        [
+          38.6067,
+          -96.8657
+        ],
+        [
+          38.6224,
+          -96.6914
+        ]
+      ]
+    },
+    {
+      "to": "westport-again",
+      "tier": "reconstructed",
+      "why": "On the Santa Fe Trail to Westport.",
+      "via": [
+        [
+          38.6754,
+          -96.3532
+        ],
+        [
+          38.6946,
+          -96.2158
+        ],
+        [
+          38.7294,
+          -96.0796
+        ],
+        [
+          38.752,
+          -95.9174
+        ],
+        [
+          38.7698,
+          -95.7752
+        ],
+        [
+          38.7846,
+          -95.6106
+        ],
+        [
+          38.782,
+          -95.463
+        ],
+        [
+          38.8189,
+          -95.2941
+        ],
+        [
+          38.7726,
+          -95.1511
+        ],
+        [
+          38.7906,
+          -95.0045
+        ],
+        [
+          38.8623,
+          -94.8509
+        ],
+        [
+          38.9532,
+          -94.7236
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Westport to Fort Laramie",
+      "from": "westport",
+      "to": "fort-laramie"
+    },
+    {
+      "name": "Into the mountains",
+      "from": "fort-laramie",
+      "to": "la-bonte"
+    },
+    {
+      "name": "South to Bent's Fort",
+      "from": "la-bonte",
+      "to": "bents-fort"
+    },
+    {
+      "name": "Down the Arkansas",
+      "from": "bents-fort",
+      "to": "westport-again"
+    }
+  ],
+  "walk_today": {
+    "name": "Bent's Old Fort National Historic Site",
+    "note": "A short walk from the parking area to the fort, rebuilt as it stood in the 1840s, by the Arkansas River near La Junta. Parkman's party camped three or four miles away and rode in.",
+    "differs": "The fort is a reconstruction on the original site; the trail he rode in on is now farmland and roads.",
+    "points": [
+      {
+        "name": "Parking area",
+        "lat": 38.0432,
+        "lon": -103.433
+      },
+      {
+        "name": "Bent's Old Fort",
+        "lat": 38.0402,
+        "lon": -103.4296,
+        "stop": "bents-fort"
+      }
+    ]
+  },
+  "pro": true
+}
