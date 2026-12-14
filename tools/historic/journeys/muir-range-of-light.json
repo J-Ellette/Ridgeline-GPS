@@ -1,0 +1,116 @@
+{
+  "id": "muir-range-of-light",
+  "title": "The Range of Light",
+  "source": "muir-yosemite",
+  "travelled": "April 1868",
+  "year": 1868,
+  "method": "foot and ferry",
+  "categories": [
+    "JOHN_MUIR",
+    "CALIFORNIA"
+  ],
+  "summary": "Muir landed in San Francisco, asked the way out of town, and when asked where he wanted to go answered 'To any place that is wild.' He walked through the flowering Santa Clara Valley and over Pacheco Pass, where the whole Central Valley and the Sierra opened below him. It was there he decided the Sierra should be called the Range of Light.",
+  "context": "The Santa Clara Valley and the hills around Pacheco Pass are Ohlone and Yokuts country.",
+  "stops": [
+    {
+      "id": "san-francisco",
+      "name": "San Francisco",
+      "date": "Late March 1868",
+      "lat": 37.7955,
+      "lon": -122.3935,
+      "placed": "Approximate: the waterfront, where the Oakland ferry left",
+      "chapter": "Chapter 1. The Approach to the Valley",
+      "passage": "“To any place that is wild,” I said. This reply startled him. He seemed to fear I might be crazy and therefore the sooner I was out of town the better, so he directed me to the Oakland ferry."
+    },
+    {
+      "id": "santa-clara",
+      "name": "The Santa Clara Valley",
+      "date": "April 1868",
+      "lat": 37.2,
+      "lon": -121.7,
+      "placed": "Approximate: the valley south of San Jose",
+      "chapter": "Chapter 1. The Approach to the Valley",
+      "passage": "So on the first of April, 1868, I set out afoot for Yosemite. It was the bloom-time of the year over the lowlands and coast ranges the landscapes of the Santa Clara Valley were fairly drenched with sunshine,"
+    },
+    {
+      "id": "pacheco-pass",
+      "name": "Pacheco Pass",
+      "date": "April 1868",
+      "lat": 37.06599,
+      "lon": -121.22004,
+      "placed": "Pacheco Pass",
+      "chapter": "Chapter 1. The Approach to the Valley",
+      "passage": "Looking eastward from the summit of the Pacheco Pass one shining morning, a landscape was displayed that after all my wanderings still appears as the most beautiful I have ever beheld."
+    },
+    {
+      "id": "range-of-light",
+      "name": "The Range of Light",
+      "date": "April 1868",
+      "lat": 37.0347,
+      "lon": -121.22,
+      "placed": "Approximate: the high ground by the pass, now Pacheco State Park",
+      "chapter": "Chapter 1. The Approach to the Valley",
+      "passage": "Then it seemed to me that the Sierra should be called, not the Nevada or Snowy Range, but the Range of Light."
+    }
+  ],
+  "segments": [
+    {
+      "to": "santa-clara",
+      "tier": "approximate",
+      "why": "By ferry to Oakland, then south down the bay to the valley; he 'wandered enchanted in long wavering curves'.",
+      "via": [
+        [
+          37.8,
+          -122.27
+        ],
+        [
+          37.55,
+          -122.0
+        ],
+        [
+          37.336,
+          -121.89
+        ]
+      ]
+    },
+    {
+      "to": "pacheco-pass",
+      "tier": "approximate",
+      "why": "Down the valley by Gilroy and east into the hills to the pass.",
+      "via": [
+        [
+          37.0065,
+          -121.5632
+        ],
+        [
+          37.04,
+          -121.35
+        ]
+      ]
+    },
+    {
+      "to": "range-of-light",
+      "tier": "approximate",
+      "why": "The view he describes is from the summit, looking east."
+    }
+  ],
+  "walk_today": {
+    "name": "Pacheco State Park to Spikes Peak",
+    "note": "Pacheco State Park, just south of the pass, has trails over the grass hills to Spikes Peak, looking east over the Central Valley to the Sierra on a clear day: the view Muir called the most beautiful he had ever seen. Spring brings the flowers he walked through.",
+    "differs": "Muir crossed on the old road over the pass, now Highway 152; the walk is the view, not his road.",
+    "points": [
+      {
+        "name": "Pacheco State Park",
+        "lat": 37.06,
+        "lon": -121.2195
+      },
+      {
+        "name": "Spikes Peak",
+        "lat": 37.03471,
+        "lon": -121.21998,
+        "stop": "range-of-light"
+      }
+    ]
+  },
+  "pro": true
+}

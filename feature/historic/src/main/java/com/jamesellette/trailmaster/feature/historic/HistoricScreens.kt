@@ -76,6 +76,7 @@ import com.jamesellette.trailmaster.feature.map.HistoricMap
 
 const val HISTORIC_SCREEN_TAG = "historic:list"
 const val JOURNEY_SCREEN_TAG = "historic:journey"
+const val JOURNEY_LOCKED_TAG = "historic:journey-locked"
 const val WALK_BUTTON_TAG = "historic:walk"
 const val JOURNEY_PROGRESS_TAG = "historic:progress"
 const val JOURNEY_CLIMB_TAG = "historic:climb"
@@ -184,7 +185,10 @@ fun HistoricScreen(onBack: () -> Unit, onOpenJourney: (String) -> Unit, viewMode
 private fun JourneyRow(journey: HistoricJourney, onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(journey.title, style = MaterialTheme.typography.titleSmall)
+            Text(
+                if (journey.pro) stringResource(R.string.historic_pro_title, journey.title) else journey.title,
+                style = MaterialTheme.typography.titleSmall,
+            )
             Text(
                 stringResource(R.string.historic_by, journey.book, journey.author, journey.published),
                 style = MaterialTheme.typography.bodySmall,
@@ -205,6 +209,7 @@ private fun JourneyRow(journey: HistoricJourney, onClick: () -> Unit) {
 fun JourneyScreen(onBack: () -> Unit, onOpenRoute: (Long) -> Unit, viewModel: JourneyViewModel = hiltViewModel()) {
     val state by viewModel.journey.collectAsStateWithLifecycle()
     val journey = (state as? JourneyState.Loaded)?.journey
+    val pro by viewModel.pro.collectAsStateWithLifecycle()
     // The live map (Session 23G) takes the whole screen; back returns to the page.
     var mapOpen by rememberSaveable { mutableStateOf(false) }
     androidx.activity.compose.BackHandler(enabled = mapOpen) { mapOpen = false }
@@ -220,12 +225,38 @@ fun JourneyScreen(onBack: () -> Unit, onOpenRoute: (Long) -> Unit, viewModel: Jo
         when (state) {
             JourneyState.Loading -> CircularProgressIndicator(Modifier.padding(padding).padding(Spacing.l))
             JourneyState.Missing -> Text(stringResource(R.string.historic_missing), Modifier.padding(padding).padding(Spacing.l))
-            is JourneyState.Loaded -> if (mapOpen) {
+            is JourneyState.Loaded -> if (journey!!.pro && !pro) {
+                LockedJourneyPage(journey, Modifier.padding(padding))
+            } else if (mapOpen) {
                 JourneyLiveMap(journey!!, viewModel, Modifier.padding(padding))
             } else {
                 JourneyPage(journey!!, viewModel, onOpenRoute, onOpenMap = { mapOpen = true }, Modifier.padding(padding))
             }
         }
+    }
+}
+
+/** A Pro journey (Version 2) on a Free account: what it is, and that it comes with Pro. */
+@Composable
+private fun LockedJourneyPage(journey: HistoricJourney, modifier: Modifier) {
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l).testTag(JOURNEY_LOCKED_TAG),
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        Text(
+            stringResource(R.string.journey_facts, journey.travelled, journey.method, TrailTheme.units.distance(journey.lengthMeters).toString()),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Text(
+            stringResource(R.string.historic_by, journey.book, journey.author, journey.published),
+            style = MaterialTheme.typography.bodySmall,
+            fontStyle = FontStyle.Italic,
+        )
+        Text(journey.summary, style = MaterialTheme.typography.bodyMedium)
+        com.jamesellette.trailmaster.feature.map.ProOnlyCard(
+            title = journey.title,
+            text = stringResource(R.string.journey_pro_text, journey.stops.size),
+        )
     }
 }
 

@@ -1,0 +1,80 @@
+{
+  "id": "muir-mount-dana",
+  "title": "Mount Dana before the Snow",
+  "source": "muir-first-summer",
+  "travelled": "Late August – September 1, 1869",
+  "year": 1869,
+  "method": "foot",
+  "categories": [
+    "JOHN_MUIR",
+    "CALIFORNIA"
+  ],
+  "summary": "In the last days at the Tuolumne camp, with the flock soon to go down to the lowlands, Muir watched the moon rise over Mount Dana and then climbed it, 'making haste to see as much as I can now that the time of departure is drawing nigh.' From the top he looked east over Mono Lake and the desert, and west over the forests he had walked through all summer.",
+  "context": "The Mono Lake Paiute and the Sierra Miwok crossed the range by these meadows and passes long before 1869. The main journey of this book, the sheep drive, is in the free collection.",
+  "stops": [
+    {
+      "id": "tuolumne-camp",
+      "name": "The Tuolumne camp",
+      "date": "Aug. 23, 1869",
+      "lat": 37.8735,
+      "lon": -119.36,
+      "placed": "Approximate: the sheep camp on Tuolumne Meadows",
+      "chapter": "X. The Tuolumne Camp",
+      "passage": "Rose and crimson sunset, and soon after the stars appeared the moon rose in most impressive majesty over the top of Mount Dana."
+    },
+    {
+      "id": "summit",
+      "name": "The summit of Mount Dana",
+      "date": "Sept. 1, 1869",
+      "lat": 37.89986,
+      "lon": -119.22113,
+      "placed": "The summit of Mount Dana (13,061 feet)",
+      "chapter": "X. The Tuolumne Camp",
+      "passage": "Have been up Mount Dana, making haste to see as much as I can now that the time of departure is drawing nigh."
+    },
+    {
+      "id": "mono-view",
+      "name": "Looking down on Mono Lake",
+      "date": "Sept. 1, 1869",
+      "placed": "Not placed: the view east from the summit",
+      "chapter": "X. The Tuolumne Camp",
+      "passage": "The lake, eight or ten miles in diameter, shines like a burnished disk of silver, no trees about its gray, ashy, cindery shores."
+    }
+  ],
+  "segments": [
+    {
+      "to": "summit",
+      "tier": "approximate",
+      "why": "He doesn't give his way up; the line follows the Dana Fork toward the mountain's western slopes.",
+      "via": [
+        [
+          37.885,
+          -119.3
+        ],
+        [
+          37.905,
+          -119.255
+        ]
+      ]
+    }
+  ],
+  "walk_today": {
+    "name": "Tioga Pass to Mount Dana",
+    "note": "From Tioga Pass an unmaintained but well-worn path climbs Mount Dana's west slope to the summit and the view Muir described, over Mono Lake to the desert. About 6 miles there and back with 3,100 feet of climbing, all above 9,900 feet; storms build quickly on summer afternoons.",
+    "differs": "Muir walked up from his camp in Tuolumne Meadows, about eight miles away; the road now climbs to the pass.",
+    "points": [
+      {
+        "name": "Tioga Pass",
+        "lat": 37.9109,
+        "lon": -119.25788
+      },
+      {
+        "name": "Mount Dana",
+        "lat": 37.89986,
+        "lon": -119.22113,
+        "stop": "summit"
+      }
+    ]
+  },
+  "pro": true
+}

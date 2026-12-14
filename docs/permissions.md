@@ -1,6 +1,6 @@
 # Ridgeline GPS: Outdoors — permissions, licences and approvals
 
-Everything that needs someone's permission, a licence, an approval or a sign-off before it can be used or released. Sources that are free to use with credit are listed at the end, with what we owe them. Last updated Dec 11, 2026.
+Everything that needs someone's permission, a licence, an approval or a sign-off before it can be used or released. Sources that are free to use with credit are listed at the end, with what we owe them. Last updated Dec 13, 2026.
 
 **Status:** ⛔ blocks release · 🔒 built but held back until permission · ⏳ needed before a planned feature · ✅ done, recheck before release
 
@@ -31,7 +31,7 @@ Everything that needs someone's permission, a licence, an approval or a sign-off
 | What | From whom | Why | When |
 | --- | --- | --- | --- |
 | National Park Service National Historic Trails maps | NPS | Lines for the big overland trails (Oregon, California, Mormon Pioneer, Santa Fe) | Version 2 historic sessions (H08, H14) and Session 30 |
-| Each historical source | — | Public domain checked per edition and digitized copy (in the US, published before 1931); later editions and introductions can have their own copyright | Every H session |
+| Each historical source | — | Public domain checked per edition and digitized copy (in the US, published before 1931); later editions and introductions can have their own copyright | Every H session. **H01 (Dec 13):** four more Muir books from Project Gutenberg, all first published in the US before 1931: *The Mountains of California* (1894), *Our National Parks* (1901), *The Yosemite* (1912), *Steep Trails* (1918). Only Muir's own text is quoted, not the editor's notes. |
 | Periodicals (Sierra Club Bulletin, Appalachia, Mazama) | — | Each issue checked on its own: a pre-1931 issue can carry a renewed copyright on one article | Session H15 |
 | Pilgrimage route associations' lists (albergues, stamp places) | Each association | Their terms decide whether their lists can be used to check OSM data | Session 30 |
 | iNaturalist app registration and API guidelines | iNaturalist | Posting members' sightings to their own iNaturalist accounts; registering an OAuth app may need an established iNaturalist account. Photo species suggestions (computer vision) are for approved partners only | Only if posting to iNaturalist is ever built (was Session 24D; moved to after v1 Dec 13) |
@@ -61,4 +61,5 @@ No permission is needed for these; the app must keep their credit and follow the
 - **Open-source software:** MapLibre, BRouter, Planetiler and the rest, under their own licences, listed in the app's credits. BRouter's routing data is mirrored to our own storage.
 - **Fonts and icons:** OFL fonts and CC0 icons, shipped in the app.
 - **Wikipedia:** used only for facts (official trail lengths).
+- **Historic journey stops (H sessions):** named places (peaks, lakes, passes, groves) were looked up on OpenStreetMap's Nominatim to place stops; positions are facts, credited under OpenStreetMap above. Nominatim's usage policy allows light, one-at-a-time lookups with a named client; results are cached, and the app never calls it.
 - **Wanderer** (cancelled): AGPL; it would only ever have been reached through its API.

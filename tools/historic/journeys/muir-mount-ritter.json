@@ -1,0 +1,352 @@
+{
+  "id": "muir-mount-ritter",
+  "title": "Alone to Mount Ritter",
+  "source": "muir-mountains-california",
+  "travelled": "Mid-October 1872",
+  "year": 1872,
+  "method": "foot",
+  "categories": [
+    "JOHN_MUIR",
+    "CALIFORNIA"
+  ],
+  "summary": "Muir guided two artists from Yosemite Valley to the head of the Tuolumne, left them sketching, and went on alone to make the first known ascent of Mount Ritter. Halfway up a cliff on its north face he froze, unable to move, before 'the other self' took over and carried him to the top. He came down by a glacier on the east side and found his camp in the dark by the sound of its waterfall.",
+  "context": "The Sierra Miwok and the Mono Lake Paiute crossed this country long before 1872. The book doesn't give the year; Muir's letters date the climb to October 1872.",
+  "stops": [
+    {
+      "id": "cabin",
+      "name": "Yosemite Valley",
+      "date": "Oct. 1872",
+      "lat": 37.7445,
+      "lon": -119.596,
+      "placed": "Approximate: Muir's cabin near the foot of Yosemite Falls",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "I led them out of the valley by the Vernal and Nevada Falls, thence over the main dividing ridge to the Big Tuolumne Meadows, by the old Mono trail, and thence along the upper Tuolumne River to its head."
+    },
+    {
+      "id": "headland",
+      "name": "The Sierra Crown comes into view",
+      "date": "Oct. 1872, second day",
+      "lat": 37.78,
+      "lon": -119.276,
+      "placed": "Approximate: where the head of Lyell Canyon opens up",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "At length, toward the end of the second day, the Sierra Crown began to come into view, and when we had fairly rounded the projecting headland before mentioned, the whole picture stood revealed in the flush of the alpenglow."
+    },
+    {
+      "id": "camp",
+      "name": "The artists' camp",
+      "date": "Oct. 1872",
+      "lat": 37.77,
+      "lon": -119.269,
+      "placed": "Approximate: a grove by the meadows at the head of the Lyell Fork",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "They decided to remain several days, at the least, while I concluded to make an excursion in the mean time to the untouched summit of Ritter."
+    },
+    {
+      "id": "crest",
+      "name": "Over the crest",
+      "date": "Oct. 1872",
+      "lat": 37.761,
+      "lon": -119.2487,
+      "placed": "Approximate: the crest near today's Donohue Pass",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "Here the waters divide, shouting in glorious enthusiasm, and falling eastward to vanish in the volcanic sands and dry sky of the Great Basin, or westward to the Great Valley of California"
+    },
+    {
+      "id": "bivouac",
+      "name": "Camp in a glacier basin",
+      "date": "Oct. 1872, first night",
+      "lat": 37.738,
+      "lon": -119.229,
+      "placed": "Approximate: a glacier basin at about 11,000 feet, perhaps the Marie Lakes basin",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "I found a good campground on the rim of a glacier basin about 11,000 feet above the sea. A small lake nestles in the bottom of it, from which I got water for my tea, and a storm-beaten thicket near by furnished abundance of resiny fire-wood."
+    },
+    {
+      "id": "first-sight",
+      "name": "First sight of Ritter",
+      "date": "Oct. 1872",
+      "lat": 37.712,
+      "lon": -119.215,
+      "placed": "Approximate: on the divide between Rush Creek and the North Fork of the San Joaquin",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "There, immediately in front, loomed the majestic mass of Mount Ritter, with a glacier swooping down its face nearly to my feet, then curving westward and pouring its frozen flood into a dark blue lake, whose shores were bound with precipices of crystalline snow;"
+    },
+    {
+      "id": "cliff",
+      "name": "Stuck on the cliff",
+      "date": "Oct. 1872",
+      "lat": 37.6925,
+      "lon": -119.2005,
+      "placed": "Approximate: an avalanche gully on the north face, at about 12,800 feet",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "After gaining a point about halfway to the top, I was suddenly brought to a dead stop, with arms outspread, clinging close to the face of the rock, unable to move hand or foot either up or down."
+    },
+    {
+      "id": "summit",
+      "name": "The summit of Mount Ritter",
+      "date": "Oct. 1872",
+      "lat": 37.68906,
+      "lon": -119.19955,
+      "placed": "The summit (13,149 feet)",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "I found a way without effort, and soon stood upon the topmost crag in the blessed light."
+    },
+    {
+      "id": "east-base",
+      "name": "Down the glacier",
+      "date": "Oct. 1872",
+      "lat": 37.695,
+      "lon": -119.185,
+      "placed": "Approximate: below the glacier on the east side",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "Night drew near before I reached the eastern base of the mountain, and my camp lay many a rugged mile to the north; but ultimate success was assured."
+    },
+    {
+      "id": "back-to-bivouac",
+      "name": "Back to the basin camp",
+      "date": "Oct. 1872, second night",
+      "lat": 37.738,
+      "lon": -119.229,
+      "placed": "Approximate: the same basin camp",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "But the joyful sound of the waterfall across the lake was heard at last, and soon the stars were seen reflected in the lake itself."
+    },
+    {
+      "id": "reunion",
+      "name": "Back with the artists",
+      "date": "Oct. 1872, third day",
+      "lat": 37.77,
+      "lon": -119.269,
+      "placed": "Approximate: the artists' camp",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "A loud whoop for the artists was answered again and again. Their camp-fire came in sight, and half an hour afterward I was with them."
+    },
+    {
+      "id": "indian-canyon",
+      "name": "Down Indian Canyon",
+      "date": "Oct. 1872",
+      "lat": 37.7581,
+      "lon": -119.5824,
+      "placed": "Indian Canyon, on the north side of Yosemite Valley",
+      "chapter": "IV. A Near View of the High Sierra",
+      "passage": "They packed their precious sketches, and next morning we set out homeward bound, and in two days entered the Yosemite Valley from the north by way of Indian Cañon."
+    }
+  ],
+  "segments": [
+    {
+      "to": "headland",
+      "tier": "reconstructed",
+      "why": "He names the way: Vernal and Nevada falls, the old Mono Trail to Tuolumne Meadows, then up the Lyell Fork. Today's John Muir Trail follows much the same line.",
+      "via": [
+        [
+          37.7299,
+          -119.5591
+        ],
+        [
+          37.7249,
+          -119.5334
+        ],
+        [
+          37.7323,
+          -119.5015
+        ],
+        [
+          37.7942,
+          -119.4337
+        ],
+        [
+          37.8346,
+          -119.4155
+        ],
+        [
+          37.8741,
+          -119.3568
+        ],
+        [
+          37.8357,
+          -119.282
+        ]
+      ]
+    },
+    {
+      "to": "camp",
+      "tier": "reconstructed",
+      "why": "A little way on, up the meadows."
+    },
+    {
+      "to": "crest",
+      "tier": "approximate",
+      "why": "Up beside a cascade on the canyon's east wall to the crest; which cascade isn't certain.",
+      "via": [
+        [
+          37.766,
+          -119.26
+        ]
+      ]
+    },
+    {
+      "to": "bivouac",
+      "tier": "approximate",
+      "why": "South along the east side of the crest at about 10,000 feet; he names no landmarks.",
+      "via": [
+        [
+          37.75,
+          -119.24
+        ]
+      ]
+    },
+    {
+      "to": "first-sight",
+      "tier": "approximate",
+      "why": "Around the west end of a frozen lake and up to the divide."
+    },
+    {
+      "to": "cliff",
+      "tier": "approximate",
+      "why": "Across the glacier to its east end and up an avalanche gully; which gully is still argued over.",
+      "via": [
+        [
+          37.7,
+          -119.204
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "approximate",
+      "why": "On up the face."
+    },
+    {
+      "to": "east-base",
+      "tier": "approximate",
+      "why": "East along the summit, then down a glacier that flows northeast.",
+      "via": [
+        [
+          37.692,
+          -119.193
+        ]
+      ]
+    },
+    {
+      "to": "back-to-bivouac",
+      "tier": "approximate",
+      "why": "North in the dark, 'by the trends of the cañons and the peaks'.",
+      "via": [
+        [
+          37.715,
+          -119.195
+        ],
+        [
+          37.73,
+          -119.215
+        ]
+      ]
+    },
+    {
+      "to": "reunion",
+      "tier": "approximate",
+      "why": "Past a group of glacier lakes on a tributary of Rush Creek, over the divide, and down the stream of the upper Tuolumne cascades.",
+      "via": [
+        [
+          37.75,
+          -119.235
+        ],
+        [
+          37.761,
+          -119.2487
+        ]
+      ]
+    },
+    {
+      "to": "indian-canyon",
+      "tier": "approximate",
+      "why": "Two days home, entering the valley by Indian Canyon; the line runs by Tuolumne Meadows and Tenaya Lake.",
+      "via": [
+        [
+          37.8741,
+          -119.3568
+        ],
+        [
+          37.831,
+          -119.4615
+        ],
+        [
+          37.81,
+          -119.53
+        ],
+        [
+          37.78,
+          -119.575
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Up the Lyell Fork with the artists",
+      "from": "cabin",
+      "to": "camp"
+    },
+    {
+      "name": "Alone to Mount Ritter",
+      "from": "crest",
+      "to": "back-to-bivouac"
+    },
+    {
+      "name": "Back to the artists and home",
+      "from": "reunion",
+      "to": "indian-canyon"
+    }
+  ],
+  "walk_today": {
+    "name": "Happy Isles to Thousand Island Lake (John Muir Trail)",
+    "note": "The John Muir Trail leaves the valley the way Muir did, by Vernal and Nevada falls, and runs through Tuolumne Meadows and up Lyell Canyon. It crosses Donohue Pass into the country he crossed alone, then Island Pass to Thousand Island Lake under Banner Peak, with Ritter beside it. About 50 miles; a wilderness permit is needed to camp.",
+    "differs": "Muir went cross-country from Lyell Canyon to Ritter; the trail keeps to the passes. The summit is a serious off-trail climb, beyond where this route ends.",
+    "points": [
+      {
+        "name": "Happy Isles",
+        "lat": 37.72993,
+        "lon": -119.55905
+      },
+      {
+        "name": "Nevada Fall",
+        "lat": 37.7249,
+        "lon": -119.53336
+      },
+      {
+        "name": "Cathedral Pass",
+        "lat": 37.83463,
+        "lon": -119.41552
+      },
+      {
+        "name": "Tuolumne Meadows",
+        "lat": 37.87414,
+        "lon": -119.35678
+      },
+      {
+        "name": "Lyell Canyon",
+        "lat": 37.83566,
+        "lon": -119.28199,
+        "stop": "headland"
+      },
+      {
+        "name": "Donohue Pass",
+        "lat": 37.76102,
+        "lon": -119.24867,
+        "stop": "crest"
+      },
+      {
+        "name": "Island Pass",
+        "lat": 37.7371,
+        "lon": -119.19473
+      },
+      {
+        "name": "Thousand Island Lake",
+        "lat": 37.71986,
+        "lon": -119.18671
+      }
+    ]
+  },
+  "pro": true
+}

@@ -1,0 +1,205 @@
+{
+  "id": "muir-shasta-first-ascent",
+  "title": "Snowbound on Shasta",
+  "source": "muir-steep-trails",
+  "travelled": "Late October – November 1874",
+  "year": 1874,
+  "method": "foot",
+  "categories": [
+    "JOHN_MUIR",
+    "CALIFORNIA"
+  ],
+  "summary": "Muir walked from Redding up the old Oregon stage road along the Sacramento to Mount Shasta, against everyone's warnings that the snow was too deep. From Sisson's he climbed through the night in fresh powder and stood on the summit before noon on November 2. Back at his camp in the dwarf pines a storm buried him for days, and he lay snug in his 'storm nest' watching the snow and the mountain sheep while the valley gave him up for dead.",
+  "context": "Mount Shasta stands in the lands of the Shasta, Okwanuchu, Wintu and Achomawi peoples, for whom it is sacred. The salmon station on the McCloud River where he stopped is now under Shasta Lake.",
+  "stops": [
+    {
+      "id": "redding",
+      "name": "Redding",
+      "date": "Oct. 1874",
+      "lat": 40.5864,
+      "lon": -122.3917,
+      "placed": "Redding",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "I had walked from Redding, sauntering leisurely from station to station along the old Oregon stage road, the better to see the rocks and plants, birds and people, by the way, tracing the rushing Sacramento to its fountains around icy Shasta."
+    },
+    {
+      "id": "mccloud",
+      "name": "The salmon station on the McCloud",
+      "date": "Oct. 1874",
+      "lat": 40.83,
+      "lon": -122.23,
+      "placed": "Approximate: the fish hatchery on the McCloud River, now under Shasta Lake",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "At the salmon-hatching establishment on the McCloud River I halted a week to examine the limestone belt, grandly developed there,"
+    },
+    {
+      "id": "sissons",
+      "name": "Sisson's",
+      "date": "Nov. 1, 1874",
+      "lat": 41.3136,
+      "lon": -122.3127,
+      "placed": "Approximate: Sisson's hotel in Strawberry Valley, now the town of Mount Shasta",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "When I arrived at Sisson’s everything was quiet. The last of the summer visitors had flitted long before, and the deer and bears also were beginning to seek their winter homes."
+    },
+    {
+      "id": "camp",
+      "name": "Camp in the lava",
+      "date": "Nov. 1, 1874, night",
+      "lat": 41.356,
+      "lon": -122.236,
+      "placed": "Approximate: on a ridge about a thousand feet below the timberline",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "they all escaped to the side of a ridge about a thousand feet below the timberline."
+    },
+    {
+      "id": "summit",
+      "name": "The summit",
+      "date": "Nov. 2, 1874",
+      "lat": 41.4092,
+      "lon": -122.19486,
+      "placed": "The summit of Mount Shasta",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "I seemed to be walking and wallowing in a cloud; but, holding steadily onward, by half-past ten o’clock I had gained the highest summit."
+    },
+    {
+      "id": "storm-nest",
+      "name": "The storm nest",
+      "date": "Nov. 1874",
+      "lat": 41.356,
+      "lon": -122.236,
+      "placed": "Approximate: the same camp, among dwarf pines",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "notwithstanding but little trace of my nest could be seen after the snow had leveled and buried it, I was snug and warm, and the passionate uproar produced a glad excitement."
+    },
+    {
+      "id": "back-to-sissons",
+      "name": "Back to Sisson's",
+      "date": "Nov. 1874, fifth day",
+      "lat": 41.3136,
+      "lon": -122.3127,
+      "placed": "Approximate: Sisson's",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "On the fifth day I returned to Sisson’s, and from that comfortable base made excursions, as the weather permitted,"
+    }
+  ],
+  "segments": [
+    {
+      "to": "mccloud",
+      "tier": "approximate",
+      "why": "North on the old stage road up the Sacramento; the road's line is now under the lake and the freeway.",
+      "via": [
+        [
+          40.7,
+          -122.37
+        ]
+      ]
+    },
+    {
+      "to": "sissons",
+      "tier": "approximate",
+      "why": "On up the Sacramento canyon by the stage road.",
+      "via": [
+        [
+          41.0,
+          -122.36
+        ],
+        [
+          41.1385,
+          -122.3178
+        ],
+        [
+          41.2082,
+          -122.272
+        ]
+      ]
+    },
+    {
+      "to": "camp",
+      "tier": "reconstructed",
+      "why": "Up through the snowy forest with Jerome Fay and the pack animals.",
+      "via": [
+        [
+          41.33,
+          -122.28
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "approximate",
+      "why": "Alone through the night up the open snow slopes; the line is the usual way from the south.",
+      "via": [
+        [
+          41.3637,
+          -122.2289
+        ],
+        [
+          41.3888,
+          -122.2102
+        ],
+        [
+          41.399,
+          -122.199
+        ]
+      ]
+    },
+    {
+      "to": "storm-nest",
+      "tier": "approximate",
+      "why": "Down by the head of the Whitney Glacier and 'one continuous soft, mealy, muffled slide' to camp.",
+      "via": [
+        [
+          41.399,
+          -122.199
+        ],
+        [
+          41.3888,
+          -122.2102
+        ]
+      ]
+    },
+    {
+      "to": "back-to-sissons",
+      "tier": "reconstructed",
+      "why": "Down through the forest to the hotel.",
+      "via": [
+        [
+          41.33,
+          -122.28
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "The walk up the Sacramento",
+      "from": "redding",
+      "to": "sissons"
+    },
+    {
+      "name": "The climb and the storm",
+      "from": "sissons",
+      "to": "back-to-sissons"
+    }
+  ],
+  "walk_today": {
+    "name": "Bunny Flat to Horse Camp",
+    "note": "From Bunny Flat the trail climbs through red fir to Horse Camp, the old stone hut at the timberline, near where Muir waited out the storm. About 3.5 miles there and back. Above, Avalanche Gulch goes on toward the summit, a snow climb that needs a summit pass.",
+    "differs": "Muir walked up from the valley floor in deep snow; the road now reaches Bunny Flat, and it isn't plowed above in winter.",
+    "points": [
+      {
+        "name": "Bunny Flat trailhead",
+        "lat": 41.35376,
+        "lon": -122.2336
+      },
+      {
+        "name": "Horse Camp",
+        "lat": 41.3637,
+        "lon": -122.2289,
+        "stop": "storm-nest"
+      }
+    ]
+  },
+  "pro": true
+}

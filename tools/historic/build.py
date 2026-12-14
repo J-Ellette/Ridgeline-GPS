@@ -16,6 +16,11 @@ Each journey in `journeys/` names a source in `sources.json`. The build checks t
 It writes `core/data/src/main/assets/historic/journeys.json`, which ships inside the app, and which
 `tools/mapbuild/publish.py journeys --product journeys` puts on R2 for the phones that already have the app
 (Session W6). Its `revision` goes up by one when anything in it changed, so a phone can tell which is newer.
+
+Version 2 (Sessions H01-H15) adds the Pro collection: a journey with `"pro": true` is for Pro accounts.
+The app's file is format 2 and has every journey, each with its `pro` flag. Apps from before format 2 read
+`journeys/v1/` and would show every journey in it free, so they get `v1/journeys.json` here: format 1,
+with only the free journeys.
 """
 from __future__ import annotations
 
@@ -31,10 +36,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "core" / "data" / "src" / "main" / "assets" / "historic" / "journeys.json"
+OUT_V1 = HERE / "v1" / "journeys.json"
 CACHE = HERE / "cache"
 USER_AGENT = "RidgelineGPS-build/1.0"
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 PUBLIC_DOMAIN_BEFORE = 1931
 MAX_PASSAGE_WORDS = 70
 OCR_MIN_MATCH = 0.88
@@ -185,6 +191,7 @@ def build_journey(j: dict, sources: dict, texts: dict | None) -> dict:
         "travelled": j["travelled"], "year": j["year"], "method": j["method"], "categories": categories,
         "summary": j["summary"], "context": j.get("context", ""), "lengthMeters": round(length),
         "stops": stops, "segments": segments, "sections": sections, "walkToday": walk_out,
+        "pro": bool(j.get("pro", False)),
     }
 
 
@@ -198,6 +205,12 @@ def build(journeys_dir: Path, sources: dict, offline: bool) -> dict:
         raise Problem("two journeys share an id")
     journeys.sort(key=lambda j: (CATEGORIES.index(j["categories"][0]), j["year"]))
     return {"version": FORMAT_VERSION, "categories": CATEGORIES, "journeys": journeys}
+
+
+def free_v1(out: dict) -> dict:
+    """The file for apps from before format 2: the free journeys only, in format 1 (no `pro` flag)."""
+    free = [{k: v for k, v in j.items() if k != "pro"} for j in out["journeys"] if not j["pro"]]
+    return {"version": 1, "categories": out["categories"], "journeys": free}
 
 
 def with_revision(out: dict, previous: dict | None) -> dict:
@@ -218,17 +231,23 @@ def main() -> int:
     except Problem as e:
         print(f"Problem: {e}", file=sys.stderr)
         return 1
-    previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else None
-    out = with_revision(out, previous)
+    files = []
+    for path, data in ((OUT, out), (OUT_V1, free_v1(out))):
+        previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        files.append((path, with_revision(data, previous), previous))
     if args.check:
-        if out != previous:
-            print("Problem: the app's file isn't up to date; run build.py", file=sys.stderr)
-            return 1
-        print(f"Revision {out['revision']}: {len(out['journeys'])} journeys, up to date.")
+        for path, data, previous in files:
+            if data != previous:
+                print(f"Problem: {path.relative_to(ROOT)} isn't up to date; run build.py", file=sys.stderr)
+                return 1
+        print(f"Revision {files[0][1]['revision']}: {len(out['journeys'])} journeys, up to date.")
         return 0
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Revision {out['revision']}: {len(out['journeys'])} journeys, {sum(len(j['stops']) for j in out['journeys'])} stops -> {OUT.relative_to(ROOT)}")
+    for path, data, _ in files:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    pro = sum(j["pro"] for j in out["journeys"])
+    print(f"Revision {files[0][1]['revision']}: {len(out['journeys'])} journeys ({pro} Pro), {sum(len(j['stops']) for j in out['journeys'])} stops -> {OUT.relative_to(ROOT)}")
+    print(f"Revision {files[1][1]['revision']}: {len(files[1][1]['journeys'])} free journeys for older apps -> {OUT_V1.relative_to(ROOT)}")
     if args.offline:
         print("Passages weren't checked (--offline).")
     return 0

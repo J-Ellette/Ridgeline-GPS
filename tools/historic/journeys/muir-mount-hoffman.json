@@ -1,0 +1,89 @@
+{
+  "id": "muir-mount-hoffman",
+  "title": "Mount Hoffman: 'Come Higher'",
+  "source": "muir-first-summer",
+  "travelled": "July 26, 1869",
+  "year": 1869,
+  "method": "foot",
+  "categories": [
+    "JOHN_MUIR",
+    "CALIFORNIA"
+  ],
+  "summary": "From the sheep camp on Yosemite Creek, in his first summer in the Sierra, Muir rambled to the top of Mount Hoffman, the highest point he had yet stood on. From the summit he saw the snowy peaks of the main range for the first time close at hand, and felt Nature whisper 'Come higher.'",
+  "context": "The Sierra Miwok and Mono Lake Paiute peoples travelled and gathered here long before 1869. The main journey of this book, the sheep drive, is in the free collection.",
+  "stops": [
+    {
+      "id": "camp",
+      "name": "The camp on Yosemite Creek",
+      "date": "July 26, 1869",
+      "lat": 37.815,
+      "lon": -119.585,
+      "placed": "Approximate: the sheep camp where the Mono Trail crossed Yosemite Creek",
+      "chapter": "VI. Mount Hoffman and Lake Tenaya",
+      "passage": "Ramble to the summit of Mount Hoffman, eleven thousand feet high, the highest point in life’s journey my feet have yet touched."
+    },
+    {
+      "id": "lake-hoffman",
+      "name": "Lake Hoffman",
+      "date": "July 26, 1869",
+      "lat": 37.8474,
+      "lon": -119.4933,
+      "placed": "May Lake, which Muir called Lake Hoffman, below the summit",
+      "chapter": "VI. Mount Hoffman and Lake Tenaya",
+      "passage": "Lake Hoffman lies shimmering beneath my feet, mountain pines around its shining rim."
+    },
+    {
+      "id": "summit",
+      "name": "The summit",
+      "date": "July 26, 1869",
+      "lat": 37.84671,
+      "lon": -119.51062,
+      "placed": "The summit of Mount Hoffmann",
+      "chapter": "VI. Mount Hoffman and Lake Tenaya",
+      "passage": "forests, lakes, and meadows in the hollows, the pure blue bell-flower sky brooding them all,—a glory day of admission into a new realm of wonders as if Nature had wooingly whispered, “Come higher.”"
+    }
+  ],
+  "segments": [
+    {
+      "to": "lake-hoffman",
+      "tier": "approximate",
+      "why": "He doesn't say which way he went; the line goes east up the mountain's long southern slopes toward the lake.",
+      "via": [
+        [
+          37.83,
+          -119.54
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "approximate",
+      "why": "Up the east ridge from the lake, as today's trail does."
+    }
+  ],
+  "walk_today": {
+    "name": "May Lake to Mount Hoffmann",
+    "note": "From the May Lake trailhead off Tioga Road a short trail climbs to May Lake, Muir's 'Lake Hoffman', and an unmaintained path goes on up to the summit. About 6 miles there and back with 2,000 feet of climbing; the last part is rocky.",
+    "differs": "Muir came from his camp on Yosemite Creek, several miles west, across country.",
+    "points": [
+      {
+        "name": "May Lake trailhead",
+        "lat": 37.8329,
+        "lon": -119.4909
+      },
+      {
+        "name": "May Lake",
+        "lat": 37.8474,
+        "lon": -119.4933,
+        "stop": "lake-hoffman"
+      },
+      {
+        "name": "Mount Hoffmann",
+        "lat": 37.84671,
+        "lon": -119.51062,
+        "stop": "summit"
+      }
+    ]
+  },
+  "pro": true
+}

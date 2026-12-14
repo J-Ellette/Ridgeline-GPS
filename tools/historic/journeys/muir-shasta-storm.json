@@ -1,0 +1,159 @@
+{
+  "id": "muir-shasta-storm",
+  "title": "A Perilous Night on Shasta's Summit",
+  "source": "muir-steep-trails",
+  "travelled": "April 28 – May 1, 1875",
+  "year": 1875,
+  "method": "foot and horseback",
+  "categories": [
+    "JOHN_MUIR",
+    "CALIFORNIA"
+  ],
+  "summary": "Muir climbed Mount Shasta from Sisson's in Strawberry Valley to take barometer readings for the Coast Survey, with Jerome Fay. A storm caught them on the summit. Unable to find their way down, they lay all night in the scalding mud of the summit hot springs, frozen on one side and burned on the other, and walked down at dawn on frozen feet.",
+  "context": "Mount Shasta stands in the lands of the Shasta, Okwanuchu, Wintu and Achomawi peoples, for whom it is sacred.",
+  "stops": [
+    {
+      "id": "sissons",
+      "name": "Sisson's, Strawberry Valley",
+      "date": "April 28, 1875",
+      "lat": 41.3136,
+      "lon": -122.3127,
+      "placed": "Approximate: Sisson's hotel in Strawberry Valley, now the town of Mount Shasta",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "On the 28th of April 1875 I led a party up the mountain for the purpose of making a survey of the summit with reference to the location of the Geodetic monument."
+    },
+    {
+      "id": "timberline",
+      "name": "Camp at the timberline",
+      "date": "April 29, 1875",
+      "lat": 41.3637,
+      "lon": -122.2289,
+      "placed": "Approximate: near Horse Camp, at the edge of the trees",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "the day intervening between the two ascents being devoted to establishing a camp on the extreme edge of the timberline. Here, on our red trachyte bed, we obtained two hours of shallow sleep broken for occasional glimpses of the keen, starry night."
+    },
+    {
+      "id": "summit",
+      "name": "The summit",
+      "date": "April 30, 1875",
+      "lat": 41.4092,
+      "lon": -122.19486,
+      "placed": "The summit of Mount Shasta",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "Up to this time there was nothing in sight that betokened the approach of a storm; but on gaining the summit, we saw toward Lassen’s Butte hundreds of square miles of white cumuli boiling dreamily in the sunshine far beneath us, and causing no alarm."
+    },
+    {
+      "id": "hot-springs",
+      "name": "The night at the hot springs",
+      "date": "April 30 – May 1, 1875",
+      "lat": 41.4075,
+      "lon": -122.1958,
+      "placed": "Approximate: the summit's sulphur springs, just below the top",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "Our discussions ended, Jerome made a dash from the shelter of the lava-block and began forcing his way back against the wind to the “Hot Springs,”"
+    },
+    {
+      "id": "the-timber",
+      "name": "Safe in the timber",
+      "date": "May 1, 1875, 10 a.m.",
+      "lat": 41.3637,
+      "lon": -122.2289,
+      "placed": "Approximate: the timberline above Strawberry Valley",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "When we had descended some three thousand feet the sunshine warmed our backs and we began to revive. At 10 a.m. we reached the timber and were safe."
+    },
+    {
+      "id": "strawberry-valley",
+      "name": "Strawberry Valley",
+      "date": "May 1, 1875",
+      "lat": 41.3136,
+      "lon": -122.3127,
+      "placed": "Approximate: Sisson's",
+      "chapter": "IV. A Perilous Night on Shasta’s Summit",
+      "passage": "In the afternoon we reached Strawberry Valley and fell asleep. Next morning we seemed to have risen from the dead."
+    }
+  ],
+  "segments": [
+    {
+      "to": "timberline",
+      "tier": "reconstructed",
+      "why": "Up through the forest from Strawberry Valley; Sisson's route to the timberline ran close to today's Everitt Memorial Highway and Horse Camp trail.",
+      "via": [
+        [
+          41.33,
+          -122.28
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "reconstructed",
+      "why": "The usual way from Strawberry Valley: up the long slope above the timberline toward the Red Banks, then over the summit ridge.",
+      "via": [
+        [
+          41.3888,
+          -122.2102
+        ],
+        [
+          41.399,
+          -122.199
+        ]
+      ]
+    },
+    {
+      "to": "hot-springs",
+      "tier": "high",
+      "why": "A short way down from the top to the springs."
+    },
+    {
+      "to": "the-timber",
+      "tier": "reconstructed",
+      "why": "Down the 'long home slopes' the way they came.",
+      "via": [
+        [
+          41.399,
+          -122.199
+        ],
+        [
+          41.3888,
+          -122.2102
+        ]
+      ]
+    },
+    {
+      "to": "strawberry-valley",
+      "tier": "reconstructed",
+      "why": "On horseback with Sisson down to the hotel.",
+      "via": [
+        [
+          41.33,
+          -122.28
+        ]
+      ]
+    }
+  ],
+  "walk_today": {
+    "name": "Bunny Flat to Helen Lake (Avalanche Gulch)",
+    "note": "From Bunny Flat the trail climbs to Horse Camp at the timberline, where Muir and Fay camped, and on up Avalanche Gulch to Helen Lake, the usual high camp. A summit pass is needed above 10,000 feet, and the climb above Helen Lake is a snow climb with ice axe and crampons for most of the year.",
+    "differs": "Muir walked up from the valley floor; the road now reaches Bunny Flat at 6,900 feet.",
+    "points": [
+      {
+        "name": "Bunny Flat trailhead",
+        "lat": 41.35376,
+        "lon": -122.2336
+      },
+      {
+        "name": "Horse Camp",
+        "lat": 41.3637,
+        "lon": -122.2289,
+        "stop": "timberline"
+      },
+      {
+        "name": "Helen Lake",
+        "lat": 41.38878,
+        "lon": -122.21023
+      }
+    ]
+  },
+  "pro": true
+}

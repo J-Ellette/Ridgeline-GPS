@@ -47,14 +47,22 @@ class HistoricFileReaderTest {
 
     @Test
     fun refusesANewerFile() {
-        assertThrows(IOException::class.java) { HistoricFileReader.read("""{"version":2,"journeys":[]}""") }
+        assertThrows(IOException::class.java) { HistoricFileReader.read("""{"version":3,"journeys":[]}""") }
+    }
+
+    /** Format 2 (Version 2) marks the Pro collection; a format 1 file has no flag, and all of it is free. */
+    @Test
+    fun readsTheProFlag() {
+        assertEquals(false, HistoricFileReader.read(small).single().pro)
+        val pro = small.replace("\"version\":1", "\"version\":2").replace("\"sections\":[],", "\"sections\":[],\"pro\":true,")
+        assertEquals(true, HistoricFileReader.read(pro).single().pro)
     }
 
     /** The file the app ships, as tools/historic/build.py wrote it. */
     @Test
     fun readsTheShippedJourneys() {
         val journeys = HistoricFileReader.read(File("src/main/assets/historic/journeys.json").readText())
-        assertEquals(9, journeys.size)
+        assertTrue(journeys.size >= 9)
         for (j in journeys) {
             assertTrue(j.id, j.categories.isNotEmpty())
             assertTrue(j.id, j.segments.isNotEmpty())

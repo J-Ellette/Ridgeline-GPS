@@ -3020,7 +3020,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 **Goal:** Muir's journeys outside Alaska.
 
-- [ ] **Map:**
+- [x] **Map:**
   - *A Thousand-Mile Walk to the Gulf* (1867, Louisville to Cedar Key, Florida, and on to Cuba; the US part is mapped) (part done in v1, Session 23C)
   - *My First Summer in the Sierra* (1869, the sheep drive from the San Joaquin foothills to Tuolumne Meadows) (part done in v1, Session 23C)
   - *The Mountains of California* (his Sierra excursions, such as the Mount Ritter ascent of 1872)
@@ -3028,9 +3028,31 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - *Steep Trails* (Mount Shasta ascents, Utah, Nevada and the Grand Canyon)
   - *Our National Parks* (only the essays that describe a dated trip)
   - *Studies in the Sierra*, from the original 1874–1875 Overland Monthly articles, not the 1950 compilation (only where an article describes a trip)
-- [ ] **Built elsewhere, listed under John Muir too:** *Travels in Alaska*, *Stickeen* and *The Cruise of the Corwin* are built in H07, where the other Alaska journeys and the glacier-change notes are. *The Story of My Boyhood and Youth* is built in H10, with Wisconsin.
+- [x] **Built elsewhere, listed under John Muir too:** *Travels in Alaska*, *Stickeen* and *The Cruise of the Corwin* are built in H07, where the other Alaska journeys and the glacier-change notes are. *The Story of My Boyhood and Youth* is built in H10, with Wisconsin.
 
 **Done when:** every Muir journey outside Alaska is on the map or deferred with a reason.
+
+*(Built Dec 13. **The Pro collection** (built first, for all of H01–H15): a journey with `"pro": true` is Pro. The app's journeys file is now format 2, with every journey marked free or Pro, published to `journeys/v2/`; `journeys/v1/` gets a format 1 file with only the free journeys (`tools/historic/v1/journeys.json`), so apps from before Version 2 never show a Pro journey free. On a Free account a Pro journey is listed with "· Pro" and opens to its facts, book, summary and the Pro card, without the map, stops or walk-it-today route; a Pro account opens it in full. A file saved by an older app isn't used. `publish.py journeys` uploads both files, checking both manifests before either. Tested: `JourneyFilesTest`, `HistoricFileReaderTest`, `test_build.py`, `test_publish.py`.*
+
+***Mapped, 11 Pro journeys,** every passage checked against its Gutenberg text, stops placed from named places (OpenStreetMap's Nominatim), tiers with reasons, and a walk-it-today route for each:*
+
+- *Alone to Mount Ritter (Oct. 1872, The Mountains of California ch. IV): 12 stops, Yosemite Valley up the Lyell Fork, alone over the crest to the summit and back, home by Indian Canyon. Walk today: the John Muir Trail from Happy Isles to Thousand Island Lake.*
+- *A Geologist's Winter Walk (winter 1872–73, Steep Trails ch. II): Turlock to Yosemite, up Tenaya Canyon (the fall, the moonlit gorge, frozen Tenaya Lake), home over Mount Watkins, then Clouds Rest at sunset. Walk today: Tenaya Lake over Clouds Rest to Happy Isles (Tenaya Canyon itself has no trail and the park asks people to keep out).*
+- *Half Dome in the First Snow (Nov. 10, 1875, The Yosemite ch. 10). Walk today: the Half Dome Trail and cables.*
+- *The Range of Light (April 1868, The Yosemite ch. 1): San Francisco to Pacheco Pass. Walk today: Pacheco State Park to Spikes Peak.*
+- *Snowbound on Shasta (Nov. 1874) and A Perilous Night on Shasta's Summit (April 28 – May 1, 1875), both Steep Trails ch. IV. Walks today: Bunny Flat to Horse Camp, and on to Helen Lake.*
+- *Through the Big Tree Belt with Brownie (autumn 1875, Our National Parks ch. IX): 13 stops from the Mariposa Grove to Deer Creek. Walk today: General Sherman Tree to Tharp's Log.*
+- *Into the San Gabriel Chaparral (summer 1877, Steep Trails ch. XI): its three basin camps are listed but not placed. Walk today: Eaton Canyon to the fall.*
+- *An Ascent of Mount Rainier (Aug. 1888, Steep Trails ch. XX). Walk today: Paradise to Camp Muir.*
+- *Mount Hoffman (July 26, 1869) and Mount Dana (Sept. 1, 1869), My First Summer: the two climbs the free journey leaves out. Walks today: May Lake to Mount Hoffmann; Tioga Pass to Mount Dana.*
+
+***The v1 journeys stay as they are, free:** A Thousand-Mile Walk already runs the whole US route (Cuba is outside the US), and First Summer the whole sheep drive; their side trips are the two Pro climbs above.*
+
+***Left out:** "A Wind-Storm in the Forests", "The River Floods", "Snow-Banners" and the other descriptive chapters of The Mountains of California (one place, or no trip); The Yosemite's chapters on the valley, its trees and history, and "How Best to Spend One's Yosemite Time" (advice, not a trip); Steep Trails' Utah chapters (town visits and a swim), its Oregon and Washington descriptions, and "The Grand Cañon of the Colorado" (a rim visit that describes the trails without a dated route); Our National Parks' other essays (descriptions; its Alaska passage is for H07).*
+
+***Deferred:** Studies in the Sierra (the Overland Monthly articles of 1874–75 are glacier studies; finding a dated trip in them needs the original issues' scans, checked as OCR); "Shasta Rambles and Modoc Memories" and the excursions from Sisson's after the 1874 storm (to Black Butte, the Whitney Glacier, the Modoc lava beds: several trips run together without dates or order); the Nevada chapters of Steep Trails (1878, sketches from a survey trip with no route); the 1875 trip "about the head of the middle fork of the San Joaquin" from Owens River (Our National Parks gives one anecdote, no route); Hetch Hetchy in autumn 1871 (The Yosemite ch. 16 describes the valley, not the way there).*
+
+***Owner:** review the 11 journeys in the app on a Pro account, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H02: Appalachian Mountains and Eastern United States
 

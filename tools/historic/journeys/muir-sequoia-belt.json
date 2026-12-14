@@ -1,0 +1,302 @@
+{
+  "id": "muir-sequoia-belt",
+  "title": "Through the Big Tree Belt with Brownie",
+  "source": "muir-national-parks",
+  "travelled": "End of August – autumn 1875",
+  "year": 1875,
+  "method": "foot, with a pack mule",
+  "categories": [
+    "JOHN_MUIR",
+    "CALIFORNIA"
+  ],
+  "summary": "To learn whether the Big Trees were dying out, Muir walked the whole Sequoia belt from the Mariposa Grove south to its end on Deer Creek, with a small mule called Brownie to carry his bread and blankets. He stayed with the hermit John Nelder in the Fresno Grove, dragged Brownie through the mile-deep Kings River canyon, watched a mill destroying the giants on Redwood Mountain, named the Giant Forest, and borrowed flour from Hale Tharp at his house in a hollow log.",
+  "context": "The groves are in the homelands of the Western Mono (Monache), Yokuts and Tübatulabal peoples, who knew them long before 1875.",
+  "stops": [
+    {
+      "id": "mariposa-grove",
+      "name": "The Mariposa Grove",
+      "date": "End of Aug. 1875",
+      "lat": 37.509,
+      "lon": -119.6019,
+      "placed": "The Mariposa Grove",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "We set out from Yosemite about the end of August, and our first camp was made in the well-known Mariposa Grove."
+    },
+    {
+      "id": "fresno-grove",
+      "name": "The Fresno Grove",
+      "date": "Sept. 1875",
+      "lat": 37.4338,
+      "lon": -119.5769,
+      "placed": "The Fresno Grove, now the Nelder Grove",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "I ran back to camp, packed Brownie, steered over the divide and down into the heart of the Fresno Grove."
+    },
+    {
+      "id": "nelder",
+      "name": "John Nelder's cabin",
+      "date": "Sept. 1875",
+      "lat": 37.437,
+      "lon": -119.582,
+      "placed": "Approximate: the hermit's cabin in the grove",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "The name of my hermit friend is John A. Nelder, a fine kind man, who in going into the woods has at last gone home;"
+    },
+    {
+      "id": "dinky-creek",
+      "name": "The Dinky Creek grove",
+      "date": "Sept. 1875",
+      "lat": 37.0232,
+      "lon": -119.1038,
+      "placed": "The grove on Dinkey Creek, now the McKinley Grove",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "On this stream there is a small grove, said to have been discovered a few years before my visit by two hunters in pursuit of a wounded bear."
+    },
+    {
+      "id": "kings-canyon",
+      "name": "Across the Kings River",
+      "date": "Sept. 1875",
+      "lat": 36.865,
+      "lon": -119.12,
+      "placed": "Approximate: down into the main Kings River canyon",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "Hence down into the main Kings River cañon, a mile deep, I led and dragged and shoved my patient, much-enduring mule through miles and miles and gardens and brush, fording innumerable streams,"
+    },
+    {
+      "id": "converse-basin",
+      "name": "The great forest by Boulder Creek",
+      "date": "Sept. 1875",
+      "lat": 36.8243,
+      "lon": -118.9488,
+      "placed": "Approximate: the Converse Basin, by today's Boole Tree",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "Thence striking off northeastward I found a magnificent forest nearly six miles long by two in width, composed mostly of Big Trees, with outlying groves as far east as Boulder Creek."
+    },
+    {
+      "id": "grant-grove",
+      "name": "The General Grant grove",
+      "date": "Sept. 1875",
+      "lat": 36.7481,
+      "lon": -118.9711,
+      "placed": "The grove around the General Grant Tree",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "A short distance south of this forest lies a beautiful grove, now mostly included in the General Grant National Park. I found many shake-makers at work in it, access to these magnificent woods having been made easy by the old mill wagon road."
+    },
+    {
+      "id": "redwood-mountain",
+      "name": "Redwood Mountain",
+      "date": "Sept. 1875",
+      "lat": 36.6938,
+      "lon": -118.919,
+      "placed": "Approximate: the ridge of Redwood Mountain, by Hyde's Mill",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "The mountain ridge on the south side of the stream was covered from base to summit with a most superb growth of Big Trees. What a picture it made! In all my wide forest wanderings I had seen none so sublime."
+    },
+    {
+      "id": "giant-forest",
+      "name": "The Giant Forest",
+      "date": "Oct. 1875",
+      "lat": 36.567,
+      "lon": -118.7623,
+      "placed": "The Giant Forest, which he named",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "After a general exploration of the Kaweah basin, this part of the Sequoia belt seemed to me the finest, and I then named it “the Giant Forest.”"
+    },
+    {
+      "id": "tharps-log",
+      "name": "Hale Tharp's log",
+      "date": "Oct. 1875",
+      "lat": 36.5585,
+      "lon": -118.743,
+      "placed": "Tharp's Log, by Log Meadow",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "by the middle of the afternoon discovered his noble den in a fallen Sequoia hollowed by fire—a spacious loghouse of one log, carbon-lined, centuries old yet sweet and fresh, weather proof, earthquake proof, likely to outlast the most durable stone castle,"
+    },
+    {
+      "id": "north-fork-tule",
+      "name": "The North Fork of the Tule",
+      "date": "Oct. 1875",
+      "lat": 36.3091,
+      "lon": -118.704,
+      "placed": "Approximate: the groves on the North Fork of the Tule, around today's Dillonwood Grove",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "Of all the Tule basin forest the section on the North Fork seemed the finest, surpassing, I think, even the Giant Forest of the Kaweah."
+    },
+    {
+      "id": "deer-creek",
+      "name": "The end of the belt",
+      "date": "Oct. 1875",
+      "lat": 35.8719,
+      "lon": -118.6034,
+      "placed": "The Deer Creek Grove",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "and in accordance with what I had been told soon reached the southern extremity of the belt on the South Fork of Deer Creek."
+    },
+    {
+      "id": "kern-divide",
+      "name": "A grove over the Kern divide",
+      "date": "Oct. 1875",
+      "lat": 35.9238,
+      "lon": -118.5929,
+      "placed": "Approximate: the Packsaddle Grove, on the Kern side of the divide",
+      "chapter": "IX. The Sequoia and General Grant National Parks",
+      "passage": "On the way back to camp, however, I was greatly interested in a grove I discovered on the east side of the Kern River divide, opposite the North Fork of Deer Creek."
+    }
+  ],
+  "segments": [
+    {
+      "to": "fresno-grove",
+      "tier": "approximate",
+      "why": "Southeast through trackless forest about the head of Big Creek, then over the divide into the grove.",
+      "via": [
+        [
+          37.48,
+          -119.55
+        ]
+      ]
+    },
+    {
+      "to": "nelder",
+      "tier": "approximate",
+      "why": "About the grove's boundaries to the cabin."
+    },
+    {
+      "to": "dinky-creek",
+      "tier": "approximate",
+      "why": "Two weeks across the San Joaquin basin, climbing ridge after ridge; no line can be drawn.",
+      "via": [
+        [
+          37.33,
+          -119.4
+        ],
+        [
+          37.15,
+          -119.25
+        ]
+      ]
+    },
+    {
+      "to": "kings-canyon",
+      "tier": "approximate",
+      "why": "Down to the Kings River."
+    },
+    {
+      "to": "converse-basin",
+      "tier": "approximate",
+      "why": "Up into the forests of the south side, by the old Thomas Mill Flat, then northeast.",
+      "via": [
+        [
+          36.81,
+          -119.02
+        ]
+      ]
+    },
+    {
+      "to": "grant-grove",
+      "tier": "approximate",
+      "why": "South to the grove."
+    },
+    {
+      "to": "redwood-mountain",
+      "tier": "approximate",
+      "why": "Across the main divide toward Hyde's Mill."
+    },
+    {
+      "to": "giant-forest",
+      "tier": "approximate",
+      "why": "Day after day, grove to grove, across Redwood Creek, the North Fork of the Kaweah and the Marble Fork.",
+      "via": [
+        [
+          36.64,
+          -118.85
+        ],
+        [
+          36.6,
+          -118.8
+        ]
+      ]
+    },
+    {
+      "to": "tharps-log",
+      "tier": "reconstructed",
+      "why": "Following Tharp's track to his camp two or three miles away."
+    },
+    {
+      "to": "north-fork-tule",
+      "tier": "approximate",
+      "why": "Across the East Fork and South canyons into the Tule basin.",
+      "via": [
+        [
+          36.47,
+          -118.72
+        ],
+        [
+          36.38,
+          -118.72
+        ]
+      ]
+    },
+    {
+      "to": "deer-creek",
+      "tier": "approximate",
+      "why": "With a mountaineer and horses up the South Fork of the Tule, to a camp on the divide, then south.",
+      "via": [
+        [
+          36.1,
+          -118.65
+        ],
+        [
+          35.95,
+          -118.62
+        ]
+      ]
+    },
+    {
+      "to": "kern-divide",
+      "tier": "approximate",
+      "why": "North again over the Kern divide toward camp."
+    }
+  ],
+  "sections": [
+    {
+      "name": "The northern groves",
+      "from": "mariposa-grove",
+      "to": "dinky-creek"
+    },
+    {
+      "name": "Kings River",
+      "from": "kings-canyon",
+      "to": "redwood-mountain"
+    },
+    {
+      "name": "The Kaweah and Tule",
+      "from": "giant-forest",
+      "to": "kern-divide"
+    }
+  ],
+  "walk_today": {
+    "name": "General Sherman Tree to Tharp's Log",
+    "note": "In the Giant Forest, the Trail of the Sequoias winds from the General Sherman Tree through the grove Muir named to Log Meadow and Hale Tharp's log house, still standing, then on to Crescent Meadow. About 6 miles with the side trails; the log can also be reached in a mile from Crescent Meadow.",
+    "differs": "Muir's trip was hundreds of miles through country without trails; this walk is the heart of it.",
+    "points": [
+      {
+        "name": "General Sherman Tree",
+        "lat": 36.58165,
+        "lon": -118.75144,
+        "stop": "giant-forest"
+      },
+      {
+        "name": "Tharp's Log",
+        "lat": 36.5585,
+        "lon": -118.743,
+        "stop": "tharps-log"
+      },
+      {
+        "name": "Crescent Meadow",
+        "lat": 36.5562,
+        "lon": -118.74794
+      }
+    ]
+  },
+  "pro": true
+}

@@ -6,7 +6,7 @@
     python tools/mapbuild/publish.py colorado --dry-run            # shows what would happen
     python tools/mapbuild/publish.py trails --product trails       # uploads new trail files (and the long-distance routes file), then trails/manifest.json
     python tools/mapbuild/publish.py routing --product routing     # uploads new routing tiles (routing.py), then routing/manifest.json
-    python tools/mapbuild/publish.py journeys --product journeys   # uploads the Historical Hikes journeys (tools/historic/build.py), then journeys/v1/manifest.json
+    python tools/mapbuild/publish.py journeys --product journeys   # uploads the Historical Hikes journeys (tools/historic/build.py): journeys/v2 (all, with Pro) and journeys/v1 (free only, for older apps)
     python tools/mapbuild/publish.py us --prune                    # ... then deletes superseded versions (keeps one)
     python tools/mapbuild/publish.py cache --pull                  # build caches from R2 (monthly job), --push to save
 
@@ -147,6 +147,8 @@ def publish_routing(dry_run: bool) -> None:
 
 
 JOURNEYS = HERE.parent.parent / "core" / "data" / "src" / "main" / "assets" / "historic" / "journeys.json"
+# Apps from before the Pro collection read journeys/v1 and show all of it free: only the free journeys go there.
+JOURNEYS_V1 = HERE.parent / "historic" / "v1" / "journeys.json"
 
 
 def journeys_release(text: bytes) -> tuple[dict, bytes]:
@@ -172,31 +174,40 @@ def journeys_problem(new: dict, live: dict | None) -> str | None:
 
 
 def publish_journeys(dry_run: bool) -> None:
-    """Checks every passage against its book again, then uploads the app's journeys file and its manifest."""
+    """Checks every passage against its book again, then uploads each journeys file and its manifest:
+    format 2 (every journey, Pro ones marked) and format 1 (the free ones, for apps from before Pro)."""
     if subprocess.run([sys.executable, str(HERE.parent / "historic" / "build.py"), "--check"]).returncode != 0:
         sys.exit("Nothing was published.")
-    manifest, packed = journeys_release(JOURNEYS.read_bytes())
-    where = f"journeys/v{manifest['format_version']}/manifest.json"
-    print(f"Upload {manifest['path']} ({manifest['count']} journeys, {manifest['bytes'] / 1e3:.0f} KB), then {where}")
+    releases = [journeys_release(path.read_bytes()) for path in (JOURNEYS, JOURNEYS_V1)]
+    for manifest, _ in releases:
+        where = f"journeys/v{manifest['format_version']}/manifest.json"
+        print(f"Upload {manifest['path']} ({manifest['count']} journeys, {manifest['bytes'] / 1e3:.0f} KB), then {where}")
     if dry_run:
         return
     s = settings()
     r2 = client(s)
-    try:
-        live = json.loads(r2.get_object(Bucket=s["R2_BUCKET"], Key=where)["Body"].read())
-    except r2.exceptions.NoSuchKey:
-        live = None
-    if problem := journeys_problem(manifest, live):
-        sys.exit(f"Not published: {problem}.")
-    if manifest == live:
-        print("Already published.")
-        return
-    # Served as gzip bytes (no Content-Encoding), so the app's checksum sees exactly this file.
-    r2.put_object(Bucket=s["R2_BUCKET"], Key=manifest["path"], Body=packed,
-                  ContentType="application/gzip", CacheControl="public, max-age=31536000, immutable")
-    r2.put_object(Bucket=s["R2_BUCKET"], Key=where, Body=json.dumps(manifest, indent=1).encode(),
-                  ContentType="application/json", CacheControl="public, max-age=300")
-    print("Published.")
+    lives = []
+    for manifest, _ in releases:
+        where = f"journeys/v{manifest['format_version']}/manifest.json"
+        try:
+            live = json.loads(r2.get_object(Bucket=s["R2_BUCKET"], Key=where)["Body"].read())
+        except r2.exceptions.NoSuchKey:
+            live = None
+        # Both are checked before either is uploaded, so a refusal leaves the host as it was.
+        if problem := journeys_problem(manifest, live):
+            sys.exit(f"Not published ({where}): {problem}.")
+        lives.append(live)
+    for (manifest, packed), live in zip(releases, lives):
+        where = f"journeys/v{manifest['format_version']}/manifest.json"
+        if manifest == live:
+            print(f"{where}: already published.")
+            continue
+        # Served as gzip bytes (no Content-Encoding), so the app's checksum sees exactly this file.
+        r2.put_object(Bucket=s["R2_BUCKET"], Key=manifest["path"], Body=packed,
+                      ContentType="application/gzip", CacheControl="public, max-age=31536000, immutable")
+        r2.put_object(Bucket=s["R2_BUCKET"], Key=where, Body=json.dumps(manifest, indent=1).encode(),
+                      ContentType="application/json", CacheControl="public, max-age=300")
+        print(f"{where}: published.")
 
 
 def prune(r2, bucket: str, product: str, current: set[str], region: str = "") -> None:

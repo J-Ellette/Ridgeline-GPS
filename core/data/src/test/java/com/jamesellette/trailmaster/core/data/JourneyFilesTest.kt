@@ -41,7 +41,7 @@ class JourneyFilesTest {
             .code(if (file == null) 404 else 200).message("").body((file ?: ByteArray(0)).toResponseBody()).build()
     }.build()
 
-    private fun file(revision: Int, vararg ids: String, version: Int = 1): String = ids.joinToString(",", """{"version":$version,"revision":$revision,"journeys":[""", "]}") {
+    private fun file(revision: Int, vararg ids: String, version: Int = 2): String = ids.joinToString(",", """{"version":$version,"revision":$revision,"journeys":[""", "]}") {
         """{"id":"$it","title":"$it","published":1900,"year":1899,"categories":["JOHN_MUIR"],"lengthMeters":1.0,
             "walkToday":{"name":"W","points":[]}}"""
     }
@@ -51,9 +51,9 @@ class JourneyFilesTest {
     private fun publish(revision: Int, text: String, sha256: String? = null, bytes: Int? = null) {
         val packed = gzip(text)
         val sum = sha256 ?: MessageDigest.getInstance("SHA-256").digest(packed).joinToString("") { "%02x".format(it) }
-        val path = "journeys/v1/journeys-$revision.json.gz"
+        val path = "journeys/v2/journeys-$revision.json.gz"
         host!![path] = packed
-        host!![MANIFEST] = """{"format":"ridgeline-journeys","format_version":1,"revision":$revision,"path":"$path",
+        host!![MANIFEST] = """{"format":"ridgeline-journeys","format_version":2,"revision":$revision,"path":"$path",
             "bytes":${bytes ?: packed.size},"sha256":"$sum","count":1}""".toByteArray()
     }
 
@@ -112,9 +112,9 @@ class JourneyFilesTest {
             { publish(2, file(2, "bird"), bytes = 10) },
             { publish(2, file(2)) }, // no journeys
             { publish(2, file(3, "bird")) }, // not the one the manifest lists
-            { publish(2, file(2, "bird", version = 2)) }, // a format this app doesn't know
+            { publish(2, file(2, "bird", version = 3)) }, // a format this app doesn't know
             { publish(2, file(2, "bird").replace("\"year\":1899,", "")) }, // a journey that doesn't read
-            { publish(2, file(2, "bird")); host!!.remove("journeys/v1/journeys-2.json.gz") },
+            { publish(2, file(2, "bird")); host!!.remove("journeys/v2/journeys-2.json.gz") },
             { host!![MANIFEST] = "<html>Sign in to the hotel's Wi-Fi</html>".toByteArray() },
         )
         for ((i, publishBad) in bad.withIndex()) {
@@ -133,20 +133,30 @@ class JourneyFilesTest {
         app().update()
         host = null
         assertEquals(listOf("king"), app(shipped = file(3, "king")).ids())
-        assertFalse(File(folder.root, "historic/journeys.json.gz").exists())
+        assertFalse(File(folder.root, "historic/journeys-v2.json.gz").exists())
     }
 
     @Test
     fun aDamagedSavedFileFallsBackToTheApps() {
         publish(2, file(2, "bird"))
         app().update()
-        File(folder.root, "historic/journeys.json.gz").writeText("half a fi")
+        File(folder.root, "historic/journeys-v2.json.gz").writeText("half a fi")
         val files = app()
         assertEquals(listOf("muir"), files.ids())
         assertTrue("and is fetched again", files.update())
     }
 
+    /** An app from before the Pro collection saved free journeys under the old name; they're not used now. */
+    @Test
+    fun aFileSavedByAnOlderAppIsLeftBehind() {
+        File(folder.root, "historic").mkdirs()
+        File(folder.root, "historic/journeys.json.gz").writeBytes(gzip(file(5, "bird", version = 1)))
+        host = null
+        assertEquals(listOf("muir"), app().ids())
+        assertFalse(File(folder.root, "historic/journeys.json.gz").exists())
+    }
+
     private companion object {
-        const val MANIFEST = "journeys/v1/manifest.json"
+        const val MANIFEST = "journeys/v2/manifest.json"
     }
 }

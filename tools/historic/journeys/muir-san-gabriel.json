@@ -1,0 +1,117 @@
+{
+  "id": "muir-san-gabriel",
+  "title": "Into the San Gabriel Chaparral",
+  "source": "muir-steep-trails",
+  "travelled": "Summer 1877 (from a letter of early September)",
+  "year": 1877,
+  "method": "foot",
+  "categories": [
+    "JOHN_MUIR",
+    "CALIFORNIA"
+  ],
+  "summary": "The day after reaching Pasadena, Muir set off into the San Gabriel Mountains with a bag of bread. He camped with a prospector at the mouth of Eaton Canyon, visited the fall the valley's young people came to, then spent three days forcing his way through the thickest chaparral he had ever met, crawling a mile on hands and knees, meeting a polite rattlesnake, and sleeping between two fires.",
+  "context": "The San Gabriel Mountains and the valley below are Tongva (Gabrielino) land. The letter was written for the San Francisco Evening Bulletin.",
+  "stops": [
+    {
+      "id": "pasadena",
+      "name": "Pasadena",
+      "date": "Summer 1877",
+      "lat": 34.1477,
+      "lon": -118.1442,
+      "placed": "Approximate: Pasadena",
+      "chapter": "XI. The San Gabriel Mountains",
+      "passage": "But all mountains are full of hidden beauty, and the next day after my arrival at Pasadena I supplied myself with bread and eagerly set out to give myself to their keeping."
+    },
+    {
+      "id": "canyon-mouth",
+      "name": "The mouth of Eaton Canyon",
+      "date": "Summer 1877, first night",
+      "lat": 34.1771,
+      "lon": -118.0971,
+      "placed": "Approximate: the canyon mouth, by today's nature center",
+      "chapter": "XI. The San Gabriel Mountains",
+      "passage": "On the first day of my excursion I went only as far as the mouth of Eaton Cañon, because the heat was oppressive, and a pair of new shoes were chafing my feet to such an extent that walking began to be painful."
+    },
+    {
+      "id": "the-fall",
+      "name": "The Fall",
+      "date": "Summer 1877",
+      "lat": 34.1905,
+      "lon": -118.0947,
+      "placed": "Approximate: Eaton Canyon Falls",
+      "chapter": "XI. The San Gabriel Mountains",
+      "passage": "It is a charming little thing, with a voice sweet as a songbird’s, leaping some thirty-five or forty feet into a round, mirror pool."
+    },
+    {
+      "id": "west-rim",
+      "name": "Up the western rim",
+      "date": "Summer 1877",
+      "lat": 34.2156,
+      "lon": -118.1024,
+      "placed": "Approximate: the ridge west of the Eaton basin, where Muir Peak, named for him, stands",
+      "chapter": "XI. The San Gabriel Mountains",
+      "passage": "I made my way out of the valley on the west side, followed the ridge that forms the western rim of the Eaton Basin to the summit of one of the principal peaks,"
+    },
+    {
+      "id": "live-oak-camp",
+      "name": "Camp in the live oaks",
+      "date": "Summer 1877",
+      "placed": "Not placed: down in the Eaton basin, by boulder pools under a live oak",
+      "chapter": "XI. The San Gabriel Mountains",
+      "passage": "Here I camped, making my bed on smooth cobblestones."
+    },
+    {
+      "id": "cascade-camp",
+      "name": "Camp at the cascades",
+      "date": "Summer 1877",
+      "placed": "Not placed: near the heart of the basin",
+      "chapter": "XI. The San Gabriel Mountains",
+      "passage": "My next camp was near the heart of the basin, at the head of a grand system of cascades from ten to two hundred feet high,"
+    },
+    {
+      "id": "between-fires",
+      "name": "Between two fires",
+      "date": "Summer 1877",
+      "placed": "Not placed: in a dry channel near the eastern rim",
+      "chapter": "XI. The San Gabriel Mountains",
+      "passage": "My last camp was down at the narrow, notched bottom of a dry channel, the only open way for the life in the neighborhood. I therefore lay between two fires, built to fence out snakes and wolves."
+    }
+  ],
+  "segments": [
+    {
+      "to": "canyon-mouth",
+      "tier": "approximate",
+      "why": "From the town to the canyon mouth."
+    },
+    {
+      "to": "the-fall",
+      "tier": "reconstructed",
+      "why": "Half an hour up the canyon floor to the fall."
+    },
+    {
+      "to": "west-rim",
+      "tier": "approximate",
+      "why": "Out of the canyon on the west side and up the ridge; which peak he reached isn't known."
+    }
+  ],
+  "walk_today": {
+    "name": "Eaton Canyon to the Fall",
+    "note": "From the Eaton Canyon Nature Center a trail follows the boulder-filled canyon floor upstream to the fall Muir called 'the Yosemite of San Gabriel'. About 3.5 miles there and back, with stream crossings. The trail ends at the pool.",
+    "differs": "Above the fall the canyon is closed to climbing; people have died on the rocks. Muir's three days in the basin were cross-country through chaparral, where there's no trail.",
+    "points": [
+      {
+        "name": "Eaton Canyon Nature Center",
+        "lat": 34.17707,
+        "lon": -118.09706,
+        "stop": "canyon-mouth"
+      },
+      {
+        "name": "Eaton Canyon Falls",
+        "lat": 34.1905,
+        "lon": -118.0947,
+        "stop": "the-fall"
+      }
+    ]
+  },
+  "pro": true
+}

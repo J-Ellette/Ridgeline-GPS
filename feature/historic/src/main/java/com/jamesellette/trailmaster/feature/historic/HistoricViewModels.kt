@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -173,6 +174,10 @@ class JourneyViewModel @Inject constructor(
         }
     }
 
+    /** A Pro account: Pro journeys (Version 2) open in full. */
+    val pro: StateFlow<Boolean> = entitlements.tier.map { it == com.jamesellette.trailmaster.core.model.AccessTier.PRO }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, entitlements.tier.value == com.jamesellette.trailmaster.core.model.AccessTier.PRO)
+
     val layers: StateFlow<LayerSelection?> = combine(preferences.preferences, entitlements.tier) { prefs, tier ->
         prefs.mapLayers.allowedFor(tier)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -184,6 +189,7 @@ class JourneyViewModel @Inject constructor(
     /** Routes the journey's "walk it today" line on today's trails, fetching routing data if it's needed. */
     fun makeWalkRoute() {
         val j = (journey.value as? JourneyState.Loaded)?.journey ?: return
+        if (j.pro && !pro.value) return
         if (job?.isActive == true) return
         job = viewModelScope.launch {
             _walk.value = WalkState.Working

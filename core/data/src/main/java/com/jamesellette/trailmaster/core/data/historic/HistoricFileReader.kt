@@ -27,6 +27,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -37,7 +38,8 @@ import kotlinx.serialization.json.long
  * copy on our map host (Session W6).
  */
 object HistoricFileReader {
-    const val VERSION = 1
+    /** 2 since the Pro collection (Version 2): journeys carry a `pro` flag; a format 1 file has none. */
+    const val VERSION = 2
     private const val MANIFEST_FORMAT = "ridgeline-journeys"
 
     /** No file comes near this; more is refused before it fills the phone. */
@@ -142,6 +144,7 @@ object HistoricFileReader {
             HistoricSection(sec.str("name"), sec.str("from"), sec.str("to"))
         },
         walkToday = walk(o.getValue("walkToday").jsonObject),
+        pro = o["pro"]?.jsonPrimitive?.booleanOrNull ?: false,
     )
 
     private fun walk(o: JsonObject) = WalkToday(

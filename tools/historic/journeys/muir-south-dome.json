@@ -1,0 +1,126 @@
+{
+  "id": "muir-south-dome",
+  "title": "Half Dome in the First Snow",
+  "source": "muir-yosemite",
+  "travelled": "November 10, 1875",
+  "year": 1875,
+  "method": "foot",
+  "categories": [
+    "JOHN_MUIR",
+    "CALIFORNIA"
+  ],
+  "summary": "A month or two after George Anderson drilled his way to the top of Half Dome, Muir climbed Anderson's rope in fresh snow, against Anderson's advice. From the top he watched a sea of cloud fill Tenaya Canyon and saw, for the only time in his life, his own shadow thrown on it: the 'Specter of the Brocken'.",
+  "context": "Half Dome is Tissiack in the Ahwahneechee story Muir knew. Anderson's line of eye-bolts was the start of the route the cables follow today.",
+  "stops": [
+    {
+      "id": "valley",
+      "name": "Yosemite Valley",
+      "date": "Nov. 10, 1875",
+      "lat": 37.7445,
+      "lon": -119.596,
+      "placed": "Approximate: Muir set out from the valley",
+      "chapter": "Chapter 10. The South Dome",
+      "passage": "On the 10th of November, after returning from a visit to Mount Shasta, a month or two after Anderson had gained the summit, I made haste to the Dome, not only for the pleasure of climbing, but to see what I might learn."
+    },
+    {
+      "id": "saddle",
+      "name": "The Saddle",
+      "date": "Nov. 10, 1875",
+      "lat": 37.7488,
+      "lon": -119.5268,
+      "placed": "The saddle between Half Dome and Clouds Rest ridge, at the foot of the cables",
+      "chapter": "Chapter 10. The South Dome",
+      "passage": "where it is united with the Clouds’ Rest Ridge, one may easily reach a point called the Saddle, about seven hundred feet below the summit."
+    },
+    {
+      "id": "summit",
+      "name": "The top",
+      "date": "Nov. 10, 1875",
+      "lat": 37.746,
+      "lon": -119.5333,
+      "placed": "The summit of Half Dome",
+      "chapter": "Chapter 10. The South Dome",
+      "passage": "But reflecting that I had matches in my pocket, and that a little firewood might be found, I concluded that in case of a storm the night could be spent on the Dome without suffering anything worth minding, no matter what the clouds might bring forth. I therefore pushed on and gained the top."
+    },
+    {
+      "id": "verge",
+      "name": "The Specter of the Brocken",
+      "date": "Nov. 10, 1875",
+      "lat": 37.7468,
+      "lon": -119.5325,
+      "placed": "Approximate: the north edge, above Mirror Lake and Tenaya Canyon",
+      "chapter": "Chapter 10. The South Dome",
+      "passage": "Gazing, admiring, I was startled to see for the first time the rare optical phenomenon of the “Specter of the Brocken.” My shadow, clearly outlined, about half a mile long, lay upon this glorious white surface with startling effect."
+    }
+  ],
+  "segments": [
+    {
+      "to": "saddle",
+      "tier": "approximate",
+      "why": "He doesn't say how he reached the Saddle; the line goes by Nevada Fall and Little Yosemite, the usual way then and now.",
+      "via": [
+        [
+          37.7299,
+          -119.5591
+        ],
+        [
+          37.7249,
+          -119.5334
+        ],
+        [
+          37.7323,
+          -119.5015
+        ],
+        [
+          37.745,
+          -119.513
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "high",
+      "why": "Up Anderson's rope on the northeast curve, where the cables are now."
+    },
+    {
+      "to": "verge",
+      "tier": "reconstructed",
+      "why": "Across the top to the edge above Mirror Lake."
+    }
+  ],
+  "walk_today": {
+    "name": "Happy Isles to Half Dome",
+    "note": "The Half Dome Trail climbs past Vernal and Nevada falls and through Little Yosemite Valley to the Saddle, then up the cables on the line of Anderson's eye-bolts. About 16 miles there and back, with 4,800 feet of climbing. A permit is needed for the cables, which are up only from late May to October.",
+    "differs": "Muir climbed in fresh November snow on a rope; the cables are taken down for winter, and climbing the dome then is dangerous.",
+    "points": [
+      {
+        "name": "Happy Isles",
+        "lat": 37.72993,
+        "lon": -119.55905
+      },
+      {
+        "name": "Nevada Fall",
+        "lat": 37.7249,
+        "lon": -119.53336
+      },
+      {
+        "name": "Little Yosemite Valley",
+        "lat": 37.73225,
+        "lon": -119.50147
+      },
+      {
+        "name": "The Saddle",
+        "lat": 37.7488,
+        "lon": -119.5268,
+        "stop": "saddle"
+      },
+      {
+        "name": "Half Dome",
+        "lat": 37.746,
+        "lon": -119.53325,
+        "stop": "summit"
+      }
+    ]
+  },
+  "pro": true
+}

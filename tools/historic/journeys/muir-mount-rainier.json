@@ -1,0 +1,242 @@
+{
+  "id": "muir-mount-rainier",
+  "title": "An Ascent of Mount Rainier",
+  "source": "muir-steep-trails",
+  "travelled": "August 1888",
+  "year": 1888,
+  "method": "foot, horseback and rail",
+  "categories": [
+    "JOHN_MUIR",
+    "PACIFIC_NORTHWEST"
+  ],
+  "summary": "With the painter William Keith, Professor Edward Ingraham, five young climbers from Seattle and the guide P. B. Van Trump, Muir rode from Yelm to the Soda Springs at Longmire and walked up to the flower parks at Paradise. From there they climbed to a windy ridge at 10,000 feet, now Camp Muir, crawled along the ledges of Gibraltar Rock and reached the summit at noon.",
+  "context": "Mount Rainier is Tahoma or Təqʷubəʔ to the Puyallup, Nisqually, Cowlitz and Yakama peoples, whose lands surround it. Muir wrote 'last summer'; the climb was in August 1888.",
+  "stops": [
+    {
+      "id": "yelm",
+      "name": "Yelm Prairie",
+      "date": "Aug. 1888",
+      "lat": 46.9414,
+      "lon": -122.6064,
+      "placed": "Yelm, where the railway stopped",
+      "chapter": "XX. An Ascent of Mount Rainier",
+      "passage": "Here we made our first camp and arranged with Mr. Longmire, a farmer in the neighborhood, for pack and saddle animals."
+    },
+    {
+      "id": "soda-springs",
+      "name": "The Soda Springs",
+      "date": "Aug. 1888, third day",
+      "lat": 46.7514,
+      "lon": -121.8139,
+      "placed": "Longmire's mineral springs, now Longmire in the park",
+      "chapter": "XX. An Ascent of Mount Rainier",
+      "passage": "By night of the third day we reached the Soda Springs on the right bank of the Nisqually, which goes roaring by, gray with mud, gravel, and boulders from the caves of the glaciers of Rainier, now close at hand."
+    },
+    {
+      "id": "moraine",
+      "name": "Out of the Nisqually canyon",
+      "date": "Aug. 1888",
+      "lat": 46.772,
+      "lon": -121.748,
+      "placed": "Approximate: a mile below the glacier's 1888 snout, which has since melted far back",
+      "chapter": "XX. An Ascent of Mount Rainier",
+      "passage": "At this point we left the cañon, climbing out of it by a steep zigzag up the old lateral moraine of the glacier, which was deposited when the present glacier flowed past at this height, and is about eight hundred feet high."
+    },
+    {
+      "id": "cloud-camp",
+      "name": "Camp of the Clouds",
+      "date": "Aug. 1888",
+      "lat": 46.7925,
+      "lon": -121.7385,
+      "placed": "Approximate: the Camp of the Clouds, by Alta Vista above Paradise",
+      "chapter": "XX. An Ascent of Mount Rainier",
+      "passage": "We arrived at the Cloud Camp at noon, but no clouds were in sight, save a few gauzy ornamental wreaths adrift in the sunshine."
+    },
+    {
+      "id": "camp-muir",
+      "name": "The night on the ridge",
+      "date": "Aug. 1888",
+      "lat": 46.8354,
+      "lon": -121.7329,
+      "placed": "Camp Muir, named after this night",
+      "chapter": "XX. An Ascent of Mount Rainier",
+      "passage": "At night, after a long easy climb over wide and smooth fields of ice, we reached a narrow ridge, at an elevation of about ten thousand feet above the sea, on the divide between the glaciers of the Nisqually and the Cowlitz."
+    },
+    {
+      "id": "gibraltar",
+      "name": "The ledge on Gibraltar Rock",
+      "date": "Aug. 1888",
+      "lat": 46.844,
+      "lon": -121.742,
+      "placed": "Approximate: the ledges on the face of Gibraltar Rock",
+      "chapter": "XX. An Ascent of Mount Rainier",
+      "passage": "Then we were compelled to crawl along a seam or narrow shelf, on its face, which we traced to its termination in the base of the great ice cap."
+    },
+    {
+      "id": "summit",
+      "name": "The summit",
+      "date": "Aug. 1888, noon",
+      "lat": 46.85287,
+      "lon": -121.76041,
+      "placed": "Columbia Crest, between the two summit craters",
+      "chapter": "XX. An Ascent of Mount Rainier",
+      "passage": "It was nerve-trying work, most of it, but we made good speed nevertheless, and by noon all stood together on the utmost summit, save one who, his strength failing for a time, came up later."
+    },
+    {
+      "id": "cloud-camp-again",
+      "name": "Back at Cloud Camp",
+      "date": "Aug. 1888",
+      "lat": 46.7925,
+      "lon": -121.7385,
+      "placed": "Approximate: the Camp of the Clouds",
+      "chapter": "XX. An Ascent of Mount Rainier",
+      "passage": "when we at length gained the gentle slopes of the lower ice fields, we ran and slid at our ease, making fast, glad time, all care and danger past, and arrived at our beloved Cloud Camp before sundown."
+    }
+  ],
+  "segments": [
+    {
+      "to": "soda-springs",
+      "tier": "approximate",
+      "why": "Three days by pack trail up the Nisqually valley; the trail of 1888 isn't mapped.",
+      "via": [
+        [
+          46.87,
+          -122.265
+        ],
+        [
+          46.759,
+          -122.03
+        ]
+      ]
+    },
+    {
+      "to": "moraine",
+      "tier": "reconstructed",
+      "why": "Up the Nisqually canyon to a ford a mile below the glacier.",
+      "via": [
+        [
+          46.757,
+          -121.79
+        ],
+        [
+          46.764,
+          -121.77
+        ]
+      ]
+    },
+    {
+      "to": "cloud-camp",
+      "tier": "reconstructed",
+      "why": "Up the moraine and through the forest to the parks.",
+      "via": [
+        [
+          46.783,
+          -121.742
+        ]
+      ]
+    },
+    {
+      "to": "camp-muir",
+      "tier": "high",
+      "why": "Up the snowfields to the ridge between the Nisqually and Cowlitz glaciers: today's Muir Snowfield.",
+      "via": [
+        [
+          46.80356,
+          -121.72971
+        ],
+        [
+          46.815,
+          -121.731
+        ]
+      ]
+    },
+    {
+      "to": "gibraltar",
+      "tier": "reconstructed",
+      "why": "Up the ridge to where it turns to cliff, then along the ledge.",
+      "via": [
+        [
+          46.84,
+          -121.737
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "approximate",
+      "why": "Up the ice cap through the crevasses; the line across the ice is a guess.",
+      "via": [
+        [
+          46.848,
+          -121.752
+        ]
+      ]
+    },
+    {
+      "to": "cloud-camp-again",
+      "tier": "reconstructed",
+      "why": "Down the way they came.",
+      "via": [
+        [
+          46.844,
+          -121.742
+        ],
+        [
+          46.8354,
+          -121.7329
+        ],
+        [
+          46.80356,
+          -121.72971
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "To the flower parks",
+      "from": "yelm",
+      "to": "cloud-camp"
+    },
+    {
+      "name": "The climb",
+      "from": "cloud-camp",
+      "to": "cloud-camp-again"
+    }
+  ],
+  "walk_today": {
+    "name": "Paradise to Camp Muir",
+    "note": "From the Paradise visitor center the Skyline Trail climbs past Alta Vista and Panorama Point to Pebble Creek, where the trail ends and the Muir Snowfield goes on to Camp Muir, the ridge where Muir's party spent the night. About 4.5 miles and 4,600 feet up one way; the snowfield is often in cloud, and people get lost on it every year.",
+    "differs": "The summit, beyond Camp Muir, is a glacier climb that needs a climbing permit, rope and crevasse skills. Muir walked up from Longmire; the road now reaches Paradise.",
+    "points": [
+      {
+        "name": "Paradise",
+        "lat": 46.7861,
+        "lon": -121.7365
+      },
+      {
+        "name": "Alta Vista",
+        "lat": 46.79237,
+        "lon": -121.73655,
+        "stop": "cloud-camp"
+      },
+      {
+        "name": "Panorama Point",
+        "lat": 46.80356,
+        "lon": -121.72971
+      },
+      {
+        "name": "Pebble Creek",
+        "lat": 46.80475,
+        "lon": -121.73622
+      },
+      {
+        "name": "Camp Muir",
+        "lat": 46.83544,
+        "lon": -121.73285,
+        "stop": "camp-muir"
+      }
+    ]
+  },
+  "pro": true
+}

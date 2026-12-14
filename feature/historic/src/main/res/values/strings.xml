@@ -9,6 +9,8 @@
     <string name="historic_none">The journeys couldn\'t be read.</string>
     <string name="historic_row_detail">%1$s · %2$s · %3$s</string>
     <string name="historic_by">%1$s, %2$s (%3$d)</string>
+    <string name="historic_pro_title">%1$s · Pro</string>
+    <string name="journey_pro_text">The full journey is in Pro: the line on the map, its %1$d stops in the writer\'s own words, how sure each stretch is, and a route to walk it today.</string>
     <string name="historic_missing">This journey isn\'t in the app any more.</string>
 
     <string name="method_foot">On foot</string>

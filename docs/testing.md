@@ -523,6 +523,25 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] The Western Rim Trail (Hells Canyon) runs from Dug Bar about 54 mi south along the rim, on paths and tracks.
 - [ ] Spot checks against each trail's own map: the Laurel Highlands (about 65 mi from Ohiopyle to Seward, no shelter spurs), the Bay Circuit (Plum Island to Duxbury Bay, with its gaps), the Buckeye (26 sections around Ohio; the jumps between its branches show as gaps).
 
+## Version 2: the full Historical Hikes collection (H01–H15) 📜
+
+### Pro journeys (built with H01)
+
+- [ ] Free account: Historical Hikes and Treks lists the Pro journeys with "· Pro" after the title. Opening one shows its facts, book, summary and the "Pro" card, but no map, stops or walk-it-today route.
+- [ ] Pro account (set on the server): the same journeys open in full, like the free ones.
+- [ ] An app from before Version 2 (say, the W6 APK) still shows only the 9 free journeys, never a Pro one, after the journeys are published (`journeys/v1/` stays free-only).
+- [ ] Updating from a W6 app: the journeys show at once and offline, with the Pro ones; nothing from the old saved file comes back.
+- [ ] After `publish.py journeys --product journeys`, both `journeys/v2/manifest.json` and `journeys/v1/manifest.json` are on the map host, and the app picks up a newer v2 file without an update.
+
+### H01: John Muir
+
+- [ ] Under John Muir: the two free journeys plus 11 Pro ones: Alone to Mount Ritter, A Geologist's Winter Walk (Tenaya Canyon), Half Dome in the First Snow, The Range of Light, Snowbound on Shasta, A Perilous Night on Shasta's Summit, Through the Big Tree Belt with Brownie, Into the San Gabriel Chaparral, An Ascent of Mount Rainier, Mount Hoffman, Mount Dana.
+- [ ] Mount Ritter: 12 stops from Yosemite Valley up the Lyell Fork, alone over the crest to Ritter's summit and back, home by Indian Canyon; its three sections can be picked. Most of the line is dotted (approximate).
+- [ ] The Big Tree Belt runs from the Mariposa Grove to Deer Creek with its three sections; its walk-it-today route goes from the General Sherman Tree to Tharp's Log and Crescent Meadow.
+- [ ] Rainier: Camp Muir is placed where the party spent the night, and the walk-it-today route from Paradise ends there.
+- [ ] The San Gabriel journey shows its three unplaced camps in the list, without points on the map.
+- [ ] ✈ "Walk it today" for Half Dome makes a route from Happy Isles to the summit along the trail.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

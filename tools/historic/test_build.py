@@ -94,6 +94,21 @@ class BuildTest(unittest.TestCase):
         self.assertGreaterEqual(len(out["journeys"]), 9)
         self.assertEqual(build.CATEGORIES, out["categories"])
 
+    def test_pro_journeys_are_marked_and_kept_from_older_apps(self):
+        """Version 2: the app's file marks Pro journeys; the file older apps read has only the free ones."""
+        self.assertFalse(self.build(JOURNEY)["pro"])
+        self.assertTrue(self.build({**JOURNEY, "pro": True})["pro"])
+        out = {"version": 2, "categories": ["A"], "journeys": [{"id": "free", "pro": False}, {"id": "paid", "pro": True}]}
+        self.assertEqual({"version": 1, "categories": ["A"], "journeys": [{"id": "free"}]}, build.free_v1(out))
+
+    def test_older_apps_get_the_free_journeys_that_ship(self):
+        shipped = json.loads(build.OUT.read_text(encoding="utf-8"))
+        older = json.loads(build.OUT_V1.read_text(encoding="utf-8"))
+        self.assertEqual(build.FORMAT_VERSION, shipped["version"])
+        self.assertEqual(1, older["version"])
+        self.assertEqual([j["id"] for j in shipped["journeys"] if not j["pro"]], [j["id"] for j in older["journeys"]])
+        self.assertTrue(any(j["pro"] for j in shipped["journeys"]))
+
 
 if __name__ == "__main__":
     unittest.main()

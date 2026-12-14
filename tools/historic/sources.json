@@ -88,5 +88,45 @@
     "url": "https://www.gutenberg.org/ebooks/2394",
     "text_url": "https://www.gutenberg.org/cache/epub/2394/pg2394.txt",
     "ocr": false
+  },
+  "muir-mountains-california": {
+    "book": "The Mountains of California",
+    "author": "John Muir",
+    "published": 1894,
+    "edition": "The Century Co., New York, 1894",
+    "public_domain": "Published in the US in 1894, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/10012",
+    "text_url": "https://www.gutenberg.org/cache/epub/10012/pg10012.txt",
+    "ocr": false
+  },
+  "muir-yosemite": {
+    "book": "The Yosemite",
+    "author": "John Muir",
+    "published": 1912,
+    "edition": "The Century Co., New York, 1912",
+    "public_domain": "Published in the US in 1912, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/7091",
+    "text_url": "https://www.gutenberg.org/cache/epub/7091/pg7091.txt",
+    "ocr": false
+  },
+  "muir-steep-trails": {
+    "book": "Steep Trails",
+    "author": "John Muir",
+    "published": 1918,
+    "edition": "Houghton Mifflin, Boston and New York, 1918 (edited by William Frederic Badè)",
+    "public_domain": "Published in the US in 1918, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/326",
+    "text_url": "https://www.gutenberg.org/cache/epub/326/pg326.txt",
+    "ocr": false
+  },
+  "muir-national-parks": {
+    "book": "Our National Parks",
+    "author": "John Muir",
+    "published": 1901,
+    "edition": "Houghton Mifflin, Boston and New York, 1901",
+    "public_domain": "Published in the US in 1901, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/60929",
+    "text_url": "https://www.gutenberg.org/cache/epub/60929/pg60929.txt",
+    "ocr": false
   }
 }

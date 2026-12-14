@@ -92,6 +92,8 @@ data class HistoricJourney(
     val segments: List<HistoricSegment>,
     val sections: List<HistoricSection>,
     val walkToday: WalkToday,
+    /** Part of the Pro collection (Version 2, Sessions H01-H15): a Free account sees its summary only. */
+    val pro: Boolean = false,
 ) {
     /** The whole historic line. */
     val line: List<GeoPoint> get() = segments.flatMapIndexed { i, s -> if (i == 0) s.line else s.line.drop(1) }

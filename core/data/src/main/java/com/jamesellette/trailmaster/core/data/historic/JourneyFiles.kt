@@ -90,6 +90,8 @@ class JourneyFiles(
 
     /** The saved file if it reads and is newer than the app's own (an app update may bring a newer one). */
     private fun newest(): JourneyCollection {
+        // A file saved by an app from before this format (Pro journeys came with format 2) is never used.
+        File(dir, OLD_SAVED).delete()
         val own = shipped().use { HistoricFileReader.collection(it.readBytes().toString(Charsets.UTF_8)) }
         val saved = File(dir, SAVED)
         if (!saved.exists()) return own
@@ -109,7 +111,8 @@ class JourneyFiles(
 
     private companion object {
         const val ROOT = "journeys/v${HistoricFileReader.VERSION}"
-        const val SAVED = "journeys.json.gz"
+        const val SAVED = "journeys-v${HistoricFileReader.VERSION}.json.gz"
+        const val OLD_SAVED = "journeys.json.gz"
         const val MAX_MANIFEST_BYTES = 64L * 1024
         const val CHECK_EVERY_MS = 60L * 60 * 1000
     }

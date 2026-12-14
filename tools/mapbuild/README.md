@@ -237,15 +237,22 @@ The Historical Hikes journeys (Session W6) ship inside the app, and newer ones r
 update. After editing a journey in `tools/historic/journeys/`:
 
 ```sh
-python tools/historic/build.py                                        # checks them and writes the app's file, with a new revision
+python tools/historic/build.py                                        # checks them and writes both files, with new revisions
 python tools/mapbuild/publish.py journeys --product journeys --dry-run   # what would be uploaded
-python tools/mapbuild/publish.py journeys --product journeys             # uploads it, then journeys/v1/manifest.json
+python tools/mapbuild/publish.py journeys --product journeys             # uploads both, each followed by its manifest
 ```
 
-Commit the app's file (`core/data/src/main/assets/historic/journeys.json`) as well, so the next app version ships with
-it. Phones look for a newer revision when someone opens the collection. To undo a bad one, undo the edit, build and
-publish again: the revision always goes up. The folder (`v1`) is the file's format, so a new format gets its own folder
-and older apps go on reading theirs. Not part of the monthly rebuild.
+There are two files, one per format, and each folder on R2 is its format:
+
+- `journeys/v2/` (the app's file, `core/data/src/main/assets/historic/journeys.json`): every journey, each marked free
+  or Pro. Pro journeys (Version 2, Sessions H01–H15, `"pro": true` in the journey) show only their summary on a Free
+  account.
+- `journeys/v1/` (`tools/historic/v1/journeys.json`): the free journeys only, for apps from before Version 2, which
+  can't tell Pro journeys apart and would show them free.
+
+Commit both files, so the next app version ships with them. Phones look for a newer revision when someone opens the
+collection. To undo a bad one, undo the edit, build and publish again: the revision always goes up. Both manifests
+are checked before either file is uploaded, so a refusal changes nothing on R2. Not part of the monthly rebuild.
 
 ## Monthly rebuild
 

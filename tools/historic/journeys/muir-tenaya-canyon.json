@@ -1,0 +1,312 @@
+{
+  "id": "muir-tenaya-canyon",
+  "title": "A Geologist's Winter Walk",
+  "source": "muir-steep-trails",
+  "travelled": "Winter 1872–73 (from a letter written in 1873)",
+  "year": 1873,
+  "method": "foot and rail",
+  "categories": [
+    "JOHN_MUIR",
+    "CALIFORNIA"
+  ],
+  "summary": "Back from the city, Muir walked from the railway at Turlock to Yosemite, then went up Tenaya Canyon in winter to measure it. Above Mirror Lake he fell for the first time in the Sierra and was knocked out. He spent two nights in the narrow gorge under Clouds Rest, writing by moonlight, found Tenaya Lake frozen clear, and came home over Mount Watkins. After a day's rest he climbed Clouds Rest for the sunset and ran home in the moonlight past Nevada Fall.",
+  "context": "Yosemite Valley is Ahwahnee, home of the Ahwahneechee; Tenaya Canyon and Lake are named for their leader Tenaya, and Tissiack is their name for Half Dome. The letter is to a friend, who sent it to the Overland Monthly without Muir knowing.",
+  "stops": [
+    {
+      "id": "turlock",
+      "name": "Turlock",
+      "date": "Winter 1872–73",
+      "lat": 37.4947,
+      "lon": -120.8466,
+      "placed": "Turlock, where he left the train",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "After reaching Turlock, I sped afoot over the stubble fields and through miles of brown hemizonia and purple erigeron, to Hopeton,"
+    },
+    {
+      "id": "coulterville",
+      "name": "Coulterville and the sugar pines",
+      "date": "Winter 1872–73",
+      "lat": 37.7105,
+      "lon": -120.198,
+      "placed": "Coulterville; the sugar pines begin on the slope above",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "on through the oaks and chaparral of the foothills to Coulterville; and then ascended the first great mountain step upon which grows the sugar pine."
+    },
+    {
+      "id": "yosemite",
+      "name": "Yosemite",
+      "date": "Winter 1872–73",
+      "lat": 37.7445,
+      "lon": -119.596,
+      "placed": "Approximate: Muir's cabin in the valley",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "When I reached Yosemite, all the rocks seemed talkative, and more telling and lovable than ever."
+    },
+    {
+      "id": "mirror-lake",
+      "name": "Past Mirror Lake",
+      "date": "Winter 1872–73",
+      "lat": 37.7484,
+      "lon": -119.5493,
+      "placed": "Mirror Lake",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "The morning after this decision, I started up the cañon of Tenaya, caring little about the quantity of bread I carried; for, I thought, a fast and a storm and a difficult cañon were just the medicine I needed."
+    },
+    {
+      "id": "the-fall",
+      "name": "The fall",
+      "date": "Winter 1872–73",
+      "lat": 37.757,
+      "lon": -119.532,
+      "placed": "Approximate: above the Tenaya Fall, a mile above Mirror Lake",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "I crept through the dense and spiny chaparral that plushes the roots of the mountains here for miles in warm green, and was ascending a precipitous rock front, smoothed by glacial action, when I suddenly fell—for the first time since I touched foot to Sierra rocks."
+    },
+    {
+      "id": "gorge-camp",
+      "name": "Camp at the mouth of the gorge",
+      "date": "Winter 1872–73, first night",
+      "lat": 37.771,
+      "lon": -119.506,
+      "placed": "Approximate: the mouth of the narrow gorge in the canyon bottom, below Clouds Rest",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "I camped at the mouth of a narrow gorge which is cut into the bottom of the main cañon, determined to take earnest exercise next day."
+    },
+    {
+      "id": "moonlight-camp",
+      "name": "The moonlight letter",
+      "date": "Winter 1872–73, second night",
+      "lat": 37.775,
+      "lon": -119.494,
+      "placed": "Approximate: a mile up the gorge",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "The moon is looking down into the cañon, and how marvelously the great rocks kindle to her light! Every dome, and brow, and swelling boss touched by her white rays, glows as if lighted with snow. I am now only a mile from last night’s camp;"
+    },
+    {
+      "id": "little-yosemite",
+      "name": "Out of the gorge",
+      "date": "Winter 1872–73",
+      "lat": 37.79,
+      "lon": -119.478,
+      "placed": "Approximate: the open canyon above the gorge, 'a little Yosemite valley'",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "I escaped from the gorge about noon, after accomplishing some of the most delicate feats of mountaineering I ever attempted; and here the cañon is all broadly open again"
+    },
+    {
+      "id": "tenaya-lake",
+      "name": "Tenaya Lake, frozen",
+      "date": "Winter 1872–73",
+      "lat": 37.831,
+      "lon": -119.4615,
+      "placed": "Tenaya Lake",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "I found the lake frozen, and the ice was so clear and unruffled that the surrounding mountains and the groves that look down upon it were reflected almost as perfectly as I ever beheld them in the calm evening mirrors of summer."
+    },
+    {
+      "id": "home-over-watkins",
+      "name": "Home over Mount Watkins",
+      "date": "Winter 1872–73",
+      "lat": 37.7445,
+      "lon": -119.596,
+      "placed": "Approximate: back to the cabin",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "I reached the Tenaya Cañon, on my way home, by coming in from the northeast, rambling down over the shoulders of Mount Watkins, touching bottom a mile above Mirror Lake. From thence home was but a saunter in the moonlight."
+    },
+    {
+      "id": "clouds-rest",
+      "name": "Sunset on Clouds Rest",
+      "date": "Winter 1872–73",
+      "lat": 37.76784,
+      "lon": -119.48925,
+      "placed": "The summit of Clouds Rest",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "climbed to the right shoulder, struck off along the ridge for Cloud’s Rest, and reached the topmost heave of her sunny wave in ample time to see the sunset."
+    },
+    {
+      "id": "run-home",
+      "name": "Running home by moonlight",
+      "date": "Winter 1872–73",
+      "lat": 37.7445,
+      "lon": -119.596,
+      "placed": "Approximate: back to the cabin by Nevada Fall",
+      "chapter": "II. A Geologist’s Winter Walk",
+      "passage": "past the huge ghost of South Dome rising weird through the firs; past the glorious fall of Nevada, the groves of Illilouette; through the pines of the valley; beneath the bright crystal sky blazing with stars."
+    }
+  ],
+  "segments": [
+    {
+      "to": "coulterville",
+      "tier": "approximate",
+      "why": "Across the plain by Hopeton and up through the foothills; he names the towns, not the roads.",
+      "via": [
+        [
+          37.4916,
+          -120.531
+        ]
+      ]
+    },
+    {
+      "to": "yosemite",
+      "tier": "approximate",
+      "why": "Up the mountain road from Coulterville to the valley.",
+      "via": [
+        [
+          37.73,
+          -119.95
+        ],
+        [
+          37.74,
+          -119.8
+        ],
+        [
+          37.718,
+          -119.66
+        ]
+      ]
+    },
+    {
+      "to": "mirror-lake",
+      "tier": "high",
+      "why": "Up the valley to Mirror Lake."
+    },
+    {
+      "to": "the-fall",
+      "tier": "reconstructed",
+      "why": "Through the groves above the lake and around the fall."
+    },
+    {
+      "to": "gorge-camp",
+      "tier": "approximate",
+      "why": "On up the canyon floor."
+    },
+    {
+      "to": "moonlight-camp",
+      "tier": "approximate",
+      "why": "A mile up the gorge in a day of climbing."
+    },
+    {
+      "to": "little-yosemite",
+      "tier": "approximate",
+      "why": "Out of the gorge's upper end."
+    },
+    {
+      "to": "tenaya-lake",
+      "tier": "approximate",
+      "why": "Up the canyon to the lake, 2,400 feet higher.",
+      "via": [
+        [
+          37.81,
+          -119.47
+        ]
+      ]
+    },
+    {
+      "to": "home-over-watkins",
+      "tier": "approximate",
+      "why": "Back down, over the shoulders of Mount Watkins to the canyon a mile above Mirror Lake.",
+      "via": [
+        [
+          37.79,
+          -119.505
+        ],
+        [
+          37.757,
+          -119.532
+        ],
+        [
+          37.7484,
+          -119.5493
+        ]
+      ]
+    },
+    {
+      "to": "clouds-rest",
+      "tier": "approximate",
+      "why": "Over the left shoulder of Half Dome, down across its face and up the right shoulder, then along the ridge.",
+      "via": [
+        [
+          37.742,
+          -119.538
+        ],
+        [
+          37.749,
+          -119.526
+        ],
+        [
+          37.758,
+          -119.508
+        ]
+      ]
+    },
+    {
+      "to": "run-home",
+      "tier": "reconstructed",
+      "why": "Down the ridge and past Nevada Fall to the valley, much as today's trail goes.",
+      "via": [
+        [
+          37.758,
+          -119.508
+        ],
+        [
+          37.7323,
+          -119.5015
+        ],
+        [
+          37.7249,
+          -119.5334
+        ],
+        [
+          37.7299,
+          -119.5591
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "From the railway to Yosemite",
+      "from": "turlock",
+      "to": "yosemite"
+    },
+    {
+      "name": "Up Tenaya Canyon",
+      "from": "mirror-lake",
+      "to": "home-over-watkins"
+    },
+    {
+      "name": "Clouds Rest",
+      "from": "home-over-watkins",
+      "to": "run-home"
+    }
+  ],
+  "walk_today": {
+    "name": "Tenaya Lake to Clouds Rest and down to Happy Isles",
+    "note": "From the Sunrise Lakes trailhead at Tenaya Lake the trail climbs to the summit of Clouds Rest, looking straight down into Tenaya Canyon, then goes down the ridge, past Nevada Fall, to Happy Isles: the run home Muir made in the moonlight. About 14.5 miles, mostly downhill; the last stretch to the summit is a narrow ridge with drops on both sides.",
+    "differs": "There's no trail up Tenaya Canyon's floor. It's an off-trail scramble where people are hurt every year, and the park asks visitors to keep out of it. Muir went up the canyon; the trail goes around it.",
+    "points": [
+      {
+        "name": "Sunrise Lakes trailhead, Tenaya Lake",
+        "lat": 37.82573,
+        "lon": -119.47,
+        "stop": "tenaya-lake"
+      },
+      {
+        "name": "Clouds Rest",
+        "lat": 37.76784,
+        "lon": -119.48925,
+        "stop": "clouds-rest"
+      },
+      {
+        "name": "Nevada Fall",
+        "lat": 37.7249,
+        "lon": -119.53336
+      },
+      {
+        "name": "Happy Isles",
+        "lat": 37.72993,
+        "lon": -119.55905
+      }
+    ]
+  },
+  "pro": true
+}
