@@ -101,7 +101,7 @@ class OfflinePlannerTest {
         val urls = OfflinePlanner.urls(s).toList()
         assertEquals(OfflinePlanner.plan(s).tileCount, urls.size.toLong())
         assertEquals(urls.size, urls.toSet().size)
-        assertTrue(urls.any { it.startsWith("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/") })
+        assertTrue(urls.any { it.startsWith("https://tiles.mapterhorn.com/13/") })
     }
 
     @Test
@@ -117,7 +117,7 @@ class OfflinePlannerTest {
         assertEquals(urls.size, urls.toSet().size)
         // The ring reaches a point 50 km north that the region itself doesn't.
         val north = LoopPlanning.destination(GeoPoint(40.0150, -105.2705), 50_000.0, 0.0)
-        val tile = "terrarium/10/${OfflinePlanner.tileX(north.longitude, 10)}/${OfflinePlanner.tileY(north.latitude, 10)}.png"
+        val tile = "mapterhorn.com/10/${OfflinePlanner.tileX(north.longitude, 10)}/${OfflinePlanner.tileY(north.latitude, 10)}.webp"
         assertTrue(urls.any { it.endsWith(tile) })
         // Without elevation, no ring.
         assertTrue(OfflinePlanner.plan(spec(layers = setOf(MapLayers.TOPO.id), elevation = false)).sources.none { it.layerId == HORIZON_ELEVATION_SOURCE_ID })

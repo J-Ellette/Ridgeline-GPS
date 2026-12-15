@@ -175,6 +175,7 @@ private fun TrailPage(
     val along by viewModel.alongTrail.collectAsStateWithLifecycle()
     val hazardsAlong by viewModel.hazardsAlong.collectAsStateWithLifecycle()
     val waterAlong by viewModel.waterAlong.collectAsStateWithLifecycle()
+    val facilities by viewModel.facilities.collectAsStateWithLifecycle()
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var openHazard by remember { mutableStateOf<String?>(null) }
@@ -336,7 +337,7 @@ private fun TrailPage(
         if (along.isNotEmpty()) {
             item { Section(stringResource(R.string.trail_along)) { AlongTrail(along, waterAlong.associate { it.poi.id to it.report }) } }
         }
-        item { Section(stringResource(R.string.trail_about)) { About(trail) } }
+        item { Section(stringResource(R.string.trail_about)) { About(trail, facilities) } }
         item { Section(stringResource(R.string.trail_wildlife)) { WildlifeSection(species) } }
         item { Spacer(Spacing.xxl) }
     }
@@ -469,7 +470,7 @@ private fun HikeStats(trail: Trail, highPoint: Double?) {
 private fun durationMeasurement(text: String) = com.jamesellette.trailmaster.core.model.Measurement(text, "")
 
 @Composable
-private fun About(trail: Trail) {
+private fun About(trail: Trail, facilities: List<com.jamesellette.trailmaster.core.model.RecFacility>) {
     val uriHandler = LocalUriHandler.current
     val unknown = stringResource(R.string.trail_unknown)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -497,12 +498,24 @@ private fun About(trail: Trail) {
                 null -> unknown
             },
         )
-        // Session 23F: until there's real permit data, a search on Recreation.gov for trails on federal land.
+        // Session 23F: a search on Recreation.gov for trails on federal land; the campgrounds and permit offices
+        // near the start (RIDB) follow when there are any.
         com.jamesellette.trailmaster.core.model.Permits.recreationGovUrl(trail)?.let { url ->
             TextButton(onClick = { uriHandler.openUri(url) }, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding, modifier = Modifier.testTag(TRAIL_PERMITS_TAG)) {
                 Text(stringResource(R.string.trail_permits_check))
                 Spacer(Spacing.s)
                 Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            }
+        }
+        if (facilities.isNotEmpty()) {
+            Text(stringResource(R.string.trail_rec_nearby), style = MaterialTheme.typography.titleSmall)
+            facilities.take(5).forEach { f ->
+                val kind = stringResource(if (f.isPermit) R.string.trail_rec_permit else R.string.trail_rec_campground)
+                TextButton(onClick = { uriHandler.openUri(f.url) }, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
+                    Text(stringResource(R.string.trail_rec_line, f.name, kind, f.distanceKm), modifier = Modifier.weight(1f, fill = false))
+                    Spacer(Spacing.s)
+                    Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                }
             }
         }
         val updated = remember(trail.updatedAt) {

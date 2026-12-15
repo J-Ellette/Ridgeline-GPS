@@ -401,11 +401,25 @@ internal object SlopeTiles {
             }
         }.getOrNull() ?: return null
         val dem = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+        // Previously (AWS 256 px PNG): if (dem.width != size || dem.height != size) return null, then
+        // decode the 256 × 256 pixels directly.
         val size = SlopeShader.TILE_SIZE
-        if (dem.width != size || dem.height != size) return null
-        val rgb = IntArray(size * size).also { dem.getPixels(it, 0, size, 0, 0, size, size) }
+        val width = dem.width
+        if (dem.height != width || (width != size && width != size * 2)) { dem.recycle(); return null }
+        val rgb = IntArray(width * width).also { dem.getPixels(it, 0, width, 0, 0, width, width) }
         dem.recycle()
-        return SlopeShader.decodeTerrarium(rgb)
+        val full = SlopeShader.decodeTerrarium(rgb)
+        return if (width == size) full else halve(full, width)
+    }
+
+    /** A 512 px tile's elevations averaged 2 × 2 down to 256 px, the grid the slope and contour code uses. */
+    internal fun halve(full: FloatArray, width: Int): FloatArray {
+        val half = width / 2
+        return FloatArray(half * half) { i ->
+            val x = (i % half) * 2
+            val y = (i / half) * 2
+            (full[y * width + x] + full[y * width + x + 1] + full[(y + 1) * width + x] + full[(y + 1) * width + x + 1]) / 4f
+        }
     }
 
     /** The slope PNG for [tile], or null if the elevation tile couldn't be fetched or read. */

@@ -164,13 +164,25 @@ object MapLayers {
     )
 
     /**
-     * Elevation for slope and 3D: the Terrain Tiles open dataset on AWS (Mapzen's Terrarium
-     * encoding), built from USGS 3DEP in the US and NASA SRTM and others elsewhere. Zoom 0–15.
+     * Elevation for slope and 3D: Mapterhorn's open terrain tiles (Terrarium encoding, lossless WebP,
+     * 512 px tiles), built from USGS 3DEP (10 m, partly 1 m) in the US and other open national
+     * datasets elsewhere. Used to zoom 15 (Mapterhorn goes to 16). Per-source credits:
+     * https://mapterhorn.com/attribution
+     *
+     * Before the Mapterhorn upgrade (see docs/data-upgrade-restore-notes.md) this was the AWS Terrain
+     * Tiles set, 256 px PNG, kept below as the restore point.
      */
-    const val TERRAIN_DEM_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+    const val TERRAIN_DEM_TILES = "https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"
+    const val DEM_TILE_SIZE = 512
     const val DEM_MAX_ZOOM = 15
-    const val DEM_TYPICAL_TILE_BYTES = 95_000L
-    const val TERRAIN_ATTRIBUTION = "Terrain Tiles (Mapzen, AWS)"
+    const val DEM_TYPICAL_TILE_BYTES = 130_000L
+    const val TERRAIN_ATTRIBUTION = "Terrain © Mapterhorn (mapterhorn.com/attribution)"
+
+    // Restore point: the elevation source before Mapterhorn.
+    // const val TERRAIN_DEM_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+    // const val DEM_TYPICAL_TILE_BYTES = 95_000L
+    // const val TERRAIN_ATTRIBUTION = "Terrain Tiles (Mapzen, AWS)"
+    // (and tileSize 256 in MapStyle.kt; SlopeTiles.elevations required 256 px tiles)
 
     /** Slope tiles never leave the phone: this reserved `.invalid` host is answered on the device. */
     const val SLOPE_HOST = "slope.ridgeline.invalid"

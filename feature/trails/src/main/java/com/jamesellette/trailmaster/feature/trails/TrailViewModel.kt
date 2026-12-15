@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -86,8 +87,22 @@ class TrailViewModel @Inject constructor(
     /** Trail completion (Session 23G). */
     progressRepository: com.jamesellette.trailmaster.core.data.story.TrailProgressRepository,
     private val recordings: com.jamesellette.trailmaster.core.data.repository.RecordingRepository,
+    private val recFacilities: com.jamesellette.trailmaster.core.data.hazards.RecFacilitiesRepository,
 ) : ViewModel() {
     val trailId: String = checkNotNull(savedState.get<String>(TRAIL_ID_KEY)) { "TrailViewModel needs a trailId" }
+
+    /** Recreation.gov campgrounds and permit offices near the start of a trail on federal land: what's saved, then the fresh answer. */
+    val facilities: StateFlow<List<com.jamesellette.trailmaster.core.model.RecFacility>> = trails.observeTrail(trailId)
+        .map { t -> t?.takeIf { com.jamesellette.trailmaster.core.model.Permits.onFederalLand(it) }?.start }
+        .distinctUntilChanged()
+        .flatMapLatest { start ->
+            if (start == null) return@flatMapLatest flowOf(emptyList())
+            kotlinx.coroutines.flow.flow {
+                recFacilities.saved(start)?.let { emit(it.facilities) }
+                recFacilities.refresh(start)?.let { emit(it.facilities) }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** How much of this trail this phone's hikes have walked (Session 23G); null if none of it. */
     val progress: StateFlow<com.jamesellette.trailmaster.core.model.TrailProgress?> = progressRepository.observe(trailId)

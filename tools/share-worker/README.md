@@ -21,6 +21,9 @@ so nothing reaches or stays on the server; `src/line.js`, `public/static/line.js
 (`/api/nps/alerts?lat=&lon=`, `src/nps.js`), cached so the NPS key's 1,000 requests an hour are plenty. The key
 is a Worker secret: `npx wrangler secret put NPS_API_KEY`.
 
+The same pattern serves Recreation.gov campgrounds and permit offices near a trail start (`/api/ridb/facilities?lat=&lon=`,
+`src/ridb.js`), cached a day per 0.05° cell. Its key is `npx wrangler secret put RIDB_API_KEY`.
+
 Session W2 adds trip report pages (`src/reports.js`, `public/static/report.js`, `public/static/report-data.js`).
 `/h` is a free report, all in the link after "#" (deflated JSON), so nothing is stored. `/h/<id>` is a Pro report:
 the app sends `POST /api/reports` (multipart: the report JSON and up to 10 JPEGs) with the hiker's Supabase token;

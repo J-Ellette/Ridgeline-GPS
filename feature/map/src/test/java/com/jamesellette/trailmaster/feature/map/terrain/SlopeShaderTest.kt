@@ -30,6 +30,14 @@ class SlopeShaderTest {
     }
 
     @Test
+    fun halvesA512TileBy2x2Averaging() {
+        // 4 × 4 stands in for a 512 px tile: each 2 × 2 block averages to one cell.
+        val full = FloatArray(16) { it.toFloat() }
+        val half = SlopeTiles.halve(full, 4)
+        assertEquals(listOf(2.5f, 4.5f, 10.5f, 12.5f), half.toList())
+    }
+
+    @Test
     fun measuresAKnownSlopeIncludingAtTheEdges() {
         val mpp = 4.0
         for (degrees in listOf(10.0, 32.0, 50.0)) {

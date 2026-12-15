@@ -245,6 +245,9 @@ class Pois:
 
     def __init__(self, store: Path):
         self.db = sqlite3.connect(store)
+        # Wikidata elevation and prominence by Q-id, from peaks_wikidata.py; absent means OSM alone.
+        path = T.WORK / "wikidata-peaks.json"
+        self.wikidata = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
     def for_state(self, polygon, proj, dem: "T.Dem", trail_parts: list[list[np.ndarray]], long_distance: list[bool],
                   trail_ends: np.ndarray) -> list[dict]:
@@ -290,7 +293,10 @@ class Pois:
         kept = drop_twins(kept, proj)
 
         # Elevation: OSM's ele tag where there is one, else the elevation tiles (zoom 13, as for trails).
+        wd = [self.wikidata.get(k[5].get("wikidata", "")) if k[1] == "PEAK" else None for k in kept]
         tagged = [_metres(k[5].get("ele")) for k in kept]
+        # A peak with no OSM ele takes Wikidata's (CC0) before the elevation tiles are sampled.
+        tagged = [v if v is not None else (w or {}).get("ele") for v, w in zip(tagged, wd)]
         need = [i for i, v in enumerate(tagged) if v is None]
         sampled = {}
         if need:
@@ -300,6 +306,9 @@ class Pois:
         out = []
         for i, (pid, cat, name, lon, lat, t) in enumerate(kept):
             ele = tagged[i] if tagged[i] is not None else sampled.get(i)
+            details = {k: t[k] for k in DETAIL_TAGS if k in t and k != "ele"}
+            if wd[i] and wd[i].get("prominence") is not None:
+                details["prominence_m"] = str(round(wd[i]["prominence"]))
             out.append({
                 "poi": pid,
                 "category": cat,
@@ -307,7 +316,7 @@ class Pois:
                 "lat": round(lat, 6),
                 "lon": round(lon, 6),
                 "ele_m": None if ele is None or np.isnan(ele) else round(float(ele), 1),
-                "details": {k: t[k] for k in DETAIL_TAGS if k in t and k != "ele"},
+                "details": details,
             })
         out.sort(key=lambda r: r["poi"])
         return out

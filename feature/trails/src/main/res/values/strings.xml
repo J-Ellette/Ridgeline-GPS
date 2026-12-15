@@ -162,6 +162,10 @@
     <!-- Session 23F -->
     <string name="trail_share">Share</string>
     <string name="trail_permits_check">Check permits on Recreation.gov</string>
+    <string name="trail_rec_nearby">Campgrounds and permits nearby (Recreation.gov)</string>
+    <string name="trail_rec_campground">campground</string>
+    <string name="trail_rec_permit">permits</string>
+    <string name="trail_rec_line">%1$s · %2$s · %3$.0f km</string>
     <string name="route_stage_water">Water reports on this stage</string>
     <string name="route_stage_water_row">%1$s · %2$s in</string>
     <!-- Session 23G: trail completion -->

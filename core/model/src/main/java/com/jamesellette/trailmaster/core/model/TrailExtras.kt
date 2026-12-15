@@ -47,6 +47,20 @@ data class ParkAlerts(val parkCode: String?, val parkName: String?, val alerts: 
 
 // --- Permits (Session 23F) ----------------------------------------------------------------------------
 
+/** A Recreation.gov campground or permit office near a trail's start, from the RIDB API through our Worker. */
+data class RecFacility(
+    val id: String,
+    val name: String,
+    val isPermit: Boolean,
+    val distanceKm: Double,
+    val reservable: Boolean,
+    val url: String,
+    val phone: String?,
+)
+
+/** The facilities near a spot, as fetched at [fetchedAt]. */
+data class RecFacilities(val facilities: List<RecFacility>, val fetchedAt: Instant)
+
 object Permits {
     /** Federal land, where Recreation.gov sells most permits and passes. */
     private val FEDERAL = setOf(LandManager.NATIONAL_PARK, LandManager.NATIONAL_FOREST, LandManager.BLM, LandManager.FISH_AND_WILDLIFE)

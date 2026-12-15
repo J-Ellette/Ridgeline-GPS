@@ -107,7 +107,7 @@ class OfflineDownloadTest {
         val client = entryPoint.tileNetwork().mapClient
         val urls = OfflinePlanner.urls(region.spec).toList()
         assertEquals(region.tileCount, urls.size.toLong())
-        assertTrue(urls.any { "terrarium/15/" in it } && urls.any { "USGSTopo/MapServer/tile/16/" in it })
+        assertTrue(urls.any { "mapterhorn.com/15/" in it } && urls.any { "USGSTopo/MapServer/tile/16/" in it })
         urls.forEach { url ->
             client.newCall(Request.Builder().url(url).build()).execute().use { response ->
                 assertEquals(url, "1", response.header(OFFLINE_HEADER))

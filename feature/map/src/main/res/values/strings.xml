@@ -217,6 +217,7 @@
     <string name="poi_note_reservation">Reservation needed.</string>
     <string name="poi_note_backcountry">Backcountry site.</string>
     <string name="poi_note_capacity">Capacity: %1$s</string>
+    <string name="poi_note_prominence">Prominence: %1$d m</string>
     <string name="poi_credit">From OpenStreetMap contributors (ODbL). Check local rules, closures and food storage requirements before you go.</string>
     <string name="poi_gauge_title">Nearest stream gauge</string>
     <string name="poi_gauge_site">%1$s, %2$s away</string>

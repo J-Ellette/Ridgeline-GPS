@@ -17,6 +17,7 @@
  *   GET /t/<trail id>, GET /r      a shared trail or route, all from the link's "#" part (Session 23F; line.js)
  *   GET /.well-known/assetlinks.json  lets Android open those links in the app
  *   GET /api/nps/alerts?lat=&lon=  park alerts for the national park at a point, cached (Session 23F; nps.js)
+ *   GET /api/ridb/facilities?lat=&lon=  Recreation.gov campgrounds and permit offices nearby, cached (ridb.js)
  *   GET /h, /h/<id>, /h/<id>/<n>.jpg, GET /api/report/<id>, POST /api/reports, POST /api/report/<id>/flag
  *                                  trip report pages (Session W2; reports.js), and an hourly cron that deletes
  *                                  the files of deleted ones
@@ -38,6 +39,7 @@ import { boardPhoto, memberPicture, purgeBoardPhotos, storeBoardPhoto, validMemb
 import { deletionHeaders, deletionPageHtml } from "./deletion.js";
 import { assetLinks, linePageHtml, validTrailId } from "./line.js";
 import { npsAlerts } from "./nps.js";
+import { ridbFacilities } from "./ridb.js";
 import { Archive, decompress } from "./pmtiles.js";
 import { fetchPlan, gpxFileName, pageHtml, planGpx, validToken } from "./plan.js";
 import { photoFile, purgePhotos, storePhoto, validPhotoUid } from "./photos.js";
@@ -151,6 +153,10 @@ export async function route(request, env, ctx, fetchImpl = fetch) {
   }
   if (path[0] === "api" && path[1] === "nps" && path[2] === "alerts" && path.length === 3) {
     const result = await npsAlerts(url, env, ctx, fetchImpl);
+    return json(result.body, result.status, result.maxAge ? `public, max-age=${result.maxAge}` : "no-store");
+  }
+  if (path[0] === "api" && path[1] === "ridb" && path[2] === "facilities" && path.length === 3) {
+    const result = await ridbFacilities(url, env, ctx, fetchImpl);
     return json(result.body, result.status, result.maxAge ? `public, max-age=${result.maxAge}` : "no-store");
   }
 

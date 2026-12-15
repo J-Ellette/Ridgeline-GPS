@@ -178,6 +178,7 @@ private fun noteText(note: PoiNote): String = when (note) {
     PoiNote.ReservationNeeded -> stringResource(R.string.poi_note_reservation)
     PoiNote.Backcountry -> stringResource(R.string.poi_note_backcountry)
     is PoiNote.Capacity -> stringResource(R.string.poi_note_capacity, note.text)
+    is PoiNote.Prominence -> stringResource(R.string.poi_note_prominence, note.metres)
 }
 
 @Composable

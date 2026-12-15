@@ -56,6 +56,8 @@ sealed interface PoiNote {
     data object ReservationNeeded : PoiNote
     data object Backcountry : PoiNote
     data class Capacity(val text: String) : PoiNote
+    /** A peak's topographic prominence in metres (Wikidata). */
+    data class Prominence(val metres: Int) : PoiNote
 
     companion object {
         fun of(poi: Poi): List<PoiNote> = buildList {
@@ -79,6 +81,7 @@ sealed interface PoiNote {
             if (d["reservation"] in setOf("required", "yes")) add(ReservationNeeded)
             if (d["backcountry"] == "yes") add(Backcountry)
             d["capacity"]?.takeIf { it.isNotBlank() }?.let { add(Capacity(it)) }
+            d["prominence_m"]?.toIntOrNull()?.takeIf { it > 0 }?.let { add(Prominence(it)) }
         }
     }
 }

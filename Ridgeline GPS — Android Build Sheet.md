@@ -397,7 +397,7 @@ By the end of Phase 2 the map is the heart of the app and works with no signal. 
 **Implemented:**
 
 - **Why a WebView:** MapLibre Native for Android (13.8) has no 3D terrain yet; it's in progress upstream and only unofficial forks have it. Decision (Nov 29): the main map stays native, and the 3D view is a separate screen running the official MapLibre GL JS 6.20.0, bundled in the app (`feature/map/src/main/assets/maplibre-gl/`, BSD-3 licence included, no CDN). When MapLibre Native ships terrain, 3D can move back into the native map.
-- **Elevation:** the Terrain Tiles open dataset on AWS (Terrarium encoding, zoom 0–15; USGS 3DEP in the US, NASA SRTM and others elsewhere). Registry constants `MapLayers.TERRAIN_DEM_TILES`, `DEM_MAX_ZOOM`.
+- **Elevation:** Mapterhorn open terrain tiles (Terrarium encoding, lossless WebP, 512 px, used to zoom 15; USGS 3DEP in the US, other open national datasets elsewhere; credit mapterhorn.com/attribution). Before the upgrade this was the AWS Terrain Tiles set; see `docs/data-upgrade-restore-notes.md`. Registry constants `MapLayers.TERRAIN_DEM_TILES`, `DEM_MAX_ZOOM`, `DEM_TILE_SIZE`.
 - **3D screen** ([Terrain3DScreen.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/terrain/Terrain3DScreen.kt), [Terrain3DMap.kt](feature/map/src/main/java/com/jamesellette/trailmaster/feature/map/terrain/Terrain3DMap.kt), [terrain3d.js](feature/map/src/main/assets/terrain3d/terrain3d.js)):
   - a terrain button on Explore opens it at the map's current position, tilted 60°, with 1.3× exaggeration and a sky; the tab bar hides
   - same layers as the 2D map (shared preference) with its own layer button; switching diffs the style, no reload

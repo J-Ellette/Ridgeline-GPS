@@ -168,7 +168,7 @@ internal object MapStyle {
             if (terrain || outdoors) {
                 add(
                     """"$DEM_SOURCE": { "type": "raster-dem", "encoding": "terrarium", "tiles": [${jsonString(MapLayers.TERRAIN_DEM_TILES)}], """ +
-                        """"tileSize": 256, "minzoom": 0, "maxzoom": ${MapLayers.DEM_MAX_ZOOM}, "attribution": ${jsonString(MapLayers.TERRAIN_ATTRIBUTION)} }""",
+                        """"tileSize": ${MapLayers.DEM_TILE_SIZE}, "minzoom": 0, "maxzoom": ${MapLayers.DEM_MAX_ZOOM}, "attribution": ${jsonString(MapLayers.TERRAIN_ATTRIBUTION)} }""",
                 )
             }
             if (outdoors) {
