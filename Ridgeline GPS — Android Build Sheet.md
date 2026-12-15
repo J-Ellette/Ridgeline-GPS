@@ -3502,9 +3502,16 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 **Goal:** the routes in `Historic_trails.md` section 14 that the category sessions didn't already cover, from the sources found so far. They're listed in the app under "Historic Routes", and under any category their sources belong to.
 
 - [ ] Map the remaining routes, using the National Historic Trails lines where the licence allows. Examples include the Natchez Trace, the Wilderness Road, the Great Wagon Road, the Old Spanish Trail, the Bozeman Trail, the cattle trails, El Camino Real, the Anza Trail and the historic ascent routes on Rainier, Hood, Whitney, Katahdin and Denali.
-- [ ] Present the Trail of Tears and the other removals as memorials (see the content rules).
+- [ ] Present the Trail of Tears and the other removals as memorials (see the content rules). **On hold (owner, Dec 15):** delayed to a future point while the owner considers the sensitive nature of including them; nothing is built for them until then.
 
 **Done when:** every route in section 14 is on the map, deferred with a reason, or handled as a memorial.
+
+*(Part 1, Dec 15. **Routes already mapped:** 37 journeys from earlier sessions are now listed under "Historic Routes" too, covering 15 of the 58 routes: the Oregon Trail (Parkman, both Meeker journeys), the Santa Fe Trail (Gregg), Lewis and Clark (all seven), Muir's Thousand-Mile Walk and his Sierra journeys, Lummis, Bartram, Powell, Washburn, Long, and the Rainier, Whitney, Katahdin, Denali and Grand Canyon routes.*
+
+*- **New, 1 Pro journey:** Twain by Overland Stage, 1861 (Roughing It, ch. II–XXI), for the Pony Express Trail: St. Joseph to Carson City in twenty days, 16 stops in three sections (the pony rider and the forty-mile desert not placed), along the National Park Service's Pony Express National Historic Trail line (its public ArcGIS service, US government data), drawn as "reconstructed". Its notes say Twain writes about Native people with contempt in these chapters. Walk today: Mormon Flat to Big Mountain Pass.*
+
+*Sources found for part 2: Bryant's What I Saw in California (the California Trail, the Hastings Cutoff and the Truckee route, 1846), Gregg's 1839 Fort Smith to Santa Fé journey (the Santa Fe–Fort Smith routes; deferred in H08, its text already checked), Filson's Boone narrative (1784; the Wilderness Road and Cumberland Gap), Stuck's Ten Thousand Miles with a Dog Sled (the Iditarod), Pike's expeditions in Coues's 1895 edition (Pike's routes and El Camino Real de Tierra Adentro) and Frémont's 1845 report. The NPS also publishes lines for the Old Spanish Trail, both Caminos Reales, the Anza Trail, the Trail of Tears, the Butterfield route, the Iditarod (BLM) and the Chisholm and Great Western cattle trails.)*
+
 
 ### Session H15: Periodicals and government reports
 

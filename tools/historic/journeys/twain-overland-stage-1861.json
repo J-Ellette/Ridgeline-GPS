@@ -1,0 +1,1173 @@
+{
+  "id": "twain-overland-stage-1861",
+  "title": "Twain by Overland Stage, 1861",
+  "source": "twain-roughing-it",
+  "travelled": "Summer 1861, twenty days",
+  "year": 1861,
+  "method": "by stagecoach",
+  "categories": [
+    "ROUTES",
+    "OVERLAND"
+  ],
+  "summary": "In the summer of 1861 Mark Twain rode west with his brother Orion, newly appointed Secretary of Nevada Territory, on the overland mail coach from St. Joseph to Carson City: twenty days and nights across the plains, over South Pass and through Salt Lake City, on the same road as the Pony Express. On the sixth day the driver shouted \"HERE HE COMES!\" and a rider swept past them on the prairie.",
+  "context": "Roughing It (1872) gives no dates, only days out, so the stops are dated that way; the trip began in late July 1861. The road crossed the lands of the Kansa, Pawnee, Lakota, Cheyenne and Arapaho, the Shoshone, the Ute and Goshute, and the Paiute and Washoe. Twain writes about Native people with open contempt in these chapters, and about the Mormons with mockery; the passages here are chosen for the road. The Pony Express ran for only eighteen months, from April 1860 to October 1861.",
+  "stops": [
+    {
+      "id": "st-joseph",
+      "name": "St. Joseph",
+      "date": "1861, day 1",
+      "lat": 39.7675,
+      "lon": -94.8467,
+      "placed": "St. Joseph, Missouri, where the overland stage and the Pony Express started",
+      "chapter": "II",
+      "passage": "The first thing we did on that glad evening that landed us at St. Joseph was to hunt up the stage-office, and pay a hundred and fifty dollars apiece for tickets per overland coach to Carson City, Nevada."
+    },
+    {
+      "id": "marysville",
+      "name": "Marysville and the Big Blue",
+      "date": "1861, day 2",
+      "lat": 39.8411,
+      "lon": -96.6472,
+      "placed": "Marysville, Kansas, on the Big Blue",
+      "chapter": "III",
+      "passage": "By and by we passed through Marysville, and over the Big Blue and Little Sandy; thence about a mile, and entered Nebraska. About a mile further on, we came to the Big Sandy—one hundred and eighty miles from St. Joseph."
+    },
+    {
+      "id": "fort-kearney",
+      "name": "Fort Kearney",
+      "date": "1861, day 3",
+      "lat": 40.6436,
+      "lon": -99.0047,
+      "placed": "Fort Kearny on the Platte (today's state historical park)",
+      "chapter": "IV",
+      "passage": "At 4 P.M. we crossed a branch of the river, and at 5 P.M. we crossed the Platte itself, and landed at Fort Kearney"
+    },
+    {
+      "id": "julesburg",
+      "name": "Julesburg",
+      "date": "1861, day 5",
+      "lat": 40.9403,
+      "lon": -102.3043,
+      "placed": "Approximate: the first Julesburg, on the South Platte east of today's town",
+      "chapter": "VI",
+      "passage": "At noon on the fifth day out, we arrived at the “Crossing of the South Platte,” alias “Julesburg,” alias “Overland City,” four hundred and seventy miles from St. Joseph—the strangest, quaintest, funniest frontier town that our untraveled eyes had ever stared at and been astonished with."
+    },
+    {
+      "id": "pony-rider",
+      "name": "“HERE HE COMES!”",
+      "date": "1861, day 6",
+      "placed": "Not placed: on the plains before Scott's Bluffs; he doesn't say where",
+      "chapter": "VIII",
+      "passage": "Away across the endless dead level of the prairie a black speck appears against the sky, and it is plain that it moves."
+    },
+    {
+      "id": "scotts-bluff",
+      "name": "Scott's Bluffs Pass",
+      "date": "1861, day 6",
+      "lat": 41.8308,
+      "lon": -103.7142,
+      "placed": "Mitchell Pass at Scotts Bluff, where the stage road went through",
+      "chapter": "VIII",
+      "passage": "We rattled through Scott’s Bluffs Pass, by and by."
+    },
+    {
+      "id": "laramie",
+      "name": "Fort Laramie and Laramie Peak",
+      "date": "1861, day 7",
+      "lat": 42.2033,
+      "lon": -104.5578,
+      "placed": "Fort Laramie, which the coach passed in the night",
+      "chapter": "IX",
+      "passage": "We passed Fort Laramie in the night, and on the seventh morning out we found ourselves in the Black Hills, with Laramie Peak at our elbow (apparently) looming vast and solitary"
+    },
+    {
+      "id": "devils-gate",
+      "name": "Independence Rock and Devil's Gate",
+      "date": "1861, day 8",
+      "lat": 42.4472,
+      "lon": -107.2096,
+      "placed": "Devil's Gate on the Sweetwater",
+      "chapter": "XII",
+      "passage": "During the afternoon we passed Sweetwater Creek, Independence Rock, Devil’s Gate and the Devil’s Gap."
+    },
+    {
+      "id": "south-pass",
+      "name": "South Pass",
+      "date": "1861, day 9",
+      "lat": 42.3646,
+      "lon": -108.9133,
+      "placed": "Approximate: South Pass, where the stage road crossed the divide",
+      "chapter": "XII",
+      "passage": "And now, at last, we were fairly in the renowned SOUTH PASS, and whirling gayly along high above the common world."
+    },
+    {
+      "id": "green-river",
+      "name": "Green River",
+      "date": "1861, day 10",
+      "lat": 41.73196,
+      "lon": -109.8128,
+      "placed": "Approximate: where the Pony Express line crosses the Green River",
+      "chapter": "XII",
+      "passage": "In the morning, the tenth day out, we crossed Green River, a fine, large, limpid stream"
+    },
+    {
+      "id": "fort-bridger",
+      "name": "Fort Bridger",
+      "date": "1861, day 10",
+      "lat": 41.3182,
+      "lon": -110.3876,
+      "placed": "Fort Bridger (today's state historic site)",
+      "chapter": "XII",
+      "passage": "At five P.M. we reached Fort Bridger, one hundred and seventeen miles from the South Pass, and one thousand and twenty-five miles from St. Joseph."
+    },
+    {
+      "id": "big-mountain",
+      "name": "Big Mountain",
+      "date": "1861, day 11",
+      "lat": 40.8284,
+      "lon": -111.654,
+      "placed": "Big Mountain Pass, where the road crossed into the Salt Lake valley",
+      "chapter": "XII",
+      "passage": "At four in the afternoon we arrived on the summit of Big Mountain, fifteen miles from Salt Lake City, when all the world was glorified with the setting sun, and the most stupendous panorama of mountain peaks yet encountered burst on our sight."
+    },
+    {
+      "id": "salt-lake",
+      "name": "Great Salt Lake City",
+      "date": "1861, day 11",
+      "lat": 40.7608,
+      "lon": -111.891,
+      "placed": "Salt Lake City, where the Salt Lake House stood on Main Street",
+      "chapter": "XII",
+      "passage": "As the night closed in we took sanctuary in the Salt Lake House and unpacked our baggage."
+    },
+    {
+      "id": "camp-floyd",
+      "name": "Camp Floyd",
+      "date": "1861, day 14",
+      "lat": 40.2563,
+      "lon": -112.0919,
+      "placed": "Camp Floyd (today's state park at Fairfield)",
+      "chapter": "XVIII",
+      "passage": "At eight in the morning we reached the remnant and ruin of what had been the important military station of “Camp Floyd,” some forty-five or fifty miles from Salt Lake City."
+    },
+    {
+      "id": "desert",
+      "name": "The Great American Desert",
+      "date": "1861, day 19",
+      "placed": "Not placed: forty miles of sand in western Nevada; he doesn't say which",
+      "chapter": "XX",
+      "passage": "On the nineteenth day we crossed the Great American Desert—forty memorable miles of bottomless sand, into which the coach wheels sunk from six inches to a foot."
+    },
+    {
+      "id": "carson",
+      "name": "Carson City",
+      "date": "1861, day 20",
+      "lat": 39.1638,
+      "lon": -119.7674,
+      "placed": "Carson City, Nevada",
+      "chapter": "XXI",
+      "passage": "We were approaching the end of our long journey. It was the morning of the twentieth day. At noon we would reach Carson City, the capital of Nevada Territory."
+    }
+  ],
+  "segments": [
+    {
+      "to": "marysville",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          39.775,
+          -94.9613
+        ],
+        [
+          39.7866,
+          -95.0798
+        ],
+        [
+          39.7511,
+          -95.1651
+        ],
+        [
+          39.7295,
+          -95.2772
+        ],
+        [
+          39.6729,
+          -95.3564
+        ],
+        [
+          39.6491,
+          -95.4671
+        ],
+        [
+          39.6593,
+          -95.5864
+        ],
+        [
+          39.6457,
+          -95.6991
+        ],
+        [
+          39.7049,
+          -95.7883
+        ],
+        [
+          39.7626,
+          -95.8699
+        ],
+        [
+          39.8159,
+          -95.9636
+        ],
+        [
+          39.8413,
+          -96.0704
+        ],
+        [
+          39.8728,
+          -96.1837
+        ],
+        [
+          39.9051,
+          -96.2911
+        ],
+        [
+          39.9045,
+          -96.4022
+        ],
+        [
+          39.882,
+          -96.5127
+        ]
+      ]
+    },
+    {
+      "to": "fort-kearney",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          39.8648,
+          -96.7727
+        ],
+        [
+          39.9269,
+          -96.8703
+        ],
+        [
+          40.0112,
+          -96.9225
+        ],
+        [
+          40.0714,
+          -97.0003
+        ],
+        [
+          40.1292,
+          -97.0979
+        ],
+        [
+          40.1988,
+          -97.1758
+        ],
+        [
+          40.2315,
+          -97.2721
+        ],
+        [
+          40.2214,
+          -97.3887
+        ],
+        [
+          40.2152,
+          -97.5097
+        ],
+        [
+          40.2148,
+          -97.6266
+        ],
+        [
+          40.2275,
+          -97.7476
+        ],
+        [
+          40.2305,
+          -97.8731
+        ],
+        [
+          40.2857,
+          -97.9531
+        ],
+        [
+          40.3397,
+          -98.0434
+        ],
+        [
+          40.3756,
+          -98.1561
+        ],
+        [
+          40.4279,
+          -98.2633
+        ],
+        [
+          40.4668,
+          -98.3774
+        ],
+        [
+          40.5205,
+          -98.4791
+        ],
+        [
+          40.5783,
+          -98.5739
+        ],
+        [
+          40.6152,
+          -98.6792
+        ],
+        [
+          40.6583,
+          -98.7858
+        ],
+        [
+          40.6492,
+          -98.9069
+        ]
+      ]
+    },
+    {
+      "to": "julesburg",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          40.6496,
+          -99.1275
+        ],
+        [
+          40.6592,
+          -99.253
+        ],
+        [
+          40.6578,
+          -99.3984
+        ],
+        [
+          40.6668,
+          -99.5299
+        ],
+        [
+          40.6809,
+          -99.6562
+        ],
+        [
+          40.7197,
+          -99.7793
+        ],
+        [
+          40.777,
+          -99.8919
+        ],
+        [
+          40.8254,
+          -99.9921
+        ],
+        [
+          40.8601,
+          -100.105
+        ],
+        [
+          40.91,
+          -100.2234
+        ],
+        [
+          40.9622,
+          -100.335
+        ],
+        [
+          40.9917,
+          -100.4487
+        ],
+        [
+          41.0363,
+          -100.5596
+        ],
+        [
+          41.0795,
+          -100.6976
+        ],
+        [
+          41.0993,
+          -100.8183
+        ],
+        [
+          41.1217,
+          -100.9415
+        ],
+        [
+          41.1389,
+          -101.0786
+        ],
+        [
+          41.1133,
+          -101.246
+        ],
+        [
+          41.1056,
+          -101.4183
+        ],
+        [
+          41.11,
+          -101.5614
+        ],
+        [
+          41.1113,
+          -101.7027
+        ],
+        [
+          41.0856,
+          -101.8243
+        ],
+        [
+          41.0738,
+          -101.9449
+        ],
+        [
+          41.0529,
+          -102.0597
+        ],
+        [
+          41.0108,
+          -102.1774
+        ]
+      ]
+    },
+    {
+      "to": "scotts-bluff",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          40.9913,
+          -102.3797
+        ],
+        [
+          41.0696,
+          -102.4518
+        ],
+        [
+          41.1215,
+          -102.5851
+        ],
+        [
+          41.1426,
+          -102.753
+        ],
+        [
+          41.1388,
+          -102.8821
+        ],
+        [
+          41.2026,
+          -102.9754
+        ],
+        [
+          41.322,
+          -102.9917
+        ],
+        [
+          41.4319,
+          -102.9833
+        ],
+        [
+          41.5161,
+          -103.0273
+        ],
+        [
+          41.5932,
+          -103.0955
+        ],
+        [
+          41.6649,
+          -103.1864
+        ],
+        [
+          41.7143,
+          -103.2955
+        ],
+        [
+          41.7476,
+          -103.4072
+        ],
+        [
+          41.7848,
+          -103.5212
+        ],
+        [
+          41.8101,
+          -103.6403
+        ]
+      ]
+    },
+    {
+      "to": "laramie",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          41.8995,
+          -103.7759
+        ],
+        [
+          41.9361,
+          -103.8864
+        ],
+        [
+          41.936,
+          -104.0095
+        ],
+        [
+          41.9926,
+          -104.0998
+        ],
+        [
+          42.0446,
+          -104.2053
+        ],
+        [
+          42.0879,
+          -104.3239
+        ],
+        [
+          42.1452,
+          -104.4277
+        ]
+      ]
+    },
+    {
+      "to": "devils-gate",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          42.2264,
+          -104.6715
+        ],
+        [
+          42.2591,
+          -104.7697
+        ],
+        [
+          42.306,
+          -104.8696
+        ],
+        [
+          42.3708,
+          -104.9443
+        ],
+        [
+          42.4557,
+          -105.0082
+        ],
+        [
+          42.4961,
+          -105.1156
+        ],
+        [
+          42.5221,
+          -105.2229
+        ],
+        [
+          42.5696,
+          -105.3201
+        ],
+        [
+          42.6297,
+          -105.3895
+        ],
+        [
+          42.6972,
+          -105.4564
+        ],
+        [
+          42.7414,
+          -105.5596
+        ],
+        [
+          42.7803,
+          -105.659
+        ],
+        [
+          42.8214,
+          -105.7513
+        ],
+        [
+          42.8619,
+          -105.8671
+        ],
+        [
+          42.8469,
+          -105.9871
+        ],
+        [
+          42.8561,
+          -106.1137
+        ],
+        [
+          42.8575,
+          -106.2516
+        ],
+        [
+          42.8371,
+          -106.3701
+        ],
+        [
+          42.8025,
+          -106.4769
+        ],
+        [
+          42.7747,
+          -106.582
+        ],
+        [
+          42.7234,
+          -106.6744
+        ],
+        [
+          42.6763,
+          -106.7772
+        ],
+        [
+          42.6318,
+          -106.8847
+        ],
+        [
+          42.5892,
+          -106.9863
+        ],
+        [
+          42.5189,
+          -107.0691
+        ]
+      ]
+    },
+    {
+      "to": "south-pass",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          42.4518,
+          -107.331
+        ],
+        [
+          42.4677,
+          -107.441
+        ],
+        [
+          42.4647,
+          -107.5888
+        ],
+        [
+          42.5081,
+          -107.717
+        ],
+        [
+          42.5288,
+          -107.8276
+        ],
+        [
+          42.5219,
+          -107.9423
+        ],
+        [
+          42.5209,
+          -108.0608
+        ],
+        [
+          42.5118,
+          -108.2018
+        ],
+        [
+          42.4916,
+          -108.3066
+        ],
+        [
+          42.4702,
+          -108.415
+        ],
+        [
+          42.4421,
+          -108.5392
+        ],
+        [
+          42.4226,
+          -108.6645
+        ],
+        [
+          42.3536,
+          -108.7617
+        ]
+      ]
+    },
+    {
+      "to": "green-river",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          42.296,
+          -109.026
+        ],
+        [
+          42.2865,
+          -109.1432
+        ],
+        [
+          42.2432,
+          -109.2495
+        ],
+        [
+          42.1925,
+          -109.3541
+        ],
+        [
+          42.1196,
+          -109.4387
+        ],
+        [
+          42.0504,
+          -109.5556
+        ],
+        [
+          41.9743,
+          -109.6601
+        ],
+        [
+          41.9271,
+          -109.7664
+        ],
+        [
+          41.8417,
+          -109.8072
+        ]
+      ]
+    },
+    {
+      "to": "fort-bridger",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          41.6783,
+          -109.8912
+        ],
+        [
+          41.6153,
+          -109.9406
+        ],
+        [
+          41.5582,
+          -110.032
+        ],
+        [
+          41.512,
+          -110.1286
+        ],
+        [
+          41.4327,
+          -110.1779
+        ],
+        [
+          41.3685,
+          -110.249
+        ]
+      ]
+    },
+    {
+      "to": "big-mountain",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          41.2938,
+          -110.5086
+        ],
+        [
+          41.258,
+          -110.6308
+        ],
+        [
+          41.2061,
+          -110.7254
+        ],
+        [
+          41.1743,
+          -110.8169
+        ],
+        [
+          41.1675,
+          -110.9169
+        ],
+        [
+          41.1622,
+          -111.0318
+        ],
+        [
+          41.1392,
+          -111.1446
+        ],
+        [
+          41.0862,
+          -111.2394
+        ],
+        [
+          41.0319,
+          -111.3354
+        ],
+        [
+          40.9727,
+          -111.4363
+        ],
+        [
+          40.9895,
+          -111.5265
+        ],
+        [
+          40.914,
+          -111.5882
+        ],
+        [
+          40.8257,
+          -111.5848
+        ]
+      ]
+    },
+    {
+      "to": "salt-lake",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          40.7788,
+          -111.7283
+        ]
+      ]
+    },
+    {
+      "to": "camp-floyd",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the Pony Express National Historic Trail, the road the overland stage shared with the riders.",
+      "via": [
+        [
+          40.6744,
+          -111.8875
+        ],
+        [
+          40.5382,
+          -111.8902
+        ],
+        [
+          40.451,
+          -111.9138
+        ],
+        [
+          40.3837,
+          -111.9529
+        ],
+        [
+          40.3042,
+          -112.0422
+        ]
+      ]
+    },
+    {
+      "to": "carson",
+      "tier": "reconstructed",
+      "why": "Along the Pony Express line across the Great Basin; Twain names no stations here except the desert he crossed on foot.",
+      "via": [
+        [
+          40.2179,
+          -112.2406
+        ],
+        [
+          40.1819,
+          -112.3924
+        ],
+        [
+          40.1244,
+          -112.5191
+        ],
+        [
+          40.123,
+          -112.6356
+        ],
+        [
+          40.0814,
+          -112.768
+        ],
+        [
+          39.975,
+          -112.8812
+        ],
+        [
+          39.8947,
+          -112.9755
+        ],
+        [
+          39.8542,
+          -113.095
+        ],
+        [
+          39.8776,
+          -113.2454
+        ],
+        [
+          39.8246,
+          -113.3636
+        ],
+        [
+          39.8974,
+          -113.4412
+        ],
+        [
+          39.8428,
+          -113.5507
+        ],
+        [
+          39.8895,
+          -113.6811
+        ],
+        [
+          39.9813,
+          -113.7559
+        ],
+        [
+          40.0684,
+          -113.8368
+        ],
+        [
+          40.0739,
+          -113.955
+        ],
+        [
+          39.9927,
+          -114.0562
+        ],
+        [
+          39.9211,
+          -114.1803
+        ],
+        [
+          39.843,
+          -114.3413
+        ],
+        [
+          39.8541,
+          -114.4625
+        ],
+        [
+          39.8288,
+          -114.5577
+        ],
+        [
+          39.7938,
+          -114.6844
+        ],
+        [
+          39.8175,
+          -114.8226
+        ],
+        [
+          39.8657,
+          -114.9427
+        ],
+        [
+          39.9336,
+          -115.1
+        ],
+        [
+          39.9784,
+          -115.2072
+        ],
+        [
+          40.0263,
+          -115.3336
+        ],
+        [
+          40.0426,
+          -115.4579
+        ],
+        [
+          40.0122,
+          -115.5995
+        ],
+        [
+          39.9709,
+          -115.7241
+        ],
+        [
+          39.9102,
+          -115.8242
+        ],
+        [
+          39.8697,
+          -115.9698
+        ],
+        [
+          39.8096,
+          -116.0865
+        ],
+        [
+          39.7665,
+          -116.2176
+        ],
+        [
+          39.7158,
+          -116.3363
+        ],
+        [
+          39.6119,
+          -116.4966
+        ],
+        [
+          39.5337,
+          -116.6068
+        ],
+        [
+          39.5132,
+          -116.738
+        ],
+        [
+          39.4978,
+          -116.861
+        ],
+        [
+          39.5174,
+          -116.9726
+        ],
+        [
+          39.523,
+          -117.13
+        ],
+        [
+          39.4625,
+          -117.2484
+        ],
+        [
+          39.3905,
+          -117.353
+        ],
+        [
+          39.3795,
+          -117.5264
+        ],
+        [
+          39.3865,
+          -117.6607
+        ],
+        [
+          39.4786,
+          -117.7245
+        ],
+        [
+          39.4482,
+          -117.8384
+        ],
+        [
+          39.3503,
+          -117.8905
+        ],
+        [
+          39.2885,
+          -118.0096
+        ],
+        [
+          39.2871,
+          -118.1549
+        ],
+        [
+          39.2723,
+          -118.3183
+        ],
+        [
+          39.2903,
+          -118.4587
+        ],
+        [
+          39.2791,
+          -118.589
+        ],
+        [
+          39.2812,
+          -118.7225
+        ],
+        [
+          39.2646,
+          -118.8745
+        ],
+        [
+          39.2553,
+          -119.0042
+        ],
+        [
+          39.2745,
+          -119.1473
+        ],
+        [
+          39.2901,
+          -119.2958
+        ],
+        [
+          39.2861,
+          -119.4152
+        ],
+        [
+          39.2789,
+          -119.5447
+        ],
+        [
+          39.2224,
+          -119.6593
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Across the plains",
+      "from": "st-joseph",
+      "to": "laramie"
+    },
+    {
+      "name": "Over the Rockies to Salt Lake",
+      "from": "laramie",
+      "to": "salt-lake"
+    },
+    {
+      "name": "The Great Basin",
+      "from": "salt-lake",
+      "to": "carson"
+    }
+  ],
+  "walk_today": {
+    "name": "Mormon Flat to Big Mountain Pass",
+    "note": "From Mormon Flat in East Canyon, the old road climbs Little Emigration Canyon to Big Mountain Pass, the same way the stage and the Pony Express went over to Salt Lake, and the view Twain saw at sunset from the top.",
+    "differs": "The trail is the Mormon Pioneer and Donner–Reed route of the 1840s, which the stage road followed. The road over the pass is closed in winter.",
+    "points": [
+      {
+        "name": "Mormon Flat trailhead",
+        "lat": 40.8159,
+        "lon": -111.5849
+      },
+      {
+        "name": "Big Mountain Pass",
+        "lat": 40.8284,
+        "lon": -111.654,
+        "stop": "big-mountain"
+      }
+    ]
+  },
+  "pro": true
+}

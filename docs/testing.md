@@ -651,6 +651,12 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Journeys without passages (most of them) show no "How they did it" card.
 - [ ] An app from before H13 still reads the new journeys file (it skips the passages).
 
+### H14, part 1: Historic routes
+
+- [ ] "Historic Routes" lists the journeys that follow a route on the list (Oregon and Santa Fe Trails, Lewis and Clark, Muir, Lummis, Bartram, Powell, Washburn, Long, and the Rainier, Whitney, Katahdin, Denali and Grand Canyon ascents), and each still shows under its own category too.
+- [ ] New Pro journey, Twain by Overland Stage, 1861: 16 stops from St. Joseph to Carson City dated by days out, with "HERE HE COMES!" and the Great American Desert listed without dots; three sections (Across the plains, Over the Rockies to Salt Lake, The Great Basin), the line dashed along the Pony Express trail.
+- [ ] Its walk today, Mormon Flat to Big Mountain Pass, saves as a route.
+
 ## Tab switching
 
 - [ ] Tapping between Plan, Record, Offline and Profile switches at once, with no fade.
