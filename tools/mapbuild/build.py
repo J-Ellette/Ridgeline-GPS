@@ -2,12 +2,16 @@
 
     python tools/mapbuild/build.py colorado          # development
     python tools/mapbuild/build.py us --memory 6g     # the full US (see README.md for disk and memory)
+    python tools/mapbuild/build.py us --extract-only --update   # bring an extract already there up to date
 
 Downloads Planetiler and the OSM extract into tools/mapbuild/work (checksums verified), then
-writes work/outdoors-<region>.pmtiles. Re-running skips downloads that are already there.
+writes work/outdoors-<region>.pmtiles. Re-running skips downloads that are already there; --update
+instead applies Geofabrik's daily change files to the extract (about 10 MB a day for the US, against
+12 GB for a new copy), which needs pyosmium (pip install osmium).
 """
 import argparse
 import hashlib
+import shutil
 import subprocess
 import sys
 import time
@@ -91,9 +95,33 @@ def ensure_planetiler() -> Path:
     return jar
 
 
-def ensure_extract(region: str) -> Path:
+def update_extract(pbf: Path) -> bool:
+    """Applies Geofabrik's daily change files to pbf in place (the file's header says where they are and
+    where it left off). False if that failed: then the file is unchanged, or as far as it got."""
+    folder = Path(sys.executable).parent
+    tool = shutil.which("pyosmium-up-to-date", path=str(folder)) or shutil.which("pyosmium-up-to-date")
+    if not tool:
+        print("pyosmium-up-to-date not found (pip install osmium)", flush=True)
+        return False
+    print(f"Updating {pbf.name} with Geofabrik's daily changes", flush=True)
+    for _ in range(10):
+        # 0: up to date; 1: applied some, more to fetch (size limit or a network error); above 1: failed.
+        code = subprocess.run([tool, "-v", "--size", "2000", "--socket-timeout", "60", str(pbf)]).returncode
+        if code == 0:
+            return True
+        if code != 1:
+            break
+        time.sleep(10)
+    return False
+
+
+def ensure_extract(region: str, update: bool = False) -> Path:
     url = GEOFABRIK[region]
     pbf = WORK / f"{region}-latest.osm.pbf"
+    if pbf.exists() and update and not update_extract(pbf):
+        # Change files go back about 3 months and Geofabrik restarts them now and then: take a new copy.
+        print("::warning::Couldn't update the OSM extract; downloading a new copy", flush=True)
+        pbf.unlink()
     if not pbf.exists():
         fetch(url, pbf)
         expected = text(url + ".md5").split()[0]
@@ -109,14 +137,16 @@ def main() -> None:
     parser.add_argument("--memory", default="6g", help="Java heap, e.g. 6g for a state, 24g for the US")
     parser.add_argument("--extract-only", action="store_true",
                         help="only download the region's OSM extract (the trail files need it without the map)")
+    parser.add_argument("--update", action="store_true",
+                        help="if the extract is already there, apply Geofabrik's daily changes to it (needs pyosmium)")
     args = parser.parse_args()
 
     WORK.mkdir(exist_ok=True)
     if args.extract_only:
-        print(f"Extract: {ensure_extract(args.region)}", flush=True)
+        print(f"Extract: {ensure_extract(args.region, args.update)}", flush=True)
         return
     jar = ensure_planetiler()
-    pbf = ensure_extract(args.region)
+    pbf = ensure_extract(args.region, args.update)
     # Hiking route relations come from the trail pipeline's extraction (cached), so the map's routes
     # carry the same IDs as the trail files.
     import trails

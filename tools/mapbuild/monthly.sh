@@ -32,13 +32,16 @@ mkdir -p "$MAPBUILD/work/trails/out"
 # States that fail this month keep last month's file in the manifest instead of vanishing.
 curl -fsS https://maps.ridgelinegps.com/trails/manifest.json -o "$MAPBUILD/work/trails/out/manifest.json" || true
 
+# The extract comes from the build cache and is brought up to date with Geofabrik's daily change files
+# (about 300 MB a month); a whole new copy (12 GB) only when there's none or the update fails.
+log "Updating the US OpenStreetMap extract"
+$PY -u "$MAPBUILD/build.py" us --extract-only --update
+# Saved straight away, so next month starts from here even if this run is cut off.
+$PY "$MAPBUILD/publish.py" cache --push --only osm || log "Couldn't save the extract (next month updates the older copy)"
+
 if [ "${SKIP_OUTDOORS:-}" != "1" ]; then
   log "Building the Outdoors map ($MONTH)"
   $PY -u "$MAPBUILD/build.py" us --memory 24g
-else
-  # The map's build downloads the US extract; without it, the trail files fetch it themselves.
-  log "Downloading the US OpenStreetMap extract"
-  $PY -u "$MAPBUILD/build.py" us --extract-only
 fi
 
 log "Building trail files ($VERSION)"

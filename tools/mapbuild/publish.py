@@ -9,6 +9,7 @@
     python tools/mapbuild/publish.py journeys --product journeys   # uploads the Historical Hikes journeys (tools/historic/build.py): journeys/v2 (all, with Pro) and journeys/v1 (free only, for older apps)
     python tools/mapbuild/publish.py us --prune                    # ... then deletes superseded versions (keeps one)
     python tools/mapbuild/publish.py cache --pull                  # build caches from R2 (monthly job), --push to save
+    python tools/mapbuild/publish.py cache --push --only osm       # ... just one of them (padus, ntd, wildlife, osm, dem)
 
 The archive gets a versioned name (<product>/<region>-<YYYY-MM>.pmtiles), so phones mid-download
 keep reading a file that never changes; the manifest (<product>/manifest.json) is replaced last.
@@ -235,12 +236,15 @@ def prune(r2, bucket: str, product: str, current: set[str], region: str = "") ->
 # Slow lookups worth keeping between monthly runs (all public data), so a fresh build machine doesn't
 # fetch them again: local folder -> R2 prefix, and the files in it. Each file is uploaded once and
 # downloaded when it's missing here or a different size.
-CACHE_FILES = [
-    ("work/trails/padus/v2", "build-cache/padus/v2", "*.json"),  # PAD-US parcels per state
-    (f"work/trails/ntd/trails-{datetime.date.today().year}", f"build-cache/ntd/trails-{datetime.date.today().year}",
-     "*.parquet"),  # USGS trail layers, trimmed from the 37 GB of state packages (trails.usgs_trails)
-    ("work/wildlife", "build-cache/wildlife", "common-names.json"),
-]
+CACHE_FILES = {
+    "padus": ("work/trails/padus/v2", "build-cache/padus/v2", "*.json"),  # PAD-US parcels per state
+    "ntd": (f"work/trails/ntd/trails-{datetime.date.today().year}", f"build-cache/ntd/trails-{datetime.date.today().year}",
+            "*.parquet"),  # USGS trail layers, trimmed from the 37 GB of state packages (trails.usgs_trails)
+    "wildlife": ("work/wildlife", "build-cache/wildlife", "common-names.json"),
+    # The US OSM extract (12 GB): Geofabrik's server has been too slow for a whole copy in one run (Dec 13
+    # and 15), so the monthly job brings this one up to date with the daily change files (build.py --update).
+    "osm": ("work", "build-cache/osm", "us-latest.osm.pbf"),
+}
 # Elevation tiles (about 100,000 for the US, 11 GB): bundled into one tar per 64 columns of tiles, with an
 # index of how many tiles each bundle holds, so only bundles that gained tiles are sent again.
 DEM_DIR, DEM_PREFIX, DEM_GROUP = "work/trails/dem/13", "build-cache/dem13", 64
@@ -262,20 +266,25 @@ def _dem_groups(root: Path) -> dict[str, list[Path]]:
     return groups
 
 
-def sync_cache(push: bool) -> None:
+def sync_cache(push: bool, only: str | None = None) -> None:
     import concurrent.futures as cf
     import tarfile
     import tempfile
+    from boto3.s3.transfer import TransferConfig
     s = settings()
     r2, bucket = client(s), s["R2_BUCKET"]
+    # 64 MB parts, 8 at a time: the 12 GB extract in about 190 parts rather than 1,500.
+    transfer = TransferConfig(multipart_chunksize=64 << 20, max_concurrency=8)
 
-    for local, prefix, pattern in CACHE_FILES:
+    for name, (local, prefix, pattern) in CACHE_FILES.items():
+        if only and name != only:
+            continue
         folder = HERE / local
         remote = _remote(r2, bucket, prefix)
         if push:
             files = [f for f in sorted(folder.glob(pattern)) if remote.get(f"{prefix}/{f.name}") != f.stat().st_size]
             for f in files:
-                r2.upload_file(str(f), bucket, f"{prefix}/{f.name}")
+                r2.upload_file(str(f), bucket, f"{prefix}/{f.name}", Config=transfer)
             print(f"Saved {len(files)} new file(s) from {local}")
         else:
             got = 0
@@ -283,11 +292,13 @@ def sync_cache(push: bool) -> None:
                 dest = folder / key.rsplit("/", 1)[1]
                 if not dest.exists() or dest.stat().st_size != size:
                     folder.mkdir(parents=True, exist_ok=True)
-                    r2.download_file(bucket, key, str(dest.with_suffix(".part")))
+                    r2.download_file(bucket, key, str(dest.with_suffix(".part")), Config=transfer)
                     dest.with_suffix(".part").replace(dest)
                     got += 1
             print(f"Restored {got} file(s) to {local} ({len(remote)} in the cache)")
 
+    if only and only != "dem":
+        return
     root = HERE / DEM_DIR
     index_key = f"{DEM_PREFIX}/index.json"
     try:
@@ -339,11 +350,12 @@ def main() -> None:
     parser.add_argument("--prune", action="store_true", help="then delete superseded versions, keeping one")
     parser.add_argument("--pull", action="store_true", help="with region 'cache': restore build caches")
     parser.add_argument("--push", action="store_true", help="with region 'cache': save build caches")
+    parser.add_argument("--only", choices=[*CACHE_FILES, "dem"], help="with region 'cache': just this one")
     args = parser.parse_args()
     if args.region == "cache":
         if args.pull == args.push:
             parser.error("cache needs --pull or --push")
-        sync_cache(push=args.push)
+        sync_cache(push=args.push, only=args.only)
         return
     if args.product == "journeys":
         publish_journeys(args.dry_run)

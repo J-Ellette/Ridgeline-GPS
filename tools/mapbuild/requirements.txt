@@ -2,6 +2,7 @@
 boto3
 duckdb>=1.3
 numpy
+osmium  # pyosmium-up-to-date, for build.py --update
 pillow
 pyproj
 shapely>=2

@@ -272,13 +272,23 @@ the trail files build and once after, so a run that's cut off still saves what i
 - elevation tiles (`work/trails/dem/13/`, about 100,000 tiles, 11 GB), bundled into one tar per 64 columns
   with an index of tile counts, so only bundles that gained tiles are sent again
 - English species names (`work/wildlife/common-names.json`)
+- the US OSM extract (`work/us-latest.osm.pbf`, 12.3 GB). Geofabrik's server was too slow to send a whole
+  copy within one run (Dec 13 and 15: about 1 MB/s, then stalled), so the job updates the cached copy
+  with Geofabrik's daily change files instead (`build.py us --extract-only --update`, about 10 MB a day,
+  using pyosmium) and saves it straight back. It downloads a whole copy only when there's none in the
+  cache or the update fails (change files are kept about 3 months, and Geofabrik restarts them now and
+  then).
 
 To fill the cache from a computer that already has them (needs the R2 keys there, as for publishing):
 
 ```sh
 python tools/mapbuild/trails.py --all --usgs-only   # trims the USGS packages already downloaded
 python tools/mapbuild/publish.py cache --push       # uploads whatever R2 doesn't have yet
+python tools/mapbuild/publish.py cache --push --only osm   # or just one: padus, ntd, wildlife, osm, dem
 ```
+
+`--push` sends any file whose size differs from R2's copy, so an older local file replaces a newer one:
+once the monthly job is keeping the extract up to date, leave `osm` out of a push from home.
 
 [.github/workflows/monthly-maps.yml](../../.github/workflows/monthly-maps.yml) runs it on the 3rd of each
 month (or by hand, optionally trails only). It creates a Hetzner Cloud machine (default `cpx51` in

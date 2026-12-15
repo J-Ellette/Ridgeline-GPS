@@ -58,7 +58,7 @@ class FakeR2:
         self.store[key] = Path(filename).read_bytes()
         self.uploads += 1
 
-    def download_file(self, _bucket, key, filename):
+    def download_file(self, _bucket, key, filename, **_):
         Path(filename).write_bytes(self.store[key])
 
     def put_object(self, Bucket, Key, Body, **_):  # noqa: N803
@@ -71,11 +71,33 @@ class FakeR2:
 
 
 class CacheTest(unittest.TestCase):
-    def sync(self, r2, here, push):
+    def sync(self, r2, here, push, only=None):
         with mock.patch.object(publish, "settings", lambda: {"R2_BUCKET": "b"}), \
                 mock.patch.object(publish, "client", lambda _s: r2), mock.patch.object(publish, "HERE", here), \
                 contextlib.redirect_stdout(io.StringIO()):
-            publish.sync_cache(push=push)
+            publish.sync_cache(push=push, only=only)
+
+    def test_the_extract_alone_and_its_updates(self):
+        r2 = FakeR2()
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            a, b = Path(a), Path(b)
+            (a / "work").mkdir()
+            (a / "work" / "us-latest.osm.pbf").write_bytes(b"dec 5")
+            (a / "work" / "colorado-latest.osm.pbf").write_bytes(b"not cached")
+            padus = a / publish.CACHE_FILES["padus"][0]
+            padus.mkdir(parents=True)
+            (padus / "CO.json").write_text("[]")
+            (a / publish.DEM_DIR / "100").mkdir(parents=True)
+            (a / publish.DEM_DIR / "100" / "5.png").write_bytes(b"five")
+
+            self.sync(r2, a, push=True, only="osm")
+            self.assertEqual({"build-cache/osm/us-latest.osm.pbf": b"dec 5"}, r2.store, "--only osm sends nothing else")
+
+            self.sync(r2, b, push=False)
+            self.assertEqual(b"dec 5", (b / "work" / "us-latest.osm.pbf").read_bytes())
+            (b / "work" / "us-latest.osm.pbf").write_bytes(b"dec 15 (updated)")  # build.py --update
+            self.sync(r2, b, push=True, only="osm")
+            self.assertEqual(b"dec 15 (updated)", r2.store["build-cache/osm/us-latest.osm.pbf"])
 
     def test_a_fresh_machine_gets_back_what_was_saved(self):
         r2 = FakeR2()
@@ -85,7 +107,7 @@ class CacheTest(unittest.TestCase):
             for name, data in tiles.items():
                 (a / publish.DEM_DIR / name).parent.mkdir(parents=True, exist_ok=True)
                 (a / publish.DEM_DIR / name).write_bytes(data)
-            padus = a / publish.CACHE_FILES[0][0]
+            padus = a / publish.CACHE_FILES["padus"][0]
             padus.mkdir(parents=True)
             (padus / "CO.json").write_text("[]")
 
@@ -99,7 +121,7 @@ class CacheTest(unittest.TestCase):
             self.sync(r2, b, push=False)
             for name, data in tiles.items():
                 self.assertEqual(data, (b / publish.DEM_DIR / name).read_bytes())
-            self.assertEqual("[]", (b / publish.CACHE_FILES[0][0] / "CO.json").read_text())
+            self.assertEqual("[]", (b / publish.CACHE_FILES["padus"][0] / "CO.json").read_text())
 
             (a / publish.DEM_DIR / "101/9.png").write_bytes(b"nine")
             self.sync(r2, a, push=True)
