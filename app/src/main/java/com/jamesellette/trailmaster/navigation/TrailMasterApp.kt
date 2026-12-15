@@ -18,7 +18,9 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.navigation.NavBackStackEntry
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -31,6 +33,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +49,7 @@ import androidx.navigation.toRoute
 import com.jamesellette.trailmaster.feature.map.CameraSnapshot
 import com.jamesellette.trailmaster.feature.map.ExploreScreen
 import com.jamesellette.trailmaster.feature.map.LocalExploreMap
+import com.jamesellette.trailmaster.feature.map.RetainedTrailMapHost
 import com.jamesellette.trailmaster.feature.map.rememberRetainedTrailMap
 import com.jamesellette.trailmaster.feature.map.terrain.Terrain3DScreen
 import com.jamesellette.trailmaster.feature.offline.NewDownloadScreen
@@ -145,15 +149,22 @@ fun TrailMasterApp(
             }
         },
     ) { padding ->
-        // The Explore tab's map, kept for the whole activity so switching tabs doesn't rebuild it.
+        // The Explore tab's map, kept for the whole activity so switching tabs doesn't rebuild it. It sits
+        // under the screens, running while Explore is the current screen and stopped and washed over otherwise.
         val exploreMap = rememberRetainedTrailMap()
         CompositionLocalProvider(LocalExploreMap provides exploreMap) {
+        Box(
+            Modifier
+                .padding(padding)
+                .consumeWindowInsets(padding),
+        ) {
+        // Shown from the moment Explore is chosen (and covered from the moment it isn't), not when its
+        // screen comes and goes, which lags the tap by a frame or more.
+        RetainedTrailMapHost(exploreMap, shown = currentDestination?.hasRoute(ExploreRoute::class) == true, Modifier.fillMaxSize())
         NavHost(
             navController = navController,
             startDestination = ExploreRoute,
-            modifier = Modifier
-                .padding(padding)
-                .consumeWindowInsets(padding),
+            modifier = Modifier.fillMaxSize(),
             // Navigation's default is a 700 ms cross-fade on every change, which made each tab tap feel
             // slow: tabs switch at once, and pages opened from a tab fade quickly.
             enterTransition = { if (isTabSwitch()) EnterTransition.None else fadeIn(tween(PAGE_FADE_MS)) },
@@ -161,25 +172,27 @@ fun TrailMasterApp(
             popEnterTransition = { if (isTabSwitch()) EnterTransition.None else fadeIn(tween(PAGE_FADE_MS)) },
             popExitTransition = { if (isTabSwitch()) ExitTransition.None else fadeOut(tween(PAGE_FADE_MS)) },
         ) {
-            composable<ExploreRoute> {
-                ExploreScreen(
-                    onGenerateHike = { navController.navigate(GenerateHikeRoute(it.latitude, it.longitude)) },
-                    onHikePath = { at, line ->
-                        navController.navigate(GenerateHikeRoute(at.latitude, at.longitude, com.jamesellette.trailmaster.core.model.PolylineCodec.encode(line)))
-                    },
-                    onOpen3D = { navController.navigate(Terrain3DRoute(it.lat, it.lon, it.zoom, it.bearing)) },
-                    onDownloadArea = { navController.navigate(OfflineNewRoute) },
-                    onOpenTrail = { navController.navigate(TrailRoute(it)) },
-                    onOpenRoute = { navController.navigate(RoutePageRoute(it)) },
-                    onOpenRouteAtMile = { id, mile -> navController.navigate(RoutePageRoute(id, mile)) },
-                    onOpenFirstAid = { navController.navigate(FirstAidRoute) },
-                    onOpenHistoric = { navController.navigate(HistoricRoute) },
-                    onOpenHorizons = { navController.navigate(HorizonsRoute) },
-                    // Session 23D: Route here, from your position when the map has one.
-                    onRouteHere = { from, to ->
-                        navController.navigate(RouteEditorRoute(fromLat = from?.latitude ?: 999.0, fromLon = from?.longitude ?: 999.0, toLat = to.latitude, toLon = to.longitude))
-                    },
-                )
+            composable<ExploreRoute> { entry ->
+                TabScreen(entry, current = { backStackEntry }) {
+                    ExploreScreen(
+                        onGenerateHike = { navController.navigate(GenerateHikeRoute(it.latitude, it.longitude)) },
+                        onHikePath = { at, line ->
+                            navController.navigate(GenerateHikeRoute(at.latitude, at.longitude, com.jamesellette.trailmaster.core.model.PolylineCodec.encode(line)))
+                        },
+                        onOpen3D = { navController.navigate(Terrain3DRoute(it.lat, it.lon, it.zoom, it.bearing)) },
+                        onDownloadArea = { navController.navigate(OfflineNewRoute) },
+                        onOpenTrail = { navController.navigate(TrailRoute(it)) },
+                        onOpenRoute = { navController.navigate(RoutePageRoute(it)) },
+                        onOpenRouteAtMile = { id, mile -> navController.navigate(RoutePageRoute(id, mile)) },
+                        onOpenFirstAid = { navController.navigate(FirstAidRoute) },
+                        onOpenHistoric = { navController.navigate(HistoricRoute) },
+                        onOpenHorizons = { navController.navigate(HorizonsRoute) },
+                        // Session 23D: Route here, from your position when the map has one.
+                        onRouteHere = { from, to ->
+                            navController.navigate(RouteEditorRoute(fromLat = from?.latitude ?: 999.0, fromLon = from?.longitude ?: 999.0, toLat = to.latitude, toLon = to.longitude))
+                        },
+                    )
+                }
             }
             composable<HistoricRoute> {
                 com.jamesellette.trailmaster.feature.historic.HistoricScreen(
@@ -249,21 +262,23 @@ fun TrailMasterApp(
                     onCancel = { navController.popBackStack() },
                 )
             }
-            composable<PlanRoute> {
-                PlanScreen(
-                    onImport = { navController.navigate(ImportRoute(it.toString())) },
-                    onOpenRoute = { navController.navigate(LibraryItemRoute("ROUTE", it)) },
-                    onOpenRecording = { navController.navigate(LibraryItemRoute("RECORDING", it)) },
-                    onSwitchingGuide = { navController.navigate(SwitchingGuideRoute) },
-                    onNewRoute = { navController.navigate(RouteEditorRoute()) },
-                    onGenerateHike = { navController.navigate(GenerateHikeRoute()) },
-                    onOpenTrail = { navController.navigate(TrailRoute(it)) },
-                    onOpenCollection = { navController.navigate(CollectionRoute(it)) },
-                    onCompare = { navController.navigate(CompareRoute(com.jamesellette.trailmaster.feature.planner.CompareRefs.encode(it))) },
-                    onGoodToday = { navController.navigate(GoodTodayRoute) },
-                    requestedTab = planTab,
-                    onTabShown = { planTab = null },
-                )
+            composable<PlanRoute> { entry ->
+                TabScreen(entry, current = { backStackEntry }) {
+                    PlanScreen(
+                        onImport = { navController.navigate(ImportRoute(it.toString())) },
+                        onOpenRoute = { navController.navigate(LibraryItemRoute("ROUTE", it)) },
+                        onOpenRecording = { navController.navigate(LibraryItemRoute("RECORDING", it)) },
+                        onSwitchingGuide = { navController.navigate(SwitchingGuideRoute) },
+                        onNewRoute = { navController.navigate(RouteEditorRoute()) },
+                        onGenerateHike = { navController.navigate(GenerateHikeRoute()) },
+                        onOpenTrail = { navController.navigate(TrailRoute(it)) },
+                        onOpenCollection = { navController.navigate(CollectionRoute(it)) },
+                        onCompare = { navController.navigate(CompareRoute(com.jamesellette.trailmaster.feature.planner.CompareRefs.encode(it))) },
+                        onGoodToday = { navController.navigate(GoodTodayRoute) },
+                        requestedTab = planTab,
+                        onTabShown = { planTab = null },
+                    )
+                }
             }
             // Session 23H (Pro): routes and trails side by side, and Good today for saved and nearby trails.
             composable<CompareRoute> {
@@ -343,39 +358,45 @@ fun TrailMasterApp(
                 )
             }
             composable<SwitchingGuideRoute> { SwitchingGuideScreen(onBack = { navController.popBackStack() }) }
-            composable<RecordRoute> {
-                RecordScreen(
-                    onOpenRecording = { id -> navController.navigate(LibraryItemRoute("RECORDING", id)) },
-                    onOpenCompass = { navController.navigate(CompassRoute) },
-                    onOpenFirstAid = { navController.navigate(FirstAidRoute) },
-                    startRequested = startRecord || startHike,
-                    onStartHandled = {
-                        startHike = false
-                        onStartRecordHandled()
-                    },
-                )
+            composable<RecordRoute> { entry ->
+                TabScreen(entry, current = { backStackEntry }) {
+                    RecordScreen(
+                        onOpenRecording = { id -> navController.navigate(LibraryItemRoute("RECORDING", id)) },
+                        onOpenCompass = { navController.navigate(CompassRoute) },
+                        onOpenFirstAid = { navController.navigate(FirstAidRoute) },
+                        startRequested = startRecord || startHike,
+                        onStartHandled = {
+                            startHike = false
+                            onStartRecordHandled()
+                        },
+                    )
+                }
             }
             composable<CompassRoute> { CompassScreen(onBack = { navController.popBackStack() }, onOpenHorizons = { navController.navigate(HorizonsRoute) }) }
             composable<HorizonsRoute> { com.jamesellette.trailmaster.feature.map.horizons.HorizonsScreen(onBack = { navController.popBackStack() }) }
             composable<FirstAidRoute> { com.jamesellette.trailmaster.feature.firstaid.FirstAidScreen(onBack = { navController.popBackStack() }) }
-            composable<OfflineRoute> {
-                OfflineScreen(
-                    onPickArea = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },
-                    onNewFromDraft = { navController.navigate(OfflineNewRoute) },
-                    onShowOnMap = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },
-                )
+            composable<OfflineRoute> { entry ->
+                TabScreen(entry, current = { backStackEntry }) {
+                    OfflineScreen(
+                        onPickArea = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },
+                        onNewFromDraft = { navController.navigate(OfflineNewRoute) },
+                        onShowOnMap = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute }) },
+                    )
+                }
             }
-            composable<ProfileRoute> {
-                ProfileScreen(
-                    onSettings = { navController.navigate(SettingsRoute()) },
-                    onAccount = { navController.navigate(AccountRoute) },
-                    onYourHikes = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_ROUTES) },
-                    onSavedTrails = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_TRAILS) },
-                    onCollections = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_COLLECTIONS) },
-                    onHistoric = { navController.navigate(HistoricRoute) },
-                    onTripPlan = { navController.navigate(TripPlanRoute) },
-                    onYourMap = { navController.navigate(YourMapRoute) },
-                )
+            composable<ProfileRoute> { entry ->
+                TabScreen(entry, current = { backStackEntry }) {
+                    ProfileScreen(
+                        onSettings = { navController.navigate(SettingsRoute()) },
+                        onAccount = { navController.navigate(AccountRoute) },
+                        onYourHikes = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_ROUTES) },
+                        onSavedTrails = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_TRAILS) },
+                        onCollections = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_COLLECTIONS) },
+                        onHistoric = { navController.navigate(HistoricRoute) },
+                        onTripPlan = { navController.navigate(TripPlanRoute) },
+                        onYourMap = { navController.navigate(YourMapRoute) },
+                    )
+                }
             }
             // Session 23C4: every setting, in groups, behind the Profile's gear icon.
             composable<SettingsRoute> { entry ->
@@ -397,14 +418,32 @@ fun TrailMasterApp(
             composable<AccountRoute> { com.jamesellette.trailmaster.feature.account.AccountScreen(onBack = { navController.popBackStack() }) }
         }
         }
+        }
     }
 }
 
 private const val PAGE_FADE_MS = 150
 
+/**
+ * A tab's own screen, drawn only while it's the current one or a page opened from a tab is: so on a tab
+ * switch the tab being left is gone in the first frame. Navigation keeps it drawn for a frame or two
+ * after the tap, even with no exit transition, and it showed through Explore's see-through screen
+ * (the Explore map lives under the screens, in RetainedTrailMapHost). Pages keep their fade.
+ */
+@Composable
+private fun TabScreen(entry: NavBackStackEntry, current: () -> NavBackStackEntry?, content: @Composable () -> Unit) {
+    Box(
+        Modifier.graphicsLayer {
+            val now = current()
+            alpha = if (now == null || now.id == entry.id || !now.isTab()) 1f else 0f
+        },
+    ) { content() }
+}
+
+private fun NavBackStackEntry.isTab() = TopLevelDestination.entries.any { destination.hasRoute(it.route::class) }
+
 /** Moving between two tabs' own screens (not a page opened from one). */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean {
-    fun NavBackStackEntry.isTab() = TopLevelDestination.entries.any { destination.hasRoute(it.route::class) }
     return initialState.isTab() && targetState.isTab()
 }
 

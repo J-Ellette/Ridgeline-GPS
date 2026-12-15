@@ -648,6 +648,10 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Pan and zoom the Explore map, go to another tab and come back: the map is where you left it, with the same layers, and doesn't reload its style.
 - [ ] After coming back to Explore, tapping a trail still opens its card, and long-press and drag still work.
 - [ ] The map isn't blank or frozen after the app has been in the background and brought back on another tab.
+- [ ] Coming back to Explore shows the whole map in the first frame: no black or empty map first, and nothing of the tab you left showing over it (Dec 15: about 0.25 s to the map and 0.45 s to the buttons on the emulator, against 1.2–1.4 s before).
+- [ ] On Plan, Record, Offline and Profile no map shows behind the screen: a plain background, as before.
+- [ ] With another tab showing for a minute, the app uses next to no CPU (the map is stopped: no compass arrow animating behind the cover); on a real phone, battery use with the app open on Plan is no higher than before.
+- [ ] Back from a page opened from Explore (a trail), the map is still where it was; pages opened from other tabs still fade in over their tab.
 
 ## Not yet tested on a real device
 
@@ -667,4 +671,4 @@ Checks the emulator couldn't do, carried from the sessions above. They're in the
 - [ ] The watch: a turn cue at a real junction; the map with the phone in airplane mode; the tile and complication on the Galaxy Watch9 (24, 24C)
 - [ ] Horizons at a real viewpoint: names on the right peaks, hidden ones left out, offline too (24B)
 - [ ] The Outdoors map on the Galaxy Watch9 (it shows and looks right, owner Dec 12): offline from a downloaded area, and what it costs the watch's battery with it on and off (24F)
-- [ ] Returning to the Explore tab feels quick on a real phone (about 630 ms on the emulator)
+- [ ] Returning to the Explore tab feels instant on a real phone (about 0.25 s to the map on the emulator)

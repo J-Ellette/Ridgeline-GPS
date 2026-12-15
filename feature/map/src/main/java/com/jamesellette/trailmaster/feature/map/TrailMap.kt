@@ -13,6 +13,10 @@ import android.content.Context
 import android.graphics.PointF
 import android.graphics.RectF
 import android.view.Gravity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -417,13 +421,27 @@ internal class TrailMapCallbacks {
 /**
  * A map that outlives its screen: the Explore tab's, so coming back to the tab shows the map as it was
  * instead of building a new one (a new map view, the whole style parsed again, every tile reloaded).
- * While its screen is away the map is paused, so it draws nothing and the location puck stops.
  * Made once for the activity by [rememberRetainedTrailMap] and destroyed with it.
+ *
+ * Its view stays in the window the whole time, in [RetainedTrailMapHost] under the app's screens, and is
+ * only stopped while its screen is away. Taking a map view out of the window ends its drawing thread and
+ * drops everything on the GPU, so coming back drew the map from nothing (black, then empty, then about
+ * 1.2 s to fill in on the emulator, Dec 15); left in, it keeps all of that and draws nothing.
  */
 @Stable
 class RetainedTrailMap internal constructor() {
     val controller = TrailMapController()
-    internal var mapView: MapView? = null
+    internal var mapView: MapView? by mutableStateOf(null)
+    private var shownState by mutableStateOf(false)
+    /** Whether the screen that shows this map is the current one: the map runs only then. */
+    internal var shown: Boolean
+        get() = shownState
+        set(value) {
+            if (shownState == value) return
+            shownState = value
+            onShownChanged?.invoke()
+        }
+    internal var onShownChanged: (() -> Unit)? = null
     /** The style the map has loaded, so the same one isn't loaded again. */
     internal var loadedStyle: String? = null
     internal val callbacks = TrailMapCallbacks()
@@ -446,6 +464,66 @@ fun rememberRetainedTrailMap(): RetainedTrailMap {
     val retained = remember { RetainedTrailMap() }
     DisposableEffect(retained) { onDispose { retained.destroy() } }
     return retained
+}
+
+/**
+ * Where a [RetainedTrailMap]'s view lives: put it under the app's screens, filling the same area, with
+ * [shown] true while the screen that uses the map is the current one. That screen draws over the map
+ * with a see-through background; for any other, the map is covered with the background colour (a faint
+ * map at 88% was tried, Dec 15; the owner chose a plain background), and stopped as well as paused: paused alone, the location dot's
+ * compass arrow still had it drawing all the time (about 75% of a CPU on the emulator, Dec 15); stopped,
+ * the dot turns off its sensors. The map runs only while it's shown and the activity is in front.
+ */
+/** How much of the background colour covers the map behind other screens: 1 hides it, lower shows more. */
+private const val COVER_ALPHA = 1f
+
+@Composable
+fun RetainedTrailMapHost(retained: RetainedTrailMap, shown: Boolean, modifier: Modifier = Modifier) {
+    SideEffect { retained.shown = shown }
+    val mapView = retained.mapView ?: return
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, mapView) {
+        var started = false
+        var resumed = false
+        var activityStarted = false
+        var activityResumed = false
+        fun sync() {
+            val start = activityStarted && retained.shown
+            val resume = activityResumed && retained.shown
+            if (start && !started) { mapView.onStart(); started = true }
+            if (resume && !resumed) { mapView.onResume(); resumed = true }
+            if (!resume && resumed) { mapView.onPause(); resumed = false }
+            if (!start && started) { mapView.onStop(); started = false }
+        }
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> activityStarted = true
+                Lifecycle.Event.ON_RESUME -> activityResumed = true
+                Lifecycle.Event.ON_PAUSE -> activityResumed = false
+                Lifecycle.Event.ON_STOP -> activityStarted = false
+                else -> return@LifecycleEventObserver
+            }
+            sync()
+        }
+        retained.onShownChanged = ::sync
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            retained.onShownChanged = null
+            // Unless the activity is closing and the map has been destroyed already.
+            if (retained.mapView === mapView) {
+                if (resumed) mapView.onPause()
+                if (started) mapView.onStop()
+            }
+        }
+    }
+    // Covered, not hidden: hiding the view would drop its drawing surface, and coming back then showed a
+    // frame or two of Explore's buttons with no map under them. Kept, the surface still holds the last
+    // picture of the map, so Explore is whole at once.
+    Box(modifier) {
+        AndroidView(factory = { mapView.also { (it.parent as? ViewGroup)?.removeView(it) } }, modifier = Modifier.fillMaxSize())
+        if (!shown) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = COVER_ALPHA)))
+    }
 }
 
 /**
@@ -539,8 +617,9 @@ fun TrailMap(
         }
     }
 
+    // A retained map's host runs it (RetainedTrailMapHost); a map of its own follows this screen.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(lifecycle, mapView) {
+    if (retained == null) DisposableEffect(lifecycle, mapView) {
         var started = false
         var resumed = false
         val observer = LifecycleEventObserver { _, event ->
@@ -555,15 +634,10 @@ fun TrailMap(
         lifecycle.addObserver(observer)
         onDispose {
             lifecycle.removeObserver(observer)
-            // Unless the activity is closing and the retained map has been destroyed already.
-            val alive = retained == null || retained.mapView === mapView
-            if (resumed && alive) mapView.onPause()
-            if (started && alive) mapView.onStop()
-            // A retained map only pauses; rememberRetainedTrailMap destroys it with the activity.
-            if (retained == null) {
-                controller.detach()
-                mapView.onDestroy()
-            }
+            if (resumed) mapView.onPause()
+            if (started) mapView.onStop()
+            controller.detach()
+            mapView.onDestroy()
         }
     }
 
@@ -602,8 +676,8 @@ fun TrailMap(
         onDispose { if (controller.view === mapView) controller.view = null }
     }
 
-    // A retained map is still a child of the screen it was last shown in: move it to this one.
-    AndroidView(factory = { mapView.also { (it.parent as? ViewGroup)?.removeView(it) } }, modifier = modifier)
+    // A retained map is drawn by its host, under this screen; this screen's own overlays go on top.
+    if (retained == null) AndroidView(factory = { mapView }, modifier = modifier)
 }
 
 /**
