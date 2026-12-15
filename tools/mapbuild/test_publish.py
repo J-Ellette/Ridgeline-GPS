@@ -61,6 +61,9 @@ class FakeR2:
     def download_file(self, _bucket, key, filename, **_):
         Path(filename).write_bytes(self.store[key])
 
+    def delete_object(self, Bucket, Key):  # noqa: N803
+        del self.store[Key]
+
     def put_object(self, Bucket, Key, Body, **_):  # noqa: N803
         self.store[Key] = Body
 
@@ -98,6 +101,27 @@ class CacheTest(unittest.TestCase):
             (b / "work" / "us-latest.osm.pbf").write_bytes(b"dec 15 (updated)")  # build.py --update
             self.sync(r2, b, push=True, only="osm")
             self.assertEqual(b"dec 15 (updated)", r2.store["build-cache/osm/us-latest.osm.pbf"])
+
+    def test_only_the_newest_wildlife_snapshot_is_kept(self):
+        r2 = FakeR2()
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            a, b = Path(a), Path(b)
+            wildlife = a / publish.CACHE_FILES["inat"][0]
+            wildlife.mkdir(parents=True)
+            (wildlife / "inat-us-2026-12-01.parquet").write_bytes(b"december")
+            (wildlife / "inat-us-2026-12-01.part").write_bytes(b"half written")
+            self.sync(r2, a, push=True, only="inat")
+            self.assertEqual({"build-cache/inat/inat-us-2026-12-01.parquet": b"december"}, r2.store)
+
+            self.sync(r2, b, push=False, only="inat")
+            folder = b / publish.CACHE_FILES["inat"][0]
+            self.assertEqual(b"december", (folder / "inat-us-2026-12-01.parquet").read_bytes())
+            (folder / "inat-us-2027-01-01.parquet").write_bytes(b"january")  # next month's snapshot
+            self.sync(r2, b, push=True, only="inat")
+            self.assertEqual({"build-cache/inat/inat-us-2027-01-01.parquet": b"january"}, r2.store, "december deleted")
+
+            self.sync(r2, a, push=True, only="inat")  # a computer still holding december
+            self.assertEqual({"build-cache/inat/inat-us-2027-01-01.parquet": b"january"}, r2.store, "older never wins")
 
     def test_a_fresh_machine_gets_back_what_was_saved(self):
         r2 = FakeR2()

@@ -9,7 +9,7 @@
     python tools/mapbuild/publish.py journeys --product journeys   # uploads the Historical Hikes journeys (tools/historic/build.py): journeys/v2 (all, with Pro) and journeys/v1 (free only, for older apps)
     python tools/mapbuild/publish.py us --prune                    # ... then deletes superseded versions (keeps one)
     python tools/mapbuild/publish.py cache --pull                  # build caches from R2 (monthly job), --push to save
-    python tools/mapbuild/publish.py cache --push --only osm       # ... just one of them (padus, ntd, wildlife, osm, dem)
+    python tools/mapbuild/publish.py cache --push --only osm       # ... just one of them (padus, ntd, wildlife, osm, inat, dem)
 
 The archive gets a versioned name (<product>/<region>-<YYYY-MM>.pmtiles), so phones mid-download
 keep reading a file that never changes; the manifest (<product>/manifest.json) is replaced last.
@@ -244,7 +244,12 @@ CACHE_FILES = {
     # The US OSM extract (12 GB): Geofabrik's server has been too slow for a whole copy in one run (Dec 13
     # and 15), so the monthly job brings this one up to date with the daily change files (build.py --update).
     "osm": ("work", "build-cache/osm", "us-latest.osm.pbf"),
+    # The US iNaturalist observations from GBIF's monthly snapshot (wildlife.observations): about 37 minutes
+    # to extract, so a second run in the same month reuses it. Named by snapshot date.
+    "inat": ("work/wildlife", "build-cache/inat", "inat-us-*.parquet"),
 }
+# Entries where only the newest file (by name, which sorts by date) is kept: older ones on R2 are deleted.
+LATEST_ONLY = {"inat"}
 # Elevation tiles (about 100,000 for the US, 11 GB): bundled into one tar per 64 columns of tiles, with an
 # index of how many tiles each bundle holds, so only bundles that gained tiles are sent again.
 DEM_DIR, DEM_PREFIX, DEM_GROUP = "work/trails/dem/13", "build-cache/dem13", 64
@@ -282,10 +287,20 @@ def sync_cache(push: bool, only: str | None = None) -> None:
         folder = HERE / local
         remote = _remote(r2, bucket, prefix)
         if push:
-            files = [f for f in sorted(folder.glob(pattern)) if remote.get(f"{prefix}/{f.name}") != f.stat().st_size]
+            files = sorted(folder.glob(pattern))
+            if name in LATEST_ONLY:
+                # Never let an older local snapshot replace a newer one on R2.
+                newest = max([f.name for f in files] + [k.rsplit("/", 1)[1] for k in remote], default=None)
+                files = [f for f in files if f.name == newest]
+            files = [f for f in files if remote.get(f"{prefix}/{f.name}") != f.stat().st_size]
             for f in files:
                 r2.upload_file(str(f), bucket, f"{prefix}/{f.name}", Config=transfer)
             print(f"Saved {len(files)} new file(s) from {local}")
+            if name in LATEST_ONLY and newest:
+                for key in remote:
+                    if key.rsplit("/", 1)[1] < newest:
+                        print(f"Delete superseded {key}")
+                        r2.delete_object(Bucket=bucket, Key=key)
         else:
             got = 0
             for key, size in remote.items():
