@@ -1,0 +1,292 @@
+{
+  "id": "bird-waipio-1873",
+  "title": "Bird's Ride to Waipiʻo, 1873",
+  "source": "bird-hawaiian-archipelago",
+  "travelled": "February 1873",
+  "year": 1873,
+  "method": "on horseback and on foot",
+  "categories": [
+    "HAWAII"
+  ],
+  "summary": "In February 1873 Bird rode five days from the Austins' plantation at Onomea to Waipiʻo and back, with seventeen-year-old Deborah as her companion and Deborah's cousin Kaluna as guide. The trail dropped into and climbed out of dozens of gulches along the Hāmākua coast. In Waipiʻo they stayed with Halemanu, the district's deputy sheriff and legislator, and waded up the river to Hiʻilawe Falls. On the way home the rains came, and they swam their horses across flooded rivers at Hakalau and a gulch beyond.",
+  "context": "Isabella Bird wrote these as letters to her sister in 1873 and published them as The Hawaiian Archipelago in 1875. Her guides and hosts were Native Hawaiians, and she writes about them in the attitudes of a Victorian traveller. Hawaiian place names are given here with today's spelling; the passages keep hers. The coast trail is drawn roughly along the line of today's highway; the house where they spent the first night and the last, worst gulch are not known exactly.",
+  "stops": [
+    {
+      "id": "onomea",
+      "name": "Leaving Onomea",
+      "date": "February 1873",
+      "lat": 19.8104,
+      "lon": -155.0952,
+      "placed": "Approximate: Onomea, north of Hilo",
+      "chapter": "X",
+      "passage": "We got away at seven in bright sunshine, and D.'s husband accompanied us the first mile to see that our girths and gear were all right."
+    },
+    {
+      "id": "hakalau",
+      "name": "The Hakalau gulch",
+      "date": "February 1873",
+      "lat": 19.90165,
+      "lon": -155.12692,
+      "placed": "Hakalau",
+      "chapter": "X",
+      "passage": "The great Hakalau gulch we crossed early yesterday, has a river with a smooth bed as wide as the Thames at Eton."
+    },
+    {
+      "id": "laupahoehoe",
+      "name": "The pali at Laupāhoehoe",
+      "date": "February 1873",
+      "lat": 19.98395,
+      "lon": -155.23615,
+      "placed": "Laupāhoehoe",
+      "chapter": "X",
+      "passage": "This terrible precipice takes one entirely by surprise."
+    },
+    {
+      "id": "first-night",
+      "name": "A wet night",
+      "date": "February 1873",
+      "lat": 20.02,
+      "lon": -155.315,
+      "placed": "Approximate: six miles beyond Laupāhoehoe",
+      "chapter": "X",
+      "passage": "At last a pale dawn did appear, but the rain was still coming down heavily, and our poor animals were standing dismally with their heads down and their tails turned towards the wind."
+    },
+    {
+      "id": "hamakua-uplands",
+      "name": "The Hāmākua uplands",
+      "date": "February 1873",
+      "lat": 20.075,
+      "lon": -155.465,
+      "placed": "Approximate: the uplands near Honokaʻa",
+      "chapter": "X",
+      "passage": "The track is mostly through long grass, over undulating uplands, with park-like clumps of trees, and thickets of guava and the exotic sumach."
+    },
+    {
+      "id": "waipio-rim",
+      "name": "The edge of Waipiʻo",
+      "date": "February 1873",
+      "lat": 20.11798,
+      "lon": -155.58438,
+      "placed": "The Waipiʻo Valley Lookout",
+      "chapter": "X",
+      "passage": "I got off to walk, as my mule seemed footsore, but had not gone many yards when we came suddenly to the verge of a pali, about 1,000 feet deep, with a narrow fertile valley below, with a yet higher pali on the other side, both abutting perpendicularly on the sea."
+    },
+    {
+      "id": "halemanu",
+      "name": "Halemanu's house",
+      "date": "February 1873",
+      "lat": 20.123,
+      "lon": -155.593,
+      "placed": "Approximate: the valley floor near the river mouth (private land)",
+      "chapter": "X",
+      "passage": "He gave us for supper delicious river fish fried, boiled kalo, and Waipio coffee with boiled milk."
+    },
+    {
+      "id": "hiilawe",
+      "name": "Hiʻilawe Falls",
+      "date": "February 1873",
+      "lat": 20.09423,
+      "lon": -155.59641,
+      "placed": "Hiʻilawe Falls (private land, closed to visitors)",
+      "chapter": "X",
+      "passage": "For one moment a ray of sunshine turned the upper part of the spray into a rainbow, and never to my eyes had the bow of promise looked so heavenly as when it spanned the black, solemn, tree-shadowed abyss"
+    },
+    {
+      "id": "leaving-waipio",
+      "name": "Up the pali at dawn",
+      "date": "February 1873",
+      "lat": 20.1172,
+      "lon": -155.5828,
+      "placed": "The pali road below the lookout",
+      "chapter": "XI",
+      "passage": "It was a beautiful view from the top of the pali."
+    },
+    {
+      "id": "laupahoehoe-return",
+      "name": "The widow Honolulu's house",
+      "date": "February 1873",
+      "lat": 19.9845,
+      "lon": -155.2368,
+      "placed": "Laupāhoehoe",
+      "chapter": "XI",
+      "passage": "Halemanu had given me a note of introduction to a widow named Honolulu, which Deborah said began thus, \"As I know that you have the only clean house in L,\" and on presenting it we were made very welcome."
+    },
+    {
+      "id": "hakalau-flood",
+      "name": "Swimming the Hakalau",
+      "date": "February 1873",
+      "lat": 19.9013,
+      "lon": -155.1275,
+      "placed": "Hakalau",
+      "chapter": "XI",
+      "passage": "Then we reached the lofty top of the great Hakalau gulch, the largest of all, with the double river, and the ocean close to the ford."
+    },
+    {
+      "id": "scotchmans-gulch",
+      "name": "The Scotchman's gulch",
+      "date": "February 1873",
+      "placed": "Not placed: a gulch between Hakalau and Onomea",
+      "chapter": "XI",
+      "passage": "This gulch, called the Scotchman's gulch, I am told, because a Scotchman was drowned there, must be at its crossing three-quarters of a mile inland, and three hundred feet above the sea."
+    },
+    {
+      "id": "onomea-return",
+      "name": "Back at Onomea",
+      "date": "February 1873",
+      "lat": 19.8108,
+      "lon": -155.0955,
+      "placed": "Approximate: Onomea",
+      "chapter": "XI",
+      "passage": "we rode the last seven miles at a great pace, though the mire and water were often up to the horses' knees, and came up to Onomea at full gallop, with spirit and strength enough for riding other twenty miles."
+    }
+  ],
+  "segments": [
+    {
+      "to": "hakalau",
+      "tier": "approximate",
+      "why": "North along the coast trail, in and out of the gulches.",
+      "via": [
+        [
+          19.86,
+          -155.115
+        ]
+      ]
+    },
+    {
+      "to": "laupahoehoe",
+      "tier": "approximate",
+      "why": "On through more gulches to the pali above Laupāhoehoe.",
+      "via": [
+        [
+          19.94,
+          -155.18
+        ]
+      ]
+    },
+    {
+      "to": "first-night",
+      "tier": "approximate",
+      "why": "Six miles on in the rain, up a long slope."
+    },
+    {
+      "to": "hamakua-uplands",
+      "tier": "approximate",
+      "why": "Over the grassy uplands of Hāmākua.",
+      "via": [
+        [
+          20.04,
+          -155.37
+        ]
+      ]
+    },
+    {
+      "to": "waipio-rim",
+      "tier": "approximate",
+      "why": "On to the edge of the valley.",
+      "via": [
+        [
+          20.1,
+          -155.53
+        ]
+      ]
+    },
+    {
+      "to": "halemanu",
+      "tier": "high",
+      "why": "Down the pali track to the valley floor."
+    },
+    {
+      "to": "hiilawe",
+      "tier": "approximate",
+      "why": "Up the valley and its side gorge, wading the river."
+    },
+    {
+      "to": "leaving-waipio",
+      "tier": "approximate",
+      "why": "Back down the valley and up the pali behind a string of mules.",
+      "via": [
+        [
+          20.123,
+          -155.593
+        ]
+      ]
+    },
+    {
+      "to": "laupahoehoe-return",
+      "tier": "approximate",
+      "why": "Thirty-four miles back along the coast trail.",
+      "via": [
+        [
+          20.1,
+          -155.53
+        ],
+        [
+          20.04,
+          -155.37
+        ],
+        [
+          20.02,
+          -155.315
+        ]
+      ]
+    },
+    {
+      "to": "hakalau-flood",
+      "tier": "approximate",
+      "why": "Through the flooded gulches in heavy rain.",
+      "via": [
+        [
+          19.94,
+          -155.18
+        ]
+      ]
+    },
+    {
+      "to": "onomea-return",
+      "tier": "approximate",
+      "why": "Across the last gulches to Onomea.",
+      "via": [
+        [
+          19.86,
+          -155.115
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Over the gulches to Waipiʻo",
+      "from": "onomea",
+      "to": "waipio-rim"
+    },
+    {
+      "name": "In the valley",
+      "from": "waipio-rim",
+      "to": "leaving-waipio"
+    },
+    {
+      "name": "The flood ride home",
+      "from": "leaving-waipio",
+      "to": "onomea-return"
+    }
+  ],
+  "walk_today": {
+    "name": "Waipiʻo Valley Lookout",
+    "note": "From the parking area at the end of the Hāmākua road, a few steps to the Waipiʻo Valley Lookout, which looks into the valley from the pali Bird came down.",
+    "differs": "Hawaiʻi County has closed the road down into the valley to visitors since 2022. The valley floor is private farmland and home to families who ask visitors to stay out, and Hiʻilawe Falls is on private land. See Waipiʻo from the lookout only.",
+    "points": [
+      {
+        "name": "Lookout parking",
+        "lat": 20.1176,
+        "lon": -155.5832
+      },
+      {
+        "name": "Waipiʻo Valley Lookout",
+        "lat": 20.11798,
+        "lon": -155.58438,
+        "stop": "waipio-rim"
+      }
+    ]
+  },
+  "pro": true
+}

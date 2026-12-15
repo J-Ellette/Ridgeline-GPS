@@ -1,0 +1,217 @@
+{
+  "id": "bird-kilauea-1873",
+  "title": "Bird Rides to Kīlauea, 1873",
+  "source": "bird-hawaiian-archipelago",
+  "travelled": "January 30 to 31, 1873",
+  "year": 1873,
+  "method": "on horseback and on foot",
+  "categories": [
+    "HAWAII"
+  ],
+  "summary": "Five days after landing in Hawaiʻi, Isabella Bird rode thirty miles from Hilo up to Kīlauea with Miss Karpe and their guide Upa, through rain forest and over miles of pāhoehoe, and reached the Volcano House on the crater's rim after dark, with the sky lit red above her. The next day she climbed down into the caldera, crossed its floor and stood on the edge of Halemaʻumaʻu, the home of Pele, watching the lava lake for three hours.",
+  "context": "Isabella Bird wrote these as letters to her sister in 1873 and published them as The Hawaiian Archipelago in 1875. Her guides and hosts were Native Hawaiians, and she writes about them in the attitudes of a Victorian traveller. Hawaiian place names are given here with today's spelling; the passages keep hers. The 1873 trail from Hilo roughly followed today's highway to Volcano, so the line is approximate. The lava lake and the caldera floor she crossed have changed many times since; the floor collapsed in 2018.",
+  "stops": [
+    {
+      "id": "hilo",
+      "name": "Leaving Hilo",
+      "date": "January 30, 1873",
+      "lat": 19.7241,
+      "lon": -155.0868,
+      "placed": "Hilo",
+      "chapter": "V",
+      "passage": "Hilo fringes off with pretty native houses, kalo patches and mullet ponds, and in about four miles the track, then formed of rough hard lava, and not more than 24 inches wide, enters a forest of the densest description, a burst of true tropical jungle."
+    },
+    {
+      "id": "forest",
+      "name": "The forest",
+      "date": "January 30, 1873",
+      "lat": 19.665,
+      "lon": -155.062,
+      "placed": "Approximate: the forest a few miles out of Hilo",
+      "chapter": "V",
+      "passage": "It is four miles of beautiful and inextricable confusion, untrodden by human feet except on the narrow track."
+    },
+    {
+      "id": "pahoehoe",
+      "name": "Over the pāhoehoe",
+      "date": "January 30, 1873",
+      "lat": 19.6,
+      "lon": -155.07,
+      "placed": "Approximate: the lava plains above Keaʻau",
+      "chapter": "V",
+      "passage": "From this grove we travelled as before in single file over an immense expanse of lava of the kind called pahoehoe, or satin rock, to distinguish it from the a-a, or jagged, rugged, impassable rock."
+    },
+    {
+      "id": "half-way-house",
+      "name": "The Half Way House",
+      "date": "January 30, 1873",
+      "lat": 19.552,
+      "lon": -155.108,
+      "placed": "Approximate: halfway up the trail, near Mountain View",
+      "chapter": "V",
+      "passage": "Upa had indicated that we were to stop for rest at the \"Half Way House;\" and, as I was hardly able to sit on my horse owing to fatigue, I consoled myself by visions of a comfortable sofa and a cup of tea."
+    },
+    {
+      "id": "the-glare",
+      "name": "The glare in the sky",
+      "date": "January 30, 1873",
+      "lat": 19.455,
+      "lon": -155.215,
+      "placed": "Approximate: the ʻōhiʻa forest below Volcano",
+      "chapter": "V",
+      "passage": "A glare brighter and redder than that from any furnace suddenly lightened the whole sky, and from that moment brightened our path."
+    },
+    {
+      "id": "crater-house",
+      "name": "The crater-house",
+      "date": "January 30, 1873",
+      "lat": 19.43021,
+      "lon": -155.25824,
+      "placed": "Approximate: the Volcano House on the caldera's rim, where the 1877 building stands",
+      "chapter": "V",
+      "passage": "Rarely was light more welcome than that which twinkled from under the verandah of the lonely crater-house into the rainy night."
+    },
+    {
+      "id": "crater-floor",
+      "name": "Down into the caldera",
+      "date": "January 31, 1873",
+      "lat": 19.418,
+      "lon": -155.268,
+      "placed": "Approximate: the caldera floor, now collapsed and closed",
+      "chapter": "V",
+      "passage": "We were in a new Plutonic region of blackness and awful desolation, the accustomed sights and sounds of nature all gone."
+    },
+    {
+      "id": "halemaumau",
+      "name": "Halemaʻumaʻu",
+      "date": "January 31, 1873",
+      "lat": 19.40649,
+      "lon": -155.2821,
+      "placed": "Halemaʻumaʻu, seen today only from the rim",
+      "chapter": "V",
+      "passage": "Suddenly, just above, and in front of us, gory drops were tossed in air, and springing forwards we stood on the brink of Hale-mau-mau, which was about 35 feet below us."
+    },
+    {
+      "id": "back-to-the-rim",
+      "name": "Back up the wall",
+      "date": "January 31, 1873",
+      "lat": 19.4275,
+      "lon": -155.2605,
+      "placed": "Approximate: the caldera wall below the Volcano House",
+      "chapter": "V",
+      "passage": "Yet it was but the exchange of a world of sublimity for a world of beauty, the \"place of hell,\" for the bright upper earth, with its endless summer, and its perennial foliage, blossom, and fruitage."
+    }
+  ],
+  "segments": [
+    {
+      "to": "forest",
+      "tier": "approximate",
+      "why": "Out of Hilo by the old volcano trail, roughly where the highway runs now.",
+      "via": [
+        [
+          19.7,
+          -155.07
+        ]
+      ]
+    },
+    {
+      "to": "pahoehoe",
+      "tier": "approximate",
+      "why": "Through the forest to a coconut grove, then out onto the lava."
+    },
+    {
+      "to": "half-way-house",
+      "tier": "approximate",
+      "why": "Up the gentle slope of pāhoehoe, about fifteen miles from Hilo.",
+      "via": [
+        [
+          19.575,
+          -155.09
+        ]
+      ]
+    },
+    {
+      "to": "the-glare",
+      "tier": "approximate",
+      "why": "On over the lava and through a belt of tree ferns as night fell.",
+      "via": [
+        [
+          19.5,
+          -155.15
+        ],
+        [
+          19.47,
+          -155.19
+        ]
+      ]
+    },
+    {
+      "to": "crater-house",
+      "tier": "approximate",
+      "why": "Five miles of ʻōhiʻa in the dark, lit by the crater's glow.",
+      "via": [
+        [
+          19.443,
+          -155.238
+        ]
+      ]
+    },
+    {
+      "to": "crater-floor",
+      "tier": "approximate",
+      "why": "Down the caldera wall and its ledges to the floor."
+    },
+    {
+      "to": "halemaumau",
+      "tier": "approximate",
+      "why": "Across the floor and up the hot lava slope to the lake's edge."
+    },
+    {
+      "to": "back-to-the-rim",
+      "tier": "approximate",
+      "why": "Back across the floor and up the wall the way they came.",
+      "via": [
+        [
+          19.418,
+          -155.268
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Hilo to the volcano",
+      "from": "hilo",
+      "to": "crater-house"
+    },
+    {
+      "name": "Into the crater",
+      "from": "crater-house",
+      "to": "back-to-the-rim"
+    }
+  ],
+  "walk_today": {
+    "name": "Crater Rim Trail to Kūpinaʻi Pali",
+    "note": "From the Kīlauea Visitor Center, past Volcano House and along the Crater Rim Trail to Kūpinaʻi Pali (Waldron Ledge), looking across the caldera Bird crossed. Summit trails close when Kīlauea is restless or after storms, so check the park's alerts first.",
+    "differs": "The caldera floor Bird walked across collapsed in 2018 and is closed. Halemaʻumaʻu is a sacred place, the home of Pele, and is seen only from the rim. The lava lake she saw comes and goes with the eruptions.",
+    "points": [
+      {
+        "name": "Kīlauea Visitor Center",
+        "lat": 19.42958,
+        "lon": -155.25706
+      },
+      {
+        "name": "Volcano House",
+        "lat": 19.42871,
+        "lon": -155.25832,
+        "stop": "crater-house"
+      },
+      {
+        "name": "Kūpinaʻi Pali (Waldron Ledge)",
+        "lat": 19.42275,
+        "lon": -155.25688
+      }
+    ]
+  },
+  "pro": true
+}

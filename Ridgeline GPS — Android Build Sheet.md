@@ -3441,17 +3441,31 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 ### Session H12: Hawaii
 
-- [ ] **Map:**
+- [x] **Map:**
   - Isabella Bird's *Six Months in the Sandwich Islands* (1873: Kīlauea, the Mauna Loa summit, Waipiʻo and her rides)
   - Twain's Hawaii chapters in *Roughing It* (1866: Kīlauea and the ride around the island)
   - early Kīlauea and Mauna Loa reports and Hawaii National Park guides (1916–1930), once found
-- [ ] Hawaiian place names are written with their diacritics. The pages respect sacred and restricted places: no "walk it today" where access is closed or unwelcome.
+- [x] Hawaiian place names are written with their diacritics. The pages respect sacred and restricted places: no "walk it today" where access is closed or unwelcome.
 - [ ] **Left out:**
   - *The Hawaiian Islands* (Jarves; a history)
   - *Natural History of Hawaii* (not a journey)
   - the "Hawaiian Yesterdays" lead (attribution not verified)
 
 **Done when:** Bird's Mauna Loa ascent and her Kīlauea visit are on the map.
+
+*(Built Dec 15. **Mapped, 5 Pro journeys**, every passage checked against its Project Gutenberg text, tiers with reasons, Hawaiian names with their diacritics in the app (the passages keep the authors' spellings), and a walk-it-today route for each that goes only where visitors are welcome:*
+
+- *Bird Rides to Kīlauea, 1873 (The Hawaiian Archipelago, Letter V): Hilo, the forest, the pāhoehoe, the Half Way House, the crater-house, the caldera floor and the brink of Halemaʻumaʻu, January 30–31. 9 stops in two sections. Walk today: the Crater Rim Trail from the Kīlauea Visitor Center to Kūpinaʻi Pali (Waldron Ledge), seen from the rim; the floor collapsed in 2018 and Halemaʻumaʻu is Pele's home.*
+- *Bird's Ride to Waipiʻo, 1873 (Letters X–XI): Onomea, the Hakalau gulch, the pali at Laupāhoehoe, the Hāmākua uplands, Waipiʻo, Halemanu's house and Hiʻilawe Falls, then the flood ride home across the Hakalau and the Scotchman's gulch (not placed). 13 stops in three sections, dated by month. Walk today: the Waipiʻo Valley Lookout only, since the county has closed the valley road to visitors since 2022 and the floor is private land.*
+- *Bird Climbs Mauna Loa, 1873 (Letter XXIX): the crater-house, Halemaʻumaʻu, Reid's ranch at ʻĀinapō, the timber line, the ʻaʻā stream, the rim of Mokuʻāweoweo (June 6–7), Kapāpala and the lone ride back across the lava. 9 stops in three sections. The line up the mountain follows the ʻĀinapō Trail from OpenStreetMap (credited), "reconstructed". Walk today: the ʻĀinapō Trail to the cabin at Halewai, with Kapāpala Ranch gate registration and the state's cabin permit noted.*
+- *Twain from Kona to Kīlauea, 1866 (Roughing It, ch. LXIX–LXXVI): Kailua, the Kona upland trail, Kealakekua Bay, Hikiau Heiau, Puʻuhonua o Hōnaunau and its lava cascade, Kaʻū (not placed), the Volcano House, the lookout house, the North Lake, and the ride round the island to Kawaihae (not placed). 12 stops in two sections, dated by year. Walk today: Puʻuhonua o Hōnaunau and the 1871 Trail.*
+- *Twain on Haleakalā, 1866 (ch. LXXVI): ʻĪao Valley, a camp on the lower slopes and dawn on the summit. 4 stops. Walk today: the Pā Kaʻoao Trail from the Haleakalā Visitor Center.*
+
+*Both authors' attitudes to Hawaiians are named in each journey's notes, and the passages are chosen for the places, not their judgments.*
+
+***Deferred:** the early Kīlauea and Mauna Loa reports and the Hawaii National Park guides (1916–1930) weren't found on Project Gutenberg (Ruhle's Haleakalā guide there is from 1959); they need Internet Archive or HathiTrust scans (OCR check). Bird's other Hawaiʻi trips could follow later: Waimanu (Letter XVI, while the Waipiʻo road and the Waimanu trail stay closed), Puna (XXVII), Kona (XXX), Kauaʻi's Hanalei (XXIII) and Maui (XXIV). Twain's Oʻahu ride to the Nuʻuanu Pali (ch. LXIV–LXV). A new lead: Nordhoff's Northern California, Oregon, and the Sandwich Islands (1874, Gutenberg #13222). Uncertain: the 1873 trail line from Hilo, Bola-Bola's house, Reid's ranch at ʻĀinapō, Twain's Kaʻū landing and his camp on Haleakalā.*
+
+***Owner:** review the 5 journeys in the app on a Pro account, especially the walk-it-today notes for Waipiʻo and Mauna Loa, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H13: Camping, Tramping and General Wilderness Travel
 

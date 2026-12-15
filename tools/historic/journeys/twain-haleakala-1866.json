@@ -1,0 +1,109 @@
+{
+  "id": "twain-haleakala-1866",
+  "title": "Twain on Haleakalā, 1866",
+  "source": "twain-roughing-it",
+  "travelled": "1866",
+  "year": 1866,
+  "method": "on horseback and on foot",
+  "categories": [
+    "HAWAII"
+  ],
+  "summary": "On Maui in 1866 Twain picnicked up the gorge of ʻĪao Valley and climbed Haleakalā, the house of the sun. His party camped a thousand feet up one afternoon, climbed the rest of the way the next day, and spent a freezing night by a fire on the summit. At dawn, from a pinnacle on the rim, he watched the clouds fill the great crater and the sun rise over them: \"the sublimest spectacle I ever witnessed.\"",
+  "context": "Twain spent four months in the islands in 1866 as a correspondent for the Sacramento Union, and reworked his letters for Roughing It in 1872. He writes about Hawaiians in the scornful language of his time, and some of his history is one-sided; the passages here are chosen for the places. Hawaiian place names are given here with today's spelling; the passages keep his. Roughing It gives no dates, so the stops are dated by year. He doesn't say where his party camped or which way they went up, so the line to the summit is drawn only roughly.",
+  "stops": [
+    {
+      "id": "iao",
+      "name": "ʻĪao Valley",
+      "date": "1866",
+      "lat": 20.88058,
+      "lon": -156.54806,
+      "placed": "The ʻĪao Needle, in ʻĪao Valley State Monument",
+      "chapter": "LXXVI",
+      "passage": "I still remember, with a sense of indolent luxury, a picnicing excursion up a romantic gorge there, called the Iao Valley."
+    },
+    {
+      "id": "camp",
+      "name": "Camp on the mountain",
+      "date": "1866",
+      "lat": 20.82,
+      "lon": -156.29,
+      "placed": "Approximate: the lower slopes above Makawao",
+      "chapter": "LXXVI",
+      "passage": "We climbed a thousand feet up the side of this isolated colossus one afternoon; then camped, and next day climbed the remaining nine thousand feet, and anchored on the summit, where we built a fire and froze and roasted by turns, all night."
+    },
+    {
+      "id": "summit",
+      "name": "Dawn on the summit",
+      "date": "1866",
+      "lat": 20.71357,
+      "lon": -156.25045,
+      "placed": "Approximate: Pā Kaʻoao, a knoll on the crater's rim",
+      "chapter": "LXXVI",
+      "passage": "With the first pallor of dawn we got up and saw things that were new to us. Mounted on a commanding pinnacle, we watched Nature work her silent wonders."
+    },
+    {
+      "id": "sunrise",
+      "name": "Sunrise over the clouds",
+      "date": "1866",
+      "placed": "Not placed: the same pinnacle, at sunrise",
+      "chapter": "LXXVI",
+      "passage": "It was the sublimest spectacle I ever witnessed, and I think the memory of it will remain with me always."
+    }
+  ],
+  "segments": [
+    {
+      "to": "camp",
+      "tier": "approximate",
+      "why": "Across the isthmus from Wailuku to the mountain's lower slopes.",
+      "via": [
+        [
+          20.885,
+          -156.5
+        ],
+        [
+          20.87,
+          -156.42
+        ],
+        [
+          20.86,
+          -156.33
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "approximate",
+      "why": "Up the mountain's north-west side to the rim.",
+      "via": [
+        [
+          20.78,
+          -156.27
+        ],
+        [
+          20.74,
+          -156.26
+        ]
+      ]
+    }
+  ],
+  "sections": [],
+  "walk_today": {
+    "name": "Pā Kaʻoao Trail",
+    "note": "From the Haleakalā Visitor Center, the short Pā Kaʻoao (White Hill) Trail climbs a knoll on the rim above the crater, a pinnacle like the one Twain watched the sunrise from.",
+    "differs": "A sunrise visit needs the park's reservation for the drive up. The summit is a sacred place to Native Hawaiians: stay on the trail, and don't roll rocks into the crater as Twain did.",
+    "points": [
+      {
+        "name": "Haleakalā Visitor Center",
+        "lat": 20.71511,
+        "lon": -156.24981
+      },
+      {
+        "name": "Pā Kaʻoao",
+        "lat": 20.71357,
+        "lon": -156.25045,
+        "stop": "summit"
+      }
+    ]
+  },
+  "pro": true
+}

@@ -428,5 +428,25 @@
     "url": "https://www.gutenberg.org/ebooks/72677",
     "text_url": "https://www.gutenberg.org/cache/epub/72677/pg72677.txt",
     "ocr": false
+  },
+  "bird-hawaiian-archipelago": {
+    "book": "The Hawaiian Archipelago",
+    "author": "Isabella L. Bird",
+    "published": 1875,
+    "edition": "John Murray, London, 1875 (Gutenberg's text)",
+    "public_domain": "Published in 1875, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/6750",
+    "text_url": "https://www.gutenberg.org/cache/epub/6750/pg6750.txt",
+    "ocr": false
+  },
+  "twain-roughing-it": {
+    "book": "Roughing It",
+    "author": "Mark Twain",
+    "published": 1872,
+    "edition": "American Publishing Company, Hartford, 1872 (Gutenberg's text)",
+    "public_domain": "Published in the US in 1872, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/3177",
+    "text_url": "https://www.gutenberg.org/cache/epub/3177/pg3177.txt",
+    "ocr": false
   }
 }

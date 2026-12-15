@@ -631,6 +631,15 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Each journey has a walk today: Paynes Prairie, the Bartram Trail, Pensacola's old town and Nacogdoches.
 - [ ] The Olmsted journey's notes explain that he was a critic of slavery and that the text is the 1861 Cotton Kingdom.
 
+### H12: Hawaii
+
+- [ ] Under Hawaii, 5 new Pro journeys: Bird Rides to Kīlauea, 1873; Bird's Ride to Waipiʻo, 1873; Bird Climbs Mauna Loa, 1873; Twain from Kona to Kīlauea, 1866; and Twain on Haleakalā, 1866.
+- [ ] Hawaiian names show their ʻokina and kahakō (Kīlauea, Halemaʻumaʻu, Waipiʻo, Mokuʻāweoweo, ʻĀinapō, Pā Kaʻoao) on the list, the journey pages and the map.
+- [ ] Bird's Mauna Loa line follows the ʻĀinapō Trail up to the rim of Mokuʻāweoweo, and the page credits OpenStreetMap for it.
+- [ ] Waipiʻo's walk today is the lookout only, and its note says the valley road is closed to visitors and the floor is private land.
+- [ ] Each walk today that touches a sacred place (Halemaʻumaʻu, the puʻuhonua, Haleakalā's summit, Mauna Loa) says so, and none goes onto the Kīlauea caldera floor.
+- [ ] Each journey's notes say how the author wrote about Hawaiians, and unplaced stops (the Scotchman's gulch, Kaʻū, the ride round the island, the midnight fire-fountain, the sunrise) are listed without dots.
+
 ## Tab switching
 
 - [ ] Tapping between Plan, Record, Offline and Profile switches at once, with no fade.

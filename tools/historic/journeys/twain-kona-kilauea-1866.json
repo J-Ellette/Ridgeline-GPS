@@ -1,0 +1,259 @@
+{
+  "id": "twain-kona-kilauea-1866",
+  "title": "Twain from Kona to Kīlauea, 1866",
+  "source": "twain-roughing-it",
+  "travelled": "1866",
+  "year": 1866,
+  "method": "on horseback, by canoe, by schooner and on foot",
+  "categories": [
+    "HAWAII"
+  ],
+  "summary": "In 1866 the young Mark Twain sailed from Honolulu to the island of Hawaiʻi on the schooner Boomerang. He went ashore at Kailua, rode south through the coffee and orange groves of Kona to Kealakekua Bay, where Captain Cook was killed, and was paddled by canoe to the puʻuhonua, the place of refuge, at Hōnaunau. The schooner took him on to Kaʻū, and he rode two days up to Kīlauea, where he watched the crater's fires from the lookout house and walked across its floor at night to the North Lake. Then he rode on round the island to Kawaihae on a mule he had bought in Kaʻū.",
+  "context": "Twain spent four months in the islands in 1866 as a correspondent for the Sacramento Union, and reworked his letters for Roughing It in 1872. He writes about Hawaiians in the scornful language of his time, and some of his history is one-sided; the passages here are chosen for the places. Hawaiian place names are given here with today's spelling; the passages keep his. Roughing It gives no dates, so the stops are dated by year. The schooner's landing in Kaʻū isn't named, so the line from Hōnaunau to the volcano is drawn only roughly. Hikiau Heiau and the puʻuhonua at Hōnaunau are sacred places.",
+  "stops": [
+    {
+      "id": "kailua",
+      "name": "Ashore at Kailua",
+      "date": "1866",
+      "lat": 19.64,
+      "lon": -155.9969,
+      "placed": "Kailua-Kona",
+      "chapter": "LXIX",
+      "passage": "By and by we took boat and went ashore at Kailua, designing to ride horseback through the pleasant orange and coffee region of Kona, and rejoin the vessel at a point some leagues distant."
+    },
+    {
+      "id": "kona-trail",
+      "name": "The Kona upland trail",
+      "date": "1866",
+      "lat": 19.5352,
+      "lon": -155.92896,
+      "placed": "Approximate: the coffee country above the coast, near Kainaliu",
+      "chapter": "LXIX",
+      "passage": "The trail passes along on high ground—say a thousand feet above sea level—and usually about a mile distant from the ocean, which is always in sight"
+    },
+    {
+      "id": "kealakekua",
+      "name": "Kealakekua Bay",
+      "date": "1866",
+      "lat": 19.4812,
+      "lon": -155.933,
+      "placed": "Approximate: Kaʻawaloa, on the north side of Kealakekua Bay",
+      "chapter": "LXXI",
+      "passage": "Kealakekua Bay is a little curve like the last kink of a snail-shell, winding deep into the land, seemingly not more than a mile wide from shore to shore."
+    },
+    {
+      "id": "hikiau",
+      "name": "The temple of Lono",
+      "date": "1866",
+      "lat": 19.47556,
+      "lon": -155.91936,
+      "placed": "Hikiau Heiau, Nāpōʻopoʻo",
+      "chapter": "LXXII",
+      "passage": "In the breezy morning we went ashore and visited the ruined temple of the last god Lono."
+    },
+    {
+      "id": "honaunau",
+      "name": "The place of refuge",
+      "date": "1866",
+      "lat": 19.42163,
+      "lon": -155.91209,
+      "placed": "Puʻuhonua o Hōnaunau",
+      "chapter": "LXXIII",
+      "passage": "At the end of an hour, we had made the four miles, and landed on a level point of land, upon which was a wide extent of old ruins, with many a tall cocoanut tree growing among them."
+    },
+    {
+      "id": "lava-cascade",
+      "name": "The lava cascade",
+      "date": "1866",
+      "lat": 19.41,
+      "lon": -155.905,
+      "placed": "Approximate: the cliff south of the puʻuhonua, along the 1871 Trail",
+      "chapter": "LXXIII",
+      "passage": "Some old forgotten volcanic eruption sent its broad river of fire down the mountain side here, and it poured down in a great torrent from an overhanging bluff some fifty feet high to the ground below."
+    },
+    {
+      "id": "kau",
+      "name": "Down to Kaʻū",
+      "date": "1866",
+      "placed": "Not placed: a landing on the Kaʻū coast",
+      "chapter": "LXXIV",
+      "passage": "We got back to the schooner in good time, and then sailed down to Kau, where we disembarked and took final leave of the vessel."
+    },
+    {
+      "id": "near-the-volcano",
+      "name": "Nearing the volcano",
+      "date": "1866",
+      "lat": 19.395,
+      "lon": -155.3,
+      "placed": "Approximate: the lava below Kīlauea on the Kaʻū side",
+      "chapter": "LXXIV",
+      "passage": "Toward sunset on the second day, we reached an elevation of some four thousand feet above sea level"
+    },
+    {
+      "id": "volcano-house",
+      "name": "The Volcano House",
+      "date": "1866",
+      "lat": 19.43021,
+      "lon": -155.25824,
+      "placed": "Approximate: the Volcano House on the caldera's rim",
+      "chapter": "LXXIV",
+      "passage": "After some little time spent in resting and looking and ciphering, we hurried on to the hotel."
+    },
+    {
+      "id": "lookout-house",
+      "name": "The lookout house",
+      "date": "1866",
+      "lat": 19.4255,
+      "lon": -155.2655,
+      "placed": "Approximate: the rim, half a mile from the Volcano House",
+      "chapter": "LXXIV",
+      "passage": "Arrived at the little thatched lookout house, we rested our elbows on the railing in front and looked abroad over the wide crater and down over the sheer precipice at the seething fires beneath us."
+    },
+    {
+      "id": "north-lake",
+      "name": "The North Lake",
+      "date": "1866",
+      "lat": 19.414,
+      "lon": -155.276,
+      "placed": "Approximate: the caldera floor, now collapsed and closed",
+      "chapter": "LXXV",
+      "passage": "It was a long tramp, but an exciting one. We reached the North Lake between ten and eleven o’clock"
+    },
+    {
+      "id": "round-the-island",
+      "name": "Round the island",
+      "date": "1866",
+      "placed": "Not placed: two hundred miles round the island to Kawaihae",
+      "chapter": "LXXVI",
+      "passage": "I made this horseback trip on a mule. I paid ten dollars for him at Kau (Kah-oo), added four to get him shod, rode him two hundred miles, and then sold him for fifteen dollars."
+    }
+  ],
+  "segments": [
+    {
+      "to": "kona-trail",
+      "tier": "approximate",
+      "why": "Up from the shore to the trail on the high ground.",
+      "via": [
+        [
+          19.6,
+          -155.95
+        ]
+      ]
+    },
+    {
+      "to": "kealakekua",
+      "tier": "approximate",
+      "why": "South along the uplands, then down the lava to the bay.",
+      "via": [
+        [
+          19.5,
+          -155.915
+        ]
+      ]
+    },
+    {
+      "to": "hikiau",
+      "tier": "approximate",
+      "why": "Across the bay by boat."
+    },
+    {
+      "to": "honaunau",
+      "tier": "approximate",
+      "why": "Four miles down the coast by canoe.",
+      "via": [
+        [
+          19.45,
+          -155.925
+        ]
+      ]
+    },
+    {
+      "to": "lava-cascade",
+      "tier": "approximate",
+      "why": "A mile on foot along the old paved road."
+    },
+    {
+      "to": "near-the-volcano",
+      "tier": "approximate",
+      "why": "By schooner round to Kaʻū, then two days on horseback up the mountain.",
+      "via": [
+        [
+          19.3,
+          -155.93
+        ],
+        [
+          19.05,
+          -155.75
+        ],
+        [
+          18.95,
+          -155.67
+        ],
+        [
+          19.06,
+          -155.58
+        ],
+        [
+          19.2,
+          -155.47
+        ],
+        [
+          19.32,
+          -155.38
+        ]
+      ]
+    },
+    {
+      "to": "volcano-house",
+      "tier": "approximate",
+      "why": "Over the old lava to the rim and the hotel."
+    },
+    {
+      "to": "lookout-house",
+      "tier": "approximate",
+      "why": "Half a mile along the rim path."
+    },
+    {
+      "to": "north-lake",
+      "tier": "approximate",
+      "why": "Down the crater wall the next night and two miles across the floor."
+    }
+  ],
+  "sections": [
+    {
+      "name": "Kona and Kealakekua",
+      "from": "kailua",
+      "to": "lava-cascade"
+    },
+    {
+      "name": "Kīlauea",
+      "from": "lava-cascade",
+      "to": "north-lake"
+    }
+  ],
+  "walk_today": {
+    "name": "Puʻuhonua o Hōnaunau and the 1871 Trail",
+    "note": "From the park's visitor center, the self-guided walk through the Royal Grounds to Hale o Keawe and along the Great Wall, then south on the 1871 Trail toward Kiʻilae village and the cliff where Twain saw the lava cascade and its tunnels.",
+    "differs": "The puʻuhonua is a sacred place: the park asks visitors to stay on the paths and not to climb on or move the walls and stones. The temple Twain saw in ruins has been rebuilt. Parts of the 1871 Trail below the cliff close for rockfall.",
+    "points": [
+      {
+        "name": "Visitor center",
+        "lat": 19.4199,
+        "lon": -155.9108
+      },
+      {
+        "name": "Hale o Keawe",
+        "lat": 19.42163,
+        "lon": -155.91209,
+        "stop": "honaunau"
+      },
+      {
+        "name": "Kiʻilae and the cliff",
+        "lat": 19.41,
+        "lon": -155.905,
+        "stop": "lava-cascade"
+      }
+    ]
+  },
+  "pro": true
+}

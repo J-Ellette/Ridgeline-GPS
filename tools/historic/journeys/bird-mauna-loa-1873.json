@@ -1,0 +1,329 @@
+{
+  "id": "bird-mauna-loa-1873",
+  "title": "Bird Climbs Mauna Loa, 1873",
+  "source": "bird-hawaiian-archipelago",
+  "travelled": "June 4 to 9, 1873",
+  "year": 1873,
+  "method": "on horseback and by mule",
+  "categories": [
+    "HAWAII"
+  ],
+  "summary": "In June 1873, after saying she would never dream of it, Bird rode back to Kīlauea with William Lowthian Green, a Honolulu merchant who studied volcanoes, to climb Mauna Loa, whose summit crater Mokuʻāweoweo had been glowing for weeks. From Reid's upper ranch at ʻĀinapō a young goat-hunter guided them up the mountain's long lava slopes by mule. They camped on the rim above the crater at nearly 14,000 feet and watched its fire-fountain through the night, then came down to Kapāpala and rode back across the lava to Kīlauea.",
+  "context": "Isabella Bird wrote these as letters to her sister in 1873 and published them as The Hawaiian Archipelago in 1875. Her guides and hosts were Native Hawaiians, and she writes about them in the attitudes of a Victorian traveller. Hawaiian place names are given here with today's spelling; the passages keep hers. The line up the mountain follows the ʻĀinapō Trail, the old route from Kapāpala to the summit, which the state keeps open today; Bird's ranch at ʻĀinapō and her camps are placed along it. The trail line is from OpenStreetMap (© OpenStreetMap contributors). Her letters' dates for the crater visit and the ride to ʻĀinapō don't quite agree, so those two are dated by month. The ride from Kīlauea to ʻĀinapō and the ride back are drawn only roughly.",
+  "stops": [
+    {
+      "id": "crater-house",
+      "name": "Back at the crater-house",
+      "date": "June 4, 1873",
+      "lat": 19.43021,
+      "lon": -155.25824,
+      "placed": "Approximate: the Volcano House on Kīlauea's rim",
+      "chapter": "XXIX",
+      "passage": "Once more I write with the splendours of the quenchless fires in sight, and the usual world seems twilight and commonplace by the fierce glare of Halemaumau, and the fitful glare of the other and loftier flame, which is burning ten thousand feet higher in lonely Mokua-weo-weo."
+    },
+    {
+      "id": "halemaumau",
+      "name": "Halemaʻumaʻu again",
+      "date": "June 1873",
+      "lat": 19.40649,
+      "lon": -155.2821,
+      "placed": "Halemaʻumaʻu, seen today only from the rim",
+      "chapter": "XXIX",
+      "passage": "I feel as if the terrors of Kilauea would haunt me all my life, and be the Nemesis of weak and tired hours."
+    },
+    {
+      "id": "ainapo",
+      "name": "Reid's ranch at ʻĀinapō",
+      "date": "June 1873",
+      "lat": 19.36857,
+      "lon": -155.47963,
+      "placed": "Approximate: the upper ranch at ʻĀinapō, near today's trailhead",
+      "chapter": "XXIX",
+      "passage": "After crawling along for seven hours, and for the last two in a dripping fog, so dense that I had to keep within kicking range of the mules for fear of being lost, we heard the lowing of domestic cattle"
+    },
+    {
+      "id": "timber-line",
+      "name": "The timber line",
+      "date": "June 6, 1873",
+      "lat": 19.38617,
+      "lon": -155.51081,
+      "placed": "Approximate: near the ʻĀinapō Cabin at Halewai",
+      "chapter": "XXIX",
+      "passage": "After two hours ascent we camped on the verge of the timber line, and fed our animals, while the two natives hewed firewood, and loaded the spare pack-horse with it."
+    },
+    {
+      "id": "aa-stream",
+      "name": "The ʻaʻā stream",
+      "date": "June 6, 1873",
+      "lat": 19.45425,
+      "lon": -155.5826,
+      "placed": "Approximate: below the summit rim",
+      "chapter": "XXIX",
+      "passage": "At half-past four we reached the edge of an a-a stream, about as wide as the Ouse at Huntingdon Bridge, and it was obvious that somehow or other we must cross it"
+    },
+    {
+      "id": "mokuaweoweo",
+      "name": "The rim of Mokuʻāweoweo",
+      "date": "June 6, 1873",
+      "lat": 19.46645,
+      "lon": -155.58169,
+      "placed": "Approximate: the caldera's east rim, where the ʻĀinapō Trail ends",
+      "chapter": "XXIX",
+      "passage": "We rode as far as a deep fissure filled with frozen snow, with a ledge beyond, threw ourselves from our mules, jumped the fissure, and more than 800 feet below yawned the inaccessible blackness and horror of the crater of Mokuaweoweo"
+    },
+    {
+      "id": "fire-fountain",
+      "name": "The fire-fountain at midnight",
+      "date": "June 6 to 7, 1873",
+      "placed": "Not placed: the same camp on the rim, in the night",
+      "chapter": "XXIX",
+      "passage": "Mine were the only mortal eyes which saw what is perhaps the grandest spectacle on earth."
+    },
+    {
+      "id": "kapapala",
+      "name": "Kapāpala",
+      "date": "June 7, 1873",
+      "lat": 19.33712,
+      "lon": -155.3948,
+      "placed": "Approximate: Kapāpala Ranch, at the foot of the ʻĀinapō Road",
+      "chapter": "XXIX",
+      "passage": "We started for this ranch seven miles further, soon after dark, and arrived before nine, after the most successful ascent of Mauna Loa ever made."
+    },
+    {
+      "id": "kau-desert",
+      "name": "Alone across the lava",
+      "date": "June 9, 1873",
+      "lat": 19.39,
+      "lon": -155.31,
+      "placed": "Approximate: the lava country between Kapāpala and Kīlauea",
+      "chapter": "XXIX",
+      "passage": "It is a region for ever \"desolate and without inhabitant,\" trackless, waterless, silent, as if it had passed into the passionless calm of lunar solitudes."
+    }
+  ],
+  "segments": [
+    {
+      "to": "halemaumau",
+      "tier": "approximate",
+      "why": "Down into the caldera and across to the lake."
+    },
+    {
+      "to": "ainapo",
+      "tier": "approximate",
+      "why": "Back up, then seven hours west by a blind trail over the lava to the upper ranch.",
+      "via": [
+        [
+          19.4275,
+          -155.2605
+        ],
+        [
+          19.41,
+          -155.33
+        ],
+        [
+          19.385,
+          -155.42
+        ]
+      ]
+    },
+    {
+      "to": "timber-line",
+      "tier": "reconstructed",
+      "why": "Up the ʻĀinapō Trail through koa and grass to the timber line.",
+      "via": [
+        [
+          19.37112,
+          -155.49205
+        ],
+        [
+          19.37689,
+          -155.4994
+        ],
+        [
+          19.38231,
+          -155.50469
+        ]
+      ]
+    },
+    {
+      "to": "aa-stream",
+      "tier": "reconstructed",
+      "why": "Up the long bare lava slopes by the ʻĀinapō Trail.",
+      "via": [
+        [
+          19.39322,
+          -155.52264
+        ],
+        [
+          19.40026,
+          -155.53292
+        ],
+        [
+          19.40691,
+          -155.5428
+        ],
+        [
+          19.41709,
+          -155.5505
+        ],
+        [
+          19.4226,
+          -155.56051
+        ],
+        [
+          19.4298,
+          -155.56816
+        ],
+        [
+          19.43567,
+          -155.57527
+        ],
+        [
+          19.44472,
+          -155.57766
+        ]
+      ]
+    },
+    {
+      "to": "mokuaweoweo",
+      "tier": "reconstructed",
+      "why": "Across the ʻaʻā to the crater's edge."
+    },
+    {
+      "to": "kapapala",
+      "tier": "reconstructed",
+      "why": "Down the trail to ʻĀinapō, then seven miles on to Kapāpala after dark.",
+      "via": [
+        [
+          19.44472,
+          -155.57766
+        ],
+        [
+          19.43567,
+          -155.57527
+        ],
+        [
+          19.4298,
+          -155.56816
+        ],
+        [
+          19.4226,
+          -155.56051
+        ],
+        [
+          19.41709,
+          -155.5505
+        ],
+        [
+          19.40691,
+          -155.5428
+        ],
+        [
+          19.40026,
+          -155.53292
+        ],
+        [
+          19.39322,
+          -155.52264
+        ],
+        [
+          19.38617,
+          -155.51081
+        ],
+        [
+          19.38231,
+          -155.50469
+        ],
+        [
+          19.37689,
+          -155.4994
+        ],
+        [
+          19.37112,
+          -155.49205
+        ],
+        [
+          19.36857,
+          -155.47963
+        ],
+        [
+          19.36758,
+          -155.47978
+        ],
+        [
+          19.36656,
+          -155.47402
+        ],
+        [
+          19.37122,
+          -155.46877
+        ],
+        [
+          19.37396,
+          -155.45878
+        ],
+        [
+          19.37129,
+          -155.44798
+        ],
+        [
+          19.3682,
+          -155.43521
+        ],
+        [
+          19.36075,
+          -155.42207
+        ],
+        [
+          19.3549,
+          -155.41507
+        ],
+        [
+          19.34508,
+          -155.39842
+        ]
+      ]
+    },
+    {
+      "to": "kau-desert",
+      "tier": "approximate",
+      "why": "Through an ʻaʻā flow, then across miles of pāhoehoe toward Kīlauea's smoke."
+    }
+  ],
+  "sections": [
+    {
+      "name": "Kīlauea to ʻĀinapō",
+      "from": "crater-house",
+      "to": "ainapo"
+    },
+    {
+      "name": "Up Mauna Loa",
+      "from": "ainapo",
+      "to": "mokuaweoweo"
+    },
+    {
+      "name": "Down to Kapāpala and back",
+      "from": "mokuaweoweo",
+      "to": "kau-desert"
+    }
+  ],
+  "walk_today": {
+    "name": "ʻĀinapō Trail to Halewai",
+    "note": "From the top of the ʻĀinapō Road, the state's Nā Ala Hele trail climbs through the old koa and ʻōhiʻa to the ʻĀinapō Cabin at Halewai, near Bird's timber-line camp. Register in advance for the gate on Kapāpala Ranch, even for a day hike; a night at the cabin needs a state permit.",
+    "differs": "The summit is two or three days on, at over 13,000 feet, inside Hawaiʻi Volcanoes National Park, which needs its own permit for a night there. Mauna Loa is a sacred mountain, and the summit closes after eruptions and storms, so check with the park and the state first.",
+    "points": [
+      {
+        "name": "ʻĀinapō trailhead",
+        "lat": 19.36857,
+        "lon": -155.47963,
+        "stop": "ainapo"
+      },
+      {
+        "name": "ʻĀinapō Cabin at Halewai",
+        "lat": 19.38617,
+        "lon": -155.51081,
+        "stop": "timber-line"
+      }
+    ]
+  },
+  "pro": true
+}
