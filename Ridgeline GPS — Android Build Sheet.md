@@ -4,7 +4,7 @@ Nov 27, 2026 · @James
 
 ## Overview
 
-We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 53 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own). After v1, Phase 7 adds 8 more (with Session 31 repeated as one country pack per country), and Version 2 adds 15 for the full Historical Hikes collection (H01–H15), for 76 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS v1 launches in the United States only, on free data sources. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform), opens the app to every country with worldwide data ("global basic"), adds a Pro Pilgrimages collection, then adds full country packs one at a time, starting with Canada.
+We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 53 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own). After v1, Phase 7 adds 8 more (with Session 31 repeated as one country pack per country), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 83 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS v1 launches in the United States only, on free data sources. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform), opens the app to every country with worldwide data ("global basic"), adds a Pro Pilgrimages collection, then adds full country packs one at a time, starting with Canada.
 
 **v1 scope (Android phone + Wear OS):**
 
@@ -3503,6 +3503,99 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 
 **Done when:** at least one journey each from the Sierra Club Bulletin, Appalachia and Mazama is on the map.
 
+## Version 2: new data and Guardian (Sessions D01–D07)
+
+**Added Dec 15 (owner):** these come after the Historical Hikes sessions (H13–H15). They're from the owner's list of Dec 15 (`12-15-26-feature-suggestions.md`) and are in order of value: tides first. Each adds a free public data source, or an alert built on sources the app already has. The usual rules apply: check each licence before bundling and record it in `docs/permissions.md`, keep everything working offline where it can, and show where each piece of data came from and how old it is.
+
+### Session D01: Tides for coastal hikes
+
+**Goal:** know when a tide-limited stretch of coast is passable, offline. The Lost Coast, the Olympic coast, Acadia and the Hawaiʻi shorelines all have points you can only round at low tide, and the app has nothing on tides yet.
+
+- [ ] **Data:** NOAA CO-OPS (public domain). Bundle the tide constants for its prediction stations (about 1,200 across the US) in one small file on R2, so the phone works out the tide for any day without a connection. Reference code: ryan-lang/tides (Go, MIT), about a few hundred lines to port to Kotlin. pytides is a Python option; check its licence before using it.
+- [ ] **Check the phone's maths against NOAA:** for a sample of stations and dates, our high and low times and heights must match NOAA's published predictions closely.
+- [ ] **Start with hand-picked tide-limited sections** on curated routes, each tied to the station that suits it and the tide height it needs (from the land manager's guidance). Never treat the nearest station as right for a particular beach or headland automatically.
+- [ ] **On trail and route pages:** a tide card with the day's highs and lows, the station's name and distance, and the time zone. For a tide-limited section: "Passable below 3 ft: 6:10–9:40 am".
+- [ ] **In Good Today and the difficult-section warnings (16B):** a tide-limited section counts against a day when there's no low-tide window in daylight.
+- [ ] Saved with offline downloads and with a trip's days (17A), so the windows are there without signal.
+
+**Done when:** the Lost Coast and the Olympic coast show their tide-limited sections with the right windows for a chosen day, matching NOAA's tables, in flight mode.
+
+### Session D02: More place names from GNIS
+
+**Goal:** springs, waterfalls, passes and summits that OpenStreetMap lacks show up in offline search and on the map, with their source.
+
+- [ ] **Data:** the USGS Geographic Names Information System (GNIS) domestic names (public domain): official and alternate names.
+- [ ] **Pilot on one state first** (Colorado). Measure how many useful places it adds after removing those already in OpenStreetMap (same kind, a matching name, within a short distance), and only then run it for every state.
+- [ ] **Into the trail files' places** (`pois.py`), as their own source, and into the offline place search (Session 11), with alternate names searchable too.
+- [ ] A spring from GNIS shows "Source: USGS GNIS", and the water reports (23F) still tell hikers whether anyone has found water there recently.
+- [ ] **For Horizons (24B):** summit names that are missing from OpenStreetMap, alongside the Wikidata heights in `peaks_wikidata.py`. Where GNIS and OSM disagree on a name or position, list the match for review rather than guessing.
+- [ ] Add it to the monthly rebuild once the pilot is approved.
+
+**Done when:** the Colorado pilot's numbers are written here, and a GNIS-only spring and a GNIS-only summit are found by search in flight mode.
+
+### Session D03: Guardian (alerts where you are)
+
+**Goal:** a WatchDuty-style alert for the place you're in. A notification when an official warning or a new fire appears near you, without opening the app.
+
+**Already in the app:** NIFC fire perimeters (21B), NASA FIRMS hotspots and AirNow air quality (21D), NWS weather alerts (21A), USGS stream gauges (21B), and hazard notices for Wishlist trails and the route you're following (23F). Guardian adds notifications based on where you are, from those official feeds.
+
+- [ ] **Settings → Guardian:**
+  - on or off (off by default)
+  - the area: how far around you to watch, 25 miles by default
+  - which reports to be told about: NWS warnings (Red Flag Warnings, Flash Flood Warnings, Fire Weather Watches), new or growing fire perimeters, new fire hotspots, unhealthy air quality, and river gauges above flood stage
+- [ ] **A background check about once an hour** where you are. Decide the interval here, since it trades battery and data for speed, and measure both on a phone. Notify only for what's new since the last check, not again for the same report.
+- [ ] **NGFS hotspots** (NOAA's Next Generation Fire System, from the GOES weather satellites): they find a new fire within minutes, where FIRMS takes hours. They also raise more false alarms, so they're shown and announced as "possible fire".
+- [ ] **Every notification and the Guardian screen say plainly** that Guardian isn't an official evacuation warning, and to follow local authorities and emergency alerts.
+- [ ] Location permission in the background is asked for only when Guardian is turned on, with the reason (add it to `docs/permissions.md` and the Play data safety form).
+
+**Not included:**
+
+- firefighting aircraft (little use to a hiker, and ADS-B Exchange restricts commercial use)
+- evacuation zones (no national feed: each county has its own)
+
+**Done when:** with Guardian on, a test NWS warning and a test fire within the chosen distance each send one notification, nothing comes from outside it, and the battery cost of a day is measured on a phone.
+
+### Session D04: Resupply towns and nearest services (Overture Places)
+
+**Goal:** fill out the resupply towns on long-distance routes and the nearest help in First aid.
+
+- [ ] **Data:** Overture Maps Places (CDLA Permissive 2.0 or Apache 2.0, with no share-alike, so it sits next to our ODbL data without mixing licences). Its attribution page lists the sources that need credit.
+- [ ] **A small script:** Overture publishes GeoParquet files that DuckDB reads directly, as `trails.py` already does. Take groceries, outfitters, gas stations, post offices and urgent care near trails and long-distance routes, and drop those OpenStreetMap already has.
+- [ ] **Where they show:** resupply towns on long-distance routes (17C), "Around town" (17D) and the nearest help in First aid (23B).
+
+**Done when:** a long-distance route's resupply towns list each town's grocery, outfitter and post office, and First aid's nearest help includes urgent care from Overture, in flight mode.
+
+### Session D05: Public access to trailheads (USFS MAPLand easements)
+
+**Goal:** show where a trailhead's approach crosses private land on a published public-access easement.
+
+- [ ] **Data:** the Forest Service's MAPLand easement layer (April 2026 release). Check its licence and terms first. The roads and trails release is due in April 2027 (already noted in Session 21B's "Not used" list).
+- [ ] **An offline overlay** near trailheads, with each easement's terms where published.
+- [ ] Labelled "Published easement: check local rules". Kept out of route planning until it's clear how published permissions and local restrictions are written in the data.
+- [ ] Also for the Offroad app, next to the MVUM layer (`docs/exclusive-maps.md`).
+
+**Done when:** a trailhead with an easement shows it on the map, labelled, offline.
+
+### Session D06: Wikipedia summaries for peaks, parks and lakes
+
+**Goal:** a short summary on peak and trail pages, where Wikipedia has an article.
+
+- [ ] `peaks_wikidata.py` already queries Wikidata. Ask it for each item's English Wikipedia article too, then take the article's opening summary.
+- [ ] **Licence:** Wikipedia text is CC BY-SA. Each summary shows a credit line and a link to the article, and the summary text stays CC BY-SA; the rest of the app isn't affected.
+- [ ] Shown on peak, park and lake pages, saved with the trail files so it works offline.
+
+**Done when:** a well-known peak (such as Longs Peak) shows its summary and credit line in flight mode.
+
+### Session D07: Reach by bus or train
+
+**Goal:** a "car-free hikes" filter: trailheads you can reach by public transit.
+
+- [ ] **Data:** the transit schedules (GTFS) that agencies report to the FTA's National Transit Database, which the FTA now publishes as public domain. Not Transitland's bulk export, which is free for non-commercial use only.
+- [ ] **A script** matches trailheads to transit stops within a short walk (about 800 m), keeping the routes that serve each stop.
+- [ ] A "Car-free" filter on Explore, and on a trail page: "Bus 204 stops 0.4 mi from the trailhead". The OSM bus stops in "Around town" (17D) stay as they are.
+
+**Done when:** the filter finds car-free trails near Denver and Seattle, and each shows the route that serves it.
+
 ## After v1 and the session checklist
 
 **Not in v1 (planned later):**
@@ -3523,7 +3616,7 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
   - group hiking and location sharing (extends Live Locator)
   - Bluetooth environmental sensors (temperature, humidity, pressure)
   - what3words locations (commercial licence)
-  - wildfire apps such as Watch Duty (no public API; NIFC perimeters cover v1)
+  - wildfire apps such as Watch Duty (no public API; NIFC perimeters cover v1, and Guardian, Session D03, adds alerts where you are from the public feeds)
   - self-hosted sync (Nextcloud over WebDAV), Proton Drive
 - **Field journal:** eBird observations, and hand-off to Seek, Merlin Bird ID and PeakFinder (posting to iNaturalist is listed above, if ever)
 - GeoPDF map import; OpenWeather or Windy forecasts outside the US (paid)
