@@ -148,7 +148,7 @@ v1 is US-only and runs entirely on free sources. US federal maps, elevation, ima
 
 ## Integrations
 
-From [Ridgeline GPS Integration System.txt](Ridgeline%20GPS%20Integration%20System.txt). The aim is to make Ridgeline GPS the hub for a hike, an offline-first navigation and expedition platform rather than another tracker. Integration work starts in Phase 3.
+- The aim is to make Ridgeline GPS the hub for a hike, an offline-first navigation and expedition platform rather than another tracker. Integration work starts in Phase 3.
 
 **Rules for every integration:**
 
