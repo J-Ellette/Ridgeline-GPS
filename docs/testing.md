@@ -631,6 +631,14 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Each journey has a walk today: Paynes Prairie, the Bartram Trail, Pensacola's old town and Nacogdoches.
 - [ ] The Olmsted journey's notes explain that he was a critic of slavery and that the text is the 1861 Cotton Kingdom.
 
+## Tab switching
+
+- [ ] Tapping between Plan, Record, Offline and Profile switches at once, with no fade.
+- [ ] Opening a page from a tab (a trail, a journey, settings) still fades in, quickly.
+- [ ] Pan and zoom the Explore map, go to another tab and come back: the map is where you left it, with the same layers, and doesn't reload its style.
+- [ ] After coming back to Explore, tapping a trail still opens its card, and long-press and drag still work.
+- [ ] The map isn't blank or frozen after the app has been in the background and brought back on another tab.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.
@@ -649,3 +657,4 @@ Checks the emulator couldn't do, carried from the sessions above. They're in the
 - [ ] The watch: a turn cue at a real junction; the map with the phone in airplane mode; the tile and complication on the Galaxy Watch9 (24, 24C)
 - [ ] Horizons at a real viewpoint: names on the right peaks, hidden ones left out, offline too (24B)
 - [ ] The Outdoors map on the Galaxy Watch9 (it shows and looks right, owner Dec 12): offline from a downloaded area, and what it costs the watch's battery with it on and off (24F)
+- [ ] Returning to the Explore tab feels quick on a real phone (about 630 ms on the emulator)

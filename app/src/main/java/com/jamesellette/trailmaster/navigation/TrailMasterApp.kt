@@ -12,7 +12,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.jamesellette.trailmaster.feature.planner.GenerateHikeScreen
 import com.jamesellette.trailmaster.feature.planner.RouteEditorScreen
 import com.jamesellette.trailmaster.feature.profile.ConnectedAppsScreen
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.navigation.NavBackStackEntry
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -20,6 +27,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -37,6 +45,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.jamesellette.trailmaster.feature.map.CameraSnapshot
 import com.jamesellette.trailmaster.feature.map.ExploreScreen
+import com.jamesellette.trailmaster.feature.map.LocalExploreMap
+import com.jamesellette.trailmaster.feature.map.rememberRetainedTrailMap
 import com.jamesellette.trailmaster.feature.map.terrain.Terrain3DScreen
 import com.jamesellette.trailmaster.feature.offline.NewDownloadScreen
 import com.jamesellette.trailmaster.feature.offline.OfflineScreen
@@ -135,12 +145,21 @@ fun TrailMasterApp(
             }
         },
     ) { padding ->
+        // The Explore tab's map, kept for the whole activity so switching tabs doesn't rebuild it.
+        val exploreMap = rememberRetainedTrailMap()
+        CompositionLocalProvider(LocalExploreMap provides exploreMap) {
         NavHost(
             navController = navController,
             startDestination = ExploreRoute,
             modifier = Modifier
                 .padding(padding)
                 .consumeWindowInsets(padding),
+            // Navigation's default is a 700 ms cross-fade on every change, which made each tab tap feel
+            // slow: tabs switch at once, and pages opened from a tab fade quickly.
+            enterTransition = { if (isTabSwitch()) EnterTransition.None else fadeIn(tween(PAGE_FADE_MS)) },
+            exitTransition = { if (isTabSwitch()) ExitTransition.None else fadeOut(tween(PAGE_FADE_MS)) },
+            popEnterTransition = { if (isTabSwitch()) EnterTransition.None else fadeIn(tween(PAGE_FADE_MS)) },
+            popExitTransition = { if (isTabSwitch()) ExitTransition.None else fadeOut(tween(PAGE_FADE_MS)) },
         ) {
             composable<ExploreRoute> {
                 ExploreScreen(
@@ -377,7 +396,16 @@ fun TrailMasterApp(
             composable<TripPlanRoute> { com.jamesellette.trailmaster.feature.safety.TripPlanScreen(onBack = { navController.popBackStack() }) }
             composable<AccountRoute> { com.jamesellette.trailmaster.feature.account.AccountScreen(onBack = { navController.popBackStack() }) }
         }
+        }
     }
+}
+
+private const val PAGE_FADE_MS = 150
+
+/** Moving between two tabs' own screens (not a page opened from one). */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean {
+    fun NavBackStackEntry.isTab() = TopLevelDestination.entries.any { destination.hasRoute(it.route::class) }
+    return initialState.isTab() && targetState.isTab()
 }
 
 /** Standard bottom-bar behaviour: one copy of each tab, tab state saved and restored. */

@@ -7,6 +7,7 @@
 package com.jamesellette.trailmaster.feature.map
 
 import android.view.MotionEvent
+import android.view.ViewGroup
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PointF
@@ -20,7 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -404,6 +406,48 @@ class TrailMapController internal constructor() {
 @Composable
 fun rememberTrailMapController(): TrailMapController = remember { TrailMapController() }
 
+/** What a [TrailMap]'s listeners call: kept current from the latest composition. */
+internal class TrailMapCallbacks {
+    var onTap: ((PointF) -> Boolean)? = null
+    var onLongPress: ((PointF) -> Boolean)? = null
+    var drag: MapDragHandler? = null
+    var onCameraIdle: () -> Unit = {}
+}
+
+/**
+ * A map that outlives its screen: the Explore tab's, so coming back to the tab shows the map as it was
+ * instead of building a new one (a new map view, the whole style parsed again, every tile reloaded).
+ * While its screen is away the map is paused, so it draws nothing and the location puck stops.
+ * Made once for the activity by [rememberRetainedTrailMap] and destroyed with it.
+ */
+@Stable
+class RetainedTrailMap internal constructor() {
+    val controller = TrailMapController()
+    internal var mapView: MapView? = null
+    /** The style the map has loaded, so the same one isn't loaded again. */
+    internal var loadedStyle: String? = null
+    internal val callbacks = TrailMapCallbacks()
+
+    internal fun destroy() {
+        val view = mapView ?: return
+        mapView = null
+        loadedStyle = null
+        controller.detach()
+        (view.parent as? ViewGroup)?.removeView(view)
+        view.onDestroy()
+    }
+}
+
+/** The Explore tab's map, provided by the app around its screens; null where there's none (tests). */
+val LocalExploreMap = staticCompositionLocalOf<RetainedTrailMap?> { null }
+
+@Composable
+fun rememberRetainedTrailMap(): RetainedTrailMap {
+    val retained = remember { RetainedTrailMap() }
+    DisposableEffect(retained) { onDispose { retained.destroy() } }
+    return retained
+}
+
 /**
  * A MapLibre [MapView] in Compose, tied to the screen's lifecycle.
  * [onCameraIdle] runs after every pan or zoom settles.
@@ -427,20 +471,32 @@ fun TrailMap(
      * map layered over another and clipped (the historic compare). Costs a little performance.
      */
     overlay: Boolean = false,
+    /**
+     * Keep the map when this screen goes away, to show it again as it was ([RetainedTrailMap]).
+     * [controller] must then be the retained map's own.
+     */
+    retained: RetainedTrailMap? = null,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val currentOnTap by rememberUpdatedState(onTap)
-    val currentOnLongPress by rememberUpdatedState(onLongPress)
-    val currentDrag by rememberUpdatedState(drag)
-    val mapView = remember {
-        MapLibre.getInstance(context)
-        // Slope tiles and the shared tile cache come from our own HTTP client.
-        MapHttp.installInMapLibre(context)
-        val options = MapLibreMapOptions.createFromAttributes(context)
-            .textureMode(overlay)
-            .translucentTextureSurface(overlay)
-        MapView(context, options).apply { onCreate(null) }
+    // The map's listeners are added once per map, so they call through this, kept up to date.
+    val callbacks = retained?.callbacks ?: remember { TrailMapCallbacks() }
+    SideEffect {
+        callbacks.onTap = onTap
+        callbacks.onLongPress = onLongPress
+        callbacks.drag = drag
+        callbacks.onCameraIdle = onCameraIdle
+    }
+    val mapView = remember(retained) {
+        retained?.mapView ?: run {
+            MapLibre.getInstance(context)
+            // Slope tiles and the shared tile cache come from our own HTTP client.
+            MapHttp.installInMapLibre(context)
+            val options = MapLibreMapOptions.createFromAttributes(context)
+                .textureMode(overlay)
+                .translucentTextureSurface(overlay)
+            MapView(context, options).apply { onCreate(null) }
+        }.also { retained?.mapView = it }
     }
 
     LaunchedEffect(mapView, styleJson) {
@@ -467,14 +523,19 @@ fun TrailMap(
                     .bearing(start.bearing)
                     .build()
                 map.addOnCameraMoveListener { controller.updateScale() }
-                map.addOnMapClickListener { latLng -> currentOnTap?.invoke(map.projection.toScreenLocation(latLng)) ?: false }
-                map.addOnMapLongClickListener { latLng -> currentOnLongPress?.invoke(map.projection.toScreenLocation(latLng)) ?: false }
+                map.addOnMapClickListener { latLng -> callbacks.onTap?.invoke(map.projection.toScreenLocation(latLng)) ?: false }
+                map.addOnMapLongClickListener { latLng -> callbacks.onLongPress?.invoke(map.projection.toScreenLocation(latLng)) ?: false }
                 map.addOnCameraIdleListener {
                     controller.updateScale()
-                    onCameraIdle()
+                    callbacks.onCameraIdle()
                 }
             }
-            map.setStyle(Style.Builder().fromJson(styleJson)) { style -> controller.attach(map, style) }
+            // A retained map coming back with the style it already has keeps it, layers and all.
+            if (retained != null && retained.loadedStyle == styleJson && controller.style != null) return@getMapAsync
+            map.setStyle(Style.Builder().fromJson(styleJson)) { style ->
+                retained?.loadedStyle = styleJson
+                controller.attach(map, style)
+            }
         }
     }
 
@@ -494,10 +555,15 @@ fun TrailMap(
         lifecycle.addObserver(observer)
         onDispose {
             lifecycle.removeObserver(observer)
-            if (resumed) mapView.onPause()
-            if (started) mapView.onStop()
-            controller.detach()
-            mapView.onDestroy()
+            // Unless the activity is closing and the retained map has been destroyed already.
+            val alive = retained == null || retained.mapView === mapView
+            if (resumed && alive) mapView.onPause()
+            if (started && alive) mapView.onStop()
+            // A retained map only pauses; rememberRetainedTrailMap destroys it with the activity.
+            if (retained == null) {
+                controller.detach()
+                mapView.onDestroy()
+            }
         }
     }
 
@@ -506,7 +572,7 @@ fun TrailMap(
         var dragging = false
         @Suppress("ClickableViewAccessibility")
         mapView.setOnTouchListener { _, event ->
-            val handler = currentDrag ?: return@setOnTouchListener false
+            val handler = callbacks.drag ?: return@setOnTouchListener false
             val p = PointF(event.x, event.y)
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
@@ -536,7 +602,8 @@ fun TrailMap(
         onDispose { if (controller.view === mapView) controller.view = null }
     }
 
-    AndroidView(factory = { mapView }, modifier = modifier)
+    // A retained map is still a child of the screen it was last shown in: move it to this one.
+    AndroidView(factory = { mapView.also { (it.parent as? ViewGroup)?.removeView(it) } }, modifier = modifier)
 }
 
 /**

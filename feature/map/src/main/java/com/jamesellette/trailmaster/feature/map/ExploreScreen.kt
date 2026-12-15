@@ -151,7 +151,9 @@ fun ExploreScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
     val activity = LocalActivity.current
-    val controller = rememberTrailMapController()
+    // The map lives on across tab switches (LocalExploreMap); a fresh one only where none is provided.
+    val retainedMap = LocalExploreMap.current
+    val controller = retainedMap?.controller ?: rememberTrailMapController()
     val trails by viewModel.trails.collectAsStateWithLifecycle()
     val fetchingTrails by viewModel.fetchingTrails.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
@@ -365,6 +367,7 @@ fun ExploreScreen(
             controller = controller,
             styleJson = styleJson,
             initialCamera = restoredCamera,
+            retained = retainedMap,
             onCameraIdle = {
                 val bounds = controller.visibleBounds()
                 controller.snapshot()?.let { viewModel.onCameraIdle(it, bounds) }
