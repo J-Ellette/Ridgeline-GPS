@@ -82,6 +82,21 @@ data class ThenLine(val name: String, val note: String, val lines: List<List<Geo
     }
 }
 
+/**
+ * "How they did it" (Session H13): a short passage from a period camping manual about how a journey like
+ * this one was done, such as Nessmuk on a light canoe. History, not advice: the page says so.
+ */
+data class HowTheyDidIt(
+    /** What the passage is about, in a few words ("A light canoe"). */
+    val about: String,
+    val author: String,
+    val book: String,
+    val published: Int,
+    val url: String,
+    val chapter: String,
+    val passage: String,
+)
+
 data class HistoricJourney(
     val id: String,
     val title: String,
@@ -108,6 +123,8 @@ data class HistoricJourney(
     val pro: Boolean = false,
     /** How places on the way looked then (Session H07); most journeys have none. */
     val thenLines: List<ThenLine> = emptyList(),
+    /** Passages from the camping manuals (Session H13); most journeys have none. */
+    val how: List<HowTheyDidIt> = emptyList(),
 ) {
     /** The whole historic line. */
     val line: List<GeoPoint> get() = segments.flatMapIndexed { i, s -> if (i == 0) s.line else s.line.drop(1) }

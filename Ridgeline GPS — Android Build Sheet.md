@@ -3471,19 +3471,31 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 
 Most of this category is manuals, not journeys, so it adds more passages than routes.
 
-- [ ] **Map:**
-  - Stewart Edward White's *The Mountains* (1904, a summer pack trip through the Sierra) and *The Cabin* (a Sierra summer, as a place story)
+- [x] **Map:**
+  - Stewart Edward White's *The Mountains* (1904, a summer pack trip through the Sierra)
   - Nessmuk's Adirondack canoe cruises, where *Woodcraft* describes them (his Forest and Stream letters go to H15)
-- [ ] **"How they did it":** short passages from the manuals, linked to the journeys they suit, such as Nessmuk on a light canoe for the Adirondack trips and Kephart on a Smokies camp. The manuals are White's *Camp and Trail*, Kephart's *Camping and Woodcraft*, Nessmuk's *Woodcraft*, Beard's handbooks, Seton's woodcraft books, Cave's scout books, Evans's *The Camper's Own Book* and the Beards' *On the Trail*.
+- [ ] White's *The Cabin* (a Sierra summer, as a place story): not on Project Gutenberg (deferred, below).
+- [x] **"How they did it":** short passages from the manuals, linked to the journeys they suit, such as Nessmuk on a light canoe for the Adirondack trips. The manuals are White's *Camp and Trail*, Kephart's *Camping and Woodcraft*, Nessmuk's *Woodcraft*, Beard's handbooks, Seton's woodcraft books, Cave's scout books, Evans's *The Camper's Own Book* and the Beards' *On the Trail*.
   - Each is marked as history, with the Leave No Trace note.
   - In the app, this category lists White's and Nessmuk's journeys and the journeys that carry these passages.
-- [ ] **Built elsewhere, listed here too:** *The Forest* is built in H10.
-- [ ] **Left out:**
+- [x] **Built elsewhere, listed here too:** *The Forest* was deferred in H10 and stays out (below).
+- [x] **Left out:**
   - *The Outdoor Girls* (fiction)
-  - Hornibrook's *Camp and Trail* (to be checked; left out if it's fiction)
+  - Hornibrook's *Camp and Trail* (1897, Gutenberg #13946: "A Story of the Maine Woods", a boys' novel, so fiction)
   - *The American Boys' Book of Bugs, Butterflies and Beetles* (not about travel)
 
 **Done when:** White's Sierra pack trip is on the map and three journeys show "How they did it" passages.
+
+*(Built Dec 15. **Mapped, 2 Pro journeys**, every passage checked against its Project Gutenberg text:*
+
+- *White's Pack Trip from the Coast to the High Sierra (The Mountains, 1904): up the Cold Spring Trail out of Santa Barbara, camp at Mono Cañon, Madulce and the Cuyama, eight days across the San Joaquin Valley ("the Inferno", not placed), then Glacier Point, the log bridge on Granite Creek, the Tunemah Trail, Granite Basin, the Giant Forest, Farewell Gap, the golden trout of Volcano Creek, Mount Whitney and the cow camp at Monache Meadows. 14 stops in two sections. The book gives no year (shown as "a summer before 1904") and its chapters mix story and essays, so the Sierra stops are ordered by place, north to south, which the prospector's advice in ch. XIII supports. Its notes say the Tenderfoot is a composite, as White's preface does. Walk today: the Cold Spring Trail from the trailhead to East Camino Cielo, from OpenStreetMap.*
+- *Nessmuk's Cruise in the Susan Nipper, 1881 (Woodcraft, ch. IV and IX): from the Forge House up the Fulton Chain to a week on Raquette Lake, Forked Lake, the Raquette River and Long Lake, where he fell sick at Mitchell Sabattis's, then back to the Forge House; 206 miles of a planned 600. The line follows the usual canoe route between the places he names, the same lakes and carries the Northern Forest Canoe Trail uses. Walk today: the Bald Mountain fire tower above the Fulton Chain.*
+
+***How they did it:** a new part of the journeys file (`how`, within format 2: older apps skip it), checked by `build.py` against its own manual, and a card on the journey page after the stops, with the history-not-advice note. A journey with passages is listed under Camping too. Four journeys have one: Nessmuk on a light canoe (Burroughs in the Adirondacks), Nessmuk on carries (Thoreau's Allagash), White on cooking with a pack horse (King's true Whitney) and the Beards on a woman's outfit (Isabella Bird on Longs Peak, free, so a Free account sees the card).*
+
+***Deferred:** White's The Cabin and Kephart's Camping and Woodcraft aren't on Project Gutenberg (Internet Archive scans, OCR check); Seton's woodcraft books, Cave's scout books and Evans's The Camper's Own Book weren't found there either. Kephart's passages suit a Smokies journey, which would come from Our Southern Highlanders (Gutenberg #31709). The Forest (Gutenberg #9376) is a Canadian canoe trip, for the Canada pack. Nessmuk's 1880 cruise in the Nessmuk and his St. Regis cruise are in Woodcraft only as lists of lakes; his Forest and Stream letters go to H15. Uncertain: the year of White's trip, Mono Cañon's camp, the path across the San Joaquin Valley, and where Ed Bennett's hotel stood on Raquette Lake.*
+
+***Owner:** review the 2 new journeys on a Pro account and the "How they did it" card on Bird's Longs Peak page, then build and publish (`tools/mapbuild/README.md`, "Historical journeys").)*
 
 ### Session H14: Historic routes
 

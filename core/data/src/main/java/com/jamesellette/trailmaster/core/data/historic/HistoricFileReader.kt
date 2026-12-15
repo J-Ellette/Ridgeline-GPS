@@ -12,6 +12,7 @@ import com.jamesellette.trailmaster.core.model.HistoricCategory
 import com.jamesellette.trailmaster.core.model.HistoricJourney
 import com.jamesellette.trailmaster.core.model.HistoricSection
 import com.jamesellette.trailmaster.core.model.HistoricSegment
+import com.jamesellette.trailmaster.core.model.HowTheyDidIt
 import com.jamesellette.trailmaster.core.model.StoryStop
 import com.jamesellette.trailmaster.core.model.ThenLine
 import com.jamesellette.trailmaster.core.model.WalkPoint
@@ -28,6 +29,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -155,6 +157,19 @@ object HistoricFileReader {
                 lines = then["lines"]?.jsonArray.orEmpty().map { l -> l.jsonArray.map { point(it.jsonArray) } }.filter { it.size >= 2 },
             )
         }.filter { it.lines.isNotEmpty() },
+        // Added in Session H13 within format 2: older apps skip the key.
+        how = o["how"]?.jsonArray.orEmpty().map { h ->
+            val how = h.jsonObject
+            HowTheyDidIt(
+                about = how.str("about"),
+                author = how.str("author"),
+                book = how.str("book"),
+                published = how["published"]?.jsonPrimitive?.intOrNull ?: 0,
+                url = how.str("url"),
+                chapter = how.str("chapter"),
+                passage = how.str("passage"),
+            )
+        }.filter { it.passage.isNotBlank() },
     )
 
     private fun walk(o: JsonObject) = WalkToday(

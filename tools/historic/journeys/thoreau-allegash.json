@@ -1170,5 +1170,13 @@
       }
     ]
   },
-  "pro": true
+  "pro": true,
+  "how": [
+    {
+      "about": "Carries",
+      "source": "nessmuk-woodcraft",
+      "chapter": "IX",
+      "passage": "Such cruising can only be made in a very light canoe and with a very light outfit. It was sometimes necessary to make several carries in one day, aggregating as much as ten miles, besides from fifteen to twenty miles under paddle."
+    }
+  ]
 }

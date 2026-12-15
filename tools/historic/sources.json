@@ -448,5 +448,45 @@
     "url": "https://www.gutenberg.org/ebooks/3177",
     "text_url": "https://www.gutenberg.org/cache/epub/3177/pg3177.txt",
     "ocr": false
+  },
+  "white-mountains": {
+    "book": "The Mountains",
+    "author": "Stewart Edward White",
+    "published": 1904,
+    "edition": "McClure, Phillips & Co., New York, 1904",
+    "public_domain": "Published in the US in 1904, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/465",
+    "text_url": "https://www.gutenberg.org/cache/epub/465/pg465.txt",
+    "ocr": false
+  },
+  "nessmuk-woodcraft": {
+    "book": "Woodcraft",
+    "author": "George Washington Sears (Nessmuk)",
+    "published": 1884,
+    "edition": "Forest and Stream Publishing Company, New York, 1884; the Project Gutenberg text is of a later printing, which adds notes up to 1888",
+    "public_domain": "Published in the US in 1884, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/24579",
+    "text_url": "https://www.gutenberg.org/cache/epub/24579/pg24579.txt",
+    "ocr": false
+  },
+  "white-camp-and-trail": {
+    "book": "Camp and Trail",
+    "author": "Stewart Edward White",
+    "published": 1907,
+    "edition": "The Outing Publishing Company, New York, 1907; the Project Gutenberg text is of the Doubleday, Page & Company printing of 1911",
+    "public_domain": "Published in the US in 1907, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/32950",
+    "text_url": "https://www.gutenberg.org/cache/epub/32950/pg32950.txt",
+    "ocr": false
+  },
+  "beard-on-the-trail": {
+    "book": "On the Trail: An Outdoor Book for Girls",
+    "author": "Lina Beard and Adelia Belle Beard",
+    "published": 1915,
+    "edition": "Charles Scribner's Sons, New York, 1915",
+    "public_domain": "Published in the US in 1915, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/18525",
+    "text_url": "https://www.gutenberg.org/cache/epub/18525/pg18525.txt",
+    "ocr": false
   }
 }

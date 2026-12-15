@@ -223,5 +223,13 @@
       }
     ]
   },
-  "pro": true
+  "pro": true,
+  "how": [
+    {
+      "about": "Cooking with a pack horse",
+      "source": "white-camp-and-trail",
+      "chapter": "VI",
+      "passage": "Of course on a tramp you will carry no extra conveniences in the way of fire irons, but will use as cooking range two green logs laid nearly parallel, or rocks placed side by side. But with a pack horse, there is no reason why you should not relieve yourself of this bother."
+    }
+  ]
 }

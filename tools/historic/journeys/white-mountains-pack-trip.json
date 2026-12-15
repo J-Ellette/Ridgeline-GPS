@@ -1,0 +1,403 @@
+{
+  "id": "white-mountains-pack-trip",
+  "title": "White's Pack Trip from the Coast to the High Sierra",
+  "source": "white-mountains",
+  "travelled": "A summer before 1904",
+  "year": 1903,
+  "method": "on horseback, with a pack train",
+  "categories": [
+    "CAMPING",
+    "CALIFORNIA"
+  ],
+  "summary": "Stewart Edward White and two companions rode out of Santa Barbara one summer with five horses, up the Cold Spring Trail and over the Coast Ranges, then spent eight days crossing the hot San Joaquin Valley, which he called the Inferno. In the Sierra they worked south from Yosemite, over the dreaded Tunemah Trail, through Granite Basin and the Giant Forest, over Farewell Gap to the golden trout of Volcano Creek, up Mount Whitney and on to the cow camp at Monache Meadows.",
+  "context": "The Mountains (1904) tells one real trip, but White says one of the three riders, the Tenderfoot, is a composite of many beginners rather than the real third man. The book gives no year, so the year shown is only for ordering, and its chapters mix the story with essays, so the order of the Sierra stops is worked out from the places and the trails between them. The Coast Ranges are Chumash land; the Sierra trail crossed the lands of the Yokuts, the Mono (Monache, after whom the meadows are named) and, at Whitney, the Paiute. White writes about Chinese and Mexican people in the language of his time; the passages here are chosen for the places.",
+  "stops": [
+    {
+      "id": "cold-spring",
+      "name": "Up the Cold Spring Trail",
+      "date": "Summer",
+      "lat": 34.45593,
+      "lon": -119.65311,
+      "placed": "The Cold Spring trailhead above Montecito",
+      "chapter": "V",
+      "passage": "At last, on the day appointed, we, with five horses, climbed the Cold Spring Trail to the ridge; and then, instead of turning to the left, we plunged down the zigzag lacets of the other side."
+    },
+    {
+      "id": "mono",
+      "name": "Camp at Mono Cañon",
+      "date": "Summer",
+      "lat": 34.536,
+      "lon": -119.627,
+      "placed": "Approximate: Mono Canyon near where it meets the Santa Ynez River",
+      "chapter": "V",
+      "passage": "That night we camped at Mono Cañon, feeling ourselves strangely an integral part of the relief map we had looked upon so many times that almost we had come to consider its features as in miniature, not capacious for the accommodation of life-sized men."
+    },
+    {
+      "id": "madulce",
+      "name": "Madulce",
+      "date": "Summer",
+      "lat": 34.686,
+      "lon": -119.587,
+      "placed": "Approximate: the meadow below Madulce Peak",
+      "chapter": "V",
+      "passage": "As we stood there, enjoying the breeze after our climb, a great wave of hot air swept by us, filling our lungs with heat, scorching our faces as the breath of a furnace."
+    },
+    {
+      "id": "cuyama",
+      "name": "The valley of the Cuyamas",
+      "date": "Summer",
+      "lat": 34.73,
+      "lon": -119.397,
+      "placed": "Approximate: the upper Cuyama Valley, below Madulce",
+      "chapter": "V",
+      "passage": "Until ten o'clock we traveled in the valley of the Cuyamas. The river was merely a broad sand and stone bed, although undoubtedly there was water below the surface. California rivers are said to flow bottom up."
+    },
+    {
+      "id": "inferno",
+      "name": "The Inferno",
+      "date": "Summer",
+      "placed": "Eight days across the San Joaquin Valley; White doesn't say by which towns",
+      "chapter": "VI",
+      "passage": "For eight days we did penance, checking off the hours, meeting doggedly one after another the disagreeable things. We were bathed in heat; we inhaled it; it soaked into us until we seemed to radiate it like so many furnaces."
+    },
+    {
+      "id": "glacier-point",
+      "name": "Down from Glacier Point",
+      "date": "Summer",
+      "lat": 37.73067,
+      "lon": -119.57367,
+      "placed": "Glacier Point, Yosemite",
+      "chapter": "XVI",
+      "passage": "We might have taken the regular wagon-road by way of Chinquapin, but we preferred to stick to the trail, and so encountered our first sign of civilization within an hundred yards of the brink."
+    },
+    {
+      "id": "granite-creek",
+      "name": "The log bridge on Granite Creek",
+      "date": "Summer",
+      "lat": 37.5413,
+      "lon": -119.269,
+      "placed": "Approximate: Granite Creek near the North Fork of the San Joaquin, where today's campground is",
+      "chapter": "IX",
+      "passage": "Such a log bridge spanned Granite Creek near the North Fork of the San Joaquin at an elevation of about seven thousand feet. It was suspended a good twenty feet above the water, which boiled white in a most disconcerting manner through a gorge of rocks."
+    },
+    {
+      "id": "tunemah",
+      "name": "The Tunemah Trail",
+      "date": "Summer",
+      "lat": 36.97857,
+      "lon": -118.66533,
+      "placed": "Tunemah Pass, above the Middle Fork of the Kings River",
+      "chapter": "XII",
+      "passage": "Mount Tunemah stood over against us, still twenty-two hundred feet above our elevation. We gazed on it sadly, for directly by its summit, and for five hours beyond, lay our trail, and evil of reputation was that trail beyond all others."
+    },
+    {
+      "id": "granite-basin",
+      "name": "Granite Basin",
+      "date": "Summer",
+      "lat": 36.85751,
+      "lon": -118.60793,
+      "placed": "Granite Basin, north of the South Fork of the Kings",
+      "chapter": "XVII",
+      "passage": "We were bitten by that idea while crossing the Granite Basin. The latter is some ten thousand feet in the air, a cup of rock five or six miles across, surrounded by mountains much higher than itself."
+    },
+    {
+      "id": "giant-forest",
+      "name": "The Giant Forest",
+      "date": "Summer",
+      "lat": 36.56698,
+      "lon": -118.76225,
+      "placed": "The Giant Forest, Sequoia National Park",
+      "chapter": "XVIII",
+      "passage": "We entered the Giant Forest by a trail that climbed. Always we entered desirable places by trails that climbed or dropped. Our access to paradise was never easy."
+    },
+    {
+      "id": "farewell-gap",
+      "name": "Farewell Gap",
+      "date": "Summer",
+      "lat": 36.39962,
+      "lon": -118.57151,
+      "placed": "Farewell Gap, south of Mineral King",
+      "chapter": "XX",
+      "passage": "After Farewell Gap, as has been hinted, the country changes utterly. Possibly that is why it is named Farewell Gap. The land is wild, weird, full of twisted trees, strangely colored rocks, fantastic formations, bleak mountains of slabs, volcanic cones, lava, dry powdery soil or loose shale, close-growing grasses, and strong winds."
+    },
+    {
+      "id": "golden-trout",
+      "name": "The golden trout of Volcano Creek",
+      "date": "Summer",
+      "lat": 36.3852,
+      "lon": -118.29059,
+      "placed": "Approximate: Golden Trout Creek, the Volcano Creek of his day",
+      "chapter": "XX",
+      "passage": "In the first place, the Golden Trout occurs but in this one stream, and is easily caught. At present the stream is comparatively inaccessible, so that the natural supply probably keeps even with the season's catches."
+    },
+    {
+      "id": "whitney",
+      "name": "Mount Whitney",
+      "date": "Summer",
+      "lat": 36.57859,
+      "lon": -118.29214,
+      "placed": "The summit of Mount Whitney",
+      "chapter": "XX",
+      "passage": "Still the trail is on the direct route to Mount Whitney, and year by year the ascent of this \"top of the Republic\" is becoming more the proper thing to do."
+    },
+    {
+      "id": "monache",
+      "name": "The cow camp at Monache Meadows",
+      "date": "Summer",
+      "lat": 36.21,
+      "lon": -118.18,
+      "placed": "Approximate: Monache Meadows on the South Fork of the Kern",
+      "chapter": "XIX",
+      "passage": "Over a week later, having caught golden trout and climbed Mount Whitney, we followed him and so came to the great central camp at Monache Meadows."
+    }
+  ],
+  "segments": [
+    {
+      "to": "mono",
+      "tier": "reconstructed",
+      "why": "Up the Cold Spring Trail to the ridge, as it runs today, then down the north side to the Santa Ynez and Mono Canyon.",
+      "via": [
+        [
+          34.46036,
+          -119.64644
+        ],
+        [
+          34.48429,
+          -119.63894
+        ],
+        [
+          34.4976,
+          -119.63692
+        ],
+        [
+          34.51192,
+          -119.62971
+        ],
+        [
+          34.5305,
+          -119.6307
+        ]
+      ]
+    },
+    {
+      "to": "madulce",
+      "tier": "approximate",
+      "why": "Up Mono Canyon and over the back ridges to Madulce; he names the meadows, not the trail.",
+      "via": [
+        [
+          34.57,
+          -119.61
+        ],
+        [
+          34.63,
+          -119.6
+        ]
+      ]
+    },
+    {
+      "to": "cuyama",
+      "tier": "approximate",
+      "why": "Down the steep east side of Madulce into the Cuyama.",
+      "via": [
+        [
+          34.705,
+          -119.54
+        ],
+        [
+          34.72,
+          -119.46
+        ]
+      ]
+    },
+    {
+      "to": "glacier-point",
+      "tier": "approximate",
+      "why": "Eight days north across the San Joaquin Valley, then up past the Merced River to Yosemite by the old trail from the south; only the corridor is known.",
+      "via": [
+        [
+          34.95,
+          -119.3
+        ],
+        [
+          35.6,
+          -119.45
+        ],
+        [
+          36.3,
+          -119.7
+        ],
+        [
+          37.0,
+          -120.0
+        ],
+        [
+          37.48,
+          -119.97
+        ],
+        [
+          37.62,
+          -119.68
+        ]
+      ]
+    },
+    {
+      "to": "granite-creek",
+      "tier": "approximate",
+      "why": "South-east from Yosemite toward the North Fork of the San Joaquin.",
+      "via": [
+        [
+          37.66,
+          -119.45
+        ],
+        [
+          37.6,
+          -119.33
+        ]
+      ]
+    },
+    {
+      "to": "tunemah",
+      "tier": "approximate",
+      "why": "South along the Sierra, across Mono Creek and the San Joaquin, to the Tunemah Trail.",
+      "via": [
+        [
+          37.4,
+          -119.15
+        ],
+        [
+          37.25,
+          -119.02
+        ],
+        [
+          37.1,
+          -118.88
+        ]
+      ]
+    },
+    {
+      "to": "granite-basin",
+      "tier": "approximate",
+      "why": "Down to the Middle Fork of the Kings at Simpson Meadow, then south toward Granite Basin.",
+      "via": [
+        [
+          36.96928,
+          -118.63716
+        ],
+        [
+          36.91,
+          -118.62
+        ]
+      ]
+    },
+    {
+      "to": "giant-forest",
+      "tier": "approximate",
+      "why": "Down to the South Fork of the Kings and south across the divide to the Kaweah's forests.",
+      "via": [
+        [
+          36.79,
+          -118.66
+        ],
+        [
+          36.7,
+          -118.74
+        ]
+      ]
+    },
+    {
+      "to": "farewell-gap",
+      "tier": "reconstructed",
+      "why": "The prospector's route: Redwood Meadows, Timber Gap and Mineral King, then up to Farewell Gap.",
+      "via": [
+        [
+          36.53,
+          -118.63
+        ],
+        [
+          36.46893,
+          -118.59939
+        ],
+        [
+          36.45077,
+          -118.59482
+        ]
+      ]
+    },
+    {
+      "to": "golden-trout",
+      "tier": "approximate",
+      "why": "East from Farewell Gap down to the Kern canyon, then up into the volcanic country of Volcano Creek.",
+      "via": [
+        [
+          36.41,
+          -118.5
+        ],
+        [
+          36.38,
+          -118.44
+        ]
+      ]
+    },
+    {
+      "to": "whitney",
+      "tier": "approximate",
+      "why": "North up Whitney Creek, as the prospector advised, to the summit.",
+      "via": [
+        [
+          36.45,
+          -118.32
+        ],
+        [
+          36.55,
+          -118.35
+        ]
+      ]
+    },
+    {
+      "to": "monache",
+      "tier": "approximate",
+      "why": "South again past the golden trout country to Monache Meadows.",
+      "via": [
+        [
+          36.45,
+          -118.27
+        ],
+        [
+          36.3,
+          -118.2
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "The Coast Ranges",
+      "from": "cold-spring",
+      "to": "cuyama"
+    },
+    {
+      "name": "The High Sierra",
+      "from": "glacier-point",
+      "to": "monache"
+    }
+  ],
+  "walk_today": {
+    "name": "The Cold Spring Trail",
+    "note": "From the Cold Spring trailhead above Montecito, the East Fork trail climbs past the water tower to East Camino Cielo on the ridge, the way White's pack train left Santa Barbara, with the ranges he rode into in view to the north.",
+    "differs": "It's a steep, hot climb with little shade; start early and carry water. The far side of the ridge drops into the Los Padres backcountry, where fire and storm closures come and go: check with the Forest Service before going on.",
+    "points": [
+      {
+        "name": "Cold Spring trailhead",
+        "lat": 34.45593,
+        "lon": -119.65311,
+        "stop": "cold-spring"
+      },
+      {
+        "name": "East Camino Cielo, at the top of the trail",
+        "lat": 34.4976,
+        "lon": -119.63692
+      }
+    ]
+  },
+  "pro": true
+}

@@ -642,6 +642,15 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Each walk today that touches a sacred place (Halemaʻumaʻu, the puʻuhonua, Haleakalā's summit, Mauna Loa) says so, and none goes onto the Kīlauea caldera floor.
 - [ ] Each journey's notes say how the author wrote about Hawaiians, and unplaced stops (the Scotchman's gulch, Kaʻū, the ride round the island, the midnight fire-fountain, the sunrise) are listed without dots.
 
+### H13: Camping, Tramping and General Wilderness Travel
+
+- [ ] A new category, "Camping, Tramping and General Wilderness Travel", lists six journeys: White's Pack Trip from the Coast to the High Sierra and Nessmuk's Cruise in the Susan Nipper, 1881 (both new and Pro), and the four journeys with "How they did it" passages: Bird on Longs Peak (free), Thoreau's Allagash, Burroughs in the Adirondacks and King's true Whitney.
+- [ ] White's journey runs from the Cold Spring trailhead above Santa Barbara over Madulce to the Cuyama, with "The Inferno" listed without a dot, then from Glacier Point south to Monache Meadows; its two sections (The Coast Ranges, The High Sierra) each show their part of the line. The notes say the Tenderfoot is a composite and the book gives no year.
+- [ ] Nessmuk's journey runs from Old Forge up the Fulton Chain to Raquette Lake and on to Long Lake, and back; the line out is dashed and the way back dotted. Its walk today, the Bald Mountain fire tower trail, saves as a route.
+- [ ] On Bird's Longs Peak page (free account), a "How they did it" card after the stops shows the Beards' passage on a woman's outfit, with "Lina Beard and Adelia Belle Beard, On the Trail: An Outdoor Book for Girls (1915), ch. IV" and the line saying it's history, not advice.
+- [ ] Journeys without passages (most of them) show no "How they did it" card.
+- [ ] An app from before H13 still reads the new journeys file (it skips the passages).
+
 ## Tab switching
 
 - [ ] Tapping between Plan, Record, Offline and Profile switches at once, with no fade.

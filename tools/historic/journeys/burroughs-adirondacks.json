@@ -166,5 +166,13 @@
       }
     ]
   },
-  "pro": true
+  "pro": true,
+  "how": [
+    {
+      "about": "A light canoe",
+      "source": "nessmuk-woodcraft",
+      "chapter": "IX",
+      "passage": "Many years ago, I became convinced that we were all, as canoeists, carrying and paddling just twice as much wood as was at all needful, and something more than a year since, I advanced the opinion in Forest and Stream, that ten pounds of well made cedar ought to carry one hundred pounds of man."
+    }
+  ]
 }

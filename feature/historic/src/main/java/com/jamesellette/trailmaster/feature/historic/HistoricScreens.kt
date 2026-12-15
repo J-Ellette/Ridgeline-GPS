@@ -82,6 +82,7 @@ const val JOURNEY_PROGRESS_TAG = "historic:progress"
 const val JOURNEY_CLIMB_TAG = "historic:climb"
 const val JOURNEY_MAP_BUTTON_TAG = "historic:open-map"
 const val JOURNEY_THEN_TAG = "historic:then-and-now"
+const val JOURNEY_HOW_TAG = "historic:how-they-did-it"
 const val JOURNEY_LIVE_MAP_TAG = "historic:live-map"
 const val JOURNEY_OLD_MAPS_TAG = "historic:old-maps"
 
@@ -344,6 +345,7 @@ private fun JourneyPage(journey: HistoricJourney, viewModel: JourneyViewModel, o
                     onClick = { if (stop.point != null) stopId = if (stopId == stop.id) null else stop.id },
                 )
             }
+            if (journey.how.isNotEmpty()) HowTheyDidItCard(journey)
             ConfidenceLegend(journey)
             SourceCard(journey)
             Text(stringResource(R.string.history_not_advice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -541,6 +543,31 @@ private fun ThenAndNowCard(journey: HistoricJourney) {
             journey.thenLines.forEach { t ->
                 Text(t.name, style = MaterialTheme.typography.labelLarge, color = androidx.compose.ui.graphics.Color(0xFF2F7FB8))
                 Text(t.note, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+/** "How they did it" (Session H13): passages from the period camping manuals, marked as history. */
+@Composable
+private fun HowTheyDidItCard(journey: HistoricJourney) {
+    Card(
+        modifier = Modifier.testTag(JOURNEY_HOW_TAG),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Text(stringResource(R.string.journey_how), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.journey_how_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            journey.how.forEach { h ->
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Text(h.about, style = MaterialTheme.typography.labelLarge)
+                    Text("“${h.passage}”", style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+                    Text(
+                        stringResource(R.string.journey_how_source, h.author, h.book, h.published, h.chapter),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

@@ -1,0 +1,222 @@
+{
+  "id": "nessmuk-susan-nipper-1881",
+  "title": "Nessmuk's Cruise in the Susan Nipper, 1881",
+  "source": "nessmuk-woodcraft",
+  "travelled": "Summer 1881",
+  "year": 1881,
+  "method": "by canoe, alone",
+  "categories": [
+    "CAMPING",
+    "APPALACHIAN"
+  ],
+  "summary": "George Washington Sears, who wrote as Nessmuk, was a small, frail man who wanted a canoe light enough to carry for miles. In the summer of 1881 he set out alone from the Forge House at the foot of the Fulton Chain in the 16-pound Susan Nipper, paddling and carrying up the chain of lakes to Raquette Lake, then Forked Lake, down the Raquette River and onto Long Lake. A cruise planned for 600 miles ended at 206 when he fell sick at Long Lake, and he crept back to the Forge House.",
+  "context": "Nessmuk wrote up his Adirondack cruises in letters to Forest and Stream, and Woodcraft (1884) tells this one only in outline, so the line follows the usual canoe route of his day between the places he names; the Northern Forest Canoe Trail follows the same lakes and carries today. Mitchell Sabattis, whose house at Long Lake took him in, was a well-known Abenaki guide. The Adirondacks were hunting grounds of the Mohawk and the Abenaki.",
+  "stops": [
+    {
+      "id": "forge-house",
+      "name": "The Forge House",
+      "date": "Summer 1881",
+      "lat": 43.70993,
+      "lon": -74.97444,
+      "placed": "Old Forge, at the foot of the Fulton Chain, where the Forge House stood",
+      "chapter": "IX",
+      "passage": "I cruised her in the summer of '81 over the Fulton Chain, Raquette Lake, Forked Lake, down the Raquette River, and on Long Lake."
+    },
+    {
+      "id": "raquette",
+      "name": "A week on Raquette Lake",
+      "date": "Summer 1881",
+      "lat": 43.83,
+      "lon": -74.645,
+      "placed": "Approximate: Raquette Lake; Ed Bennett's hotel, Under the Hemlocks, isn't placed",
+      "chapter": "IV",
+      "passage": "It happened in the summer of '81 that I was making a canoe trip in the Northern Wilderness, and as Raquette Lake is the largest and about the most interesting lake in the North Woods, I spent about a week paddling, fishing, etc."
+    },
+    {
+      "id": "long-lake",
+      "name": "Sick at Long Lake",
+      "date": "Summer 1881",
+      "lat": 43.97273,
+      "lon": -74.42053,
+      "placed": "Approximate: Long Lake village, where Mitchell Sabattis lived",
+      "chapter": "IX",
+      "passage": "But her log only showed a record of 206 miles. The cruise that had been mapped for 600 miles was cut short by sickness and I went into quarantine at the hostelry of Mitchell Sabattis."
+    },
+    {
+      "id": "back",
+      "name": "Back to the Forge House",
+      "date": "Summer 1881",
+      "lat": 43.70993,
+      "lon": -74.97444,
+      "placed": "Old Forge",
+      "chapter": "IX",
+      "passage": "Slowly and feebly I crept back to the Fulton Chain, hung up at the Forge House, and the cruise of the Susan Nipper was ended."
+    }
+  ],
+  "segments": [
+    {
+      "to": "raquette",
+      "tier": "reconstructed",
+      "why": "Up the eight lakes of the Fulton Chain and the carries between them, then down Brown's Tract Inlet to Raquette Lake: the usual canoe route then and now.",
+      "via": [
+        [
+          43.715,
+          -74.945
+        ],
+        [
+          43.722,
+          -74.92
+        ],
+        [
+          43.7277,
+          -74.8999
+        ],
+        [
+          43.745,
+          -74.865
+        ],
+        [
+          43.752,
+          -74.81
+        ],
+        [
+          43.7476,
+          -74.7922
+        ],
+        [
+          43.7483,
+          -74.7738
+        ],
+        [
+          43.7507,
+          -74.7308
+        ],
+        [
+          43.7795,
+          -74.7014
+        ],
+        [
+          43.8,
+          -74.68
+        ]
+      ]
+    },
+    {
+      "to": "long-lake",
+      "tier": "reconstructed",
+      "why": "Out of Raquette Lake to Forked Lake, then down the Raquette River, round Buttermilk Falls by the carry, to Long Lake.",
+      "via": [
+        [
+          43.875,
+          -74.6
+        ],
+        [
+          43.907,
+          -74.539
+        ],
+        [
+          43.915,
+          -74.5
+        ],
+        [
+          43.91497,
+          -74.48357
+        ],
+        [
+          43.94,
+          -74.46
+        ]
+      ]
+    },
+    {
+      "to": "back",
+      "tier": "approximate",
+      "why": "He doesn't say how he went back; most likely the way he came.",
+      "via": [
+        [
+          43.94,
+          -74.46
+        ],
+        [
+          43.91497,
+          -74.48357
+        ],
+        [
+          43.915,
+          -74.5
+        ],
+        [
+          43.907,
+          -74.539
+        ],
+        [
+          43.875,
+          -74.6
+        ],
+        [
+          43.83,
+          -74.645
+        ],
+        [
+          43.8,
+          -74.68
+        ],
+        [
+          43.7795,
+          -74.7014
+        ],
+        [
+          43.7507,
+          -74.7308
+        ],
+        [
+          43.7483,
+          -74.7738
+        ],
+        [
+          43.7476,
+          -74.7922
+        ],
+        [
+          43.752,
+          -74.81
+        ],
+        [
+          43.745,
+          -74.865
+        ],
+        [
+          43.7277,
+          -74.8999
+        ],
+        [
+          43.722,
+          -74.92
+        ],
+        [
+          43.715,
+          -74.945
+        ]
+      ]
+    }
+  ],
+  "sections": [],
+  "walk_today": {
+    "name": "Bald Mountain fire tower",
+    "note": "From the trailhead on Rondaxe Road near Old Forge, a short, steep climb over open rock to the fire tower on Bald Mountain, which looks down the length of the Fulton Chain that Nessmuk paddled.",
+    "differs": "Paddlers can follow his whole route on the Northern Forest Canoe Trail, which uses the same lakes and carries from Old Forge to Long Lake; the carries are walked with the canoe on your shoulders, as he did.",
+    "points": [
+      {
+        "name": "Bald Mountain trailhead, Rondaxe Road",
+        "lat": 43.74571,
+        "lon": -74.89971
+      },
+      {
+        "name": "Bald Mountain fire tower",
+        "lat": 43.73868,
+        "lon": -74.91256
+      }
+    ]
+  },
+  "pro": true
+}

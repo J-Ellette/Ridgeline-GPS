@@ -75,6 +75,25 @@ class HistoricFileReaderTest {
         assertEquals(2, line.lines.single().size)
     }
 
+    /** "How they did it" (Session H13): passages from the camping manuals; one with no passage is dropped. */
+    @Test
+    fun readsHowTheyDidIt() {
+        assertTrue(HistoricFileReader.read(small).single().how.isEmpty())
+        val how = small.replace(
+            "\"sections\":[],",
+            "\"sections\":[],\"how\":[" +
+                "{\"about\":\"A light canoe\",\"author\":\"Nessmuk\",\"book\":\"Woodcraft\",\"published\":1884," +
+                "\"url\":\"https://example.org/w\",\"chapter\":\"IX\",\"passage\":\"Ten pounds of cedar.\"}," +
+                "{\"about\":\"Nothing\",\"passage\":\"\"}],",
+        )
+        val h = HistoricFileReader.read(how).single().how.single()
+        assertEquals("A light canoe", h.about)
+        assertEquals("Woodcraft", h.book)
+        assertEquals(1884, h.published)
+        assertEquals("IX", h.chapter)
+        assertEquals("Ten pounds of cedar.", h.passage)
+    }
+
     /** The file the app ships, as tools/historic/build.py wrote it. */
     @Test
     fun readsTheShippedJourneys() {
@@ -90,6 +109,8 @@ class HistoricFileReaderTest {
             assertTrue(j.id, j.walkToday.points.size >= 2)
             j.walkToday.points.mapNotNull { it.stopId }.forEach { assertTrue("${j.id} $it", j.stop(it) != null) }
             j.sections.forEach { assertTrue("${j.id} ${it.name}", HistoricJourneys.segments(j, it).isNotEmpty()) }
+            // A journey with passages from the camping manuals is listed under Camping (Session H13).
+            if (j.how.isNotEmpty()) assertTrue(j.id, HistoricCategory.CAMPING in j.categories)
         }
     }
 }

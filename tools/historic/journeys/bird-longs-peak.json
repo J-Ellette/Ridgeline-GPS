@@ -34,5 +34,13 @@
       {"name": "The Keyhole (Bird's Notch)", "lat": 40.2604, "lon": -105.6212, "stop": "notch"},
       {"name": "The summit", "lat": 40.2549, "lon": -105.6160, "stop": "summit"}
     ]
-  }
+  },
+  "how": [
+    {
+      "about": "A woman's outfit",
+      "source": "beard-on-the-trail",
+      "chapter": "IV",
+      "passage": "Leave corsets at home, they have no place in the outdoor life, and you will be freer if you discard the dress skirt when at camp and on the trail. Have your muscles free, be able to take in long, deep breaths, to move readily all portions of your body, and not be hampered in any way by ill-fitting, uncomfortable clothing."
+    }
+  ]
 }

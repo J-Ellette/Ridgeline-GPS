@@ -40,6 +40,9 @@
     <string name="journey_context">Whose land, and about the source</string>
     <string name="journey_then_now">Then and now</string>
     <string name="journey_then_now_key">The dashed blue lines show where things stood then; the map behind them is today\'s.</string>
+    <string name="journey_how">How they did it</string>
+    <string name="journey_how_note">From the camping manuals of the time. This is history, not advice: today, follow Leave No Trace and the rules where you travel.</string>
+    <string name="journey_how_source">%1$s, %2$s (%3$d), ch. %4$s</string>
     <string name="journey_whole">Whole journey</string>
     <string name="journey_sections">Sections</string>
     <string name="journey_stops">Story stops</string>

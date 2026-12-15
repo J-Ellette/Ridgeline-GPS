@@ -11,7 +11,8 @@ Each journey in `journeys/` names a source in `sources.json`. The build checks t
   which git ignores). Gutenberg texts must match exactly, apart from quote marks, italics and spacing;
   OCR scans must match closely, since the scan has misread letters;
 - every journey is in at least one of the categories of `Historic_trails.md`;
-- every stretch of the line has a confidence tier, and its stops exist.
+- every stretch of the line has a confidence tier, and its stops exist;
+- every "How they did it" passage (Session H13) is in its own manual, which was published before 1931.
 
 It writes `core/data/src/main/assets/historic/journeys.json`, which ships inside the app, and which
 `tools/mapbuild/publish.py journeys --product journeys` puts on R2 for the phones that already have the app
@@ -191,6 +192,10 @@ def build_journey(j: dict, sources: dict, texts: dict | None) -> dict:
     }
 
     then_lines = [then_line(t, jid) for t in j.get("then_lines", [])]
+    how = [how_passage(h, jid, sources, texts) for h in j.get("how", [])]
+    if how and "CAMPING" not in categories:
+        # The camping category lists the journeys that carry these passages (Session H13).
+        categories = categories + ["CAMPING"]
 
     out = {
         "id": jid, "title": j["title"], "author": src["author"], "book": src["book"], "published": src["published"],
@@ -202,7 +207,31 @@ def build_journey(j: dict, sources: dict, texts: dict | None) -> dict:
     }
     if then_lines:
         out["thenLines"] = then_lines
+    if how:
+        out["how"] = how
     return out
+
+
+def how_passage(h: dict, jid: str, sources: dict, texts: dict | None) -> dict:
+    """A "How they did it" passage (Session H13): a few lines from a period camping manual, shown on a
+    journey like the one it describes. It's checked against its manual as a stop is against its book.
+    Older apps skip the journeys file's `how` key, so this stays within format 2."""
+    where = f"{jid}: how they did it ({h.get('about')})"
+    for field in ("about", "source", "chapter", "passage"):
+        if not h.get(field):
+            raise Problem(f"{where}: missing {field}")
+    src = sources.get(h["source"])
+    if src is None:
+        raise Problem(f"{where}: unknown source {h['source']}")
+    if src["published"] >= PUBLIC_DOMAIN_BEFORE:
+        raise Problem(f"{where}: {src['book']} was published in {src['published']}, not before {PUBLIC_DOMAIN_BEFORE}")
+    words = len(h["passage"].split())
+    if words > MAX_PASSAGE_WORDS:
+        raise Problem(f"{where}: the passage is {words} words; keep it under {MAX_PASSAGE_WORDS}")
+    if texts is not None and not in_source(h["passage"], texts[h["source"]], src.get("ocr", False)):
+        raise Problem(f"{where}: the passage isn't in {src['book']}: {h['passage'][:60]}…")
+    return {"about": h["about"], "author": src["author"], "book": src["book"], "published": src["published"],
+            "url": src["url"], "chapter": h["chapter"], "passage": h["passage"]}
 
 
 THEN_DIR = HERE / "then"
@@ -230,7 +259,8 @@ def build(journeys_dir: Path, sources: dict, offline: bool) -> dict:
     raw = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(journeys_dir.glob("*.json"))]
     texts = None
     if not offline:
-        texts = {key: source_text(key, sources[key]) for key in {j["source"] for j in raw if j.get("source") in sources}}
+        used = {j["source"] for j in raw} | {h["source"] for j in raw for h in j.get("how", []) if h.get("source")}
+        texts = {key: source_text(key, sources[key]) for key in used if key in sources}
     journeys = [build_journey(j, sources, texts) for j in raw]
     if len({j["id"] for j in journeys}) != len(journeys):
         raise Problem("two journeys share an id")

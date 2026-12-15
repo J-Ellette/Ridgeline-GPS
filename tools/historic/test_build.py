@@ -65,6 +65,32 @@ class BuildTest(unittest.TestCase):
             with self.assertRaisesRegex(build.Problem, message):
                 self.build(bad)
 
+    def test_how_they_did_it(self):
+        """Passages from the camping manuals (Session H13): checked against their own book, and the journey
+        is listed under Camping too."""
+        sources = dict(SOURCES, manual={**SOURCES["book"], "book": "A Manual", "author": "A. Camper", "published": 1907})
+        texts = {"book": TEXT, "manual": "Chapter IX.\n\nCarry a _light_ canoe,\nand a light outfit.\n"}
+        j = copy.deepcopy(JOURNEY)
+        j["how"] = [{"about": "A light canoe", "source": "manual", "chapter": "IX", "passage": "Carry a light canoe, and a light outfit."}]
+        out = build.build_journey(j, sources, texts)
+        self.assertEqual(["APPALACHIAN", "CAMPING"], out["categories"])
+        self.assertEqual({"about": "A light canoe", "author": "A. Camper", "book": "A Manual", "published": 1907,
+                          "url": "https://example.org/a-walk", "chapter": "IX", "passage": "Carry a light canoe, and a light outfit."},
+                         out["how"][0])
+        self.assertNotIn("how", self.build(JOURNEY))
+        for change, message in [
+            (dict(passage="Carry a heavy canoe."), "isn't in A Manual"),
+            (dict(source="nobody"), "unknown source"),
+            (dict(about=""), "missing about"),
+        ]:
+            bad = copy.deepcopy(j)
+            bad["how"][0].update(change)
+            with self.assertRaisesRegex(build.Problem, message):
+                build.build_journey(bad, sources, texts)
+        late = dict(sources, manual={**sources["manual"], "published": 1935})
+        with self.assertRaisesRegex(build.Problem, "not before 1931"):
+            build.build_journey(j, late, texts)
+
     def test_then_lines(self):
         """How places looked then (Session H07): lines from a file in then/, such as Glacier Bay's 1879 ice fronts."""
         j = copy.deepcopy(JOURNEY)
