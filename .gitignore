@@ -33,3 +33,6 @@ name-suggestions*.csv
 
 # Historical Hikes source texts, downloaded by tools/historic/build.py
 /tools/historic/cache/
+
+# Visual Studio cache
+.vs/
