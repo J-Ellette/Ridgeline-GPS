@@ -1,0 +1,189 @@
+{
+  "id": "parker-hood-to-jefferson-1915",
+  "title": "Mt. Hood to Mt. Jefferson on Foot, 1915",
+  "source": "mazama-5",
+  "travelled": "August 7–12, 1915",
+  "year": 1915,
+  "method": "on foot, carrying packs",
+  "categories": [
+    "PERIODICALS",
+    "PACIFIC_NORTHWEST"
+  ],
+  "summary": "In August 1915 six Portland Mazamas took the stage to Government Camp and set off south along the Cascade crest with thirty-five-pound packs. They climbed Olallie Butte for its view, camped in Jefferson Park and worked their way around Mount Jefferson to Pamelia Lake in five days; later they climbed Jefferson's summit pinnacle. One of them, called home on the first day, learned only a week later that his sister had drowned.",
+  "context": "Much of their way became the Oregon Skyline Trail in the 1920s and is now the Pacific Crest Trail. The country is the homeland of the peoples now part of the Confederated Tribes of Warm Springs, whose reservation begins just east of Olallie Butte. Alfred F. Parker wrote the account for the club's annual, Mazama, in 1916.",
+  "stops": [
+    {
+      "id": "government-camp",
+      "name": "Government Camp",
+      "date": "1915, August 7",
+      "lat": 45.3041,
+      "lon": -121.7547,
+      "placed": "Government Camp, at the south foot of Mount Hood; they camped that night at Summit House, two miles on",
+      "chapter": "No. 1, December 1916",
+      "passage": "The \"mobilization\" was set for Saturday, August 7, 1915, and on the afternoon of that date, the six of us, amid much hilarity, strapped our packs on the outside of the auto stage, tumbled in, and headed for Government Camp, at the south base of Mt. Hood."
+    },
+    {
+      "id": "clackamas",
+      "name": "Clackamas Meadows ranger station",
+      "date": "1915, August 8",
+      "lat": 45.096,
+      "lon": -121.749,
+      "placed": "Approximate: the ranger station by Clackamas Lake, where the road ended",
+      "chapter": "No. 1, December 1916",
+      "passage": "The road which we had followed terminates at this point, but an excellent trail commences; and next morning, after a conference with the ranger, we proceeded on our way."
+    },
+    {
+      "id": "lemiti",
+      "name": "Lemiti Creek",
+      "date": "1915, August 9",
+      "lat": 44.9108,
+      "lon": -121.7614,
+      "placed": "Approximate: their dry camp on Lemiti Creek",
+      "chapter": "No. 1, December 1916",
+      "passage": "Then, as we began to descend from the divide, a shout from the one who happened to be in the lead called our attention to our first view of Mt. Jefferson."
+    },
+    {
+      "id": "olallie-butte",
+      "name": "Olallie Butte",
+      "date": "1915, August 10",
+      "lat": 44.8207,
+      "lon": -121.7636,
+      "placed": "The summit of Olallie Butte, where a fire lookout was stationed",
+      "chapter": "No. 1, December 1916",
+      "passage": "The sudden sight of Mt. Jefferson, looming up as it does only a few miles southward, almost took our breath away at the first glance."
+    },
+    {
+      "id": "breitenbush",
+      "name": "Breitenbush Lake",
+      "date": "1915, August 11",
+      "lat": 44.7674,
+      "lon": -121.7814,
+      "placed": "Breitenbush Lake, past Olallie and Monon lakes",
+      "chapter": "No. 1, December 1916",
+      "passage": "The trail from this point skirted the west side of Olallie and Monon lakes and then rose abruptly up a steep slope nearly a thousand feet to Breitenbush lake, a beautiful little tarn surrounded by a grassy meadow"
+    },
+    {
+      "id": "jefferson-park",
+      "name": "Jefferson Park",
+      "date": "1915, August 11",
+      "lat": 44.7135,
+      "lon": -121.8075,
+      "placed": "Jefferson Park, below the north face of Mount Jefferson",
+      "chapter": "No. 1, December 1916",
+      "passage": "A better camping spot than Jefferson Park, or Hanging Valley, as it is sometimes called, I am sure does not exist."
+    },
+    {
+      "id": "pamelia",
+      "name": "Pamelia Lake",
+      "date": "1915, August 12",
+      "lat": 44.6527,
+      "lon": -121.8458,
+      "placed": "Pamelia Lake, on the southwest side of Mount Jefferson",
+      "chapter": "No. 1, December 1916",
+      "passage": "By that night we were comfortably settled in our new camp, after five glorious days en route."
+    }
+  ],
+  "segments": [
+    {
+      "to": "clackamas",
+      "tier": "reconstructed",
+      "why": "Down the road south from Summit House past Clear Lake to the ranger station.",
+      "via": [
+        [
+          45.285,
+          -121.723
+        ],
+        [
+          45.1826,
+          -121.706
+        ]
+      ]
+    },
+    {
+      "to": "lemiti",
+      "tier": "approximate",
+      "why": "The trail through forest and a burn over the ridge between North Pinhead and West Pinhead; today's Pacific Crest Trail runs close by."
+    },
+    {
+      "to": "olallie-butte",
+      "tier": "reconstructed",
+      "why": "Three miles to Olallie Meadows, then the lookout trail up the butte.",
+      "via": [
+        [
+          44.8601,
+          -121.7713
+        ]
+      ]
+    },
+    {
+      "to": "breitenbush",
+      "tier": "reconstructed",
+      "why": "Back to the meadows, then by Olallie and Monon lakes and up to Breitenbush Lake.",
+      "via": [
+        [
+          44.8601,
+          -121.7713
+        ],
+        [
+          44.8069,
+          -121.7873
+        ],
+        [
+          44.7935,
+          -121.787
+        ]
+      ]
+    },
+    {
+      "to": "jefferson-park",
+      "tier": "approximate",
+      "why": "Off the trail, up the open ridges and over the divide into the park."
+    },
+    {
+      "to": "pamelia",
+      "tier": "approximate",
+      "why": "Around the west side of the mountain with no trail, across Whitewater Creek below its glacier and down to Milk Creek.",
+      "via": [
+        [
+          44.7,
+          -121.85
+        ],
+        [
+          44.665,
+          -121.86
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Down the crest",
+      "from": "government-camp",
+      "to": "olallie-butte"
+    },
+    {
+      "name": "Around Mount Jefferson",
+      "from": "olallie-butte",
+      "to": "pamelia"
+    }
+  ],
+  "walk_today": {
+    "name": "To Pamelia Lake",
+    "note": "From the Pamelia Lake trailhead, the trail climbs gently through old forest along Pamelia Creek to the lake where Parker's party ended their five days, under the southwest side of Mount Jefferson.",
+    "differs": "They arrived from the north, across Milk Creek. The area needs a limited-entry wilderness permit for day hikes in summer.",
+    "points": [
+      {
+        "name": "Pamelia Lake trailhead",
+        "lat": 44.6599,
+        "lon": -121.8913
+      },
+      {
+        "name": "Pamelia Lake",
+        "lat": 44.6527,
+        "lon": -121.8458,
+        "stop": "pamelia"
+      }
+    ]
+  },
+  "pro": true
+}

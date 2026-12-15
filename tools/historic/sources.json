@@ -538,5 +538,35 @@
     "url": "https://www.gutenberg.org/ebooks/9294",
     "text_url": "https://www.gutenberg.org/cache/epub/9294/pg9294.txt",
     "ocr": false
+  },
+  "sierra-club-bulletin-2": {
+    "book": "Sierra Club Bulletin, volume II",
+    "author": "Bolton Coit Brown",
+    "published": 1897,
+    "edition": "Sierra Club, San Francisco, 1897–1899; Brown's \"Wanderings in the High Sierra between Mt. King and Mt. Williamson\" is in no. 1 (January 1897) and no. 2 (May 1897). The Internet Archive's scan, checked as OCR",
+    "public_domain": "Published in the US in 1897, before 1931.",
+    "url": "https://archive.org/details/sierraclubbullet2199sier",
+    "text_url": "https://archive.org/download/sierraclubbullet2199sier/sierraclubbullet2199sier_djvu.txt",
+    "ocr": true
+  },
+  "mazama-5": {
+    "book": "Mazama, volume V",
+    "author": "Alfred F. Parker",
+    "published": 1916,
+    "edition": "Mazamas, Portland, Oregon; Parker's \"Mt. Hood to Mt. Jefferson on Foot\" is in no. 1, December 1916. The Internet Archive's scan, checked as OCR",
+    "public_domain": "Published in the US in 1916, before 1931.",
+    "url": "https://archive.org/details/mazamarecordofmo05mazarich",
+    "text_url": "https://archive.org/download/mazamarecordofmo05mazarich/mazamarecordofmo05mazarich_djvu.txt",
+    "ocr": true
+  },
+  "appalachia-5": {
+    "book": "Appalachia, volume V",
+    "author": "Rosewell B. Lawrence",
+    "published": 1889,
+    "edition": "Appalachian Mountain Club, Boston, 1887–1889; Lawrence's \"Dedicatory Visit to the Madison-Spring Hut\" (read March 11, 1889) is in the 1889 number. The Internet Archive's copy of Google's scan, checked as OCR",
+    "public_domain": "Published in the US in 1889, before 1931.",
+    "url": "https://archive.org/details/appalachia13clubgoog",
+    "text_url": "https://archive.org/download/appalachia13clubgoog/appalachia13clubgoog_djvu.txt",
+    "ocr": true
   }
 }

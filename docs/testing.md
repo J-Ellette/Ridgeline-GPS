@@ -669,6 +669,15 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Each one's walk today saves as a route: Around Independence Rock, McGrath to Takotna, Pilot Knob, the Plaza to the hill above Santa Fe, High Dune, and Carson Pass to Frog Lake.
 - [ ] On Free, each shows its summary and the Pro card; the book titles fit on two lines or fewer.
 
+### H15: Periodicals and government reports
+
+- [ ] "Periodicals and Government Publications" lists three new Pro journeys, each also under its region:
+  - The Browns in the High Sierra, 1896 (Sierra Club Bulletin): 9 stops from Sanger to the Kings River canyon, all dotted; Crag Ericsson, Mount Stanford and Mount Clarence King on their summits.
+  - Mt. Hood to Mt. Jefferson on Foot, 1915 (Mazama): 7 stops from Government Camp to Pamelia Lake, dated August 7–12.
+  - The First Winter Night at Madison Spring Hut, 1889 (Appalachia): 7 stops, the line solid (high confidence) up Durand Ridge, to Adams and Madison and back.
+- [ ] The source line on each names the periodical, the volume and the article's author.
+- [ ] Walks today save as routes: Onion Valley to Kearsarge Pass, to Pamelia Lake, and the Air Line to Madison Spring Hut.
+
 ## Tab switching
 
 - [ ] Tapping between Plan, Record, Offline and Profile switches at once, with no fade.

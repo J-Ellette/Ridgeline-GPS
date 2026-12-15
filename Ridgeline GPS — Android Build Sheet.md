@@ -3523,10 +3523,17 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 
 **Goal:** the journeys inside `Historic_trails.md` section 15's journals, such as the Sierra Club Bulletin, Appalachia, Mazama, The Mountaineer, Colorado Mountain Club publications and Forest and Stream, and the government reports. They're listed under "Periodicals and Government Publications" and under the category of their region.
 
-- [ ] Each issue is checked one at a time: a pre-1931 issue can still carry a renewed copyright on a single article.
-- [ ] Start with the outings and first ascents that fill gaps the books left.
+- [x] Each issue is checked one at a time: a pre-1931 issue can still carry a renewed copyright on a single article. *(Checked Dec 15: anything published in the US before 1931 is now public domain whatever its renewal, so for these issues the check is that the article itself was first printed in that issue, before 1931.)*
+- [x] Start with the outings and first ascents that fill gaps the books left.
 
 **Done when:** at least one journey each from the Sierra Club Bulletin, Appalachia and Mazama is on the map.
+
+*(Built Dec 15. **3 new Pro journeys (84 in all, 75 Pro), listed under "Periodicals and Government Publications" and their regions, each from the Internet Archive's scan, checked as OCR:**
+*- **Sierra Club Bulletin:** The Browns in the High Sierra, 1896 (Bolton Coit Brown, "Wanderings in the High Sierra between Mt. King and Mt. Williamson", vol. II nos. 1–2, 1897): Lucy and Bolton Brown's summer with two mules, Williamson from the west, the first ascents of Crag Ericsson and Mount Stanford and Bolton's first ascent of Mount Clarence King. Walk today: Onion Valley to Kearsarge Pass.*
+*- **Mazama:** Mt. Hood to Mt. Jefferson on Foot, 1915 (Alfred F. Parker, vol. V no. 1, 1916): six Mazamas along the Cascade crest, the later Skyline Trail and PCT, from Government Camp to Pamelia Lake in five days. Fills part of the Mount Hood gap left in H14. Walk today: to Pamelia Lake.*
+*- **Appalachia:** The First Winter Night at Madison Spring Hut, 1889 (Rosewell B. Lawrence, vol. V): the dedicatory winter visit to the club's first hut, with Mount Adams and Madison. Walk today: the Air Line to Madison Spring Hut.*
+
+*Deferred, with sources found: more from these three (Helen Gompertz's "Up and Down Bubb's Creek", SCB 1897; Chapin's "First Ascent of a Glacier in Colorado" and Fay's "Through San Luis Park to Sierra Blanca", Appalachia vol. V; the Mazama outings of 1916–18 to the Three Sisters, Mount Jefferson and the Wallowas); the government reports carried over from H14 (Emory's Notes of a Military Reconnoissance and Cooke's journal for the Gila and Mormon Battalion trails, the Valdez Trail and Hayden Survey reports). Not yet searched: The Mountaineer, the Colorado Mountain Club's Trail and Timberline, Outing, Forest and Stream, Overland Monthly, National Geographic, the Park Service and Forest Service publications, and the state historical journals. Each can be added later, one journey at a time, with the same checks. Owner: publish the journeys, and look over the new ones on a Pro account.)*
 
 ## Version 2: new data and Guardian (Sessions D01–D07)
 

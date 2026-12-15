@@ -1,0 +1,169 @@
+{
+  "id": "lawrence-madison-hut-1889",
+  "title": "The First Winter Night at Madison Spring Hut, 1889",
+  "source": "appalachia-5",
+  "travelled": "February 21–22, 1889",
+  "year": 1889,
+  "method": "on snowshoes and creepers",
+  "categories": [
+    "PERIODICALS",
+    "APPALACHIAN"
+  ],
+  "summary": "In February 1889 Rosewell Lawrence and Laban Watson snowshoed up Durand Ridge from the Ravine House in Randolph to dedicate the Appalachian Mountain Club's new stone hut at Madison Spring, the first of its huts. They dug out the iced-in door, found that the chimney drew, climbed Mount Adams in a gale, slept in hammocks by the stove, climbed Madison the next morning and were back at the Ravine House by mid-afternoon.",
+  "context": "The hut had been built the summer before, with horses carrying cement and timber up new zigzags on the path. Laban Watson's family kept the Ravine House, and his own path-making shaped the trails of the northern Presidentials. The White Mountains are the homeland of the Abenaki. Lawrence read his account to the club on March 11, 1889, and it was printed in Appalachia.",
+  "stops": [
+    {
+      "id": "ravine-house",
+      "name": "The Ravine House",
+      "date": "1889, February 21",
+      "lat": 44.3746,
+      "lon": -71.2896,
+      "placed": "The site of the Ravine House, Randolph, New Hampshire",
+      "chapter": "Dedicatory Visit to the Madison-Spring Hut",
+      "passage": "Thursday morning, February 21, the weather indications were favorable for the winter visit to the new Club refuge and an ascent of Mt. Adams, planned some months before by Mr. Laban M. Watson and myself."
+    },
+    {
+      "id": "durand-ridge",
+      "name": "Durand Ridge",
+      "date": "1889, February 21",
+      "lat": 44.3378,
+      "lon": -71.2895,
+      "placed": "Durand Ridge, the crest of today's Air Line above King Ravine",
+      "chapter": "Dedicatory Visit to the Madison-Spring Hut",
+      "passage": "From Durand Ridge to Madison Spring the scrub is about six feet high, but it was drifted full of snow, and we walked right over the tops of the trees."
+    },
+    {
+      "id": "hut",
+      "name": "Madison Spring Hut",
+      "date": "1889, February 21",
+      "lat": 44.3278,
+      "lon": -71.2832,
+      "placed": "Madison Spring Hut, in the col between Madison and Adams; the hut there now is a later rebuilding",
+      "chapter": "Dedicatory Visit to the Madison-Spring Hut",
+      "passage": "We reached the Madison-Spring Hut at 12.55, four hours and ten minutes from the Ravine House, including stops."
+    },
+    {
+      "id": "adams",
+      "name": "Mount Adams",
+      "date": "1889, February 21",
+      "lat": 44.3206,
+      "lon": -71.2916,
+      "placed": "The summit of Mount Adams",
+      "chapter": "Dedicatory Visit to the Madison-Spring Hut",
+      "passage": "In just one hour from the hut, the object of the trip was accomplished, and we stood on the summit of Mt. Adams."
+    },
+    {
+      "id": "night",
+      "name": "A night in the hut",
+      "date": "1889, February 21",
+      "lat": 44.3278,
+      "lon": -71.2832,
+      "placed": "Madison Spring Hut",
+      "chapter": "Dedicatory Visit to the Madison-Spring Hut",
+      "passage": "At 8 o'clock we went outside. The door opened upon Orion hanging high above the mountain peaks. In the west Venus shone brightly."
+    },
+    {
+      "id": "madison",
+      "name": "Mount Madison",
+      "date": "1889, February 22",
+      "lat": 44.3288,
+      "lon": -71.2767,
+      "placed": "The summit of Mount Madison",
+      "chapter": "Dedicatory Visit to the Madison-Spring Hut",
+      "passage": "Behind the rocks on top the sun was delightful, and I stayed on the peak half an hour."
+    },
+    {
+      "id": "back",
+      "name": "Back to the Ravine House",
+      "date": "1889, February 22",
+      "lat": 44.3746,
+      "lon": -71.2896,
+      "placed": "The site of the Ravine House",
+      "chapter": "Dedicatory Visit to the Madison-Spring Hut",
+      "passage": "We reached the Ravine House in two hours and twenty minutes from the hut."
+    }
+  ],
+  "segments": [
+    {
+      "to": "durand-ridge",
+      "tier": "high",
+      "why": "Up the Durand Ridge path, today's Air Line, which still follows the ridge.",
+      "via": [
+        [
+          44.355,
+          -71.289
+        ]
+      ]
+    },
+    {
+      "to": "hut",
+      "tier": "high",
+      "why": "Over the snow-buried scrub from the ridge to the col."
+    },
+    {
+      "to": "adams",
+      "tier": "high",
+      "why": "Straight up the rocks and ice from the hut."
+    },
+    {
+      "to": "night",
+      "tier": "high",
+      "why": "Down again to the hut."
+    },
+    {
+      "to": "madison",
+      "tier": "high",
+      "why": "By the col and up the side of Madison."
+    },
+    {
+      "to": "back",
+      "tier": "high",
+      "why": "Back to the hut, along Durand Ridge in the wind and down through the woods on snowshoes.",
+      "via": [
+        [
+          44.3278,
+          -71.2832
+        ],
+        [
+          44.3378,
+          -71.2895
+        ],
+        [
+          44.355,
+          -71.289
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Up to the hut",
+      "from": "ravine-house",
+      "to": "night"
+    },
+    {
+      "name": "Madison and down",
+      "from": "night",
+      "to": "back"
+    }
+  ],
+  "walk_today": {
+    "name": "The Air Line to Madison Spring Hut",
+    "note": "From the Appalachia trailhead on Route 2, near the Ravine House site, the Air Line climbs Durand Ridge, the way Lawrence and Watson went, to the col and the hut, rebuilt on the same spot. It's a steep, strenuous day: about 3,500 feet of climbing.",
+    "differs": "The hut is open only in summer, and above the trees the weather can turn dangerous in any month. Most hikers go up by the Valley Way and come down the Air Line, or the reverse.",
+    "points": [
+      {
+        "name": "Appalachia trailhead",
+        "lat": 44.3716,
+        "lon": -71.2889
+      },
+      {
+        "name": "Madison Spring Hut",
+        "lat": 44.3278,
+        "lon": -71.2832,
+        "stop": "hut"
+      }
+    ]
+  },
+  "pro": true
+}

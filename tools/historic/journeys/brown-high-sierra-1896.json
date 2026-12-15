@@ -1,0 +1,213 @@
+{
+  "id": "brown-high-sierra-1896",
+  "title": "The Browns in the High Sierra, 1896",
+  "source": "sierra-club-bulletin-2",
+  "travelled": "June to August 1896",
+  "year": 1896,
+  "method": "on foot, with pack mules",
+  "categories": [
+    "PERIODICALS",
+    "CALIFORNIA"
+  ],
+  "summary": "Bolton Coit Brown, a Stanford art professor, and his wife Lucy spent the summer of 1896 in the High Sierra between Mount King and Mount Williamson with two mules. Together they climbed Williamson from the west and made the first ascent of the peak they named Crag Ericsson; Bolton climbed Mount Stanford alone, and at the end of the summer reached the top of Mount Clarence King with a rope. He wrote it up for the Sierra Club Bulletin.",
+  "context": "Lucy Brown climbed Williamson and Crag Ericsson with him, rare for a woman in the Sierra at the time. Clarence King had called Williamson an \"inaccessible bundle of needles\" in 1872. The Browns travelled in the homeland of the Mono and Yokuts people on the west side and the Owens Valley Paiute on the east. Most of these places are now in Kings Canyon and Sequoia National Parks.",
+  "stops": [
+    {
+      "id": "sanger",
+      "name": "Sanger",
+      "date": "1896, June 12",
+      "lat": 36.708,
+      "lon": -119.5559,
+      "placed": "Sanger, in the San Joaquin Valley",
+      "chapter": "No. 1, January 1897",
+      "passage": "On the 12th of June, 1896, my wife and I packed our mules, and set out from Sanger for the High Sierra."
+    },
+    {
+      "id": "gardiner",
+      "name": "Under Mount Gardiner",
+      "date": "1896, June",
+      "lat": 36.795,
+      "lon": -118.46,
+      "placed": "Approximate: the valley south of Mount Gardiner",
+      "chapter": "No. 1, January 1897",
+      "passage": "Two days' travel brought us up to the valley south of Mt. Gardiner, where, ten thousand feet high, we camped in the rain under a lean-to of poplar branches."
+    },
+    {
+      "id": "storm",
+      "name": "Electricity on the ridge",
+      "date": "1896, summer",
+      "lat": 36.765,
+      "lon": -118.43,
+      "placed": "Approximate: the red peak south of Charlotte Lake, above Bubbs Creek",
+      "chapter": "No. 1, January 1897",
+      "passage": "The invisible something passed with tingling prickles and a thin, squeaky, crackling sound through our outstretched finger-tips; and Lucy's front hair streamed out towards the storm, like the pictures in the high-school books on physics, and \"buzzed,\" as she said."
+    },
+    {
+      "id": "kearsarge",
+      "name": "Kearsarge Pass",
+      "date": "1896, summer",
+      "lat": 36.7731,
+      "lon": -118.3766,
+      "placed": "Kearsarge Pass, on the Sierra crest",
+      "chapter": "No. 1, January 1897",
+      "passage": "Next day we visited Kearsarge Pass (12,000 feet), and climbed the peak (13,300 feet) immediately north of it."
+    },
+    {
+      "id": "williamson",
+      "name": "Mount Williamson",
+      "date": "1896, summer",
+      "lat": 36.656,
+      "lon": -118.3112,
+      "placed": "The summit of Mount Williamson, climbed by Lucy and Bolton Brown from East Lake",
+      "chapter": "No. 1, January 1897",
+      "passage": "The summit, if I remember rightly, held records of three ascents, of which one was made fifteen years ago. I think they were all from the plains of Inyo County to the east. Perhaps we were the first to reach it from the west."
+    },
+    {
+      "id": "ericsson",
+      "name": "Crag Ericsson",
+      "date": "1896, summer",
+      "lat": 36.6973,
+      "lon": -118.4145,
+      "placed": "The summit of Mount Ericsson, first climbed and named by the Browns",
+      "chapter": "No. 2, May 1897",
+      "passage": "Facing now southeast, we scrambled on, up among the wild pinnacles, and at noon gained the summit crag."
+    },
+    {
+      "id": "stanford",
+      "name": "Mount Stanford",
+      "date": "1896, summer",
+      "lat": 36.704,
+      "lon": -118.3958,
+      "placed": "The summit of Mount Stanford, on the Kings–Kern Divide, which he climbed alone",
+      "chapter": "No. 2, May 1897",
+      "passage": "In twenty minutes I had accomplished it, and, across the depths beneath us, exchanged shouts with Lucy, now but a moving speck among the rocks."
+    },
+    {
+      "id": "mt-king",
+      "name": "Mount Clarence King",
+      "date": "1896, summer",
+      "lat": 36.8337,
+      "lon": -118.4465,
+      "placed": "The summit of Mount Clarence King, his first ascent, climbed in a day from the canyon",
+      "chapter": "No. 2, May 1897",
+      "passage": "The top of the summit-block slopes northwest, is about fifteen feet across, and as smooth as a cobblestone."
+    },
+    {
+      "id": "home",
+      "name": "Back to Lucy's fire",
+      "date": "1896, summer",
+      "lat": 36.794,
+      "lon": -118.583,
+      "placed": "Approximate: their camp in the Kings River canyon, near today's Roads End",
+      "chapter": "No. 2, May 1897",
+      "passage": "I sighted the gleam of Lucy's fire, and in a moment more, -- was home. That ended our mountaineering for the summer."
+    }
+  ],
+  "segments": [
+    {
+      "to": "gardiner",
+      "tier": "approximate",
+      "why": "By Centreville and Millwood into the Kings River canyon and up toward the crest; he names the meadows but no line can be drawn.",
+      "via": [
+        [
+          36.73,
+          -119.49
+        ],
+        [
+          36.742,
+          -119.002
+        ],
+        [
+          36.794,
+          -118.583
+        ]
+      ]
+    },
+    {
+      "to": "storm",
+      "tier": "approximate",
+      "why": "To their camp beyond Charlotte Lake."
+    },
+    {
+      "to": "kearsarge",
+      "tier": "approximate",
+      "why": "A day's outing to the pass."
+    },
+    {
+      "to": "williamson",
+      "tier": "approximate",
+      "why": "From East Lake over the main crest by Tyndall and into the bowl below Williamson.",
+      "via": [
+        [
+          36.7185,
+          -118.4378
+        ],
+        [
+          36.66,
+          -118.37
+        ]
+      ]
+    },
+    {
+      "to": "ericsson",
+      "tier": "approximate",
+      "why": "Back by East Lake to the divide."
+    },
+    {
+      "to": "stanford",
+      "tier": "approximate",
+      "why": "East along the divide from Crag Ericsson."
+    },
+    {
+      "to": "mt-king",
+      "tier": "approximate",
+      "why": "Down to the canyon, then up Paradise Valley and a long couloir to the peak.",
+      "via": [
+        [
+          36.794,
+          -118.583
+        ],
+        [
+          36.82,
+          -118.52
+        ]
+      ]
+    },
+    {
+      "to": "home",
+      "tier": "approximate",
+      "why": "Down the couloir and Paradise Valley to camp, across the river in the dark."
+    }
+  ],
+  "sections": [
+    {
+      "name": "Up to the crest",
+      "from": "sanger",
+      "to": "kearsarge"
+    },
+    {
+      "name": "The peaks",
+      "from": "kearsarge",
+      "to": "home"
+    }
+  ],
+  "walk_today": {
+    "name": "Onion Valley to Kearsarge Pass",
+    "note": "From the Onion Valley trailhead, the Kearsarge Pass Trail climbs past a chain of lakes to the pass the Browns visited, looking down on the Kearsarge Lakes and across to the peaks they climbed that summer.",
+    "differs": "The Browns came to the pass from the west, from their camp by Charlotte Lake; this trail comes up from the east side. A wilderness permit is needed to camp.",
+    "points": [
+      {
+        "name": "Onion Valley trailhead",
+        "lat": 36.7725,
+        "lon": -118.3411
+      },
+      {
+        "name": "Kearsarge Pass",
+        "lat": 36.7731,
+        "lon": -118.3766,
+        "stop": "kearsarge"
+      }
+    ]
+  },
+  "pro": true
+}
