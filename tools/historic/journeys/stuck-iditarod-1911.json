@@ -1,0 +1,279 @@
+{
+  "id": "stuck-iditarod-1911",
+  "title": "Stuck to the Iditarod, 1911",
+  "source": "stuck-dog-sled",
+  "travelled": "February to April 1911, six weeks",
+  "year": 1911,
+  "method": "by dog sled",
+  "categories": [
+    "ROUTES",
+    "ALASKA"
+  ],
+  "summary": "Hudson Stuck, the Episcopal Archdeacon of the Yukon, set out from Tanana in February 1911 to hold services at Iditarod City, the newest gold camp in Alaska. Instead of the beaten trail he went south by dog sled across Lake Minchumina and the upper Kuskokwim, under the whole Alaska Range, then joined the new government trail, the Iditarod Trail, at the forks. He came back by the Yukon carrying the camp's last winter mail.",
+  "context": "Stuck travelled with a young Native companion, Walter Harper, and, as far as the Kuskokwim, a guide from Minchumina. The way crossed the lands of the Koyukon, the Upper Kuskokwim Dene and the Deg Hit'an. He writes of measles and diphtheria that had killed most of the children in the villages he passed. The Iditarod Trail had been surveyed only in 1908 and roadhouses had opened along it that winter; the sled-dog race that follows part of it began in 1973.",
+  "stops": [
+    {
+      "id": "tanana",
+      "name": "Tanana",
+      "date": "1911, February 18",
+      "lat": 65.1719,
+      "lon": -152.0788,
+      "placed": "Tanana, where the Tanana River meets the Yukon; St. James's mission was three miles below",
+      "chapter": "X",
+      "passage": "The Cosna is a small stream confluent with the Tanana, about thirty miles above the mouth of that river, and we had hoped to reach it by the river trail upon the same day we left the mission at Tanana, the 18th of February, 1911."
+    },
+    {
+      "id": "minchumina",
+      "name": "Lake Minchumina",
+      "date": "1911, February 28",
+      "lat": 63.93,
+      "lon": -152.25,
+      "placed": "Approximate: the northeastern shore of Lake Minchumina",
+      "chapter": "X",
+      "passage": "At length, late in the evening of the 28th of February, we descended a long ridge and came upon the northeastern shore of Lake Minchumina, one of the most considerable lakes of interior Alaska."
+    },
+    {
+      "id": "denali",
+      "name": "Denali from the lakes",
+      "date": "1911, March 1",
+      "placed": "Not placed: from the flats southwest of Lake Minchumina; he doesn't say where he stood",
+      "chapter": "X",
+      "passage": "Those awful precipices dropping thousands of feet at a leap, those peaks rising serene and everlasting into the highest heaven, the overwhelming size and strength and solidity of their rocky bulk, all this sank into my heart"
+    },
+    {
+      "id": "telida",
+      "name": "Telida",
+      "date": "1911, early March",
+      "lat": 63.383,
+      "lon": -153.2808,
+      "placed": "Telida, at the foot of the Telida Mountains; the village has since moved a little",
+      "chapter": "X",
+      "passage": "The people were all gone hunting from the tiny native hamlet of Talida, but we entered a cabin and made ourselves at home."
+    },
+    {
+      "id": "nikolai",
+      "name": "Nikolai",
+      "date": "1911, March",
+      "lat": 63.0134,
+      "lon": -154.3762,
+      "placed": "Nikolai, on the South Fork of the Kuskokwim",
+      "chapter": "X",
+      "passage": "Nicoli's Village is a very small place with a mere handful of people, situated on the South Fork of the Kuskokwim some forty miles by river above the junction of the forks."
+    },
+    {
+      "id": "takotna-mouth",
+      "name": "Mouth of the Takotna",
+      "date": "1911, March",
+      "lat": 62.9564,
+      "lon": -155.5958,
+      "placed": "Approximate: the Commercial Company's post near the mouth of the Takotna, at today's McGrath",
+      "chapter": "X",
+      "passage": "here, at the end of the second day, near the mouth of the Takotna, was the new post of the Commercial Company in the charge of an old acquaintance who welcomed us warmly and entertained us most hospitably."
+    },
+    {
+      "id": "upper-takotna",
+      "name": "Upper Takotna",
+      "date": "1911, March",
+      "lat": 62.9883,
+      "lon": -156.0641,
+      "placed": "Takotna, the \"Upper Takotna\" post",
+      "chapter": "X",
+      "passage": "Sixteen miles farther on was another settlement, the \"Upper Takotna\" Post, with a rival company established and some larger population."
+    },
+    {
+      "id": "iditarod-city",
+      "name": "Iditarod City",
+      "date": "1911, March 13",
+      "lat": 62.5448,
+      "lon": -158.0951,
+      "placed": "Iditarod, the old mining town on Otter Creek, now abandoned",
+      "chapter": "X",
+      "passage": "In its bleak situation and its exposure to the full force of the wind, Iditarod City reminds one of Nome or Candle on the Seward Peninsula."
+    },
+    {
+      "id": "dikeman",
+      "name": "Dikeman",
+      "date": "1911, March 20",
+      "lat": 62.9523,
+      "lon": -157.9903,
+      "placed": "Dikeman, on the Iditarod River, now abandoned",
+      "chapter": "X",
+      "passage": "The first stage of thirty miles led to Dikeman, a town at the headwaters of ordinary steamboat navigation of the Iditarod River"
+    },
+    {
+      "id": "dishkaket",
+      "name": "Dishkaket",
+      "date": "1911, March",
+      "placed": "Not placed: a village on the Innoko, since abandoned; its exact site isn't certain",
+      "chapter": "X",
+      "passage": "Dishkaket was merely a native village on the Innoko River two or three years before; but since three new trails from the Yukon come together here--from Kaltag Nulato, and Lewis's Landing--and in the other directions two trails branch off here"
+    },
+    {
+      "id": "tanana-return",
+      "name": "Back at Tanana",
+      "date": "1911, April 1",
+      "lat": 65.1719,
+      "lon": -152.0788,
+      "placed": "Tanana",
+      "chapter": "X",
+      "passage": "In just eleven hours we ran the forty-four miles, making, with three additional miles out to the mission, forty-seven altogether, by far the longest journey of the winter. We reached Tanana on the 1st of April, just six weeks since we left."
+    }
+  ],
+  "segments": [
+    {
+      "to": "minchumina",
+      "tier": "approximate",
+      "why": "Up the Tanana to the Cosna, then due south across country with a Minchumina guide; no trail is mapped."
+    },
+    {
+      "to": "telida",
+      "tier": "approximate",
+      "why": "Across the end of the lake and a chain of smaller lakes on a snowshoe trail toward the Telida Mountains."
+    },
+    {
+      "to": "nikolai",
+      "tier": "approximate",
+      "why": "Down the upper Kuskokwim country; he names no places between."
+    },
+    {
+      "to": "takotna-mouth",
+      "tier": "reconstructed",
+      "why": "Along the Bureau of Land Management's line of the Iditarod National Historic Trail, the government trail he joined near the forks.",
+      "via": [
+        [
+          62.9703,
+          -154.9135
+        ],
+        [
+          63.0008,
+          -155.0774
+        ],
+        [
+          63.0182,
+          -155.2311
+        ],
+        [
+          63.0457,
+          -155.5228
+        ]
+      ]
+    },
+    {
+      "to": "upper-takotna",
+      "tier": "reconstructed",
+      "why": "Along the Iditarod National Historic Trail up the Takotna.",
+      "via": [
+        [
+          63.0714,
+          -155.7967
+        ],
+        [
+          63.0179,
+          -155.9298
+        ]
+      ]
+    },
+    {
+      "to": "iditarod-city",
+      "tier": "reconstructed",
+      "why": "Along the Iditarod National Historic Trail over the divides to Otter Creek and Flat.",
+      "via": [
+        [
+          62.9162,
+          -156.2208
+        ],
+        [
+          62.8431,
+          -156.34
+        ],
+        [
+          62.7856,
+          -156.596
+        ],
+        [
+          62.7477,
+          -156.7327
+        ],
+        [
+          62.6878,
+          -156.9023
+        ],
+        [
+          62.6342,
+          -157.0779
+        ],
+        [
+          62.5767,
+          -157.2352
+        ],
+        [
+          62.5202,
+          -157.3766
+        ],
+        [
+          62.4397,
+          -157.608
+        ],
+        [
+          62.3998,
+          -157.742
+        ],
+        [
+          62.4458,
+          -157.8613
+        ],
+        [
+          62.4532,
+          -158.0184
+        ]
+      ]
+    },
+    {
+      "to": "dikeman",
+      "tier": "approximate",
+      "why": "Thirty miles down to the river landing; the winter trail isn't mapped."
+    },
+    {
+      "to": "tanana-return",
+      "tier": "approximate",
+      "why": "By Dishkaket and the Lewis Cut-Off to the Yukon, then up the river ice to Tanana; drawn straight, as neither trail is mapped."
+    }
+  ],
+  "sections": [
+    {
+      "name": "Under the Alaska Range",
+      "from": "tanana",
+      "to": "nikolai"
+    },
+    {
+      "name": "The government trail",
+      "from": "nikolai",
+      "to": "iditarod-city"
+    },
+    {
+      "name": "Out to the Yukon",
+      "from": "iditarod-city",
+      "to": "tanana-return"
+    }
+  ],
+  "walk_today": {
+    "name": "McGrath to Takotna",
+    "note": "From McGrath, near the old post at the mouth of the Takotna, the Iditarod Trail follows the road up the Takotna to Takotna village, the Upper Takotna post: the sixteen miles Stuck covered in a day.",
+    "differs": "Both places are reached by air. The way is now a gravel road in summer; in winter it is the Iditarod race trail.",
+    "points": [
+      {
+        "name": "McGrath",
+        "lat": 62.9564,
+        "lon": -155.5958,
+        "stop": "takotna-mouth"
+      },
+      {
+        "name": "Takotna",
+        "lat": 62.9883,
+        "lon": -156.0641,
+        "stop": "upper-takotna"
+      }
+    ]
+  },
+  "pro": true
+}

@@ -488,5 +488,55 @@
     "url": "https://www.gutenberg.org/ebooks/18525",
     "text_url": "https://www.gutenberg.org/cache/epub/18525/pg18525.txt",
     "ocr": false
+  },
+  "bryant-what-i-saw": {
+    "book": "What I Saw in California",
+    "author": "Edwin Bryant",
+    "published": 1848,
+    "edition": "Fourth edition, D. Appleton & Company, New York, 1849 (subtitled \"Being the Journal of a Tour, by the Emigrant Route and South Pass of the Rocky Mountains...\"); the Internet Archive's scan of the University of Pittsburgh copy",
+    "public_domain": "Published in the US in 1848, before 1931.",
+    "url": "https://archive.org/details/whatisawincalifoin00brya",
+    "text_url": "https://archive.org/download/whatisawincalifoin00brya/whatisawincalifoin00brya_djvu.txt",
+    "ocr": true
+  },
+  "stuck-dog-sled": {
+    "book": "Ten Thousand Miles with a Dog Sled",
+    "author": "Hudson Stuck",
+    "published": 1914,
+    "edition": "Charles Scribner's Sons, New York, 1914 (Gutenberg's text is the 1916 second edition)",
+    "public_domain": "Published in the US in 1914, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/22965",
+    "text_url": "https://www.gutenberg.org/cache/epub/22965/pg22965.txt",
+    "ocr": false
+  },
+  "filson-boone": {
+    "book": "The Adventures of Col. Daniel Boon",
+    "author": "John Filson",
+    "published": 1784,
+    "edition": "From The Discovery, Settlement and Present State of Kentucke, James Adams, Wilmington, Delaware, 1784 (Gutenberg's text)",
+    "public_domain": "Published in the US in 1784, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/909",
+    "text_url": "https://www.gutenberg.org/cache/epub/909/pg909.txt",
+    "ocr": false
+  },
+  "pike-expeditions-2": {
+    "book": "The Expeditions of Zebulon Montgomery Pike, volume 2",
+    "author": "Zebulon Montgomery Pike",
+    "published": 1895,
+    "edition": "Edited by Elliott Coues, Francis P. Harper, New York, 1895, reprinting Pike's journals of 1810 (Gutenberg's text)",
+    "public_domain": "Published in the US in 1895, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/43775",
+    "text_url": "https://www.gutenberg.org/cache/epub/43775/pg43775.txt",
+    "ocr": false
+  },
+  "fremont-exploring": {
+    "book": "The Exploring Expedition to the Rocky Mountains, Oregon and California",
+    "author": "John Charles Frémont",
+    "published": 1845,
+    "edition": "An 1852 popular edition (\"Fifteenth thousand\") of the report printed by Congress in 1845 (Gutenberg's text)",
+    "public_domain": "Published in the US in 1845, before 1931.",
+    "url": "https://www.gutenberg.org/ebooks/9294",
+    "text_url": "https://www.gutenberg.org/cache/epub/9294/pg9294.txt",
+    "ocr": false
   }
 }

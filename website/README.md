@@ -1,6 +1,6 @@
 # ridgelinegps.com
 
-The Ridgeline GPS product site (Session W1): Ridgeline GPS: Outdoors, Pro, the apps coming soon (Offroad, MTB, iPhone), and the privacy policy. Since Session W4 it also has **your account on the web** at `/account`. Static files in `public/`, served by a small Cloudflare Worker that also redirects `www.` to the apex.
+The Ridgeline GPS product site (Session W1): Ridgeline GPS: Outdoors, Pro, the apps coming soon (Offroad, MTB, Guardian, iPhone), and the privacy policy. Since Session W4 it also has **your account on the web** at `/account`. Static files in `public/`, served by a small Cloudflare Worker that also redirects `www.` to the apex.
 
 - `public/index.html`, `public/site.css`: the home page. Colours and lettering come from the app icons in `Icon/`.
 - `public/privacy.html`: **built, don't edit.** Made from `docs/privacy-policy.md` by `npm run build`; edit the Markdown and rebuild.

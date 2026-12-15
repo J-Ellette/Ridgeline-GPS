@@ -126,7 +126,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Feature | Session | Status | Decision | Why |
 | --- | --- | --- | --- | --- |
 | Historical Hikes and Treks: the 9 v1 journeys | 23C | ✅ | Free | Showpiece; brings people in |
-| Historical Hikes: the full collection (Version 2, H01–H15) | H01–H15 | 🔶 H01–H13 built, H14 part 1 (66 journeys) | **Pro** | Pro journeys show their summary on Free; older apps get only the free ones |
+| Historical Hikes: the full collection (Version 2, H01–H15) | H01–H15 | 🔶 H01–H13 built, H14 parts 1–2 (72 journeys) | **Pro** | Pro journeys show their summary on Free; older apps get only the free ones |
 | Pilgrimages | 30 | ⏳ | **Pro** | Plain routes stay free; the pilgrimage layer is Pro |
 
 ## Planned Pro ideas (owner's list, Dec 12)

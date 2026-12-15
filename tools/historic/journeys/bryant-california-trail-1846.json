@@ -1,0 +1,1168 @@
+{
+  "id": "bryant-california-trail-1846",
+  "title": "Bryant to California, 1846",
+  "source": "bryant-what-i-saw",
+  "travelled": "May to September 1846",
+  "year": 1846,
+  "method": "by ox wagon, then pack mule",
+  "categories": [
+    "ROUTES",
+    "OVERLAND",
+    "CALIFORNIA"
+  ],
+  "summary": "Edwin Bryant, a Louisville newspaper editor, left Independence in May 1846 with the wagon companies bound for California. At Fort Laramie he traded his wagon for pack mules, and at Fort Bridger his party of nine took Lansford Hastings's untried cutoff south of the Great Salt Lake, crossing the salt desert in a single day and night. They reached Sutter's Fort on the first of September.",
+  "context": "Bryant travelled the first weeks in the same company as the Reed and Donner families. At Fort Bridger he wrote warning them off the Hastings Cutoff, but the letters were never delivered; the Donner Party followed the cutoff with wagons, lost weeks cutting a road through the Wasatch, and was trapped by snow at Truckee Lake that winter. The trail crossed the lands of the Kansa, Pawnee, Lakota, Cheyenne and Arapaho, the Shoshone, the Goshute, and the Paiute and Washoe. His book, published in 1848, became a guide for the gold rush.",
+  "stops": [
+    {
+      "id": "independence",
+      "name": "Independence, Missouri",
+      "date": "1846, May 1",
+      "lat": 39.0911,
+      "lon": -94.4155,
+      "placed": "The courthouse square of Independence, the starting point; they left on May 5",
+      "chapter": "I",
+      "passage": "With my travelling companions for a journey over the Rocky Mountains to California, (Mr. R. T. Jacob and Mr. R. Ewing,) I left Louisville, Ky., on the 18th of April, 1846; and arrived at Independence, Mo., the starting-point, on the 1st of May."
+    },
+    {
+      "id": "alcove-spring",
+      "name": "Alcove Spring",
+      "date": "1846, May 27",
+      "lat": 39.7499,
+      "lon": -96.679,
+      "placed": "Alcove Spring, above the Big Blue crossing near Marysville, Kansas; the spring the party named",
+      "chapter": "V",
+      "passage": "We named this the \"Alcove Spring;\" and future travellers will find the name graven on the rocks, and on the trunks of the trees surrounding it."
+    },
+    {
+      "id": "laramie",
+      "name": "Fort Laramie",
+      "date": "1846, June 23",
+      "lat": 42.2033,
+      "lon": -104.5578,
+      "placed": "Fort Laramie, on the Laramie River above its mouth",
+      "chapter": "VII",
+      "passage": "We arrived at Fort Laramie in the midst of a violent storm of rain, thunder, and lightning, just before sunset. About three thousand Sioux Indians were encamped in the plain surrounding the fort."
+    },
+    {
+      "id": "independence-rock",
+      "name": "Independence Rock",
+      "date": "1846, July 8",
+      "lat": 42.4941,
+      "lon": -107.1326,
+      "placed": "Independence Rock, on the Sweetwater",
+      "chapter": "IX",
+      "passage": "We reached about noon a well-known landmark of the mountains, called \"Independence Rock;\" from the circumstance of the celebration of the fourth of July here by one of the first emigrant companies to Oregon."
+    },
+    {
+      "id": "south-pass",
+      "name": "South Pass",
+      "date": "1846, July 12",
+      "lat": 42.355,
+      "lon": -108.916,
+      "placed": "South Pass, where the trail crosses the divide",
+      "chapter": "IX",
+      "passage": "The ascent to the Pass is so gradual, that but for our geographical knowledge and the imposing landmarks on our right, (the snow-capped peaks of the Wind River Mountains raising their cold, spiral, and barren summits to a great elevation,) we should not have been conscious that we had ascended to, and were standing upon the summit of the Rocky Mountains"
+    },
+    {
+      "id": "fort-bridger",
+      "name": "Fort Bridger",
+      "date": "1846, July 18",
+      "lat": 41.3181,
+      "lon": -110.3913,
+      "placed": "Fort Bridger, on Black's Fork",
+      "chapter": "X",
+      "passage": "Although such was my own determination, I wrote several letters to my friends among the emigrant parties in the rear, advising them not to take this route, but to keep on the old trail, via Fort Hall."
+    },
+    {
+      "id": "weber-canyon",
+      "name": "Out of Weber Canyon",
+      "date": "1846, July 26",
+      "lat": 41.137,
+      "lon": -111.92,
+      "placed": "The mouth of Weber Canyon, where the river leaves the Wasatch",
+      "chapter": "XI",
+      "passage": "To be thus safely enlarged from this natural prison-house, locked at every point, was an agreeable, if not an important event in the history of our journey."
+    },
+    {
+      "id": "salt-plain",
+      "name": "Across the Salt Plain",
+      "date": "1846, August 3",
+      "lat": 41.0209,
+      "lon": -113.9687,
+      "placed": "Donner Spring, at the foot of Pilot Peak, where they reached water after the crossing",
+      "chapter": "XIII",
+      "passage": "The Salt Plain has never at this place, so far as I could understand, been crossed but twice previously by civilized men, and in these instances two days were occupied in performing the journey."
+    },
+    {
+      "id": "marys-river",
+      "name": "Mary's River",
+      "date": "1846, August 9",
+      "lat": 40.73,
+      "lon": -115.93,
+      "placed": "Approximate: where the Hastings route came down to the Humboldt, west of today's Elko; he doesn't say exactly where",
+      "chapter": "XV",
+      "passage": "after travelling about two miles farther we struck and crossed Mary's river, which at this point, and at this season, is a very small stream."
+    },
+    {
+      "id": "truckee-river",
+      "name": "Truckee River",
+      "date": "1846, August 20",
+      "lat": 39.6324,
+      "lon": -119.2909,
+      "placed": "The Truckee at today's Wadsworth, where the trail reached it from the desert",
+      "chapter": "XVII",
+      "passage": "At half-past 12 o'clock, we saw at the distance of about two miles, the course of Truckee river, indicated by a line of willows, grass, and other green herbage, and a number of tall trees, -- the last a sight that has not saluted us for five hundred miles."
+    },
+    {
+      "id": "truckee-lake",
+      "name": "Truckee Lake",
+      "date": "1846, August 26",
+      "lat": 39.3228,
+      "lon": -120.2692,
+      "placed": "Truckee Lake, now Donner Lake",
+      "chapter": "XVII",
+      "passage": "It is quite impossible to convey by language an adequate conception of the symmetrical beauty and stateliness of the forest-trees surrounding the lake, and covering the sides of the adjacent mountains."
+    },
+    {
+      "id": "johnsons",
+      "name": "Johnson's Ranch",
+      "date": "1846, August 30",
+      "lat": 39.018,
+      "lon": -121.4,
+      "placed": "Johnson's ranch on the Bear River, near today's Wheatland, the first settlement; the valley came into view from a hill on the way down",
+      "chapter": "XVIII",
+      "passage": "the spacious valley of the Sacramento suddenly burst upon my view, at an apparent distance of fifteen miles. A broad line of timber running through the centre of the valley indicated the course of the main river"
+    },
+    {
+      "id": "sutters",
+      "name": "Sutter's Fort",
+      "date": "1846, September 1",
+      "lat": 38.5725,
+      "lon": -121.4711,
+      "placed": "Sutter's Fort, Sacramento; John Sinclair's house was two miles east",
+      "chapter": "XIX",
+      "passage": "We took a south course down the valley, and at 4 o'clock, p. m., reached the residence of John Sinclair, Esq., on the Rio de los Americanos, about two miles east of Sutter's Fort."
+    }
+  ],
+  "segments": [
+    {
+      "to": "alcove-spring",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the California National Historic Trail, which shares the Oregon Trail's road out of Independence.",
+      "via": [
+        [
+          39.0052,
+          -94.4811
+        ],
+        [
+          38.8446,
+          -94.7091
+        ],
+        [
+          38.8128,
+          -94.8401
+        ],
+        [
+          38.8008,
+          -94.973
+        ],
+        [
+          38.8886,
+          -95.0274
+        ],
+        [
+          38.9166,
+          -95.1439
+        ],
+        [
+          38.9631,
+          -95.2403
+        ],
+        [
+          38.9696,
+          -95.3573
+        ],
+        [
+          39.0133,
+          -95.4836
+        ],
+        [
+          39.0481,
+          -95.631
+        ],
+        [
+          39.093,
+          -95.7298
+        ],
+        [
+          39.1017,
+          -95.861
+        ],
+        [
+          39.2202,
+          -96.1115
+        ],
+        [
+          39.2569,
+          -96.2236
+        ],
+        [
+          39.3438,
+          -96.3492
+        ],
+        [
+          39.4286,
+          -96.4164
+        ],
+        [
+          39.5222,
+          -96.4383
+        ],
+        [
+          39.6333,
+          -96.4714
+        ],
+        [
+          39.7207,
+          -96.5981
+        ]
+      ]
+    },
+    {
+      "to": "laramie",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the California National Historic Trail.",
+      "via": [
+        [
+          39.8408,
+          -96.7695
+        ],
+        [
+          39.9253,
+          -96.8691
+        ],
+        [
+          40.0149,
+          -96.925
+        ],
+        [
+          40.177,
+          -97.1698
+        ],
+        [
+          40.2322,
+          -97.2769
+        ],
+        [
+          40.2212,
+          -97.4108
+        ],
+        [
+          40.2064,
+          -97.5524
+        ],
+        [
+          40.2146,
+          -97.692
+        ],
+        [
+          40.2249,
+          -97.8381
+        ],
+        [
+          40.2639,
+          -97.9412
+        ],
+        [
+          40.3381,
+          -98.0369
+        ],
+        [
+          40.4062,
+          -98.2354
+        ],
+        [
+          40.4443,
+          -98.3411
+        ],
+        [
+          40.4963,
+          -98.4415
+        ],
+        [
+          40.5761,
+          -98.5654
+        ],
+        [
+          40.6541,
+          -98.714
+        ],
+        [
+          40.6623,
+          -98.8408
+        ],
+        [
+          40.6479,
+          -99.0124
+        ],
+        [
+          40.6547,
+          -99.1606
+        ],
+        [
+          40.6637,
+          -99.3026
+        ],
+        [
+          40.6592,
+          -99.4576
+        ],
+        [
+          40.6754,
+          -99.6027
+        ],
+        [
+          40.7197,
+          -99.7793
+        ],
+        [
+          40.7797,
+          -99.8837
+        ],
+        [
+          40.8304,
+          -100.0
+        ],
+        [
+          40.885,
+          -100.1475
+        ],
+        [
+          40.9477,
+          -100.2972
+        ],
+        [
+          40.9912,
+          -100.4238
+        ],
+        [
+          41.0466,
+          -100.5735
+        ],
+        [
+          41.0868,
+          -100.7505
+        ],
+        [
+          41.1062,
+          -100.8706
+        ],
+        [
+          41.1349,
+          -101.0158
+        ],
+        [
+          41.1516,
+          -101.2008
+        ],
+        [
+          41.1612,
+          -101.4013
+        ],
+        [
+          41.1585,
+          -101.5044
+        ],
+        [
+          41.1817,
+          -101.6379
+        ],
+        [
+          41.2257,
+          -101.7429
+        ],
+        [
+          41.2533,
+          -101.874
+        ],
+        [
+          41.2844,
+          -101.999
+        ],
+        [
+          41.2827,
+          -102.1144
+        ],
+        [
+          41.3296,
+          -102.2028
+        ],
+        [
+          41.3621,
+          -102.3174
+        ],
+        [
+          41.4261,
+          -102.4666
+        ],
+        [
+          41.4787,
+          -102.6035
+        ],
+        [
+          41.5387,
+          -102.7763
+        ],
+        [
+          41.5912,
+          -102.9146
+        ],
+        [
+          41.636,
+          -103.046
+        ],
+        [
+          41.6916,
+          -103.2234
+        ],
+        [
+          41.7476,
+          -103.4072
+        ],
+        [
+          41.795,
+          -103.5443
+        ],
+        [
+          41.8298,
+          -103.7119
+        ],
+        [
+          41.9075,
+          -103.7872
+        ],
+        [
+          41.932,
+          -103.9517
+        ],
+        [
+          41.9857,
+          -104.0891
+        ],
+        [
+          42.0488,
+          -104.2222
+        ],
+        [
+          42.0955,
+          -104.341
+        ],
+        [
+          42.176,
+          -104.4758
+        ]
+      ]
+    },
+    {
+      "to": "independence-rock",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the California National Historic Trail.",
+      "via": [
+        [
+          42.2398,
+          -104.6692
+        ],
+        [
+          42.2802,
+          -104.8006
+        ],
+        [
+          42.3455,
+          -104.9376
+        ],
+        [
+          42.4388,
+          -104.9868
+        ],
+        [
+          42.4851,
+          -105.0882
+        ],
+        [
+          42.5128,
+          -105.2035
+        ],
+        [
+          42.595,
+          -105.3543
+        ],
+        [
+          42.66,
+          -105.425
+        ],
+        [
+          42.7433,
+          -105.5819
+        ],
+        [
+          42.7813,
+          -105.702
+        ],
+        [
+          42.862,
+          -105.8513
+        ],
+        [
+          42.8469,
+          -105.9871
+        ],
+        [
+          42.8516,
+          -106.1682
+        ],
+        [
+          42.8559,
+          -106.2844
+        ],
+        [
+          42.8137,
+          -106.4537
+        ],
+        [
+          42.7747,
+          -106.582
+        ],
+        [
+          42.7016,
+          -106.7091
+        ],
+        [
+          42.6499,
+          -106.8336
+        ],
+        [
+          42.6018,
+          -106.9753
+        ]
+      ]
+    },
+    {
+      "to": "south-pass",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the California National Historic Trail.",
+      "via": [
+        [
+          42.4386,
+          -107.2747
+        ],
+        [
+          42.4803,
+          -107.4025
+        ],
+        [
+          42.458,
+          -107.5408
+        ],
+        [
+          42.511,
+          -107.7233
+        ],
+        [
+          42.5242,
+          -107.8494
+        ],
+        [
+          42.5115,
+          -108.1424
+        ],
+        [
+          42.4559,
+          -108.2675
+        ],
+        [
+          42.4035,
+          -108.3663
+        ],
+        [
+          42.3744,
+          -108.5107
+        ],
+        [
+          42.369,
+          -108.6513
+        ],
+        [
+          42.3445,
+          -108.7816
+        ]
+      ]
+    },
+    {
+      "to": "fort-bridger",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of the California National Historic Trail.",
+      "via": [
+        [
+          42.2881,
+          -109.0493
+        ],
+        [
+          42.2713,
+          -109.1708
+        ],
+        [
+          42.2259,
+          -109.2838
+        ],
+        [
+          42.1534,
+          -109.405
+        ],
+        [
+          42.0777,
+          -109.5178
+        ],
+        [
+          41.997,
+          -109.6229
+        ],
+        [
+          41.9383,
+          -109.7575
+        ],
+        [
+          41.8482,
+          -109.8012
+        ],
+        [
+          41.7361,
+          -109.9161
+        ],
+        [
+          41.6194,
+          -109.9828
+        ],
+        [
+          41.5585,
+          -110.0577
+        ],
+        [
+          41.4669,
+          -110.1687
+        ],
+        [
+          41.3652,
+          -110.2583
+        ]
+      ]
+    },
+    {
+      "to": "weber-canyon",
+      "tier": "reconstructed",
+      "why": "Along the Park Service's line of the Hastings Cutoff, the new route Hastings and Hudspeth guided them on, down Weber Canyon.",
+      "via": [
+        [
+          41.2639,
+          -110.516
+        ],
+        [
+          41.2036,
+          -110.661
+        ],
+        [
+          41.1873,
+          -110.7905
+        ],
+        [
+          41.1658,
+          -110.9383
+        ],
+        [
+          41.1613,
+          -111.059
+        ],
+        [
+          41.1251,
+          -111.1658
+        ],
+        [
+          41.0207,
+          -111.3634
+        ],
+        [
+          41.0079,
+          -111.4786
+        ],
+        [
+          40.9502,
+          -111.5495
+        ],
+        [
+          40.8561,
+          -111.5884
+        ],
+        [
+          40.8306,
+          -111.6491
+        ],
+        [
+          40.7788,
+          -111.7283
+        ],
+        [
+          40.7629,
+          -111.8514
+        ],
+        [
+          40.8129,
+          -111.9185
+        ],
+        [
+          40.9014,
+          -111.8852
+        ],
+        [
+          40.9905,
+          -111.891
+        ],
+        [
+          41.0664,
+          -111.976
+        ]
+      ]
+    },
+    {
+      "to": "salt-plain",
+      "tier": "reconstructed",
+      "why": "Along the Park Service's line of the Hastings Cutoff around the south end of the Great Salt Lake and across the salt desert.",
+      "via": [
+        [
+          41.123,
+          -112.0217
+        ],
+        [
+          40.9905,
+          -111.891
+        ],
+        [
+          40.9014,
+          -111.8852
+        ],
+        [
+          40.8129,
+          -111.9185
+        ],
+        [
+          40.7629,
+          -111.8514
+        ],
+        [
+          40.7075,
+          -111.882
+        ],
+        [
+          40.7091,
+          -112.0737
+        ],
+        [
+          40.7219,
+          -112.222
+        ],
+        [
+          40.6442,
+          -112.2875
+        ],
+        [
+          40.5779,
+          -112.3872
+        ],
+        [
+          40.6938,
+          -112.5679
+        ],
+        [
+          40.6274,
+          -112.6977
+        ],
+        [
+          40.541,
+          -112.746
+        ],
+        [
+          40.6562,
+          -112.8855
+        ],
+        [
+          40.7317,
+          -112.9543
+        ],
+        [
+          40.7837,
+          -113.1682
+        ],
+        [
+          40.8064,
+          -113.3202
+        ],
+        [
+          40.8727,
+          -113.499
+        ],
+        [
+          40.9653,
+          -113.6563
+        ],
+        [
+          41.0061,
+          -113.77
+        ]
+      ]
+    },
+    {
+      "to": "marys-river",
+      "tier": "reconstructed",
+      "why": "Along the Park Service's line of the Hastings Cutoff, by the Ruby Valley and the South Fork to the Humboldt.",
+      "via": [
+        [
+          40.935,
+          -114.0416
+        ],
+        [
+          40.9032,
+          -114.2903
+        ],
+        [
+          40.9563,
+          -114.4865
+        ],
+        [
+          40.7301,
+          -114.5245
+        ],
+        [
+          40.7197,
+          -114.6464
+        ],
+        [
+          40.7395,
+          -114.8238
+        ],
+        [
+          40.7508,
+          -114.9839
+        ],
+        [
+          40.679,
+          -115.0677
+        ],
+        [
+          40.5847,
+          -115.2798
+        ],
+        [
+          40.462,
+          -115.3607
+        ],
+        [
+          40.3664,
+          -115.4405
+        ],
+        [
+          40.2316,
+          -115.4848
+        ],
+        [
+          40.126,
+          -115.5293
+        ],
+        [
+          40.0322,
+          -115.5378
+        ],
+        [
+          40.0134,
+          -115.6654
+        ],
+        [
+          40.1145,
+          -115.7648
+        ],
+        [
+          40.2113,
+          -115.7488
+        ],
+        [
+          40.3281,
+          -115.7359
+        ],
+        [
+          40.415,
+          -115.7017
+        ],
+        [
+          40.5096,
+          -115.7315
+        ],
+        [
+          40.6086,
+          -115.7284
+        ],
+        [
+          40.6852,
+          -115.842
+        ]
+      ]
+    },
+    {
+      "to": "truckee-river",
+      "tier": "reconstructed",
+      "why": "Along the Park Service's line of the California Trail down the Humboldt and across the Forty Mile Desert.",
+      "via": [
+        [
+          40.7233,
+          -116.0176
+        ],
+        [
+          40.6624,
+          -116.2322
+        ],
+        [
+          40.606,
+          -116.3604
+        ],
+        [
+          40.6278,
+          -116.4621
+        ],
+        [
+          40.711,
+          -116.5473
+        ],
+        [
+          40.6754,
+          -116.8448
+        ],
+        [
+          40.8113,
+          -116.9999
+        ],
+        [
+          40.8969,
+          -117.1474
+        ],
+        [
+          40.9999,
+          -117.2538
+        ],
+        [
+          40.9739,
+          -117.375
+        ],
+        [
+          40.9578,
+          -117.4878
+        ],
+        [
+          41.0281,
+          -117.5986
+        ],
+        [
+          41.0,
+          -117.7151
+        ],
+        [
+          40.8871,
+          -117.9756
+        ],
+        [
+          40.7699,
+          -118.1085
+        ],
+        [
+          40.7015,
+          -118.1948
+        ],
+        [
+          40.5215,
+          -118.2886
+        ],
+        [
+          40.4291,
+          -118.2927
+        ],
+        [
+          40.3277,
+          -118.3158
+        ],
+        [
+          40.2313,
+          -118.4112
+        ],
+        [
+          40.1357,
+          -118.4091
+        ],
+        [
+          40.0362,
+          -118.484
+        ],
+        [
+          39.9712,
+          -118.5776
+        ],
+        [
+          39.9115,
+          -118.6938
+        ],
+        [
+          39.93,
+          -118.7462
+        ],
+        [
+          39.8671,
+          -118.8502
+        ],
+        [
+          39.8281,
+          -118.9823
+        ],
+        [
+          39.69,
+          -119.1106
+        ],
+        [
+          39.6272,
+          -119.1947
+        ]
+      ]
+    },
+    {
+      "to": "truckee-lake",
+      "tier": "reconstructed",
+      "why": "Along the Park Service's line of the Truckee route up the river.",
+      "via": [
+        [
+          39.591,
+          -119.4597
+        ],
+        [
+          39.5454,
+          -119.5884
+        ],
+        [
+          39.5186,
+          -119.6861
+        ],
+        [
+          39.5036,
+          -119.8993
+        ],
+        [
+          39.5243,
+          -119.9995
+        ],
+        [
+          39.4922,
+          -120.0797
+        ],
+        [
+          39.4336,
+          -120.1373
+        ],
+        [
+          39.3328,
+          -120.1643
+        ]
+      ]
+    },
+    {
+      "to": "johnsons",
+      "tier": "reconstructed",
+      "why": "Along the Park Service's line of the Truckee route over the pass and down the Bear River ridges.",
+      "via": [
+        [
+          39.314,
+          -120.4292
+        ],
+        [
+          39.3214,
+          -120.5673
+        ],
+        [
+          39.298,
+          -120.7005
+        ],
+        [
+          39.2559,
+          -120.8009
+        ],
+        [
+          39.1862,
+          -120.8848
+        ],
+        [
+          39.1521,
+          -120.9648
+        ],
+        [
+          39.0639,
+          -121.0837
+        ],
+        [
+          39.034,
+          -121.1963
+        ],
+        [
+          39.0652,
+          -121.297
+        ]
+      ]
+    },
+    {
+      "to": "sutters",
+      "tier": "approximate",
+      "why": "Down the Sacramento Valley from Johnson's, about forty miles; the trail line ends at the foothills and he gives only the direction."
+    }
+  ],
+  "sections": [
+    {
+      "name": "The Platte road",
+      "from": "independence",
+      "to": "laramie"
+    },
+    {
+      "name": "Over South Pass",
+      "from": "laramie",
+      "to": "fort-bridger"
+    },
+    {
+      "name": "The Hastings Cutoff",
+      "from": "fort-bridger",
+      "to": "marys-river"
+    },
+    {
+      "name": "The Humboldt and the Sierra",
+      "from": "marys-river",
+      "to": "sutters"
+    }
+  ],
+  "walk_today": {
+    "name": "Around Independence Rock",
+    "note": "From the parking area off WY 220, a path leads to Independence Rock and around its base, where the names Bryant saw painted and carved by the emigrants can still be read.",
+    "differs": "The rock is a Wyoming state historic site; climbing it is allowed but don't add names. The trail he followed along the Sweetwater is now ranch land.",
+    "points": [
+      {
+        "name": "Parking area",
+        "lat": 42.4935,
+        "lon": -107.1376
+      },
+      {
+        "name": "Independence Rock",
+        "lat": 42.4941,
+        "lon": -107.1326,
+        "stop": "independence-rock"
+      }
+    ]
+  },
+  "pro": true
+}

@@ -120,6 +120,7 @@ h1 span { display: block; }
 .app .status { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #160a04; background: var(--amber); }
 .app .status-now { background: var(--grad); }
 .app-now { border-color: rgba(255, 90, 31, .55); }
+.app-ios { grid-column: 1 / -1; }
 .ios-mark { display: grid; place-items: center; background: #000; border: 1px solid #3a3f46; }
 .ios-mark svg { width: 54px; height: 54px; fill: none; stroke: var(--orange); stroke-width: 1.6; stroke-linecap: round; }
 

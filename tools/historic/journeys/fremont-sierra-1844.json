@@ -1,0 +1,151 @@
+{
+  "id": "fremont-sierra-1844",
+  "title": "Frémont over the Sierra in winter, 1844",
+  "source": "fremont-exploring",
+  "travelled": "January to March 1844",
+  "year": 1844,
+  "method": "on horseback and on foot, with Kit Carson",
+  "categories": [
+    "ROUTES",
+    "CALIFORNIA",
+    "EXPLORATION"
+  ],
+  "summary": "In January 1844, on his way home from Oregon, John C. Frémont turned his exploring party south into the Great Basin, named Pyramid Lake, and then, short of food, decided to cross the snow-bound Sierra Nevada in midwinter. For a month the men beat a road through the drifts; from a peak above the pass Frémont and Charles Preuss became the first Americans known to see Lake Tahoe. Half-starved, they reached Sutter's Fort on March 6.",
+  "context": "The report, written with his wife Jessie Benton Frémont, made Frémont famous and was used as a guide by the emigrants who followed. Kit Carson and Thomas Fitzpatrick were with him; a young man from a village on the eastern slope guided them toward the pass, and Paiute people met them at Pyramid Lake. Many of the horses and mules died or were eaten on the way. Sutter's fort ran on the forced labor of Nisenan and Miwok people.",
+  "stops": [
+    {
+      "id": "green-water",
+      "name": "A sheet of green water",
+      "date": "1844, January 10",
+      "lat": 40.17,
+      "lon": -119.48,
+      "placed": "Approximate: the pass above the northeast shore of Pyramid Lake",
+      "chapter": "Second expedition, January 1844",
+      "passage": "Beyond, a defile between the mountains descended rapidly about two thousand feet; and, filling up all the lower space, was a sheet of green water, some twenty miles broad. It broke upon our eyes like the ocean."
+    },
+    {
+      "id": "pyramid",
+      "name": "Pyramid Lake",
+      "date": "1844, January 14",
+      "lat": 40.09,
+      "lon": -119.53,
+      "placed": "Approximate: the east shore, opposite the rock he named the lake for",
+      "chapter": "Second expedition, January 1844",
+      "passage": "This striking feature suggested a name for the lake, and I called it Pyramid Lake"
+    },
+    {
+      "id": "lake-tahoe",
+      "name": "A mountain lake at our feet",
+      "date": "1844, February 14",
+      "lat": 38.7121,
+      "lon": -119.9873,
+      "placed": "Red Lake Peak, above Carson Pass, from which he and Preuss saw Lake Tahoe",
+      "chapter": "Second expedition, February 1844",
+      "passage": "Accompanied by Mr. Preuss, I ascended to-day the highest peak to the right; from which we had a beautiful view of a mountain lake at our feet, about fifteen miles in length, and so entirely surrounded by mountains that we could not discover an outlet."
+    },
+    {
+      "id": "summit",
+      "name": "Over the summit",
+      "date": "1844, February 21",
+      "lat": 38.6943,
+      "lon": -119.9886,
+      "placed": "Approximate: Carson Pass, by which the party crossed the crest on February 20",
+      "chapter": "Second expedition, February 1844",
+      "passage": "We now considered ourselves victorious over the mountain; having only the descent before us, and the valley under our eyes, we felt strong hope that we should force our way down."
+    },
+    {
+      "id": "sutters",
+      "name": "Sutter's Fort",
+      "date": "1844, March 6",
+      "lat": 38.5726,
+      "lon": -121.4712,
+      "placed": "Sutter's Fort, Sacramento",
+      "chapter": "Second expedition, March 1844",
+      "passage": "He gave us a most frank and cordial reception--conducted us immediately to his residence--and under his hospitable roof we had a night of rest, enjoyment, and refreshment, which none but ourselves could appreciate."
+    }
+  ],
+  "segments": [
+    {
+      "to": "pyramid",
+      "tier": "approximate",
+      "why": "Down to the lake and along its eastern shore."
+    },
+    {
+      "to": "lake-tahoe",
+      "tier": "approximate",
+      "why": "South by the Truckee, the Carson and the Walker rivers looking for the Buenaventura, then west up into the mountains by Antelope Valley; drawn by its main points.",
+      "via": [
+        [
+          39.6324,
+          -119.2909
+        ],
+        [
+          39.29,
+          -119.27
+        ],
+        [
+          38.99,
+          -119.16
+        ],
+        [
+          38.66,
+          -119.55
+        ],
+        [
+          38.75,
+          -119.8
+        ]
+      ]
+    },
+    {
+      "to": "summit",
+      "tier": "approximate",
+      "why": "The camp worked its road up through the snow to the pass."
+    },
+    {
+      "to": "sutters",
+      "tier": "approximate",
+      "why": "Down the ridges and the South Fork of the American River to the valley; he gives no line exact enough to draw.",
+      "via": [
+        [
+          38.77,
+          -120.25
+        ],
+        [
+          38.74,
+          -120.8
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Into the Great Basin",
+      "from": "green-water",
+      "to": "pyramid"
+    },
+    {
+      "name": "Over the Sierra",
+      "from": "pyramid",
+      "to": "sutters"
+    }
+  ],
+  "walk_today": {
+    "name": "Carson Pass to Frog Lake",
+    "note": "From the Carson Pass information station, the Pacific Crest Trail climbs south a mile to Frog Lake, with Red Lake Peak, from which Frémont first saw Lake Tahoe, across the pass to the north.",
+    "differs": "The pass was named for Kit Carson later; Frémont's own crossing was close by but its exact line isn't known. Snow lies here into early summer; a parking fee applies.",
+    "points": [
+      {
+        "name": "Carson Pass information station",
+        "lat": 38.6947,
+        "lon": -119.9893
+      },
+      {
+        "name": "Frog Lake",
+        "lat": 38.6878,
+        "lon": -119.9859
+      }
+    ]
+  },
+  "pro": true
+}

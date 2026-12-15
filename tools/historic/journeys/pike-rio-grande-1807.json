@@ -1,0 +1,348 @@
+{
+  "id": "pike-rio-grande-1807",
+  "title": "Pike to the Rio Grande, 1806–1807",
+  "source": "pike-expeditions-2",
+  "travelled": "November 1806 to March 1807",
+  "year": 1807,
+  "method": "on foot and horseback, then under Spanish escort",
+  "categories": [
+    "ROUTES",
+    "ROCKIES",
+    "SOUTHWEST",
+    "EXPLORATION"
+  ],
+  "summary": "Lieutenant Zebulon Pike, sent to explore the Arkansas and Red rivers, sighted the mountain that now bears his name in November 1806 but couldn't reach its top. His men, without winter clothing, wandered the Colorado mountains through the winter, crossed the Sangre de Cristo in deep snow and built a stockade on the Conejos, in Spanish territory. Spanish dragoons took him to Santa Fe and down El Camino Real to Chihuahua.",
+  "context": "Pike claimed he thought the Rio Grande was the Red River; whether his entry into New Mexico was a mistake or spying for General Wilkinson is still argued. Several of his men were left behind with frozen feet and were brought in later. The route crossed the lands of the Kiowa, Comanche and Ute, and the Tewa and other Pueblos along the Rio Grande. The Spanish released him at the Louisiana border in July 1807.",
+  "stops": [
+    {
+      "id": "blue-cloud",
+      "name": "A small blue cloud",
+      "date": "1806, November 15",
+      "lat": 38.0665,
+      "lon": -103.2224,
+      "placed": "Approximate: on the Arkansas near today's Las Animas, Colorado",
+      "chapter": "Arkansaw Journey, ch. II",
+      "passage": "At two o'clock in the afternoon I thought I could distinguish a mountain to our right, which appeared like a small blue cloud"
+    },
+    {
+      "id": "grand-peak",
+      "name": "In sight of the Grand Peak",
+      "date": "1806, November 27",
+      "lat": 38.7542,
+      "lon": -104.948,
+      "placed": "Approximate: the summit he reached south of Pikes Peak, probably Mount Rosa; historians differ",
+      "chapter": "Arkansaw Journey, ch. II",
+      "passage": "The summit of the Grand Peak, which was entirely bare of vegetation and covered with snow, now appeared at the distance of 15 or 16 miles from us. It was as high again as what we had ascended, and it would have taken a whole day's march to arrive at its base, when I believe no human being could have ascended to its pinical."
+    },
+    {
+      "id": "medano-pass",
+      "name": "Over the Sangre de Cristo",
+      "date": "1807, January 27",
+      "lat": 37.8558,
+      "lon": -105.4321,
+      "placed": "Approximate: Medano Pass, the likeliest of his crossings",
+      "chapter": "Arkansaw Journey, ch. III",
+      "passage": "After a bad day's march through snows, in some places three feet deep, we struck on a brook which led west."
+    },
+    {
+      "id": "sand-hills",
+      "name": "The sand hills",
+      "date": "1807, January 28",
+      "lat": 37.7495,
+      "lon": -105.534,
+      "placed": "Approximate: the Great Sand Dunes; he doesn't say which dune he climbed",
+      "chapter": "Arkansaw Journey, ch. III",
+      "passage": "When we encamped, I ascended one of the largest hills of sand, and with my glass could discover a large river"
+    },
+    {
+      "id": "stockade",
+      "name": "The stockade on the Conejos",
+      "date": "1807, February",
+      "lat": 37.226,
+      "lon": -105.795,
+      "placed": "Approximate: the stockade's site on the Conejos near Sanford, Colorado, where a replica now stands",
+      "chapter": "Arkansaw Journey, ch. III",
+      "passage": "The great and lofty mountains, covered with eternal snows, seemed to surround the luxuriant vale, crowned with perennial flowers, like a terrestrial paradise shut out from the view of man."
+    },
+    {
+      "id": "santa-fe",
+      "name": "Santa Fe, under guard",
+      "date": "1807, March 3",
+      "lat": 35.687,
+      "lon": -105.9378,
+      "placed": "The Plaza and the Palace of the Governors, Santa Fe",
+      "chapter": "Mexican Tour, ch. I",
+      "passage": "Its appearance from a distance struck my mind with the same effect as a fleet of the flat-bottomed boats which are seen in the spring and fall seasons, descending the Ohio river."
+    },
+    {
+      "id": "albuquerque",
+      "name": "Albuquerque",
+      "date": "1807, March 7",
+      "lat": 35.0961,
+      "lon": -106.6697,
+      "placed": "The old town plaza of Albuquerque",
+      "chapter": "Mexican Tour, ch. I",
+      "passage": "Marched at nine o'clock through a country better cultivated and inhabited than any I had yet seen."
+    },
+    {
+      "id": "el-paso",
+      "name": "Paso del Norte",
+      "date": "1807, March 21",
+      "lat": 31.7393,
+      "lon": -106.4867,
+      "placed": "The mission at Paso del Norte, now Ciudad Juárez, Mexico",
+      "chapter": "Mexican Tour, ch. I",
+      "passage": "We put up at the house of Don Francisco Garcia, who was a merchant and a planter; he possessed in the vicinity of the town 20,000 sheep and 1,000 cows."
+    }
+  ],
+  "segments": [
+    {
+      "to": "grand-peak",
+      "tier": "approximate",
+      "why": "Up the Arkansas to the breastwork at today's Pueblo, then north to the mountain.",
+      "via": [
+        [
+          38.2544,
+          -104.6091
+        ]
+      ]
+    },
+    {
+      "to": "medano-pass",
+      "tier": "approximate",
+      "why": "A winter of wandering: back south to the Arkansas, up into South Park and down the river past the Royal Gorge, then over into the Wet Mountain Valley; drawn by its main points.",
+      "via": [
+        [
+          38.85,
+          -105.4
+        ],
+        [
+          38.44,
+          -105.24
+        ],
+        [
+          38.13,
+          -105.47
+        ]
+      ]
+    },
+    {
+      "to": "sand-hills",
+      "tier": "approximate",
+      "why": "Down Medano Creek to the foot of the dunes."
+    },
+    {
+      "to": "stockade",
+      "tier": "approximate",
+      "why": "South across the San Luis Valley to the Rio Grande and the Conejos."
+    },
+    {
+      "to": "santa-fe",
+      "tier": "reconstructed",
+      "why": "Under escort by Ojo Caliente and Santa Cruz, then along the Park Service's line of El Camino Real de Tierra Adentro to the capital.",
+      "via": [
+        [
+          36.3047,
+          -106.0536
+        ],
+        [
+          35.9906,
+          -106.0477
+        ],
+        [
+          35.893,
+          -106.0901
+        ],
+        [
+          35.7936,
+          -106.1236
+        ],
+        [
+          35.6683,
+          -106.0948
+        ],
+        [
+          35.6328,
+          -106.0646
+        ]
+      ]
+    },
+    {
+      "to": "albuquerque",
+      "tier": "reconstructed",
+      "why": "Along the National Park Service's line of El Camino Real de Tierra Adentro.",
+      "via": [
+        [
+          35.6328,
+          -106.0646
+        ],
+        [
+          35.5724,
+          -106.2014
+        ],
+        [
+          35.5194,
+          -106.3299
+        ],
+        [
+          35.4443,
+          -106.4365
+        ],
+        [
+          35.3287,
+          -106.5304
+        ],
+        [
+          35.2292,
+          -106.5846
+        ],
+        [
+          35.1498,
+          -106.6617
+        ]
+      ]
+    },
+    {
+      "to": "el-paso",
+      "tier": "reconstructed",
+      "why": "Along El Camino Real down the Rio Grande and across the Jornada del Muerto.",
+      "via": [
+        [
+          34.9867,
+          -106.6972
+        ],
+        [
+          34.8751,
+          -106.7224
+        ],
+        [
+          34.7466,
+          -106.7498
+        ],
+        [
+          34.6421,
+          -106.7665
+        ],
+        [
+          34.5219,
+          -106.8004
+        ],
+        [
+          34.3997,
+          -106.868
+        ],
+        [
+          34.3058,
+          -106.9055
+        ],
+        [
+          34.1863,
+          -106.9249
+        ],
+        [
+          34.0703,
+          -106.8995
+        ],
+        [
+          33.9547,
+          -106.8712
+        ],
+        [
+          33.8042,
+          -106.8898
+        ],
+        [
+          33.7094,
+          -106.9629
+        ],
+        [
+          33.6294,
+          -106.9998
+        ],
+        [
+          33.5226,
+          -107.0755
+        ],
+        [
+          33.3671,
+          -107.0136
+        ],
+        [
+          33.2562,
+          -107.0261
+        ],
+        [
+          33.0969,
+          -107.0194
+        ],
+        [
+          32.968,
+          -106.9965
+        ],
+        [
+          32.8076,
+          -107.0302
+        ],
+        [
+          32.6844,
+          -106.9784
+        ],
+        [
+          32.576,
+          -106.9215
+        ],
+        [
+          32.4547,
+          -106.8838
+        ],
+        [
+          32.3649,
+          -106.7987
+        ],
+        [
+          32.2342,
+          -106.7344
+        ],
+        [
+          32.058,
+          -106.629
+        ],
+        [
+          31.8848,
+          -106.597
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "The Arkansas and the mountains",
+      "from": "blue-cloud",
+      "to": "stockade"
+    },
+    {
+      "name": "El Camino Real",
+      "from": "stockade",
+      "to": "el-paso"
+    }
+  ],
+  "walk_today": {
+    "name": "High Dune",
+    "note": "From the Dunes Parking Area at Great Sand Dunes National Park, cross Medano Creek and climb the sand to High Dune, as Pike climbed one of the largest hills of sand on January 28, 1807, and looked across the San Luis Valley to the Rio Grande.",
+    "differs": "There's no trail on the dunes: pick your own way. The sand gets dangerously hot on summer afternoons; go early.",
+    "points": [
+      {
+        "name": "Dunes Parking Area",
+        "lat": 37.7395,
+        "lon": -105.5171
+      },
+      {
+        "name": "High Dune",
+        "lat": 37.7495,
+        "lon": -105.534,
+        "stop": "sand-hills"
+      }
+    ]
+  },
+  "pro": true
+}

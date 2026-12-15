@@ -1,0 +1,185 @@
+{
+  "id": "gregg-canadian-1839",
+  "title": "Gregg up the Canadian, 1839",
+  "source": "gregg-commerce-prairies-2",
+  "travelled": "April to July 1839",
+  "year": 1839,
+  "method": "with an ox-wagon caravan, then on horseback",
+  "categories": [
+    "ROUTES",
+    "PLAINS",
+    "SOUTHWEST"
+  ],
+  "summary": "In 1839 Josiah Gregg tried a new road to Santa Fé: from Van Buren, Arkansas, up the Canadian River instead of the usual trail from Missouri. With fourteen wagons and $25,000 of goods, escorted at first by U.S. dragoons, his caravan crossed country no wagon had crossed before, meeting Comanche bands on the way. He rode ahead and reached Santa Fé on June 25; the wagons arrived on the Fourth of July.",
+  "context": "The road ran through the Cherokee and Creek nations, newly moved there by force from the Southeast, and then across the lands of the Comanche and Kiowa. Gregg's company met and traded with the Comanche chief Tabba-quena, who drew them a map of the country. Gregg's route up the Canadian was followed by Captain Marcy's road of 1849, the southern road of the gold rush.",
+  "stops": [
+    {
+      "id": "van-buren",
+      "name": "Van Buren",
+      "date": "1839, April 21",
+      "lat": 35.4424,
+      "lon": -94.3431,
+      "placed": "Van Buren, Arkansas, on the Arkansas River, where the goods were landed",
+      "chapter": "XVII",
+      "passage": "we started on the evening of the 21st of April, but made very little progress for the first eight days."
+    },
+    {
+      "id": "arkansas-crossing",
+      "name": "Across the Arkansas",
+      "date": "1839, April 28",
+      "lat": 35.48,
+      "lon": -95.08,
+      "placed": "Approximate: the Arkansas a few miles above the Canadian's mouth, near today's Webbers Falls",
+      "chapter": "XVII",
+      "passage": "On the 28th of April we crossed the Arkansas river a few miles above the mouth of the Canadian fork."
+    },
+    {
+      "id": "north-fork",
+      "name": "North Fork of the Canadian",
+      "date": "1839, May 2",
+      "lat": 35.31,
+      "lon": -95.62,
+      "placed": "Approximate: the North Fork a mile above its old confluence, now under Lake Eufaula",
+      "chapter": "XVII",
+      "passage": "On the 2d of May we crossed the North Fork of the Canadian about a mile from its confluence with the main stream."
+    },
+    {
+      "id": "camp-holmes",
+      "name": "Camp Holmes",
+      "date": "1839, May 18",
+      "lat": 35.03,
+      "lon": -97.33,
+      "placed": "Approximate: Camp Holmes and Chouteau's fort, a mile north of the Canadian near today's Lexington, Oklahoma",
+      "chapter": "XVII",
+      "passage": "On the same evening we had the pleasure of encamping together at a place known as Camp Holmes, a wild romantic spot in latitude 35° 5′, and but a mile north of the Canadian river."
+    },
+    {
+      "id": "north-bend",
+      "name": "The Great North Bend",
+      "date": "1839, May 30",
+      "lat": 35.95,
+      "lon": -98.95,
+      "placed": "Approximate: around the big northward bend of the Canadian in western Oklahoma",
+      "chapter": "XVIII",
+      "passage": "On the 30th of May, however, we succeeded in 'doubling' the spur of the Great North Bend."
+    },
+    {
+      "id": "dragoons-turn",
+      "name": "The dragoons turn back",
+      "date": "1839, June 7",
+      "lat": 35.89,
+      "lon": -100.0,
+      "placed": "Approximate: near the 100th meridian, then the boundary with Mexico, on the Canadian",
+      "chapter": "XVIII",
+      "passage": "About noon, Lieut. Bowman and his command finally took leave of us, and at the same time we resumed our forward march."
+    },
+    {
+      "id": "june-20-camp",
+      "name": "Camp on the Canadian",
+      "date": "1839, June 20",
+      "lat": 35.4,
+      "lon": -103.4,
+      "placed": "Approximate: the north bank of the Canadian at his measured latitude, near today's Logan, New Mexico",
+      "chapter": "XIX",
+      "passage": "On the 20th of June we pitched our camp upon the north bank of the Canadian or Colorado, in latitude 35° 24′ according to a meridian altitude of Saturn."
+    },
+    {
+      "id": "santa-fe",
+      "name": "Santa Fé",
+      "date": "1839, June 25",
+      "lat": 35.687,
+      "lon": -105.9378,
+      "placed": "The Plaza, Santa Fe",
+      "chapter": "XIX",
+      "passage": "On the 25th of June I arrived safely at Santa Fé,--but again rode back to meet the wagons, which did not reach the capital till the 4th of July."
+    }
+  ],
+  "segments": [
+    {
+      "to": "arkansas-crossing",
+      "tier": "approximate",
+      "why": "West from Van Buren through the Cherokee Nation to the Arkansas crossing; he gives no route."
+    },
+    {
+      "to": "north-fork",
+      "tier": "approximate",
+      "why": "Southwest through the Creek Nation to the North Fork."
+    },
+    {
+      "to": "camp-holmes",
+      "tier": "approximate",
+      "why": "Up the north side of the Canadian to Camp Holmes; no line of the road is mapped."
+    },
+    {
+      "to": "north-bend",
+      "tier": "approximate",
+      "why": "\"Through an unexplored region\" up the divide north of the Canadian, drawn straight."
+    },
+    {
+      "to": "dragoons-turn",
+      "tier": "approximate",
+      "why": "West across the gypsum country toward the boundary; drawn straight."
+    },
+    {
+      "to": "june-20-camp",
+      "tier": "approximate",
+      "why": "Up the valley of the Canadian across what is now the Texas Panhandle; drawn along the river's general line.",
+      "via": [
+        [
+          35.72,
+          -101.4
+        ],
+        [
+          35.5,
+          -102.4
+        ]
+      ]
+    },
+    {
+      "to": "santa-fe",
+      "tier": "approximate",
+      "why": "He rode ahead with three Comancheros and gives no route; drawn by the Pecos country.",
+      "via": [
+        [
+          35.36,
+          -104.5
+        ],
+        [
+          35.51,
+          -105.33
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Through the Indian Territory",
+      "from": "van-buren",
+      "to": "camp-holmes"
+    },
+    {
+      "name": "Up the Canadian",
+      "from": "camp-holmes",
+      "to": "santa-fe"
+    }
+  ],
+  "walk_today": {
+    "name": "The Plaza to the hill above Santa Fe",
+    "note": "From the Plaza, where the caravans ended their journey and Gregg's wagons arrived on the Fourth of July, a short walk and a paved path climb to the overlook at the Cross of the Martyrs, with the whole town and the Sangre de Cristo Mountains in view.",
+    "differs": "The overlook was built long after Gregg's time; the Plaza and the Palace of the Governors were there when he arrived.",
+    "points": [
+      {
+        "name": "Santa Fe Plaza",
+        "lat": 35.687,
+        "lon": -105.9378,
+        "stop": "santa-fe"
+      },
+      {
+        "name": "Cross of the Martyrs overlook",
+        "lat": 35.6909,
+        "lon": -105.9337
+      }
+    ]
+  },
+  "pro": true
+}

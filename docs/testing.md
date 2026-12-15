@@ -657,6 +657,18 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] New Pro journey, Twain by Overland Stage, 1861: 16 stops from St. Joseph to Carson City dated by days out, with "HERE HE COMES!" and the Great American Desert listed without dots; three sections (Across the plains, Over the Rockies to Salt Lake, The Great Basin), the line dashed along the Pony Express trail.
 - [ ] Its walk today, Mormon Flat to Big Mountain Pass, saves as a route.
 
+### H14, part 2: Historic routes
+
+- [ ] Six new Pro journeys, each listed under Historic Routes and its other categories:
+  - Bryant to California, 1846: 13 stops from Independence to Sutter's Fort, dashed along the California Trail line, the Hastings Cutoff and the Truckee route; the last stretch to Sutter's is dotted (approximate).
+  - Stuck to the Iditarod, 1911: 11 stops, with Denali and Dishkaket listed without dots; the stretch from Nikolai to Iditarod City is dashed along the Iditarod Trail line, the rest dotted.
+  - Boone into Kentucke, 1769–1775: 10 stops, all dotted; "Taken prisoner" listed without a dot; two sections.
+  - Gregg up the Canadian, 1839: 8 stops from Van Buren to Santa Fé, all dotted.
+  - Pike to the Rio Grande, 1806–1807: 8 stops; dashed down El Camino Real from Santa Fe to Paso del Norte (the last stop is just across the border).
+  - Frémont over the Sierra in winter, 1844: 5 stops from Pyramid Lake to Sutter's Fort, all dotted.
+- [ ] Each one's walk today saves as a route: Around Independence Rock, McGrath to Takotna, Pilot Knob, the Plaza to the hill above Santa Fe, High Dune, and Carson Pass to Frog Lake.
+- [ ] On Free, each shows its summary and the Pro card; the book titles fit on two lines or fewer.
+
 ## Tab switching
 
 - [ ] Tapping between Plan, Record, Offline and Profile switches at once, with no fade.

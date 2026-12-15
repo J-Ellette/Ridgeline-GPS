@@ -1,0 +1,237 @@
+{
+  "id": "boone-wilderness-road",
+  "title": "Boone into Kentucke, 1769–1775",
+  "source": "filson-boone",
+  "travelled": "1769 to 1775",
+  "year": 1775,
+  "method": "on foot and horseback",
+  "categories": [
+    "ROUTES",
+    "APPALACHIAN"
+  ],
+  "summary": "Daniel Boone left the Yadkin in 1769 to hunt beyond the mountains and first saw the Kentucky country from a hill above the Red River. His attempt to settle there with his family in 1773 ended in Powell Valley, where his son James was killed. In March 1775 he led the axemen who marked the Wilderness Road through Cumberland Gap and began the fort at Boonesborough.",
+  "context": "John Filson wrote this account in Boone's voice from talks with him and published it in 1784; the words and the flourishes are Filson's. The road ran through the hunting grounds of the Shawnee and the Cherokee, and the 1775 purchase it served, the Transylvania Company's, was opposed by many Cherokee, among them Dragging Canoe, and was later voided by Virginia. The account calls the land a wilderness and its people savages; the passages here are chosen for the route.",
+  "stops": [
+    {
+      "id": "yadkin",
+      "name": "Leaving the Yadkin",
+      "date": "1769, May 1",
+      "lat": 36.0857,
+      "lon": -81.3684,
+      "placed": "Approximate: the Boone family's land on the upper Yadkin, near today's Ferguson in Wilkes County",
+      "chapter": "Narrative",
+      "passage": "It was on the first of May, in the year 1769, that I resigned my domestic happiness for a time, and left my family and peaceable habitation on the Yadkin River, in North-Carolina, to wander through the wilderness of America, in quest of the country of Kentucke"
+    },
+    {
+      "id": "red-river",
+      "name": "The level of Kentucke",
+      "date": "1769, June 7",
+      "lat": 37.9112,
+      "lon": -83.9358,
+      "placed": "Approximate: Pilot Knob above the Red River, which local tradition names as the eminence; he doesn't say which",
+      "chapter": "Narrative",
+      "passage": "on the seventh day of June following, we found ourselves on Red-River, where John Finley had formerly been trading with the Indians, and, from the top of an eminence, saw with pleasure the beautiful level of Kentucke."
+    },
+    {
+      "id": "captured",
+      "name": "Taken prisoner",
+      "date": "1769, December 22",
+      "placed": "Not placed: near the Kentucky River; he doesn't say where",
+      "chapter": "Narrative",
+      "passage": "In the decline of the day, near Kentucke river, as we ascended the brow of a small hill, a number of Indians rushed out of a thick cane-brake upon us, and made us prisoners."
+    },
+    {
+      "id": "home-1771",
+      "name": "Home to the Yadkin",
+      "date": "1771",
+      "lat": 36.0857,
+      "lon": -81.3684,
+      "placed": "Approximate: the upper Yadkin",
+      "chapter": "Narrative",
+      "passage": "Soon after, I returned home to my family with a determination to bring them as soon as possible to live in Kentucke, which I esteemed a second paradise, at the risk of my life and fortune."
+    },
+    {
+      "id": "powell-valley",
+      "name": "Powell Valley",
+      "date": "1773, October 10",
+      "lat": 36.709,
+      "lon": -82.9125,
+      "placed": "Approximate: Powell Valley near Wallen Ridge, by today's Stickleyville, where the attack is remembered",
+      "chapter": "Narrative",
+      "passage": "upon the tenth day of October, the rear of our company was attacked by a number of Indians, who killed six, and wounded one man. Of these my eldest son was one that fell in the action."
+    },
+    {
+      "id": "clinch",
+      "name": "Back to the Clinch",
+      "date": "1773, October",
+      "lat": 36.8787,
+      "lon": -82.2803,
+      "placed": "Approximate: the settlement at Castle's Woods on the Clinch, now Castlewood, Virginia",
+      "chapter": "Narrative",
+      "passage": "this unhappy affair scattered our cattle, brought us into extreme difficulty, and so discouraged the whole company, that we retreated forty miles, to the settlement on Clench river."
+    },
+    {
+      "id": "watauga",
+      "name": "The treaty at Watauga",
+      "date": "1775, March",
+      "lat": 36.344,
+      "lon": -82.2534,
+      "placed": "Sycamore Shoals on the Watauga, where the treaty was signed",
+      "chapter": "Narrative",
+      "passage": "I being relieved from my post, was solicited by a number of North-Carolina gentlemen, that were about purchasing the lands lying on the S. side of Kentucke River, from the Cherokee Indians, to attend their treaty at Wataga, in March, 1775"
+    },
+    {
+      "id": "cumberland-gap",
+      "name": "Cumberland Gap",
+      "date": "1775, March",
+      "lat": 36.6031,
+      "lon": -83.6683,
+      "placed": "Cumberland Gap, where the road crossed Cumberland Mountain",
+      "chapter": "Narrative",
+      "passage": "These mountains are in the wilderness, as we pass from the old settlements in Virginia to Kentucke, are ranged in a S. west and N. east direction, are of a great length and breadth, and not far distant from each other. Over these, nature hath formed passes, that are less difficult than might be expected from a view of such huge piles."
+    },
+    {
+      "id": "attacked-1775",
+      "name": "Fired upon",
+      "date": "1775, March 20",
+      "lat": 37.7,
+      "lon": -84.25,
+      "placed": "Approximate: fifteen miles from Boonesborough, south of today's Richmond, Kentucky",
+      "chapter": "Narrative",
+      "passage": "We proceeded with all possible expedition until we came within fifteen miles of where Boonsborough now stands, and where we were fired upon by a party of Indians that killed two, and wounded two of our number"
+    },
+    {
+      "id": "boonesborough",
+      "name": "Boonesborough",
+      "date": "1775, April 1",
+      "lat": 37.8994,
+      "lon": -84.2687,
+      "placed": "Approximate: the fort's site on the south bank of the Kentucky River, near the rebuilt fort in Fort Boonesborough State Park",
+      "chapter": "Narrative",
+      "passage": "Afterwards we proceeded on to Kentucke river without opposition; and on the first day of April began to erect the fort of Boonsborough at a salt lick, about sixty yards from the river, on the S. side."
+    }
+  ],
+  "segments": [
+    {
+      "to": "red-river",
+      "tier": "approximate",
+      "why": "\"A long and fatiguing journey through a mountainous wilderness, in a westward direction\": through Cumberland Gap, by tradition, though he doesn't say so.",
+      "via": [
+        [
+          36.6031,
+          -83.6683
+        ]
+      ]
+    },
+    {
+      "to": "home-1771",
+      "tier": "approximate",
+      "why": "He gives no route home; drawn back through Cumberland Gap.",
+      "via": [
+        [
+          36.6031,
+          -83.6683
+        ]
+      ]
+    },
+    {
+      "to": "powell-valley",
+      "tier": "approximate",
+      "why": "Over the mountains toward the Holston and into Powell Valley; he gives no route.",
+      "via": [
+        [
+          36.5517,
+          -82.556
+        ]
+      ]
+    },
+    {
+      "to": "clinch",
+      "tier": "approximate",
+      "why": "Forty miles back to the Clinch settlement."
+    },
+    {
+      "to": "watauga",
+      "tier": "approximate",
+      "why": "From the Clinch to the treaty ground; he gives no route."
+    },
+    {
+      "to": "cumberland-gap",
+      "tier": "approximate",
+      "why": "The Wilderness Road as later travelled: the Long Island of the Holston, Moccasin Gap, the Clinch crossing and Powell Valley. No line of it is mapped.",
+      "via": [
+        [
+          36.5517,
+          -82.556
+        ],
+        [
+          36.637,
+          -82.548
+        ],
+        [
+          36.65,
+          -82.73
+        ],
+        [
+          36.709,
+          -82.9125
+        ],
+        [
+          36.67,
+          -83.37
+        ]
+      ]
+    },
+    {
+      "to": "attacked-1775",
+      "tier": "approximate",
+      "why": "By Cumberland Ford and Hazel Patch, then Boone's Trace north toward the Kentucky River; no line of it is mapped.",
+      "via": [
+        [
+          36.762,
+          -83.695
+        ],
+        [
+          37.27,
+          -84.13
+        ]
+      ]
+    },
+    {
+      "to": "boonesborough",
+      "tier": "approximate",
+      "why": "The last fifteen miles to the river."
+    }
+  ],
+  "sections": [
+    {
+      "name": "The long hunt",
+      "from": "yadkin",
+      "to": "home-1771"
+    },
+    {
+      "name": "The road to Kentucke",
+      "from": "home-1771",
+      "to": "boonesborough"
+    }
+  ],
+  "walk_today": {
+    "name": "Pilot Knob",
+    "note": "From the trailhead parking, a trail climbs through the woods to the sandstone cliffs of Pilot Knob, which by local tradition is where Boone first looked out over the level of Kentucke in June 1769.",
+    "differs": "Pilot Knob is a state nature preserve: stay on the trail. Nobody knows for certain which hill he stood on.",
+    "points": [
+      {
+        "name": "Trailhead parking",
+        "lat": 37.912,
+        "lon": -83.9451
+      },
+      {
+        "name": "Pilot Knob",
+        "lat": 37.9112,
+        "lon": -83.9358,
+        "stop": "red-river"
+      }
+    ]
+  },
+  "pro": true
+}
