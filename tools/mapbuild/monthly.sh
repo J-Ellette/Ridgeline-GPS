@@ -3,8 +3,8 @@
 # (or by hand on any Linux box with ~300 GB of disk and 32 GB of RAM):
 #
 #   1. the Ridgeline Outdoors map for the US, with hiking routes (build.py)
-#   2. every state's trail file, with wildlife from GBIF's latest snapshot (trails.py)
-#      and the long-distance routes file (longdistance.py)
+#   2. every state's trail file, with wildlife from GBIF's latest snapshot (trails.py), peak elevation and
+#      prominence from Wikidata (peaks_wikidata.py), and the long-distance routes file (longdistance.py)
 #   3. the route planner's routing data, mirrored from BRouter (routing.py)
 #   4. publish them to R2, then delete superseded versions (keeping the previous one)
 #
@@ -47,6 +47,9 @@ log "Building trail files ($VERSION)"
 ( while sleep 1800; do $PY "$MAPBUILD/publish.py" cache --push 2>&1 | sed 's/^/  cache: /' || true; done ) &
 saver=$!
 trails_status=0
+# Peak elevation and prominence from Wikidata (CC0). A failure only means this month's peaks go without the extras.
+log "Fetching Wikidata peaks"
+$PY -u "$MAPBUILD/peaks_wikidata.py" || log "Wikidata peaks failed; continuing without them"
 $PY -u "$MAPBUILD/trails.py" --all --version "$VERSION" || trails_status=$?
 # trails.py exits 1 if some states failed; the others are still in the manifest.
 log "Building the long-distance routes ($VERSION)"
