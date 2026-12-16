@@ -42,6 +42,7 @@ internal object HazardParsing {
                 containedPercent = p.num("attr_PercentContained"),
                 updated = p.num("poly_DateCurrent")?.let { Instant.ofEpochMilli(it.toLong()) },
                 rings = rings,
+                category = p.str("attr_IncidentTypeCategory")?.trim()?.takeIf { it.isNotEmpty() },
             )
         }
 

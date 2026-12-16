@@ -1,0 +1,232 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.core.guardian
+
+import android.Manifest
+import android.app.Application
+import android.app.Notification
+import android.app.NotificationManager
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.testing.WorkManagerTestInitHelper
+import com.jamesellette.trailmaster.core.data.guardian.GuardianSources
+import com.jamesellette.trailmaster.core.data.navigation.TimedPosition
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.GuardianKind
+import com.jamesellette.trailmaster.core.model.GuardianNotice
+import com.jamesellette.trailmaster.core.model.GuardianSettings
+import com.jamesellette.trailmaster.core.model.GuardianWarning
+import com.jamesellette.trailmaster.core.model.LoopPlanning
+import com.jamesellette.trailmaster.core.model.UnitSystem
+import java.nio.file.Files
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlinx.coroutines.test.runTest
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+
+/**
+ * Session D03's "done when": with Guardian on, a test NWS warning and a test fire within the area each send
+ * one notification, and nothing comes from outside it.
+ */
+@RunWith(AndroidJUnit4::class)
+class GuardianWatchTest {
+    private val context = ApplicationProvider.getApplicationContext<Application>()
+    private val server = MockWebServer()
+    private val home = GeoPoint(38.58, -121.49)
+    private var here = home
+    private var now = Instant.parse("2026-08-01T20:00:00Z")
+    private val clock = object : Clock() {
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+        override fun withZone(zone: ZoneId?): Clock = this
+        override fun instant(): Instant = now
+    }
+
+    // What the fake feeds hold, all near home.
+    private val warnings = mutableListOf<String>()
+    private val fires = mutableListOf<Pair<String, Double>>()
+    private val posted = mutableListOf<Pair<GuardianNotice, GuardianText.Line>>()
+
+    private fun nearHome(milesEast: Double) = LoopPlanning.destination(home, milesEast * GuardianSettings.METERS_PER_MILE, 90.0)
+
+    private lateinit var watch: GuardianWatch
+
+    @Before
+    fun setUp() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.path.orEmpty()
+                val body = when {
+                    // Home's zone is CAZ264; anywhere far away (north of 40°) is another zone.
+                    path.startsWith("/nws/points/") -> {
+                        val lat = path.substringAfter("/points/").substringBefore(',').toDouble()
+                        val zone = if (lat < 40) "CAZ264" else "ORZ999"
+                        """{"properties":{"fireWeatherZone":"https://api.weather.gov/zones/fire/$zone"}}"""
+                    }
+                    path.startsWith("/nws/alerts/active") -> {
+                        val ours = request.requestUrl!!.queryParameter("zone")!!.contains("CAZ264")
+                        val list = if (ours) warnings else emptyList()
+                        """{"features":[${list.joinToString(",") { id ->
+                            """{"geometry":null,"properties":{"id":"$id","event":"Red Flag Warning","headline":"Red Flag Warning until 8 PM","status":"Actual","messageType":"Alert"}}"""
+                        }}]}"""
+                    }
+                    path.startsWith("/fires") -> """{"type":"FeatureCollection","features":[${fires.joinToString(",") { (id, acres) ->
+                        val c = nearHome(6.0)
+                        val d = 0.01
+                        """{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[${c.longitude - d},${c.latitude - d}],[${c.longitude + d},${c.latitude - d}],[${c.longitude + d},${c.latitude + d}],[${c.longitude - d},${c.latitude - d}]]]},"properties":{"poly_IRWINID":"$id","poly_IncidentName":"Test Fire","attr_IncidentSize":$acres,"attr_PercentContained":0,"attr_IncidentTypeCategory":"WF"}}"""
+                    }}]}"""
+                    path.startsWith("/air") -> """{"features":[{"attributes":{"gridcode":1,"Unixtime":1785600000}}]}"""
+                    path.startsWith("/nwps/gauges") -> """{"gauges":[]}"""
+                    else -> return MockResponse().setResponseCode(404)
+                }
+                return MockResponse().setBody(body)
+            }
+        }
+        server.start()
+        val base = server.url("/").toString().trimEnd('/')
+        val sources = GuardianSources(
+            OkHttpClient(),
+            Files.createTempDirectory("guardian-sources").toFile(),
+            clock,
+            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps"),
+            { emptyList() },
+        )
+        watch = GuardianWatch(
+            context,
+            sources,
+            { TimedPosition(here, now) },
+            { UnitSystem.IMPERIAL },
+            clock,
+            { notice, line -> posted += notice to line },
+        )
+    }
+
+    @After
+    fun tearDown() {
+        server.shutdown()
+        watch.setOn(false)
+    }
+
+    @Test
+    fun offByDefault_andChecksNothingWhenOff() = runTest {
+        assertEquals(false, watch.settings.value.on)
+        warnings += "w1"
+        assertEquals(0, watch.check())
+        assertTrue(posted.isEmpty())
+    }
+
+    @Test
+    fun aTestWarningAndATestFire_eachNotifyOnce_andNothingFromOutside() = runTest {
+        watch.setOn(true)
+        // What's there when Guardian is turned on is listed, not notified.
+        fires += "old" to 300.0
+        assertEquals(0, watch.check())
+        assertEquals(listOf("fire:old"), watch.status.value.items.map { it.key })
+
+        now += Duration.ofHours(1)
+        warnings += "w1"
+        fires += "new" to 40.0
+        assertEquals(2, watch.check())
+        assertEquals(setOf(GuardianKind.WARNINGS, GuardianKind.FIRES), posted.map { it.first.report.kind }.toSet())
+        assertEquals("Red Flag Warning near you", posted.first { it.first.report is GuardianWarning }.second.title)
+        assertEquals("New fire within 25 miles: Test Fire", posted.first { it.first.report.kind == GuardianKind.FIRES }.second.title)
+
+        // The next check: still active, not told again.
+        now += Duration.ofHours(1)
+        assertEquals(0, watch.check())
+        assertEquals(2, posted.size)
+        assertEquals(3, watch.status.value.items.size)
+
+        // Far away (another state): nothing from home's area reaches you.
+        here = GeoPoint(44.0, -121.3)
+        now += Duration.ofHours(1)
+        warnings += "w2"
+        fires += "another" to 500.0
+        assertEquals(0, watch.check())
+        assertEquals(2, posted.size)
+        assertTrue(watch.status.value.items.isEmpty())
+        assertEquals(4, watch.status.value.checksToday)
+    }
+
+    @Test
+    fun theSmallerArea_leavesOutAFireBeyondIt() = runTest {
+        watch.setRadius(10)
+        watch.setOn(true)
+        watch.check()
+        // The test fire is 6 miles east: inside 10 miles.
+        fires += "near" to 40.0
+        now += Duration.ofHours(1)
+        assertEquals(1, watch.check())
+        assertEquals("New fire within 10 miles: Test Fire", posted.single().second.title)
+    }
+
+    @Test
+    fun turnedOffAndOn_startsAfresh() = runTest {
+        watch.setOn(true)
+        watch.check()
+        warnings += "w1"
+        now += Duration.ofHours(1)
+        assertEquals(1, watch.check())
+        watch.setOn(false)
+        assertTrue(watch.status.value.items.isEmpty())
+        watch.setOn(true)
+        // On again: the first check lists, the warning already there isn't notified again.
+        assertEquals(0, watch.check())
+        assertEquals(1, watch.status.value.items.size)
+    }
+
+    @Test
+    fun everyNotification_saysItIsntAnOfficialEvacuationWarning() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val notice = GuardianNotice(GuardianWarning("w1", "Red Flag Warning", "Red Flag Warning until 8 PM", null, null))
+        GuardianNotifications.post(context, notice, GuardianText.Line("Red Flag Warning near you", "Red Flag Warning until 8 PM"))
+        val nm = context.getSystemService(NotificationManager::class.java)
+        val n = shadowOf(nm).allNotifications.single()
+        val big = n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString()
+        assertTrue(big, big.contains("Guardian isn't an official evacuation warning. Follow local authorities and emergency alerts."))
+        assertEquals(GuardianNotifications.CHANNEL, n.channelId)
+    }
+
+    @Test
+    fun twoAlerts_areGroupedUnderASummaryThatOpensGuardian() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        GuardianNotifications.post(
+            context,
+            GuardianNotice(GuardianWarning("w1", "Red Flag Warning", "Red Flag Warning until 8 PM", null, null)),
+            GuardianText.Line("Red Flag Warning near you", "Red Flag Warning until 8 PM"),
+        )
+        val nm = context.getSystemService(NotificationManager::class.java)
+        assertEquals("one alert needs no summary", 1, shadowOf(nm).allNotifications.size)
+        GuardianNotifications.post(
+            context,
+            GuardianNotice(GuardianWarning("w2", "Flash Flood Warning", "Flash Flood Warning until 9 PM", null, null)),
+            GuardianText.Line("Flash Flood Warning near you", "Flash Flood Warning until 9 PM"),
+        )
+        val all = shadowOf(nm).allNotifications
+        assertEquals(3, all.size)
+        val groups = all.map { it.group }.toSet()
+        assertEquals(1, groups.size)
+        val summary = all.single { it.flags and Notification.FLAG_GROUP_SUMMARY != 0 }
+        assertEquals("2 Guardian alerts near you", summary.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        // Where the summary opens is checked on the emulator: Robolectric's app has no launcher activity.
+        assertTrue(summary.contentIntent != null)
+    }
+}

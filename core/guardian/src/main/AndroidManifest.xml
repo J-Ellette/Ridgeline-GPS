@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Guardian (Session D03): the hourly check needs to know where you are while the app is closed. Asked for
+         only when Guardian is turned on, with the reason first; Guardian still works without it, for the
+         last place the app knew. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+</manifest>

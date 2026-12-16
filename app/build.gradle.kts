@@ -112,6 +112,8 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:database"))
     implementation(project(":core:integration"))
+    // Session D03: Guardian, alerts for where you are.
+    implementation(project(":core:guardian"))
     implementation(project(":core:location"))
     implementation(project(":core:model"))
     implementation(project(":core:ui"))

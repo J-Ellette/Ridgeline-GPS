@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Guardian (Session D03): notifications for where you are. -->
+    <string name="guardian_channel">Guardian alerts</string>
+    <string name="guardian_channel_description">Official warnings, new fires, unhealthy air and flooding near where you are</string>
+    <string name="guardian_not_official">Guardian isn\'t an official evacuation warning. Follow local authorities and emergency alerts.</string>
+
+    <string name="guardian_warning_title">%1$s near you</string>
+    <string name="guardian_warning_text">%1$s</string>
+    <string name="guardian_fire_title">New fire within %1$s: %2$s</string>
+    <string name="guardian_fire_growing_title">%1$s is growing</string>
+    <string name="guardian_fire_text">%1$s acres, %2$s%% contained.</string>
+    <string name="guardian_fire_text_no_size">Size not reported yet.</string>
+    <string name="guardian_fire_text_acres">%1$s acres.</string>
+    <plurals name="guardian_hotspots_title">
+        <item quantity="one">A new fire hotspot within %1$s</item>
+        <item quantity="other">%2$d new fire hotspots within %1$s</item>
+    </plurals>
+    <plurals name="guardian_item_hotspots">
+        <item quantity="one">A fire hotspot in the last 24 hours</item>
+        <item quantity="other">%1$d fire hotspots in the last 24 hours</item>
+    </plurals>
+    <string name="guardian_hotspots_text">Satellites saw heat where no fire is mapped yet. It may be a new fire, a burn pile or a flare.</string>
+    <string name="guardian_air_title">Air quality is %1$s where you are</string>
+    <string name="guardian_air_text">From AirNow\'s latest hour. Limit time outdoors, especially hard exercise.</string>
+    <string name="guardian_flood_title">%1$s is above flood stage</string>
+    <string name="guardian_flood_text">%1$s flooding at this river gauge.</string>
+    <string name="guardian_flood_text_stage">%1$s flooding at this river gauge: %2$s ft.</string>
+
+    <string name="guardian_air_unhealthy">Unhealthy</string>
+    <string name="guardian_air_very_unhealthy">Very Unhealthy</string>
+    <string name="guardian_air_hazardous">Hazardous</string>
+    <string name="guardian_air_other">Poor</string>
+    <string name="guardian_flood_minor">Minor</string>
+    <string name="guardian_flood_moderate">Moderate</string>
+    <string name="guardian_flood_major">Major</string>
+    <string name="guardian_distance_miles">%1$d miles</string>
+    <string name="guardian_distance_km">%1$d km</string>
+    <plurals name="guardian_summary">
+        <item quantity="one">%1$d Guardian alert near you</item>
+        <item quantity="other">%1$d Guardian alerts near you</item>
+    </plurals>
+</resources>

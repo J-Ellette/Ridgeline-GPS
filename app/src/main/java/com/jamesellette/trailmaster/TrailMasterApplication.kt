@@ -32,6 +32,9 @@ class TrailMasterApplication : Application(), Configuration.Provider {
     /** Session 23F: notices of hazards on Wishlist trails and ahead on a followed line. */
     @Inject lateinit var hazardNotices: com.jamesellette.trailmaster.core.integration.locator.HazardNotices
 
+    /** Session D03: Guardian, alerts for where you are (hourly, when on). */
+    @Inject lateinit var guardian: com.jamesellette.trailmaster.core.guardian.GuardianWatch
+
     /** Session 23G: photos of deleted hikes are cleared away. */
     @Inject lateinit var hikePhotos: com.jamesellette.trailmaster.core.data.story.HikePhotos
 
@@ -54,6 +57,7 @@ class TrailMasterApplication : Application(), Configuration.Provider {
         cloudSync.onAppStart()
         photoBackup.onAppStart()
         hazardNotices.start()
+        guardian.start()
         watchLink.start(this)
         // Session 23G: hikes not yet counted towards trail completion (older ones, imported files), and
         // the photos of hikes deleted since.

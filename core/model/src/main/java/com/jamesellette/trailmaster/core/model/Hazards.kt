@@ -22,7 +22,12 @@ data class FirePerimeter(
     /** When the perimeter was last mapped. */
     val updated: Instant?,
     val rings: List<List<GeoPoint>>,
+    /** NIFC's incident type: WF a wildfire, RX a prescribed burn, CX a complex (null: not asked for). */
+    val category: String? = null,
 ) {
+    /** A planned burn, not a wildfire (Session D03: Guardian doesn't announce these as fires). */
+    val prescribed: Boolean get() = category.equals("RX", ignoreCase = true)
+
     /** The nearest the perimeter comes to [line], in metres (0 if the line crosses it). */
     fun distanceTo(line: List<GeoPoint>): Double = Hazards.distance(rings, line)
 }

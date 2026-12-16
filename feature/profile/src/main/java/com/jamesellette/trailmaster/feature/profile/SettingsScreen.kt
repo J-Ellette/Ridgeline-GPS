@@ -71,6 +71,7 @@ enum class SettingsGroup(val title: Int, val summary: Int, val icon: Int) {
     CUSTOMIZE(R.string.settings_customize, R.string.settings_customize_summary, R.drawable.ic_tune),
     BODY(R.string.body_section, R.string.settings_body_summary, R.drawable.ic_heart),
     NAVIGATION(R.string.settings_navigation, R.string.settings_navigation_summary, R.drawable.ic_navigation),
+    GUARDIAN(R.string.settings_guardian, R.string.settings_guardian_summary, R.drawable.ic_shield),
     MAPS(R.string.settings_maps, R.string.settings_maps_summary, R.drawable.ic_map),
     BACKUP(R.string.settings_backup, R.string.settings_backup_summary, R.drawable.ic_backup),
     ACCOUNT(R.string.settings_account, R.string.settings_account_summary, R.drawable.ic_account),
@@ -132,6 +133,7 @@ fun SettingsScreen(
                 SettingsGroup.CUSTOMIZE -> CustomizeSettings(state, viewModel)
                 SettingsGroup.BODY -> BodySettings(state, viewModel)
                 SettingsGroup.NAVIGATION -> NavigationSettings(state, viewModel)
+                SettingsGroup.GUARDIAN -> GuardianSettingsPage()
                 SettingsGroup.MAPS -> {
                     LinkRow(R.drawable.ic_map, stringResource(R.string.settings_downloads), stringResource(R.string.settings_downloads_summary), onDownloads)
                     HorizontalDivider(Modifier.padding(horizontal = Spacing.l))

@@ -56,6 +56,9 @@ class MainActivityViewModel @Inject constructor(
     /** The recording notification was tapped: show the Record tab (Session 18A). */
     val openRecord = MutableStateFlow(false)
 
+    /** A Guardian notification was tapped: show Settings → Guardian (Session D03). */
+    val openGuardian = MutableStateFlow(false)
+
     /** Start was tapped on the widget or the quick-settings tile: start recording on the Record tab (Session 18B). */
     val startRecord = MutableStateFlow(false)
 
@@ -100,6 +103,7 @@ class MainActivity : ComponentActivity() {
             val startRecord by viewModel.startRecord.collectAsStateWithLifecycle()
             val sharedLink by viewModel.sharedLink.collectAsStateWithLifecycle()
             val openTrail by viewModel.openTrail.collectAsStateWithLifecycle()
+            val openGuardian by viewModel.openGuardian.collectAsStateWithLifecycle()
             TrailMasterTheme(prefs) {
                 if (!prefs.onboardingDone) {
                     // First run (Session 18A): a welcome before anything else; permissions are asked later, where they're needed.
@@ -122,6 +126,8 @@ class MainActivity : ComponentActivity() {
                         onSharedLinkHandled = { viewModel.sharedLink.value = null },
                         openTrail = openTrail,
                         onOpenTrailHandled = { viewModel.openTrail.value = null },
+                        openGuardian = openGuardian,
+                        onOpenGuardianHandled = { viewModel.openGuardian.value = false },
                     )
                 }
             }
@@ -148,6 +154,7 @@ class MainActivity : ComponentActivity() {
         }
         intent.getStringExtra(com.jamesellette.trailmaster.core.integration.locator.HazardNotices.EXTRA_OPEN_TRAIL)?.let { viewModel.openTrail.value = it }
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingService.EXTRA_OPEN_RECORD, false)) viewModel.openRecord.value = true
+        if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.guardian.GuardianNotifications.EXTRA_OPEN_GUARDIAN, false)) viewModel.openGuardian.value = true
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingControls.EXTRA_START_RECORDING, false)) {
             viewModel.openRecord.value = true
             viewModel.startRecord.value = true

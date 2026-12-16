@@ -32,6 +32,7 @@ kotlin {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:integration"))
+    implementation(project(":core:guardian"))
     implementation(project(":core:model"))
     implementation(project(":core:ui"))
     implementation(project(":feature:account"))

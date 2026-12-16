@@ -25,6 +25,7 @@ include(
     ":core:ui",
     ":core:interop",
     ":core:integration",
+    ":core:guardian",
     ":core:watch",
     ":brouter",
     ":feature:map",

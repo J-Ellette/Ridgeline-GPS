@@ -62,6 +62,8 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Session D03: Guardian's feeds, against a local server.
+    testImplementation(libs.okhttp.mockwebserver)
     // Session 23E: backup and sync tested against a real (in-memory) database.
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

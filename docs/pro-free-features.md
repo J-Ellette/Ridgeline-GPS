@@ -116,10 +116,10 @@ The rule, as for tides: **an official warning for danger where you are now is sa
 
 | Feature | Session | Status | Decision | Why |
 | --- | --- | --- | --- | --- |
-| Alerts for where you are now, one area around you (10 or 25 miles) | D03 | ⏳ | Free (Lite) | Safety |
-| Every official warning type: NWS Red Flag and Flash Flood Warnings, Fire Weather Watches, new or growing fire perimeters, FIRMS hotspots, unhealthy air, river gauges above flood stage | D03 | ⏳ | Free (Lite) | Safety. Fire Weather Watches (the early warning before Red Flag days) and growing perimeters (a fire moving toward you) stay free on purpose |
-| A check about once an hour; one notification per report, saying it isn't an official evacuation warning | D03 | ⏳ | Free (Lite) | Safety |
-| The Guardian screen: what's active near you now | D03 | ⏳ | Free (Lite) | Safety |
+| Alerts for where you are now, one area around you (10 or 25 miles) | D03 | ✅ | Free (Lite) | Safety |
+| Every official warning type: NWS Red Flag and Flash Flood Warnings, Fire Weather Watches, new or growing fire perimeters, FIRMS hotspots, unhealthy air, river gauges above flood stage | D03 | ✅ | Free (Lite) | Safety. Fire Weather Watches (the early warning before Red Flag days) and growing perimeters (a fire moving toward you) stay free on purpose |
+| A check about once an hour; one notification per report, saying it isn't an official evacuation warning | D03 | ✅ | Free (Lite) | Safety |
+| The Guardian screen: what's active near you now | D03 | ✅ | Free (Lite) | Safety |
 | Saved places (home, cabin, a parent's house), watched whether you're there or not | Guardian app | ⏳ | Guardian Pro | The main reason to buy the stand-alone app |
 | A larger or custom area, up to about 100 miles, set per alert type (fire 50 mi, flood 10 mi) | Guardian app | ⏳ | Guardian Pro | Reach beyond where you are |
 | NGFS "possible fire" (GOES satellites, within minutes) and checks every 15 minutes | Guardian app | ⏳ | Guardian Pro | Faster, but more battery and more false alarms: for people who opt in |
@@ -128,6 +128,30 @@ The rule, as for tides: **an official warning for danger where you are now is sa
 | Quiet hours that still let the most serious warnings through; a sound per alert type | Guardian app | ⏳ | Guardian Pro | Comfort |
 | Alert history, and sharing an alert with family | Guardian app | ⏳ | Guardian Pro | Follow-up |
 | Home screen widget and watch complication | Guardian app | ⏳ | Guardian Pro | Convenience |
+| New fires as points when reported, before a perimeter is mapped (NIFC WFIGS incidents) | X7 | ⏳ | Free (Lite) | Safety: most small fires never get a perimeter |
+| Evacuation and shelter-in-place orders from IPAWS (the system behind Wireless Emergency Alerts), word for word with the issuing agency | X7 | ⏳ | Free (Lite) | Safety. Needs FEMA's free feed agreement (`docs/permissions.md`) |
+| State and county evacuation feeds where official and open (CAL FIRE first); a feed that's down shown as missed, never "no evacuations" | X7 | ⏳ | Free (Lite) | Safety |
+| The fire restriction where you are (X6) and the national Preparedness Level on the Guardian screen | X7 | ⏳ | Free (Lite) | Context, no notification |
+| Fire weather at the fire: NWS forecast wind, gusts and humidity there, and Red Flag timing (part of fire context) | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 15) |
+| Fire details: containment, cause, crews and InciWeb's own updates (closures, evacuations quoted word for word, with the link) | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 15) |
+| Fire history near saved places (NIFC perimeter history, MTBS from M2) | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 15) |
+| Air quality from nearby monitors (AirNow readings, OpenAQ as a fallback through our server, which keeps its key) | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 15). Lite keeps AirNow's "Unhealthy or worse" alert |
+| Faster fire detection: FIRMS every 15 minutes (with NGFS above), and WildCAD dispatch logs if their terms allow | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 15); WildCAD's terms to check |
+| A curated directory of official agency feeds (RSS) and county evacuation map layers, each with its owner, and links to the agencies' own pages | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 15); our upkeep. Facebook pages as links only |
+| County web pages read by AI: only a word-for-word quote from an allowlisted official page, with an expiry, and orders being lifted checked by a person | Guardian app | ⏳ | Guardian Pro, later | Proposal (Dec 15); the most care of any feed |
+
+**Not used for Guardian (Dec 15):** Google News (its terms don't allow it), Genasys Protect zones (needs Genasys's agreement; ask before planning).
+
+## Moved into v1 (owner, Dec 15): proposals to decide
+
+| Feature | Session | Status | Decision | Why |
+| --- | --- | --- | --- | --- |
+| FSTopo layer, online and offline | X1 | ⏳ | Free (proposal) | Public-domain base layer, like USGS topo |
+| GeoPDF map import | X2 | ⏳ | Free (proposal) | Imports are free (GPX, MBTiles) |
+| Bluetooth environmental sensors | X3 | ⏳ | To decide (proposal: Free, like heart-rate straps) | The owner's call |
+| Group hiking: everyone's position on the map | X4 | ⏳ | To decide (proposal: joining free, starting a group hike Pro) | Our server and data every minute, like the Pro live track |
+| Web planner at ridgelinegps.com | X5 | ⏳ | To decide (proposal: Pro) | A routing server is a running cost |
+| Fire restrictions and campfire bans | X6 | ⏳ | Free (proposal) | Safety and the law |
 
 ## Account, backup and the web
 

@@ -4,7 +4,7 @@ Nov 27, 2026 · @James
 
 ## Overview
 
-We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 53 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own). After v1, Phase 7 adds 3 more (plus Session 31, Canada, only if the app expands there), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 78 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS launches in the United States only, on free data sources, and stays US only (owner, Dec 15): every source works across the whole app, without splitting sources by country. Canada is a possible later expansion. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform).
+We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 60 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own, with X1–X7 moved into v1 on Dec 15). After v1, Phase 7 adds 3 more (plus Session 31, Canada, only if the app expands there), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 85 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS launches in the United States only, on free data sources, and stays US only (owner, Dec 15): every source works across the whole app, without splitting sources by country. Canada is a possible later expansion. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform).
 
 **v1 scope (Android phone + Wear OS):**
 
@@ -87,8 +87,25 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | 24C. Watch map, tile and complication | 🟡 Built (Dec 11, 2026), checked on the emulators; watch check to do | A map page on the watch (the route around you, your track and the places on it, zoom with the bezel), a tile with the hike's numbers and Start, and a watch face complication with what's left of the route. APKs: `dist\session-24c-phone-debug.apk`, `dist\session-24c-watch-debug.apk`. |
 | 24B. Horizons | ✅ Done (Dec 12, 2026), checked on the emulator and by the owner | Pro. The camera's view with the names of the peaks you can see (hidden ones left out by line of sight over the elevation), a skyline to drag, turn and pinch into place, a compass strip, heights or distances, portrait and landscape; take, line up, save and share a photo. Works offline: area downloads with elevation now include elevation 60 km round them. APK: `dist\session-24b-debug.apk`. |
 | 24F. The Outdoors map on the watch | ✅ Built (Dec 12, 2026), checked on the emulators and on the owner's Galaxy Watch9 (Dec 12: "looks great"); offline and battery checks to do | The watch's map shows the Outdoors map (dark) under the route and track, drawn on the phone from its downloads or online and sent straight to the watch while the map page is on screen. "Map on your watch" in Settings → Maps and storage, on by default, turns it off to save battery. Also fixed: the phone's scale bar read about 2.6 times too long. Replaces Session 24E. APKs: `dist\session-24f-phone-debug.apk`, `dist\session-24f-watch-debug.apk`. |
+| M1–M3. Snow today, fire history and night sky | ✅ Built (Dec 13, 2026), checked on the emulator; night sky published Dec 13; the snow and burns workflows' first runs and the phone checks are the owner's | Our own SNODAS snow grid along trails and routes, MTBS and NIFC burns crossed by a trail, and a night-sky band with tonight's moon. |
+| L1. More long-distance routes (US) | ✅ Built (Dec 13, 2026); published by the next monthly rebuild | 49 more routes (54 in all, 3.8 MB), including the Colorado Trail, the North Country Trail and the Western Rim Trail built from waypoints. |
+| H01–H15. The full Historical Hikes collection | ✅ Done (Dec 13–15, 2026); each publish checked by the owner | 84 journeys (75 Pro) across the 13 categories, the historic routes and the periodicals, each with a walk-it-today route; deferred works listed with reasons; memorials on hold (owner). |
+| D01. Tides for coastal hikes | ✅ Done (Dec 15, 2026); the owner publishes the tide file | NOAA tide predictions worked out on the phone, offline, with tide-limited sections on coastal routes. |
+| D02. More place names from GNIS | ✅ Done (Dec 15, 2026); the next monthly rebuild publishes it | 31,620 named places added from USGS GNIS across the US (114,083 in all). |
+| D03. Guardian (alerts where you are) | 🟡 Built (Dec 15, 2026), checked on the emulator with live data; the battery and data measurement on a phone and the Play declaration are the owner's | Guardian Lite: an hourly check of the area around you (10 or 25 mi) for NWS warnings, new or growing fires, hotspots, unhealthy air and flooding rivers, one notification each. APK: `dist\session-d03-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
+
+**Checklist for every session:**
+
+1. Start from an up-to-date `main` (no feature branches)
+2. Read this session's goal and "Done when" before writing code
+3. Build, run unit tests, install on a real phone
+4. Test the offline case in flight mode wherever it applies
+5. Tick the tasks here, note anything deferred, commit to `main` and let CI build the signed APK
+6. Add the session's checks to `docs/testing.md` (the owner's retest list), and anything that needs permission, a licence or an approval to `docs/permissions.md`
+
+**Getting builds onto your phone:** CI (Session 4) produces the signed APK. You can also build locally with Android Studio. If your project folder is connected to this chat through the desktop app, Claude can run the Gradle build on your computer.
 
 ## Tech stack and architecture
 
@@ -162,16 +179,20 @@ Not every service has an open API. Some need partner approval, commercial agreem
 
 | Area | v1 (session) | How | After v1 |
 | --- | --- | --- | --- |
-| Files | GPX, KML/KMZ, GeoJSON, FIT, TCX, CSV, MBTiles (14, 17, 19) | `:core:interop` readers and writers | GeoPDF |
+| Files | GPX, KML/KMZ, GeoJSON, FIT, TCX, CSV, MBTiles (14, 17, 19) | `:core:interop` readers and writers; GeoPDF import (X2) | |
 | Other hiking apps | AllTrails, Gaia GPS, Komoot, Wikiloc, onX, CalTopo, OsmAnd, Outdooractive; Google Earth (14) | File import and export (none of these needs an API) | Komoot partner API |
 | Google Maps | Directions to the trailhead (12, 20) | Navigation intent | |
 | Health | Health Connect, and through it Samsung Health, Fitbit, Garmin Connect, COROS, Suunto, Polar Flow, Zepp, WHOOP and MyFitnessPal (19) | Health Connect API: the default for every app that syncs with it | Apple Health (with iOS) |
 | Fitness platforms | Strava (19), which doesn't use Health Connect for this | OAuth API; app review before public release | Direct partner APIs only for what Health Connect can't do (e.g. pushing routes to Garmin or COROS devices) |
-| Sensors and watches | Bluetooth heart rate (19); Galaxy Watch and Pixel Watch (24) | BLE Heart Rate Service; Wear OS Health Services | Bluetooth environmental sensors, Garmin Connect IQ, Apple Watch |
+| Sensors and watches | Bluetooth heart rate (19); Galaxy Watch and Pixel Watch (24) | BLE Heart Rate Service; Wear OS Health Services; Bluetooth environmental sensors (X3) | Garmin Connect IQ, Apple Watch |
 | Weather and environment | NWS forecasts and alerts, AirNow, EPA UV, NIFC wildfires, USGS stream gauges, sunrise/sunset, barometer (13, 18, 21) | Free public APIs, cached for offline | Avalanche.org, OpenWeather/Windy outside the US |
-| Safety | Live Locator (22), hazards (23) | Our backend | Garmin inReach, what3words, group sharing |
+| Safety | Live Locator (22), hazards (23), Guardian (D03, X7), group hiking (X4) | Our backend; public alert feeds | Garmin inReach, what3words |
 | Backup | Any document-provider app: Google Drive, Dropbox, OneDrive, Nextcloud (23) | Android's file picker (Storage Access Framework) | Self-hosted WebDAV sync, Proton Drive |
 | Field journal | | | iNaturalist, eBird, Seek, Merlin, PeakFinder, Geocaching |
+
+## Completed sessions
+
+Everything from here to "Still to do before release" is built: Phases 1 to 5, Phase 6 so far, the website (W1–W6), the Historical Hikes collection (H01–H15) and D01–D03. What's still to check on a phone is in the Progress table and in each session's notes.
 
 ## Phase 1: Foundation (Sessions 1–4)
 
@@ -566,7 +587,6 @@ Decided Nov 29: build our own vector map instead of licensing one first. Purple 
 - [x] Contours generated on the phone from the elevation tiles, like slope: vector contour lines and labels in the user's units (e.g. 40 ft or 20 m, with index lines every fifth), working anywhere elevation exists, including offline
 - [x] Hillshade drawn from the elevation tiles by the map itself (sharper than the USGS raster, and works offline)
 - [x] Full US build and upload; a monthly rebuild with a new version in the manifest; the app offers an update for downloaded regions
-- [x] ~~Historic USGS topo overlay with a swipe-compare slider~~: **Moved to Session 9C**, done there (no USGS tile service exists; it needs its own pipeline)
 - [x] Layer entitlements: which layers a user and region may see and download (ready for a Pro tier and licensed layers); keys for any licensed provider come from our backend, never the app
 
 **Delivers:** a distinctive, hiker-first map covering the US, historic topos, and an entitlement system.
@@ -626,7 +646,7 @@ USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheet
 - [x] Start with Colorado to size it (storage and processing), then the US (the lower 48 and DC; Alaska, Hawaii and the territories are deferred)
 - [x] A historic overlay in the layer registry (offline-downloadable), with each sheet's name and year shown (a label for the sheet at the divider, rather than on tap)
 - [x] Swipe-compare slider between the historic overlay and the current map
-- [x] **Split (Dec 11): MVUM moved to the Offroad app, FSTopo moved to after v1** (see "After v1"). Candidate layers from the Forest Service Digital Maps (public domain): **FSTopo** (USFS topo with forest road and trail numbers as signed) and **MVUM** (Motor Vehicle Use Maps: where vehicles and dispersed camping are legal). Check for a tile service or build them like the historic overlay; MVUM may fit better as vector data with Session 10
+- [x] **Split (Dec 11): MVUM moved to the Offroad app** (see "Future plans: not in v1"); **FSTopo is back in v1 as Session X1 (owner, Dec 15).** Candidate layers from the Forest Service Digital Maps (public domain): **FSTopo** (USFS topo with forest road and trail numbers as signed) and **MVUM** (Motor Vehicle Use Maps: where vehicles and dispersed camping are legal). Check for a tile service or build them like the historic overlay; MVUM may fit better as vector data with Session 10
 
 **Delivers:** historic topos for the US with a compare slider.
 **Done when:** swiping over Boulder compares the 1904 topo with today's map, online and offline.
@@ -670,7 +690,7 @@ USGS publishes the Historical Topographic Map Collection (178,000+ scanned sheet
 - **In-app check of the US build:** the full archive was checked by reading tiles from R2; look at a few eastern places in the app with the next emulator session.
 - **Tiles that failed offline:** historic tiles requested with no signal (outside a download) didn't reappear within two minutes of reconnecting, until the app restarted. Look at how MapLibre retries a 503 from our interceptor (Session 25 polish).
 - **Sheet on tap:** the label shows the sheet at the divider; tapping the map to name any sheet is a small addition if wanted.
-- **FSTopo and MVUM** (listed above) are still candidates.
+- **FSTopo** is Session X1 (Dec 15); **MVUM** is the Offroad app's.
 
 ## Phase 3: Trails, POIs and file import (Sessions 10–14B)
 
@@ -1025,7 +1045,6 @@ Session 14 was split in two (Dec 2, 2026): 14A is files in and out; 14B is the i
   - a WorkManager sync queue that retries when connectivity returns
   - duplicate-activity detection
 - [x] Profile → **Connected apps** screen: every provider is off by default and switched on separately
-- [x] **Cancelled (Dec 11):** no Wanderer server to test against; the provider framework stays, so it can be added if users ask. Optional, low priority (deferred, see below): a Wanderer provider (open-source self-hosted trail catalogue) to sync trails and GPX with a user's own Wanderer server through its REST API. Talk to it only through the API: Wanderer is AGPL-3.0, so none of its code goes into the app.
 - [x] Every provider (Strava, Wanderer and the rest) has a "check this provider's terms" box ticked before it ships, as Session 21B does for avalanche.org
 - [x] **Duplicate and split trails** (added Dec 2), from 10A's notes: in the pipeline, merge a trail mapped twice under near-identical names ("Precipice Trail" and "The Precipice Trail") and join pieces of one trail split by gaps or name changes (Angels Landing's two halves), keeping the old IDs pointing to the merged trail
 
@@ -1964,7 +1983,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
 **Goal:** the hazards on the ground and in the air along the route, as map layers and route alerts.
 
 - [x] Active wildfire perimeters (NIFC) near the route, shared with Session 23's overlay
-- [x] **Moved to after v1 (Dec 11):** no national source; the card says to check with the land manager. **Fire restrictions and campfire bans** (added Dec 2; not done: no national source, see the notes): current restrictions for the land the route crosses (national forests, BLM, parks, where published), shown with the fire layers and on trail pages
+- [x] **Moved to after v1 (Dec 11), back in v1 as Session X6 (owner, Dec 15), from regional sources:** no national source; the card says to check with the land manager. **Fire restrictions and campfire bans** (added Dec 2; not done: no national source, see the notes): current restrictions for the land the route crosses (national forests, BLM, parks, where published), shown with the fire layers and on trail pages
 - [x] NASA GIBS daily imagery as overview map layers (public domain; 250 m–1 km, so regional, not trail scale), each labelled with its date: VIIRS true colour (smoke plumes, fresh snow) and VIIRS snow cover (MODIS Terra has stopped; see the notes)
 - [x] Snow and avalanche:
   - NOAA NOHRSC snow depth (SNODAS, daily, US) as a map layer, for spring and shoulder-season trips
@@ -2492,9 +2511,7 @@ Any journey that doesn't hold up goes to Version 2 with the reason, and the next
 
 **Done when:** the Profile shows the hiker's stats and saved things, and every setting is under Settings and nowhere else; dark mode covers every screen; tapping your location dot shows your coordinates in all four formats and copies them; Test Service is gone.
 
-## Phase 6: Wear OS, polish and release (Sessions 24–27, with 23D–23H and 24B–24F)
-
-By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too.
+## Phase 6: Wear OS, polish and release: done so far
 
 ### Session 23D: Your hikes and saved things
 
@@ -2639,24 +2656,9 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Delivers:** an augmented-reality peak finder.
 **Done when:** on a known viewpoint (or a recorded test from one), the labelled peaks line up with the real ones within a few degrees, and hidden peaks aren't labelled.
 
-### Session 24E: Trails and roads on the watch map
-
-**Replaced by Session 24F (Dec 12):** the owner asked for the Outdoors map itself on the watch after a hike where lines on black weren't enough to find the way. 24F sends a picture of the map drawn on the phone, which shows the trails, roads and water this session planned, and more. These lines stay here in case the pictures turn out too heavy on the watch's battery.
-
-**Goal:** the watch map shows what's around you, not just the route on black. (From the owner's first Watch9 check, Dec 12: indoors with no route followed, the map was only a dot.)
-
-- [ ] The phone sends the trails, paths and roads around the hiker as thin lines, from the offline map it already has (the downloaded PMTiles, read by `Pmtiles`/`VectorMaps` in `:core:data`), with no connection needed
-- [ ] Drawn under the route and the track: trails and paths in grey, dashed for the fainter kinds; roads lighter and wider; water (lakes, rivers) in dark blue if it fits
-- [ ] A square about 3 km around the hiker (enough for the widest zoom the lines are drawn at), sent again when the hiker is 1 km from its edge; simplified with `Sketches.simplify` to fit one message under 90 KB, as `WatchMaps` does for the route
-- [ ] Works with no route followed, so the map is useful on any hike; and with none of the area downloaded on the phone, the map says so ("Download this area on your phone for the map") instead of staying blank
-- [ ] At the widest zooms, only roads and named trails, so the watch isn't drawing thousands of lines
-- [ ] Same privacy as Session 24C: a message straight to the phone (a new path beside `/ridgeline/map`), never a synced Data Layer item; the watch keeps the lines only during the hike
-- [ ] An empty map with no route and no track yet shows a hint: "Follow a route on your phone to see it here"
-
-**Delivers:** a watch map you can find a junction on.
-**Done when:** on the Galaxy Watch9, outdoors with the phone in airplane mode, the trails and roads around the hiker show on the watch map with and without a followed route, and they move on as the hiker walks out of the square.
-
 ### Session 24F: The Outdoors map on the watch
+
+Session 24E, thin trail and road lines sent to the watch, was replaced by this session on Dec 12 and taken off the sheet on Dec 15; its plan is in git history, as the fallback if the map pictures cost the watch too much battery.
 
 **Goal:** the watch's map is good enough to find the way on, with the Outdoors map under the route. (From the owner's hike, Dec 12: "without the background it wasn't of much use for navigation.")
 
@@ -2678,7 +2680,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Delivers:** a watch map you can navigate by.
 **Done when:** on the Galaxy Watch9, on a hike with the phone in airplane mode inside a downloaded area, the Outdoors map shows under the route, moves on as the hiker walks, and goes away when the setting is off.
 
-### Sessions M1–M3 and M6: Maps of our own for Outdoors
+### Sessions M1–M3: Maps of our own for Outdoors
 
 **Goal:** three maps Ridgeline builds and hosts itself, from public-domain sources, all fitting the Free tier. Planned and prioritised for the current app by the owner, Dec 13; the full plan, with sources, pipelines, sizes and risks, is [docs/exclusive-maps.md](docs/exclusive-maps.md). Legal to Drive (M4) and Ride (M5) wait for the Offroad and MTB apps; our own aerial imagery is left for later (owner, Dec 13). Cell signal, left for later on Dec 13, is back in the current app as Session M6 (owner, Dec 14), before release. Each is checked in Colorado first, then the US.
 
@@ -2731,17 +2733,6 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Done when:** the Colorado overlay shows Great Sand Dunes and the West Elks as darkest and the Front Range cities as brightest, and a campsite page shows its band.
 
-#### Session M6: Cell signal
-
-- [ ] `tools/mapbuild/coverage.py`: each major carrier's outdoor mobile coverage from the FCC's National Broadband Map (Broadband Data Collection; AT&T, T-Mobile and Verizon, others where present; 4G LTE and 5G-NR), simplified into one vector PMTiles overlay with carrier and technology fields, on R2 with a manifest. Rebuilt twice a year, when the FCC publishes a new filing. Check the download format and sizes first, on Colorado
-- [ ] A "Cell coverage" overlay with a carrier picker, downloadable with an area like the other overlays
-- [ ] The offline readiness check and Live Locator setup say "the carrier claims no coverage along this route for X miles"
-- [ ] Wording: the carriers' own claims, not measured signal ("the carrier claims coverage here", never "you'll have signal"), above all in mountains and canyons
-- [ ] Credit: "Map layer based on FCC BDC" on the map and "Source data: FCC Broadband Data Collection" in About. The data is public domain; the FCC asks for the credit (`docs/permissions.md`, checked by the owner Dec 14)
-- [ ] Pro or Free decided in `docs/Free-Pro-Settings.md`; checks in `docs/testing.md`
-
-**Done when:** in Colorado, the overlay matches the FCC's own map for each carrier at a few checked places, and a route through a coverage gap is flagged with its length.
-
 ### Session L1: More long-distance routes (US)
 
 **Goal:** the long-distance treatment (route page, sections and stages, profile, flyover, downloads, resupply towns, alternates) for the US long trails the owner listed on Dec 13, beyond the AT, PCT, CDT, JMT and Long Trail. Planned Dec 13. Routes come from the routes file, so they arrive with the rebuild, without an app update. The OSM checks below are from the Dec 5 US extract.
@@ -2764,82 +2755,6 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - **Not yet:** the routes file published by the next rebuild, its install time on the phone, and the Done-when check on the phone. Group B's little-mapped trails (Allegheny, California Coastal, Chattooga, Condor, Hayduke, Idaho Centennial, Oregon Desert) and the trails OSM doesn't have stay out, as planned.
 
 **Done when:** the routes file has the group A routes and the Western Rim Trail; on the phone, the Colorado Trail and the North Country Trail open from search with their sections, profile and towns, and the Boundary Trail runs from the Hummocks to Council Bluff.
-
-### Session R1: Recreation.gov campgrounds and permits
-
-**Goal:** campgrounds, campsites and permit entry points from Recreation.gov's Recreation Information Database (RIDB) on the map, offline, each with its details and a link to book. Planned Dec 14 (owner). This replaces 23F's permit link, a search on Recreation.gov, with the real place where RIDB has one.
-
-- [ ] **Check first:** the Facility, Campsite, Permit Entrance, Zone and Reservation schemas (are fees a number or text; are coordinates on every facility; what `/reservations` holds: past bookings or anything current); the Data Download's format and how often it changes; any terms beyond the "use our data" page (which says the data is free and asks for "Data Source: Recreation.gov")
-- [ ] **Key:** a free RIDB API key, kept by the owner as the `RIDB_API_KEY` GitHub secret; used only by the build (and a server function if ever needed), never in the app or the repo
-- [ ] **Build:** a monthly job takes the RIDB download and writes a small campgrounds-and-permits file (campgrounds, their campsites' kinds and limits, permit entrances and zones, with coordinates, fee and permit text, the managing agency and the Recreation.gov link), published like the other data files, so it arrives without an app update
-- [ ] **App:** campgrounds and permit trailheads as map points (with a layer switch), a place sheet with the details, "Check availability" opening the Recreation.gov page, and on trail pages the permit entrance nearest the trailhead in place of 23F's search link; "Data Source: Recreation.gov" shown with them
-- [ ] **Not in RIDB:** live campsite availability (no official API; only the website), and closures, which come from the NPS alerts (23F) in the parks
-- [ ] **Maybe later:** how busy a campground or permit area usually is, from `/reservations`, if it turns out to hold past bookings
-
-**Done when:** a campground near a trail shows on the map offline with its fee text and opens its Recreation.gov page, and a trail with a permit entrance links to that permit.
-
-### Session 25: Performance, battery and accessibility
-
-**Goal:** reliable on cheap phones in cold weather.
-
-- [ ] Profile startup, map rendering and recording; add Baseline Profiles
-- [ ] **Blank screen after fast scrolling** (seen in Sessions 15 and 17C on the emulator): the whole app stops drawing until restarted, with its threads idle and no crash. The maps use MapLibre's Vulkan TextureView renderer; try the OpenGL build of MapLibre, and test on real phones first to see whether it's emulator-only.
-- [ ] **Tab-switch lag** (reported Dec 3 on an S26 Ultra, debug build): a visible hitch moving between tabs. It's drawing on the phone, not something a server would fix. Likely causes, to measure first:
-  - debug builds run Compose much slower; compare against a minified release build
-  - the navigation library's default 0.7 s crossfade between tabs; make it instant or about 150 ms
-  - the Explore map is rebuilt (style and tiles reloaded) on every return; keep it alive between tabs
-  - Baseline Profiles (above) for the tab screens
-- [ ] Battery test of long recordings; tune GPS intervals
-- [ ] Storage limits and cleanup for offline packs
-- [ ] TalkBack labels, font scaling, colour-blind-safe difficulty and steepness colours
-- [ ] **60 fps panning on a real phone** (carried from Session 5's "Done when"), plus large-screen, foldable and landscape layouts
-- [ ] **Offline storage tools** (deferred from Session 8): a storage overview and delete all
-- [ ] **Offline maps update themselves** (idea, Dec 2): downloaded map areas, trail files and routing data refresh automatically when a new monthly build is out (on Wi-Fi and charging by default, with a setting), instead of a reminder
-- [ ] Proper POI icons for the Outdoors map (deferred from 9B), replacing the font shapes
-- [ ] ~~**One-thumb zoom slider** (requested Dec 2)~~: moved to Session 23C3, with the Explore side panels that make room for it
-- [ ] **One style for cards and section headers** (moved from Session 23C4): the other screens move to the Profile and Settings look (an icon, a title and a line about it on each row).
-- [ ] **Red-light night mode** (added Dec 2): a red-on-black theme and map style that keeps night vision for pre-dawn starts and camp
-
-**Delivers:** a tuned app.
-**Done when:** cold start under ~2 s on a mid-range phone; accessibility scanner shows no critical issues.
-
-### Session 26: Field testing and QA
-
-**Goal:** prove it works outdoors, not just at a desk.
-
-- [ ] Instrumented tests for planner, GPX round-trip, recording recovery
-- [ ] Three real field tests: a short loop, a full day in a no-signal area, an overnight (multi-day) trip
-- [ ] Integration checks on a real hike: Health Connect and Samsung Health, Strava upload, Bluetooth chest strap, watch heart rate. Import GPX files from at least three other apps.
-- [ ] Fix-list from field notes; retest offline flows end to end in flight mode
-- [ ] Flight-mode acceptance check: before each field test, the offline readiness check (Session 20B) must show the route fully covered, and the hike must then need nothing that it reported as missing
-- [ ] Run the instrumented tests in CI on an emulator (GitHub's Linux runners support it)
-- [ ] **Security review** before release: the 3D WebView (page lock-down, bridge), the tile proxy and interceptors, the backend and its access rules
-- [ ] **Live Locator page in the field** (from Session 22): test the shared page through signal loss, reconnection, and link expiry or revocation
-- [ ] **Upgrade test:** install an older release with saved recordings and offline downloads, upgrade, and check nothing is lost
-
-**Delivers:** a tested release candidate.
-**Done when:** all three field tests complete with no lost tracks and no blank map tiles in downloaded areas.
-
-### Session 27: Store release
-
-**Goal:** ship it.
-
-- [ ] Play Console listing: screenshots, description, content rating, data safety form; availability set to the US; English strings, kept in resource files so Canadian French and Spanish can be added later
-- [ ] Background location declaration and demo video (Google requires this for location in the background)
-- [ ] Foreground service type declaration for location
-- [ ] Health Connect permissions declaration, and a data safety form that covers health and fitness data
-- [ ] Strava API app review approved before Strava sync is offered to everyone
-- [ ] Map and data attribution screen complete for every source
-- [ ] Release AAB to closed testing; keep a signed APK for direct installs
-- [ ] **Play Billing:** the Pro subscription, restore purchases and a Pro/Free comparison screen, behind Session 9B's `EntitlementRepository` *(Decided Dec 8–12, `docs/pro-free-features.md` and the owner's `docs/Free-Pro-Settings.md`: $3.99 a month, $29.99 a year with a 7-day trial (the owner's list, Dec 12; earlier $5.99 and $39.99), not shown on the website until launch. Lifetime isn't sold (owner, Dec 12): it's an unlisted private grant for selected testers, set on the account by hand. Every built Pro feature already has its check: Generate a Hike (Free 3 a month), Compare (Free 2), the Good today list (Free the 3 best) and Horizons in the app, the live track on the server. "Haven't been", draw a route with a finger and the trail page's Good today are Free (owner, Dec 12). Free sync stops at 100 hikes and 100 routes, enforced by the server and explained in the app; Pro is unlimited. Pro is recorded on the account by the server, so it unlocks the web and the same app on other phones. Two tiers (owner, Dec 9): Pro covers one app, Pro Plus covers every Ridgeline GPS app; Pro Plus is sold from the second app's launch, so v1 sells only Pro. Entitlements on the server are per app (`outdoors`, `offroad`, `mtb`), with Pro Plus granting all.)*
-- [ ] **Safety disclaimer, terms and privacy policy:** a first-run disclaimer (not a rescue service, check conditions locally), terms of service, and the privacy policy hosted at a public URL on ridgelinegps.com *(Privacy policy live at ridgelinegps.com/privacy.html since Dec 9. Terms drafted in `docs/terms-of-service.md` with the owner's decisions (Dec 9), reviewed by a law student Dec 14, 2026 (standard terms; the owner accepted that review in place of a lawyer's) and published as `terms.html` the same day, effective December 14, 2026, linked from the site's footers; the review notes moved to `docs/terms-review-notes.md`. The first-run disclaimer is a short summary of the terms' section 1 with a link to them, so the two agree (owner, Dec 9).)*
-- [ ] Account and data deletion web page linked from the Play listing (built in Session 23)
-- [ ] **Production map domain check:** the release build reads maps from `https://maps.ridgelinegps.com` (not r2.dev), with TLS 1.2+
-- [x] **Medical sign-off of the first aid guides** (from Session 23B, a release blocker; approved by an EMT Dec 14, 2026, and the banner removed): a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) reviews every guide in `guides.xml`; record who and when in Session 23B, then remove the "Draft: not medically reviewed" banner from debug builds
-- [ ] **First-run onboarding** (added Dec 2): why location is needed (asked in context), download your state's trails and a map area, a short tour of Explore, Plan and Record, and the safety disclaimer
-
-**Delivers:** the app in closed testing on Google Play.
-**Done when:** testers install from the Play Store and the release passes review.
 
 ### Sessions W1–W6: ridgelinegps.com and the server (owner, Dec 8)
 
@@ -2873,67 +2788,6 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Delivers:** the public website, the web account and the server pieces behind Pro.
 **Done when:** ridgelinegps.com shows the product site; a Pro member signs in on the web and sees a hike with its photos as on the phone; a trip report link opens for someone without the app; a forum post can be made and answered.
-
-## Phase 7: One codebase (Sessions 28A–28C, and 31 if Canada comes)
-
-After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, later Fishing and Hunting) and the iPhone apps in view. **US only (owner, Dec 15):** the app stays in the United States, so everything built works across the whole app without splitting sources by country. Canada is a possible later expansion (Session 31); Mexico and the rest of the world are not planned. "Global basic" (the old Sessions 29A–29C, worldwide data in every country) and the other country packs were dropped, and so was Pilgrimages (the old Session 30: the US has too few walking pilgrimages for a collection; the Mormon Pioneer Trail stays a deferred Historical Hikes journey in H10, and the plan is in git history, before Dec 15). The order matters:
-
-1. **Multiplatform first (28A–28C):** the code is shared before any copy of it is made for another app or for the iPhone. Copies would each need every fix made twice or more.
-2. **Canada (31), only if the owner decides to expand there.**
-
-### Session 28A: Multiplatform, part 1: shared models and logic
-
-**Goal:** the app's pure logic compiles for Android and iOS, with no visible change on Android.
-
-- [ ] Kotlin Multiplatform Gradle setup: `commonMain`, `androidMain` and `iosMain` source sets; iOS targets build on CI (a macOS runner) so nothing breaks unnoticed
-- [ ] `:core:model` to `commonMain`. It's already pure Kotlin, apart from 13 files using `java.time` (to `kotlinx-datetime`) and `String.format` / `java.util.Locale` (to shared formatting helpers)
-- [ ] Other pure logic to shared code: hike stats and pace, stages, readiness, cues, coordinates and grids (UTM, MGRS), the World Magnetic Model, Hazards, LiveLayers and the GPX/KML/GeoJSON/FIT/TCX readers and writers in `:core:interop`
-- [ ] Unit tests move with the code and run on both platforms
-- [ ] **Seams for the app family:** hiking-only assumptions (walking pace, Naismith, foot-only filters, "hike" wording) behind an `Activity` profile, so Offroad and MTB can supply their own
-
-**Delivers:** shared logic, the Android app unchanged.
-**Done when:** every unit test passes on the JVM and the iOS simulator, and the Android app behaves exactly as before (same APK size within a few percent).
-
-### Session 28B: Multiplatform, part 2: data, storage and network
-
-**Goal:** saved data and downloads work from shared code.
-
-- [ ] Room to Room KMP (same schema and migrations, so nobody's saved hikes are touched); a test upgrades a v1 database
-- [ ] OkHttp to Ktor in shared code (OkHttp stays as Ktor's Android engine); the on-phone map hosts (`live.ridgeline.invalid` and the offline tile hosts) keep working on Android, with an iOS plan for them
-- [ ] Repositories (trails, POIs, weather, hazards, routes, recordings) to shared code; Hilt stays on Android, wiring the shared classes (or a shared DI such as Koin if Hilt gets in the way)
-- [ ] Files and settings through `okio` and a shared settings store
-- [ ] **What stays per platform** (listed with a plan for iOS): the GPS recorder and background location, Bluetooth heart-rate straps, Health Connect (Apple Health on iOS), WorkManager (BGTaskScheduler on iOS), the compass sensors, notifications and widgets, Wear OS (Apple Watch is a separate app)
-- [ ] **Routing:** BRouter is Java and can't run on iOS as it is. Decide: port its core to Kotlin, find a native router that reads the same data, or route on our server when online (offline routing is a v1 feature, so a port is likely)
-
-**Delivers:** shared data and network layers.
-**Done when:** the Android app passes its tests and the Session 26 flight-mode checks, and the shared repositories run in an iOS test.
-
-### Session 28C: Multiplatform, part 3: screens and a first iPhone build
-
-**Goal:** screens shared with Compose Multiplatform, and proof that an iPhone app can be built from it.
-
-- [ ] Screens and the design system (`:core:ui`) to Compose Multiplatform, one feature module at a time; Android-only pieces behind `expect`/`actual`
-- [ ] The map behind one shared interface, using MapLibre Native on Android and MapLibre's iOS SDK on iPhone; the 3D view's MapLibre GL JS page reused in WKWebView
-- [ ] A bare iPhone app on the simulator: Explore with the map, search and a trail page, read from a downloaded state
-- [ ] A written plan and estimate for the full iPhone app (recording in the background, Apple Health, the App Store review), as its own sessions
-- [ ] **Needs from the owner:** a Mac (or a rented one), an Apple Developer account ($99 a year) and an iPhone to test on
-
-**Delivers:** one codebase for both platforms.
-**Done when:** the Android app is unchanged to its users, and the iPhone simulator shows Explore and a trail page from shared code, offline.
-
-### Session 31: Canada (possible, later)
-
-**Only if the owner decides to expand to Canada.** Until then, sessions build on US sources without splitting them by country.
-
-- [ ] **Where each source applies:** cards and layers know which source covers where you are, and say plainly when none does ("No official weather alerts here"), never an empty "no alerts"; US-only layers (USGS Topo, NAIP, PAD-US, historic topos, NWS, NIFC, SNOTEL, USGS gauges, MRMS radar, NOHRSC) are marked as such
-- [ ] **Maps and land:** NRCan topo (CanTopo, CanVec, open), Parks Canada and provincial parks
-- [ ] **Trails and places:** the trail pipeline (Session 10A) and POIs for Canada's provinces and territories; place names from the Canadian Geographical Names Database, as GNIS in D02
-- [ ] **Conditions:** Environment and Climate Change Canada weather and alerts (MSC open data), CWFIS fires, Avalanche Canada (with its display rules), Water Survey of Canada gauges, AQHI air quality, DFO tides
-- [ ] **Guardian (D03) in Canada:** ECCC alerts, CWFIS and provincial fire perimeters, FIRMS (already worldwide), AQHI's own "unhealthy" threshold, gauges with provincial flood warnings, and BC's open evacuation orders; Alert Ready (NAAD) only if its terms allow an app to redistribute it
-- [ ] **Language and legal:** French where required (Quebec), metric units, every source's licence checked (most federal data is under the Open Government Licence – Canada), privacy law (PIPEDA, Quebec's Law 25), and the Play listing and prices for Canada
-
-**Delivers:** the app in Canada with its official sources.
-**Done when:** a hike in Banff shows the Canadian map, official alerts and conditions, and works in flight mode.
 
 ## Version 2: the full Historical Hikes collection (Sessions H01–H15)
 
@@ -3297,10 +3151,10 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - Stewart Edward White's *The Forest* (only its US trips, if any are confirmed)
   - Curwood's *The Great Lakes* (only its dated travel, if any)
   - Eastman's *Indian Boyhood* (his own account, in his words, only where he describes travel; his family's flight after the 1862 Dakota War is a memorial, not a hike)
-- [ ] **Built elsewhere, listed here too:**
+- [x] **Built elsewhere, listed here too:**
   - Irving's *A Tour on the Prairies* and Nuttall's *Journal* are built in H08.
   - *The Adventures of a Nature Guide* is built in H03.
-- [ ] **Left out:**
+- [x] **Left out:**
   - *The Silent Places* (fiction)
   - *The Land of Footprints* (Africa)
   - *The Long Labrador Trail* (Canada; for the Canada pack)
@@ -3327,10 +3181,10 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - **Olmsted's journeys through the South:** *A Journey in the Seaboard Slave States* (1853), *A Journey Through Texas* (1854) and *A Journey in the Back Country* (1854; *The Cotton Kingdom* is their 1861 condensation, used only to cross-check)
     - These are journeys on horseback through a slave society. They're presented with that context, from the passages that describe the land and the route, and never lightly.
   - Barbour's *Florida for Tourists, Invalids, and Settlers* and Davidson's *The Florida of Today* (the routes and places travellers used then)
-- [ ] **Built elsewhere, listed here too:**
+- [x] **Built elsewhere, listed here too:**
   - Muir's Thousand-Mile Walk is built in H01.
   - *Our Southern Highlanders* is built in H02.
-- [ ] **Left out:**
+- [x] **Left out:**
   - *The Seminole Indians of Florida* (a government ethnography, not a journey)
   - *The Gulf and Inland Waters* (naval history)
   - the "In the Everglades" and Frank Stoneman leads, until verified
@@ -3355,7 +3209,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
   - Twain's Hawaii chapters in *Roughing It* (1866: Kīlauea and the ride around the island)
   - early Kīlauea and Mauna Loa reports and Hawaii National Park guides (1916–1930), once found
 - [x] Hawaiian place names are written with their diacritics. The pages respect sacred and restricted places: no "walk it today" where access is closed or unwelcome.
-- [ ] **Left out:**
+- [x] **Left out:**
   - *The Hawaiian Islands* (Jarves; a history)
   - *Natural History of Hawaii* (not a journey)
   - the "Hawaiian Yesterdays" lead (attribution not verified)
@@ -3383,7 +3237,7 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 - [x] **Map:**
   - Stewart Edward White's *The Mountains* (1904, a summer pack trip through the Sierra)
   - Nessmuk's Adirondack canoe cruises, where *Woodcraft* describes them (his Forest and Stream letters go to H15)
-- [ ] White's *The Cabin* (a Sierra summer, as a place story): not on Project Gutenberg (deferred, below).
+- **Deferred:** White's *The Cabin* (a Sierra summer, as a place story): not on Project Gutenberg (below).
 - [x] **"How they did it":** short passages from the manuals, linked to the journeys they suit, such as Nessmuk on a light canoe for the Adirondack trips. The manuals are White's *Camp and Trail*, Kephart's *Camping and Woodcraft*, Nessmuk's *Woodcraft*, Beard's handbooks, Seton's woodcraft books, Cave's scout books, Evans's *The Camper's Own Book* and the Beards' *On the Trail*.
   - Each is marked as history, with the Leave No Trace note.
   - In the app, this category lists White's and Nessmuk's journeys and the journeys that carry these passages.
@@ -3410,20 +3264,25 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 
 **Goal:** the routes in `Historic_trails.md` section 14 that the category sessions didn't already cover, from the sources found so far. They're listed in the app under "Historic Routes", and under any category their sources belong to.
 
-- [ ] Map the remaining routes, using the National Historic Trails lines where the licence allows. Examples include the Natchez Trace, the Wilderness Road, the Great Wagon Road, the Old Spanish Trail, the Bozeman Trail, the cattle trails, El Camino Real, the Anza Trail and the historic ascent routes on Rainier, Hood, Whitney, Katahdin and Denali.
-- [ ] Present the Trail of Tears and the other removals as memorials (see the content rules). **On hold (owner, Dec 15):** delayed to a future point while the owner considers the sensitive nature of including them; nothing is built for them until then.
+- [x] *(Parts 1 and 2, Dec 15; the rest deferred with reasons, below)* Map the remaining routes, using the National Historic Trails lines where the licence allows. Examples include the Natchez Trace, the Wilderness Road, the Great Wagon Road, the Old Spanish Trail, the Bozeman Trail, the cattle trails, El Camino Real, the Anza Trail and the historic ascent routes on Rainier, Hood, Whitney, Katahdin and Denali.
+- **On hold (owner, Dec 15):** presenting the Trail of Tears and the other removals as memorials (see the content rules): delayed to a future point while the owner considers the sensitive nature of including them; nothing is built for them until then.
 
 **Done when:** every route in section 14 is on the map, deferred with a reason, or handled as a memorial.
-*(Part 1, Dec 15. **Routes already mapped:** 37 journeys from earlier sessions are now listed under "Historic Routes" too, covering 15 of the 58 routes: the Oregon Trail (Parkman, both Meeker journeys), the Santa Fe Trail (Gregg), Lewis and Clark (all seven), Muir's Thousand-Mile Walk and his Sierra journeys, Lummis, Bartram, Powell, Washburn, Long, and the Rainier, Whitney, Katahdin, Denali and Grand Canyon routes.*
-*- **New, 1 Pro journey:** Twain by Overland Stage, 1861 (Roughing It, ch. II–XXI), for the Pony Express Trail: St. Joseph to Carson City in twenty days, 16 stops in three sections (the pony rider and the forty-mile desert not placed), along the National Park Service's Pony Express National Historic Trail line (its public ArcGIS service, US government data), drawn as "reconstructed". Its notes say Twain writes about Native people with contempt in these chapters. Walk today: Mormon Flat to Big Mountain Pass.*
+
+*(Part 1, Dec 15. **Routes already mapped:** 37 journeys from earlier sessions are now listed under "Historic Routes" too, covering 15 of the 58 routes: the Oregon Trail (Parkman, both Meeker journeys), the Santa Fe Trail (Gregg), Lewis and Clark (all seven), Muir's Thousand-Mile Walk and his Sierra journeys, Lummis, Bartram, Powell, Washburn, Long, and the Rainier, Whitney, Katahdin, Denali and Grand Canyon routes.*
+
+*- **New, 1 Pro journey:** Twain by Overland Stage, 1861 (Roughing It, ch. II–XXI), for the Pony Express Trail: St. Joseph to Carson City in twenty days, 16 stops in three sections (the pony rider and the forty-mile desert not placed), along the National Park Service's Pony Express National Historic Trail line (its public ArcGIS service, US government data), drawn as "reconstructed". Its notes say Twain writes about Native people with contempt in these chapters. Walk today: Mormon Flat to Big Mountain Pass.*
+
 #### Sources found for part 2
-Bryant's What I Saw in California (the California Trail, the Hastings Cutoff and the Truckee route, 1846), Gregg's 1839 Fort Smith to Santa Fé journey (the Santa Fe–Fort Smith routes; deferred in H08, its text already checked), Filson's Boone narrative (1784; the Wilderness Road and Cumberland Gap), Stuck's Ten Thousand Miles with a Dog Sled (the Iditarod), Pike's expeditions in Coues's 1895 edition (Pike's routes and El Camino Real de Tierra Adentro) and Frémont's 1845 report. The NPS also publishes lines for the Old Spanish Trail, both Caminos Reales, the Anza Trail, the Trail of Tears, the Butterfield route, the Iditarod (BLM) and the Chisholm and Great Western cattle trails.
+
+Bryant's What I Saw in California (the California Trail, the Hastings Cutoff and the Truckee route, 1846), Gregg's 1839 Fort Smith to Santa Fé journey (the Santa Fe–Fort Smith routes; deferred in H08, its text already checked), Filson's Boone narrative (1784; the Wilderness Road and Cumberland Gap), Stuck's Ten Thousand Miles with a Dog Sled (the Iditarod), Pike's expeditions in Coues's 1895 edition (Pike's routes and El Camino Real de Tierra Adentro) and Frémont's 1845 report. The NPS also publishes lines for the Old Spanish Trail, both Caminos Reales, the Anza Trail, the Trail of Tears, the Butterfield route, the Iditarod (BLM) and the Chisholm and Great Western cattle trails.
 
 *(Part 2, Dec 15. **New, 6 Pro journeys (81 in all, 72 Pro):** Bryant to California, 1846 (What I Saw in California, 1848, the Internet Archive's scan checked as OCR; the California Trail, the Hastings Cutoff and the Truckee route, along the Park Service's California Trail line); Stuck to the Iditarod, 1911 (Ten Thousand Miles with a Dog Sled, ch. X; the BLM's Iditarod Trail line from Nikolai to Iditarod City); Boone into Kentucke, 1769–1775 (Filson, 1784; the Wilderness Road and Cumberland Gap, all approximate); Gregg up the Canadian, 1839 (Commerce of the Prairies, part 2, ch. XVII–XIX; the Santa Fe–Fort Smith route); Pike to the Rio Grande, 1806–1807 (Coues's edition, 1895; down El Camino Real de Tierra Adentro on the Park Service's line); and Frémont over the Sierra in winter, 1844 (the 1845 report). Each has a walk today. **Mapped now: 26 of the 58 routes.**)*
 
 *- **Memorials, on hold (owner):** the Trail of Tears and the Nez Perce Trail.*
 *- **Deferred, with a source to check:** the Mormon Pioneer Trail (William Clayton's journal, published 1921); the Anza Trail (Bolton's translation of Anza's and Font's diaries, 1930); the Bozeman Trail (Margaret Carrington's Absaraka, 1868, not on Gutenberg; needs a scan checked as OCR); the cattle trails, Chisholm, Western, Shawnee and Goodnight–Loving (The Trail Drivers of Texas, 1920–23; Andy Adams's Log of a Cowboy is a novel and stays out); the Gila Trail and the Mormon Battalion Trail (Emory's Notes of a Military Reconnoissance and Cooke's journal, both 1848–49 government reports, for H15); the Applegate Trail (Lindsay Applegate's account, Oregon Historical Quarterly, 1921); the Butterfield route (Ormsby's dispatches in the New York Herald, 1858, only in newspaper scans); the Old Spanish Trail (Heap's Central Route to the Pacific, 1854, covers part); the Valdez Trail and the Hayden Survey routes (government reports, for H15); Mount Hood (the Mazama journal, for H15); the Carson Trail (Frémont crossed at Carson Pass, but the emigrant road of 1848 needs its own source); the Chilkoot and White Pass trails (Klondike accounts such as Adney's The Klondike Stampede, 1900; only the US side, Dyea and Skagway to the passes, would be mapped).*
-*- **Deferred, no first-hand public-domain account found yet:** El Camino Real de los Tejas, the Natchez Trace, the Great Wagon Road, the Great Indian Warpath (a network of paths, not one journey), the Bridger, Cherokee and Smoky Hill trails, the Lassen and Nobles trails, the Mojave Road, and the Hole-in-the-Rock Trail (its accounts were first published after 1930).*
+*- **Deferred, no first-hand public-domain account found yet:** El Camino Real de los Tejas, the Natchez Trace, the Great Wagon Road, the Great Indian Warpath (a network of paths, not one journey), the Bridger, Cherokee and Smoky Hill trails, the Lassen and Nobles trails, the Mojave Road, and the Hole-in-the-Rock Trail (its accounts were first published after 1930).*
+
 ### Session H15: Periodicals and government reports
 
 **Goal:** the journeys inside `Historic_trails.md` section 15's journals, such as the Sierra Club Bulletin, Appalachia, Mazama, The Mountaineer, Colorado Mountain Club publications and Forest and Stream, and the government reports. They're listed under "Periodicals and Government Publications" and under the category of their region.
@@ -3501,21 +3360,35 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 
 **Already in the app:** NIFC fire perimeters (21B), NASA FIRMS hotspots and AirNow air quality (21D), NWS weather alerts (21A), USGS stream gauges (21B), and hazard notices for Wishlist trails and the route you're following (23F). Guardian adds notifications based on where you are, from those official feeds.
 
-- [ ] **Settings → Guardian:**
+- [x] **Settings → Guardian:**
   - on or off (off by default)
   - the area: how far around you to watch, 10 or 25 miles, 25 by default (larger areas are Guardian Pro)
   - which reports to be told about: NWS warnings (Red Flag Warnings, Flash Flood Warnings, Fire Weather Watches), new or growing fire perimeters, new fire hotspots, unhealthy air quality, and river gauges above flood stage
-- [ ] **A background check about once an hour** where you are. Decide the interval here, since it trades battery and data for speed, and measure both on a phone. Notify only for what's new since the last check, not again for the same report.
-- [ ] **Every notification and the Guardian screen say plainly** that Guardian isn't an official evacuation warning, and to follow local authorities and emergency alerts.
-- [ ] Location permission in the background is asked for only when Guardian is turned on, with the reason (add it to `docs/permissions.md` and the Play data safety form).
+- [x] **A background check about once an hour** where you are. Decide the interval here, since it trades battery and data for speed, and measure both on a phone. Notify only for what's new since the last check, not again for the same report.
+- [x] **Every notification and the Guardian screen say plainly** that Guardian isn't an official evacuation warning, and to follow local authorities and emergency alerts.
+- [x] Location permission in the background is asked for only when Guardian is turned on, with the reason (add it to `docs/permissions.md` and the Play data safety form).
 
 **Not included:**
 
 - firefighting aircraft (little use to a hiker, and ADS-B Exchange restricts commercial use)
-- evacuation zones (no national feed: each county has its own)
+- evacuation zones (no national feed: each county has its own). Evacuation orders from IPAWS and the state feeds are Session X7
 - NGFS hotspots (NOAA's Next Generation Fire System, from the GOES satellites: a new fire within minutes, where FIRMS takes hours, but more false alarms, so announced as "possible fire"): Guardian Pro, in the Guardian app's sessions (owner, Dec 15)
 
 **Done when:** with Guardian on, a test NWS warning and a test fire within the chosen distance each send one notification, nothing comes from outside it, and the battery cost of a day is measured on a phone.
+
+**How it was built (Dec 15):**
+
+- **Modules:** the rules in `:core:model` (`Guardian.kt`: what's new, what's told again, what's forgotten), the feeds in `:core:data` (`GuardianSources`), and the check, its memory, the notifications and the hourly job in a new `:core:guardian` module, so the Guardian app can reuse all of it. Settings → Guardian is in `feature/profile` (`GuardianSettings.kt`).
+- **Feeds, all keyless and public:** NWS alerts by zone (the zones of 17 points across the area, looked up once per 0.05° cell and kept 90 days, then one alerts call for the three event types; polygon alerts kept only if they reach the area); NIFC WFIGS perimeters (prescribed burns not told, but used to quiet hotspots); FIRMS hotspots from the national file the map already uses, at most every 3 hours; AirNow's air quality contours at your point; NOAA's National Water Prediction Service gauges in the area (minor, moderate and major flooding).
+- **What's told:** a warning once (an update to it isn't told again, but a watch that becomes a warning is); a fire when new, or when it has grown by a quarter and 100 acres since last told; hotspots only when new, confident, under a day old and more than 2 km from any mapped fire; air at Unhealthy or worse, again if it gets worse or after 12 hours; a river again if its flood category rises. The first check after turning Guardian on only lists what's already there, so turning it on doesn't send a burst of old news. A feed that fails is shown as missed and keeps its memory, so nothing is told twice when it comes back.
+- **Interval (decided here):** every hour with a connection (WorkManager), hotspots every 3 hours. Measured on the emulator (Dec 15, a quiet season): about 23 KB a check (the fire query covers only the area's box), plus the national FIRMS file (about 390 KB) once every 3 hours, shared with the map's hotspots: roughly 3.5 MB a day at most. The Guardian screen shows "Today: N checks, X of data".
+- **Where you are:** the last position if it's under 15 minutes old, otherwise a fresh fix (network for 15 s, then GPS for 30 s), otherwise the last known one. The area's centre is rounded to about 1 km before any request, and zone lookups use the cell's centre.
+- **Privacy and permissions:** background location is asked only when Guardian is turned on, after a prominent disclosure in Play's wording; a refusal leaves a red note with an Allow button. `docs/permissions.md` and `docs/play-data-safety.md` are updated.
+- **Lite only:** the 10 or 25 mile area, no distance or direction in notifications (fire context is Guardian Pro). The "Upgrade to Guardian Pro" link and turning Lite off when the Guardian app is installed are built behind `GuardianApp`, waiting for the Guardian app's package name.
+- **Tested:** `GuardianTest` (9), `GuardianSourcesTest` (4, against a fake server), `GuardianWatchTest` (6: off by default; a test warning and a test fire each notify once and nothing comes from outside; the 10-mile area; off and on again starts afresh; the notification says it isn't an official evacuation warning; two alerts grouped under a summary); the full unit tests.
+- **On the emulator with live data:** the permission flow and the screen; checks in Kansas (nothing active, correct) and Maui (the live Red Flag Warning for leeward Maui on Dec 15: one notification, with the disclaimer, and not again on the next check); 18 miles east of the Frijoles fire in New Mexico (15,956 acres): "New fire within 25 miles: Frijoles" once at 25 miles, nothing at 10; tapping a notification opens Settings → Guardian, from a cold start too; turning Guardian off cancels the hourly job (WorkManager: enqueued, then cancelled).
+- **Fixed on the way:** with a few of the app's notifications showing, Android bundled Guardian's alerts with "Recording interrupted", and tapping the bundle opened the Record tab. Guardian's alerts now have their own group, with a "2 Guardian alerts near you" summary that opens the Guardian page.
+- **Not yet (owner):** the battery cost of a day measured on a phone, and Play's background location declaration.
 
 ### Session D04: Resupply towns and nearest services (Overture Places)
 
@@ -3558,14 +3431,260 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 
 **Done when:** the filter finds car-free trails near Denver and Seattle, and each shows the route that serves it.
 
-## After v1 and the session checklist
+## Still to do before release (the rest of Phase 6)
+
+By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too. In order: M6, R1, X1–X7, then Sessions 25, 26 and 27.
+
+### Session M6: Cell signal
+
+- [ ] `tools/mapbuild/coverage.py`: each major carrier's outdoor mobile coverage from the FCC's National Broadband Map (Broadband Data Collection; AT&T, T-Mobile and Verizon, others where present; 4G LTE and 5G-NR), simplified into one vector PMTiles overlay with carrier and technology fields, on R2 with a manifest. Rebuilt twice a year, when the FCC publishes a new filing. Check the download format and sizes first, on Colorado
+- [ ] A "Cell coverage" overlay with a carrier picker, downloadable with an area like the other overlays
+- [ ] The offline readiness check and Live Locator setup say "the carrier claims no coverage along this route for X miles"
+- [ ] Wording: the carriers' own claims, not measured signal ("the carrier claims coverage here", never "you'll have signal"), above all in mountains and canyons
+- [ ] Credit: "Map layer based on FCC BDC" on the map and "Source data: FCC Broadband Data Collection" in About. The data is public domain; the FCC asks for the credit (`docs/permissions.md`, checked by the owner Dec 14)
+- [ ] Pro or Free decided in `docs/Free-Pro-Settings.md`; checks in `docs/testing.md`
+
+**Done when:** in Colorado, the overlay matches the FCC's own map for each carrier at a few checked places, and a route through a coverage gap is flagged with its length.
+
+### Session R1: Recreation.gov campgrounds and permits
+
+**Goal:** campgrounds, campsites and permit entry points from Recreation.gov's Recreation Information Database (RIDB) on the map, offline, each with its details and a link to book. Planned Dec 14 (owner). This replaces 23F's permit link, a search on Recreation.gov, with the real place where RIDB has one.
+
+- [ ] **Check first:** the Facility, Campsite, Permit Entrance, Zone and Reservation schemas (are fees a number or text; are coordinates on every facility; what `/reservations` holds: past bookings or anything current); the Data Download's format and how often it changes; any terms beyond the "use our data" page (which says the data is free and asks for "Data Source: Recreation.gov")
+- [ ] **Key:** a free RIDB API key, kept by the owner as the `RIDB_API_KEY` GitHub secret; used only by the build (and a server function if ever needed), never in the app or the repo
+- [ ] **Build:** a monthly job takes the RIDB download and writes a small campgrounds-and-permits file (campgrounds, their campsites' kinds and limits, permit entrances and zones, with coordinates, fee and permit text, the managing agency and the Recreation.gov link), published like the other data files, so it arrives without an app update
+- [ ] **App:** campgrounds and permit trailheads as map points (with a layer switch), a place sheet with the details, "Check availability" opening the Recreation.gov page, and on trail pages the permit entrance nearest the trailhead in place of 23F's search link; "Data Source: Recreation.gov" shown with them
+- [ ] **Not in RIDB:** live campsite availability (no official API; only the website), and closures, which come from the NPS alerts (23F) in the parks
+- [ ] **Maybe later:** how busy a campground or permit area usually is, from `/reservations`, if it turns out to hold past bookings
+
+**Done when:** a campground near a trail shows on the map offline with its fee text and opens its Recreation.gov page, and a trail with a permit entrance links to that permit.
+
+### Sessions X1–X7: Moved into v1 (owner, Dec 15)
+
+**Goal:** the app is complete at release. These were on the "Not in v1" list; the owner moved them into v1 on Dec 15 (`candidates-for-v1.md`), so they come before Session 25. Each one's Free or Pro decision goes in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md` (proposals are there now), its checks in `docs/testing.md` and anything needing permission in `docs/permissions.md`.
+
+#### Session X1: FSTopo
+
+**Goal:** the Forest Service's own topo map, with forest road and trail numbers as they're signed, as a layer on national forest land.
+
+- [ ] **Check first:** the Forest Service's FSTopo map service (Enterprise Data Warehouse, public domain): is there a cached tile service the app can read directly, at which zooms, and how fast it is. If there's no tile cache, build it like the historic overlay (9C): a PMTiles raster on R2, national forests only
+- [ ] An "FSTopo" layer in the layer picker, shown inside national forests, with "USDA Forest Service" credit
+- [ ] Downloadable with a map area (8), so it works offline
+- [ ] A forest road or trail number on the map matches the trail page and the sign (spot checks in two forests)
+
+**Done when:** in a Colorado national forest the FSTopo layer shows the forest road numbers, lines up with the base map, and works in flight mode after downloading.
+
+#### Session X2: GeoPDF map import
+
+**Goal:** open the map PDFs that land managers and USGS publish (US Topo, FSTopo, park and BLM maps, the ones people use in Avenza) as a map layer that shows your position.
+
+- [ ] Read both kinds of georeferencing: the ISO 32000 geospatial measure (the one US Topo uses) and the older OGC GeoPDF (LGIDict). Files with neither are refused with a plain message
+- [ ] Draw the page with Android's PDF renderer at a few zooms, warp it to the map's projection, and save it as an MBTiles layer, so it reuses Session 14B's Your maps list, layer switch and offline use
+- [ ] Open with, Share and the Plan tab's import, with a preview and the map's own name; a large file shows progress and can be cancelled
+- [ ] Collar and legend cropped away where the file says where the map's frame is
+
+**Done when:** a USGS US Topo GeoPDF and a Forest Service map PDF each import, line up with the base map within about 20 m, and show the position in flight mode.
+
+#### Session X3: Bluetooth environmental sensors
+
+**Goal:** temperature, humidity and pressure from a small Bluetooth sensor clipped to a pack, live while hiking and saved with the hike.
+
+- [ ] The standard Environmental Sensing Service (temperature, humidity, pressure) and RuuviTag's published broadcast format. Others only where the maker publishes the format (no reverse-engineered or encrypted ones)
+- [ ] Paired in Connected apps like a heart-rate strap (19B); shown on the Record tab and in a panel; saved on the hike's points
+- [ ] On the hike page: temperature, humidity and pressure over the hike; export in GPX extensions and CSV
+- [ ] A sensor's pressure helps the altitude where the phone has no barometer
+- [ ] A pretend sensor for the emulator (debug builds only), like the pretend strap
+
+**Done when:** a RuuviTag (or the pretend sensor on the emulator) shows live temperature on the Record tab and its readings are on the saved hike's chart.
+
+#### Session X4: Group hiking and location sharing
+
+**Goal:** a group on the same hike sees each other on the map, extending Live Locator (22).
+
+- [ ] **A group hike:** started from a route or trail, others join with an invite link or code; signed-in members only; it ends when the leader ends it or after a set time, and sharing stops then
+- [ ] Everyone's position on the map and in a list (how far ahead or behind along the route), sent about once a minute while recording, as Live Locator does; what's shared and with whom said before joining
+- [ ] "Fallen behind" and "regroup here" notices, and a regroup point the leader can drop
+- [ ] Without signal, the last known positions with their age; nothing pretends to be live
+- [ ] Privacy policy, Play data safety and delete-account cover it
+- [ ] **Groups on the website** (owner, Dec 10: a calendar for group hikes and messages from the group's admin) can use the same group table; whether they come in v1 is the owner's call
+
+**Done when:** three phones (or two emulators and a phone) on one group hike see each other move, the "fallen behind" notice comes, and sharing stops when the hike ends.
+
+#### Session X5: Web planner in the browser
+
+**Goal:** plan a route at ridgelinegps.com on a big screen and find it on the phone.
+
+- [ ] ridgelinegps.com/plan, signed in with the app's account: the Outdoors map (the same PMTiles on R2, MapLibre GL JS), trails and POIs, and waypoints that snap to trails
+- [ ] **Routing:** BRouter with our own routing data on a small server (a cost the owner decides; the sheet's fallback router in the tech stack). The phone keeps routing offline as now
+- [ ] Elevation profile from the same elevation tiles; distance, climb and moving time as on the phone
+- [ ] Saved to the account and on the phone through sync (23E); open and edit the phone's synced routes; GPX import and export
+- [ ] Works with a mouse and keyboard; not a replacement for the phone's offline planner
+
+**Done when:** a route planned in the browser appears on the phone after sync, with the same distance and climb, and opens offline.
+
+#### Session X6: Fire restrictions and campfire bans
+
+**Goal:** "Stage 1 fire restrictions: no campfires outside developed sites" on the trail page and map for the land the route crosses, where an official source publishes it, and an honest "check with the land manager" everywhere else.
+
+- [ ] **Sources first (found Dec 15; check each one's terms and how current it is):** the Forest Service Southwestern Region's fire restriction service (Arizona and New Mexico forests, Stage 1, 2 and 3 polygons); NIFC-hosted state layers such as Idaho's "Fire Restrictions by SMA" and BLM Wyoming's; Montana DNRC's Fire Restriction Areas; Washington DNR's IFPL and burn restrictions; Oregon (ODF and county public-use restrictions, such as Deschutes County's). Then look for Colorado, Utah, Nevada, California and the other western states, and the national parks that publish theirs. A list in `tools/mapbuild/` says each source, its owner, its fields and what its stages mean
+- [ ] **A build job on GitHub, several times a day** (like the snow job): fetch every source, turn each into the same few fields (stage, what's banned in plain words, since when, the issuing unit, a link to the order), and publish one small file on R2. The phone fetches that file only, so it doesn't call a dozen servers, and keeps it for offline
+- [ ] **Honest gaps:** a source that failed is shown as "couldn't check since …", never as "no restrictions"; a place with no source keeps today's line "Fire restrictions aren't published here; check with the land manager", with the managing unit's name from PAD-US
+- [ ] **In the app:** a "Fire restrictions" overlay with the fire layers; a line on trail, route and campsite pages; Good Today notes a campfire ban for overnight trips; Guardian's screen shows the restriction where you are
+- [ ] Wording: "From the Forest Service, Dec 15. Check the order for exemptions"; never "allowed"
+
+**Done when:** a trail in an Arizona or New Mexico national forest shows its current stage with the link to the order, a trail where no source exists says to check with the land manager, and both work in flight mode.
+
+#### Session X7: Guardian: more official feeds (Lite)
+
+**Goal:** Guardian Lite hears about a new fire and an evacuation order sooner, from more official feeds. From the owner's list of Dec 15 (`candidates-for-v1.md`). What's added follows D03's rule: an official warning for where you are now is free; context, speed and saved places are Guardian Pro, for the Guardian app (`docs/pro-free-features.md`).
+
+- [ ] **New fires as points:** NIFC's WFIGS incident locations (public domain), so a new wildfire is told when it's reported, before a perimeter is mapped (most small fires never get one). Prescribed burns left out, as now; the point's acres and "reported at" shown
+- [ ] **Evacuation and shelter-in-place orders:** the government's own alerts (IPAWS, the system behind Wireless Emergency Alerts): evacuation immediate, shelter in place, fire warnings and civil emergencies, relayed word for word with the issuing agency and expiry. **Check first:** IPAWS's live All-Hazards Information Feed needs a free agreement with FEMA (apply early, `docs/permissions.md`); OpenFEMA's public archive of IPAWS alerts is keyless but may lag. The NWS no longer sends its full alerts to IPAWS, so NWS stays on the NWS API
+- [ ] **State feeds where official and open:** CAL FIRE's incidents (California's own fires and evacuation links) first; then any state or county evacuation layer with documented official ownership and terms that allow it, each listed with its owner. A feed that's down is shown as missed, never as "no evacuations"
+- [ ] **The fire restriction where you are** (X6) and the national Preparedness Level (NICC, 1 to 5) on the Guardian screen, as context, not notifications
+- [ ] The data used per day measured again (D03's line on the Guardian screen), and the interval kept at an hour unless the new feeds need otherwise
+
+**Not used (Dec 15):**
+
+- Google News (its terms don't allow taking its results into an app)
+- Genasys Protect evacuation zones (needs Genasys's agreement; ask before planning)
+- WildCAD dispatch logs (check the terms first; a Guardian Pro idea if allowed)
+- Agency Facebook pages (links only, never copied)
+- AI extraction from county web pages (Guardian Pro idea; only a word-for-word quote from an allowlisted official page, with expiry, and lifting orders checked by a person)
+
+**Done when:** with Guardian on, a test WFIGS fire point and a test evacuation alert within the area each send one notification saying who issued it, a failed state feed shows as missed, and nothing comes from outside the area.
+
+### Session 25: Performance, battery and accessibility
+
+**Goal:** reliable on cheap phones in cold weather.
+
+- [ ] Profile startup, map rendering and recording; add Baseline Profiles
+- [ ] **Blank screen after fast scrolling** (seen in Sessions 15 and 17C on the emulator): the whole app stops drawing until restarted, with its threads idle and no crash. The maps use MapLibre's Vulkan TextureView renderer; try the OpenGL build of MapLibre, and test on real phones first to see whether it's emulator-only.
+- [ ] **Tab-switch lag** (reported Dec 3 on an S26 Ultra, debug build): a visible hitch moving between tabs. It's drawing on the phone, not something a server would fix. Likely causes, to measure first:
+  - debug builds run Compose much slower; compare against a minified release build
+  - the navigation library's default 0.7 s crossfade between tabs; make it instant or about 150 ms
+  - the Explore map is rebuilt (style and tiles reloaded) on every return; keep it alive between tabs
+  - Baseline Profiles (above) for the tab screens
+- [ ] Battery test of long recordings; tune GPS intervals
+- [ ] Storage limits and cleanup for offline packs
+- [ ] TalkBack labels, font scaling, colour-blind-safe difficulty and steepness colours
+- [ ] **60 fps panning on a real phone** (carried from Session 5's "Done when"), plus large-screen, foldable and landscape layouts
+- [ ] **Offline storage tools** (deferred from Session 8): a storage overview and delete all
+- [ ] **Offline maps update themselves** (idea, Dec 2): downloaded map areas, trail files and routing data refresh automatically when a new monthly build is out (on Wi-Fi and charging by default, with a setting), instead of a reminder
+- [ ] Proper POI icons for the Outdoors map (deferred from 9B), replacing the font shapes
+- [ ] **One style for cards and section headers** (moved from Session 23C4): the other screens move to the Profile and Settings look (an icon, a title and a line about it on each row).
+- [ ] **Red-light night mode** (added Dec 2): a red-on-black theme and map style that keeps night vision for pre-dawn starts and camp
+
+**Delivers:** a tuned app.
+**Done when:** cold start under ~2 s on a mid-range phone; accessibility scanner shows no critical issues.
+
+### Session 26: Field testing and QA
+
+**Goal:** prove it works outdoors, not just at a desk.
+
+- [ ] Instrumented tests for planner, GPX round-trip, recording recovery
+- [ ] Three real field tests: a short loop, a full day in a no-signal area, an overnight (multi-day) trip
+- [ ] Integration checks on a real hike: Health Connect and Samsung Health, Strava upload, Bluetooth chest strap, watch heart rate. Import GPX files from at least three other apps.
+- [ ] Fix-list from field notes; retest offline flows end to end in flight mode
+- [ ] Flight-mode acceptance check: before each field test, the offline readiness check (Session 20B) must show the route fully covered, and the hike must then need nothing that it reported as missing
+- [ ] Run the instrumented tests in CI on an emulator (GitHub's Linux runners support it)
+- [ ] **Security review** before release: the 3D WebView (page lock-down, bridge), the tile proxy and interceptors, the backend and its access rules
+- [ ] **Live Locator page in the field** (from Session 22): test the shared page through signal loss, reconnection, and link expiry or revocation
+- [ ] **Upgrade test:** install an older release with saved recordings and offline downloads, upgrade, and check nothing is lost
+
+**Delivers:** a tested release candidate.
+**Done when:** all three field tests complete with no lost tracks and no blank map tiles in downloaded areas.
+
+### Session 27: Store release
+
+**Goal:** ship it.
+
+- [ ] Play Console listing: screenshots, description, content rating, data safety form; availability set to the US; English strings, kept in resource files so Canadian French and Spanish can be added later
+- [ ] Background location declaration and demo video (Google requires this for location in the background)
+- [ ] Foreground service type declaration for location
+- [ ] Health Connect permissions declaration, and a data safety form that covers health and fitness data
+- [ ] Strava API app review approved before Strava sync is offered to everyone
+- [ ] Map and data attribution screen complete for every source
+- [ ] Release AAB to closed testing; keep a signed APK for direct installs
+- [ ] **Play Billing:** the Pro subscription, restore purchases and a Pro/Free comparison screen, behind Session 9B's `EntitlementRepository` *(Decided Dec 8–12, `docs/pro-free-features.md` and the owner's `docs/Free-Pro-Settings.md`: $3.99 a month, $29.99 a year with a 7-day trial (the owner's list, Dec 12; earlier $5.99 and $39.99), not shown on the website until launch. Lifetime isn't sold (owner, Dec 12): it's an unlisted private grant for selected testers, set on the account by hand. Every built Pro feature already has its check: Generate a Hike (Free 3 a month), Compare (Free 2), the Good today list (Free the 3 best) and Horizons in the app, the live track on the server. "Haven't been", draw a route with a finger and the trail page's Good today are Free (owner, Dec 12). Free sync stops at 100 hikes and 100 routes, enforced by the server and explained in the app; Pro is unlimited. Pro is recorded on the account by the server, so it unlocks the web and the same app on other phones. Two tiers (owner, Dec 9): Pro covers one app, Pro Plus covers every Ridgeline GPS app; Pro Plus is sold from the second app's launch, so v1 sells only Pro. Entitlements on the server are per app (`outdoors`, `offroad`, `mtb`), with Pro Plus granting all.)*
+- [ ] **Safety disclaimer, terms and privacy policy:** a first-run disclaimer (not a rescue service, check conditions locally), terms of service, and the privacy policy hosted at a public URL on ridgelinegps.com *(Privacy policy live at ridgelinegps.com/privacy.html since Dec 9. Terms drafted in `docs/terms-of-service.md` with the owner's decisions (Dec 9), reviewed by a law student Dec 14, 2026 (standard terms; the owner accepted that review in place of a lawyer's) and published as `terms.html` the same day, effective December 14, 2026, linked from the site's footers; the review notes moved to `docs/terms-review-notes.md`. The first-run disclaimer is a short summary of the terms' section 1 with a link to them, so the two agree (owner, Dec 9).)*
+- [ ] Account and data deletion web page linked from the Play listing (built in Session 23)
+- [ ] **Production map domain check:** the release build reads maps from `https://maps.ridgelinegps.com` (not r2.dev), with TLS 1.2+
+- [x] **Medical sign-off of the first aid guides** (from Session 23B, a release blocker; approved by an EMT Dec 14, 2026, and the banner removed): a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) reviews every guide in `guides.xml`; record who and when in Session 23B, then remove the "Draft: not medically reviewed" banner from debug builds
+- [ ] **First-run onboarding** (added Dec 2): why location is needed (asked in context), download your state's trails and a map area, a short tour of Explore, Plan and Record, and the safety disclaimer
+
+**Delivers:** the app in closed testing on Google Play.
+**Done when:** testers install from the Play Store and the release passes review.
+
+## Future plans: Phase 7, one codebase (Sessions 28A–28C, and 31 if Canada comes)
+
+After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, later Fishing and Hunting) and the iPhone apps in view. **US only (owner, Dec 15):** the app stays in the United States, so everything built works across the whole app without splitting sources by country. Canada is a possible later expansion (Session 31); Mexico and the rest of the world are not planned. "Global basic" (the old Sessions 29A–29C, worldwide data in every country) and the other country packs were dropped, and so was Pilgrimages (the old Session 30: the US has too few walking pilgrimages for a collection; the Mormon Pioneer Trail stays a deferred Historical Hikes journey in H10, and the plan is in git history, before Dec 15). The order matters:
+
+1. **Multiplatform first (28A–28C):** the code is shared before any copy of it is made for another app or for the iPhone. Copies would each need every fix made twice or more.
+2. **Canada (31), only if the owner decides to expand there.**
+
+### Session 28A: Multiplatform, part 1: shared models and logic
+
+**Goal:** the app's pure logic compiles for Android and iOS, with no visible change on Android.
+
+- [ ] Kotlin Multiplatform Gradle setup: `commonMain`, `androidMain` and `iosMain` source sets; iOS targets build on CI (a macOS runner) so nothing breaks unnoticed
+- [ ] `:core:model` to `commonMain`. It's already pure Kotlin, apart from 13 files using `java.time` (to `kotlinx-datetime`) and `String.format` / `java.util.Locale` (to shared formatting helpers)
+- [ ] Other pure logic to shared code: hike stats and pace, stages, readiness, cues, coordinates and grids (UTM, MGRS), the World Magnetic Model, Hazards, LiveLayers and the GPX/KML/GeoJSON/FIT/TCX readers and writers in `:core:interop`
+- [ ] Unit tests move with the code and run on both platforms
+- [ ] **Seams for the app family:** hiking-only assumptions (walking pace, Naismith, foot-only filters, "hike" wording) behind an `Activity` profile, so Offroad and MTB can supply their own
+
+**Delivers:** shared logic, the Android app unchanged.
+**Done when:** every unit test passes on the JVM and the iOS simulator, and the Android app behaves exactly as before (same APK size within a few percent).
+
+### Session 28B: Multiplatform, part 2: data, storage and network
+
+**Goal:** saved data and downloads work from shared code.
+
+- [ ] Room to Room KMP (same schema and migrations, so nobody's saved hikes are touched); a test upgrades a v1 database
+- [ ] OkHttp to Ktor in shared code (OkHttp stays as Ktor's Android engine); the on-phone map hosts (`live.ridgeline.invalid` and the offline tile hosts) keep working on Android, with an iOS plan for them
+- [ ] Repositories (trails, POIs, weather, hazards, routes, recordings) to shared code; Hilt stays on Android, wiring the shared classes (or a shared DI such as Koin if Hilt gets in the way)
+- [ ] Files and settings through `okio` and a shared settings store
+- [ ] **What stays per platform** (listed with a plan for iOS): the GPS recorder and background location, Bluetooth heart-rate straps, Health Connect (Apple Health on iOS), WorkManager (BGTaskScheduler on iOS), the compass sensors, notifications and widgets, Wear OS (Apple Watch is a separate app)
+- [ ] **Routing:** BRouter is Java and can't run on iOS as it is. Decide: port its core to Kotlin, find a native router that reads the same data, or route on our server when online (offline routing is a v1 feature, so a port is likely)
+
+**Delivers:** shared data and network layers.
+**Done when:** the Android app passes its tests and the Session 26 flight-mode checks, and the shared repositories run in an iOS test.
+
+### Session 28C: Multiplatform, part 3: screens and a first iPhone build
+
+**Goal:** screens shared with Compose Multiplatform, and proof that an iPhone app can be built from it.
+
+- [ ] Screens and the design system (`:core:ui`) to Compose Multiplatform, one feature module at a time; Android-only pieces behind `expect`/`actual`
+- [ ] The map behind one shared interface, using MapLibre Native on Android and MapLibre's iOS SDK on iPhone; the 3D view's MapLibre GL JS page reused in WKWebView
+- [ ] A bare iPhone app on the simulator: Explore with the map, search and a trail page, read from a downloaded state
+- [ ] A written plan and estimate for the full iPhone app (recording in the background, Apple Health, the App Store review), as its own sessions
+- [ ] **Needs from the owner:** a Mac (or a rented one), an Apple Developer account ($99 a year) and an iPhone to test on
+
+**Delivers:** one codebase for both platforms.
+**Done when:** the Android app is unchanged to its users, and the iPhone simulator shows Explore and a trail page from shared code, offline.
+
+### Session 31: Canada (possible, later)
+
+**Only if the owner decides to expand to Canada.** Until then, sessions build on US sources without splitting them by country.
+
+- [ ] **Where each source applies:** cards and layers know which source covers where you are, and say plainly when none does ("No official weather alerts here"), never an empty "no alerts"; US-only layers (USGS Topo, NAIP, PAD-US, historic topos, NWS, NIFC, SNOTEL, USGS gauges, MRMS radar, NOHRSC) are marked as such
+- [ ] **Maps and land:** NRCan topo (CanTopo, CanVec, open), Parks Canada and provincial parks
+- [ ] **Trails and places:** the trail pipeline (Session 10A) and POIs for Canada's provinces and territories; place names from the Canadian Geographical Names Database, as GNIS in D02
+- [ ] **Conditions:** Environment and Climate Change Canada weather and alerts (MSC open data), CWFIS fires, Avalanche Canada (with its display rules), Water Survey of Canada gauges, AQHI air quality, DFO tides
+- [ ] **Guardian (D03) in Canada:** ECCC alerts, CWFIS and provincial fire perimeters, FIRMS (already worldwide), AQHI's own "unhealthy" threshold, gauges with provincial flood warnings, and BC's open evacuation orders; Alert Ready (NAAD) only if its terms allow an app to redistribute it
+- [ ] **Language and legal:** French where required (Quebec), metric units, every source's licence checked (most federal data is under the Open Government Licence – Canada), privacy law (PIPEDA, Quebec's Law 25), and the Play listing and prices for Canada
+
+**Delivers:** the app in Canada with its official sources.
+**Done when:** a hike in Banff shows the Canadian map, official alerts and conditions, and works in flight mode.
+
+## Future plans: not in v1
 
 **Not in v1 (planned later):**
 
 - iOS app and Apple Watch: the Kotlin Multiplatform restructure is Sessions 28A–28C; the full iPhone app, Apple Health and the Apple Watch app follow as their own sessions
-- Web planner in the browser, sharing the same backend
+- **Moved into v1 (owner, Dec 15):** the web planner, group hiking and location sharing, Bluetooth environmental sensors, GeoPDF import, FSTopo and fire restrictions are Sessions X1–X6, with more Guardian feeds as X7
 - **Posting sightings to iNaturalist** (was Session 24D; moved Dec 13, owner: "a future addition, if at all. I like the way iNaturalist works for us now", where a trail's Wildlife section shows what's been seen and links out). The plan, if taken up: connect an iNaturalist account (OAuth with PKCE), add a sighting from the Record tab, a hike's photos or the Wildlife section, species by iNaturalist's name search (offline: species seen near the trail), per-sighting location privacy (obscured by default for threatened species), offline queue, and the member's own photo licence. Needs iNaturalist app registration first (`docs/permissions.md`). The full checklist is in git history (before Dec 13).
-- Countries beyond the US: not planned (owner, Dec 15). Canada is a possible later expansion (Session 31), with Avalanche Canada (avalanche.org is in Session 21B)
+- Canada, a possible later expansion (Session 31), with Avalanche Canada (avalanche.org is in Session 21B). The app is US only (owner, Dec 15)
 - Pushing routes to dedicated GPS devices (Garmin Connect IQ, Garmin handhelds by file, etc.)
 - Paid sources (Purple Lizard, satellite outside the US, a tile provider or self-hosted vector tiles), and a paid tier for licensed premium layers only. Offline, GPX and safety tools stay free.
 - **Integrations that need partner approval** (apply early, because approval can take months):
@@ -3574,36 +3693,20 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
   - Geocaching (API by partner approval)
 - **Expedition and backcountry:**
   - satellite messenger interoperability (Garmin inReach, subject to access)
-  - group hiking and location sharing (extends Live Locator)
-  - Bluetooth environmental sensors (temperature, humidity, pressure)
   - what3words locations (commercial licence)
   - wildfire apps such as Watch Duty (no public API; NIFC perimeters cover v1, and Guardian, Session D03, adds alerts where you are from the public feeds)
   - self-hosted sync (Nextcloud over WebDAV), Proton Drive
 - **Field journal:** eBird observations, and hand-off to Seek, Merlin Bird ID and PeakFinder (posting to iNaturalist is listed above, if ever)
-- GeoPDF map import
 - **Moved here Dec 11:**
-  - **FSTopo** (Forest Service topo with forest road and trail numbers as signed), from Session 9C
   - **Trail mile markers** (PCT, AT, CDT), from Session 17C: built and hidden; needs landmark miles. **PCT, AT, CDT and JMT done Dec 12** (the PCTA's centerline, CC BY 4.0; the NPS's mile points; the Forest Service's official CDT centerline and JMT itinerary miles); the Long Trail still has none
-  - **Fire restrictions and campfire bans**, from Session 21B: when a national or regional source appears
   - **Offroad app:** **MVUM** (Motor Vehicle Use Maps: where vehicles and dispersed camping are legal), from Session 9C
 
-**Languages (with the Canada and Mexico releases)** (added Dec 2): every string is already in resource files, so these are translations plus place names:
+**Languages** (added Dec 2; Canada only if the app expands there): every string is already in resource files, so these are translations plus place names:
 
-- **Spanish:** for Mexico, and for Spanish speakers in the US (a large group, so worth offering in the US release too once it's ready)
+- **Spanish:** for Spanish speakers in the US (a large group, so worth offering in the US release too once it's ready)
 - **French (Canada):** required for Quebec, where the Charter of the French Language makes French mandatory for apps sold there; also New Brunswick and Acadian areas such as Chéticamp in Nova Scotia
 - **English** stays the default
 - **Place names:** show OpenStreetMap's own names in the local language where they exist (`name:fr`, `name:es`, `name:mic` for Mi'kmaw, `name:gd` for Scottish Gaelic, `name:iu` for Inuktitut, and others), with the user's language first and the local name alongside, rather than translating names ourselves
 - **Indigenous languages** (Mi'kmaw, recognised under Nova Scotia's Mi'kmaw Language Act since October 2022; Inuktitut; Cree; and others): place names on the map from the start; app translations only with the communities' involvement
 - **Later, by demand:** Mandarin, Punjabi, Arabic and Tagalog (the largest non-official languages in Canada), and Scottish Gaelic for Cape Breton
-- Units, dates and number formats follow the phone's locale; Canada and Mexico default to metric
-
-**Checklist for every session:**
-
-1. Start from an up-to-date `main` (no feature branches)
-2. Read this session's goal and "Done when" before writing code
-3. Build, run unit tests, install on a real phone
-4. Test the offline case in flight mode wherever it applies
-5. Tick the tasks here, note anything deferred, commit to `main` and let CI build the signed APK
-6. Add the session's checks to `docs/testing.md` (the owner's retest list), and anything that needs permission, a licence or an approval to `docs/permissions.md`
-
-**Getting builds onto your phone:** CI (Session 4) produces the signed APK. You can also build locally with Android Studio. If your project folder is connected to this chat through the desktop app, Claude can run the Gradle build on your computer.
+- Units, dates and number formats follow the phone's locale; Canada would default to metric

@@ -714,6 +714,27 @@ Needs a Colorado trail file built with `--gnis` (`python tools/mapbuild/trails.p
 - [ ] Upgrading from the last release keeps saved places, recordings and trails (database 23 to 24 adds a column).
 - [ ] After the next monthly rebuild (`trails.py --all --gnis`), another state's GNIS-only spring is found offline the same way, and the build log has a "GNIS:" line for each state (a state whose gazetteer couldn't be fetched says so and still builds).
 
+### D03: Guardian (alerts where you are)
+
+Guardian Lite, in Settings → Guardian. It's off by default. On a phone, check with location "Allow all the time"; the emulator can be moved with `adb emu geo fix <lon> <lat>`. Live tests need a place with something active: the NWS's active alerts (weather.gov) and NIFC's current perimeters show where.
+
+- [ ] Settings lists **Guardian** after Navigation and alerts. Its page starts with what Guardian does and, in bold, "Guardian isn't an official evacuation warning. Follow local authorities and emergency alerts". The switch is off.
+- [ ] Turning it on asks for notifications (Android 13+), then location if it isn't allowed, then explains "Location all the time" before Android's own screen. Choosing "Allow all the time" there removes the red note; refusing leaves "Location is allowed only while the app is open, so Guardian watches the last place the app knew" with an "Allow all the time" button. Refused for good, the button opens the app's settings page.
+- [ ] Right after turning it on, "Near you now" fills in: "Checked at …, for where you were at …" and what's active, or "Nothing active near you". Nothing is notified for what was already there.
+- [ ] The area is 10 or 25 miles (25 at first); metric units show 16 and 40 km. Each of the five kinds can be switched off, and is then not checked.
+- [ ] **A warning:** with Guardian on somewhere quiet, move into an area with an active Red Flag Warning, Fire Weather Watch or Flash Flood Warning and tap Check now (or wait for the hourly check): one notification, "Red Flag Warning near you", with the NWS headline and the "not an official evacuation warning" line. Checking again doesn't repeat it, nor does the NWS's update of the same alert; a Fire Weather Watch upgraded to a Red Flag Warning is told.
+- [ ] **A fire:** move to within the area of an active wildfire (not a prescribed burn): one notification, "New fire within 25 miles: <name>", with its acres and containment. It's told again only as "<name> is growing", once it's a quarter larger and 100 acres more.
+- [ ] **Nothing from outside:** with the 10-mile area, a fire 15 miles away isn't notified or listed; at 25 miles it is.
+- [ ] New satellite hotspots in the area that aren't at a mapped fire or burn give one notification with how many; low-confidence and older-than-a-day detections don't.
+- [ ] Unhealthy air (AirNow, red or worse) where you are gives "Air quality is Unhealthy where you are"; the same again only if it gets worse or after 12 hours.
+- [ ] A river gauge in the area at minor flooding or worse (NOAA's water.noaa.gov map) gives "<gauge> is above flood stage"; again only if it rises a category.
+- [ ] Tapping a Guardian notification opens Settings → Guardian.
+- [ ] With two Guardian alerts and another of the app's notifications showing (such as a recording), Guardian's alerts are grouped on their own under "2 Guardian alerts near you", and tapping the group or either alert opens Settings → Guardian, not the Record tab.
+- [ ] In flight mode, Check now lists the feeds it couldn't reach ("Couldn't reach this time: …") and keeps what it last knew; nothing is notified twice when signal is back.
+- [ ] Turning Guardian off stops the hourly check (`adb shell dumpsys jobscheduler | grep -i guardian` shows nothing) and clears the list; on again starts afresh.
+- [ ] **The cost of a day, on a phone** (owner): Guardian on, location all the time, a normal day with the app closed. Then `adb shell dumpsys batterystats --charged com.jamesellette.trailmaster` (or Settings → Battery → app usage) for battery, and the page's "Today: N checks, X of data" line for data. Expect about 24 checks and well under 1 MB on a quiet day; the national FIRMS hotspot file (every 3 hours) is most of it, more in fire season. Record both in the build sheet's D03 notes.
+- [ ] Unit tests: `GuardianTest` (rules), `GuardianSourcesTest` (feeds), `GuardianWatchTest` (a test warning and a test fire each notify once, nothing from outside).
+
 ## Tab switching
 
 - [ ] Tapping between Plan, Record, Offline and Profile switches at once, with no fade.

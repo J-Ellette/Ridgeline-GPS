@@ -1,0 +1,356 @@
+/*
+ * Copyright (c) 2026 Ridgeline GPS. All rights reserved.
+ *
+ * Proprietary and confidential. Unauthorized copying, modification, distribution,
+ * or use of this file, via any medium, is strictly prohibited.
+ */
+package com.jamesellette.trailmaster.core.guardian
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.net.TrafficStats
+import android.os.Build
+import android.os.Process
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import com.jamesellette.trailmaster.core.data.guardian.GuardianSources
+import com.jamesellette.trailmaster.core.data.navigation.LastPosition
+import com.jamesellette.trailmaster.core.data.navigation.TimedPosition
+import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
+import com.jamesellette.trailmaster.core.model.GeoPoint
+import com.jamesellette.trailmaster.core.model.Guardian
+import com.jamesellette.trailmaster.core.model.GuardianArea
+import com.jamesellette.trailmaster.core.model.GuardianKind
+import com.jamesellette.trailmaster.core.model.GuardianMemory
+import com.jamesellette.trailmaster.core.model.GuardianNotice
+import com.jamesellette.trailmaster.core.model.GuardianReport
+import com.jamesellette.trailmaster.core.model.GuardianSettings
+import com.jamesellette.trailmaster.core.model.GuardianTold
+import com.jamesellette.trailmaster.core.model.UnitSystem
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.util.concurrent.Executors
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** One thing active near you, as the Guardian screen lists it. */
+@Serializable
+data class GuardianItem(val kind: GuardianKind, val key: String, val title: String, val detail: String? = null)
+
+/**
+ * The last check: when, for where (and how old that position was), what was active, which feeds couldn't be
+ * reached, and today's checks and data, for measuring what Guardian costs on a phone.
+ */
+@Serializable
+data class GuardianStatus(
+    val checkedAt: Long? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val placeAt: Long? = null,
+    val noPlace: Boolean = false,
+    val items: List<GuardianItem> = emptyList(),
+    val missed: List<GuardianKind> = emptyList(),
+    val day: String? = null,
+    val checksToday: Int = 0,
+    val bytesToday: Long = 0,
+) {
+    val place: GeoPoint? get() = if (latitude != null && longitude != null) GeoPoint(latitude, longitude) else null
+}
+
+@Serializable
+private data class ToldEntry(val level: Double, val toldAt: Long, val seenAt: Long)
+
+@Serializable
+private data class MemoryFile(val started: Boolean = false, val told: Map<String, ToldEntry> = emptyMap())
+
+/**
+ * Guardian Lite (Session D03): checks the area around you about once an hour ([GuardianWorker]) and notifies
+ * once for each official warning, new or growing fire, new hotspots, unhealthy air or flooding gauge. Off by
+ * default. The rules are [Guardian]'s; the feeds are [GuardianSources].
+ */
+@Singleton
+class GuardianWatch internal constructor(
+    private val context: Context,
+    private val sources: GuardianSources,
+    private val position: suspend () -> TimedPosition?,
+    private val units: suspend () -> UnitSystem,
+    private val clock: Clock,
+    private val post: (GuardianNotice, GuardianText.Line) -> Unit,
+) {
+    @Inject constructor(
+        @ApplicationContext context: Context,
+        sources: GuardianSources,
+        lastPosition: LastPosition,
+        preferences: UserPreferencesRepository,
+        clock: Clock,
+    ) : this(
+        context,
+        sources,
+        { locate(context, lastPosition, clock) },
+        { preferences.preferences.first().unitSystem },
+        clock,
+        { notice, line -> GuardianNotifications.post(context, notice, line) },
+    )
+
+    private val prefs = context.getSharedPreferences("guardian", Context.MODE_PRIVATE)
+    private val dir = File(context.filesDir, "guardian")
+    private val json = Json { ignoreUnknownKeys = true }
+    private val lock = Mutex()
+    private val _settings = MutableStateFlow(readSettings())
+    private val _status = MutableStateFlow(readStatus())
+
+    val settings: StateFlow<GuardianSettings> = _settings.asStateFlow()
+    val status: StateFlow<GuardianStatus> = _status.asStateFlow()
+
+    /** At app start: the hourly check, if on. Off when the Guardian app is on the phone, so alerts never come twice. */
+    fun start() {
+        if (_settings.value.on && GuardianApp.installed(context)) setOn(false)
+        GuardianWorker.schedule(context, _settings.value.on)
+    }
+
+    /** Turning on starts afresh: what's already there is listed, and only what's new from then on is notified. */
+    fun setOn(on: Boolean) {
+        if (on == _settings.value.on) return
+        save(_settings.value.copy(on = on))
+        File(dir, MEMORY).delete()
+        if (!on) writeStatus(_status.value.copy(items = emptyList(), missed = emptyList()))
+        GuardianWorker.schedule(context, on)
+    }
+
+    fun setRadius(miles: Int) {
+        if (miles in GuardianSettings.RADII_MILES) save(_settings.value.copy(radiusMiles = miles))
+    }
+
+    fun setKind(kind: GuardianKind, on: Boolean) {
+        val kinds = if (on) _settings.value.kinds + kind else _settings.value.kinds - kind
+        save(_settings.value.copy(kinds = kinds))
+    }
+
+    /** Checks the area now; the number of notifications sent. Nothing when Guardian is off. */
+    suspend fun check(): Int = lock.withLock {
+        val settings = _settings.value
+        if (!settings.on) return@withLock 0
+        val now = clock.instant()
+        val before = bytes()
+        val where = runCatching { position() }.getOrNull()
+        val old = _status.value
+        val place = where?.point ?: old.place
+        if (place == null) {
+            writeStatus(counted(old.copy(checkedAt = now.toEpochMilli(), noPlace = true), now, before))
+            return@withLock 0
+        }
+        // The area's centre to about 1 km: plenty for a 10 or 25 mile area, and the feeds never get an exact position.
+        val area = GuardianArea(GeoPoint(Math.round(place.latitude * 100) / 100.0, Math.round(place.longitude * 100) / 100.0), settings.radiusMeters)
+        val missed = mutableListOf<GuardianKind>()
+        val reports = mutableListOf<GuardianReport>()
+        suspend fun feed(kind: GuardianKind, block: suspend () -> Unit) {
+            if (kind !in settings.kinds) return
+            try {
+                block()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w(TAG, "Guardian: $kind not reached", e)
+                missed += kind
+            }
+        }
+        var perimeters = emptyList<com.jamesellette.trailmaster.core.model.FirePerimeter>()
+        feed(GuardianKind.WARNINGS) { reports += sources.warnings(area, GuardianSettings.NWS_EVENTS) }
+        feed(GuardianKind.FIRES) {
+            val (fires, all) = sources.fires(area)
+            reports += fires
+            perimeters = all
+        }
+        if (GuardianKind.HOTSPOTS in settings.kinds && GuardianKind.FIRES !in settings.kinds) {
+            // Hotspots are placed against the mapped fires even when fires aren't wanted themselves.
+            runCatching { perimeters = sources.fires(area).second }
+        }
+        feed(GuardianKind.HOTSPOTS) { sources.hotspots(area, perimeters)?.let { reports += it } }
+        feed(GuardianKind.AIR) { sources.air(area.center)?.let { reports += it } }
+        feed(GuardianKind.FLOODS) { reports += sources.floods(area) }
+
+        // A feed that wasn't reached keeps its memory: a report it still has isn't new when it's back.
+        val memory = readMemory()
+        val (notices, after) = Guardian.decide(reports, memory, now)
+        // The first check is the starting point only once every wanted feed has answered; until then a feed
+        // that comes back later would announce what was already there.
+        val kept = after.copy(
+            started = memory.started || missed.isEmpty(),
+            told = memory.told.filterKeys { k -> missedKey(k, missed) } + after.told,
+        )
+        writeMemory(kept)
+
+        val text = GuardianText(context, units(), settings.radiusMiles)
+        for (n in notices) post(n, text.notice(n))
+        val items = reports.filter { it !is com.jamesellette.trailmaster.core.model.GuardianAir || it.category.code >= com.jamesellette.trailmaster.core.model.AqiCategory.UNHEALTHY.code }
+            .map { r -> text.item(r) }
+        writeStatus(
+            counted(
+                old.copy(
+                    checkedAt = now.toEpochMilli(),
+                    latitude = place.latitude,
+                    longitude = place.longitude,
+                    placeAt = (where?.time ?: old.placeAt?.let(Instant::ofEpochMilli) ?: now).toEpochMilli(),
+                    noPlace = false,
+                    items = items,
+                    missed = missed,
+                ),
+                now,
+                before,
+            ),
+        )
+        notices.size
+    }
+
+    private fun missedKey(key: String, missed: List<GuardianKind>): Boolean = when {
+        key.startsWith("fire:") -> GuardianKind.FIRES in missed
+        key.startsWith("spot:") -> GuardianKind.HOTSPOTS in missed
+        key.startsWith("flood:") -> GuardianKind.FLOODS in missed
+        key == com.jamesellette.trailmaster.core.model.GuardianAir.AIR_KEY -> GuardianKind.AIR in missed
+        else -> GuardianKind.WARNINGS in missed
+    }
+
+    /** Adds this check to today's count and the data it used (the app's own traffic while it ran). */
+    private fun counted(s: GuardianStatus, now: Instant, before: Long): GuardianStatus {
+        val today = LocalDate.now(clock.withZone(clock.zone)).toString()
+        val used = (bytes() - before).coerceAtLeast(0)
+        return if (s.day == today) s.copy(checksToday = s.checksToday + 1, bytesToday = s.bytesToday + used)
+        else s.copy(day = today, checksToday = 1, bytesToday = used)
+    }
+
+    private fun bytes(): Long {
+        val uid = Process.myUid()
+        val rx = TrafficStats.getUidRxBytes(uid)
+        val tx = TrafficStats.getUidTxBytes(uid)
+        return if (rx < 0 || tx < 0) 0 else rx + tx
+    }
+
+    // --- Saved settings, memory and status ---
+
+    private fun readSettings(): GuardianSettings {
+        val kinds = prefs.getStringSet(KEY_KINDS, null)?.mapNotNull { n -> GuardianKind.entries.firstOrNull { it.name == n } }?.toSet()
+        return GuardianSettings(
+            on = prefs.getBoolean(KEY_ON, false),
+            radiusMiles = prefs.getInt(KEY_RADIUS, GuardianSettings.DEFAULT_RADIUS_MILES).takeIf { it in GuardianSettings.RADII_MILES }
+                ?: GuardianSettings.DEFAULT_RADIUS_MILES,
+            kinds = kinds ?: GuardianKind.entries.toSet(),
+        )
+    }
+
+    private fun save(s: GuardianSettings) {
+        prefs.edit().putBoolean(KEY_ON, s.on).putInt(KEY_RADIUS, s.radiusMiles).putStringSet(KEY_KINDS, s.kinds.map { it.name }.toSet()).apply()
+        _settings.value = s
+    }
+
+    private fun readMemory(): GuardianMemory {
+        val f = File(dir, MEMORY)
+        val m = runCatching { json.decodeFromString<MemoryFile>(f.readText()) }.getOrNull() ?: return GuardianMemory()
+        return GuardianMemory(
+            m.started,
+            m.told.mapValues { (_, t) -> GuardianTold(t.level, Instant.ofEpochMilli(t.toldAt), Instant.ofEpochMilli(t.seenAt)) },
+        )
+    }
+
+    private fun writeMemory(m: GuardianMemory) {
+        val file = MemoryFile(m.started, m.told.mapValues { (_, t) -> ToldEntry(t.level, t.toldAt.toEpochMilli(), t.seenAt.toEpochMilli()) })
+        write(MEMORY, json.encodeToString(MemoryFile.serializer(), file))
+    }
+
+    private fun readStatus(): GuardianStatus =
+        runCatching { json.decodeFromString<GuardianStatus>(File(dir, STATUS).readText()) }.getOrNull() ?: GuardianStatus()
+
+    private fun writeStatus(s: GuardianStatus) {
+        write(STATUS, json.encodeToString(GuardianStatus.serializer(), s))
+        _status.value = s
+    }
+
+    private fun write(name: String, text: String) {
+        dir.mkdirs()
+        val part = File(dir, "$name.part")
+        part.writeText(text)
+        if (!part.renameTo(File(dir, name))) {
+            File(dir, name).delete()
+            part.renameTo(File(dir, name))
+        }
+    }
+
+    companion object {
+        private const val TAG = "Guardian"
+        private const val KEY_ON = "on"
+        private const val KEY_RADIUS = "radius_miles"
+        private const val KEY_KINDS = "kinds"
+        private const val MEMORY = "memory.json"
+        private const val STATUS = "status.json"
+
+        /** A position this recent is used as it is; otherwise a new one is asked for. */
+        private val FRESH: Duration = Duration.ofMinutes(15)
+        /** How long the low-power provider gets, then GPS (with no network location, only GPS knows). */
+        private const val LOW_POWER_TIMEOUT_MS = 15_000L
+        private const val GPS_TIMEOUT_MS = 30_000L
+
+        /**
+         * Where you are: a recent position if the phone has one, else a new fix (the fused or network provider
+         * first, GPS only if they find nothing), else the last known position however old.
+         */
+        internal suspend fun locate(context: Context, lastPosition: LastPosition, clock: Clock): TimedPosition? {
+            val last = runCatching { lastPosition.latest() }.getOrNull()
+            if (last != null && Duration.between(last.time, clock.instant()) <= FRESH) return last
+            return fix(context) ?: last
+        }
+
+        private suspend fun fix(context: Context): TimedPosition? {
+            val allowed = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+            if (!allowed) return null
+            val manager = context.getSystemService(LocationManager::class.java) ?: return null
+            val providers = runCatching { manager.getProviders(true) }.getOrDefault(emptyList())
+            val lowPower = listOfNotNull(
+                if (Build.VERSION.SDK_INT >= 31) LocationManager.FUSED_PROVIDER else null,
+                LocationManager.NETWORK_PROVIDER,
+            ).firstOrNull { it in providers }
+            lowPower?.let { current(manager, it, LOW_POWER_TIMEOUT_MS) }?.let { return it }
+            return if (LocationManager.GPS_PROVIDER in providers) current(manager, LocationManager.GPS_PROVIDER, GPS_TIMEOUT_MS) else null
+        }
+
+        @SuppressLint("MissingPermission") // checked by the caller
+        private suspend fun current(manager: LocationManager, provider: String, timeoutMs: Long): TimedPosition? {
+            val executor = Executors.newSingleThreadExecutor()
+            return try {
+                withContext(Dispatchers.IO) {
+                    withTimeoutOrNull(timeoutMs) {
+                        suspendCancellableCoroutine<Location?> { cont ->
+                            @Suppress("DEPRECATION") val cancel = androidx.core.os.CancellationSignal()
+                            cont.invokeOnCancellation { cancel.cancel() }
+                            runCatching {
+                                LocationManagerCompat.getCurrentLocation(manager, provider, cancel, executor) { loc -> if (cont.isActive) cont.resume(loc) }
+                            }.onFailure { if (cont.isActive) cont.resume(null) }
+                        }
+                    }
+                }?.let { TimedPosition(GeoPoint(it.latitude, it.longitude), Instant.ofEpochMilli(it.time), if (it.hasAccuracy()) it.accuracy else null) }
+            } finally {
+                executor.shutdown()
+            }
+        }
+    }
+}

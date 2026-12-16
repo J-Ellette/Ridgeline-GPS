@@ -87,7 +87,15 @@ fun TrailMasterApp(
     /** A hazard notice for a Wishlist trail was tapped (Session 23F): open the trail. */
     openTrail: String? = null,
     onOpenTrailHandled: () -> Unit = {},
+    /** A Guardian notification was tapped (Session D03): open Settings → Guardian. */
+    openGuardian: Boolean = false,
+    onOpenGuardianHandled: () -> Unit = {},
 ) {
+    LaunchedEffect(openGuardian) {
+        if (!openGuardian) return@LaunchedEffect
+        navController.navigate(SettingsRoute(com.jamesellette.trailmaster.feature.profile.SettingsGroup.GUARDIAN.name))
+        onOpenGuardianHandled()
+    }
     LaunchedEffect(sharedLink) {
         val link = sharedLink ?: return@LaunchedEffect
         navController.navigate(SharedLinkRoute(link))
