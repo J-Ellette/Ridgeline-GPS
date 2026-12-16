@@ -16,7 +16,6 @@ final public class Rd5DiffValidator {
    * Validate diffs for all DF5 files
    */
   public static void validateDiffs(File oldDir, File newDir) throws Exception {
-    File oldDiffDir = new File(oldDir, "diff");
     File newDiffDir = new File(newDir, "diff");
 
     File[] filesNew = newDir.listFiles();

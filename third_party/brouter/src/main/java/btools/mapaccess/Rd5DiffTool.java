@@ -459,8 +459,10 @@ final public class Rd5DiffTool implements ProgressListener {
         // copy tile-header to outfile
         boolean hasData1 = getTileStart(fileIndex1, subFileIdx) < getTileEnd(fileIndex1, subFileIdx);
         boolean hasData2 = getTileStart(fileIndex2, subFileIdx) < getTileEnd(fileIndex2, subFileIdx);
-        int[] posIdx1 = hasData1 ? readPosIndex(dis1, null) : null;
-        int[] posIdx2 = hasData2 ? readPosIndex(dis2, dos) : null;
+        // read past each tile's position index (the second is also copied to the outfile);
+        // the micro caches are read as a stream, so the index values themselves aren't needed
+        if (hasData1) readPosIndex(dis1, null);
+        if (hasData2) readPosIndex(dis2, dos);
 
         for (int tileIdx = 0; tileIdx < 1024; tileIdx++) {
           MicroCache mc1 = mcIn1.readMC();

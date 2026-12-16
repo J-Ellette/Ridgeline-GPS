@@ -50,7 +50,7 @@ public final class DirectWeaver extends ByteDataWriter {
       nodes[n] = node;
     }
 
-    int netdatasize = bc.decodeNoisyNumber(10); // (not needed for direct weaving)
+    bc.decodeNoisyNumber(10); // net data size: read to advance the stream, not needed for direct weaving
     ab = dataBuffers.bbuf1;
     aboffset = 0;
 
@@ -87,7 +87,7 @@ public final class DirectWeaver extends ByteDataWriter {
       selev += nodeEleDiff.decodeSignedValue();
       node.selev = (short) selev;
       TagValueWrapper nodeTags = nodeTagCoder.decodeTagValueSet();
-      node.nodeDescription = nodeTags == null ? null : nodeTags.data; // TODO: unified?
+      node.nodeDescription = nodeTags == null ? null : nodeTags.data;
 
       int links = bc.decodeNoisyNumber(1);
       for (int li = 0; li < links; li++) {
