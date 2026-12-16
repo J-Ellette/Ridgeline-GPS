@@ -61,6 +61,10 @@ enum class PoiCategory {
     // Landmarks (Session D02), from OpenStreetMap and USGS GNIS.
     WATERFALL,
     MOUNTAIN_PASS,
+
+    // Shops near trails and in resupply towns (Session D04), from OpenStreetMap and Overture Maps.
+    OUTFITTER,
+    GAS_STATION,
 }
 
 enum class RoutingMode { SNAP_TO_TRAILS, SNAP_TO_ROADS, STRAIGHT_LINE }

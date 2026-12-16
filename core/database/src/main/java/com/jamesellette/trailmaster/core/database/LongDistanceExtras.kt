@@ -56,7 +56,7 @@ object LongDistanceExtras {
                     val category = PoiCategory.entries.firstOrNull { it.name == key } ?: return@mapNotNull null
                     val v = s.getJSONObject(key)
                     TownService(category, v.optString("name"), GeoPoint(v.getDouble("lat"), v.getDouble("lon")), v.getDouble("m"))
-                }.sortedBy { it.category.ordinal }.toList()
+                }.sortedBy { TownService.rank(it.category) }.toList()
                 ResupplyTown(
                     id = o.getString("poi"),
                     name = o.getString("name"),

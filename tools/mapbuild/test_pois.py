@@ -38,6 +38,15 @@ class WinterPlacesTest(unittest.TestCase):
         self.assertIsNone(category({"name": "11. Warming Hut", "piste:type": "nordic"}))
         self.assertIsNone(category({"name": "Warming Hut Park Store", "shop": "gift"}))
 
+    def test_shops(self):
+        # Session D04: outfitters and gas stations.
+        self.assertEqual("OUTFITTER", category({"name": "Mountain Chalet", "shop": "outdoor"}))
+        self.assertEqual("OUTFITTER", category({"name": "Ute Mountaineer", "shop": "mountaineering"}))
+        self.assertEqual("OUTFITTER", category({"name": "Backcountry Experience", "shop": "sports"}))
+        self.assertIsNone(category({"name": "Golf Galaxy", "shop": "sports"}))
+        self.assertEqual("GAS_STATION", category({"name": "Conoco", "amenity": "fuel"}))
+        self.assertEqual("GROCERY", category({"name": "Safeway", "shop": "supermarket"}))
+
     def test_a_hut_mapped_twice_is_kept_once(self):
         proj = Projected("CA")
         point = ("n1", "WARMING_HUT", "Osborne Ridge Warming Hut", -120.029158, 38.454669, {})

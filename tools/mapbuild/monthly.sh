@@ -5,7 +5,8 @@
 #   1. the Ridgeline Outdoors map for the US, with hiking routes (build.py)
 #   2. every state's trail file, with wildlife from GBIF's latest snapshot (trails.py), peak elevation and
 #      prominence from Wikidata (peaks_wikidata.py), springs, waterfalls, passes and summits OSM lacks from
-#      USGS GNIS (gnis.py), and the long-distance routes file (longdistance.py)
+#      USGS GNIS (gnis.py), shops and urgent care from Overture Maps Places (overture.py), and the
+#      long-distance routes file (longdistance.py)
 #   3. the route planner's routing data, mirrored from BRouter (routing.py)
 #   4. publish them to R2, then delete superseded versions (keeping the previous one)
 #
@@ -55,10 +56,12 @@ trails_status=0
 log "Fetching Wikidata peaks"
 $PY -u "$MAPBUILD/peaks_wikidata.py" || log "Wikidata peaks failed; continuing without them"
 # --gnis: USGS GNIS place names (Session D02); a state whose gazetteer can't be fetched goes without them.
-$PY -u "$MAPBUILD/trails.py" --all --gnis --version "$VERSION" || trails_status=$?
+# --overture: groceries, outfitters, gas, post offices and urgent care OSM lacks (Session D04); if Overture's
+# bucket is down, last month's places are used, or none.
+$PY -u "$MAPBUILD/trails.py" --all --gnis --overture --version "$VERSION" || trails_status=$?
 # trails.py exits 1 if some states failed; the others are still in the manifest.
 log "Building the long-distance routes ($VERSION)"
-$PY -u "$MAPBUILD/longdistance.py" --version "$VERSION" || trails_status=$?
+$PY -u "$MAPBUILD/longdistance.py" --overture --version "$VERSION" || trails_status=$?
 kill "$saver" 2>/dev/null || true
 log "Saving the build caches"
 $PY "$MAPBUILD/publish.py" cache --push || log "Couldn't save the build caches (the next run downloads them again)"

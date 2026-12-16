@@ -29,7 +29,10 @@ Session 17C adds, as extra fields that older apps ignore (so the format stays 1)
 - "towns": resupply towns (OSM place=town/village) within TOWN_RADIUS_M of the route that have a post office,
   grocery or convenience store within SERVICE_RADIUS_M, each at its nearest point along the route with its
   distance off trail and its nearest services (from pois.py's store); in a cluster closer than
-  TOWN_SPACING_M along the trail, the one with the most services, then nearest the trail.
+  TOWN_SPACING_M along the trail, the one with the most services, then nearest the trail. With --overture
+  (Session D04), groceries, convenience stores, outfitters, gas stations and post offices OSM lacks are
+  filled in from Overture Maps Places (overture.py), each marked "src": "overture": only a kind OSM has none of
+  within SERVICE_RADIUS_M, since Overture's nearest of a kind is sometimes a specialty shop.
 
 Session L1 (Dec 13) adds 49 more US long trails (MORE_ROUTES), from the Arizona Trail to the Wonderland Trail.
 Their relations are messier (spurs to shelters, side trails, overlapping segment and whole-trail relations,
@@ -70,7 +73,7 @@ TOWN_RADIUS_M = 8_000.0    # about 5 miles off trail
 TOWN_SPACING_M = 5_000.0   # towns closer than this along the trail: keep the best
 RESUPPLY = {"POST_OFFICE", "GROCERY", "CONVENIENCE_STORE"}  # a town needs one of these
 SERVICE_RADIUS_M = 3_000.0  # around the town centre
-SERVICES = ("POST_OFFICE", "GROCERY", "CONVENIENCE_STORE", "LODGING", "BUS_STOP", "RESTAURANT")
+SERVICES = ("POST_OFFICE", "GROCERY", "CONVENIENCE_STORE", "OUTFITTER", "GAS_STATION", "LODGING", "BUS_STOP", "RESTAURANT")
 
 # Published total lengths in miles (Wikipedia, Dec 2026: AT "2,197.4 mi in 2024", PCT 2,653 mi, CDT 3,028 mi
 # as measured by the CDTC, JMT 211 mi, Long Trail 272 mi), used to stretch our line to official-looking miles.
@@ -696,6 +699,7 @@ def towns(route: np.ndarray, along: np.ndarray) -> list[dict]:
         T.log("No POI store: run pois.py first; no towns")
         return []
     p = sqlite3.connect(store)
+    ov = _overture()
     pad = 0.2
     w, s = route[:, 0].min() - pad, route[:, 1].min() - pad
     e, n = route[:, 0].max() + pad, route[:, 1].max() + pad
@@ -711,11 +715,26 @@ def towns(route: np.ndarray, along: np.ndarray) -> list[dict]:
         near = p.execute(f"SELECT category, name, lon, lat FROM pois WHERE category IN ({','.join('?' * len(SERVICES))}) "
                          "AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?",
                          (*SERVICES, lat - dlat, lat + dlat, lon - dlon, lon + dlon)).fetchall()
+        near = [(cat, sname, slon, slat, None) for cat, sname, slon, slat in near]
+        if ov is not None:
+            import overture as O
+            # A margin, so a store just outside the circle that OSM has still rules out Overture's copy.
+            m = O.NAME_M / 111_320.0
+            places = ov.places(lon - dlon, lat - dlat, lon + dlon, lat + dlat, set(SERVICES))
+            osm = p.execute(f"SELECT category, name, lon, lat FROM pois WHERE category IN ({','.join('?' * len(SERVICES))}) "
+                            "AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?",
+                            (*SERVICES, lat - dlat - m, lat + dlat + m, lon - dlon - 2 * m, lon + dlon + 2 * m)).fetchall()
+            near += [(o["category"], o["name"], o["lon"], o["lat"], "overture") for o in O.compare(places, osm)["added"]]
         services = {}
-        for cat, sname, slon, slat in near:
+        # OSM's first; Overture only fills a kind OSM has none of nearby (its nearest "grocery" can be a jerky shop).
+        for cat, sname, slon, slat, src in sorted(near, key=lambda r: r[4] is not None):
             d = float(T.haversine(lon, lat, slon, slat))
+            if src and cat in services and services[cat].get("src") is None:
+                continue
             if d <= SERVICE_RADIUS_M and (cat not in services or d < services[cat]["m"]):
                 services[cat] = {"name": sname, "lat": round(slat, 6), "lon": round(slon, 6), "m": round(d)}
+                if src:
+                    services[cat]["src"] = src
         if not RESUPPLY & services.keys():
             continue  # nowhere to buy food or collect a box
         out.append({"poi": pid, "name": name, "lat": round(lat, 6), "lon": round(lon, 6),
@@ -734,10 +753,24 @@ def towns(route: np.ndarray, along: np.ndarray) -> list[dict]:
     return thinned
 
 
+def _overture():
+    """Overture Maps Places for the towns' services (Session D04), or None without --overture or if it's down."""
+    if not getattr(ARGS, "overture", False):
+        return None
+    import overture
+    try:
+        return overture.Overture()
+    except Exception as e:  # noqa: BLE001 - Overture's bucket being down mustn't stop the rebuild
+        T.log(f"Overture places unavailable ({type(e).__name__}: {e}); towns from OSM alone")
+        return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--pbf", default=str(T.HERE / "work" / "us-latest.osm.pbf"))
     parser.add_argument("--version", default=datetime.date.today().isoformat())
+    parser.add_argument("--overture", action="store_true",
+                        help="fill in towns' shops from Overture Maps Places (Session D04)")
     parser.add_argument("routes", nargs="*", help="route IDs (default: all)")
     args = parser.parse_args()
     global ARGS
@@ -768,7 +801,8 @@ def main():
     header = {
         "format": FORMAT, "format_version": FORMAT_VERSION, "version": args.version, "count": len(routes),
         "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
-        "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails (public domain); elevation: USGS 3DEP via AWS Terrain Tiles",
+        "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails (public domain); elevation: USGS 3DEP via AWS Terrain Tiles"
+                       + ("; town shops: Overture Maps Foundation (CDLA Permissive 2.0; Foursquare data Apache 2.0)" if args.overture else ""),
     }
     with gzip.open(part, "wt", encoding="utf-8", compresslevel=9) as f:
         f.write(json.dumps(header, separators=(",", ":")) + "\n")

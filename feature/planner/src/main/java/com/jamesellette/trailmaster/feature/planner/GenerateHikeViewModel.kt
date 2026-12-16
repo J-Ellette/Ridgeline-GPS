@@ -265,6 +265,8 @@ class GenerateHikeViewModel @Inject constructor(
             PoiCategory.TOILET, PoiCategory.TRAILHEAD_PARKING, PoiCategory.STREAM_CROSSING, PoiCategory.BACKCOUNTRY_CAMPSITE,
             // Everyday places for town walks (Session 17D).
             PoiCategory.BUS_STOP, PoiCategory.CONVENIENCE_STORE, PoiCategory.RESTAURANT, PoiCategory.PARK,
+            // Shops (Session D04).
+            PoiCategory.GROCERY, PoiCategory.OUTFITTER, PoiCategory.GAS_STATION,
         )
     }
 }

@@ -120,6 +120,15 @@ object PoiIcons {
             PoiCategory.RESTAURANT -> letters(c, "R", 11f)
             PoiCategory.BUS_STOP -> letters(c, "B", 11f)
             PoiCategory.PARK -> letters(c, "P", 11f)
+            // Shops (Session D04): an outfitter's tent, and "F" for fuel.
+            PoiCategory.OUTFITTER -> {
+                c.drawPath(Path().apply { moveTo(12f, 6f); lineTo(18.5f, 17.5f); lineTo(5.5f, 17.5f); close() }, white)
+                c.drawPath(
+                    Path().apply { moveTo(12f, 11.5f); lineTo(14.6f, 17.5f); lineTo(9.4f, 17.5f); close() },
+                    Paint(Paint.ANTI_ALIAS_FLAG).apply { color = color(PoiGroup.AROUND_TOWN) },
+                )
+            }
+            PoiCategory.GAS_STATION -> letters(c, "F", 11f)
             // Winter places (Session 21C): a hut with a stove pipe, a domed yurt, and parking with a snowflake bar.
             PoiCategory.WARMING_HUT -> {
                 c.drawPath(Path().apply { moveTo(12f, 5.5f); lineTo(18.5f, 11f); lineTo(5.5f, 11f); close() }, white)

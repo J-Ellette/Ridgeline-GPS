@@ -52,6 +52,18 @@ class PoiNoteTest {
     }
 
     @Test
+    fun overturePlacesKnowTheirSources() {
+        val shop = poi(PoiCategory.OUTFITTER, "data_source" to "Overture Maps", "overture_sources" to "Foursquare, Meta")
+        assertTrue(shop.fromOverture)
+        assertFalse(shop.fromGnis)
+        assertEquals("Foursquare, Meta", shop.overtureSources)
+        assertFalse(poi(PoiCategory.GROCERY).fromOverture)
+        assertEquals("", poi(PoiCategory.GROCERY).overtureSources)
+        assertTrue(PoiCategory.OUTFITTER in PoiGroup.AROUND_TOWN.categories)
+        assertTrue(PoiCategory.GROCERY in PoiGroup.AROUND_TOWN.categories)
+    }
+
+    @Test
     fun readingsGoStaleAfterTwoDays() {
         val r = GaugeReading("USGS-1", "Creek", 100.0, 12.0, 2.1, Instant.parse("2026-12-01T00:00:00Z"), Instant.parse("2026-12-01T01:00:00Z"))
         assertFalse(r.isStale(Instant.parse("2026-12-02T00:00:00Z")))

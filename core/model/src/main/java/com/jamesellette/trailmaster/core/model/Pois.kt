@@ -18,10 +18,15 @@ enum class PoiGroup(val categories: Set<PoiCategory>) {
     TRAILHEADS(setOf(PoiCategory.TRAILHEAD_PARKING)),
     VIEWS(setOf(PoiCategory.VIEWPOINT, PoiCategory.PEAK, PoiCategory.FIRE_LOOKOUT, PoiCategory.WATERFALL, PoiCategory.MOUNTAIN_PASS)),
     SERVICES(setOf(PoiCategory.RANGER_STATION, PoiCategory.TOILET)),
-    TOWNS(setOf(PoiCategory.RESUPPLY_TOWN, PoiCategory.LODGING, PoiCategory.POST_OFFICE, PoiCategory.GROCERY)),
+    TOWNS(setOf(PoiCategory.RESUPPLY_TOWN, PoiCategory.LODGING, PoiCategory.POST_OFFICE)),
 
-    /** Everyday places for town walks and generated loops (Session 17D). */
-    AROUND_TOWN(setOf(PoiCategory.CONVENIENCE_STORE, PoiCategory.RESTAURANT, PoiCategory.BUS_STOP, PoiCategory.PARK)),
+    /** Everyday places for town walks and generated loops (Session 17D); shops added in Session D04. */
+    AROUND_TOWN(
+        setOf(
+            PoiCategory.GROCERY, PoiCategory.CONVENIENCE_STORE, PoiCategory.OUTFITTER, PoiCategory.GAS_STATION,
+            PoiCategory.RESTAURANT, PoiCategory.BUS_STOP, PoiCategory.PARK,
+        ),
+    ),
 
     /** Warming huts, yurts and sno-parks (Session 21C). */
     WINTER(setOf(PoiCategory.WARMING_HUT, PoiCategory.YURT, PoiCategory.SNO_PARK)),

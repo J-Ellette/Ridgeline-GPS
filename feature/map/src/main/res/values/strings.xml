@@ -80,6 +80,9 @@
     <string name="attribution_brouter_title">Route planning: BRouter</string>
     <string name="attribution_brouter_body">Routes are planned on your phone by BRouter (© BRouter contributors, MIT licence), from OpenStreetMap data (© OpenStreetMap contributors, ODbL).</string>
     <string name="attribution_brouter_link">BRouter on GitHub</string>
+    <string name="attribution_overture_title">Shops and urgent care: Overture Maps</string>
+    <string name="attribution_overture_body">Groceries, outfitters, gas stations, post offices and urgent care that OpenStreetMap doesn\'t have yet come from Overture Maps Foundation Places (CDLA Permissive 2.0), which gathers them from Meta, Microsoft, Foursquare and others. Foursquare data © Foursquare Labs, Inc., under the Apache License 2.0, transformed to the Overture schema. AllThePlaces data CC0 1.0.</string>
+    <string name="attribution_overture_link">Overture\'s sources</string>
     <string name="route_editor_credit">© OpenStreetMap contributors · routes by BRouter</string>
 
     <string name="map_open_3d">3D view</string>
@@ -626,6 +629,10 @@
     <string name="poi_mountain_pass">Pass</string>
     <string name="poi_also_called">Also called %1$s</string>
     <string name="poi_credit_gnis">Source: USGS GNIS (public domain), not on OpenStreetMap. Check local rules, closures and food storage requirements before you go.</string>
+    <string name="poi_outfitter">Outfitter</string>
+    <string name="poi_gas_station">Gas station</string>
+    <string name="poi_credit_overture">Source: Overture Maps Foundation (CDLA Permissive 2.0), not on OpenStreetMap. Hours and stock change: call ahead before you count on it.</string>
+    <string name="poi_credit_overture_sources">Source: Overture Maps Foundation (CDLA Permissive 2.0), from %1$s; not on OpenStreetMap. Hours and stock change: call ahead before you count on it.</string>
     <string name="poi_credit_gnis_name">From OpenStreetMap contributors (ODbL); name from USGS GNIS. Check local rules, closures and food storage requirements before you go.</string>
     <string name="map_first_aid">First aid</string>
     <string name="map_historic">Historical Hikes and Treks</string>

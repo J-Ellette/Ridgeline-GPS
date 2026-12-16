@@ -94,8 +94,15 @@ data class Poi(
     /** An OpenStreetMap place whose name came from USGS GNIS. */
     val nameFromGnis: Boolean get() = details["name_source"] == GNIS
 
+    /** A shop or urgent care OSM lacks, from Overture Maps Places (Session D04). */
+    val fromOverture: Boolean get() = details["data_source"] == OVERTURE
+
+    /** The datasets Overture credits for this place, such as "Foursquare, Meta"; empty if none was named. */
+    val overtureSources: String get() = details["overture_sources"].orEmpty()
+
     private companion object {
         const val GNIS = "USGS GNIS"
+        const val OVERTURE = "Overture Maps"
     }
 }
 

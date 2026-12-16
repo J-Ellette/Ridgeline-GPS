@@ -1191,6 +1191,9 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     }
     if pois is not None and pois.gnis is not None:
         header["attribution"] += "; place names: USGS GNIS (public domain)"
+    if pois is not None and pois.overture is not None:
+        header["attribution"] += ("; shops and urgent care: Overture Maps Foundation (CDLA Permissive 2.0; "
+                                  "Foursquare data Apache 2.0; AllThePlaces CC0 1.0)")
     if wild is not None:
         import wildlife
         # header "species": [[scientific name, English name or null, group], ...]; each trail's
@@ -1256,6 +1259,8 @@ def main():
     parser.add_argument("--no-pois", action="store_true", help="leave out the hiker POIs (water, campsites, ...)")
     parser.add_argument("--gnis", action="store_true",
                         help="add USGS GNIS springs, waterfalls, passes and summits OSM lacks (Session D02)")
+    parser.add_argument("--overture", action="store_true",
+                        help="add Overture Maps groceries, outfitters, gas stations and urgent care OSM lacks (Session D04)")
     parser.add_argument("--snapshot", help="GBIF snapshot date for wildlife (default: the latest)")
     parser.add_argument("--usgs-only", action="store_true",
                         help="only trim the states' USGS trail layers (to fill the build cache), nothing else")
@@ -1280,7 +1285,14 @@ def main():
         if args.gnis:
             import gnis
             gnis_source = gnis.Gnis(codes)
-        poi_source = pois.Pois(pois.extract(Path(args.pbf)), gnis_source)
+        overture_source = None
+        if args.overture:
+            import overture
+            try:
+                overture_source = overture.Overture()
+            except Exception as e:  # noqa: BLE001 - Overture's bucket being down mustn't stop the rebuild
+                log(f"Overture places unavailable ({type(e).__name__}: {e}); building without them")
+        poi_source = pois.Pois(pois.extract(Path(args.pbf)), gnis_source, overture_source)
     states = state_names()
     dem = Dem()
     observations = names = snapshot = None

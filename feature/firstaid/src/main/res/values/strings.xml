@@ -14,7 +14,7 @@
     <string name="first_aid_nearest">Nearest help</string>
     <string name="first_aid_searching">Looking in the trail files on this phone…</string>
     <string name="first_aid_none_near">No hospitals, urgent care, ranger stations or rescue bases within about 110 km in the trail files on this phone.</string>
-    <string name="first_aid_nearest_note">Straight-line distances from OpenStreetMap. Opening hours and services aren\'t known: call ahead if you can.</string>
+    <string name="first_aid_nearest_note">Straight-line distances. Places from OpenStreetMap contributors (ODbL), with urgent care OpenStreetMap lacks from Overture Maps (CDLA Permissive 2.0). Opening hours and services aren\'t known: call ahead if you can.</string>
     <string name="first_aid_help_line">%1$s · %2$s away</string>
     <string name="first_aid_directions">Directions</string>
     <string name="first_aid_call_place">Call %1$s</string>

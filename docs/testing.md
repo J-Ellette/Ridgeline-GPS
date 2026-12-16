@@ -197,15 +197,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 - [ ] The PCT's page lists its resupply towns with services (e.g. Cascade Locks: lodging, post office, grocery, bus stop with distances).
 - [ ] The CDT's page lists its 11 alternates; picking one zooms the map to it.
-- [ ] Trail miles stay hidden on the Long Trail (see `docs/permissions.md`).
-- [ ] After the routes file is rebuilt with the PCTA's miles (Dec 12): the PCT's page has "Go to mile" with "PCT mile markers © Pacific Crest Trail Association, CC BY 4.0" under it; stages show trail miles; "Go to mile 1000" puts the marker in the Sierra north of Tuolumne Meadows; Explore search finds "mile 702".
-- [ ] Monthly rebuild (Actions → Monthly map rebuild, trails only): the log shows within a minute and every minute after; it shows "Saving the build caches" with files saved; the run after it restores them ("Restored N file(s)", "Restored N elevation bundle(s)") and finishes in about 2 hours; a run cut off at the time limit prints the last 200 lines of the log. `python -m unittest tools/mapbuild/test_publish.py` covers the cache (save, nothing re-sent, restore, one bundle re-sent).
-- [ ] Monthly rebuild, OSM extract: after `python tools/mapbuild/publish.py cache --push --only osm` from a computer with `work/us-latest.osm.pbf`, the next run's log shows "Restored 1 file(s) to work", then "Updating us-latest.osm.pbf with Geofabrik's daily changes" and pyosmium's "Downloaded until …" within a few minutes, with no "Downloading https://download.geofabrik.de/…us-latest.osm.pbf" line; the run after that restores the updated copy and applies only that month's changes. `python -m unittest tools/mapbuild/test_publish.py` covers `--only osm` and the updated copy replacing the old one.
-- [ ] Monthly rebuild, wildlife: the first run of a month logs "GBIF <date>: iNaturalist records in …" and "Wrote inat-us-<date>.parquet" (about 37 minutes), then at "Saving the build caches" one file saved from work/wildlife and the previous month's `build-cache/inat/` copy deleted; a second run in the same month logs "Using inat-us-<date>.parquet" instead and goes straight to the states. `python -m unittest tools/mapbuild/test_publish.py` covers keeping only the newest snapshot.
-- [ ] After the next rebuilds, Turkey Mountain (Tulsa): Bedlam, Ten Four, Restoration and the other trails round Treehouse Hub are in "trails here" (trails rebuild) and drawn on the Outdoors map (full rebuild); a path tagged only `access=no` still isn't.
-- [ ] The same rebuild, AT: "Go to mile" with "AT mile points: National Park Service (reference only)" under it; "Go to mile 1000" puts the marker in northern Virginia, about 25 mi south of Harpers Ferry; resupply towns show their trail miles.
-- [ ] The same rebuild, CDT: "Go to mile" with "CDT mile points: USDA Forest Service, from the official CDNST centerline" under it; "Go to mile 1000" puts the marker in Colorado; the 11 alternates show the miles where they leave and rejoin.
-- [ ] The same rebuild, JMT: "Go to mile 127.5" puts the marker on Muir Pass, and "Go to mile 187" on Forester Pass, with "JMT miles: USDA Forest Service, Inyo National Forest (approximate)" under "Go to mile".
+- [ ] Trail miles stay hidden (see `docs/permissions.md`).
 
 ### Session 17D: Everyday places
 
@@ -398,9 +390,6 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] "Follow my track back" retraces today's hike, with any gap shown dashed.
 - [ ] Compare 2–4 routes or trails in one table, with the best in each row marked.
 - [ ] Good today: "Looks good today" or "Check first" with the reasons; a trail with fresh snow says "Check first".
-- [ ] Signed in as a Free member (owner's tier decisions, Dec 12): a trail page shows its Good today verdict and reasons; the Good today list (Plan tab) shows "Best today" with the 3 best trails, then a Pro note with how many more there are, and no Refresh button. Drawing a route with a finger and Your map's "Haven't been" work with no Pro.
-- [ ] Free member, Compare: select 3 or 4 routes on the Plan tab and tap Compare: the first 2 are compared, with a note that 3 or 4 is Pro. With 2 selected, no note. A Pro member sees all 4.
-- [ ] Free member, Generate a Hike: the first loop of a visit shows "Free: 2 of 3 loops left this month"; Try another and new lengths don't lower it. After the third visit, a fourth shows "You've used this month's free loops" and no loop. A Pro member sees no count. (To reset on a debug phone: clear the app's data, or wait for the 1st of the month.)
 
 ## Phase 6: Wear OS
 
@@ -426,17 +415,6 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] With no hike, the tile's Start hike opens the app and starts a hike (also with the phone asleep).
 - [ ] Put the "Hike distance" complication on a watch face: it shows what's left of the route (or walked), updates during the hike, and shows the hiker icon after finishing; a tap opens the app.
 
-### Session 24F: The Outdoors map on the watch ⌚ ✈
-
-- [x] During a hike, the watch's map page shows the Outdoors map (dark) under the route and track, with "© OpenStreetMap" under the distance to the edge.
-- [ ] The map lines up: a trail or road on the watch is where it is on the phone's map (long-press it on the phone for its coordinates).
-- [ ] Zoom with the bezel or − and +: a new picture comes for each zoom; walk 150 m or more and it comes again around you.
-- [ ] Turn the map the way you face: the picture turns with the lines.
-- [ ] Settings → Maps and storage → "Map on your watch" off: the watch's map goes back to lines on black, and the phone isn't asked for pictures. On again: it comes back.
-- [ ] Phone in airplane mode inside a downloaded map area: the map still comes to the watch.
-- [ ] Phone in airplane mode outside any downloaded area: the watch says "Download this area on your phone for the map".
-- [ ] Phone Explore map: the scale bar matches distances on the map (long-press two spots and compare). It read about 2.6 times too long before Session 24F.
-
 ### Session 24B: Horizons ⭐ ✈
 
 - [ ] Without Pro, Horizons shows what it does and asks for nothing.
@@ -454,7 +432,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 ### W1: Product site and the rename
 
-- [ ] ridgelinegps.com shows the site; www. goes to it; the privacy page is current (Horizons under "What stays on your device", effective Dec 12, 2026).
+- [ ] ridgelinegps.com shows the site; `www.` goes to it; the privacy page is current (Horizons under "What stays on your device", effective Dec 12, 2026).
 - [ ] The app is named "Ridgeline GPS: Outdoors" with the new icon.
 
 ### W2: Trip report pages
@@ -485,267 +463,14 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 - [ ] Historical Hikes and Treks shows the journeys at once, offline too; a newer published file arrives without an app update.
 
-### M1: Snow today
+## Version 2: new data and Guardian (D01–D07)
 
-- [ ] The "Daily snow depth" workflow runs (Actions, or `gh workflow run snow-daily.yml`): its log ends "Published snow/v1/us-<day>.bin", and `<map host>/snow/v1/manifest.json` names today's or yesterday's date.
-- [ ] Snow depth overlay on, online: it draws as before (pale to deep blue, violet deepest), now from the phone's own grid. Turn on airplane mode, pan to another state: it still draws.
-- [ ] A Colorado trail in snow (say, around Berthoud Pass or Trail Ridge Road): the conditions card reads "Snow on X mi of the Y mi, deepest N in at Z mi along" with "NOAA snow analysis (SNODAS)" and its age; Good Today's reason reads "Snow on X mi (up to N in)" and says Check first.
-- [ ] A snow-free trail (say, Turkey Mountain, Tulsa): "No snow along it in the latest snow analysis"; Good Today "Snow-free along it".
-- [ ] Spring check (Done when): on a Colorado trail with patchy snow, the covered miles agree with SNOTEL stations and NOHRSC's own map (nohrsc.noaa.gov/interactive) at three points; it works in flight mode.
-- [ ] A trail outside the lower 48 (Alaska, Canada): no SNODAS line; the SNOTEL stations line shows as before.
+### Session D04: Resupply towns and nearest services
 
-### M2: Fire history
-
-- [ ] The "Monthly fire history" workflow runs (Actions, or `gh workflow run burns-monthly.yml`): its log shows the MTBS and NIFC counts and ends "Published.", and `<map host>/burns/manifest.json` names `burns/us-<YYYY-MM>.pmtiles`.
-- [ ] Layers → Overlays → Fire history: burns draw across the West, darkest red for the last 2 years, then orange, yellow, and faded brown past 20 years. In Colorado: Cameron Peak and East Troublesome (2020) and Hayman (2002, southwest of Denver) show, with those years.
-- [ ] Tap a burn: "Cameron Peak fire", "Burned in 2020 · 208,743 acres · MTBS", how many years ago and what a burn can mean. Where burns overlap, the newer one opens.
-- [ ] A trail through Cameron Peak (say, Big South or Blue Lake Trail): the conditions card reads "Crosses the 2020 Cameron Peak burn (X mi)." with "Fire history (MTBS, NIFC)", and the miles look right against the overlay (Done when).
-- [ ] A trail in no burn (say, Turkey Mountain, Tulsa): no fire history line.
-- [ ] A trail through a burn of the last 5 years: Good Today has the note "Through the 20xx … burn for X mi: deadfall, washouts, flash floods after rain" (a note, not Check first on its own).
-- [ ] Open that trail with signal, then in airplane mode: the burn line still shows (the tiles read are kept). A downloaded area with Fire history ticked shows the overlay offline.
-
-### M3: Night sky
-
-- [ ] The "Yearly night sky" workflow runs (Actions, or `gh workflow run nightsky-yearly.yml`): its log lists the 28 Black Marble tiles (a few are "all sea"), each band's share and a line per check place, and ends "Published nightsky/v1/us-<year>.bin"; `<map host>/nightsky/v1/manifest.json` names `nightsky/v1/us-<year>.bin`. A missing or expired `EARTHDATA_TOKEN` secret fails early with a message saying so.
-- [ ] From that log: Great Sand Dunes and the West Elks come out very dark, Denver, Colorado Springs and Manhattan city, Boulder, Fort Collins and Littleton suburban, Cherry Springs (PA) very dark; Bear Lake, Joshua Tree, Shenandoah and Iowa farmland dark; Estes Park, Gunnison and Bucyrus (OH) rural. (So it read on Dec 13 with the thresholds set from the 2025 runs.) If not, the band thresholds in `nightsky.py` are moved and the workflow run again.
-- [ ] Layers → Overlays → Night sky: Colorado shows Great Sand Dunes and the West Elks darkest (deep blue) and the Front Range cities brightest (yellow), with orange suburbs and a glow spreading out from the cities (Done when). Outside the lower 48: nothing drawn.
-- [ ] A backcountry campsite or shelter (tap it on the map): "Night sky: very dark" (or its band), the estimate line with the year, and "Moon N% lit (phase) · rises/sets …". A trail's weather card shows the same lines under the sunrise and sunset.
-- [ ] The moon line against a moon table for the place (timeanddate.com): the percentage lit within a few percent, rise and set within about 10 minutes; a night with the moon down all night or up all night says so.
-- [ ] In airplane mode after the band has been fetched once: the band, the moon and the overlay still show. Before it has ever been fetched: the moon line shows on its own, no band.
-
-### L1: More long-distance routes
-
-- [ ] After the next monthly rebuild (or `python tools/mapbuild/longdistance.py` and `publish.py trails --product trails`), its log has a line for each of the 54 routes ("arizona: 1 sections, 780 mi …", "north-country: 8 sections, 4,772 mi …") and "Wrote long-distance.ndjson.gz (about 3.8 MB, 54 routes)".
-- [ ] Offline tab → the long-distance routes file updates (about 3.8 MB) and installs in reasonable time on the phone; the trail list shows the new routes with the long-distance ones first.
-- [ ] Search "Colorado Trail" (or "ct"): its route page opens with 10 sections (the two long stretches and Segments 9 to 15, from Waterton Canyon to Durango), the profile, about 7 resupply towns, and miles hidden as approximate (Done when).
-- [ ] Search "North Country" (or "nct"): 8 sections by state from Vermont to North Dakota, about 4,770 mi; the flyover runs and a stage downloads (Done when).
-- [ ] The Boundary Trail (Mount St. Helens) runs from the Hummocks to Council Bluff, about 57 mi (Done when).
-- [ ] A part-mapped route: the Sky Islands Traverse shows its 70 km gap as a gap, not a straight line; the Grand Enchantment Trail has its segments as sections and 15 alternates.
-- [ ] Loops: the Tahoe Rim, Wonderland and Big SEKI loops start and end at the same place and go all the way round.
-- [ ] The Western Rim Trail (Hells Canyon) runs from Dug Bar about 54 mi south along the rim, on paths and tracks.
-- [ ] Spot checks against each trail's own map: the Laurel Highlands (about 65 mi from Ohiopyle to Seward, no shelter spurs), the Bay Circuit (Plum Island to Duxbury Bay, with its gaps), the Buckeye (26 sections around Ohio; the jumps between its branches show as gaps).
-
-## Version 2: the full Historical Hikes collection (H01–H15) 📜
-
-### Pro journeys (built with H01)
-
-- [ ] Free account: Historical Hikes and Treks lists the Pro journeys with "· Pro" after the title. Opening one shows its facts, book, summary and the "Pro" card, but no map, stops or walk-it-today route.
-- [ ] Pro account (set on the server): the same journeys open in full, like the free ones.
-- [ ] An app from before Version 2 (say, the W6 APK) still shows only the 9 free journeys, never a Pro one, after the journeys are published (`journeys/v1/` stays free-only).
-- [ ] Updating from a W6 app: the journeys show at once and offline, with the Pro ones; nothing from the old saved file comes back.
-- [ ] After `publish.py journeys --product journeys`, both `journeys/v2/manifest.json` and `journeys/v1/manifest.json` are on the map host, and the app picks up a newer v2 file without an update.
-
-### H01: John Muir
-
-- [ ] Under John Muir: the two free journeys plus 11 Pro ones: Alone to Mount Ritter, A Geologist's Winter Walk (Tenaya Canyon), Half Dome in the First Snow, The Range of Light, Snowbound on Shasta, A Perilous Night on Shasta's Summit, Through the Big Tree Belt with Brownie, Into the San Gabriel Chaparral, An Ascent of Mount Rainier, Mount Hoffman, Mount Dana.
-- [ ] Mount Ritter: 12 stops from Yosemite Valley up the Lyell Fork, alone over the crest to Ritter's summit and back, home by Indian Canyon; its three sections can be picked. Most of the line is dotted (approximate).
-- [ ] The Big Tree Belt runs from the Mariposa Grove to Deer Creek with its three sections; its walk-it-today route goes from the General Sherman Tree to Tharp's Log and Crescent Meadow.
-- [ ] Rainier: Camp Muir is placed where the party spent the night, and the walk-it-today route from Paradise ends there.
-- [ ] The San Gabriel journey shows its three unplaced camps in the list, without points on the map.
-- [ ] ✈ "Walk it today" for Half Dome makes a route from Happy Isles to the summit along the trail.
-
-### H02: Appalachian Mountains and Eastern United States
-
-- [ ] Under Appalachian, 10 new Pro journeys: Chesuncook, The Allegash and East Branch, Cape Cod, A Week on the Concord and Merrimack, Walden, Up the Crawford Path in a Snowstorm, Burroughs Lays Siege to Slide Mountain, Burroughs in the Adirondacks, Torrey's Five Days on Mount Mansfield, Torrey's Spring on the Chattanooga Ridges. On a Free account each shows "· Pro" and only its summary.
-- [ ] The Allegash: the line follows Moosehead Lake, the West Branch, the lakes to the Telos Cut and down the East Branch to Mattawamkeag, with no jump to the East Branch's headwaters; its three sections can be picked.
-- [ ] Chesuncook and the Allegash both pass the Northeast Carry; the Allegash's walk-it-today route climbs Mount Kineo.
-- [ ] Cape Cod runs up the outer beach from Nauset to Highland Light and Provincetown, not across the bay.
-- [ ] A Week: "Up the Merrimack" ends at the Pinnacle; the "mountains" stop is in the list without a point.
-- [ ] Burroughs in the Adirondacks shows three unplaced stops in the list (the Stillwater, the trout camp, Bloody-Moose Pond); picking "Into the woods by the Boreas" draws the line from Hewitt's to the Lower Works.
-- [ ] Slide Mountain: "Up the north side of Slide" ends at the summit; the thrush and the snow are listed without points.
-- [ ] Walden opens as a place story around the pond, with its three sections.
-- [ ] ✈ "Walk it today" for Mount Mansfield makes a route along the Long Trail from the top of the toll road to the Chin.
-
-### H03: Rocky Mountains and Continental Divide
-
-- [ ] Under Rockies, 5 new Pro journeys: Isabella Bird's Ride through the Colorado Rockies, Enos Mills Crosses the Divide on Snowshoes, The Overland Astorians, Osborne Russell's Yellowstone Hunt (1839), Camping with President Roosevelt in Yellowstone. The Astorians also show under Pacific Northwest.
-- [ ] Bird's ride: 22 stops in a loop from Estes Park south to Colorado Springs, west into South Park and up to the Divide, back by Denver, Green Lake and Boulder; its five sections can be picked.
-- [ ] Mills's crossing shows five stops on the map and five in the list without points; its walk-it-today route climbs Flattop Mountain from Bear Lake.
-- [ ] The Astorians' line runs from the Arikara village on the Missouri to Astoria, down the Snake past the Caldron Linn, without crossing back over itself in Hells Canyon by much.
-- [ ] Russell: the stop list shows the Hour Spring and three other unplaced stops; "Wounded, back to Fort Hall" draws the line from the lake round to Heart Lake, over the Tetons and down the Snake.
-- [ ] Russell's passages read cleanly though they come from an OCR scan (no stray page headers or broken words).
-- [ ] ✈ "Walk it today" for Roosevelt in Yellowstone makes a route from Roosevelt Lodge toward Tower Fall.
-
-### H04: California and Sierra Nevada
-
-- [ ] Under California, 4 new Pro journeys: Clarence King's First "Mount Whitney", Clarence King Climbs the True Mount Whitney, The Mariposa Trail to Yosemite (1869), The Silverado Squatters on Mount Saint Helena.
-- [ ] King's 1871 journey ends on Mount Langley, and its summary says so; the 1873 journey ends on Mount Whitney with its walk-it-today route from Guitar Lake.
-- [ ] The Mariposa trail runs from Mariposa by Wawona (Clark's) out to the Mariposa Grove and back, then north to Old Inspiration Point and down into the Valley; its three sections can be picked.
-- [ ] Silverado opens as a place story; the bunkhouse and the sea fogs are listed without points.
-- [ ] Whitney's guide passages read cleanly though they come from an OCR scan.
-
-### H05: Pacific Northwest
-
-- [ ] Under Pacific Northwest, 2 new Pro journeys: The Canoe and the Saddle: over Naches Pass to The Dalles, and The First Ascent of Mount Rainier.
-- [ ] Winthrop's line runs by water from Port Townsend through the Tacoma Narrows to Nisqually, then overland over Naches Pass, by Wenas and the Ahtanum mission to The Dalles; its four sections can be picked.
-- [ ] Winthrop's unplaced stops (the beach supper, the Klickitat camp, Montgomery's, the road-makers, Sowee's prairie, McClellan's camp, the storm night) are listed without points, in order.
-- [ ] The Rainier journey runs from the Tatoosh to the camp above Sluiskin Falls, then past Camp Muir and Gibraltar to Point Success and the crater; its walk-it-today route ends at the Stevens-Van Trump monument.
-- [ ] Winthrop's passages read cleanly though they come from an OCR scan.
-
-### H06: Southwest and the Grand Canyon
-
-- [ ] Under Southwest, 3 new Pro journeys: Powell's First Voyage down the Green and Colorado, Grand View and the Old Hance Trail, and A Tramp Across the Continent.
-- [ ] Powell's line follows the Green from Wyoming to the confluence and the Colorado through Glen, Marble and Grand canyons to the Virgin; its four sections can be picked, and the unplaced names (Ashley's inscription, Cataract, Music Temple, Glen Canyon, Marble Canyon, the Great Unknown) are listed in order.
-- [ ] The Hance journey goes from the Grand View Hotel down to Horseshoe Mesa, across to the river at Red Canyon and back up to the rim.
-- [ ] Lummis's walk runs from Cincinnati to Los Angeles in five sections, each pickable; the long map zooms out to the whole country and back in to a section.
-- [ ] Lummis's passages read cleanly though they come from an OCR scan.
-
-### H07: Alaska and Arctic Wilderness
-
-- [ ] Under Alaska and Arctic Wilderness (and John Muir, for the two Muir journeys), 3 new Pro journeys: Muir Finds Glacier Bay, Alone on the Muir Glacier, and The First Ascent of Denali.
-- [ ] On the Glacier Bay journeys, dashed blue lines across the inlets show the old ice fronts (1879 and 1794; 1890 on the sled trip), over today's map, and they're easy to tell apart from the journey's own line.
-- [ ] The journey page has a "Then and now" card before the sections, naming each line and saying where it comes from; journeys without then lines don't show it.
-- [ ] An older app (format 2 without then lines) still opens the journeys file and shows the journeys without the blue lines.
-- [ ] Stuck's journey runs from Nenana to the Kantishna, up Cache Creek and the Muldrow Glacier to the summit, and back by the rivers to Tanana; its four sections can be picked, and the unplaced stops (round the first bend, Ascension Day, the Grand Basin, the Te Deum, down the mountain) are listed in order.
-- [ ] The Muir Glacier sled trip draws only the start, the Nunataks and the return, and lists its unplaced camps in order.
-
-### H08: Historic Overland and Pioneer Trails
-
-- [ ] Under Historic Overland and Pioneer Trails, 5 new Pro journeys: Parkman's Summer on the Oregon Trail, Ezra Meeker Crosses to Oregon, Ezra Meeker Marks the Old Trail, Gregg's Last Return on the Santa Fe Trail, and Nuttall's Year in the Arkansa Territory (also under Great Plains, Midwest and Great Lakes).
-- [ ] The lines along the Oregon and Santa Fe trails follow the trails' curves up the Platte, the Sweetwater, the Snake and the Arkansas, not straight lines between stops.
-- [ ] Parkman's loop goes out up the Platte and back down the Arkansas; its four sections can be picked.
-- [ ] Meeker's two journeys each name the other, and the 1906 one runs from The Dalles all the way to Washington, D.C., in four sections.
-- [ ] Gregg's line takes the Cimarron Route, past Middle Spring, not the Mountain Route by Bent's Fort.
-- [ ] Nuttall's journey shows the Red River trip and the Grand River trip as side trips from the river, and lists the August and September land journey as unplaced stops.
-- [ ] First aid no longer shows the "Draft: not medically reviewed" banner in a debug build (the EMT sign-off, Dec 14).
-
-### H09: Early American Exploration Expeditions
-
-- [ ] Under Early American Exploration Expeditions, 9 new Pro journeys: six for Lewis and Clark (Up the Missouri, To the Pacific, Homeward over the Mountains, Lewis's Return by the Marias, Clark's Return by the Yellowstone, Down to St. Louis) and three for Long's 1820 expedition (Up the Platte to the Mountains, Pikes Peak and the Arkansas, Down the Canadian).
-- [ ] Lewis and Clark: a stop for every camp; the big journeys open quickly and scroll smoothly (To the Pacific has 208 stops), and each section can be picked.
-- [ ] The Lewis and Clark lines follow the rivers' curves, not straight lines between camps, and Lewis's and Clark's 1806 journeys meet again on the Missouri on August 12.
-- [ ] On split days in 1805 (the Great Falls, the Three Forks, Lemhi Pass), the other captain's camp is in the list without a dot on the map.
-- [ ] The v1 Lolo Trail journey is still there and unchanged.
-- [ ] Long: the Pikes Peak journey has a stop on the summit dated July 14, 1820, and the Canadian journey lists its unplaced stops without dots.
-- [ ] Each journey's page credits Bergantino's campsites and the NPS route line (Lewis and Clark) or says the camps are approximate (Long).
-
-### H10: Great Plains, Midwest and Great Lakes
-
-- [ ] Under Great Plains, Midwest and Great Lakes, 2 new Pro journeys: Twain Goes Back to the River (also under the South) and Muir's Wisconsin Boyhood (also under John Muir).
-- [ ] Twain's line follows the Mississippi's bends from St. Louis down to New Orleans, back up, and on to St. Paul, in four sections; its stops are dated by month.
-- [ ] Muir's journey lists Scotland and Buffalo as unplaced stops, starts its line at Milwaukee, and its walk today is John Muir Memorial County Park.
-- [ ] The Twain journey's page credits Natural Earth for the river line.
-
-### H11: Southern United States and Florida
-
-- [ ] Under the South, 4 new Pro journeys: Bartram in Florida, 1774; Bartram in the Cherokee Mountains, 1776; Bartram to the Creeks, Mobile and the Mississippi; and Olmsted Across Texas, 1854.
-- [ ] The Bartram lines are all marked approximate, with reasons, and dated by year or month.
-- [ ] Each journey has a walk today: Paynes Prairie, the Bartram Trail, Pensacola's old town and Nacogdoches.
-- [ ] The Olmsted journey's notes explain that he was a critic of slavery and that the text is the 1861 Cotton Kingdom.
-
-### H12: Hawaii
-
-- [ ] Under Hawaii, 5 new Pro journeys: Bird Rides to Kīlauea, 1873; Bird's Ride to Waipiʻo, 1873; Bird Climbs Mauna Loa, 1873; Twain from Kona to Kīlauea, 1866; and Twain on Haleakalā, 1866.
-- [ ] Hawaiian names show their ʻokina and kahakō (Kīlauea, Halemaʻumaʻu, Waipiʻo, Mokuʻāweoweo, ʻĀinapō, Pā Kaʻoao) on the list, the journey pages and the map.
-- [ ] Bird's Mauna Loa line follows the ʻĀinapō Trail up to the rim of Mokuʻāweoweo, and the page credits OpenStreetMap for it.
-- [ ] Waipiʻo's walk today is the lookout only, and its note says the valley road is closed to visitors and the floor is private land.
-- [ ] Each walk today that touches a sacred place (Halemaʻumaʻu, the puʻuhonua, Haleakalā's summit, Mauna Loa) says so, and none goes onto the Kīlauea caldera floor.
-- [ ] Each journey's notes say how the author wrote about Hawaiians, and unplaced stops (the Scotchman's gulch, Kaʻū, the ride round the island, the midnight fire-fountain, the sunrise) are listed without dots.
-
-### H13: Camping, Tramping and General Wilderness Travel
-
-- [ ] A new category, "Camping, Tramping and General Wilderness Travel", lists six journeys: White's Pack Trip from the Coast to the High Sierra and Nessmuk's Cruise in the Susan Nipper, 1881 (both new and Pro), and the four journeys with "How they did it" passages: Bird on Longs Peak (free), Thoreau's Allagash, Burroughs in the Adirondacks and King's true Whitney.
-- [ ] White's journey runs from the Cold Spring trailhead above Santa Barbara over Madulce to the Cuyama, with "The Inferno" listed without a dot, then from Glacier Point south to Monache Meadows; its two sections (The Coast Ranges, The High Sierra) each show their part of the line. The notes say the Tenderfoot is a composite and the book gives no year.
-- [ ] Nessmuk's journey runs from Old Forge up the Fulton Chain to Raquette Lake and on to Long Lake, and back; the line out is dashed and the way back dotted. Its walk today, the Bald Mountain fire tower trail, saves as a route.
-- [ ] On Bird's Longs Peak page (free account), a "How they did it" card after the stops shows the Beards' passage on a woman's outfit, with "Lina Beard and Adelia Belle Beard, On the Trail: An Outdoor Book for Girls (1915), ch. IV" and the line saying it's history, not advice.
-- [ ] Journeys without passages (most of them) show no "How they did it" card.
-- [ ] An app from before H13 still reads the new journeys file (it skips the passages).
-
-### H14, part 1: Historic routes
-
-- [ ] "Historic Routes" lists the journeys that follow a route on the list (Oregon and Santa Fe Trails, Lewis and Clark, Muir, Lummis, Bartram, Powell, Washburn, Long, and the Rainier, Whitney, Katahdin, Denali and Grand Canyon ascents), and each still shows under its own category too.
-- [ ] New Pro journey, Twain by Overland Stage, 1861: 16 stops from St. Joseph to Carson City dated by days out, with "HERE HE COMES!" and the Great American Desert listed without dots; three sections (Across the plains, Over the Rockies to Salt Lake, The Great Basin), the line dashed along the Pony Express trail.
-- [ ] Its walk today, Mormon Flat to Big Mountain Pass, saves as a route.
-
-### H14, part 2: Historic routes
-
-- [ ] Six new Pro journeys, each listed under Historic Routes and its other categories:
-  - Bryant to California, 1846: 13 stops from Independence to Sutter's Fort, dashed along the California Trail line, the Hastings Cutoff and the Truckee route; the last stretch to Sutter's is dotted (approximate).
-  - Stuck to the Iditarod, 1911: 11 stops, with Denali and Dishkaket listed without dots; the stretch from Nikolai to Iditarod City is dashed along the Iditarod Trail line, the rest dotted.
-  - Boone into Kentucke, 1769–1775: 10 stops, all dotted; "Taken prisoner" listed without a dot; two sections.
-  - Gregg up the Canadian, 1839: 8 stops from Van Buren to Santa Fé, all dotted.
-  - Pike to the Rio Grande, 1806–1807: 8 stops; dashed down El Camino Real from Santa Fe to Paso del Norte (the last stop is just across the border).
-  - Frémont over the Sierra in winter, 1844: 5 stops from Pyramid Lake to Sutter's Fort, all dotted.
-- [ ] Each one's walk today saves as a route: Around Independence Rock, McGrath to Takotna, Pilot Knob, the Plaza to the hill above Santa Fe, High Dune, and Carson Pass to Frog Lake.
-- [ ] On Free, each shows its summary and the Pro card; the book titles fit on two lines or fewer.
-
-### H15: Periodicals and government reports
-
-- [ ] "Periodicals and Government Publications" lists three new Pro journeys, each also under its region:
-  - The Browns in the High Sierra, 1896 (Sierra Club Bulletin): 9 stops from Sanger to the Kings River canyon, all dotted; Crag Ericsson, Mount Stanford and Mount Clarence King on their summits.
-  - Mt. Hood to Mt. Jefferson on Foot, 1915 (Mazama): 7 stops from Government Camp to Pamelia Lake, dated August 7–12.
-  - The First Winter Night at Madison Spring Hut, 1889 (Appalachia): 7 stops, the line solid (high confidence) up Durand Ridge, to Adams and Madison and back.
-- [ ] The source line on each names the periodical, the volume and the article's author.
-- [ ] Walks today save as routes: Onion Valley to Kearsarge Pass, to Pamelia Lake, and the Air Line to Madison Spring Hut.
-
-## Version 2: data sessions (D01–) 🌊
-
-### D01: Tides for coastal hikes
-
-Needs the tide file on our map host (the owner runs `python tools/mapbuild/tides.py --publish`), or, on a debug build, `work/tides/tides-*.json.gz` copied into the app's `files/tides/tides.json.gz`.
-
-- [ ] The Lost Coast Trail's page has a Tides card listing its three tide zones in order: Punta Gorda (below 6 ft), Sea Lion Gulch to Randall Creek (below 2.5 ft) and Miller Flat to Gitchell Creek (below 3 ft), each with "Tides at Shelter Cove, CA", its distance and "Pacific Standard Time".
-- [ ] Each zone shows "Passable below 2.5 ft: 6:10 AM–9:40 AM" style daylight windows, or "No daylight window below 2.5 ft this day" in red. The two long zones say about 3–4 h at 1 mph, the BLM's planning pace, and a window shorter than that isn't offered as a way through.
-- [ ] The windows match NOAA's Shelter Cove predictions for the same day (tidesandcurrents.noaa.gov, station 9418024, feet, MLLW, LST/LDT): the times the tide crosses each height to within about 10 minutes.
-- [ ] The Olympic coast: Rialto Beach to Shi Shi (Olymic Coast North in OpenStreetMap) shows the seven North Coast restrictions on La Push (5, 4 at Cape Johnson, 5.5, 6, 5, 4 south of the Ozette River, and 4 from Point of the Arches to Seafield Creek); Hoh River to Third Beach shows the cove south of Third Beach (4.5 ft), Scott Creek to Strawberry Point (4 ft) and Diamond Rock (2 ft). Their windows match NOAA's La Push (9442396).
-- [ ] ‹ and › step through the days, today to two weeks ahead; a past trip's date isn't offered.
-- [ ] A trail that starts within 5 km of a tide station but has no tide zone (a beach walk) shows only "Tides at …" and the day's highs and lows. A trail inland shows no Tides card.
-- [ ] Before the tide file is on the phone, a trail with tide zones says the predictions download once with signal; with signal, the card fills in on the next visit.
-- [ ] Flight mode, after the file has come once: the card, the windows and the highs and lows all still show, for any day.
-- [ ] Good today on the Lost Coast lists each zone: a note with its windows, or, with no daylight window long enough, a reason against the day ("Check first").
-- [ ] A planned route along the Lost Coast lists the zones among its difficult sections ("Tide-limited: passable below 2.5 ft (Sea Lion Gulch to Randall Creek). Today in daylight: …"), and following it announces "A stretch passable only at low tide" ahead of each zone.
-- [ ] Splitting that route into days: each day lists its own tide zones under its stats.
-- [ ] Downloading an offline area fetches the tide file too.
-- [ ] Metric units: heights show metres with feet in brackets (the land managers give feet).
-- [ ] The tide build left out the stations NOAA can't be matched at (work/tides/check.json lists every station; Anchorage is one).
-- [ ] Actions → Yearly tides → Run workflow (or its January run) ends green with "Published tides/v1/tides-<date>.json.gz", and its tides-check artifact lists each station. If NOAA blocked it part-way it fails with "Not published: … NOAA may have blocked the run" and the live file is unchanged.
-
-### D02: More place names from GNIS
-
-Needs a Colorado trail file built with `--gnis` (`python tools/mapbuild/trails.py CO --gnis`), published, or on a debug build served from this computer (`RIDGELINE_MAP_BASE_URL=http://localhost:8765` and `adb reverse tcp:8765 tcp:8765`).
-
-- [ ] `python tools/mapbuild/gnis.py CO` prints the pilot's table (in OSM, named, for review, added) and writes `work/gnis/review-CO.csv`.
-- [ ] In flight mode, search finds **Curie Spring** (a spring OSM lacks, west of Boulder): its sheet says "Source: USGS GNIS (public domain), not on OpenStreetMap", has the water notes, and Water reports still offers "Report water here".
-- [ ] In flight mode, search finds **Woodland Mountain** (a summit OSM lacks), and Horizons labels it like any other peak.
-- [ ] Searching **Browns Hills** finds Basaltic Hills, whose sheet says "Also called Browns Hills, Basalte Hill". No alternate name is a former slur (BGN's replaced names, e.g. Petite Tetons' old name, never shows).
-- [ ] **Missouri Falls** shows the waterfall symbol and **Chapin Pass** the pass symbol; both turn on with the Views chip.
-- [ ] An OSM place keeps "From OpenStreetMap contributors"; an unnamed OSM spring or waterfall that took a GNIS name says "name from USGS GNIS".
-- [ ] An older trail file (no alt_names, no waterfalls or passes) still installs and searches as before.
-- [ ] Upgrading from the last release keeps saved places, recordings and trails (database 23 to 24 adds a column).
-- [ ] After the next monthly rebuild (`trails.py --all --gnis`), another state's GNIS-only spring is found offline the same way, and the build log has a "GNIS:" line for each state (a state whose gazetteer couldn't be fetched says so and still builds).
-
-### D03: Guardian (alerts where you are)
-
-Guardian Lite, in Settings → Guardian. It's off by default. On a phone, check with location "Allow all the time"; the emulator can be moved with `adb emu geo fix <lon> <lat>`. Live tests need a place with something active: the NWS's active alerts (weather.gov) and NIFC's current perimeters show where.
-
-- [ ] Settings lists **Guardian** after Navigation and alerts. Its page starts with what Guardian does and, in bold, "Guardian isn't an official evacuation warning. Follow local authorities and emergency alerts". The switch is off.
-- [ ] Turning it on asks for notifications (Android 13+), then location if it isn't allowed, then explains "Location all the time" before Android's own screen. Choosing "Allow all the time" there removes the red note; refusing leaves "Location is allowed only while the app is open, so Guardian watches the last place the app knew" with an "Allow all the time" button. Refused for good, the button opens the app's settings page.
-- [ ] Right after turning it on, "Near you now" fills in: "Checked at …, for where you were at …" and what's active, or "Nothing active near you". Nothing is notified for what was already there.
-- [ ] The area is 10 or 25 miles (25 at first); metric units show 16 and 40 km. Each of the five kinds can be switched off, and is then not checked.
-- [ ] **A warning:** with Guardian on somewhere quiet, move into an area with an active Red Flag Warning, Fire Weather Watch or Flash Flood Warning and tap Check now (or wait for the hourly check): one notification, "Red Flag Warning near you", with the NWS headline and the "not an official evacuation warning" line. Checking again doesn't repeat it, nor does the NWS's update of the same alert; a Fire Weather Watch upgraded to a Red Flag Warning is told.
-- [ ] **A fire:** move to within the area of an active wildfire (not a prescribed burn): one notification, "New fire within 25 miles: <name>", with its acres and containment. It's told again only as "<name> is growing", once it's a quarter larger and 100 acres more.
-- [ ] **Nothing from outside:** with the 10-mile area, a fire 15 miles away isn't notified or listed; at 25 miles it is.
-- [ ] New satellite hotspots in the area that aren't at a mapped fire or burn give one notification with how many; low-confidence and older-than-a-day detections don't.
-- [ ] Unhealthy air (AirNow, red or worse) where you are gives "Air quality is Unhealthy where you are"; the same again only if it gets worse or after 12 hours.
-- [ ] A river gauge in the area at minor flooding or worse (NOAA's water.noaa.gov map) gives "<gauge> is above flood stage"; again only if it rises a category.
-- [ ] Tapping a Guardian notification opens Settings → Guardian.
-- [ ] With two Guardian alerts and another of the app's notifications showing (such as a recording), Guardian's alerts are grouped on their own under "2 Guardian alerts near you", and tapping the group or either alert opens Settings → Guardian, not the Record tab.
-- [ ] In flight mode, Check now lists the feeds it couldn't reach ("Couldn't reach this time: …") and keeps what it last knew; nothing is notified twice when signal is back.
-- [ ] Turning Guardian off stops the hourly check (`adb shell dumpsys jobscheduler | grep -i guardian` shows nothing) and clears the list; on again starts afresh.
-- [ ] **The cost of a day, on a phone** (owner): Guardian on, location all the time, a normal day with the app closed. Then `adb shell dumpsys batterystats --charged com.jamesellette.trailmaster` (or Settings → Battery → app usage) for battery, and the page's "Today: N checks, X of data" line for data. Expect about 24 checks and well under 1 MB on a quiet day; the national FIRMS hotspot file (every 3 hours) is most of it, more in fire season. Record both in the build sheet's D03 notes.
-- [ ] Unit tests: `GuardianTest` (rules), `GuardianSourcesTest` (feeds), `GuardianWatchTest` (a test warning and a test fire each notify once, nothing from outside).
-
-## Tab switching
-
-- [ ] Tapping between Plan, Record, Offline and Profile switches at once, with no fade.
-- [ ] Opening a page from a tab (a trail, a journey, settings) still fades in, quickly.
-- [ ] Pan and zoom the Explore map, go to another tab and come back: the map is where you left it, with the same layers, and doesn't reload its style.
-- [ ] After coming back to Explore, tapping a trail still opens its card, and long-press and drag still work.
-- [ ] The map isn't blank or frozen after the app has been in the background and brought back on another tab.
-- [ ] Coming back to Explore shows the whole map in the first frame: no black or empty map first, and nothing of the tab you left showing over it (Dec 15: about 0.25 s to the map and 0.45 s to the buttons on the emulator, against 1.2–1.4 s before).
-- [ ] On Plan, Record, Offline and Profile no map shows behind the screen: a plain background, as before.
-- [ ] With another tab showing for a minute, the app uses next to no CPU (the map is stopped: no compass arrow animating behind the cover); on a real phone, battery use with the app open on Plan is no higher than before.
-- [ ] Back from a page opened from Explore (a trail), the map is still where it was; pages opened from other tabs still fade in over their tab.
+- [ ] On a long-distance route (the Colorado Trail), the resupply towns list a grocery, an outfitter and a post office where the town has them.
+- [ ] The Around town chip shows groceries, outfitters (tent icon) and gas stations (F); a shop's sheet credits Overture and names its sources when it came from Overture.
+- [ ] First aid's nearest help lists an urgent care that only Overture knows, in flight mode.
+- [ ] The map's Attribution sheet has the Overture Maps entry, with the Foursquare notice and a working link.
 
 ## Not yet tested on a real device
 
@@ -764,5 +489,3 @@ Checks the emulator couldn't do, carried from the sessions above. They're in the
 - [ ] A GPX opened on a Garmin unit or another phone app; FIT and TCX files from a real watch (14A, 17A)
 - [ ] The watch: a turn cue at a real junction; the map with the phone in airplane mode; the tile and complication on the Galaxy Watch9 (24, 24C)
 - [ ] Horizons at a real viewpoint: names on the right peaks, hidden ones left out, offline too (24B)
-- [ ] The Outdoors map on the Galaxy Watch9 (it shows and looks right, owner Dec 12): offline from a downloaded area, and what it costs the watch's battery with it on and off (24F)
-- [ ] Returning to the Explore tab feels instant on a real phone (about 0.25 s to the map on the emulator)

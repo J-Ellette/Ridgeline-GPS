@@ -92,6 +92,8 @@ val PoiCategory.label: Int
         PoiCategory.RESCUE_BASE -> R.string.poi_rescue_base
         PoiCategory.WATERFALL -> R.string.poi_waterfall
         PoiCategory.MOUNTAIN_PASS -> R.string.poi_mountain_pass
+        PoiCategory.OUTFITTER -> R.string.poi_outfitter
+        PoiCategory.GAS_STATION -> R.string.poi_gas_station
     }
 
 /** One chip per POI group, with its symbol, to show or hide that kind of POI on the map. */
@@ -160,13 +162,14 @@ internal fun PoiSheet(
                 androidx.compose.material3.OutlinedButton(onClick = onGenerateHike) { Text(stringResource(R.string.poi_generate_hike)) }
                 Spacer(Modifier.size(Spacing.xs))
                 Text(
-                    stringResource(
-                        when {
-                            poi.fromGnis -> R.string.poi_credit_gnis
-                            poi.nameFromGnis -> R.string.poi_credit_gnis_name
-                            else -> R.string.poi_credit
-                        },
-                    ),
+                    when {
+                        // Session D04: Overture's places name the datasets they came from (Foursquare, Meta, ...).
+                        poi.fromOverture && poi.overtureSources.isNotEmpty() -> stringResource(R.string.poi_credit_overture_sources, poi.overtureSources)
+                        poi.fromOverture -> stringResource(R.string.poi_credit_overture)
+                        poi.fromGnis -> stringResource(R.string.poi_credit_gnis)
+                        poi.nameFromGnis -> stringResource(R.string.poi_credit_gnis_name)
+                        else -> stringResource(R.string.poi_credit)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
