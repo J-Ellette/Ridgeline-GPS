@@ -172,11 +172,6 @@ Advanced offline trip or itinerary planning *(planned)*
 Premium content and experiences
 Full Historical Hikes and Treks collection *(planned)*
 Horizons peak-identification camera view
-Pilgrimage collection *(planned)*
-Pilgrimage history and story stops *(planned)*
-Pilgrim POIs *(planned)*
-Credential log and stage progress *(planned)*
-Additional country collections *(planned)*
 Licensed local or national topo maps *(planned)*
 Future premium route collections *(planned)*
 

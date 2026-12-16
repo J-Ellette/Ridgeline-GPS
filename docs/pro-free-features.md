@@ -150,7 +150,6 @@ The rule, as for tides: **an official warning for danger where you are now is sa
 | --- | --- | --- | --- | --- |
 | Historical Hikes and Treks: the 9 v1 journeys | 23C | ✅ | Free | Showpiece; brings people in |
 | Historical Hikes: the full collection (Version 2, H01–H15) | H01–H15 | ✅ H01–H15 built (75 journeys; H14's memorials on hold) | **Pro** | Pro journeys show their summary on Free; older apps get only the free ones |
-| Pilgrimages | 30 | ⏳ | **Pro** | Plain routes stay free; the pilgrimage layer is Pro |
 
 ## Planned Pro ideas (owner's list, Dec 12)
 
@@ -160,11 +159,11 @@ Not built and not yet defined; each gets its own decision when it's planned. The
 - Extra planning detail or recommendations; advanced offline trip or itinerary planning
 - Long-term history and completion analysis (lifetime totals and trail completion stay Free)
 - More private web storage
-- Country collections beyond the US, licensed local or national topo maps, and future premium route collections
+- Licensed topo maps and future premium route collections (the app is US only, owner, Dec 15)
 
 ## Pro, in one list
 
-Live track · unlimited sync (Free syncs up to 100 hikes and 100 routes) · photo backup and sync (10 GB) · the full web account · trip report pages with photos · unlimited Generate a Hike (Free: 3 a month) · Compare 3 or 4 (Free: 2) · the whole Good today list and Refresh (Free: the 3 best) · Horizons · the full Historical Hikes collection · Pilgrimages · licensed maps.
+Live track · unlimited sync (Free syncs up to 100 hikes and 100 routes) · photo backup and sync (10 GB) · the full web account · trip report pages with photos · unlimited Generate a Hike (Free: 3 a month) · Compare 3 or 4 (Free: 2) · the whole Good today list and Refresh (Free: the 3 best) · Horizons · the full Historical Hikes collection · licensed maps.
 
 All of these are checked in the app (Generate a Hike, Compare, the Good today list and Horizons) or on the server (the live track, sync, photos and the web account). Play Billing (Session 27) only has to set Pro on the account. "Haven't been", finger drawing and the trail page's Good today are Free (owner, Dec 12). The sync cap is enforced on the server and shown in the app.
 

@@ -4,7 +4,7 @@ Nov 27, 2026 · @James
 
 ## Overview
 
-We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 53 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own). After v1, Phase 7 adds 8 more (with Session 31 repeated as one country pack per country), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 83 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS v1 launches in the United States only, on free data sources. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform), opens the app to every country with worldwide data ("global basic"), adds a Pro Pilgrimages collection, then adds full country packs one at a time, starting with Canada.
+We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 53 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own). After v1, Phase 7 adds 3 more (plus Session 31, Canada, only if the app expands there), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 78 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS launches in the United States only, on free data sources, and stays US only (owner, Dec 15): every source works across the whole app, without splitting sources by country. Canada is a possible later expansion. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform).
 
 **v1 scope (Android phone + Wear OS):**
 
@@ -2874,14 +2874,12 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Delivers:** the public website, the web account and the server pieces behind Pro.
 **Done when:** ridgelinegps.com shows the product site; a Pro member signs in on the web and sees a hike with its photos as on the phone; a trip report link opens for someone without the app; a forum post can be made and answered.
 
-## Phase 7: One codebase, the world and pilgrimages (Sessions 28–31)
+## Phase 7: One codebase (Sessions 28A–28C, and 31 if Canada comes)
 
-After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, later Fishing and Hunting), the iPhone apps and countries beyond the US in view. The order matters:
+After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, later Fishing and Hunting) and the iPhone apps in view. **US only (owner, Dec 15):** the app stays in the United States, so everything built works across the whole app without splitting sources by country. Canada is a possible later expansion (Session 31); Mexico and the rest of the world are not planned. "Global basic" (the old Sessions 29A–29C, worldwide data in every country) and the other country packs were dropped, and so was Pilgrimages (the old Session 30: the US has too few walking pilgrimages for a collection; the Mormon Pioneer Trail stays a deferred Historical Hikes journey in H10, and the plan is in git history, before Dec 15). The order matters:
 
 1. **Multiplatform first (28A–28C):** the code is shared before any copy of it is made for another app or for the iPhone. Copies would each need every fix made twice or more.
-2. **Global basic (29A–29C):** the app works in any country with worldwide data, and says plainly what it doesn't have there.
-3. **Pilgrimages (30):** a Pro collection, mostly outside the US, built on global basic.
-4. **Country packs (31A onward):** one country at a time, adding its official maps and sources.
+2. **Canada (31), only if the owner decides to expand there.**
 
 ### Session 28A: Multiplatform, part 1: shared models and logic
 
@@ -2923,108 +2921,19 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 **Delivers:** one codebase for both platforms.
 **Done when:** the Android app is unchanged to its users, and the iPhone simulator shows Explore and a trail page from shared code, offline.
 
-### Session 29A: Global basic, part 1: regions and sources
+### Session 31: Canada (possible, later)
 
-**Goal:** the app knows which sources each country has, instead of assuming the US.
+**Only if the owner decides to expand to Canada.** Until then, sessions build on US sources without splitting them by country.
 
-- [ ] A **region registry** in `:core:model`: for each country (and US state), which source supplies each thing: base map, aerial, public lands, trails verification, weather, alerts, fire, avalanche, snow, gauges and wildlife, or "none here"
-- [ ] Every card and layer asks the registry. Where there's no source, it says so plainly ("No official weather alerts for this country in the app"), never an empty "no alerts" (the rule from Session 21A)
-- [ ] The layer picker shows only layers that cover where you are; US-only layers (USGS Topo, NAIP, PAD-US, historic topos, NWS, NIFC, SNOTEL, USGS gauges, MRMS radar, NOHRSC) are marked as such
-- [ ] Units, date formats and the default map follow the region (metric outside the US, Liberia and Myanmar, as now by locale)
-- [ ] **Legal before selling abroad:** GDPR and UK GDPR (privacy policy, data export and deletion, an EU representative if needed), Play availability by country, prices per country, and sales tax and VAT (Play handles it in the app; a merchant of record such as Paddle for the website)
+- [ ] **Where each source applies:** cards and layers know which source covers where you are, and say plainly when none does ("No official weather alerts here"), never an empty "no alerts"; US-only layers (USGS Topo, NAIP, PAD-US, historic topos, NWS, NIFC, SNOTEL, USGS gauges, MRMS radar, NOHRSC) are marked as such
+- [ ] **Maps and land:** NRCan topo (CanTopo, CanVec, open), Parks Canada and provincial parks
+- [ ] **Trails and places:** the trail pipeline (Session 10A) and POIs for Canada's provinces and territories; place names from the Canadian Geographical Names Database, as GNIS in D02
+- [ ] **Conditions:** Environment and Climate Change Canada weather and alerts (MSC open data), CWFIS fires, Avalanche Canada (with its display rules), Water Survey of Canada gauges, AQHI air quality, DFO tides
+- [ ] **Guardian (D03) in Canada:** ECCC alerts, CWFIS and provincial fire perimeters, FIRMS (already worldwide), AQHI's own "unhealthy" threshold, gauges with provincial flood warnings, and BC's open evacuation orders; Alert Ready (NAAD) only if its terms allow an app to redistribute it
+- [ ] **Language and legal:** French where required (Quebec), metric units, every source's licence checked (most federal data is under the Open Government Licence – Canada), privacy law (PIPEDA, Quebec's Law 25), and the Play listing and prices for Canada
 
-**Delivers:** a source registry and honest "not here" states.
-**Done when:** with the location set to Scotland, every card and layer either works or says it has no source there, and nothing shows US data.
-
-### Session 29B: Global basic, part 2: worldwide trails, map and routing
-
-**Goal:** trails, POIs, the Outdoors map and routing anywhere in the world.
-
-- [ ] Trail pipeline (Session 10A) on the OSM planet, cut into country (or region) files instead of US states; the same checks, without the US verification step (country packs add their own)
-- [ ] POIs (Session 13 and 17D) worldwide, including mountain huts (`tourism=alpine_hut`, `wilderness_hut`), which matter far more in Europe and New Zealand
-- [ ] The Outdoors map (Session 9A/9B) for the planet; size, R2 cost and monthly build time measured first (a larger Hetzner machine, or a rebuild split by continent)
-- [ ] Elevation: the Terrain Tiles already cover the world; check their quality in the Alps, Himalaya and Andes, and consider Copernicus GLO-30 where they're weak
-- [ ] Routing data (BRouter's segments) mirrored worldwide, or by region on demand
-- [ ] Wildlife (GBIF) worldwide, with the same CC0 and CC BY rule
-- [ ] Protected areas from OSM boundaries (`boundary=protected_area`, `national_park`). The WDPA (Protected Planet) isn't free for commercial use, so it isn't used without a licence
-- [ ] The Offline tab lists countries and regions, with the US still by state
-
-**Delivers:** worldwide trails, POIs, map and routing.
-**Done when:** in flight mode, a downloaded area of the Scottish Highlands, the Dolomites and New Zealand's Tongariro each show trails, huts, the Outdoors map and an elevation profile, and a route can be planned on them.
-
-### Session 29C: Global basic, part 3: worldwide weather and conditions
-
-**Goal:** a weather card and live layers that work anywhere.
-
-- [ ] Forecast from MET Norway's Locationforecast (worldwide, free with credit under CC BY 4.0, with our User-Agent), replacing NWS outside the US; the same card, the same saved ages
-- [ ] Sunrise, sunset and UV already work anywhere (worked out on the phone); check the UV estimate's source abroad
-- [ ] Satellite (GIBS) and fire hotspots (FIRMS, Session 21D) are already worldwide; air quality where a source exists
-- [ ] Alerts, avalanche, radar, snow depth and gauges: "none here" until a country pack adds them
-- [ ] Release in the first countries outside the US on global basic, before any pack: the store listing, pricing and the legal items from 29A
-
-**Delivers:** the app usable in any country.
-**Done when:** the weather card shows a forecast for Zermatt and Queenstown, offline with its age, and the app is live on Play in at least one country outside the US.
-
-### Session 30: Pilgrimages (Pro)
-
-**Goal:** follow the world's great pilgrimage routes with their history, stops and traditions. A Pro collection (pending the Pro/Free decision). (Idea, Dec 5.)
-
-- [ ] **Free and Pro:** the route itself stays free as an ordinary hike where it's in OSM (most are). Pro adds the pilgrimage model: its history, story stops, pilgrim POIs, credential log, stages and progress. Downloaded Pro content works offline for Pro members; free offline maps and the plain route stay free (the product principle)
-- [ ] **Where it lives:** a Pilgrimages collection in Explore, beside Historical Hikes and Treks (23C); a sixth bottom tab would crowd the bar
-- [ ] **Each pilgrimage page:**
-  - the history and meaning of the route, its traditions and etiquette (for example a Shikoku henro's white clothing and name slips, or the Camino's credencial and its stamps)
-  - its variants as alternates (Session 17C): the Camino's Francés, Portuguese, Norte, Primitivo and others
-  - stages (Session 17A) ending at pilgrim lodgings, with distance and climb
-  - when to go, permits and how to get to the start and home from the end
-- [ ] **Pilgrim POIs:** pilgrim hostels (albergues, shukubo temple lodgings, St. Olav pilgrim lodgings), stamp places, churches, temples and shrines with their numbers (Shikoku's 88), fountains, and the pilgrim office at the end; from OSM, checked against the route associations' own lists where their terms allow
-- [ ] **Story stops:** history at the places it happened, announced as you reach them, as in Session 23C (same machinery), offline
-- [ ] **Credential log:** record where you were stamped, with a photo and the date, and how far you are from what the destination asks (the Compostela asks for at least the last 100 km on foot with two stamps a day). It's your own record, not the official credential, and the page says so
-- [ ] **Progress over years:** many people walk a pilgrimage a week at a time; progress adds up across trips, as in 23C
-- [ ] **Water and transport legs:** St. Olav Waterway's boat crossings and any ferry or bus a route uses are drawn as travel legs, not walked
-- [ ] **Content rules:**
-  - text is written for the app or comes from public-domain sources, cited
-  - photos only under licences that allow commercial use (Wikimedia Commons CC0 / CC BY / CC BY-SA, credited)
-  - no route association's logo or "official" claim without its permission; the scallop shell and other traditional symbols are fine
-  - each faith's practices described respectfully, ideally read by someone from that tradition or the route's association before release
-- [ ] **Launch set:**
-  - Camino de Santiago (Spain and Portugal), starting with the Francés and the Portuguese
-  - Via Francigena (Canterbury to Rome)
-  - St. Olav's Way (Oslo to Trondheim) and the St. Olav Waterway (Turku to Trondheim, through Finland, Åland and Sweden)
-  - St. Paul Trail (Türkiye)
-  - Kumano Kodo (Japan); Kumano Kodo and the Camino together make the "Dual Pilgrim" recognition, worth a mention
-  - Shikoku 88 Temple Pilgrimage (Japan)
-  - Inca Trail and Salkantay Trek (Peru). The Inca Trail needs a permit and a licensed operator and is closed in February; the page says so and the app never suggests walking it without one
-  - Mormon Pioneer Trail (Nauvoo to Salt Lake City, 1846–47): a US National Historic Trail, reconstructed with the Session 23C pipeline and the National Park Service maps. It needs only US data, so it can come first
-- [ ] **Later candidates:** the Way of St. Francis (Italy), St. Cuthbert's Way and St. Oswald's Way (UK), the Jacobean ways through France (Le Puy), the Holy Island crossing at Lindisfarne (tide times), Mount Kailash kora (Tibet), the Jesus Trail (Israel), and pilgrimages of other faiths chosen with the same care
-
-**Delivers:** a Pro collection of pilgrimage routes with history, pilgrim POIs, a credential log and progress.
-**Done when:** the Camino Francés shows from Saint-Jean-Pied-de-Port to Santiago with its stages, albergues, story stops and credential log, a stage can be followed in flight mode, and the Mormon Pioneer Trail page shows its reconstructed line with sources.
-
-### Session 31: Country packs (31A, 31B, … one per country)
-
-**Goal:** in each country, the official data people there expect, added one country at a time on top of global basic. Each pack is its own session (or two) and its own release.
-
-**Every pack covers:**
-
-- [ ] **Maps:** the national topo map and aerial where the licence allows commercial use (open, or licensed and paid)
-- [ ] **Land:** protected areas and public land, with who manages them and their rules (camping, dogs, fires)
-- [ ] **Trails:** a national trail dataset to verify OSM against, as USGS does in the US (Session 10A)
-- [ ] **Conditions:** official weather alerts, avalanche forecasts (with that service's display rules, as avalanche.org's in 21B), fires, snow and river gauges, each with its age
-- [ ] **Language:** the app's text and place names in the country's languages (see Languages below), and its units
-- [ ] **Legal:** every source's licence checked and recorded, credits on the map and the attribution screen, and the store listing for the country
-- [ ] **Done when** for each pack: a hike there shows the national map, the official alerts and conditions, and works in flight mode
-
-**Proposed order** (adjust as needed):
-
-1. **31A Canada:** NRCan topo (CanTopo, CanVec, open), Parks Canada and provincial parks, Environment Canada weather and alerts (MSC open data), CWFIS fires, Avalanche Canada, Water Survey of Canada gauges; French for Quebec, where it's required (see Languages)
-2. **31B Australia and New Zealand:** New Zealand's LINZ Topo50 and DOC tracks and huts (open), MetService or MET Norway weather, NZ Avalanche Advisory; Australia's state topo maps (licences vary by state) and Bureau of Meteorology warnings (its terms need checking)
-3. **31C United Kingdom and Ireland:** Ordnance Survey (OS OpenData free; OS Explorer-scale maps licensed and paid), access land and rights of way where open, Met Office warnings, SAIS avalanche reports (Scotland), Environment Agency, SEPA and NRW river levels
-4. **31D Western Europe**, country by country: the Alps first (Switzerland's swisstopo, now largely open; France's IGN, open; Austria's basemap.at; Italy), then Germany, Spain, Portugal, Norway and Sweden; MeteoAlarm for warnings, EAWS member services for avalanche (each with its own terms); German, French, Italian and Spanish
-5. **31E Mexico, then Central and South America:** INEGI maps (Mexico), national parks, Spanish (and Portuguese for Brazil); Patagonia, Peru and Costa Rica first, as the trekking draws
-6. **31F Japan:** GSI maps (open with credit), JMA warnings, Japanese; competitor YAMAP is strong there, so the Pilgrimages content (Kumano Kodo, Shikoku) may be the reason to come
-7. **Later, by demand:** the rest of Asia, and Africa on global basic (Kilimanjaro, the Atlas, the Drakensberg)
-
-**Delivers:** full-featured releases outside the US, one country at a time.
+**Delivers:** the app in Canada with its official sources.
+**Done when:** a hike in Banff shows the Canadian map, official alerts and conditions, and works in flight mode.
 
 ## Version 2: the full Historical Hikes collection (Sessions H01–H15)
 
@@ -3036,7 +2945,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 - **Each session maps as many of that category's listed works as it can.** Each work is in one of three groups:
   - **Map:** real journeys, built in that session. Works marked "part done in v1" have one journey already in the app, and the session adds the rest.
   - **Built elsewhere:** works listed under more than one category are built once, in the category that fits their route best. The app still lists them under every category they belong to.
-  - **Left out:** fiction, journeys outside the US (they wait for the country packs, Session 31), works that aren't journeys, unverified leads, and claims shown to be false. The session records the reason for each.
+  - **Left out:** fiction, journeys outside the US (the app is US only), works that aren't journeys, unverified leads, and claims shown to be false. The session records the reason for each.
 - **Any work the session can't finish goes on a "deferred" list with the reason,** such as no public-domain edition found or a route that can't be placed.
 - **Each journey goes through the same steps as in 23C:** research, extract, place, reconstruct, walk it today, review and publish.
 
@@ -3656,8 +3565,7 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 - iOS app and Apple Watch: the Kotlin Multiplatform restructure is Sessions 28A–28C; the full iPhone app, Apple Health and the Apple Watch app follow as their own sessions
 - Web planner in the browser, sharing the same backend
 - **Posting sightings to iNaturalist** (was Session 24D; moved Dec 13, owner: "a future addition, if at all. I like the way iNaturalist works for us now", where a trail's Wildlife section shows what's been seen and links out). The plan, if taken up: connect an iNaturalist account (OAuth with PKCE), add a sighting from the Record tab, a hike's photos or the Wildlife section, species by iNaturalist's name search (offline: species seen near the trail), per-sighting location privacy (obscured by default for threatened species), offline queue, and the member's own photo licence. Needs iNaturalist app registration first (`docs/permissions.md`). The full checklist is in git history (before Dec 13).
-- Countries beyond the US: global basic (Sessions 29A–29C), then country packs (Session 31), with national topo layers such as OS, Harvey, IGN, Kompass, Anavasi and VicMap licensed one by one
-- Avalanche Canada and other countries' avalanche services come with their country packs (avalanche.org is in Session 21B)
+- Countries beyond the US: not planned (owner, Dec 15). Canada is a possible later expansion (Session 31), with Avalanche Canada (avalanche.org is in Session 21B)
 - Pushing routes to dedicated GPS devices (Garmin Connect IQ, Garmin handhelds by file, etc.)
 - Paid sources (Purple Lizard, satellite outside the US, a tile provider or self-hosted vector tiles), and a paid tier for licensed premium layers only. Offline, GPX and safety tools stay free.
 - **Integrations that need partner approval** (apply early, because approval can take months):
@@ -3672,7 +3580,7 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
   - wildfire apps such as Watch Duty (no public API; NIFC perimeters cover v1, and Guardian, Session D03, adds alerts where you are from the public feeds)
   - self-hosted sync (Nextcloud over WebDAV), Proton Drive
 - **Field journal:** eBird observations, and hand-off to Seek, Merlin Bird ID and PeakFinder (posting to iNaturalist is listed above, if ever)
-- GeoPDF map import; OpenWeather or Windy forecasts outside the US (paid)
+- GeoPDF map import
 - **Moved here Dec 11:**
   - **FSTopo** (Forest Service topo with forest road and trail numbers as signed), from Session 9C
   - **Trail mile markers** (PCT, AT, CDT), from Session 17C: built and hidden; needs landmark miles. **PCT, AT, CDT and JMT done Dec 12** (the PCTA's centerline, CC BY 4.0; the NPS's mile points; the Forest Service's official CDT centerline and JMT itinerary miles); the Long Trail still has none
