@@ -483,6 +483,11 @@ private fun About(trail: Trail, facilities: List<com.jamesellette.trailmaster.co
     val uriHandler = LocalUriHandler.current
     val unknown = stringResource(R.string.trail_unknown)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        val meters = trail.transitMeters
+        if (meters != null && trail.transitRoutes != null) {
+            Text(stringResource(R.string.trail_transit, trail.transitRoutes.orEmpty(), TrailTheme.units.distance(meters.toDouble()).toString()))
+            Text(stringResource(R.string.trail_transit_note), style = MaterialTheme.typography.bodySmall)
+        }
         if (trail.description.isNotBlank() && trail.wikipedia?.repeats(trail.description) != true) {
             Text(trail.description, style = MaterialTheme.typography.bodyLarge)
         }

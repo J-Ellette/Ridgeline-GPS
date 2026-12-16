@@ -1003,7 +1003,7 @@ class LandManagers:
 # 4. Build a state's file
 
 def build_state(code: str, name: str, polygon, store: Path, version: str, dem: Dem, out_dir: Path,
-                observations: Path | None = None, names=None, snapshot: str | None = None, pois=None, wiki=None) -> dict:
+                observations: Path | None = None, names=None, snapshot: str | None = None, pois=None, wiki=None, transit_index=None) -> dict:
     import shapely
     from shapely.prepared import prep
 
@@ -1158,6 +1158,11 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
             "agency_match": round(fraction, 2),
             "sources": ["osm"] + (["usgs-ndt"] if fraction > 0 else []),
         }
+        if transit_index is not None:
+            stop = transit_index.nearest(*rec["start"])
+            if stop:
+                rec["transit"] = stop
+                stats["transit"] += 1
         if reviewed:
             rec["name_source"] = "reviewed"  # named, or renamed (hikers), from official_names.csv
         elif official:
@@ -1199,6 +1204,10 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
         "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
         "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails and PAD-US (public domain); elevation: USGS 3DEP via AWS Terrain Tiles",
     }
+    if transit_index is not None:
+        header["transit"] = True
+        if stats["transit"]:
+            header["attribution"] += "; transit: agency GTFS via FTA National Transit Database"
     if pois is not None and pois.gnis is not None:
         header["attribution"] += "; place names: USGS GNIS (public domain)"
     if pois is not None and pois.overture is not None:
@@ -1274,6 +1283,8 @@ def main():
                         help="add USGS GNIS springs, waterfalls, passes and summits OSM lacks (Session D02)")
     parser.add_argument("--overture", action="store_true",
                         help="add Overture Maps groceries, outfitters, gas stations and urgent care OSM lacks (Session D04)")
+    parser.add_argument("--transit", action="store_true",
+                        help="Match trail starts to NTD bus and rail stops (Denver and Seattle areas)")
     parser.add_argument("--wikipedia", action="store_true",
                         help="add Wikipedia's opening summary to places and trails that link an article (Session D06)")
     parser.add_argument("--snapshot", help="GBIF snapshot date for wildlife (default: the latest)")
@@ -1293,6 +1304,13 @@ def main():
         return
 
     store = extract(Path(args.pbf))
+    transit_index = None
+    if args.transit:
+        import transit
+        try:
+            transit_index = transit.load(codes)
+        except (OSError, ValueError, KeyError) as e:
+            log(f"NTD transit unavailable ({e}); building without it")
     wiki_source = None
     if args.wikipedia:
         import wikipedia
@@ -1324,7 +1342,7 @@ def main():
     for c in codes:
         try:
             entries.append(build_state(c, states[c][0], states[c][1], store, args.version, dem, out_dir,
-                                       observations, names, snapshot, poi_source, wiki_source))
+                                       observations, names, snapshot, poi_source, wiki_source, transit_index))
         except Exception as e:  # noqa: BLE001 - one state's source being down shouldn't stop the rest
             log(f"{c}: FAILED ({type(e).__name__}: {e}); run again with just {c} later")
             failed.append(c)

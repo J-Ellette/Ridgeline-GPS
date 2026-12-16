@@ -87,6 +87,31 @@ class TrailFileReaderTest {
     }
 
     @Test
+    fun debugCatalogFindsDenverAndSeattleAndDefersToNewFiles() {
+        org.junit.Assume.assumeTrue(javaClass.getResource("/d07.tsv") != null)
+        fun fixture(id: String, start: String) = sanitas.replace("w73591190", id)
+            .replace("40.020607,-105.296279", start).replace("40.0226,-105.2938", start)
+        val denver = fixture("w31653593", "39.740777,-104.998821")
+        val seattle = fixture("w284558567", "47.647868,-122.300498")
+        val (creek, lane) = read(header(), denver, seattle)
+        assertEquals("Bus 49", creek.asModel().transitRoutes)
+        assertEquals(88, creek.asModel().transitMeters)
+        assertTrue(lane.asModel().transitRoutes.orEmpty().contains("Light rail 1 Line"))
+        val newer = header().dropLast(1) + ""","transit":true}"""
+        assertNull(read(newer, denver, seattle).first().asModel().transitRoutes)
+    }
+
+    @Test
+    fun readsOnlyCompleteTransitMatches() {
+        val linked = sanitas.replace(""""agency_match":1.0""", """"transit":{"routes":"Bus 204","meters":800},"agency_match":1.0""")
+        val odd = future.replace(""""dogs":false""", """"dogs":false,"transit":{"routes":"Train A","meters":801}""")
+        val (s, f) = read(header(), linked, odd)
+        assertEquals("Bus 204", s.asModel().transitRoutes)
+        assertEquals(800, s.asModel().transitMeters)
+        assertNull(f.asModel().transitRoutes)
+    }
+
+    @Test
     fun readsATrailsWikipediaSummaryWhenThereIsOne() {
         // Session D06; older files have none, and a malformed one is left out rather than failing the trail.
         val linked = sanitas.replace(""""agency_match":1.0""", """"wikipedia":{"title":"Mount Sanitas","summary":"Mount Sanitas is a mountain in Boulder."},"agency_match":1.0""")

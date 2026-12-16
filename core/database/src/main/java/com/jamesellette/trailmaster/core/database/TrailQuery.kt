@@ -79,6 +79,7 @@ object TrailQuery {
         }
         // Unknown (NULL) passes: missing data never hides a trail.
         if (filter.dogsAllowed) where += "(trails.dogs_allowed IS NULL OR trails.dogs_allowed != 0)"
+        if (filter.carFree) where += "trails.transit_routes IS NOT NULL"
         if (filter.noPermit) where += "(trails.permit_required IS NULL OR trails.permit_required = 0)"
 
         val orderBy = when {

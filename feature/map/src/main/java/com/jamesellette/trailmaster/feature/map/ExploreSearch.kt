@@ -475,6 +475,9 @@ internal fun FilterSheet(
                 SwitchRow(stringResource(R.string.filter_dogs), stringResource(R.string.filter_dogs_note), filter.dogsAllowed) {
                     onChange(filter.copy(dogsAllowed = it))
                 }
+                SwitchRow(stringResource(R.string.filter_car_free), stringResource(R.string.filter_transit_note), filter.carFree) {
+                    onChange(filter.copy(carFree = it))
+                }
                 if (hasPermitData || filter.noPermit) {
                     SwitchRow(stringResource(R.string.filter_no_permit), stringResource(R.string.filter_permit_note), filter.noPermit) {
                         onChange(filter.copy(noPermit = it))

@@ -37,6 +37,9 @@ data class Trail(
     val updatedAt: Instant,
     /** The opening of the trail's Wikipedia article, when OSM links one (Session D06). */
     val wikipedia: WikiSummary? = null,
+    /** Scheduled services at the nearest stop and straight-line metres to the trail start. */
+    val transitRoutes: String? = null,
+    val transitMeters: Int? = null,
 )
 
 /** A user-planned route. Local IDs are 0 until saved. */

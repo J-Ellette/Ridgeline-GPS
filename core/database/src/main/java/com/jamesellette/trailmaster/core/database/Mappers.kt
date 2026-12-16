@@ -69,6 +69,8 @@ fun TrailEntity.asModel(): Trail {
         dogsAllowed = dogsAllowed,
         permitRequired = permitRequired,
         updatedAt = updatedAt,
+        transitRoutes = transitRoutes,
+        transitMeters = transitMeters,
         wikipedia = com.jamesellette.trailmaster.core.model.WikiSummary.of(wikiTitle, wikiSummary),
     )
 }
@@ -95,6 +97,8 @@ fun Trail.asEntity() = TrailEntity(
     dogsAllowed = dogsAllowed,
     permitRequired = permitRequired,
     updatedAt = updatedAt,
+    transitRoutes = transitRoutes,
+    transitMeters = transitMeters,
     wikiTitle = wikipedia?.title,
     wikiSummary = wikipedia?.text,
 )

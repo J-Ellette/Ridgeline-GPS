@@ -58,6 +58,8 @@ data class TrailEntity(
     /** The trail's Wikipedia article and its opening, shortened (Session D06; CC BY-SA 4.0). */
     @ColumnInfo(name = "wiki_title") val wikiTitle: String? = null,
     @ColumnInfo(name = "wiki_summary") val wikiSummary: String? = null,
+    @ColumnInfo(name = "transit_routes") val transitRoutes: String? = null,
+    @ColumnInfo(name = "transit_meters") val transitMeters: Int? = null,
 )
 
 /** A trail file installed from our host (one per US state). */

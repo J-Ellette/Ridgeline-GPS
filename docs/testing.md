@@ -491,6 +491,14 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Updating from the previous version keeps saved trails, recordings and routes (database 24 to 25).
 - [ ] The map's Attribution sheet has the Wikipedia entry, and its licence link works.
 
+### Session D07: Reach by bus or train
+
+- [ ] Install the D07 debug APK. Download Colorado and Washington trails after installing. If a state is already current, remove and re-download its trail catalog to run the new importer.
+- [ ] In Explore, center the map on Denver, turn on Car-free and check the filter count. Open Cherry Creek Trail near 39.740777, -104.998821. About lists Bus 49, 88 m away in the Dec 16 snapshot.
+- [ ] In Seattle check Northeast Walla Walla Lane near 47.647868, -122.300498. Look for light rail 1 Line and 2 Line, 297 m away. Check both examples in flight mode and switch between miles and metric.
+- [ ] Combine Car-free with a length limit, clear filters and confirm other trails return. A trail without a match has no transit line. Around town still shows its own OSM stops.
+- [ ] Upgrade from database 25 with saved trails and recordings. Confirm they survive and an older catalog still opens before refresh.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

@@ -59,7 +59,7 @@ $PY -u "$MAPBUILD/peaks_wikidata.py" || log "Wikidata peaks failed; continuing w
 # --gnis: USGS GNIS place names (Session D02); a state whose gazetteer can't be fetched goes without them.
 # --overture: groceries, outfitters, gas, post offices and urgent care OSM lacks (Session D04); if Overture's
 # bucket is down, last month's places are used, or none.
-$PY -u "$MAPBUILD/trails.py" --all --gnis --overture --wikipedia --version "$VERSION" || trails_status=$?
+$PY -u "$MAPBUILD/trails.py" --all --gnis --transit --overture --wikipedia --version "$VERSION" || trails_status=$?
 # trails.py exits 1 if some states failed; the others are still in the manifest.
 log "Building the long-distance routes ($VERSION)"
 $PY -u "$MAPBUILD/longdistance.py" --overture --wikipedia --version "$VERSION" || trails_status=$?

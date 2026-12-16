@@ -254,7 +254,7 @@ class DaoTest {
     @Test
     fun explore_filtersMatchTheModel() = runTest {
         val trails = listOf(
-            hike("a", 2.0, 200.0).copy(difficulty = Difficulty.EASY, landManager = LandManager.STATE_PARK, dogsAllowed = true),
+            hike("a", 2.0, 200.0).copy(difficulty = Difficulty.EASY, landManager = LandManager.STATE_PARK, transitRoutes = "Bus 204", transitMeters = 650, dogsAllowed = true),
             hike("b", 8.0, 2500.0).copy(difficulty = Difficulty.HARD, landManager = LandManager.NATIONAL_PARK, dogsAllowed = false),
             hike("c", 4.0, 900.0, TrailShape.OUT_AND_BACK).copy(landManager = LandManager.NATIONAL_FOREST, permitRequired = true),
             hike("d", 12.0, 3500.0).copy(difficulty = Difficulty.STRENUOUS),
@@ -267,8 +267,10 @@ class DaoTest {
             TrailFilter(landManagers = setOf(LandManager.NATIONAL_PARK, LandManager.NATIONAL_FOREST)),
             TrailFilter(dogsAllowed = true),
             TrailFilter(noPermit = true),
+            TrailFilter(carFree = true),
             TrailFilter(forms = setOf(TrailForm.LOOP, TrailForm.LINE)),
         )
+        assertEquals(listOf("a"), find(TrailFilter(carFree = true)))
         filters.forEach { filter ->
             assertEquals(filter.toString(), trails.filter(filter::matches).map { it.id }.toSet(), find(filter).toSet())
         }

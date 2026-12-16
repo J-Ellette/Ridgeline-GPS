@@ -873,4 +873,6 @@
     <string name="horizons_adjust">Drag, turn or pinch to line the names up, then save or share.</string>
     <string name="horizons_credit">Peaks © OpenStreetMap contributors</string>
     <string name="horizons_described">Peaks around: %1$s</string>
+    <string name="filter_car_free">Car-free</string>
+    <string name="filter_transit_note">Bus or train stop within 800 m of the trailhead where transit data is available</string>
 </resources>

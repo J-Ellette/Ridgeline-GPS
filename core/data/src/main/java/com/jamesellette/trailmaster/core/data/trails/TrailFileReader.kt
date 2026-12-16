@@ -149,7 +149,7 @@ object TrailFileReader {
                 continue
             }
             val trail = try {
-                trail(o, installedAt).also { t ->
+                trail(o, installedAt, "transit" !in header).also { t ->
                     trailSpecies += trailSpecies(o, t.id, species)
                     (o["aliases"] as? JsonArray)?.forEach { a ->
                         (a as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { aliases += TrailAliasEntity(it, t.id) }
@@ -228,7 +228,17 @@ object TrailFileReader {
         )
     }
 
-    private fun trail(o: JsonObject, installedAt: Instant): TrailEntity {
+    // The debug APK can exercise D07 against pre-transit downloads. Release has no such resource.
+    private val previewStops by lazy {
+        TrailFileReader::class.java.getResourceAsStream("/d07.tsv")?.bufferedReader()?.useLines { lines ->
+            lines.associate { line ->
+                val (key, meters, routes) = line.split('\t')
+                key to (meters.toInt() to routes)
+            }
+        }.orEmpty()
+    }
+
+    private fun trail(o: JsonObject, installedAt: Instant, legacy: Boolean): TrailEntity {
         val id = o.string("id").also { if (it.isBlank()) throw TrailFileException("no ID") }
         val geometry = o.string("geometry")
         val parts = try {
@@ -239,7 +249,13 @@ object TrailFileReader {
         if (parts.isEmpty() || parts[0].size < 2) throw TrailFileException("$id: no line")
         val start = o.array("start").doubles(2)
         val bounds = o.array("bounds").doubles(4)
+        val preview = if (legacy && previewStops.isNotEmpty()) previewStops["$id/${start[0]}/${start[1]}"] else null
+        val stop = o["transit"] as? JsonObject
+        val meters = (stop?.get("meters") as? JsonPrimitive)?.intOrNull?.takeIf { it in 0..800 }
+        val routes = stop?.optString("routes")?.trim()?.takeIf { meters != null && it.isNotEmpty() }
         return TrailEntity(
+            transitRoutes = routes ?: preview?.second,
+            transitMeters = if (routes != null) meters else preview?.first,
             id = id,
             name = o.string("name").ifBlank { throw TrailFileException("$id: no name") },
             description = o.optString("description").orEmpty(),

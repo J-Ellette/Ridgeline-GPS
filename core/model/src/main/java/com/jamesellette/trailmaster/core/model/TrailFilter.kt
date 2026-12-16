@@ -10,7 +10,7 @@ package com.jamesellette.trailmaster.core.model
 enum class TrailForm { LOOP, LINE }
 
 /**
- * What the Explore filters ask for. Empty sets and nulls mean "any". Unknown data never hides a
+ * What the Explore filters ask for. Empty sets and nulls mean "any". Car-free requires a known stop. Otherwise, unknown data never hides a
  * trail: a trail whose dog rule isn't known still shows under "Allows dogs".
  */
 data class TrailFilter(
@@ -24,6 +24,7 @@ data class TrailFilter(
     val dogsAllowed: Boolean = false,
     /** Hide trails known to need a permit. */
     val noPermit: Boolean = false,
+    val carFree: Boolean = false,
 ) {
     /** How many filters are set (for the badge on the filter button). */
     val count: Int
@@ -36,6 +37,7 @@ data class TrailFilter(
             landManagers.isNotEmpty(),
             dogsAllowed,
             noPermit,
+            carFree,
         ).count { it }
 
     val isEmpty: Boolean get() = count == 0
@@ -48,6 +50,7 @@ data class TrailFilter(
         if (difficulties.isNotEmpty() && trail.difficulty !in difficulties) return false
         if (landManagers.isNotEmpty() && trail.landManager !in landManagers) return false
         if (dogsAllowed && trail.dogsAllowed == false) return false
+        if (carFree && trail.transitRoutes == null) return false
         if (noPermit && trail.permitRequired == true) return false
         return true
     }
