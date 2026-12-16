@@ -194,4 +194,6 @@
     <string name="good_today_empty_no_position">Switch on location to see trails near you too.</string>
     <string name="trail_transit">%1$s · Stop %2$s from the trailhead</string>
     <string name="trail_transit_note">Straight-line distance. Check the walking route and return schedule with the operator.</string>
+    <string name="trail_ridb_nearest">Nearby permit · %1$s (%2$.2f km)</string>
+    <string name="trail_ridb_credit">Data Source: Recreation.gov. Confirm which permit applies to your route.</string>
 </resources>

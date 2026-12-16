@@ -875,4 +875,17 @@
     <string name="horizons_described">Peaks around: %1$s</string>
     <string name="filter_car_free">Car-free</string>
     <string name="filter_transit_note">Bus or train stop within 800 m of the trailhead where transit data is available</string>
+    <string name="ridb_group">Recreation.gov</string>
+    <string name="ridb_campground">Campground</string>
+    <string name="ridb_site">Campsite</string>
+    <string name="ridb_entrance">Permit entrance</string>
+    <string name="ridb_check">Check availability</string>
+    <string name="ridb_hint">Check current fees, permits and availability on Recreation.gov. Zoom in for individual sites.</string>
+    <string name="ridb_zone">Zone · %1$s</string>
+    <string name="ridb_loop">Loop · %1$s</string>
+    <string name="ridb_people">Maximum people · %1$s</string>
+    <string name="ridb_vehicles">Maximum vehicles · %1$s</string>
+    <string name="ridb_stay">Stay limit · %1$s</string>
+    <string name="ridb_fee">Fees · %1$s</string>
+    <string name="ridb_credit">Data Source: Recreation.gov</string>
 </resources>

@@ -42,6 +42,7 @@ object PoiIcons {
         PoiGroup.TOWNS -> 0xFFAD1457.toInt()
         PoiGroup.AROUND_TOWN -> 0xFF5D4037.toInt()
         PoiGroup.WINTER -> 0xFF1565C0.toInt()
+        PoiGroup.RECREATION -> 0xFF00695C.toInt()
         PoiGroup.EMERGENCY -> 0xFFC62828.toInt()
     }
 
@@ -73,7 +74,9 @@ object PoiIcons {
                 c.drawPath(drop(12f, 5f, 10f), white)
                 c.drawPath(wave(7f, 16.5f, 10f), line)
             }
-            PoiCategory.BACKCOUNTRY_CAMPSITE -> {
+            PoiCategory.RIDB_ENTRANCE -> letters(c, "Pmt", 7f)
+            PoiCategory.RIDB_SITE -> letters(c, "S", 11f)
+            PoiCategory.RIDB_CAMPGROUND, PoiCategory.BACKCOUNTRY_CAMPSITE -> {
                 c.drawPath(Path().apply { moveTo(12f, 6f); lineTo(18.5f, 17f); lineTo(5.5f, 17f); close() }, white)
                 c.drawPath(Path().apply { moveTo(12f, 11f); lineTo(14.5f, 17f); lineTo(9.5f, 17f); close() },
                     Paint(Paint.ANTI_ALIAS_FLAG).apply { color = color(PoiGroup.CAMPING) })

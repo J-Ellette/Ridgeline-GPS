@@ -514,18 +514,20 @@ private fun About(trail: Trail, facilities: List<com.jamesellette.trailmaster.co
                 null -> unknown
             },
         )
-        // Session 23F: a search on Recreation.gov for trails on federal land; the campgrounds and permit offices
-        // near the start (RIDB) follow when there are any.
-        com.jamesellette.trailmaster.core.model.Permits.recreationGovUrl(trail)?.let { url ->
+        val entrance = facilities.firstOrNull { it.isPermit }
+        val permitUrl = entrance?.url ?: com.jamesellette.trailmaster.core.model.Permits.recreationGovUrl(trail)
+        permitUrl?.let { url ->
             TextButton(onClick = { uriHandler.openUri(url) }, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding, modifier = Modifier.testTag(TRAIL_PERMITS_TAG)) {
-                Text(stringResource(R.string.trail_permits_check))
+                Text(if (entrance == null) stringResource(R.string.trail_permits_check)
+                    else stringResource(R.string.trail_ridb_nearest, entrance.name, entrance.distanceKm))
                 Spacer(Spacing.s)
                 Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             }
         }
         if (facilities.isNotEmpty()) {
             Text(stringResource(R.string.trail_rec_nearby), style = MaterialTheme.typography.titleSmall)
-            facilities.take(5).forEach { f ->
+            Text(stringResource(R.string.trail_ridb_credit), style = MaterialTheme.typography.bodySmall)
+            facilities.filterNot { it == entrance }.take(5).forEach { f ->
                 val kind = stringResource(if (f.isPermit) R.string.trail_rec_permit else R.string.trail_rec_campground)
                 TextButton(onClick = { uriHandler.openUri(f.url) }, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
                     Text(stringResource(R.string.trail_rec_line, f.name, kind, f.distanceKm), modifier = Modifier.weight(1f, fill = false))

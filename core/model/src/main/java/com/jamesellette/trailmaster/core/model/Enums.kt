@@ -65,6 +65,10 @@ enum class PoiCategory {
     // Shops near trails and in resupply towns (Session D04), from OpenStreetMap and Overture Maps.
     OUTFITTER,
     GAS_STATION,
+
+    RIDB_CAMPGROUND,
+    RIDB_SITE,
+    RIDB_ENTRANCE,
 }
 
 enum class RoutingMode { SNAP_TO_TRAILS, SNAP_TO_ROADS, STRAIGHT_LINE }

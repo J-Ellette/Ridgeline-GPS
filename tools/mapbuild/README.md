@@ -388,3 +388,19 @@ adb shell rm /data/local/tmp/dev-outdoors.pmtiles
 - Wildlife: iNaturalist observations via GBIF, CC0 and CC BY 4.0 records only; credited as
   "iNaturalist contributors via GBIF.org" with the snapshot date. Species names, counts and months are
   kept, not photos or observers' notes.
+
+
+## Recreation.gov campgrounds and permits (R1)
+
+Run `python tools/mapbuild/test_ridb.py` and `python tools/mapbuild/ridb.py` with Python 3.12.
+The latter downloads the [daily CSV ZIP](https://ridb.recreation.gov/download) into
+`work/ridb/data.zip` and writes `work/ridb/places-v1.db.gz`. Use `--reuse` to work offline
+from that ZIP. To refresh the bundled starter, copy the validated output to
+`core/data/src/main/assets/ridb-v1.bin` and rerun RecreationCatalogTest. Its sample
+fees and limits may change with a new export.
+
+The monthly workflow uses `--publish` with the existing R2 credentials to replace
+`ridb/places-v1.db.gz` in one upload after the build checks all three point types.
+The object is a gzip file, served without Content-Encoding. Phones revalidate it
+with ETag. Keep the v1 schema stable for installed clients. No RIDB credential is
+needed and no reservations, photos or visitor records are imported.

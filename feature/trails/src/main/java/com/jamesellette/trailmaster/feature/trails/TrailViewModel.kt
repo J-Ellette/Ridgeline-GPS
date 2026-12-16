@@ -87,21 +87,15 @@ class TrailViewModel @Inject constructor(
     /** Trail completion (Session 23G). */
     progressRepository: com.jamesellette.trailmaster.core.data.story.TrailProgressRepository,
     private val recordings: com.jamesellette.trailmaster.core.data.repository.RecordingRepository,
-    private val recFacilities: com.jamesellette.trailmaster.core.data.hazards.RecFacilitiesRepository,
+    private val recFacilities: com.jamesellette.trailmaster.core.data.hazards.RecreationCatalog,
 ) : ViewModel() {
     val trailId: String = checkNotNull(savedState.get<String>(TRAIL_ID_KEY)) { "TrailViewModel needs a trailId" }
 
-    /** Recreation.gov campgrounds and permit offices near the start of a trail on federal land: what's saved, then the fresh answer. */
+    /** R1. Read the offline catalog, including entrances on trails with no land-manager tag. */
     val facilities: StateFlow<List<com.jamesellette.trailmaster.core.model.RecFacility>> = trails.observeTrail(trailId)
-        .map { t -> t?.takeIf { com.jamesellette.trailmaster.core.model.Permits.onFederalLand(it) }?.start }
+        .map { it?.start }
         .distinctUntilChanged()
-        .flatMapLatest { start ->
-            if (start == null) return@flatMapLatest flowOf(emptyList())
-            kotlinx.coroutines.flow.flow {
-                recFacilities.saved(start)?.let { emit(it.facilities) }
-                recFacilities.refresh(start)?.let { emit(it.facilities) }
-            }
-        }
+        .flatMapLatest { start -> if (start == null) flowOf(emptyList()) else recFacilities.nearby(start) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** How much of this trail this phone's hikes have walked (Session 23G); null if none of it. */

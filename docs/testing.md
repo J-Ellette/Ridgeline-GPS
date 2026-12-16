@@ -508,6 +508,14 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Check [the city examples](d07a-cities.csv) against the monthly transit-cities.csv. Count two selected rows per state and one for D.C. Check a fallback city and a first-ranked city in Explore using the sample coordinates. Verify route and distance in flight mode.
 - [ ] After the first monthly run, check the transit-coverage artifact for all 51 catalogs, review failed feeds and confirm a refreshed state file supersedes the debug preview.
 
+### Session R1: Recreation.gov campgrounds and permits
+
+- [ ] In flight mode on a fresh R1 install, turn on Recreation.gov in Explore’s places row. Zoom to Longs Peak Campground (40.27530, -105.55835). Check the agency, fee text, credit and Check availability action. Turn off the chip and confirm other map points remain.
+- [ ] Zoom to level 14 or closer at Wawona (37.550125, -119.683914). Site 065 on loop C shows six people and two vehicles in the Dec 15 export. With a connection, its link opens site 065, not the general Yosemite listing.
+- [ ] In California, open Baxter Pass Trail near 36.844746, -118.297658. The nearby permit action opens Inyo National Forest Wilderness Permits (233262). Check the Baxter Pass zone on the entrance sheet. Nearby is not confirmation that the permit applies.
+- [ ] Check a federal trail without a mapped entrance within 1 km. The name search still works. Confirm that the usual NPS closure alerts remain separate and no live availability is displayed.
+- [ ] After publication, check a changed catalog online, restart offline, and confirm the updated points survive. Failed or corrupt downloads must leave the prior catalog available.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

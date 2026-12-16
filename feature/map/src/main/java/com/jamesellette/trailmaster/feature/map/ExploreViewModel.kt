@@ -76,6 +76,7 @@ class ExploreViewModel @Inject constructor(
     private val repository: TrailRepository,
     private val places: PlaceSearch,
     private val poiRepository: PoiRepository,
+    private val recreation: com.jamesellette.trailmaster.core.data.hazards.RecreationCatalog,
     longDistance: LongDistanceRepository,
     private val preferences: UserPreferencesRepository,
     private val offline: OfflineRegionRepository,
@@ -274,7 +275,13 @@ class ExploreViewModel @Inject constructor(
     /** POIs in and around the view for the chips that are on; none when zoomed out too far to be useful. */
     val pois: StateFlow<List<Poi>> = combine(visibleBounds.filterNotNull().debounce(250), zoom, poiGroups) { b, z, g -> Triple(b, z, g) }
         .flatMapLatest { (bounds, z, groups) ->
-            if (z < POI_MIN_ZOOM || groups.isEmpty()) flowOf(emptyList()) else poiRepository.poisInArea(bounds.grown(0.25), PoiGroup.categories(groups))
+            if (z < POI_MIN_ZOOM || groups.isEmpty()) return@flatMapLatest flowOf(emptyList())
+            val area = bounds.grown(0.25)
+            val categories = PoiGroup.categories(groups - PoiGroup.RECREATION)
+            val local = if (categories.isEmpty()) flowOf(emptyList<Poi>()) else poiRepository.poisInArea(area, categories)
+            if (PoiGroup.RECREATION !in groups) local else {
+                combine(local, recreation.inArea(area, sites = z >= 14.0)) { other, federal -> other + federal }
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -282,7 +289,13 @@ class ExploreViewModel @Inject constructor(
 
     /** The POI tapped on the map, shown in a sheet. */
     val selectedPoi: StateFlow<Poi?> = selectedPoiId
-        .flatMapLatest { id -> if (id == null) flowOf(null) else poiRepository.observePoi(id) }
+        .flatMapLatest { id ->
+            when {
+                id == null -> flowOf(null)
+                id.startsWith("ridb:") -> recreation.place(id)
+                else -> poiRepository.observePoi(id)
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun selectPoi(id: String?) {

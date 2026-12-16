@@ -59,6 +59,7 @@ internal val PoiGroup.label: Int
         PoiGroup.TOWNS -> R.string.poi_group_towns
         PoiGroup.AROUND_TOWN -> R.string.poi_group_around_town
         PoiGroup.WINTER -> R.string.poi_group_winter
+        PoiGroup.RECREATION -> R.string.ridb_group
         PoiGroup.EMERGENCY -> R.string.poi_group_emergency
     }
 
@@ -89,6 +90,9 @@ val PoiCategory.label: Int
         PoiCategory.SNO_PARK -> R.string.poi_sno_park
         PoiCategory.HOSPITAL -> R.string.poi_hospital
         PoiCategory.URGENT_CARE -> R.string.poi_urgent_care
+        PoiCategory.RIDB_CAMPGROUND -> R.string.ridb_campground
+        PoiCategory.RIDB_SITE -> R.string.ridb_site
+        PoiCategory.RIDB_ENTRANCE -> R.string.ridb_entrance
         PoiCategory.RESCUE_BASE -> R.string.poi_rescue_base
         PoiCategory.WATERFALL -> R.string.poi_waterfall
         PoiCategory.MOUNTAIN_PASS -> R.string.poi_mountain_pass
@@ -149,6 +153,22 @@ internal fun PoiSheet(
                     poi.point,
                     style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
                 )
+                if (poi.id.startsWith("ridb:")) {
+                    poi.details["agency"]?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                    poi.details["url"]?.let { link ->
+                        androidx.compose.material3.Button(onClick = { uriHandler.openUri(link) }) {
+                            Text(stringResource(R.string.ridb_check))
+                        }
+                    }
+                    Text(stringResource(R.string.ridb_hint), style = MaterialTheme.typography.bodySmall)
+                    listOf(
+                        "zone" to R.string.ridb_zone, "loop" to R.string.ridb_loop,
+                        "people" to R.string.ridb_people, "vehicles" to R.string.ridb_vehicles,
+                        "stay" to R.string.ridb_stay, "cost" to R.string.ridb_fee,
+                    ).forEach { (key, label) ->
+                        poi.details[key]?.takeIf { it.isNotBlank() }?.let { Text(stringResource(label, it)) }
+                    }
+                }
                 if (poi.altNames.isNotEmpty()) {
                     Text(stringResource(R.string.poi_also_called, poi.altNames.joinToString(", ")), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -168,6 +188,7 @@ internal fun PoiSheet(
                 Text(
                     when {
                         // Session D04: Overture's places name the datasets they came from (Foursquare, Meta, ...).
+                        poi.id.startsWith("ridb:") -> stringResource(R.string.ridb_credit)
                         poi.fromOverture && poi.overtureSources.isNotEmpty() -> stringResource(R.string.poi_credit_overture_sources, poi.overtureSources)
                         poi.fromOverture -> stringResource(R.string.poi_credit_overture)
                         poi.fromGnis -> stringResource(R.string.poi_credit_gnis)
