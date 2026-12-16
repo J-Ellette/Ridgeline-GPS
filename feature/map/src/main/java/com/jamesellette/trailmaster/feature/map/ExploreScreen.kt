@@ -243,6 +243,7 @@ fun ExploreScreen(
     val overlaysOn = layers?.overlayIds.orEmpty()
     val firesOn = MapLayers.FIRES.id in overlaysOn
     val burnsOn = MapLayers.BURNS.id in overlaysOn
+    val easementsOn = MapLayers.EASEMENTS.id in overlaysOn
     val avalancheOn = MapLayers.AVALANCHE.id in overlaysOn
     val hotspotsOn = MapLayers.HOTSPOTS.id in overlaysOn
     val airOn = MapLayers.AIR_QUALITY.id in overlaysOn
@@ -285,6 +286,7 @@ fun ExploreScreen(
     }
     var tappedFire by remember { mutableStateOf<String?>(null) }
     var tappedBurn by remember { mutableStateOf<com.jamesellette.trailmaster.core.model.Burn?>(null) }
+    var tappedEasement by remember { mutableStateOf<com.jamesellette.trailmaster.core.model.AccessEasement?>(null) }
     var tappedZone by remember { mutableStateOf<String?>(null) }
     var tappedHotspot by remember { mutableStateOf<String?>(null) }
     var tappedAir by remember { mutableStateOf<String?>(null) }
@@ -421,6 +423,13 @@ fun ExploreScreen(
                         else -> tappedZone = areaId
                     }
                     return@TrailMap true
+                }
+                // A public access easement (Session D05): a narrow strip, so the tap slop counts.
+                if (easementsOn) {
+                    controller.easementAt(point, tapSlop)?.let { easement ->
+                        tappedEasement = easement
+                        return@TrailMap true
+                    }
                 }
                 // A past fire (Session M2), under today's conditions.
                 if (burnsOn) {
@@ -746,6 +755,7 @@ fun ExploreScreen(
         }
     }
     tappedBurn?.let { burn -> BurnSheet(burn, onDismiss = { tappedBurn = null }) }
+    tappedEasement?.let { easement -> EasementSheet(easement, onDismiss = { tappedEasement = null }) }
     tappedHotspot?.let { id ->
         areaLayers.hotspots.getOrNull(id.removePrefix("h").toIntOrNull() ?: -1)?.let { spot ->
             HotspotSheet(spot, areaLayers.hotspotsAt, onDismiss = { tappedHotspot = null })

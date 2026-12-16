@@ -443,6 +443,15 @@
     <string name="moon_waning_crescent">waning crescent</string>
     <string name="attribution_mtbs_title">MTBS and NIFC fire history</string>
     <string name="attribution_mtbs_body">Burned area boundaries since 1984 from Monitoring Trends in Burn Severity (MTBS), a USGS and US Forest Service program, for fires of about 1,000 acres or more in the West and 500 in the East; MTBS runs a year or so behind, so the newest wildfires of 500 acres or more come from the National Interagency Fire Center\'s perimeters (WFIGS). A boundary includes unburned patches inside it. Public domain.</string>
+    <string name="layer_easements_name">Public access easements</string>
+    <string name="layer_easements_description">Where a road or trail to public land crosses private land on a federal easement (Forest Service and BLM). Published easement: check local rules. Not used for route planning. Tap one for who holds it.</string>
+    <string name="attribution_easements_title">Forest Service and BLM easements</string>
+    <string name="attribution_easements_body">Public access easements published by the USDA Forest Service and the Bureau of Land Management under the MAPLand Act. The agencies say an easement means some level of public access, not that every use is allowed; check with the agency. Public domain.</string>
+    <string name="easement_sheet_title">Public access easement</string>
+    <string name="easement_sheet_holder">Held by %1$s</string>
+    <string name="easement_sheet_use">Allowed use: %1$s</string>
+    <string name="easement_sheet_note">Restriction: %1$s</string>
+    <string name="easement_sheet_check">Published easement: check local rules. Stay on the road or trail, and check with the agency before you count on it.</string>
     <string name="burn_sheet_title">%1$s fire</string>
     <string name="burn_sheet_unnamed">Unnamed fire</string>
     <string name="burn_sheet_body">Burned in %1$d · %2$s acres · %3$s</string>

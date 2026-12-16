@@ -197,6 +197,28 @@ internal fun BurnSheet(burn: com.jamesellette.trailmaster.core.model.Burn, onDis
 
 const val BURN_SHEET_TAG = "burn-sheet"
 
+/** A public access easement's sheet (Session D05): who holds it, the road or trail, and what to check. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun EasementSheet(easement: com.jamesellette.trailmaster.core.model.AccessEasement, onDismiss: () -> Unit) {
+    val title = easement.name.ifBlank { stringResource(R.string.easement_sheet_title) }
+    TrailMasterBottomSheet(onDismissRequest = onDismiss) {
+        BottomSheetBody(title = title) {
+            Column(Modifier.testTag(EASEMENT_SHEET_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                if (easement.name.isNotBlank()) Text(stringResource(R.string.easement_sheet_title), style = MaterialTheme.typography.titleMedium)
+                val holder = listOf(easement.agency, easement.unit).filter { it.isNotBlank() }.joinToString(", ")
+                if (holder.isNotBlank()) Text(stringResource(R.string.easement_sheet_holder, holder), style = MaterialTheme.typography.bodyMedium)
+                if (easement.use.isNotBlank()) Text(stringResource(R.string.easement_sheet_use, easement.use), style = MaterialTheme.typography.bodyMedium)
+                if (easement.note.isNotBlank()) Text(stringResource(R.string.easement_sheet_note, easement.note), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.easement_sheet_check), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.attribution_easements_title), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+const val EASEMENT_SHEET_TAG = "easement-sheet"
+
 private const val INCIWEB_URL = "https://inciweb.wildfire.gov/"
 private const val AIRNOW_URL = "https://www.airnow.gov/"
 

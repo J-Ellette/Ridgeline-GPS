@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Session D05: the Public access easements overlay's tile in the layer picker: a road through private land
+     (pale) to public land (green), its easement drawn as the map draws it, dashed purple. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path android:fillColor="#F1EEE6" android:pathData="M0,0h96v96h-96z" />
+    <path android:fillColor="#CFE3C2" android:pathData="M52,0 H96 V96 H70 C64,70 58,40 52,0 Z" />
+    <path android:strokeColor="#B8B0A0" android:strokeWidth="3" android:pathData="M0,78 C24,72 40,56 58,40 C70,30 82,24 96,20" />
+    <path android:fillColor="#408E24AA" android:pathData="M0,72 C24,66 38,50 56,34 L60,46 C42,62 26,78 0,84 Z" />
+    <path android:strokeColor="#8E24AA" android:strokeWidth="2.5" android:strokeLineCap="round"
+        android:pathData="M0,78 L8,76 M14,74 L22,71 M28,67 L35,63 M40,59 L46,54 M51,49 L56,44" />
+</vector>

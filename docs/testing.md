@@ -472,6 +472,15 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] First aid's nearest help lists an urgent care that only Overture knows, in flight mode.
 - [ ] The map's Attribution sheet has the Overture Maps entry, with the Foursquare notice and a working link.
 
+### Session D05: Public access easements
+
+- [ ] Map layers has "Public access easements" with its preview; turning it on adds "USFS, BLM" to the credit line.
+- [ ] In flight mode, in a downloaded area with easements (Powderhorn Park Trail, Gunnison County, CO), the easements draw as dashed purple outlines with a light fill, labelled "Public access" from zoom 13.
+- [ ] Tapping a Forest Service easement shows "Public access easement", "Held by Forest Service, <region>", the red check line and the credit. No landowner's name appears anywhere.
+- [ ] Tapping a BLM easement shows its road or trail name (Powderhorn Trail), "Held by BLM, Gunnison Field Office" and, where BLM publishes one, its restriction in plain words.
+- [ ] A route planned across an easement routes the same with the layer on or off.
+- [ ] The Offline screen lists "Public access easements" in an area download's layers.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

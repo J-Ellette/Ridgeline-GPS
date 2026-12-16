@@ -94,6 +94,7 @@ internal object MapStyle {
     /** The style layer ids that draw [layer], bottom to top. */
     fun styleLayerIds(layer: MapLayer): List<String> = when {
         layer.geoJson || layer.id == MapLayers.BURNS.id -> listOf("${layer.id}-fill", "${layer.id}-line")
+        layer.id == MapLayers.EASEMENTS.id -> listOf("${layer.id}-fill", "${layer.id}-line", "${layer.id}-label")
         layer.bands.isEmpty() -> listOf(TRAILS_CASING_LAYER, TRAILS_LAYER)
         layer.id == MapLayers.WINTER.id -> OutdoorsStyle.layerIds(layer.id) + WinterStyle.layerIds(layer.id)
         layer.bands.first().vector -> OutdoorsStyle.layerIds(layer.id)
@@ -198,6 +199,8 @@ internal object MapStyle {
             layers.forEach { layer ->
                 if (layer.id == MapLayers.BURNS.id) {
                     addAll(burnLayers(layer, visibility(layer)))
+                } else if (layer.id == MapLayers.EASEMENTS.id) {
+                    addAll(easementLayers(layer, visibility(layer)))
                 } else if (layer.bands.firstOrNull()?.vector == true) {
                     val winter = layer.id == MapLayers.WINTER.id
                     val p = if (winter) OutdoorsPalette.winter(palette) else palette
@@ -318,6 +321,30 @@ internal object MapStyle {
             """{ "id": "${layer.id}-line", "type": "line", "source": $src, "source-layer": "${MapLayers.BURNS_SOURCE_LAYER}", """ +
                 """"layout": { "visibility": "$visibility", "line-join": "round" }, """ +
                 """"paint": { "line-color": $color, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.4, 12, 1.2] } }""",
+        )
+    }
+
+    /** Public access easements (Session D05): a dashed purple that no base map uses, so it reads as "permission". */
+    const val EASEMENT_COLOR = "#8E24AA"
+
+    /** The words along an easement on the map; the sheet says the rest ("Published easement: check local rules"). */
+    const val EASEMENT_LABEL = "Public access"
+
+    private fun easementLayers(layer: MapLayer, visibility: String): List<String> {
+        val src = "\"${rasterId(layer, 0)}\""
+        val sl = "\"${MapLayers.EASEMENTS_SOURCE_LAYER}\""
+        val width = """["interpolate", ["linear"], ["zoom"], 8, 1.2, 12, 2.5, 16, 4]"""
+        return listOf(
+            """{ "id": "${layer.id}-fill", "type": "fill", "source": $src, "source-layer": $sl, """ +
+                """"filter": ["==", ["geometry-type"], "Polygon"], "layout": { "visibility": "$visibility" }, """ +
+                """"paint": { "fill-color": "$EASEMENT_COLOR", "fill-opacity": 0.25 } }""",
+            """{ "id": "${layer.id}-line", "type": "line", "source": $src, "source-layer": $sl, """ +
+                """"layout": { "visibility": "$visibility", "line-join": "round", "line-cap": "round" }, """ +
+                """"paint": { "line-color": "$EASEMENT_COLOR", "line-width": $width, "line-dasharray": [2, 1.5] } }""",
+            """{ "id": "${layer.id}-label", "type": "symbol", "source": $src, "source-layer": $sl, "minzoom": 13, """ +
+                """"layout": { "visibility": "$visibility", "symbol-placement": "line", "text-field": "$EASEMENT_LABEL", """ +
+                """"text-font": ["${OutdoorsStyle.FONT_BOLD}"], "text-size": 11, "symbol-spacing": 300 }, """ +
+                """"paint": { "text-color": "$EASEMENT_COLOR", "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 } }""",
         )
     }
 

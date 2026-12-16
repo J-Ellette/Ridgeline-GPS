@@ -76,6 +76,8 @@ trustworthy from day one.
 - Route planning and following warn when a route uses a road closed to the chosen vehicle, or closed on
   the trip's date.
 - Dispersed camping corridors shaded where the MVUM marks them.
+- The "Public access easements" overlay (Session D05, Forest Service and BLM MAPLand) next to the MVUM: a
+  published easement across private land to a forest road, labelled "Published easement: check local rules".
 
 **Size:** small: the national MVUM is a few hundred MB raw, tens of MB as tiles.
 

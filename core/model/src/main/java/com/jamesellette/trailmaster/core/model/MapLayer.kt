@@ -254,6 +254,28 @@ object MapLayers {
         opacity = 0.4f,
     )
 
+    /** Our map host answers this reserved host on the device, from the public access easements archive. */
+    const val EASEMENTS_HOST = "easements.ridgeline.invalid"
+
+    /** The easements' layer in the tiles, and its fields: agency, unit, name, note (a restriction), use. */
+    const val EASEMENTS_SOURCE_LAYER = "easements"
+
+    /**
+     * Public access easements (Session D05): where a road or trail to public land crosses private land on a federal
+     * easement, from the Forest Service's and the BLM's MAPLand layers; vector tiles built by
+     * tools/mapbuild/easements.py, hosted on R2. Kept out of route planning: a published easement isn't a promise.
+     */
+    val EASEMENTS = MapLayer(
+        id = "access-easements",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(
+            TileBand("https://$EASEMENTS_HOST/{z}/{x}/{y}.mvt", minZoom = 8, maxZoom = 14, typicalTileBytes = 2_000, vector = true),
+        ),
+        attribution = "USFS, BLM",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = true,
+    )
+
     /** The phone answers this reserved host with night sky tiles drawn from the year's bands (Session M3). */
     const val NIGHT_SKY_HOST = "nightsky.ridgeline.invalid"
 
@@ -482,7 +504,7 @@ object MapLayers {
     fun drawnOnPhone(layer: MapLayer): Boolean = layer.id == SLOPE.id || layer.id == GRID.id || layer.id == NIGHT_SKY.id
 
     /** The layers the app ships with, in drawing order. */
-    val builtIn: List<MapLayer> = listOf(OUTDOORS, WINTER, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, BURNS, NIGHT_SKY) + conditions + listOf(TRAILS, GRID)
+    val builtIn: List<MapLayer> = listOf(OUTDOORS, WINTER, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, EASEMENTS, BURNS, NIGHT_SKY) + conditions + listOf(TRAILS, GRID)
 
     /** Our host answers this reserved host on the device, from the user's MBTiles files. */
     const val USER_MAPS_HOST = "mbtiles.ridgeline.invalid"
@@ -508,7 +530,7 @@ object MapLayers {
         get() {
             val user = _userMaps.value
             return listOf(OUTDOORS, WINTER, TOPO, AERIAL) + user.filter { it.kind == LayerKind.BASE } +
-                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, BURNS, NIGHT_SKY) + conditions + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
+                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, EASEMENTS, BURNS, NIGHT_SKY) + conditions + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
         }
     val bases: List<MapLayer> get() = all.filter { it.kind == LayerKind.BASE }
     val overlays: List<MapLayer> get() = all.filter { it.kind == LayerKind.OVERLAY }

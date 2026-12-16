@@ -278,6 +278,24 @@ class TrailMapController internal constructor() {
         }.maxByOrNull { it.year }
     }
 
+    /** The public access easement (Session D05) the easements overlay draws under [point], or null. */
+    internal fun easementAt(point: PointF, slop: Float): com.jamesellette.trailmaster.core.model.AccessEasement? {
+        val map = map ?: return null
+        val box = RectF(point.x - slop, point.y - slop, point.x + slop, point.y + slop)
+        val ids = arrayOf("${MapLayers.EASEMENTS.id}-line", "${MapLayers.EASEMENTS.id}-fill")
+        return map.queryRenderedFeatures(box, *ids).firstNotNullOfOrNull { f ->
+            runCatching {
+                com.jamesellette.trailmaster.core.model.AccessEasement(
+                    agency = f.getStringProperty("agency").orEmpty(),
+                    unit = f.getStringProperty("unit").orEmpty(),
+                    name = f.getStringProperty("name").orEmpty(),
+                    note = f.getStringProperty("note").orEmpty(),
+                    use = f.getStringProperty("use").orEmpty(),
+                )
+            }.getOrNull()
+        }
+    }
+
     internal fun setTrailsGeoJson(json: String) {
         style?.getSourceAs<GeoJsonSource>(MapStyle.TRAILS_SOURCE)?.setGeoJson(json)
     }

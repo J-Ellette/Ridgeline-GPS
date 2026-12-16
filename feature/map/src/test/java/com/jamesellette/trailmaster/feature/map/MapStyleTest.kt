@@ -82,6 +82,18 @@ class MapStyleTest {
     }
 
     @Test
+    fun easementsAreDashedAndLabelledFromTheirOwnTiles() {
+        // Session D05: polygons filled, every easement outlined in dashes, "Public access" along it close up.
+        val style = MapStyle.json("#EEEEEE", "#FFFFFF")
+        val id = MapLayers.EASEMENTS.id
+        assertEquals(listOf("$id-fill", "$id-line", "$id-label"), MapStyle.styleLayerIds(MapLayers.EASEMENTS))
+        assertTrue(style, style.contains("\"source-layer\": \"${MapLayers.EASEMENTS_SOURCE_LAYER}\""))
+        assertTrue(style.contains("\"line-dasharray\": [2, 1.5]"))
+        assertTrue(style.contains("\"text-field\": \"${MapStyle.EASEMENT_LABEL}\""))
+        assertTrue(style.contains(MapLayers.EASEMENTS.bands.single().url))
+    }
+
+    @Test
     fun scaleAwareBandStartsAtItsZoom() {
         val style = MapStyle.json("#EEEEEE", "#FFFFFF")
         val id = MapLayers.PUBLIC_LANDS.id

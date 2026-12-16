@@ -106,6 +106,7 @@ internal class VectorMapArchives(
         const val OUTDOORS = "outdoors"
         const val HISTORIC = "historic"
         const val BURNS = "burns"
+        const val EASEMENTS = "easements"
         private const val RETRY_AFTER_MS = 30_000L
         private const val RECHECK_AFTER_MS = 6 * 60 * 60 * 1000L
     }

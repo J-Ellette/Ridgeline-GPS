@@ -94,6 +94,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | D02. More place names from GNIS | ✅ Done (Dec 15, 2026); the next monthly rebuild publishes it | 31,620 new named places from USGS GNIS across the US (of GNIS's 114,083), before the near-trail rule. |
 | D03. Guardian (alerts where you are) | 🟡 Built (Dec 15, 2026), checked on the emulator with live data; the battery and data measurement on a phone and the Play declaration are the owner's | Guardian Lite: an hourly check of the area around you (10 or 25 mi) for NWS warnings, new or growing fires, hotspots, unhealthy air and flooding rivers, one notification each. APK: `dist\session-d03-debug.apk`. |
 | D04. Resupply towns and nearest services | ✅ Done (Dec 16, 2026); the next monthly rebuild publishes it | Groceries, outfitters, gas stations, post offices and urgent care OSM lacks, from Overture Maps Places: in Colorado 1,290 places added before the near-trail rule, including 73 urgent care. APK: `dist\session-d04-debug.apk`. |
+| D05. Public access to trailheads | ✅ Done (Dec 16, 2026); the owner publishes the first overlay | Forest Service and BLM MAPLand easements as an offline overlay: 24,875 Forest Service and 4,926 BLM easements, named by road or trail only (never landowners), with BLM's restrictions in plain words; kept out of routing. APK: `dist\session-d05-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -3417,12 +3418,23 @@ Bryant's What I Saw in California (the California Trail, the Hastings Cutoff and
 
 **Goal:** show where a trailhead's approach crosses private land on a published public-access easement.
 
-- [ ] **Data:** the Forest Service's MAPLand easement layer (April 2026 release). Check its licence and terms first. The roads and trails release is due in April 2027 (already noted in Session 21B's "Not used" list).
-- [ ] **An offline overlay** near trailheads, with each easement's terms where published.
-- [ ] Labelled "Published easement: check local rules". Kept out of route planning until it's clear how published permissions and local restrictions are written in the data.
-- [ ] Also for the Offroad app, next to the MVUM layer (`docs/exclusive-maps.md`).
+- [x] **Data:** the Forest Service's MAPLand easement layer (April 2026 release), plus BLM's MAPLand easements. Both are US government data, public domain; the Forest Service says the MAPLand data is there for private-sector app makers. The roads and trails release is due in April 2027 (already noted in Session 21B's "Not used" list).
+- [x] **An offline overlay** near trailheads, with each easement's terms where published.
+- [x] Labelled "Published easement: check local rules". Kept out of route planning until it's clear how published permissions and local restrictions are written in the data.
+- [x] Also for the Offroad app, next to the MVUM layer (`docs/exclusive-maps.md`).
 
-**Done when:** a trailhead with an easement shows it on the map, labelled, offline.
+**Done when:** a trailhead with an easement shows it on the map, labelled, offline. ✅ Checked on the emulator (Dec 16).
+
+**How it was built (Dec 16):**
+
+- **`tools/mapbuild/easements.py`:** reads the Forest Service layer (`EDW_MAPLandEasement_01`, 24,875 areas) and BLM's (`BLM_Natl_MAPLand`, 4,829 lines and 97 areas) from their public ArcGIS services, 1,000 records a page, with an honest User-Agent and no key, then builds one national PMTiles overlay with Planetiler (zoom 8–14, 22.9 MB). `--reuse` rebuilds from the saved download.
+- **Names:** never landowners. The Forest Service's name field is mostly the grantor ("Smith, John et al"), so only the parts naming a road or trail are kept ("Forest Road 2207" from `_FR2207_`, "Cow Creek Trail"), and parts naming a company, ranch, trust, estate or association are dropped: 6,906 of the 24,875 keep a road or trail name; the rest show as "Public access easement". BLM's names are already roads and trails ("Powderhorn Trail"). Each easement shows its agency and unit ("Forest Service, Rocky Mountain Region"; "BLM, Gunnison Field Office", with BLM's cut-off unit names finished).
+- **Terms:** the Forest Service's restriction text is the same boilerplate on every record, so it isn't shown. BLM's 19 easements with a restriction show it in plain words ("Closed from 12/1 to 4/30", "Restrictions apply at times; check with the BLM"), plus the allowed use where BLM gives one (non-motorized, parking area, boat ramp).
+- **An overlay, not the state trail files:** the plan was to put easements in the trail files, but older apps reject a trail file with a line they don't know, so they'd lose their trails. Easements are a national overlay like recent burns (M2) instead: "Public access easements" in Map layers, included in area downloads, so it works offline. Dashed purple outlines with a light fill, labelled "Public access" from zoom 13; tap one for its sheet ("Published easement: check local rules. Stay on the road or trail, and check with the agency before you count on it.").
+- **Kept out of routing:** the router and route planner don't read the overlay.
+- **Monthly:** `.github/workflows/easements-monthly.yml` (the 3rd of each month) runs the tests, builds and publishes with `publish.py us --product easements --prune`. Publishing the first one is the owner's job (run the workflow, or `publish.py` by hand); until then the layer shows nothing outside debug builds.
+- **Emulator (flight mode, the archive as the debug dev file):** near Powderhorn Park Trail (BLM land, Gunnison County) the Forest Service corridors and the BLM "Powderhorn Trail" draw dashed and labelled; tapping one shows "Public access easement · Held by Forest Service, Rocky Mountain Region", and the BLM one "Powderhorn Trail · Public access easement · Held by BLM, Gunnison Field Office", each with the check line and credit. The credit line reads "USFS, BLM". Tests: `test_easements.py` (7), `MapStyleTest`. APK: `dist\session-d05-debug.apk`.
+- **Not yet:** the NPS, Fish and Wildlife Service, Reclamation and Army Corps MAPLand layers, when each agency publishes them; the April 2027 roads and trails release.
 
 ### Session D06: Wikipedia summaries for peaks, parks and lakes
 
