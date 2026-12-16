@@ -97,6 +97,11 @@ class TrailFileReaderTest {
         assertEquals("Bus 49", creek.asModel().transitRoutes)
         assertEquals(88, creek.asModel().transitMeters)
         assertTrue(lane.asModel().transitRoutes.orEmpty().contains("Light rail 1 Line"))
+        val alaska = fixture("w519404657", "61.204626,-149.900016")
+        val hawaii = fixture("w442173831", "21.314204,-157.829044")
+        val (lagoon, arboretum) = read(header(), alaska, hawaii)
+        assertEquals("Bus 35", lagoon.asModel().transitRoutes)
+        assertEquals(352, arboretum.asModel().transitMeters)
         val newer = header().dropLast(1) + ""","transit":true}"""
         assertNull(read(newer, denver, seattle).first().asModel().transitRoutes)
     }

@@ -463,7 +463,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 - [ ] Historical Hikes and Treks shows the journeys at once, offline too; a newer published file arrives without an app update.
 
-## Version 2: new data and Guardian (D01–D07)
+## Version 2: new data and Guardian (D01–D07A)
 
 ### Session D04: Resupply towns and nearest services
 
@@ -498,6 +498,15 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] In Seattle check Northeast Walla Walla Lane near 47.647868, -122.300498. Look for light rail 1 Line and 2 Line, 297 m away. Check both examples in flight mode and switch between miles and metric.
 - [ ] Combine Car-free with a length limit, clear filters and confirm other trails return. A trail without a match has no transit line. Around town still shows its own OSM stops.
 - [ ] Upgrade from database 25 with saved trails and recordings. Confirm they survive and an older catalog still opens before refresh.
+
+### Session D07A: Car-free hikes nationwide
+
+- [ ] Install the D07A APK and download or re-download the trail catalogs for the states being checked. Switch to flight mode and enable Car-free in Explore. Check the About section for each trail below. Examples use the Dec 16 debug snapshot.
+- [ ] California, Phil Arnold Trail near 37.771276, -122.456837 shows Bus 33 at 272 m. Illinois, Lakefront Trail near 41.881254, -87.616578 shows Bus 60 at 356 m.
+- [ ] Alaska, Westchester Lagoon Nature Trail near 61.204626, -149.900016 shows Bus 35 at 196 m. Hawaii, Makiki Arboretum Trail near 21.314204, -157.829044 shows Bus 123 at 352 m.
+- [ ] Check the Denver and Seattle examples from D07. Clear Car-free to see unmatched trails again. Confirm the About section omits transit for an unmatched start.
+- [ ] Check [the city examples](d07a-cities.csv) against the monthly transit-cities.csv. Count two selected rows per state and one for D.C. Check a fallback city and a first-ranked city in Explore using the sample coordinates. Verify route and distance in flight mode.
+- [ ] After the first monthly run, check the transit-coverage artifact for all 51 catalogs, review failed feeds and confirm a refreshed state file supersedes the debug preview.
 
 ## Not yet tested on a real device
 

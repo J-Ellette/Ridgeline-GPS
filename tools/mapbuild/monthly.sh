@@ -56,10 +56,14 @@ trails_status=0
 # Peak elevation and prominence from Wikidata (CC0). A failure only means this month's peaks go without the extras.
 log "Fetching Wikidata peaks"
 $PY -u "$MAPBUILD/peaks_wikidata.py" || log "Wikidata peaks failed; continuing without them"
+# --transit: build one national stop index, including cross-border service (D07A).
 # --gnis: USGS GNIS place names (Session D02); a state whose gazetteer can't be fetched goes without them.
 # --overture: groceries, outfitters, gas, post offices and urgent care OSM lacks (Session D04); if Overture's
 # bucket is down, last month's places are used, or none.
 $PY -u "$MAPBUILD/trails.py" --all --gnis --transit --overture --wikipedia --version "$VERSION" || trails_status=$?
+# Audit the files actually generated. Keep publishing working states even if a feed is down.
+$PY -u "$MAPBUILD/transit_cities.py" "$MAPBUILD/work/trails/out/$VERSION" "$MAPBUILD/work/transit/cities.csv" \
+  || log "Transit city coverage needs review (see transit-coverage artifact)"
 # trails.py exits 1 if some states failed; the others are still in the manifest.
 log "Building the long-distance routes ($VERSION)"
 $PY -u "$MAPBUILD/longdistance.py" --overture --wikipedia --version "$VERSION" || trails_status=$?

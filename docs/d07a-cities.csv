@@ -1,0 +1,113 @@
+state,rank,city,population,year,stops,starts,matches,selected,meters,trail,id,lat,lon,routes
+AL,1,Huntsville,233627,2025,381,158,9,yes,134,Big Spring Park Greenway,w601450097,34.726298,-86.589025,Bus 1
+AL,2,Mobile,200824,2025,1,22,0,no,,,,,,
+AL,3,Birmingham,195893,2025,1,53,1,yes,315,Rotary Trail,w203055715,33.511819,-86.803897,Train Crescent
+AK,1,Anchorage,287155,2025,684,451,39,yes,5,Fish Creek Trail,w922964446,61.181605,-149.934642,"Bus 40, Bus 65, Bus 85"
+AK,2,Juneau,31609,2025,145,82,23,yes,25,Path to Student Housing,w235084877,58.389043,-134.641711,"Bus 4, Bus UAS"
+AZ,1,Phoenix,1665481,2025,2,337,0,no,,,,,,
+AZ,2,Tucson,548371,2025,1871,92,47,yes,38,El Paso and Southwestern Greenway,w663755184,32.217515,-110.978037,Light rail 700
+AZ,3,Mesa,513656,2025,0,26,0,no,,,,,,
+AZ,4,Gilbert,287285,2025,0,17,0,no,,,,,,
+AZ,5,Chandler,278748,2025,0,22,0,no,,,,,,
+AZ,6,Glendale,260572,2025,0,20,0,no,,,,,,
+AZ,7,Scottsdale,243006,2025,0,173,0,no,,,,,,
+AZ,8,Peoria,200881,2025,0,49,0,no,,,,,,
+AZ,9,Tempe,190571,2025,1,36,1,yes,757,Unnamed trail · Rio Salado Park,u288007008,33.43181,-111.949514,Bus Amtrak Thruway Connecting Service
+AR,1,Little Rock,206427,2025,1,29,2,yes,454,Rose Creek Trail,w1341479775,34.750655,-92.291731,Train Texas Eagle
+AR,2,Fayetteville,106623,2025,194,125,49,yes,24,Owl Creek Trail,w933964538,36.071168,-94.211384,"Bus Route 35 Non Peak, Bus Route 35 Peak"
+CA,1,Los Angeles,3869089,2025,10358,300,173,yes,2,University Avenue,w273482271,34.023766,-118.28378,"Bus 2, Bus 35/38"
+CA,2,San Diego,1406106,2025,2661,373,130,yes,25,Aztec Center,w68506442,32.773388,-117.07041,Light rail Green
+CO,1,Denver,740613,2025,2540,100,97,yes,4,Sports Walk,r9771925,39.743513,-105.013496,"Light rail C, Light rail E, Light rail W"
+CO,2,Colorado Springs,494743,2025,8,308,9,yes,228,Sand Creek Trail,w208688705,38.853662,-104.723681,Bus Route 3
+CT,1,Bridgeport,152273,2025,620,4,3,yes,456,Pequonnock River Trail,w359259289,41.208174,-73.184892,Bus 6
+CT,2,Stamford,139535,2025,581,40,18,yes,66,Horan Park Riverwalk,w1472969130,41.066129,-73.549115,"Bus 335, Bus 336"
+DE,1,Wilmington,73512,2025,425,3,3,yes,155,Riverwalk,w679361517,39.73583,-75.558826,Bus 025
+DE,2,Dover,40592,2025,188,2,1,yes,90,East Loockerman Street,r1306218,39.158823,-75.521143,Bus 109
+DC,1,Washington,693645,2025,211,95,25,yes,144,The Extra Mile,r18384419,38.896757,-77.03348,"Bus 541, Bus 611, Bus 611-FR, Bus 943, Bus 953, Bus 971, Bus 981"
+FL,1,Jacksonville,1017689,2025,1,89,0,no,,,,,,
+FL,2,Miami,489812,2025,1537,8,8,yes,53,Rickenbacker Trail,w135234446,25.741633,-80.171669,Bus 26
+FL,3,Tampa,413554,2025,1343,20,12,yes,20,Green Spine,w1196138643,27.95969,-82.446669,Bus 9
+GA,1,Atlanta,529110,2025,2565,91,81,yes,4,Atlanta Beltline Westside Trail,w9267440,33.786257,-84.428037,Bus 26
+GA,2,Columbus,202171,2025,934,31,7,yes,40,MLK Jr. Trail,w1250630238,32.465849,-84.979602,"Bus Route 1, Bus Route 3"
+HI,1,Urban Honolulu,350964,2020,1358,59,27,yes,23,Alakea Street Bike Path,w1354358028,21.308799,-157.859575,"Bus 1, Bus 13, Bus 2, Bus 3, Bus E"
+HI,2,East Honolulu,50922,2020,222,13,6,yes,178,Trail,w12213369,21.294908,-157.684072,"Bus 23, Bus 82"
+ID,1,Boise City,238429,2025,461,102,55,yes,9,Boise River Greenbelt,w225385105,43.58079,-116.162432,Bus 17
+ID,2,Meridian,142988,2025,40,9,2,yes,67,Unnamed trail · Julius Kleiner Memorial Park,u664013075,43.626248,-116.349383,Bus 24
+IL,1,Chicago,2731585,2025,10752,90,88,yes,4,Metra Walkway,w653224398,41.721935,-87.604599,"Bus 100, Bus 115"
+IL,2,Aurora,181505,2025,362,23,16,yes,105,Swamp White Oak Trail,w188993383,41.790056,-88.2729,Bus 533
+IN,1,Indianapolis city (balance),901116,2025,2214,127,73,yes,11,Arsenal PBL,w1262385726,39.774359,-86.133427,Bus 3
+IN,2,Fort Wayne,275203,2025,722,73,53,yes,30,Lake Avenue Trail,w592471958,41.090206,-85.098045,Bus 2G
+IA,1,Des Moines,212086,2025,653,69,42,yes,14,6th Avenue Trail,w970268274,41.607638,-93.625886,"Bus 9, Bus 94"
+IA,2,Cedar Rapids,137935,2025,535,55,37,yes,28,CeMar Trail,w184810498,41.995748,-91.659633,Bus Route 6
+KS,1,Wichita,400987,2025,1116,30,13,yes,74,Wichita Bike Path,w127586601,37.704427,-97.338304,Bus Route27: Plazzio
+KS,2,Overland Park,203677,2025,196,16,0,no,,,,,,
+KS,3,Kansas City,157805,2025,529,22,7,yes,32,Jersey Creek Trail,w52563546,39.116643,-94.621541,"Bus 103, Bus 106"
+KY,1,Louisville/Jefferson County metro government (balance),641962,2025,292,58,0,no,,,,,,
+KY,2,Lexington-Fayette,329751,2025,875,41,14,yes,36,Squires Road Bike Path,w291456407,37.976209,-84.459429,Bus 18
+KY,3,Bowling Green,78505,2025,166,26,22,yes,114,BG Greenway,w1480362327,37.001861,-86.432162,Bus Route
+LA,1,New Orleans,362154,2025,1907,31,18,yes,16,Canal Street Neutral Ground,w1468146332,29.960954,-90.080561,"Light rail 47, Light rail 48"
+LA,2,Baton Rouge,222795,2025,1129,29,20,yes,45,Walking Trail,w493719505,30.445353,-91.103218,Bus 12
+ME,1,Portland,69911,2025,373,56,37,yes,13,West Commercial Street Path,w185328474,43.644951,-70.265989,Bus 25
+ME,2,Lewiston,38866,2025,137,6,4,yes,76,RANCOURT PRESERVE UNPAVED,w607485343,44.125904,-70.206197,Bus 5
+MD,1,Baltimore,569997,2025,2691,83,78,yes,19,Monument Street Cycletrack,w659992244,39.298423,-76.594053,Bus CityLink BROWN
+MD,2,Frederick,92059,2025,254,15,14,yes,94,H&F Trolley Trail,w455157124,39.443301,-77.440382,Bus 80
+MA,1,Boston,672973,2025,1983,78,78,yes,4,North Beacon Street,w1375111943,42.358678,-71.158015,Bus 64
+MA,2,Worcester,213862,2025,1015,55,39,yes,17,Holdredge Trail,w76536398,42.232762,-71.76418,Bus 5
+MI,1,Detroit,649095,2025,490,53,16,yes,106,Midtown Loop,w334624525,42.360808,-83.064115,Bus 500
+MI,2,Grand Rapids,201183,2025,803,24,20,yes,40,Underground Loop (MTB),w1547190980,42.921488,-85.6327,Bus 2
+MN,1,Minneapolis,430324,2025,1955,92,91,yes,11,Dean Parkway Trail,w129691409,44.953043,-93.317005,Bus 25
+MN,2,St. Paul,306684,2025,1306,75,68,yes,9,Saint Paul Skyway System,r20674674,44.946081,-93.092395,Light rail Green
+MS,1,Jackson,141196,2025,608,6,4,yes,126,Mississippi State Capitol Walking Path,w483472689,32.302837,-90.182135,Bus 35
+MS,2,Gulfport,76506,2025,196,3,3,yes,256,Beachfront Promenade,w442675016,30.386518,-89.007854,Bus Beachcomber East
+MO,1,Kansas City,521220,2025,1951,139,55,yes,8,Vivion Trail,w35442498,39.180873,-94.559045,Bus 238
+MO,2,St. Louis,278144,2025,1786,41,40,yes,20,Ruth Porter Mall Way,w620507465,38.654019,-90.284248,Bus 97
+MT,1,Billings,121239,2025,450,31,25,yes,2,Broadwater West Trail,w549807916,45.776945,-108.597094,Bus 5
+MT,2,Missoula,78903,2025,305,75,51,yes,0,Moose Can Gully / Garland Park Path,w548462387,46.826932,-114.035561,Bus 12
+NE,1,Omaha,488797,2025,1941,77,33,yes,4,Paxton Boulevard Trail,w187124404,41.29704,-95.961679,Bus 35
+NE,2,Lincoln,301522,2025,815,45,39,yes,6,David Murdock Trail,w182835473,40.847625,-96.653734,Bus 48
+NV,1,Las Vegas,679817,2025,1280,81,47,yes,24,Cultural Corridor Trail,r21366641,36.178777,-115.135123,Bus 113
+NV,2,Henderson,353289,2025,384,99,44,yes,30,Burkholder Trail,w149765838,36.03581,-114.958604,Bus 217
+NH,1,Manchester,116818,2025,532,14,14,yes,16,Accessible Trail,w1174767953,43.044721,-71.494166,Bus 11 Front St/Target
+NH,2,Nashua,92435,2025,392,40,13,yes,20,Nashua Riverwalk,w453868990,42.763642,-71.466733,"Bus 1, Bus 2, Bus 2A, Bus N"
+NJ,1,Newark,323808,2025,911,5,5,yes,112,Departures Mezzanine Level,w1132753146,40.694878,-74.176402,Bus Newark Airport Express
+NJ,2,Jersey City,302013,2025,650,9,6,yes,18,Morris Canal Greenway,w826310598,40.710557,-74.070359,Bus 16
+NM,1,Albuquerque,556588,2025,1545,105,32,yes,15,South Lomas Channel,w773827717,35.08694,-106.49081,Bus 11
+NM,2,Las Cruces,116978,2025,309,10,8,yes,87,Dam trail,w170682693,32.317303,-106.741175,Bus Route 2
+NY,1,New York,8584629,2025,14414,368,337,yes,8,Crotona Park Greenway,w225980780,40.836478,-73.897765,Bus Bx17
+NY,2,Buffalo,274613,2025,1682,48,48,yes,2,Riverwalk,w808911435,42.873868,-78.877196,Subway 145
+NC,1,Charlotte,964784,2025,2719,123,88,yes,22,Uptown CycleLink,w887386648,35.227904,-80.839723,"Bus 11, Bus 177, Bus 21, Bus 40x, Bus 46x, Bus 48x, Bus 52x, Bus 53x, Bus 63x, Bus 64x, Bus 74x, Bus 77x"
+NC,2,Raleigh,506306,2025,1497,82,37,yes,8,Crabtree Creek Trail,w224631545,35.803116,-78.608048,Bus 3
+ND,1,Fargo,136275,2025,1,9,1,yes,309,Fargo Skyway,w98207313,46.87828,-96.784431,Train Empire Builder
+ND,2,Bismarck,77963,2025,38,7,3,yes,179,Sertoma Park Loop,w291382201,46.798336,-100.794644,Bus 2
+OH,1,Columbus,938396,2025,2219,64,42,yes,5,Joyce Avenue Bike Path,w1427385053,39.995232,-82.96594,Bus 11
+OH,2,Cleveland,363608,2025,2384,43,42,yes,15,West 73rd Street Connector,w833098641,41.489603,-81.732509,Bus 55-55B-55C
+OK,1,Oklahoma City,719849,2025,12,62,6,yes,133,The Underground,w244502033,35.469843,-97.516304,Bus Route 100X Expresslink
+OK,2,Tulsa,416209,2025,1234,125,74,yes,8,LaFortune Trail,w98830183,36.085047,-95.92206,Bus 440
+OR,1,Portland,635109,2025,3306,218,183,yes,4,Goose Hollow to Tryon Creek Trail,r2325941,45.517967,-122.693502,"Light rail MAX Blue Line, Light rail MAX Red Line"
+OR,2,Salem,181779,2025,557,22,20,yes,6,State Street Greenway,w30327906,44.932319,-123.009018,Bus 04
+PA,1,Philadelphia,1574281,2025,8014,145,124,yes,6,Fox Chase - Lorimer Trail,w676445662,40.076826,-75.083447,"Bus 28, Bus 490"
+PA,2,Pittsburgh,307632,2025,105,137,21,yes,207,Eliza Furnace Trail,w28524561,40.435896,-79.9989,"Bus 1, Bus 14F, Bus 2, Bus 3"
+RI,1,Providence,195310,2025,700,17,17,yes,46,Riverwalk,w753157372,41.820918,-71.404715,"Bus 35, Bus 60, Bus 78"
+RI,2,Cranston,84647,2025,277,5,5,yes,71,Washington Secondary Rail Trail,w156504143,41.746297,-71.479523,Bus 30
+SC,1,Charleston,159423,2025,381,26,5,yes,88,West Ashley Greenway,w12156787,32.77731,-79.973551,Bus 31
+SC,2,Columbia,147035,2025,745,36,16,yes,8,Palmetto Trail: Capital City Passage,r11047655,33.996722,-80.954712,Bus 76
+SD,1,Sioux Falls,213748,2025,282,25,9,yes,117,Sioux Falls Recreation Trail,w123228553,43.515716,-96.765567,Bus Blue
+SD,2,Rapid City,80589,2025,296,10,8,yes,124,All American,w1250004761,44.085172,-103.242279,Bus Borglum - West Main
+TN,1,Nashville-Davidson metropolitan government (balance),721074,2025,1556,101,28,yes,22,Metro Water Services 3rd Ave Park Greenway,w1161472817,36.18717,-86.793542,Bus 9
+TN,2,Memphis,609647,2025,3536,48,24,yes,74,Wolf River Greenway,w1446905234,35.186342,-89.975775,Bus 32
+TX,1,Houston,2397315,2025,8234,226,142,yes,10,Polk Street Bikeway,w1472112180,29.737651,-95.331584,"Bus 050, Bus 080"
+TX,2,San Antonio,1548422,2025,5598,158,78,yes,11,San Antonio Missions Trail,w104744106,29.385841,-98.48977,Bus 42
+UT,1,Salt Lake City,218428,2025,1001,95,51,yes,4,USTAR path,w138533298,40.767274,-111.84428,"Bus 17, Bus 21, Bus 213, Bus 9"
+UT,2,West Valley City,137491,2025,367,6,6,yes,23,Crosstowne Trail,w1317474827,40.711373,-111.991046,Bus 513
+VT,1,Burlington,44019,2025,258,22,12,yes,17,Champlain Parkway Path,w1209614652,44.461369,-73.216382,Bus 5
+VT,2,South Burlington,21394,2025,82,13,7,yes,173,City Center Boardwalk,w1459064990,44.462874,-73.175399,"Bus 1, Bus 11"
+VA,1,Virginia Beach,453737,2025,521,60,21,yes,9,South Beach Trail,w137622867,36.833591,-75.972456,Bus 033
+VA,2,Chesapeake,255332,2025,248,31,3,yes,517,Central Loop,w498372069,36.739955,-76.236783,Bus 014
+WA,1,Seattle,784777,2025,2695,132,115,yes,11,Market to Mohai,r15792158,47.618635,-122.338671,Bus 8
+WA,2,Spokane,230783,2025,1040,47,36,yes,14,Ben Burr Trail,w43675096,47.653253,-117.38902,Bus 94
+WV,1,Charleston,46117,2025,278,11,7,yes,216,Kanawha River Trail,w222251194,38.347341,-81.636129,Bus 17
+WV,2,Huntington,44815,2025,88,9,4,yes,555,McClelland Trail,w473490436,38.435093,-82.407898,Bus 3
+WI,1,Milwaukee,562407,2025,2623,36,36,yes,21,Kinnickinnic River Trail,w336849379,43.002887,-87.910688,Bus 53
+WI,2,Madison,286233,2025,1249,93,79,yes,4,Eastmoreland Park Path,w38322969,43.095567,-89.316415,Bus G
+WY,1,Cheyenne,66507,2025,66,31,17,yes,118,Sun Valley - Greenway,w161387713,41.141861,-104.751679,Bus East
+WY,2,Casper,58771,2025,95,6,4,yes,17,Sage Creek Path,w390151900,42.848869,-106.28101,"Bus Blue, Bus GrnBlu"

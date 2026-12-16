@@ -238,6 +238,8 @@ def prune(r2, bucket: str, product: str, current: set[str], region: str = "") ->
 # fetch them again: local folder -> R2 prefix, and the files in it. Each file is uploaded once and
 # downloaded when it's missing here or a different size.
 CACHE_FILES = {
+    # D07A: normalized GTFS stop/route rows with expiry dates, no raw agency feeds.
+    "transit": ("work/transit", "build-cache/transit", "stops-v1.zip"),
     "padus": ("work/trails/padus/v2", "build-cache/padus/v2", "*.json"),  # PAD-US parcels per state
     "ntd": (f"work/trails/ntd/trails-{datetime.date.today().year}", f"build-cache/ntd/trails-{datetime.date.today().year}",
             "*.parquet"),  # USGS trail layers, trimmed from the 37 GB of state packages (trails.usgs_trails)

@@ -1243,6 +1243,8 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
         f"{stats['VERIFIED']} verified; easy {stats['EASY']}, moderate {stats['MODERATE']}, hard {stats['HARD']}, "
         f"strenuous {stats['STRENUOUS']}; wildlife on {stats['wildlife']}; {len(poi_records)} POIs: "
         + ", ".join(f"{k[4:].lower()} {v}" for k, v in sorted(stats.items()) if k.startswith("poi:")) + f") in {time.time() - t0:.0f} s")
+    if transit_index is not None:
+        transit_index.record(code, len(records), stats["transit"])
     return entry
 
 
@@ -1284,7 +1286,7 @@ def main():
     parser.add_argument("--overture", action="store_true",
                         help="add Overture Maps groceries, outfitters, gas stations and urgent care OSM lacks (Session D04)")
     parser.add_argument("--transit", action="store_true",
-                        help="Match trail starts to NTD bus and rail stops (Denver and Seattle areas)")
+                        help="Match trail starts to NTD bus and rail stops nationwide")
     parser.add_argument("--wikipedia", action="store_true",
                         help="add Wikipedia's opening summary to places and trails that link an article (Session D06)")
     parser.add_argument("--snapshot", help="GBIF snapshot date for wildlife (default: the latest)")
@@ -1308,7 +1310,7 @@ def main():
     if args.transit:
         import transit
         try:
-            transit_index = transit.load(codes)
+            transit_index = transit.load()
         except (OSError, ValueError, KeyError) as e:
             log(f"NTD transit unavailable ({e}); building without it")
     wiki_source = None
@@ -1346,6 +1348,8 @@ def main():
         except Exception as e:  # noqa: BLE001 - one state's source being down shouldn't stop the rest
             log(f"{c}: FAILED ({type(e).__name__}: {e}); run again with just {c} later")
             failed.append(c)
+    if transit_index is not None:
+        transit_index.report(transit.WORK / "coverage.json")
     write_manifest(args.version, entries)
     if failed:
         log(f"Failed: {' '.join(failed)}")

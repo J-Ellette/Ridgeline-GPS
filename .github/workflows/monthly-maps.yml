@@ -104,6 +104,29 @@ jobs:
             fi
           done
 
+      - name: Collect transit coverage before cleanup
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -n "${IP:-}" ] && [ -f ~/.ssh/build ]; then
+            for file in coverage.json cities.csv; do
+              if timeout 60 $SSH -n root@"$IP" "cat /root/repo/tools/mapbuild/work/transit/$file" > coverage.tmp; then
+                mv coverage.tmp "transit-$file"
+              else
+                echo "::warning::Missing transit report $file"
+              fi
+            done
+          fi
+
+      - name: Save national transit coverage
+        if: always() && hashFiles('transit-coverage.json', 'transit-cities.csv') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: transit-coverage
+          path: |
+            transit-coverage.json
+            transit-cities.csv
+
       - name: Delete the build machine
         if: always()
         run: |
