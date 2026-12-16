@@ -4,7 +4,7 @@ Nov 27, 2026 · @James
 
 ## Overview
 
-We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 60 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own, with X1–X7 moved into v1 on Dec 15). After v1, Phase 7 adds 3 more (plus Session 31, Canada, only if the app expands there), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 85 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS launches in the United States only, on free data sources, and stays US only (owner, Dec 15): every source works across the whole app, without splitting sources by country. Canada is a possible later expansion. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform).
+We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 61 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own, with X1–X7 moved into v1 on Dec 15 and X8 added on Dec 16). After v1, Phase 7 adds 3 more (plus Session 31, Canada, only if the app expands there), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 86 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS launches in the United States only, on free data sources, and stays US only (owner, Dec 15): every source works across the whole app, without splitting sources by country. Canada is a possible later expansion. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform).
 
 **v1 scope (Android phone + Wear OS):**
 
@@ -187,7 +187,7 @@ Not every service has an open API. Some need partner approval, commercial agreem
 | Fitness platforms | Strava (19), which doesn't use Health Connect for this | OAuth API; app review before public release | Direct partner APIs only for what Health Connect can't do (e.g. pushing routes to Garmin or COROS devices) |
 | Sensors and watches | Bluetooth heart rate (19); Galaxy Watch and Pixel Watch (24) | BLE Heart Rate Service; Wear OS Health Services; Bluetooth environmental sensors (X3) | Garmin Connect IQ, Apple Watch |
 | Weather and environment | NWS forecasts and alerts, AirNow, EPA UV, NIFC wildfires, USGS stream gauges, sunrise/sunset, barometer (13, 18, 21) | Free public APIs, cached for offline | Avalanche.org, OpenWeather/Windy outside the US |
-| Safety | Live Locator (22), hazards (23), Guardian (D03, X7), group hiking (X4) | Our backend; public alert feeds | Garmin inReach, what3words |
+| Safety | Live Locator (22), hazards (23), Guardian (D03, X7, X8), group hiking (X4), SOS text (X8) | Our backend; public alert feeds (NWS, USGS, FEMA) | Garmin inReach, what3words |
 | Backup | Any document-provider app: Google Drive, Dropbox, OneDrive, Nextcloud (23) | Android's file picker (Storage Access Framework) | Self-hosted WebDAV sync, Proton Drive |
 | Field journal | | | iNaturalist, eBird, Seek, Merlin, PeakFinder, Geocaching |
 
@@ -3446,7 +3446,7 @@ Bryant's What I Saw in California (the California Trail, the Hastings Cutoff and
 
 ## Still to do before release (the rest of Phase 6)
 
-By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too. In order: M6, R1, X1–X7, then Sessions 25, 26 and 27.
+By the end of Phase 6 the app is on the Play Store (closed testing first), with a signed APK for sideloading too. In order: M6, R1, X1–X8, then Sessions 25, 26 and 27.
 
 ### Session M6: Cell signal
 
@@ -3472,7 +3472,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Done when:** a campground near a trail shows on the map offline with its fee text and opens its Recreation.gov page, and a trail with a permit entrance links to that permit.
 
-### Sessions X1–X7: Moved into v1 (owner, Dec 15)
+### Sessions X1–X8: Moved into v1 (owner, Dec 15; X8 added Dec 16)
 
 **Goal:** the app is complete at release. These were on the "Not in v1" list; the owner moved them into v1 on Dec 15 (`candidates-for-v1.md`), so they come before Session 25. Each one's Free or Pro decision goes in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md` (proposals are there now), its checks in `docs/testing.md` and anything needing permission in `docs/permissions.md`.
 
@@ -3566,6 +3566,36 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - AI extraction from county web pages (Guardian Pro idea; only a word-for-word quote from an allowlisted official page, with expiry, and lifting orders checked by a person)
 
 **Done when:** with Guardian on, a test WFIGS fire point and a test evacuation alert within the area each send one notification saying who issued it, a failed state feed shows as missed, and nothing comes from outside the area.
+
+#### Session X8: Earthquakes, disaster declarations, SOS text and weather radio
+
+**Goal:** Guardian Lite tells you about an earthquake that matters where you are, a trip page says when a federal disaster is declared in its county, you can text your contacts your position with no data, and you know which weather radio channel to tune to. From the owner's review of alert sources (Dec 16). D03's rule holds: an official warning for where you are now is free; reach, speed and context are Guardian Pro (`docs/pro-free-features.md`).
+
+- [ ] **Earthquakes in Guardian Lite (USGS, public domain, no key):** the hourly check adds USGS's GeoJSON summary feed for the past hour (a few kB). Tell only shaking that matters: a quake USGS rates yellow or worse on its PAGER alert level, or above a magnitude that scales with distance (proposal: M4 within the area, M5 within 100 mi, M6 within 250 mi; set from the USGS "felt" data before building). One notification per quake, with magnitude, distance, direction, depth and the USGS event link; small quakes stay quiet
+- [ ] **Tsunamis:** a quake with USGS's tsunami flag gets a line saying to check tsunami.gov, never "no tsunami". The NWS's own Tsunami Warning and Advisory join D03's NWS alert types, and coastal tide-limited sections (D01) show an active tsunami warning above the tide times
+- [ ] **A "Recent earthquakes" map layer** (Outdoors; Offroad and MTB get it when built): the past week's M2.5+ from the same feeds, sized by magnitude, with the event page; the FDSN event API for a trail's past quakes if wanted. Online, cached for offline like the other live layers
+- [ ] **Federal disaster declarations (OpenFEMA, public domain, no key):** declarations from the Disaster Declarations Summaries dataset, fetched by a daily build job into one small file on R2 (like the snow job). Trail, route and campground pages say "Federal disaster declared in Larimer County: Severe Storms and Flooding, since Dec 3 (FEMA)" and that closures and damaged roads are likely; it's context, not a notification. Credit FEMA, no endorsement implied, per OpenFEMA's terms. OpenFEMA's IPAWS archive is not live, so X7 still needs FEMA's feed agreement
+- [ ] **SOS text to your emergency contacts:** one button on the First aid and Live Locator screens opens a text, already written, to your chosen contacts: "I need help. I'm at 37.81187, -107.66372 (±16 ft) at 2:41 pm, [map link]. Sent from Ridgeline GPS." It goes as an ordinary SMS, so it works with a single bar and no data. The app fills the message and you press send (Android's SMS app, no SMS permission: Google Play restricts that to default SMS apps). Contacts come from the profile (22B). Says plainly that it isn't a call to 911 and that text-to-911 isn't available everywhere. The idea is from SheGuard and SOS-alerter (no code used)
+- [ ] **Nearest NOAA Weather Radio transmitter, offline:** the NWS's station list (call sign, frequency, location, the counties each one covers) built once a year into the app's data; the Weather card and trail pages say "Weather radio: KXI49, 162.475 MHz, 18 mi" for the transmitter covering that county, and the SAME county code to program a radio. Check for a machine-readable copy of the station list first. The idea comes from the weather radio decoder projects (dsame, EAS_Listener, eas-station), whose code isn't needed
+- [ ] **The Guardian screen's look,** modelled on FOSS Warn's (severity first, plain words, the issuing agency, when it ends, filters by kind): design ideas only, as FOSS Warn is GPL
+
+**For Guardian Pro (the Guardian app), recorded in `docs/pro-free-features.md`:** earthquake context (shaking expected at saved places, aftershock forecasts, history); disaster declarations for saved places as notifications; push within minutes through a geofencing match on our server (Supabase with PostGIS, or Tile38, MIT, if PostGIS can't keep up), which needs saved places on the server and so is opt-in; loud alarms that get through Do Not Disturb for the most serious warnings, following redalert-android's approach (Apache 2.0; any code borrowed carries its notice).
+
+**Not used (owner, Dec 16):**
+
+- Dataminr Pulse (the Azure Sentinel and Cortex XSOAR connectors): an expensive enterprise service whose terms won't allow its alerts in a consumer app
+- GDELT and NewsCatcher: news, not official sources, so false alarms; NewsCatcher is paid
+- Copernicus Emergency Management Service and the Humanitarian Data Exchange: almost entirely outside the US
+- DHS National Terrorism Advisory System: rare national bulletins, not tied to a place
+- EPA Facility Registry Service: facility locations, not alerts
+- life360-python: an unofficial API, against Life360's terms
+- Location-sharing demos (flutter_tracker, quickstep_app, WhereAreYou, realTimeTrackingApplication, Live_location_tracking_using_flutter, live-location-tracker): hobby projects, most with no licence; Live Locator (22) and group hiking (X4) cover this. live-location-tracker works like a phishing link
+- ulogger-android (GPL): our recorder (18A) does this
+- wildfire-evac-app, ca-alert and OpenAlerts: no licence, archived or dormant
+- emergency-alerts (a Linux desktop app) and the UK government's emergency-alerts-admin (for sending alerts): not relevant
+- EAS-Encoder: for making alert tones, not receiving them
+
+**Done when:** a test M5 quake 50 mi away sends one Guardian Lite notification and a test M3 doesn't; a flagged quake says to check tsunami.gov; a trail in a county with a current declaration shows it, offline too; the SOS button opens a written text with your position with mobile data off; and a Colorado trail page shows its weather radio transmitter and frequency offline.
 
 ### Session 25: Performance, battery and accessibility
 

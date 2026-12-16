@@ -124,7 +124,7 @@ The rule, as for tides: **an official warning for danger where you are now is sa
 | A larger or custom area, up to about 100 miles, set per alert type (fire 50 mi, flood 10 mi) | Guardian app | ⏳ | Guardian Pro | Reach beyond where you are |
 | NGFS "possible fire" (GOES satellites, within minutes) and checks every 15 minutes | Guardian app | ⏳ | Guardian Pro | Faster, but more battery and more false alarms: for people who opt in |
 | Fire context: how far, which direction, getting closer or not, wind toward or away from you | Guardian app | ⏳ | Guardian Pro | Turns an alert into a decision |
-| More alert kinds: heat, winter storm and high wind warnings, earthquakes (USGS), smoke forecast, avalanche center danger | Guardian app | ⏳ | Guardian Pro | Beyond fire, flood and air |
+| More alert kinds: heat, winter storm and high wind warnings, smoke forecast, avalanche center danger | Guardian app | ⏳ | Guardian Pro | Beyond fire, flood and air. Earthquakes that matter moved to Lite (X8, Dec 16) |
 | Quiet hours that still let the most serious warnings through; a sound per alert type | Guardian app | ⏳ | Guardian Pro | Comfort |
 | Alert history, and sharing an alert with family | Guardian app | ⏳ | Guardian Pro | Follow-up |
 | Home screen widget and watch complication | Guardian app | ⏳ | Guardian Pro | Convenience |
@@ -138,9 +138,25 @@ The rule, as for tides: **an official warning for danger where you are now is sa
 | Air quality from nearby monitors (AirNow readings, OpenAQ as a fallback through our server, which keeps its key) | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 15). Lite keeps AirNow's "Unhealthy or worse" alert |
 | Faster fire detection: FIRMS every 15 minutes (with NGFS above), and WildCAD dispatch logs if their terms allow | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 15); WildCAD's terms to check |
 | A curated directory of official agency feeds (RSS) and county evacuation map layers, each with its owner, and links to the agencies' own pages | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 15); our upkeep. Facebook pages as links only |
+| Earthquakes that matter where you are (USGS: PAGER yellow or worse, or a magnitude that scales with distance), one notification each; a tsunami flag says to check tsunami.gov | X8 | ⏳ | Free (Lite) | Safety (owner, Dec 16) |
+| NWS Tsunami Warnings and Advisories, also shown above the tide times on coastal sections (D01) | X8 | ⏳ | Free (Lite) | Safety (owner, Dec 16) |
+| "Recent earthquakes" map layer (past week, M2.5+) in Outdoors, Offroad and MTB | X8 | ⏳ | Free (proposal) | Public-domain context, like the other live layers |
+| Federal disaster declarations (OpenFEMA) on trail, route and campground pages | X8 | ⏳ | Free (proposal) | Trip-planning context: closures and damaged roads are likely |
+| SOS text to your emergency contacts with your position (an ordinary SMS, no data needed) | X8 | ⏳ | Free (Lite) | Safety (owner, Dec 16). In First aid and Live Locator |
+| Nearest NOAA Weather Radio transmitter and frequency, offline | X8 | ⏳ | Free (proposal) | Safety for people carrying a weather radio |
+| Earthquake context: shaking expected at saved places, aftershock forecasts, quake history | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 16) |
+| Disaster declarations for saved places, as notifications | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 16) |
+| Push within minutes: our server matches each new alert against saved places (Supabase PostGIS, or Tile38 if needed), opt-in because saved places go to the server | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 16). Lite keeps checking on the phone, its privacy promise |
+| Loud alarms that get through Do Not Disturb for the most serious warnings (evacuation, tsunami, extreme fire), following redalert-android's approach (Apache 2.0) | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 16) |
+| A property risk score (0 to 100) for saved places, built only from federal hazard models (wildfire hazard, flood zones, past perimeters), with how it's worked out published | Guardian app | ⏳ | Guardian Pro, later | Proposal (Dec 16), from the owner's candidates list; the method must be public before it ships |
+| CAL FIRE's year-to-date season totals, labelled as CAL FIRE's tracked major incidents (never "all wildfires") | Guardian app | ⏳ | Guardian Pro | Proposal (Dec 16), from the owner's candidates list |
 | County web pages read by AI: only a word-for-word quote from an allowlisted official page, with an expiry, and orders being lifted checked by a person | Guardian app | ⏳ | Guardian Pro, later | Proposal (Dec 15); the most care of any feed |
 
 **Not used for Guardian (Dec 15):** Google News (its terms don't allow it), Genasys Protect zones (needs Genasys's agreement; ask before planning).
+
+**Not used (owner, Dec 16):** Dataminr (enterprise, its terms won't allow it), GDELT and NewsCatcher (news, not official), Copernicus EMS and HDX (outside the US), DHS NTAS (national, not tied to a place), EPA FRS (not alerts), life360-python (against Life360's terms), and the location-sharing and alert demo apps (no licence, or GPL; Live Locator and X4 cover them). The reasons are in the build sheet under Session X8.
+
+**Design model:** FOSS Warn's warning screens (ideas only; it's GPL).
 
 ## Moved into v1 (owner, Dec 15): proposals to decide
 
