@@ -55,7 +55,6 @@ public class RoutingEngine extends Thread {
 
   private int MAX_STEPS_CHECK = 500;
 
-  private int ROUNDTRIP_DEFAULT_DIRECTIONADD = 45;
 
   private int MAX_DYNAMIC_RANGE = 60000;
 
@@ -282,7 +281,6 @@ public class RoutingEngine extends Thread {
               break;
           }
           if (outputMessage != null) {
-            File out = new File(filename);
             FileWriter fw = new FileWriter(filename);
             fw.write(outputMessage);
             fw.close();
@@ -377,7 +375,7 @@ public class RoutingEngine extends Thread {
       nodesCache.nodesMap.cleanupMode = 0;
 
       OsmNode start1 = nodesCache.getGraphNode(listOne.get(0).node1);
-      boolean b = nodesCache.obtainNonHollowNode(start1);
+      nodesCache.obtainNonHollowNode(start1); // loads the node; the result isn't needed
 
       guideTrack = new OsmTrack();
       guideTrack.addNode(OsmPathElement.create(wpt1.node2.ilon, wpt1.node2.ilat, (short) 0, null));
@@ -462,7 +460,6 @@ public class RoutingEngine extends Thread {
         }
         if (outfileBase != null) {
           String filename = outfileBase + "." + routingContext.outputFormat;
-          File out = new File(filename);
           FileWriter fw = new FileWriter(filename);
           fw.write(outputMessage);
           fw.close();
@@ -491,7 +488,6 @@ public class RoutingEngine extends Thread {
       routingContext.useDynamicDistance = true;
       double searchRadius = (routingContext.roundTripDistance == null ? 1500 :routingContext.roundTripDistance);
       double direction = (routingContext.startDirection == null ? -1 :routingContext.startDirection);
-      double directionAdd = (routingContext.roundTripDirectionAdd == null ? ROUNDTRIP_DEFAULT_DIRECTIONADD :routingContext.roundTripDirectionAdd);
       if (direction == -1) direction = getRandomDirectionFromData(waypoints.get(0), searchRadius);
 
       if (routingContext.allowSamewayback) {
@@ -977,11 +973,6 @@ public class RoutingEngine extends Thread {
         hasDirectRouting = true;
       }
     }
-    for (MatchedWaypoint mwp : matchedWaypoints) {
-      //System.out.println(FormatGpx.getWaypoint(mwp.waypoint.ilon, mwp.waypoint.ilat, mwp.name, null));
-      //System.out.println(FormatGpx.getWaypoint(mwp.crosspoint.ilon, mwp.crosspoint.ilat, mwp.name+"_cp", null));
-    }
-
     routingContext.hasDirectRouting = hasDirectRouting;
 
     OsmPath.seg = 1; // set segment counter
@@ -1019,12 +1010,11 @@ public class RoutingEngine extends Thread {
 
       if (routingContext.ai != null) return null;
 
-      boolean changed = false;
       if (routingContext.correctMisplacedViaPoints &&
           matchedWaypoints.get(i).wpttype != MatchedWaypoint.WAYPOINT_TYPE_DIRECT &&
           matchedWaypoints.get(i).wpttype != MatchedWaypoint.WAYPOINT_TYPE_MEETING &&
           !routingContext.allowSamewayback) {
-        changed = snapPathConnection(totaltrack, seg, routingContext.inverseRouting ? matchedWaypoints.get(i + 1) : matchedWaypoints.get(i));
+        snapPathConnection(totaltrack, seg, routingContext.inverseRouting ? matchedWaypoints.get(i + 1) : matchedWaypoints.get(i));
       }
       if (wptIndex > 0)
         matchedWaypoints.get(wptIndex).indexInTrack = totaltrack.nodes.size() - 1;
@@ -1268,7 +1258,6 @@ public class RoutingEngine extends Thread {
 
     int ourSize = tt.nodes.size();
     if (ourSize > 0) {
-      OsmPathElement testPoint = tt.nodes.get(ourSize - 1);
       if (routingContext.poipoints != null) {
         for (OsmNodeNamed node : routingContext.poipoints) {
 
@@ -1278,7 +1267,7 @@ public class RoutingEngine extends Thread {
           int lat1 = startWp.crosspoint.ilat;
           int lon2 = node.ilon;
           int lat2 = node.ilat;
-          double angle3 = routingContext.anglemeter.calcAngle(lon0, lat0, lon1, lat1, lon2, lat2);
+          routingContext.anglemeter.calcAngle(lon0, lat0, lon1, lat1, lon2, lat2); // updates the angle meter's state
           int dist = node.calcDistance(startWp.crosspoint);
           if (dist < routingContext.waypointCatchingRange)
             return false;
@@ -1287,11 +1276,8 @@ public class RoutingEngine extends Thread {
       List<OsmPathElement> removeBackList = new ArrayList<>();
       List<OsmPathElement> removeForeList = new ArrayList<>();
       List<Integer> removeVoiceHintList = new ArrayList<>();
-      OsmPathElement last = null;
-      OsmPathElement lastJunction = null;
       CompactLongMap<OsmTrack.OsmPathElementHolder> lastJunctions = new CompactLongMap<>();
       OsmPathElement newJunction = null;
-      OsmPathElement newTarget = null;
       OsmPathElement tmpback = null;
       OsmPathElement tmpfore = null;
       OsmPathElement tmpStart = null;
@@ -1305,7 +1291,6 @@ public class RoutingEngine extends Thread {
       boolean bForeRoundAbout = false;
       int indexBackFound = 0;
       int indexForeFound = 0;
-      int differentLanePoints = 0;
       int indexMeeting = -1;
       while (indexback >= 1 && indexback >= stop && indexfore < t.nodes.size()) {
         tmpback = tt.nodes.get(indexback);
@@ -1331,14 +1316,13 @@ public class RoutingEngine extends Thread {
         }
         // seems no roundabout, only on one end
         if (bBackRoundAbout != bForeRoundAbout && indexfore - Math.abs(indexForeFound - indexBackFound) > 8) break;
-        if (!tmpback.positionEquals(tmpfore)) differentLanePoints++;
         if (tmpback.positionEquals(tmpfore)) indexMeeting = indexback;
         bCheckRoundAbout = bBackRoundAbout && bForeRoundAbout;
         if (bCheckRoundAbout) break;
         indexback--;
         indexfore++;
       }
-      //System.out.println("snap round result " + indexback + ": " + bBackRoundAbout + " - " + indexfore + "; " + bForeRoundAbout + " pts " + differentLanePoints);
+      //System.out.println("snap round result " + indexback + ": " + bBackRoundAbout + " - " + indexfore + "; " + bForeRoundAbout);
       if (bCheckRoundAbout) {
 
         tmpback = tt.nodes.get(--indexback);
@@ -1364,7 +1348,6 @@ public class RoutingEngine extends Thread {
       indexback = ourSize - 1;
       indexfore = 0;
       while (indexback >= 1 && indexback >= stop && indexfore < t.nodes.size()) {
-        int junctions = 0;
         tmpback = tt.nodes.get(indexback);
         tmpfore = t.nodes.get(indexfore);
         if (tmpback.message != null && tmpback.message.isRoundabout()) {
@@ -1379,7 +1362,6 @@ public class RoutingEngine extends Thread {
           OsmTrack.OsmPathElementHolder detours = tt.getFromDetourMap(tmpback.getIdFromPos());
           OsmTrack.OsmPathElementHolder h = detours;
           while (h != null) {
-            junctions++;
             lastJunctions.put(h.node.getIdFromPos(), h);
             h = h.nextHolder;
           }
@@ -1460,13 +1442,7 @@ public class RoutingEngine extends Thread {
         return true;
       if (tt.nodes.size() < 1)
         return true;
-      if (tt.nodes.size() == 1) {
-        last = tt.nodes.get(0);
-      } else {
-        last = tt.nodes.get(tt.nodes.size() - 2);
-      }
       newJunction = t.nodes.get(0);
-      newTarget = t.nodes.get(1);
 
       tt.cost = tt.nodes.get(tt.nodes.size()-1).cost;
       t.cost = t.nodes.get(t.nodes.size()-1).cost;
@@ -1481,9 +1457,7 @@ public class RoutingEngine extends Thread {
 
   private void recalcTrack(OsmTrack t) {
     int totaldist = 0;
-    int totaltime = 0;
     float lasttime = 0;
-    float lastenergy = 0;
     float speed_min = 9999;
     Map<Integer, Integer> directMap = new HashMap<>();
     float tmptime = 1;
@@ -1524,7 +1498,6 @@ public class RoutingEngine extends Thread {
       n.message.linkdist = dist;
       n.message.turnangle = (float) angle;
       totaldist += dist;
-      totaltime += n.getTime();
       tmptime = (n.getTime() - lasttime);
       if (dist > 0) {
         speed = dist / tmptime * 3.6f;
@@ -1534,7 +1507,6 @@ public class RoutingEngine extends Thread {
         directMap.put(i, dist);
       }
 
-      lastenergy = n.getEnergy();
       lasttime = n.getTime();
 
       short ele = n.getSElev();
@@ -1773,8 +1745,6 @@ public class RoutingEngine extends Thread {
       }
     }
     if (track == null) throw new IllegalArgumentException("no track found");
-
-    OsmPathElement lastElement = null;
 
     boolean wasClean = nearbyTrack != null && !nearbyTrack.isDirty;
     if (refTrack == null && !(wasClean && isDirty)) { // do not overwrite a clean with a dirty track
@@ -2283,7 +2253,6 @@ public class RoutingEngine extends Thread {
 
     int distance = 0;
 
-    double eleFactor = routingContext.inverseRouting ? -0.25 : 0.25;
     while (element != null) {
       if (guideTrack != null && element.message == null) {
         element.message = new MessageData();

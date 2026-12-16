@@ -21,7 +21,6 @@ public final class SortedHeap<V> {
    */
   @SuppressWarnings("unchecked")
   public V popLowestKeyValue() {
-    SortedBin bin = firstNonEmpty;
     if (firstNonEmpty == null) {
       return null;
     }
@@ -31,7 +30,7 @@ public final class SortedHeap<V> {
   }
 
   private static final class SortedBin {
-    SortedHeap parent;
+    SortedHeap<?> parent;
     SortedBin next;
     SortedBin nextNonEmpty;
     int binsize;
@@ -40,7 +39,7 @@ public final class SortedHeap<V> {
     int lv; // low value
     int lp; // low pointer
 
-    SortedBin(int binsize, SortedHeap parent) {
+    SortedBin(int binsize, SortedHeap<?> parent) {
       this.binsize = binsize;
       this.parent = parent;
       al = new int[binsize];
@@ -83,22 +82,7 @@ public final class SortedHeap<V> {
       }
     }
 
-    void add(int key, Object value) {
-      int p = lp;
-      for (; ; ) {
-        if (p == binsize || key < al[p]) {
-          al[p - 1] = key;
-          vla[p - 1] = value;
-          lv = al[--lp];
-          return;
-        }
-        al[p - 1] = al[p];
-        vla[p - 1] = vla[p];
-        p++;
-      }
-    }
-
-    // unrolled version of above for binsize = 4
+    // insert into a bin of size 4 (unrolled)
     void add4(int key, Object value) {
       int p = lp--;
       if (p == 4 || key < al[p]) {

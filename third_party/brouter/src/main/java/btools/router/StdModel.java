@@ -7,7 +7,6 @@ package btools.router;
 
 import java.util.Map;
 
-import btools.expressions.BExpressionContext;
 import btools.expressions.BExpressionContextNode;
 import btools.expressions.BExpressionContextWay;
 
@@ -29,8 +28,5 @@ final class StdModel extends OsmPathModel {
   public void init(BExpressionContextWay expctxWay, BExpressionContextNode expctxNode, Map<String, String> keyValues) {
     ctxWay = expctxWay;
     ctxNode = expctxNode;
-
-    BExpressionContext expctxGlobal = expctxWay; // just one of them...
-
   }
 }

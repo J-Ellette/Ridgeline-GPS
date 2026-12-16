@@ -322,7 +322,6 @@ public class OsmNogoPolygon extends OsmNodeNamed {
         previousIntersectionOnSegment = intersection;
       } else if (intersectsEdge == 2) {
         // Segment and edge overlaps
-        // FIXME: Could probably be done in a smarter way
         distance += Math.min(
           CheapRuler.distance(p1.x, p1.y, p2.x, p2.y),
           Math.min(
@@ -333,7 +332,6 @@ public class OsmNogoPolygon extends OsmNodeNamed {
             )
           )
         );
-        // FIXME: We could store intersection.
         previousIntersectionOnSegment = null;
       }
     }

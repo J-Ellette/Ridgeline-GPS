@@ -165,7 +165,6 @@ public final class VoiceHintProcessor {
           if (badWay.isLinktType()) {
             isBadwayLink = true;
           }
-          boolean isBadHighway2Link = !input.oldWay.isLinktType() && badWay.isLinktType();
 
           if (badPrio > maxPrioAll) {
             maxPrioAll = badPrio;
@@ -406,11 +405,9 @@ public final class VoiceHintProcessor {
             }
           }
         } else if (input.distanceToNext < catchingRange) {
-          double dist = input.distanceToNext;
           float angles = input.angle;
           boolean save = false;
 
-          dist += nextInput.distanceToNext;
           angles += nextInput.angle;
 
           if ((input.cmd == VoiceHint.C ||

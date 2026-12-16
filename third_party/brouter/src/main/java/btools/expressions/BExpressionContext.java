@@ -565,7 +565,7 @@ public abstract class BExpressionContext implements IByteArrayUnifier {
     boolean bFoundAsterix = false;
     for (; i < values.length; i++) {
       BExpressionLookupValue v = values[i];
-      if (v.equals("*")) bFoundAsterix = true;
+      if ("*".equals(v.value)) bFoundAsterix = true;
       if (v.matches(value)) break;
     }
     if (i == values.length) {

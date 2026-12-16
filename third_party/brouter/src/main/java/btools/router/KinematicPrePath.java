@@ -47,7 +47,8 @@ final class KinematicPrePath extends OsmPrePath {
       lat2 = transferNode.ilat;
     }
 
-    int dist = rc.calcDistance(lon1, lat1, lon2, lat2);
+    // the distance isn't needed here, but calcDistance also updates the context's no-go state
+    rc.calcDistance(lon1, lat1, lon2, lat2);
 
     angle = rc.anglemeter.calcAngle(lon0, lat0, lon1, lat1, lon2, lat2);
     priorityclassifier = (int) rc.expctxWay.getPriorityClassifier();

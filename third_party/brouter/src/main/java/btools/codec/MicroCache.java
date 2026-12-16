@@ -45,7 +45,7 @@ public class MicroCache extends ByteDataWriter {
   }
 
   public static MicroCache emptyCache() {
-    return new MicroCache(null); // TODO: singleton?
+    return new MicroCache(null);
   }
 
   protected void init(int size) {

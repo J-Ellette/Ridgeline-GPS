@@ -59,8 +59,6 @@ public class AreaReader {
 
         int lonIdx = tmplon / cellsize;
         int latIdx = tmplat / cellsize;
-        int subIdx = (latIdx - div * latDegree) * div + (lonIdx - div * lonDegree);
-
         int subLonIdx = (lonIdx - div * lonDegree);
         int subLatIdx = (latIdx - div * latDegree);
 

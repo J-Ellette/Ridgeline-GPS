@@ -111,8 +111,6 @@ final class KinematicPath extends OsmPath {
       cutEkin(km.totalweight, turnspeed); // apply turnspeed
     }
 
-    double sectionCost = extraTime;
-
     // linear temperature correction
     double tcorr = (20. - km.outside_temp) * 0.0035;
 
@@ -194,7 +192,8 @@ final class KinematicPath extends OsmPath {
           ekin = etarget;
         }
         double v2 = Math.sqrt(2. * ekin / km.totalweight);
-        double a = f / km.totalweight; // TODO: average force?
+        double f2 = km.f_roll + f_air * v2 * v2 + fh + f_recup;
+        double a = 0.5 * (f + f2) / km.totalweight;
         timeStep = (v2 - v) / a;
         v = v2;
       }

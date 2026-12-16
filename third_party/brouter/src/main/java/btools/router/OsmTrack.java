@@ -25,9 +25,6 @@ import btools.util.FrozenLongMap;
 public final class OsmTrack {
   final public static String version = OsmTrack.class.getPackage().getImplementationVersion();
 
-  // csv-header-line
-  private static final String MESSAGES_HEADER = "Longitude\tLatitude\tElevation\tDistance\tCostPerKm\tElevCost\tTurnCost\tNodeCost\tInitialCost\tWayTags\tNodeTags\tTime\tEnergy";
-
   public MatchedWaypoint endPoint;
   public long[] nogoChecksums;
   public long profileTimestamp;
@@ -92,8 +89,7 @@ public final class OsmTrack {
     if (detourMap != null) {
       CompactLongMap<OsmPathElementHolder> tmpDetourMap = new CompactLongMap<>();
 
-      List oldlist = ((FrozenLongMap) detourMap).getValueList();
-      long[] oldidlist = ((FrozenLongMap) detourMap).getKeyArray();
+      long[] oldidlist = ((FrozenLongMap<?>) detourMap).getKeyArray();
       for (int i = 0; i < oldidlist.length; i++) {
         long id = oldidlist[i];
         OsmPathElementHolder v = detourMap.get(id);
@@ -102,7 +98,7 @@ public final class OsmTrack {
       }
 
       if (source.detourMap != null) {
-        long[] idlist = ((FrozenLongMap) source.detourMap).getKeyArray();
+        long[] idlist = ((FrozenLongMap<?>) source.detourMap).getKeyArray();
         for (int i = 0; i < idlist.length; i++) {
           long id = idlist[i];
           OsmPathElementHolder v = source.detourMap.get(id);
@@ -122,10 +118,6 @@ public final class OsmTrack {
       detourMap = source.detourMap == null ? null : new CompactLongMap<>();
     }
     if (source.detourMap != null) {
-      int pos = nodes.size() - source.nodes.size() + 1;
-      OsmPathElement origin = null;
-      if (pos > 0)
-        origin = nodes.get(pos);
       for (OsmPathElement node : source.nodes) {
         long id = node.getIdFromPos();
         OsmPathElementHolder nh = new OsmPathElementHolder();
@@ -459,13 +451,10 @@ public final class OsmTrack {
       return;
     }
     int nodeNr = nodes.size() - 1;
-    int i = nodeNr;
     OsmPathElement node = nodes.get(nodeNr);
     while (node != null) {
       node = node.origin;
     }
-
-    i = 0;
 
     node = nodes.get(nodeNr);
     List<VoiceHint> inputs = new ArrayList<>();

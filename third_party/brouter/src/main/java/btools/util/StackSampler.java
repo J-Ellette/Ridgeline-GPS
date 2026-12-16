@@ -47,7 +47,6 @@ public class StackSampler extends Thread {
     }
   }
 
-  @SuppressWarnings({"deprecation", "RedundantSuppression"}) // Android
   public void dumpThreads() {
     try {
       int wait1 = rand.nextInt(interval);
@@ -66,7 +65,7 @@ public class StackSampler extends Thread {
           continue;
         }
 
-        sb.append(" (ID=").append(t.getId()).append(" \"").append(t.getName()).append("\" ").append(t.getState()).append("\n");
+        sb.append(" (\"").append(t.getName()).append("\" ").append(t.getState()).append("\n");
         for (StackTraceElement line : stack) {
           sb.append("    ").append(line.toString()).append("\n");
         }
