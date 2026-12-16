@@ -185,7 +185,7 @@ final class KinematicNoCostPath extends OsmPath {
           ekin = etarget;
         }
         double v2 = Math.sqrt(2. * ekin / km.totalweight);
-        double a = f / km.totalweight; // TODO: average force?
+        double a = f / km.totalweight;
         timeStep = (v2 - v) / a;
         v = v2;
       }
