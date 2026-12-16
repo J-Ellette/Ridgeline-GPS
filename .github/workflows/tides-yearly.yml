@@ -1,0 +1,49 @@
+# Tide stations for the app (Session D01, tools/mapbuild/tides.py): NOAA CO-OPS harmonic constants and
+# subordinate-station offsets, checked against NOAA's own predictions and published to R2 with
+# tides/v1/manifest.json. The phone works out any day's tides from the constants, so a file stays right for
+# years; once a year picks up new and retired stations and NOAA's revised constants.
+#
+# It asks NOAA once a second (NOAA blocks faster clients), about 2,600 requests, so a run takes an hour or two.
+# If NOAA blocks the runner part-way, too many stations fail their check and tides.py refuses to publish over
+# the live file: the job fails and the phones keep the last good one. Then run it by hand:
+#     python tools/mapbuild/tides.py --publish
+#
+# Repository secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (the same as the monthly rebuild).
+name: Yearly tides
+
+on:
+  schedule:
+    - cron: "0 9 20 1 *"
+  workflow_dispatch:
+
+concurrency:
+  group: tides-yearly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tides:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install boto3
+      - run: python -m unittest tools/mapbuild/test_tides.py
+      - name: Build and publish
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python -u tools/mapbuild/tides.py --publish
+      - name: Keep the check
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tides-check
+          path: tools/mapbuild/work/tides/check.json
+          if-no-files-found: ignore

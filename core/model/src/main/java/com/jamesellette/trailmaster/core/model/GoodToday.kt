@@ -117,6 +117,14 @@ sealed interface TodayReason {
         override val tone get() = ReasonTone.GOOD
     }
 
+    /**
+     * A tide-limited section on the line (Session D01): against the day when there's no daylight window below its
+     * height long enough to get through; otherwise a note with the [windows].
+     */
+    data class TideLimited(val section: String, val belowFeet: Double, val windows: List<TideWindow>, val zone: ZoneId) : TodayReason {
+        override val tone get() = if (windows.isEmpty()) ReasonTone.BAD else ReasonTone.NOTE
+    }
+
     /** Harder than the hardest the hiker said they'd do. */
     data class Harder(val difficulty: Difficulty, val hardest: Difficulty) : TodayReason {
         override val tone get() = ReasonTone.BAD
@@ -158,6 +166,7 @@ object GoodToday {
         difficulty: Difficulty? = null,
         hardest: Difficulty? = null,
         highestMeters: Double? = null,
+        tides: List<SectionTide> = emptyList(),
     ): TodayCheck {
         val reasons = mutableListOf<TodayReason>()
         var known = 0
@@ -226,6 +235,7 @@ object GoodToday {
         }
 
         if (difficulty != null && hardest != null && difficulty.ordinal > hardest.ordinal) reasons += TodayReason.Harder(difficulty, hardest)
+        tides.forEach { t -> reasons += TodayReason.TideLimited(t.section.name, t.section.belowFeet, t.usable, t.zone) }
 
         val verdict = when {
             reasons.any { it.tone == ReasonTone.BAD } -> TodayVerdict.CHECK_FIRST

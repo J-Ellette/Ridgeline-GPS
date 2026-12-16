@@ -273,6 +273,22 @@
     <string name="warning_ford">Ford: wade across</string>
     <string name="warning_steep">Very steep, up to %1$d%%</string>
     <string name="warning_avalanche_terrain">Avalanche terrain: slopes up to %1$d°. Check the avalanche forecast.</string>
+    <string name="warning_tide">Tide-limited: passable below %1$s (%2$s).</string>
+    <string name="warning_tide_today">Today in daylight: %1$s.</string>
+    <string name="warning_tide_none_today">No daylight window today.</string>
+    <!-- Session D01: the tide card on trail and route pages. -->
+    <string name="tides_title">Tides</string>
+    <string name="tides_missing">Tide predictions aren\'t on the phone yet. They download once, the next time there\'s signal, and then work offline.</string>
+    <string name="tides_passable">Passable below %1$s: %2$s</string>
+    <string name="tides_no_window">No daylight window below %1$s this day</string>
+    <string name="tides_other_windows">Below it outside daylight or too briefly to get through: %1$s</string>
+    <string name="tides_crossing">%1$s, about %2$s at %3$s mph, the land manager\'s planning pace</string>
+    <string name="tides_station">Tides at %1$s, %2$s away; times in %3$s. Height from %4$s.</string>
+    <string name="tides_nearest">Tides at %1$s, %2$s away; times in %3$s.</string>
+    <string name="tides_high">High</string>
+    <string name="tides_low">Low</string>
+    <string name="tides_caution">Predicted tides, in feet above mean lower low water. Wind, swell and storms can push the water higher than predicted; follow the land manager\'s guidance and hike tide zones in daylight.</string>
+    <string name="tides_source">Predictions worked out on the phone from NOAA CO-OPS harmonic constants.</string>
     <string name="warning_crossing">Stream crossing</string>
     <string name="poi_generate_hike">Loop from here</string>
     <string name="explore_route_at_mile">Mile %1$s</string>
@@ -796,6 +812,8 @@
     <string name="today_cold">Cold: feels like %1$s</string>
     <string name="today_wind">Windy: wind up to %1$s</string>
     <string name="today_fair">Dry and %1$s</string>
+    <string name="today_tide_window">%1$s: below %2$s %3$s</string>
+    <string name="today_tide_none">%1$s: no daylight window below %2$s</string>
     <string name="today_harder">Rated %1$s, harder than your %2$s</string>
     <string name="pro_only_title">%1$s · Pro</string>
     <string name="pro_only_how">Pro comes with your Ridgeline GPS account. Buying it in the app is coming soon.</string>

@@ -31,6 +31,9 @@ enum class RouteHazard {
      * beside the line for at least [RouteWarnings.AVALANCHE_MIN_METERS], from elevation. Listed in the snow season.
      */
     AVALANCHE_TERRAIN,
+
+    /** A stretch of coast passable only below a tide height (Session D01), from the hand-picked sections. */
+    TIDE_LIMITED,
 }
 
 /**
@@ -107,7 +110,13 @@ data class RouteWarning(
     val steepestPercent: Double? = null,
     /** The steepest slope, degrees, for avalanche terrain. */
     val steepestDegrees: Double? = null,
+    /** For a tide-limited section: the section and, when the tide file is on the phone, today's tide there. */
+    val tide: SectionOnLine? = null,
+    val tideToday: SectionTide? = null,
 )
+
+/** What the tide warnings need: the hand-picked sections, the stations (null before the file comes) and the day. */
+data class TideContext(val sections: List<TideSection>, val stations: TideStations?, val date: java.time.LocalDate)
 
 /** The difficult sections of a route, in order along it (Session 16B). */
 object RouteWarnings {
@@ -131,7 +140,13 @@ object RouteWarnings {
      * From the legs' way tags, the elevation [profile] (very steep stretches; null if not measured) and
      * stream [crossings] near the line; with [avalancheTerrain] (in the snow season), slopes avalanches start on.
      */
-    fun find(draft: RouteDraft, profile: ElevationProfile?, crossings: List<GeoPoint>, avalancheTerrain: Boolean = false): List<RouteWarning> {
+    fun find(
+        draft: RouteDraft,
+        profile: ElevationProfile?,
+        crossings: List<GeoPoint>,
+        avalancheTerrain: Boolean = false,
+        tides: TideContext? = null,
+    ): List<RouteWarning> {
         val line = draft.line
         if (line.size < 2) return emptyList()
         val along = DoubleArray(line.size)
@@ -153,8 +168,15 @@ object RouteWarnings {
         // A ford the way already flags needn't be listed again as a crossing.
         val fords = found.filter { it.hazard == RouteHazard.FORD }
         val kept = found.filterNot { w -> w.hazard == RouteHazard.STREAM_CROSSING && fords.any { abs(it.fromMeters - w.fromMeters) < 50 } }
-        return join(kept.sortedBy { it.fromMeters })
+        return (join(kept.sortedBy { it.fromMeters }) + tides?.let { tideWarnings(line, it) }.orEmpty()).sortedBy { it.fromMeters }
     }
+
+    /** Tide-limited sections on [line], each with today's tide when the station's constants are on the phone. */
+    fun tideWarnings(line: List<GeoPoint>, tides: TideContext): List<RouteWarning> =
+        TideSections.on(tides.sections, line).map { on ->
+            val today = tides.stations?.let { TideSections.day(it, on.section, tides.date) }
+            RouteWarning(RouteHazard.TIDE_LIMITED, on.fromMeters, on.toMeters, on.at, tide = on, tideToday = today)
+        }
 
     private fun steep(profile: ElevationProfile): List<RouteWarning> {
         val grades = RouteStats.grades(profile)

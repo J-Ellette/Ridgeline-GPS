@@ -92,6 +92,7 @@ class OfflineDownloadWorker @AssistedInject constructor(
     private val clock: Clock,
     private val weather: WeatherRepository,
     private val hazards: com.jamesellette.trailmaster.core.data.hazards.HazardsRepository,
+    private val tides: com.jamesellette.trailmaster.core.data.hazards.TideRepository,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -146,6 +147,8 @@ class OfflineDownloadWorker @AssistedInject constructor(
                 runCatching { weather.refresh(region.corridor?.takeIf { it.size >= 2 } ?: listOf(region.bounds.center)) }
                 // Session 21B: fire, snow and water too, so the page shows them offline with their age.
                 runCatching { hazards.refresh(region.corridor?.takeIf { it.size >= 2 } ?: listOf(region.bounds.center), maxAge = java.time.Duration.ZERO) }
+                // Session D01: the tide stations' constants (one small file for the whole US), so tides work offline.
+                runCatching { tides.refresh() }
                 Result.success()
             }
             runAttemptCount < MAX_ATTEMPTS -> {

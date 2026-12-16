@@ -94,6 +94,8 @@ class RouteFollower @Inject constructor(
     private val waker: ScreenWaker,
     /** A historic walk's story stops (Session 23G). */
     private val historic: com.jamesellette.trailmaster.core.data.historic.HistoricRepository,
+    /** Tide-limited sections (Session D01). */
+    private val tides: com.jamesellette.trailmaster.core.data.hazards.TideRepository,
 ) : RecordingFinishedListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Mutex()
@@ -339,7 +341,7 @@ class RouteFollower @Inject constructor(
         val draft = route?.let { r -> RouteDrafts.of(r).let { if (line.target.reversed) it.reversed() else it } }?.takeIf { it.line.size >= 2 }
             ?: RouteDraft(listOf(points.first(), points.last()), listOf(PlannedLeg(RoutingMode.STRAIGHT_LINE, points, LegSource.ROUTED)))
         // Avalanche terrain only where the profile carries slopes (measured in the snow season).
-        val found = RouteWarnings.find(draft, measured, crossings, avalancheTerrain = RouteWarnings.avalancheSeasonNow())
+        val found = RouteWarnings.find(draft, measured, crossings, avalancheTerrain = RouteWarnings.avalancheSeasonNow(), tides = tides.context())
         // The saved route's line and the followed one can differ a little in length: scale onto the followed one.
         val scale = draft.lengthMeters.takeIf { it > 0 }?.let { length / it } ?: 1.0
         return found.map { it.copy(fromMeters = it.fromMeters * scale, toMeters = it.toMeters * scale) }

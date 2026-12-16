@@ -678,6 +678,28 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] The source line on each names the periodical, the volume and the article's author.
 - [ ] Walks today save as routes: Onion Valley to Kearsarge Pass, to Pamelia Lake, and the Air Line to Madison Spring Hut.
 
+## Version 2: data sessions (D01–) 🌊
+
+### D01: Tides for coastal hikes
+
+Needs the tide file on our map host (the owner runs `python tools/mapbuild/tides.py --publish`), or, on a debug build, `work/tides/tides-*.json.gz` copied into the app's `files/tides/tides.json.gz`.
+
+- [ ] The Lost Coast Trail's page has a Tides card listing its three tide zones in order: Punta Gorda (below 6 ft), Sea Lion Gulch to Randall Creek (below 2.5 ft) and Miller Flat to Gitchell Creek (below 3 ft), each with "Tides at Shelter Cove, CA", its distance and "Pacific Standard Time".
+- [ ] Each zone shows "Passable below 2.5 ft: 6:10 AM–9:40 AM" style daylight windows, or "No daylight window below 2.5 ft this day" in red. The two long zones say about 3–4 h at 1 mph, the BLM's planning pace, and a window shorter than that isn't offered as a way through.
+- [ ] The windows match NOAA's Shelter Cove predictions for the same day (tidesandcurrents.noaa.gov, station 9418024, feet, MLLW, LST/LDT): the times the tide crosses each height to within about 10 minutes.
+- [ ] The Olympic coast: Rialto Beach to Shi Shi (Olymic Coast North in OpenStreetMap) shows the seven North Coast restrictions on La Push (5, 4 at Cape Johnson, 5.5, 6, 5, 4 south of the Ozette River, and 4 from Point of the Arches to Seafield Creek); Hoh River to Third Beach shows the cove south of Third Beach (4.5 ft), Scott Creek to Strawberry Point (4 ft) and Diamond Rock (2 ft). Their windows match NOAA's La Push (9442396).
+- [ ] ‹ and › step through the days, today to two weeks ahead; a past trip's date isn't offered.
+- [ ] A trail that starts within 5 km of a tide station but has no tide zone (a beach walk) shows only "Tides at …" and the day's highs and lows. A trail inland shows no Tides card.
+- [ ] Before the tide file is on the phone, a trail with tide zones says the predictions download once with signal; with signal, the card fills in on the next visit.
+- [ ] Flight mode, after the file has come once: the card, the windows and the highs and lows all still show, for any day.
+- [ ] Good today on the Lost Coast lists each zone: a note with its windows, or, with no daylight window long enough, a reason against the day ("Check first").
+- [ ] A planned route along the Lost Coast lists the zones among its difficult sections ("Tide-limited: passable below 2.5 ft (Sea Lion Gulch to Randall Creek). Today in daylight: …"), and following it announces "A stretch passable only at low tide" ahead of each zone.
+- [ ] Splitting that route into days: each day lists its own tide zones under its stats.
+- [ ] Downloading an offline area fetches the tide file too.
+- [ ] Metric units: heights show metres with feet in brackets (the land managers give feet).
+- [ ] The tide build left out the stations NOAA can't be matched at (work/tides/check.json lists every station; Anchorage is one).
+- [ ] Actions → Yearly tides → Run workflow (or its January run) ends green with "Published tides/v1/tides-<date>.json.gz", and its tides-check artifact lists each station. If NOAA blocked it part-way it fails with "Not published: … NOAA may have blocked the run" and the live file is unchanged.
+
 ## Tab switching
 
 - [ ] Tapping between Plan, Record, Offline and Profile switches at once, with no fade.

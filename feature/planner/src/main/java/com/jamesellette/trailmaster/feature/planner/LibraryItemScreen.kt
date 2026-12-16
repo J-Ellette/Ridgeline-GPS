@@ -215,6 +215,12 @@ fun LibraryItemScreen(
                             line = it.lines.flatten(),
                             weather = viewModel.startHike.weather,
                         )
+                        // Session D01: tide-limited sections on it, for the trip's day when it has one.
+                        val tideLine = remember(it.lines) { it.lines.flatten() }
+                        com.jamesellette.trailmaster.feature.map.TideCard(
+                            line = tideLine,
+                            date = it.start?.atZone(java.time.ZoneId.systemDefault())?.toLocalDate()?.takeIf { d -> !d.isBefore(java.time.LocalDate.now()) },
+                        )
                         // Session 21B: fires, avalanche forecast, snow and streams along it.
                         val conditionsLine = remember(it.lines) { it.lines.flatten() }
                         com.jamesellette.trailmaster.feature.map.ConditionsCard(

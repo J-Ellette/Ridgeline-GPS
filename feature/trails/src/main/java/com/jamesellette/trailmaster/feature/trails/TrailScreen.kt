@@ -249,6 +249,7 @@ private fun TrailPage(
                 difficulty = trail.difficulty,
                 highestMeters = high,
                 inNationalPark = trail.landManager == com.jamesellette.trailmaster.core.model.LandManager.NATIONAL_PARK,
+                branches = trail.branches,
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             )
         }
@@ -269,6 +270,14 @@ private fun TrailPage(
                 line = trail.geometry,
                 weather = viewModel.startHike.weather,
                 watchFor = watchFor,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+            )
+        }
+        item {
+            // Session D01: tide-limited sections on it and the day's tides, offline.
+            com.jamesellette.trailmaster.feature.map.TideCard(
+                line = trail.geometry,
+                branches = trail.branches,
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             )
         }

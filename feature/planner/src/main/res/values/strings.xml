@@ -139,6 +139,7 @@
     <string name="day_stats">%1$s · climbs %2$s · %3$s</string>
     <string name="day_night">Night: %1$s (%2$s)</string>
     <string name="day_night_none">Night: no campsite or shelter chosen. Pick one from the stops below.</string>
+    <string name="day_tides">Tide zones, passable only below: %1$s</string>
     <string name="day_water_none">No water sources known on this day: carry enough.</string>
     <plurals name="day_water">
         <item quantity="one">Water: %1$d source, at %2$s</item>

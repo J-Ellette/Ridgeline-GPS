@@ -64,6 +64,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Collections, with download and zip export | 23D | ✅ | Free | Organising your own things |
 | Compare routes side by side | 23H | ✅ | **Free: 2; Pro: 3 or 4** | Owner, Dec 12. Free shows the first 2 of a bigger choice, with a Pro note |
 | "Good today" on a trail page: the trail's own verdict and its reasons | 23H | ✅ | Free | Owner, Dec 12: someone opening a trail sees the main reasons to check conditions in one place |
+| Tides: the tide card on trail and route pages, tide-limited sections in Good Today and the warnings | D01 | ✅ | Free | Safety: whether a stretch of coast can be passed that day |
 | "Good today" list: saved and nearby trails ranked for today | 23H | ✅ | **Free: the 3 best today; Pro: the whole list and Refresh** | Owner, Dec 12. Finding which trail looks best today is a planning benefit worth charging for; the top 3 show what it does |
 
 ## Navigating

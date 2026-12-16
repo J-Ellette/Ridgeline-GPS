@@ -116,6 +116,7 @@ class RouteEditorViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
     private val pois: PoiRepository,
+    private val tides: com.jamesellette.trailmaster.core.data.hazards.TideRepository,
 ) : ViewModel() {
     private var profileJob: Job? = null
 
@@ -153,7 +154,7 @@ class RouteEditorViewModel @Inject constructor(
             if (_state.value.profile == null || _state.value.profile == ProfileState.Unavailable) _state.update { it.copy(profile = ProfileState.Loading) }
             val winter = RouteWarnings.avalancheSeasonNow()
             val measured = TrailElevation.profile(context, line, slopes = winter)
-            val warnings = RouteWarnings.find(history.current, measured, streamCrossingsNear(pois, line), avalancheTerrain = winter)
+            val warnings = RouteWarnings.find(history.current, measured, streamCrossingsNear(pois, line), avalancheTerrain = winter, tides = tides.context())
             _state.update {
                 it.copy(profile = if (measured == null) ProfileState.Unavailable else ProfileState.Loaded(measured), cursor = null, warnings = warnings)
             }

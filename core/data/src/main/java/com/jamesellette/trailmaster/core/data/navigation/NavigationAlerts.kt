@@ -181,6 +181,7 @@ class NavigationAlerts @Inject constructor(@ApplicationContext private val conte
         RouteHazard.STEEP -> context.getString(R.string.nav_hazard_steep)
         RouteHazard.STREAM_CROSSING -> context.getString(R.string.nav_hazard_crossing)
         RouteHazard.AVALANCHE_TERRAIN -> context.getString(R.string.nav_hazard_avalanche_terrain)
+        RouteHazard.TIDE_LIMITED -> context.getString(R.string.nav_hazard_tide)
     }
 
     /** "keep left", "turn right". */

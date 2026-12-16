@@ -85,6 +85,7 @@ class TodayChecks @Inject constructor(
     private val hazardReports: HazardReportRepository,
     private val waterReports: WaterReportRepository,
     private val pois: PoiRepository,
+    private val tides: com.jamesellette.trailmaster.core.data.hazards.TideRepository,
     private val clock: Clock,
 ) {
     suspend fun check(
@@ -94,6 +95,8 @@ class TodayChecks @Inject constructor(
         highestMeters: Double? = null,
         inNationalPark: Boolean = false,
         refresh: Boolean = false,
+        /** A trail's other pieces, for its tide-limited sections (Session D01). */
+        branches: List<List<GeoPoint>> = emptyList(),
     ): TodayCheck? {
         if (line.size < 2) return null
         val area = area(line) ?: return null
@@ -106,7 +109,20 @@ class TodayChecks @Inject constructor(
         val saved = saved(line, inNationalPark) ?: return null
         val report = saved.weather
         val zone = report?.timeZone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
-        return GoodToday.of(clock.instant(), zone, saved.summary, saved.conditions, report, difficulty, hardest, highestMeters)
+        if (refresh) runCatching { tides.refresh() }
+        // Session D01: each tide-limited section on the line, with today's daylight windows at its station.
+        val sectionTides = runCatching {
+            val stations = tides.stations()
+            val today = clock.instant().atZone(zone).toLocalDate()
+            if (stations == null) {
+                tides.refreshInBackground()
+                emptyList()
+            } else {
+                com.jamesellette.trailmaster.core.model.TideSections.onParts(tides.sections, listOf(line) + branches)
+                    .mapNotNull { com.jamesellette.trailmaster.core.model.TideSections.day(stations, it.section, today) }
+            }
+        }.getOrDefault(emptyList())
+        return GoodToday.of(clock.instant(), zone, saved.summary, saved.conditions, report, difficulty, hardest, highestMeters, sectionTides)
     }
 
     /** What's saved about a line, with no fetching: the conditions summary (23F) and what it was made from. */
@@ -166,14 +182,15 @@ fun GoodTodayCard(
     modifier: Modifier = Modifier,
     highestMeters: Double? = null,
     inNationalPark: Boolean = false,
+    branches: List<List<GeoPoint>> = emptyList(),
     viewModel: GoodTodayViewModel = hiltViewModel(),
 ) {
     if (line.size < 2) return
     val hardest by viewModel.hardest.collectAsStateWithLifecycle()
     var check by remember(line) { mutableStateOf<TodayCheck?>(null) }
     LaunchedEffect(line, difficulty, hardest, highestMeters) {
-        check = viewModel.checks.check(line, difficulty, hardest, highestMeters, inNationalPark)
-        check = viewModel.checks.check(line, difficulty, hardest, highestMeters, inNationalPark, refresh = true) ?: check
+        check = viewModel.checks.check(line, difficulty, hardest, highestMeters, inNationalPark, branches = branches)
+        check = viewModel.checks.check(line, difficulty, hardest, highestMeters, inNationalPark, refresh = true, branches = branches) ?: check
     }
     Card(
         modifier = modifier.fillMaxWidth().testTag(GOOD_TODAY_CARD_TAG),
@@ -263,6 +280,11 @@ fun reasonText(reason: TodayReason): String {
         is TodayReason.Cold -> stringResource(R.string.today_cold, units.temperature(reason.feelsLikeC))
         is TodayReason.Wind -> stringResource(R.string.today_wind, units.windSpeed(reason.kmh).toString())
         is TodayReason.Fair -> stringResource(R.string.today_fair, units.temperature(reason.highC))
+        is TodayReason.TideLimited -> {
+            val height = heightText(reason.belowFeet, units.unitSystem)
+            if (reason.windows.isEmpty()) stringResource(R.string.today_tide_none, reason.section, height)
+            else stringResource(R.string.today_tide_window, reason.section, height, reason.windows.joinToString(", ") { windowText(it, reason.zone) })
+        }
         is TodayReason.Harder -> stringResource(R.string.today_harder, stringResource(reason.difficulty.labelRes).lowercase(), stringResource(reason.hardest.labelRes).lowercase())
     }
 }

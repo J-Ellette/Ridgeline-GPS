@@ -162,14 +162,14 @@ class GoodTodayListViewModel @Inject constructor(
                 .filter { it.trail.geometry.size >= 2 }
             val hardest = preferences.preferences.first().hardestDifficulty
             // Offline first: what's saved on the phone.
-            val offline = rows.map { r -> r.copy(check = runCatching { checks.check(r.trail.geometry, r.trail.difficulty, hardest, highest[r.trail.id]) }.getOrNull()) }
+            val offline = rows.map { r -> r.copy(check = runCatching { checks.check(r.trail.geometry, r.trail.difficulty, hardest, highest[r.trail.id], branches = r.trail.branches) }.getOrNull()) }
             _state.value = GoodTodayState(loading = false, rows = offline, noPosition = here == null)
             if (!refresh) return@launch
             offline.forEachIndexed { i, r ->
                 _state.update { it.copy(refreshing = i to offline.size) }
                 val high = highest[r.trail.id] ?: runCatching { com.jamesellette.trailmaster.feature.map.terrain.TrailElevation.profile(context, r.trail.geometry)?.maxElevation }.getOrNull()
                 if (high != null) highest[r.trail.id] = high
-                val fresh = runCatching { checks.check(r.trail.geometry, r.trail.difficulty, hardest, high, refresh = true) }.getOrNull() ?: return@forEachIndexed
+                val fresh = runCatching { checks.check(r.trail.geometry, r.trail.difficulty, hardest, high, refresh = true, branches = r.trail.branches) }.getOrNull() ?: return@forEachIndexed
                 _state.update { s -> s.copy(rows = s.rows.map { if (it.trail.id == r.trail.id) it.copy(check = fresh) else it }) }
             }
             _state.update { it.copy(refreshing = null) }

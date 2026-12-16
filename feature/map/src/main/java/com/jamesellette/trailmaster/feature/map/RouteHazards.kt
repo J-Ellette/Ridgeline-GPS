@@ -101,4 +101,15 @@ private fun label(w: RouteWarning): String = when (w.hazard) {
     RouteHazard.STEEP -> stringResource(R.string.warning_steep, (w.steepestPercent ?: 30.0).roundToInt())
     RouteHazard.STREAM_CROSSING -> stringResource(R.string.warning_crossing)
     RouteHazard.AVALANCHE_TERRAIN -> stringResource(R.string.warning_avalanche_terrain, (w.steepestDegrees ?: 30.0).roundToInt())
+    RouteHazard.TIDE_LIMITED -> {
+        val section = w.tide?.section
+        val height = heightText(section?.belowFeet ?: 0.0, TrailTheme.units.unitSystem)
+        val first = stringResource(R.string.warning_tide, height, section?.name.orEmpty())
+        val today = w.tideToday
+        when {
+            today == null -> first
+            today.usable.isEmpty() -> "$first ${stringResource(R.string.warning_tide_none_today)}"
+            else -> "$first ${stringResource(R.string.warning_tide_today, today.usable.joinToString(", ") { windowText(it, today.zone) })}"
+        }
+    }
 }

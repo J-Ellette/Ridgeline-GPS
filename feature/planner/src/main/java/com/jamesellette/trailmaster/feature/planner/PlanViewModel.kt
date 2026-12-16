@@ -123,7 +123,14 @@ data class LibraryItem(
 enum class LibraryKind { ROUTE, RECORDING }
 
 /** A day of a multi-day route with its own profile, overnight stop and water (with distances into the day). */
-data class DayInfo(val day: RouteDay, val profile: ElevationProfile?, val overnight: Poi?, val water: List<Pair<Poi, Double>>)
+data class DayInfo(
+    val day: RouteDay,
+    val profile: ElevationProfile?,
+    val overnight: Poi?,
+    val water: List<Pair<Poi, Double>>,
+    /** Tide-limited sections on the day's stretch (Session D01). */
+    val tides: List<com.jamesellette.trailmaster.core.model.TideSection> = emptyList(),
+)
 
 /** A campsite, shelter or lodging near the route where a day could end. */
 data class StopCandidate(val poi: Poi, val alongMeters: Double, val offMeters: Double)
@@ -146,6 +153,7 @@ class LibraryItemViewModel @Inject constructor(
     private val integrations: com.jamesellette.trailmaster.core.integration.IntegrationManager,
     /** "Start hike" (Session 20A). */
     val startHike: com.jamesellette.trailmaster.core.data.navigation.StartHike,
+    private val tides: com.jamesellette.trailmaster.core.data.hazards.TideRepository,
 ) : ViewModel() {
     private val kind = LibraryKind.valueOf(checkNotNull(savedState.get<String>(KIND_KEY)))
     private val id = checkNotNull(savedState.get<Long>(ID_KEY))
@@ -226,7 +234,9 @@ class LibraryItemViewModel @Inject constructor(
                 val route = routes.observeRoute(id).first()
                 _warnings.value = route?.let {
                     val draft = RouteDrafts.of(it)
-                    com.jamesellette.trailmaster.core.model.RouteWarnings.find(draft, measured, streamCrossingsNear(pois, draft.line), avalancheTerrain = winter)
+                    com.jamesellette.trailmaster.core.model.RouteWarnings.find(
+                        draft, measured, streamCrossingsNear(pois, draft.line), avalancheTerrain = winter, tides = tides.context(),
+                    )
                 }
                 measuredProfile = measured
                 refreshDays()
@@ -269,6 +279,7 @@ class LibraryItemViewModel @Inject constructor(
                 water = water.filter { (_, at) -> at.alongMeters >= d.fromMeters && at.alongMeters <= d.toMeters }
                     .map { (p, at) -> p to at.alongMeters - d.fromMeters }
                     .sortedBy { it.second },
+                tides = com.jamesellette.trailmaster.core.model.TideSections.on(tides.sections, d.line).map { it.section },
             )
         }
         _days.value = DaysState(days, candidates, _days.value?.selected?.takeIf { it in days.indices })

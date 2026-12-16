@@ -103,6 +103,17 @@ internal fun RouteDaysSection(
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
+                    if (info.tides.isNotEmpty()) {
+                        // Session D01: the day's tide zones; the tide card below gives each day's windows.
+                        Text(
+                            stringResource(
+                                R.string.day_tides,
+                                info.tides.joinToString("; ") { "${it.name} (${com.jamesellette.trailmaster.feature.map.heightText(it.belowFeet, units.unitSystem)})" },
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = com.jamesellette.trailmaster.feature.map.CAUTION_COLOR,
+                        )
+                    }
                     Text(
                         if (info.water.isEmpty()) stringResource(R.string.day_water_none)
                         else pluralStringResource(

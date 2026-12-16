@@ -1,0 +1,891 @@
+{
+ "format": "ridgeline-tide-sections",
+ "version": 1,
+ "about": "Hand-picked tide-limited sections (Session D01): each tied to the station and height its land manager gives. Lines are placed on the trail from the land manager's landmarks or mileages and are approximate.",
+ "sections": [
+  {
+   "id": "lost-coast-zone-1",
+   "name": "Punta Gorda",
+   "area": "Lost Coast, King Range",
+   "where": "Impassable Zone 1, a coastal point with large boulders near Punta Gorda. Passable under 6 feet.",
+   "below_ft": 6.0,
+   "station": "9418024",
+   "source": "BLM, Lost Coast Trail Tide Safety",
+   "url": "https://www.blm.gov/sites/default/files/docs/2022-10/Lost_Coast_CA_GuideToTideSafety.pdf",
+   "mph": 1.0,
+   "line": [
+    [
+     -124.36247,
+     40.26338
+    ],
+    [
+     -124.36289,
+     40.26255
+    ],
+    [
+     -124.36299,
+     40.26171
+    ],
+    [
+     -124.3628,
+     40.26082
+    ],
+    [
+     -124.36218,
+     40.26007
+    ]
+   ]
+  },
+  {
+   "id": "lost-coast-zone-2",
+   "name": "Sea Lion Gulch to Randall Creek",
+   "area": "Lost Coast, King Range",
+   "where": "Impassable Zone 2, about 4–5 miles between Sea Lion Gulch and Randall Creek. Passable under 2.5 feet.",
+   "below_ft": 2.5,
+   "station": "9418024",
+   "source": "BLM, Lost Coast Trail Tide Safety",
+   "url": "https://www.blm.gov/sites/default/files/docs/2022-10/Lost_Coast_CA_GuideToTideSafety.pdf",
+   "note": "The BLM says to plan on 1 mile an hour and to hike the zones in daylight only.",
+   "mph": 1.0,
+   "line": [
+    [
+     -124.33144,
+     40.24018
+    ],
+    [
+     -124.33037,
+     40.23945
+    ],
+    [
+     -124.32918,
+     40.23844
+    ],
+    [
+     -124.32784,
+     40.23756
+    ],
+    [
+     -124.32653,
+     40.2367
+    ],
+    [
+     -124.32559,
+     40.23557
+    ],
+    [
+     -124.32512,
+     40.2344
+    ],
+    [
+     -124.32447,
+     40.23338
+    ],
+    [
+     -124.32359,
+     40.23222
+    ],
+    [
+     -124.32273,
+     40.2311
+    ],
+    [
+     -124.32225,
+     40.23056
+    ],
+    [
+     -124.32339,
+     40.22991
+    ],
+    [
+     -124.32236,
+     40.22881
+    ],
+    [
+     -124.32136,
+     40.22768
+    ],
+    [
+     -124.32035,
+     40.22655
+    ],
+    [
+     -124.31897,
+     40.22569
+    ],
+    [
+     -124.31761,
+     40.22481
+    ],
+    [
+     -124.31616,
+     40.22401
+    ],
+    [
+     -124.31484,
+     40.22308
+    ],
+    [
+     -124.31344,
+     40.22223
+    ],
+    [
+     -124.31215,
+     40.22127
+    ],
+    [
+     -124.31114,
+     40.22015
+    ],
+    [
+     -124.30996,
+     40.21912
+    ],
+    [
+     -124.30876,
+     40.21811
+    ],
+    [
+     -124.30758,
+     40.21707
+    ],
+    [
+     -124.30621,
+     40.21621
+    ],
+    [
+     -124.3048,
+     40.21538
+    ],
+    [
+     -124.30382,
+     40.21424
+    ],
+    [
+     -124.30246,
+     40.21337
+    ],
+    [
+     -124.30101,
+     40.21257
+    ],
+    [
+     -124.29953,
+     40.21179
+    ],
+    [
+     -124.29816,
+     40.21094
+    ],
+    [
+     -124.29698,
+     40.2099
+    ],
+    [
+     -124.29576,
+     40.2089
+    ],
+    [
+     -124.29464,
+     40.20782
+    ],
+    [
+     -124.2936,
+     40.20674
+    ],
+    [
+     -124.29214,
+     40.20594
+    ],
+    [
+     -124.29096,
+     40.20495
+    ],
+    [
+     -124.29006,
+     40.20376
+    ],
+    [
+     -124.28858,
+     40.20302
+    ],
+    [
+     -124.28694,
+     40.20253
+    ],
+    [
+     -124.28532,
+     40.20195
+    ],
+    [
+     -124.28388,
+     40.20113
+    ],
+    [
+     -124.28245,
+     40.20067
+    ]
+   ]
+  },
+  {
+   "id": "lost-coast-zone-3",
+   "name": "Miller Flat to Gitchell Creek",
+   "area": "Lost Coast, King Range",
+   "where": "Impassable Zone 3, about 4–5 miles between Miller Flat and Gitchell Creek. Passable when the tide is under 3 feet.",
+   "below_ft": 3.0,
+   "station": "9418024",
+   "source": "BLM, Lost Coast Trail Tide Safety",
+   "url": "https://www.blm.gov/sites/default/files/docs/2022-10/Lost_Coast_CA_GuideToTideSafety.pdf",
+   "note": "The BLM says to plan on 1 mile an hour and to hike the zones in daylight only.",
+   "mph": 1.0,
+   "line": [
+    [
+     -124.17105,
+     40.12577
+    ],
+    [
+     -124.16987,
+     40.12476
+    ],
+    [
+     -124.1682,
+     40.12428
+    ],
+    [
+     -124.16649,
+     40.12393
+    ],
+    [
+     -124.16478,
+     40.12357
+    ],
+    [
+     -124.16328,
+     40.12299
+    ],
+    [
+     -124.16189,
+     40.12229
+    ],
+    [
+     -124.16018,
+     40.12193
+    ],
+    [
+     -124.15847,
+     40.12161
+    ],
+    [
+     -124.15673,
+     40.12133
+    ],
+    [
+     -124.15502,
+     40.12095
+    ],
+    [
+     -124.1534,
+     40.12039
+    ],
+    [
+     -124.15206,
+     40.11951
+    ],
+    [
+     -124.15076,
+     40.1186
+    ],
+    [
+     -124.1491,
+     40.1181
+    ],
+    [
+     -124.1474,
+     40.11772
+    ],
+    [
+     -124.14563,
+     40.11763
+    ],
+    [
+     -124.14386,
+     40.11769
+    ],
+    [
+     -124.14214,
+     40.1174
+    ],
+    [
+     -124.14048,
+     40.1169
+    ],
+    [
+     -124.13881,
+     40.11641
+    ],
+    [
+     -124.13734,
+     40.11564
+    ],
+    [
+     -124.13585,
+     40.1149
+    ],
+    [
+     -124.13442,
+     40.11408
+    ],
+    [
+     -124.13279,
+     40.11363
+    ],
+    [
+     -124.13104,
+     40.11341
+    ],
+    [
+     -124.12937,
+     40.11294
+    ],
+    [
+     -124.12794,
+     40.11212
+    ],
+    [
+     -124.12643,
+     40.1114
+    ],
+    [
+     -124.12491,
+     40.11068
+    ],
+    [
+     -124.1235,
+     40.10985
+    ],
+    [
+     -124.12209,
+     40.10902
+    ],
+    [
+     -124.12073,
+     40.10814
+    ],
+    [
+     -124.11948,
+     40.10717
+    ],
+    [
+     -124.11803,
+     40.1064
+    ],
+    [
+     -124.11633,
+     40.10601
+    ],
+    [
+     -124.11465,
+     40.10555
+    ],
+    [
+     -124.11298,
+     40.10509
+    ],
+    [
+     -124.11141,
+     40.10446
+    ],
+    [
+     -124.11006,
+     40.10358
+    ],
+    [
+     -124.10898,
+     40.10251
+    ]
+   ]
+  },
+  {
+   "id": "olympic-north-rialto-2.4",
+   "name": "2.4 miles north of Rialto Beach",
+   "area": "Olympic coast, North Coast Route",
+   "where": "A 5-foot tidal restriction 2.4 miles north of the Rialto Beach trailhead.",
+   "below_ft": 5.0,
+   "station": "9442396",
+   "source": "NPS, North Coast Route",
+   "url": "https://www.nps.gov/olym/planyourvisit/north-coast-route.htm",
+   "line": [
+    [
+     -124.66015,
+     47.94625
+    ],
+    [
+     -124.66111,
+     47.9471
+    ],
+    [
+     -124.66155,
+     47.94812
+    ],
+    [
+     -124.66164,
+     47.9492
+    ],
+    [
+     -124.66182,
+     47.95027
+    ]
+   ]
+  },
+  {
+   "id": "olympic-north-cape-johnson",
+   "name": "Cape Johnson",
+   "area": "Olympic coast, North Coast Route",
+   "where": "A 4-foot tidal restriction at Cape Johnson, 4.3 miles north of the Rialto Beach trailhead.",
+   "below_ft": 4.0,
+   "station": "9442396",
+   "source": "NPS, North Coast Route",
+   "url": "https://www.nps.gov/olym/planyourvisit/north-coast-route.htm",
+   "line": [
+    [
+     -124.67222,
+     47.96478
+    ],
+    [
+     -124.67374,
+     47.96508
+    ],
+    [
+     -124.67511,
+     47.96565
+    ],
+    [
+     -124.67594,
+     47.96655
+    ],
+    [
+     -124.67667,
+     47.96744
+    ]
+   ]
+  },
+  {
+   "id": "olympic-north-rialto-5.1",
+   "name": "5.1 miles north of Rialto Beach",
+   "area": "Olympic coast, North Coast Route",
+   "where": "A 5.5-foot tidal restriction 5.1 miles north of the Rialto Beach trailhead.",
+   "below_ft": 5.5,
+   "station": "9442396",
+   "source": "NPS, North Coast Route",
+   "url": "https://www.nps.gov/olym/planyourvisit/north-coast-route.htm",
+   "line": [
+    [
+     -124.6721,
+     47.97155
+    ],
+    [
+     -124.67287,
+     47.9724
+    ],
+    [
+     -124.67415,
+     47.97288
+    ],
+    [
+     -124.67458,
+     47.9738
+    ],
+    [
+     -124.67418,
+     47.97483
+    ]
+   ]
+  },
+  {
+   "id": "olympic-north-ozette-7.9",
+   "name": "7.9 miles south of Ozette",
+   "area": "Olympic coast, North Coast Route",
+   "where": "A 6-foot tidal restriction 7.9 miles south of the Ozette Ranger Station trailhead.",
+   "below_ft": 6.0,
+   "station": "9442396",
+   "source": "NPS, North Coast Route",
+   "url": "https://www.nps.gov/olym/planyourvisit/north-coast-route.htm",
+   "line": [
+    [
+     -124.69371,
+     48.0591
+    ],
+    [
+     -124.69389,
+     48.06017
+    ],
+    [
+     -124.69424,
+     48.06116
+    ],
+    [
+     -124.69402,
+     48.06224
+    ],
+    [
+     -124.69324,
+     48.06295
+    ]
+   ]
+  },
+  {
+   "id": "olympic-north-ozette-4.9",
+   "name": "4.9 miles south of Ozette",
+   "area": "Olympic coast, North Coast Route",
+   "where": "A 5-foot tidal restriction 4.9 miles south of the Ozette Ranger Station trailhead.",
+   "below_ft": 5.0,
+   "station": "9442396",
+   "source": "NPS, North Coast Route",
+   "url": "https://www.nps.gov/olym/planyourvisit/north-coast-route.htm",
+   "line": [
+    [
+     -124.68766,
+     48.09895
+    ],
+    [
+     -124.68828,
+     48.09995
+    ],
+    [
+     -124.68937,
+     48.1007
+    ],
+    [
+     -124.6908,
+     48.10046
+    ],
+    [
+     -124.69131,
+     48.1013
+    ]
+   ]
+  },
+  {
+   "id": "olympic-north-ozette-river",
+   "name": "South of the Ozette River",
+   "area": "Olympic coast, North Coast Route",
+   "where": "5-foot and 4-foot tidal restrictions 0.7 miles south of the Ozette River.",
+   "below_ft": 4.0,
+   "station": "9442396",
+   "source": "NPS, North Coast Route",
+   "url": "https://www.nps.gov/olym/planyourvisit/north-coast-route.htm",
+   "note": "The park lists 5 feet and 4 feet here; the lower is used.",
+   "line": [
+    [
+     -124.72033,
+     48.17657
+    ],
+    [
+     -124.71959,
+     48.17753
+    ],
+    [
+     -124.71846,
+     48.17829
+    ],
+    [
+     -124.71687,
+     48.17834
+    ],
+    [
+     -124.71557,
+     48.17895
+    ]
+   ]
+  },
+  {
+   "id": "olympic-north-point-of-arches",
+   "name": "Point of the Arches to Seafield Creek",
+   "area": "Olympic coast, North Coast Route",
+   "where": "Several tidal restrictions of 4 to 6 feet between Point of the Arches and Seafield Creek.",
+   "below_ft": 4.0,
+   "station": "9442396",
+   "source": "NPS, North Coast Route",
+   "url": "https://www.nps.gov/olym/planyourvisit/north-coast-route.htm",
+   "note": "The park gives 4 to 6 feet for this stretch; the lowest is used.",
+   "line": [
+    [
+     -124.69696,
+     48.19717
+    ],
+    [
+     -124.69625,
+     48.19845
+    ],
+    [
+     -124.69582,
+     48.19979
+    ],
+    [
+     -124.69546,
+     48.20113
+    ],
+    [
+     -124.69498,
+     48.20246
+    ],
+    [
+     -124.69446,
+     48.20379
+    ],
+    [
+     -124.69395,
+     48.20511
+    ],
+    [
+     -124.69347,
+     48.20645
+    ],
+    [
+     -124.69321,
+     48.20781
+    ],
+    [
+     -124.69286,
+     48.20915
+    ],
+    [
+     -124.69231,
+     48.21047
+    ],
+    [
+     -124.69169,
+     48.21177
+    ],
+    [
+     -124.69095,
+     48.21304
+    ],
+    [
+     -124.69053,
+     48.21437
+    ],
+    [
+     -124.69056,
+     48.21574
+    ],
+    [
+     -124.69073,
+     48.21707
+    ],
+    [
+     -124.69034,
+     48.21842
+    ],
+    [
+     -124.69046,
+     48.21977
+    ],
+    [
+     -124.69099,
+     48.22108
+    ],
+    [
+     -124.69181,
+     48.22232
+    ],
+    [
+     -124.69231,
+     48.22363
+    ],
+    [
+     -124.69328,
+     48.22472
+    ],
+    [
+     -124.69501,
+     48.22543
+    ],
+    [
+     -124.69664,
+     48.22625
+    ],
+    [
+     -124.69749,
+     48.22737
+    ],
+    [
+     -124.69759,
+     48.22863
+    ],
+    [
+     -124.69821,
+     48.22987
+    ],
+    [
+     -124.69853,
+     48.23105
+    ],
+    [
+     -124.69875,
+     48.23228
+    ],
+    [
+     -124.69875,
+     48.23343
+    ],
+    [
+     -124.69981,
+     48.23436
+    ],
+    [
+     -124.70115,
+     48.23528
+    ],
+    [
+     -124.70204,
+     48.23621
+    ],
+    [
+     -124.7016,
+     48.23749
+    ],
+    [
+     -124.70133,
+     48.23868
+    ],
+    [
+     -124.70233,
+     48.23969
+    ],
+    [
+     -124.70367,
+     48.24001
+    ],
+    [
+     -124.70476,
+     48.24065
+    ],
+    [
+     -124.70418,
+     48.24172
+    ],
+    [
+     -124.70232,
+     48.24207
+    ],
+    [
+     -124.70085,
+     48.243
+    ],
+    [
+     -124.69961,
+     48.24403
+    ],
+    [
+     -124.69935,
+     48.24538
+    ],
+    [
+     -124.70012,
+     48.24663
+    ]
+   ]
+  },
+  {
+   "id": "olympic-south-third-beach-cove",
+   "name": "Cove south of Third Beach",
+   "area": "Olympic coast, South Coast Route",
+   "where": "A small rocky cove between Third Beach and Scott Creek, about 3 miles south of the Third Beach trailhead, may be under water with a tide greater than 4.5 feet.",
+   "below_ft": 4.5,
+   "station": "9442396",
+   "source": "NPS, South Coast Route",
+   "url": "https://www.nps.gov/olym/planyourvisit/south-coast-route.htm",
+   "line": [
+    [
+     -124.56689,
+     47.86788
+    ],
+    [
+     -124.56531,
+     47.86785
+    ],
+    [
+     -124.56389,
+     47.86735
+    ],
+    [
+     -124.56266,
+     47.86665
+    ],
+    [
+     -124.56138,
+     47.86601
+    ]
+   ]
+  },
+  {
+   "id": "olympic-south-scott-creek",
+   "name": "Scott Creek to Strawberry Point",
+   "area": "Olympic coast, South Coast Route",
+   "where": "A tidal restriction south of Scott Creek, about 4.25 miles south of the Third Beach trailhead, passable with a tide of 4 feet or lower.",
+   "below_ft": 4.0,
+   "station": "9442396",
+   "source": "NPS, South Coast Route",
+   "url": "https://www.nps.gov/olym/planyourvisit/south-coast-route.htm",
+   "line": [
+    [
+     -124.55779,
+     47.85669
+    ],
+    [
+     -124.55802,
+     47.85562
+    ],
+    [
+     -124.55777,
+     47.85467
+    ],
+    [
+     -124.5582,
+     47.85366
+    ],
+    [
+     -124.55695,
+     47.85313
+    ]
+   ]
+  },
+  {
+   "id": "olympic-south-diamond-rock",
+   "name": "Diamond Rock",
+   "area": "Olympic coast, South Coast Route",
+   "where": "Diamond Rock, 1.5 miles north of the Oil City trailhead, south of Jefferson Cove, needs a tide of 2 feet or lower.",
+   "below_ft": 2.0,
+   "station": "9442396",
+   "source": "NPS, South Coast Route",
+   "url": "https://www.nps.gov/olym/planyourvisit/south-coast-route.htm",
+   "note": "The park says this can sometimes be impassable for days in a row.",
+   "line": [
+    [
+     -124.44953,
+     47.75811
+    ],
+    [
+     -124.44856,
+     47.75749
+    ],
+    [
+     -124.44795,
+     47.75672
+    ],
+    [
+     -124.44748,
+     47.7559
+    ],
+    [
+     -124.44653,
+     47.75529
+    ],
+    [
+     -124.44531,
+     47.75493
+    ]
+   ]
+  }
+ ]
+}
