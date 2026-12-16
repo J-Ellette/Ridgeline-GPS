@@ -34,7 +34,7 @@ object LongDistanceFileReader {
     const val FORMAT_VERSION = 1
 
     /** The routes' trail miles, alternates and towns (Session 17C): fields older apps ignore. */
-    private val EXTRAS = setOf("miles", "alternates", "towns")
+    private val EXTRAS = setOf("miles", "alternates", "towns", "wikipedia")
     private const val FORMAT = "ridgeline-long-distance"
 
     fun read(gzipped: InputStream, expected: TrailRegionFile): LongDistanceContents {

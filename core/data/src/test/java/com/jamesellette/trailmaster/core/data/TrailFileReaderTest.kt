@@ -87,6 +87,18 @@ class TrailFileReaderTest {
     }
 
     @Test
+    fun readsATrailsWikipediaSummaryWhenThereIsOne() {
+        // Session D06; older files have none, and a malformed one is left out rather than failing the trail.
+        val linked = sanitas.replace(""""agency_match":1.0""", """"wikipedia":{"title":"Mount Sanitas","summary":"Mount Sanitas is a mountain in Boulder."},"agency_match":1.0""")
+        val odd = future.replace(""""dogs":false""", """"dogs":false,"wikipedia":"Mount Sanitas"""")
+        val (s, f) = read(header(), linked, odd)
+        assertEquals("Mount Sanitas", s.asModel().wikipedia?.title)
+        assertEquals("Mount Sanitas is a mountain in Boulder.", s.asModel().wikipedia?.text)
+        assertNull(f.asModel().wikipedia)
+        assertNull(read(header(), sanitas, future)[0].asModel().wikipedia)
+    }
+
+    @Test
     fun rejectsTheWrongRegionACountMismatchAndANewerFormat() {
         assertThrows(TrailFileException::class.java) { read(header(region = "UT"), sanitas, future) }
         assertThrows(TrailFileException::class.java) { read(header(count = 3), sanitas, future) }

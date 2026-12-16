@@ -62,4 +62,8 @@
     <string name="coordinates_copy">Copy coordinates</string>
     <string name="coordinates_clip_label">Coordinates</string>
     <string name="coordinates_copied">Copied %1$s</string>
+
+    <!-- Wikipedia summaries (Session D06): the text is CC BY-SA 4.0 and must show its article and licence. -->
+    <string name="wiki_credit">From Wikipedia\'s article “%1$s”, shortened. Text CC BY-SA 4.0.</string>
+    <string name="wiki_read_more">Read more on Wikipedia</string>
 </resources>

@@ -46,6 +46,8 @@ data class LongDistanceRoute(
     val alternates: List<RouteAlternate> = emptyList(),
     /** Towns within reach for resupply, in order along the route. */
     val towns: List<ResupplyTown> = emptyList(),
+    /** The opening of the route's Wikipedia article (Session D06); null without one. */
+    val wikipedia: WikiSummary? = null,
 ) {
     /** Where each section starts along the route (its walking distance, gaps not counted). */
     val sectionStarts: List<Double> by lazy {

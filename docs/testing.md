@@ -481,6 +481,16 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] A route planned across an easement routes the same with the layer on or off.
 - [ ] The Offline screen lists "Public access easements" in an area download's layers.
 
+### Session D06: Wikipedia summaries
+
+- [ ] In flight mode, Longs Peak's place sheet shows a few sentences from Wikipedia, "From Wikipedia's article "Longs Peak", shortened. Text CC BY-SA 4.0." and "Read more on Wikipedia".
+- [ ] With a signal, "Read more on Wikipedia" opens the article in the browser.
+- [ ] The Colorado Trail's route page and Barr Trail's trail page show their summaries; Barr Trail's OSM description isn't shown twice.
+- [ ] A place whose OSM link points at some other place's article (a campsite linking a town) shows no summary.
+- [ ] Shops, hospitals and other services never show one.
+- [ ] Updating from the previous version keeps saved trails, recordings and routes (database 24 to 25).
+- [ ] The map's Attribution sheet has the Wikipedia entry, and its licence link works.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

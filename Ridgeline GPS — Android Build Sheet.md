@@ -95,6 +95,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | D03. Guardian (alerts where you are) | 🟡 Built (Dec 15, 2026), checked on the emulator with live data; the battery and data measurement on a phone and the Play declaration are the owner's | Guardian Lite: an hourly check of the area around you (10 or 25 mi) for NWS warnings, new or growing fires, hotspots, unhealthy air and flooding rivers, one notification each. APK: `dist\session-d03-debug.apk`. |
 | D04. Resupply towns and nearest services | ✅ Done (Dec 16, 2026); the next monthly rebuild publishes it | Groceries, outfitters, gas stations, post offices and urgent care OSM lacks, from Overture Maps Places: in Colorado 1,290 places added before the near-trail rule, including 73 urgent care. APK: `dist\session-d04-debug.apk`. |
 | D05. Public access to trailheads | ✅ Done (Dec 16, 2026); the owner publishes the first overlay | Forest Service and BLM MAPLand easements as an offline overlay: 24,875 Forest Service and 4,926 BLM easements, named by road or trail only (never landowners), with BLM's restrictions in plain words; kept out of routing. APK: `dist\session-d05-debug.apk`. |
+| D06. Wikipedia summaries | ✅ Done (Dec 16, 2026); the next monthly rebuild publishes it | The opening of a place's, trail's or long-distance route's English Wikipedia article, offline, with its credit and link (CC BY-SA 4.0). In Colorado 339 places and 5 trails; no lakes yet. APK: `dist\session-d06-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -3440,11 +3441,23 @@ Bryant's What I Saw in California (the California Trail, the Hastings Cutoff and
 
 **Goal:** a short summary on peak and trail pages, where Wikipedia has an article.
 
-- [ ] `peaks_wikidata.py` already queries Wikidata. Ask it for each item's English Wikipedia article too, then take the article's opening summary.
-- [ ] **Licence:** Wikipedia text is CC BY-SA. Each summary shows a credit line and a link to the article, and the summary text stays CC BY-SA; the rest of the app isn't affected.
-- [ ] Shown on peak, park and lake pages, saved with the trail files so it works offline.
+- [x] `peaks_wikidata.py` already queries Wikidata. Ask it for each item's English Wikipedia article too, then take the article's opening summary. (Done in a new `wikipedia.py` instead, for every kind of place, not just peaks.)
+- [x] **Licence:** Wikipedia text is CC BY-SA. Each summary shows a credit line and a link to the article, and the summary text stays CC BY-SA; the rest of the app isn't affected.
+- [x] Shown on place sheets (peaks, passes, waterfalls, towns, parks and the like), trail pages and long-distance route pages, saved with the trail files so it works offline. Lakes were skipped (owner, Dec 16): the app has no lake pages yet.
 
-**Done when:** a well-known peak (such as Longs Peak) shows its summary and credit line in flight mode.
+**Done when:** a well-known peak (such as Longs Peak) shows its summary and credit line in flight mode. ✅ Checked on the emulator (Dec 16).
+
+**How it was built (Dec 16):**
+
+- **`tools/mapbuild/wikipedia.py`:** turns OSM's `wikipedia` tag ("en:Longs Peak") or `wikidata` tag (through Wikidata's sitelinks, 50 items a request) into the English article's opening, from Wikipedia's TextExtracts API (20 articles a request), one request at a time with an identifying User-Agent (and `maxlag` to Wikipedia; Wikidata's counts its query service's lag and turns reads away). It keeps the first paragraph, cut at a sentence's end to three sentences and about 600 characters ("U.S." and "Mt." don't end a sentence). Redirects are followed; disambiguation and missing pages give nothing. Answers are cached in `work/trails/wikipedia/cache.json` for 90 days; if Wikipedia can't be reached, the cache is used and the build carries on.
+- **Only what's kept is looked up:** `pois.py` asks for the places near trails, `trails.py --wikipedia` for trails, `longdistance.py --wikipedia` for routes, so the monthly build (which starts with an empty cache) makes about 1,500 requests, roughly half an hour.
+- **Which places:** peaks, passes, waterfalls, lookouts, viewpoints, towns, parks, shelters, springs, ranger stations, campsites and winter huts; not shops or services. A place keeps a summary only if the article's title shares a real word with its name, or is its name: OSM sometimes links a campsite to a nearby town's article, and 10 trails near Denver all linked "Denver Mountain Parks".
+- **Long-distance routes** take the article their OSM relations link most, with a hand-checked title for 12 routes that link none, only a state section, or another page (PCT, CDT, Colorado Trail, Laurel Highlands, ...). Western Rim, Sky Islands and Big SEKI have no article.
+- **Trail files:** a place's summary rides in its details (`wikipedia`, `wikipedia_summary`), a trail's and a route's as `"wikipedia": {"title", "summary"}`. Format stays 2: older apps ignore them. The header credits Wikipedia (CC BY-SA 4.0).
+- **App:** a summary block (the text; "From Wikipedia's article "…", shortened. Text CC BY-SA 4.0."; "Read more on Wikipedia") on the place sheet, the trail page's About and the route page. An OSM description that only repeats the summary (Barr Trail's does) isn't shown twice. Trails got two columns (database 24 to 25, an auto-migration); places and routes needed none. The Attribution sheet has a Wikipedia entry with a link to the licence.
+- **Colorado pilot:** 339 places (270 peaks, 45 passes) and 5 trails kept a summary; about 110,000 characters, and the file is no bigger to download than D04's.
+- **Emulator (flight mode, the Colorado file and the Colorado Trail served locally):** Longs Peak's sheet, the Colorado Trail's page and Barr Trail's page show their summaries, credit and link. Tests: `test_wikipedia.py` (16), `WikiSummaryTest`, `TrailFileReaderTest`, `LongDistanceFileReaderTest`. APK: `dist\session-d06-debug.apk`.
+- **Not yet:** the full US rebuild comes with the next monthly run (the owner publishes); lakes, with lake pages.
 
 ### Session D07: Reach by bus or train
 

@@ -53,6 +53,17 @@ class LongDistanceFileReaderTest {
     }
 
     @Test
+    fun keepsTheRoutesWikipediaSummaryWithItsExtras() {
+        // Session D06: {"title", "summary"} rides with the miles, alternates and towns.
+        val withWiki = route.replace(""""sections":[""", """"wikipedia":{"title":"John Muir Trail","summary":"The John Muir Trail is a long-distance trail."},"sections":[""")
+        // (LongDistanceExtras reads it with org.json, which is a stub in these JVM tests; check the stored JSON.)
+        val extras = kotlinx.serialization.json.Json.parseToJsonElement(read(header, withWiki).routes.single().extras!!) as kotlinx.serialization.json.JsonObject
+        val wiki = extras["wikipedia"] as kotlinx.serialization.json.JsonObject
+        assertEquals("\"John Muir Trail\"", wiki["title"].toString())
+        assertEquals(null, read(header, route).routes.single().extras)
+    }
+
+    @Test
     fun rejectsBadFiles() {
         assertThrows(TrailFileException::class.java) { read(header) }
         assertThrows(TrailFileException::class.java) { read(header.replace("\"format_version\":1", "\"format_version\":2"), route) }

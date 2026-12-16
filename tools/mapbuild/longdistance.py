@@ -488,7 +488,7 @@ def build_route(spec: dict, db: sqlite3.Connection, dem: "T.Dem", names: dict) -
         t = json.loads(tags)
         if spec["pick"](tid, name, t):
             ps = [np.asarray(p, dtype=float) for p in json.loads(parts)]
-            picked.append({"trail_id": tid, "name": spec["section"](name, t), "line": ps[0], "parts": ps})
+            picked.append({"trail_id": tid, "name": spec["section"](name, t), "line": ps[0], "parts": ps, "tags": t})
     if not picked:
         T.log(f"{spec['id']}: no relations matched; skipped")
         return None
@@ -561,12 +561,34 @@ def build_route(spec: dict, db: sqlite3.Connection, dem: "T.Dem", names: dict) -
     rec["miles"] = mile_anchors(spec, lines, total)
     rec["alternates"] = alternates(spec, db, route_line, along)
     rec["towns"] = towns(route_line, along)
+    rec["_wiki"] = wiki_ref(spec, picked)
     T.log(f"{spec['id']}: {len(rec['alternates'])} alternates, {len(rec['towns'])} resupply towns")
     gaps = [s["gap_before_m"] for s in out_sections if s["gap_before_m"] > 500]
     T.log(f"{spec['id']}: {len(out_sections)} sections, {total / 1609.344:,.0f} mi, "
           f"climbs {rec['ascent_m'] * 3.28084:,.0f} ft; start {sections[0]['start_offset_m']:,.0f} m from the terminus; "
           f"{len(gaps)} gaps over 500 m" + (f" (largest {max(gaps) / 1000:.1f} km)" if gaps else ""))
     return rec
+
+
+# The route's Wikipedia article where its OSM relations link none, only a section's item, or another page
+# (Session D06). Checked against Wikipedia on Dec 16, 2026.
+WIKIPEDIA = {
+    "pct": "Pacific Crest Trail", "cdt": "Continental Divide Trail", "colorado-trail": "Colorado Trail",
+    "buckeye": "Buckeye Trail", "finger-lakes": "Finger Lakes Trail", "long-path": "Long Path",
+    "loyalsock": "Loyalsock Trail", "sheltowee": "Sheltowee Trace Trail", "susquehannock": "Susquehannock Trail",
+    "laurel-highlands": "Laurel Highlands Hiking Trail", "centennial-sd": "Centennial Trail (South Dakota)",
+    "grand-enchantment": "Grand Enchantment Trail",
+}
+
+
+def wiki_ref(spec: dict, picked: list[dict]) -> tuple[str | None, str | None] | None:
+    """The route's (wikipedia, wikidata) pair: WIKIPEDIA's title, else the one its relations link most."""
+    if spec["id"] in WIKIPEDIA:
+        return "en:" + WIKIPEDIA[spec["id"]], None
+    from collections import Counter
+    refs = Counter((p.get("tags", {}).get("wikipedia"), p.get("tags", {}).get("wikidata")) for p in picked)
+    refs.pop((None, None), None)
+    return refs.most_common(1)[0][0] if refs else None
 
 
 def walk_line(lines: list[np.ndarray], step_m: float = 1_000.0) -> tuple[np.ndarray, np.ndarray]:
@@ -771,6 +793,8 @@ def main():
     parser.add_argument("--version", default=datetime.date.today().isoformat())
     parser.add_argument("--overture", action="store_true",
                         help="fill in towns' shops from Overture Maps Places (Session D04)")
+    parser.add_argument("--wikipedia", action="store_true",
+                        help="add each route's Wikipedia summary (Session D06)")
     parser.add_argument("routes", nargs="*", help="route IDs (default: all)")
     args = parser.parse_args()
     global ARGS
@@ -794,6 +818,15 @@ def main():
         if rec is not None:
             routes.append(rec)
 
+    refs = [r.pop("_wiki", None) for r in routes]
+    if args.wikipedia:
+        import wikipedia
+        found = [(r, ref) for r, ref in zip(routes, refs) if ref]
+        for (r, _), summary in zip(found, wikipedia.Wikipedia().summaries([ref for _, ref in found])):
+            if summary:
+                r["wikipedia"] = summary  # {"title", "summary"}; the app reads it with the route's extras
+        T.log(f"Wikipedia summaries for {sum('wikipedia' in r for r in routes)} of {len(routes)} routes")
+
     out_dir = T.WORK / "out" / args.version
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / FILE_NAME
@@ -802,7 +835,8 @@ def main():
         "format": FORMAT, "format_version": FORMAT_VERSION, "version": args.version, "count": len(routes),
         "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
         "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails (public domain); elevation: USGS 3DEP via AWS Terrain Tiles"
-                       + ("; town shops: Overture Maps Foundation (CDLA Permissive 2.0; Foursquare data Apache 2.0)" if args.overture else ""),
+                       + ("; town shops: Overture Maps Foundation (CDLA Permissive 2.0; Foursquare data Apache 2.0)" if args.overture else "")
+                       + ("; summaries: Wikipedia (CC BY-SA 4.0), each with its article" if args.wikipedia else ""),
     }
     with gzip.open(part, "wt", encoding="utf-8", compresslevel=9) as f:
         f.write(json.dumps(header, separators=(",", ":")) + "\n")

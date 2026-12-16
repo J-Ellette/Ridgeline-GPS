@@ -22,6 +22,12 @@ import org.json.JSONObject
 object LongDistanceExtras {
     private fun root(json: String?): JSONObject? = json?.let { runCatching { JSONObject(it) }.getOrNull() }
 
+    /** The route's Wikipedia summary, {"title", "summary"} (Session D06). */
+    fun wikipedia(json: String?): com.jamesellette.trailmaster.core.model.WikiSummary? = runCatching {
+        val w = root(json)?.optJSONObject("wikipedia") ?: return null
+        com.jamesellette.trailmaster.core.model.WikiSummary.of(w.optString("title"), w.optString("summary"))
+    }.getOrNull()
+
     fun miles(json: String?): TrailMiles? = runCatching {
         val m = root(json)?.optJSONObject("miles") ?: return null
         val a = m.getJSONArray("anchors")

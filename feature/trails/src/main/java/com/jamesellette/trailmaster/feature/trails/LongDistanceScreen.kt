@@ -232,6 +232,8 @@ private fun RoutePage(
                     }
                 }
                 if (miles != null) GoToMile(approximate = miles.approximate, credit = miles.credit, onGo = ::goToMile)
+                // Session D06: the opening of the route's Wikipedia article, with the article and licence.
+                route.wikipedia?.let { com.jamesellette.trailmaster.core.ui.component.WikiSummaryBlock(it) }
             }
         }
         item {

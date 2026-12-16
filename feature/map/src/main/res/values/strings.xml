@@ -83,6 +83,9 @@
     <string name="attribution_overture_title">Shops and urgent care: Overture Maps</string>
     <string name="attribution_overture_body">Groceries, outfitters, gas stations, post offices and urgent care that OpenStreetMap doesn\'t have yet come from Overture Maps Foundation Places (CDLA Permissive 2.0), which gathers them from Meta, Microsoft, Foursquare and others. Foursquare data © Foursquare Labs, Inc., under the Apache License 2.0, transformed to the Overture schema. AllThePlaces data CC0 1.0.</string>
     <string name="attribution_overture_link">Overture\'s sources</string>
+    <string name="attribution_wikipedia_title">Summaries: Wikipedia</string>
+    <string name="attribution_wikipedia_body">The short summaries on peaks, towns, trails and long-distance routes are the opening of their English Wikipedia articles, shortened, by Wikipedia\'s contributors. That text is under Creative Commons Attribution-ShareAlike 4.0; each summary names its article and links to it.</string>
+    <string name="attribution_wikipedia_link">The CC BY-SA 4.0 licence</string>
     <string name="route_editor_credit">© OpenStreetMap contributors · routes by BRouter</string>
 
     <string name="map_open_3d">3D view</string>

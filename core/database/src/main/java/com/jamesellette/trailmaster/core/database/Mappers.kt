@@ -69,6 +69,7 @@ fun TrailEntity.asModel(): Trail {
         dogsAllowed = dogsAllowed,
         permitRequired = permitRequired,
         updatedAt = updatedAt,
+        wikipedia = com.jamesellette.trailmaster.core.model.WikiSummary.of(wikiTitle, wikiSummary),
     )
 }
 
@@ -94,6 +95,8 @@ fun Trail.asEntity() = TrailEntity(
     dogsAllowed = dogsAllowed,
     permitRequired = permitRequired,
     updatedAt = updatedAt,
+    wikiTitle = wikipedia?.title,
+    wikiSummary = wikipedia?.text,
 )
 
 /** Summary model without waypoints or stages, for lists. */
@@ -374,6 +377,7 @@ fun LongDistanceRouteWithSections.asModel() = LongDistanceRoute(
     miles = LongDistanceExtras.miles(route.extras),
     alternates = LongDistanceExtras.alternates(route.extras),
     towns = LongDistanceExtras.towns(route.extras),
+    wikipedia = LongDistanceExtras.wikipedia(route.extras),
     sections = sections.sortedBy { it.idx }.map { s ->
         RouteSection(
             index = s.idx,

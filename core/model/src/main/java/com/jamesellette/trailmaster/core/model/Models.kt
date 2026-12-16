@@ -35,6 +35,8 @@ data class Trail(
     /** Null when unknown. */
     val permitRequired: Boolean? = null,
     val updatedAt: Instant,
+    /** The opening of the trail's Wikipedia article, when OSM links one (Session D06). */
+    val wikipedia: WikiSummary? = null,
 )
 
 /** A user-planned route. Local IDs are 0 until saved. */
@@ -99,6 +101,9 @@ data class Poi(
 
     /** The datasets Overture credits for this place, such as "Foursquare, Meta"; empty if none was named. */
     val overtureSources: String get() = details["overture_sources"].orEmpty()
+
+    /** The opening of its Wikipedia article, for peaks, passes, towns and the like that link one (Session D06). */
+    val wikipedia: WikiSummary? get() = WikiSummary.of(details)
 
     private companion object {
         const val GNIS = "USGS GNIS"

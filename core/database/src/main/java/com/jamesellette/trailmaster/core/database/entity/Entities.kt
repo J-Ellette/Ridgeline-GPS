@@ -55,6 +55,9 @@ data class TrailEntity(
     @ColumnInfo(name = "dogs_allowed") val dogsAllowed: Boolean?,
     @ColumnInfo(name = "permit_required") val permitRequired: Boolean?,
     @ColumnInfo(name = "updated_at") val updatedAt: Instant,
+    /** The trail's Wikipedia article and its opening, shortened (Session D06; CC BY-SA 4.0). */
+    @ColumnInfo(name = "wiki_title") val wikiTitle: String? = null,
+    @ColumnInfo(name = "wiki_summary") val wikiSummary: String? = null,
 )
 
 /** A trail file installed from our host (one per US state). */

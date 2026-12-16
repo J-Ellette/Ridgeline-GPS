@@ -22,6 +22,12 @@ import numpy as np
 import trails as T
 
 # The tags a POI keeps for the app's detail sheet.
+# Places whose Wikipedia article is worth a summary on their sheet (Session D06); not shops or services.
+WIKI_CATEGORIES = {
+    "PEAK", "MOUNTAIN_PASS", "WATERFALL", "FIRE_LOOKOUT", "VIEWPOINT", "RESUPPLY_TOWN", "PARK", "SHELTER",
+    "SPRING", "RANGER_STATION", "BACKCOUNTRY_CAMPSITE", "WARMING_HUT", "YURT", "SNO_PARK",
+}
+
 DETAIL_TAGS = (
     "description", "opening_hours", "seasonal", "fee", "drinking_water", "intermittent", "backcountry",
     "reservation", "capacity", "bear_box", "food_storage", "shelter_type", "operator", "access",
@@ -270,8 +276,10 @@ def extract(pbf: Path) -> Path:
 class Pois:
     """The POI store, queried a state at a time."""
 
-    def __init__(self, store: Path, gnis=None, overture=None):
+    def __init__(self, store: Path, gnis=None, overture=None, wiki=None):
         self.db = sqlite3.connect(store)
+        # Wikipedia summaries (wikipedia.Wikipedia, Session D06), or None for none.
+        self.wiki = wiki
         # USGS GNIS place names (gnis.Gnis), or None for OSM alone.
         self.gnis = gnis
         # Overture Maps Places (overture.Overture), or None for OSM alone.
@@ -354,8 +362,22 @@ class Pois:
             if alt_names.get(pid):
                 rec["alt_names"] = alt_names[pid]
             out.append(rec)
+        self.with_wikipedia(out, [k[5] for k in kept])
         out.sort(key=lambda r: r["poi"])
         return out
+
+    def with_wikipedia(self, records: list[dict], tags: list[dict]):
+        """Adds the English article's title ("wikipedia": "en:...") and its opening summary ("wikipedia_summary")
+        to the places worth reading about that link one (Session D06)."""
+        if self.wiki is None:
+            return
+        import wikipedia as W
+        picked = [(r, W.ref(t)) for r, t in zip(records, tags) if r["category"] in WIKI_CATEGORIES]
+        picked = [(r, ref) for r, ref in picked if ref]
+        for (r, _), s in zip(picked, self.wiki.summaries([ref for _, ref in picked])):
+            if s and W.matches(r["name"], s["title"]):
+                r["details"]["wikipedia"] = "en:" + s["title"]
+                r["details"]["wikipedia_summary"] = s["summary"]
 
 
     def with_gnis(self, rows: list[tuple], inside, code: str | None) -> tuple[list[tuple], dict[str, list[str]]]:

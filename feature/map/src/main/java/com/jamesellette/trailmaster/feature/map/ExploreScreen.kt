@@ -956,6 +956,10 @@ private fun AttributionSheet(onDismiss: () -> Unit) {
             AttributionEntry(stringResource(R.string.attribution_overture_title), stringResource(R.string.attribution_overture_body)) {
                 TextButton(onClick = { uriHandler.openUri("https://docs.overturemaps.org/attribution/") }) { Text(stringResource(R.string.attribution_overture_link)) }
             }
+            // Session D06: summaries on peaks, towns, trails and long-distance routes.
+            AttributionEntry(stringResource(R.string.attribution_wikipedia_title), stringResource(R.string.attribution_wikipedia_body)) {
+                TextButton(onClick = { uriHandler.openUri("https://creativecommons.org/licenses/by-sa/4.0/") }) { Text(stringResource(R.string.attribution_wikipedia_link)) }
+            }
             AttributionEntry(stringResource(R.string.attribution_brouter_title), stringResource(R.string.attribution_brouter_body)) {
                 TextButton(onClick = { uriHandler.openUri("https://github.com/abrensch/brouter") }) { Text(stringResource(R.string.attribution_brouter_link)) }
             }

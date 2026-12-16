@@ -152,8 +152,12 @@ internal fun PoiSheet(
                 if (poi.altNames.isNotEmpty()) {
                     Text(stringResource(R.string.poi_also_called, poi.altNames.joinToString(", ")), style = MaterialTheme.typography.bodyMedium)
                 }
-                if (poi.description.isNotBlank()) Text(poi.description, style = MaterialTheme.typography.bodyMedium)
+                if (poi.description.isNotBlank() && poi.wikipedia?.repeats(poi.description) != true) {
+                    Text(poi.description, style = MaterialTheme.typography.bodyMedium)
+                }
                 PoiNote.of(poi).forEach { note -> Text("• " + noteText(note), style = MaterialTheme.typography.bodyMedium) }
+                // Session D06: the opening of its Wikipedia article, with the article and licence.
+                poi.wikipedia?.let { com.jamesellette.trailmaster.core.ui.component.WikiSummaryBlock(it) }
                 // Session 23F: what hikers saw at a spring or tap.
                 if (com.jamesellette.trailmaster.core.model.WaterReports.isSource(poi)) WaterSection(poi)
                 // Session M3: how dark the sky is at a campsite or shelter, and the moon tonight.

@@ -1003,7 +1003,7 @@ class LandManagers:
 # 4. Build a state's file
 
 def build_state(code: str, name: str, polygon, store: Path, version: str, dem: Dem, out_dir: Path,
-                observations: Path | None = None, names=None, snapshot: str | None = None, pois=None) -> dict:
+                observations: Path | None = None, names=None, snapshot: str | None = None, pois=None, wiki=None) -> dict:
     import shapely
     from shapely.prepared import prep
 
@@ -1095,6 +1095,7 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     part = path.with_suffix(".part")
     stats = Counter()
     records = []
+    wiki_refs = []
     for tid, tname, tags, parts, length in trails:
         main = parts[0]
         # Start: a trailhead near one end of the main line, else its lower end. Lines run from the start.
@@ -1172,10 +1173,19 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
             if near:
                 rec["sources"].append("inaturalist-gbif")
                 stats["wildlife"] += 1
+        if wiki is not None and (tags.get("wikipedia") or tags.get("wikidata")):
+            wiki_refs.append((rec, (tags.get("wikipedia"), tags.get("wikidata"))))
         records.append(rec)
         stats[rec["verification"]] += 1
         stats[rec["difficulty"]] += 1
 
+    # Session D06: a trail that links a Wikipedia article gets its opening summary ({"title", "summary"}).
+    if wiki_refs:
+        import wikipedia
+        for (rec, _), summary in zip(wiki_refs, wiki.summaries([r for _, r in wiki_refs])):
+            if summary and wikipedia.matches(rec["name"], summary["title"]):
+                rec["wikipedia"] = summary
+                stats["wikipedia"] += 1
     records.sort(key=lambda r: r["id"])
     poi_records = []
     if pois is not None:
@@ -1194,6 +1204,9 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     if pois is not None and pois.overture is not None:
         header["attribution"] += ("; shops and urgent care: Overture Maps Foundation (CDLA Permissive 2.0; "
                                   "Foursquare data Apache 2.0; AllThePlaces CC0 1.0)")
+    if wiki is not None:
+        # The summaries' text stays CC BY-SA; the app credits each one with its article and the licence.
+        header["attribution"] += "; summaries: Wikipedia (CC BY-SA 4.0), each with its article"
     if wild is not None:
         import wildlife
         # header "species": [[scientific name, English name or null, group], ...]; each trail's
@@ -1261,6 +1274,8 @@ def main():
                         help="add USGS GNIS springs, waterfalls, passes and summits OSM lacks (Session D02)")
     parser.add_argument("--overture", action="store_true",
                         help="add Overture Maps groceries, outfitters, gas stations and urgent care OSM lacks (Session D04)")
+    parser.add_argument("--wikipedia", action="store_true",
+                        help="add Wikipedia's opening summary to places and trails that link an article (Session D06)")
     parser.add_argument("--snapshot", help="GBIF snapshot date for wildlife (default: the latest)")
     parser.add_argument("--usgs-only", action="store_true",
                         help="only trim the states' USGS trail layers (to fill the build cache), nothing else")
@@ -1278,6 +1293,10 @@ def main():
         return
 
     store = extract(Path(args.pbf))
+    wiki_source = None
+    if args.wikipedia:
+        import wikipedia
+        wiki_source = wikipedia.Wikipedia()
     poi_source = None
     if not args.no_pois:
         import pois
@@ -1292,7 +1311,7 @@ def main():
                 overture_source = overture.Overture()
             except Exception as e:  # noqa: BLE001 - Overture's bucket being down mustn't stop the rebuild
                 log(f"Overture places unavailable ({type(e).__name__}: {e}); building without them")
-        poi_source = pois.Pois(pois.extract(Path(args.pbf)), gnis_source, overture_source)
+        poi_source = pois.Pois(pois.extract(Path(args.pbf)), gnis_source, overture_source, wiki_source)
     states = state_names()
     dem = Dem()
     observations = names = snapshot = None
@@ -1305,7 +1324,7 @@ def main():
     for c in codes:
         try:
             entries.append(build_state(c, states[c][0], states[c][1], store, args.version, dem, out_dir,
-                                       observations, names, snapshot, poi_source))
+                                       observations, names, snapshot, poi_source, wiki_source))
         except Exception as e:  # noqa: BLE001 - one state's source being down shouldn't stop the rest
             log(f"{c}: FAILED ({type(e).__name__}: {e}); run again with just {c} later")
             failed.append(c)

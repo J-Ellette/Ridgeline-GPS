@@ -483,9 +483,11 @@ private fun About(trail: Trail, facilities: List<com.jamesellette.trailmaster.co
     val uriHandler = LocalUriHandler.current
     val unknown = stringResource(R.string.trail_unknown)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        if (trail.description.isNotBlank()) {
+        if (trail.description.isNotBlank() && trail.wikipedia?.repeats(trail.description) != true) {
             Text(trail.description, style = MaterialTheme.typography.bodyLarge)
         }
+        // Session D06: the opening of the trail's Wikipedia article, with the article and licence.
+        trail.wikipedia?.let { com.jamesellette.trailmaster.core.ui.component.WikiSummaryBlock(it) }
         Fact(stringResource(R.string.trail_fact_land), stringResource(trail.landManager.labelRes))
         Fact(
             stringResource(R.string.trail_fact_verified),

@@ -262,6 +262,9 @@ object TrailFileReader {
             dogsAllowed = o.optBoolean("dogs"),
             permitRequired = o.optBoolean("permit"),
             updatedAt = o.optString("updated")?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: installedAt,
+            // Session D06: {"title", "summary"} from Wikipedia; absent from older files.
+            wikiTitle = (o["wikipedia"] as? JsonObject)?.optString("title")?.takeIf { it.isNotBlank() },
+            wikiSummary = (o["wikipedia"] as? JsonObject)?.optString("summary")?.takeIf { it.isNotBlank() },
         )
     }
 
