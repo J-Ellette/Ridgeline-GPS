@@ -26,6 +26,8 @@ DETAIL_TAGS = (
     "toilets:disposal", "fireplace", "website", "wikipedia", "ele",
     # Help in an emergency (Session 23B): how to call, and whether a hospital takes emergencies.
     "phone", "contact:phone", "emergency:phone", "emergency",
+    # USGS GNIS (Session D02): a place from GNIS ("data_source"), or an OSM point named from it ("name_source").
+    "data_source", "name_source", "gnis_id",
 )
 
 # How far from a trail each kind is kept, in metres (None: anywhere in the state).
@@ -56,6 +58,9 @@ NEAR_TRAIL_M = {
     "HOSPITAL": None,
     "URGENT_CARE": None,
     "RESCUE_BASE": None,
+    # Landmarks (Session D02), from OSM and USGS GNIS: a waterfall or pass near a trail.
+    "WATERFALL": 1000,
+    "MOUNTAIN_PASS": 500,
 }
 
 # Long-distance resupply (Sessions 17C and 17D): towns, lodging, post offices and groceries belong to the
@@ -138,6 +143,10 @@ def category(t: dict) -> str | None:
         return "VIEWPOINT"
     if natural in ("peak", "volcano") and t.get("name"):
         return "PEAK"
+    if t.get("waterway") == "waterfall" or natural == "waterfall":
+        return "WATERFALL"
+    if (natural == "saddle" or t.get("mountain_pass") == "yes") and t.get("name"):
+        return "MOUNTAIN_PASS"
     if place in ("town", "village") and t.get("name"):
         return "RESUPPLY_TOWN"
     if tourism in ("hotel", "motel", "hostel", "guest_house", "chalet"):
@@ -164,8 +173,8 @@ def category(t: dict) -> str | None:
 
 
 # Raised when the candidates change, so an older store is read again (v2: winter places, Session 21C;
-# v4: hospitals, urgent care and rescue bases, Session 23B).
-STORE_VERSION = 4
+# v4: hospitals, urgent care and rescue bases, Session 23B; v5: waterfalls and passes, Session D02).
+STORE_VERSION = 5
 
 
 def store_path(pbf: Path) -> Path:
@@ -188,7 +197,9 @@ def extract(pbf: Path) -> Path:
     wanted = r"""(
         tags['amenity'] IN ('drinking_water', 'water_point', 'shelter', 'ranger_station', 'parking', 'toilets')
         OR tags['man_made'] IN ('water_tap', 'water_well', 'tower')
-        OR tags['natural'] IN ('spring', 'peak', 'volcano')
+        OR tags['natural'] IN ('spring', 'peak', 'volcano', 'saddle', 'waterfall')
+        OR tags['waterway'] = 'waterfall'
+        OR tags['mountain_pass'] = 'yes'
         OR tags['tourism'] IN ('camp_site', 'wilderness_hut', 'alpine_hut', 'viewpoint', 'hotel', 'motel', 'hostel', 'guest_house', 'chalet')
         OR tags['highway'] IN ('trailhead', 'ford')
         OR tags['place'] IN ('town', 'village')
@@ -243,14 +254,16 @@ def extract(pbf: Path) -> Path:
 class Pois:
     """The POI store, queried a state at a time."""
 
-    def __init__(self, store: Path):
+    def __init__(self, store: Path, gnis=None):
         self.db = sqlite3.connect(store)
+        # USGS GNIS place names (gnis.Gnis), or None for OSM alone.
+        self.gnis = gnis
         # Wikidata elevation and prominence by Q-id, from peaks_wikidata.py; absent means OSM alone.
         path = T.WORK / "wikidata-peaks.json"
         self.wikidata = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
     def for_state(self, polygon, proj, dem: "T.Dem", trail_parts: list[list[np.ndarray]], long_distance: list[bool],
-                  trail_ends: np.ndarray) -> list[dict]:
+                  trail_ends: np.ndarray, code: str | None = None) -> list[dict]:
         """The state's POIs that matter on foot, as trail-file records."""
         import shapely
         from shapely.prepared import prep
@@ -263,6 +276,7 @@ class Pois:
         pts = shapely.points(np.array([[r[3], r[4]] for r in rows]))
         keep_in_state = [inside.contains(p) for p in pts]
         rows = [r for r, k in zip(rows, keep_in_state) if k]
+        rows, alt_names = self.with_gnis(rows, inside, code)
         if not rows:
             return []
 
@@ -309,7 +323,7 @@ class Pois:
             details = {k: t[k] for k in DETAIL_TAGS if k in t and k != "ele"}
             if wd[i] and wd[i].get("prominence") is not None:
                 details["prominence_m"] = str(round(wd[i]["prominence"]))
-            out.append({
+            rec = {
                 "poi": pid,
                 "category": cat,
                 "name": name,
@@ -317,9 +331,50 @@ class Pois:
                 "lon": round(lon, 6),
                 "ele_m": None if ele is None or np.isnan(ele) else round(float(ele), 1),
                 "details": details,
-            })
+            }
+            if alt_names.get(pid):
+                rec["alt_names"] = alt_names[pid]
+            out.append(rec)
         out.sort(key=lambda r: r["poi"])
         return out
+
+
+    def with_gnis(self, rows: list[tuple], inside, code: str | None) -> tuple[list[tuple], dict[str, list[str]]]:
+        """[rows] with the state's GNIS places (gnis.py): those OSM lacks added, unnamed OSM springs and waterfalls
+        named, and GNIS's other names for each, by POI id. Unchanged without GNIS."""
+        if self.gnis is None or code is None:
+            return rows, {}
+        import gnis as G
+        import shapely
+        features = [g for g in self.gnis.for_state(code) if inside.contains(shapely.Point(g["lon"], g["lat"]))]
+        result = G.compare(features, rows)
+        alt: dict[str, list[str]] = {}
+        renamed: dict[str, dict] = {}
+        for g, r in result["matched"]:
+            others = [n for n in (g["name"], *g["alt_names"]) if not G.same_name(n, r[2])]
+            if others:
+                alt[r[0]] = others
+        for g, r in result["named"]:
+            renamed[r[0]] = g
+            if g["alt_names"]:
+                alt[r[0]] = g["alt_names"]
+        out = []
+        for r in rows:
+            g = renamed.get(r[0])
+            if g:
+                tags = json.loads(r[5])
+                tags.update({"name_source": "USGS GNIS", "gnis_id": g["id"][1:]})
+                r = (r[0], r[1], g["name"], r[3], r[4], json.dumps(tags, ensure_ascii=False))
+            out.append(r)
+        for g in result["added"]:
+            out.append((g["id"], g["category"], g["name"], g["lon"], g["lat"],
+                        json.dumps({"data_source": "USGS GNIS", "gnis_id": g["id"][1:]})))
+            if g["alt_names"]:
+                alt[g["id"]] = g["alt_names"]
+        G.write_review(G.WORK / f"review-{code}.csv", result["review"])
+        T.log(f"  GNIS: {len(features)} places; {len(result['matched'])} in OSM, {len(result['named'])} naming OSM points, "
+              f"{len(result['review'])} for review, {len(result['added'])} added before the near-trail rule")
+        return out, alt
 
 
 # A winter place mapped twice (a point and its building) within this distance, under one name, is kept once.

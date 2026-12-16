@@ -436,6 +436,21 @@ class DaoTest {
         assertEquals(listOf("p1"), water.map { it.id })
     }
 
+    @Test
+    fun poi_search_findsOtherNames() = runTest {
+        // Session D02: a GNIS place is found by its official name and by the names it used to go by.
+        db.poiDao().upsert(
+            listOf(
+                Poi("g169674", "Bishop Peak", PoiCategory.PEAK, GeoPoint(38.0, -105.0), updatedAt = now, altNames = listOf("Bishop Mountain", "Old Baldy")).asEntity(),
+                Poi("n1", "Cold Spring", PoiCategory.SPRING, GeoPoint(38.0, -105.0), updatedAt = now).asEntity(),
+            ),
+        )
+        assertEquals(listOf("g169674"), db.poiDao().search("%Bishop Mountain%", 38.0, -105.0, 0.79, 10).first().map { it.id })
+        assertEquals(listOf("g169674"), db.poiDao().search("%baldy%", 38.0, -105.0, 0.79, 10).first().map { it.id })
+        val found = db.poiDao().search("%bishop%", 38.0, -105.0, 0.79, 10).first().single().asModel()
+        assertEquals(listOf("Bishop Mountain", "Old Baldy"), found.altNames)
+    }
+
     // --- Recordings ---
 
     @Test

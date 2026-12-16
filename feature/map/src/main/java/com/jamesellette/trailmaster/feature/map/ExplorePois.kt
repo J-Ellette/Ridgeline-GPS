@@ -90,6 +90,8 @@ val PoiCategory.label: Int
         PoiCategory.HOSPITAL -> R.string.poi_hospital
         PoiCategory.URGENT_CARE -> R.string.poi_urgent_care
         PoiCategory.RESCUE_BASE -> R.string.poi_rescue_base
+        PoiCategory.WATERFALL -> R.string.poi_waterfall
+        PoiCategory.MOUNTAIN_PASS -> R.string.poi_mountain_pass
     }
 
 /** One chip per POI group, with its symbol, to show or hide that kind of POI on the map. */
@@ -145,6 +147,9 @@ internal fun PoiSheet(
                     poi.point,
                     style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
                 )
+                if (poi.altNames.isNotEmpty()) {
+                    Text(stringResource(R.string.poi_also_called, poi.altNames.joinToString(", ")), style = MaterialTheme.typography.bodyMedium)
+                }
                 if (poi.description.isNotBlank()) Text(poi.description, style = MaterialTheme.typography.bodyMedium)
                 PoiNote.of(poi).forEach { note -> Text("• " + noteText(note), style = MaterialTheme.typography.bodyMedium) }
                 // Session 23F: what hikers saw at a spring or tap.
@@ -155,7 +160,13 @@ internal fun PoiSheet(
                 androidx.compose.material3.OutlinedButton(onClick = onGenerateHike) { Text(stringResource(R.string.poi_generate_hike)) }
                 Spacer(Modifier.size(Spacing.xs))
                 Text(
-                    stringResource(R.string.poi_credit),
+                    stringResource(
+                        when {
+                            poi.fromGnis -> R.string.poi_credit_gnis
+                            poi.nameFromGnis -> R.string.poi_credit_gnis_name
+                            else -> R.string.poi_credit
+                        },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

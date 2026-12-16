@@ -141,6 +141,17 @@ object PoiIcons {
             }
             PoiCategory.URGENT_CARE -> letters(c, "UC", 8.5f)
             PoiCategory.RESCUE_BASE -> letters(c, "SAR", 6.5f)
+            PoiCategory.WATERFALL -> {
+                // A ledge with water falling from it into a pool.
+                c.drawPath(Path().apply { moveTo(5.5f, 7f); lineTo(11f, 7f); lineTo(11f, 9f) }, line)
+                listOf(11.5f, 13.5f, 15.5f).forEach { x -> c.drawLine(x, 8.5f, x, 15f, line) }
+                c.drawPath(wave(6.5f, 17.5f, 11f), line)
+            }
+            PoiCategory.MOUNTAIN_PASS -> {
+                // Two summits with the low point between them marked.
+                c.drawPath(Path().apply { moveTo(4.5f, 17f); lineTo(8.5f, 8f); lineTo(12f, 13f); lineTo(15.5f, 8f); lineTo(19.5f, 17f) }, line)
+                c.drawCircle(12f, 13f, 1.8f, white)
+            }
         }
     }
 

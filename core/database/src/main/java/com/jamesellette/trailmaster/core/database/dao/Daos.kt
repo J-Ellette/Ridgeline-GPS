@@ -201,12 +201,12 @@ interface PoiDao {
     fun observeCount(): Flow<Int>
 
     /**
-     * Named POIs whose name contains [pattern] (a LIKE pattern), nearest to (lat, lon) first, using a
+     * Named POIs whose name or one of its other names contains [pattern] (a LIKE pattern), nearest to (lat, lon) first, using a
      * flat-earth distance scaled by [cosLat] (enough to order results).
      */
     @Query(
         """
-        SELECT * FROM pois WHERE name LIKE :pattern AND name != ''
+        SELECT * FROM pois WHERE (name LIKE :pattern OR alt_names LIKE :pattern) AND name != ''
         ORDER BY ((lat - :lat) * (lat - :lat) + ((lon - :lon) * :cosLat) * ((lon - :lon) * :cosLat))
         LIMIT :limit
         """,

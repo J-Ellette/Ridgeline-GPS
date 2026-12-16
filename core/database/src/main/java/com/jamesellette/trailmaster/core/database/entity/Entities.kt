@@ -190,6 +190,8 @@ data class PoiEntity(
     @ColumnInfo(name = "region_code", defaultValue = "") val regionCode: String = "",
     /** OSM tags kept for the detail sheet, encoded by [com.jamesellette.trailmaster.core.database.encodeDetails]. */
     @ColumnInfo(defaultValue = "") val details: String = "",
+    /** Other names (Session D02), encoded by [com.jamesellette.trailmaster.core.database.encodeNames]; searched with the name. */
+    @ColumnInfo(name = "alt_names", defaultValue = "") val altNames: String = "",
 )
 
 /** The latest reading from the USGS gauge nearest a stream crossing, kept for when there's no signal. */

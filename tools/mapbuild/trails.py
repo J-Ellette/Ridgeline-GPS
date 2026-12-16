@@ -1181,7 +1181,7 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     if pois is not None:
         ld = {r["id"]: r["long_distance"] for r in records}
         ends = np.array([p for t in trails for p in (t[3][0][0], t[3][0][-1])]) if trails else np.empty((0, 2))
-        poi_records = pois.for_state(polygon, proj, dem, [t[3] for t in trails], [ld[t[0]] for t in trails], ends)
+        poi_records = pois.for_state(polygon, proj, dem, [t[3] for t in trails], [ld[t[0]] for t in trails], ends, code)
         stats.update(f"poi:{p['category']}" for p in poi_records)
     header = {
         "format": "ridgeline-trails", "format_version": FORMAT_VERSION, "region": code, "name": name,
@@ -1189,6 +1189,8 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
         "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
         "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails and PAD-US (public domain); elevation: USGS 3DEP via AWS Terrain Tiles",
     }
+    if pois is not None and pois.gnis is not None:
+        header["attribution"] += "; place names: USGS GNIS (public domain)"
     if wild is not None:
         import wildlife
         # header "species": [[scientific name, English name or null, group], ...]; each trail's
@@ -1252,6 +1254,8 @@ def main():
     parser.add_argument("--version", default=datetime.date.today().isoformat())
     parser.add_argument("--no-wildlife", action="store_true", help="leave out the species seen near each trail")
     parser.add_argument("--no-pois", action="store_true", help="leave out the hiker POIs (water, campsites, ...)")
+    parser.add_argument("--gnis", action="store_true",
+                        help="add USGS GNIS springs, waterfalls, passes and summits OSM lacks (Session D02)")
     parser.add_argument("--snapshot", help="GBIF snapshot date for wildlife (default: the latest)")
     parser.add_argument("--usgs-only", action="store_true",
                         help="only trim the states' USGS trail layers (to fill the build cache), nothing else")
@@ -1272,7 +1276,11 @@ def main():
     poi_source = None
     if not args.no_pois:
         import pois
-        poi_source = pois.Pois(pois.extract(Path(args.pbf)))
+        gnis_source = None
+        if args.gnis:
+            import gnis
+            gnis_source = gnis.Gnis(codes)
+        poi_source = pois.Pois(pois.extract(Path(args.pbf)), gnis_source)
     states = state_names()
     dem = Dem()
     observations = names = snapshot = None

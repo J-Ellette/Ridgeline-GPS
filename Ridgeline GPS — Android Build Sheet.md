@@ -3505,20 +3505,16 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 - [ ] Present the Trail of Tears and the other removals as memorials (see the content rules). **On hold (owner, Dec 15):** delayed to a future point while the owner considers the sensitive nature of including them; nothing is built for them until then.
 
 **Done when:** every route in section 14 is on the map, deferred with a reason, or handled as a memorial.
-
-*(Part 1, Dec 15. **Routes already mapped:** 37 journeys from earlier sessions are now listed under "Historic Routes" too, covering 15 of the 58 routes: the Oregon Trail (Parkman, both Meeker journeys), the Santa Fe Trail (Gregg), Lewis and Clark (all seven), Muir's Thousand-Mile Walk and his Sierra journeys, Lummis, Bartram, Powell, Washburn, Long, and the Rainier, Whitney, Katahdin, Denali and Grand Canyon routes.*
-
+*(Part 1, Dec 15. **Routes already mapped:** 37 journeys from earlier sessions are now listed under "Historic Routes" too, covering 15 of the 58 routes: the Oregon Trail (Parkman, both Meeker journeys), the Santa Fe Trail (Gregg), Lewis and Clark (all seven), Muir's Thousand-Mile Walk and his Sierra journeys, Lummis, Bartram, Powell, Washburn, Long, and the Rainier, Whitney, Katahdin, Denali and Grand Canyon routes.*
 *- **New, 1 Pro journey:** Twain by Overland Stage, 1861 (Roughing It, ch. II–XXI), for the Pony Express Trail: St. Joseph to Carson City in twenty days, 16 stops in three sections (the pony rider and the forty-mile desert not placed), along the National Park Service's Pony Express National Historic Trail line (its public ArcGIS service, US government data), drawn as "reconstructed". Its notes say Twain writes about Native people with contempt in these chapters. Walk today: Mormon Flat to Big Mountain Pass.*
-
-*Sources found for part 2: Bryant's What I Saw in California (the California Trail, the Hastings Cutoff and the Truckee route, 1846), Gregg's 1839 Fort Smith to Santa Fé journey (the Santa Fe–Fort Smith routes; deferred in H08, its text already checked), Filson's Boone narrative (1784; the Wilderness Road and Cumberland Gap), Stuck's Ten Thousand Miles with a Dog Sled (the Iditarod), Pike's expeditions in Coues's 1895 edition (Pike's routes and El Camino Real de Tierra Adentro) and Frémont's 1845 report. The NPS also publishes lines for the Old Spanish Trail, both Caminos Reales, the Anza Trail, the Trail of Tears, the Butterfield route, the Iditarod (BLM) and the Chisholm and Great Western cattle trails.)*
+#### Sources found for part 2
+Bryant's What I Saw in California (the California Trail, the Hastings Cutoff and the Truckee route, 1846), Gregg's 1839 Fort Smith to Santa Fé journey (the Santa Fe–Fort Smith routes; deferred in H08, its text already checked), Filson's Boone narrative (1784; the Wilderness Road and Cumberland Gap), Stuck's Ten Thousand Miles with a Dog Sled (the Iditarod), Pike's expeditions in Coues's 1895 edition (Pike's routes and El Camino Real de Tierra Adentro) and Frémont's 1845 report. The NPS also publishes lines for the Old Spanish Trail, both Caminos Reales, the Anza Trail, the Trail of Tears, the Butterfield route, the Iditarod (BLM) and the Chisholm and Great Western cattle trails.
 
 *(Part 2, Dec 15. **New, 6 Pro journeys (81 in all, 72 Pro):** Bryant to California, 1846 (What I Saw in California, 1848, the Internet Archive's scan checked as OCR; the California Trail, the Hastings Cutoff and the Truckee route, along the Park Service's California Trail line); Stuck to the Iditarod, 1911 (Ten Thousand Miles with a Dog Sled, ch. X; the BLM's Iditarod Trail line from Nikolai to Iditarod City); Boone into Kentucke, 1769–1775 (Filson, 1784; the Wilderness Road and Cumberland Gap, all approximate); Gregg up the Canadian, 1839 (Commerce of the Prairies, part 2, ch. XVII–XIX; the Santa Fe–Fort Smith route); Pike to the Rio Grande, 1806–1807 (Coues's edition, 1895; down El Camino Real de Tierra Adentro on the Park Service's line); and Frémont over the Sierra in winter, 1844 (the 1845 report). Each has a walk today. **Mapped now: 26 of the 58 routes.**)*
 
 *- **Memorials, on hold (owner):** the Trail of Tears and the Nez Perce Trail.*
 *- **Deferred, with a source to check:** the Mormon Pioneer Trail (William Clayton's journal, published 1921); the Anza Trail (Bolton's translation of Anza's and Font's diaries, 1930); the Bozeman Trail (Margaret Carrington's Absaraka, 1868, not on Gutenberg; needs a scan checked as OCR); the cattle trails, Chisholm, Western, Shawnee and Goodnight–Loving (The Trail Drivers of Texas, 1920–23; Andy Adams's Log of a Cowboy is a novel and stays out); the Gila Trail and the Mormon Battalion Trail (Emory's Notes of a Military Reconnoissance and Cooke's journal, both 1848–49 government reports, for H15); the Applegate Trail (Lindsay Applegate's account, Oregon Historical Quarterly, 1921); the Butterfield route (Ormsby's dispatches in the New York Herald, 1858, only in newspaper scans); the Old Spanish Trail (Heap's Central Route to the Pacific, 1854, covers part); the Valdez Trail and the Hayden Survey routes (government reports, for H15); Mount Hood (the Mazama journal, for H15); the Carson Trail (Frémont crossed at Carson Pass, but the emigrant road of 1848 needs its own source); the Chilkoot and White Pass trails (Klondike accounts such as Adney's The Klondike Stampede, 1900; only the US side, Dyea and Skagway to the passes, would be mapped).*
 *- **Deferred, no first-hand public-domain account found yet:** El Camino Real de los Tejas, the Natchez Trace, the Great Wagon Road, the Great Indian Warpath (a network of paths, not one journey), the Bridger, Cherokee and Smoky Hill trails, the Lassen and Nobles trails, the Mojave Road, and the Hole-in-the-Rock Trail (its accounts were first published after 1930).*
-
-
 ### Session H15: Periodicals and government reports
 
 **Goal:** the journeys inside `Historic_trails.md` section 15's journals, such as the Sierra Club Bulletin, Appalachia, Mazama, The Mountaineer, Colorado Mountain Club publications and Forest and Stream, and the government reports. They're listed under "Periodicals and Government Publications" and under the category of their region.
@@ -3528,12 +3524,13 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 
 **Done when:** at least one journey each from the Sierra Club Bulletin, Appalachia and Mazama is on the map.
 
-*(Built Dec 15. **3 new Pro journeys (84 in all, 75 Pro), listed under "Periodicals and Government Publications" and their regions, each from the Internet Archive's scan, checked as OCR:**
-*- **Sierra Club Bulletin:** The Browns in the High Sierra, 1896 (Bolton Coit Brown, "Wanderings in the High Sierra between Mt. King and Mt. Williamson", vol. II nos. 1–2, 1897): Lucy and Bolton Brown's summer with two mules, Williamson from the west, the first ascents of Crag Ericsson and Mount Stanford and Bolton's first ascent of Mount Clarence King. Walk today: Onion Valley to Kearsarge Pass.*
-*- **Mazama:** Mt. Hood to Mt. Jefferson on Foot, 1915 (Alfred F. Parker, vol. V no. 1, 1916): six Mazamas along the Cascade crest, the later Skyline Trail and PCT, from Government Camp to Pamelia Lake in five days. Fills part of the Mount Hood gap left in H14. Walk today: to Pamelia Lake.*
-*- **Appalachia:** The First Winter Night at Madison Spring Hut, 1889 (Rosewell B. Lawrence, vol. V): the dedicatory winter visit to the club's first hut, with Mount Adams and Madison. Walk today: the Air Line to Madison Spring Hut.*
+**Built Dec 15:** 3 new Pro journeys (84 in all, 75 Pro), listed under "Periodicals and Government Publications" and their regions, each from the Internet Archive's scan, checked as OCR:
 
-*Deferred, with sources found: more from these three (Helen Gompertz's "Up and Down Bubb's Creek", SCB 1897; Chapin's "First Ascent of a Glacier in Colorado" and Fay's "Through San Luis Park to Sierra Blanca", Appalachia vol. V; the Mazama outings of 1916–18 to the Three Sisters, Mount Jefferson and the Wallowas); the government reports carried over from H14 (Emory's Notes of a Military Reconnoissance and Cooke's journal for the Gila and Mormon Battalion trails, the Valdez Trail and Hayden Survey reports). Not yet searched: The Mountaineer, the Colorado Mountain Club's Trail and Timberline, Outing, Forest and Stream, Overland Monthly, National Geographic, the Park Service and Forest Service publications, and the state historical journals. Each can be added later, one journey at a time, with the same checks. Owner: publish the journeys, and look over the new ones on a Pro account.)*
+- **Sierra Club Bulletin:** The Browns in the High Sierra, 1896 (Bolton Coit Brown, "Wanderings in the High Sierra between Mt. King and Mt. Williamson", vol. II nos. 1–2, 1897): Lucy and Bolton Brown's summer with two mules, Williamson from the west, the first ascents of Crag Ericsson and Mount Stanford and Bolton's first ascent of Mount Clarence King. Walk today: Onion Valley to Kearsarge Pass.
+- **Mazama:** Mt. Hood to Mt. Jefferson on Foot, 1915 (Alfred F. Parker, vol. V no. 1, 1916): six Mazamas along the Cascade crest, the later Skyline Trail and PCT, from Government Camp to Pamelia Lake in five days. Fills part of the Mount Hood gap left in H14. Walk today: to Pamelia Lake.
+- **Appalachia:** The First Winter Night at Madison Spring Hut, 1889 (Rosewell B. Lawrence, vol. V): the dedicatory winter visit to the club's first hut, with Mount Adams and Madison. Walk today: the Air Line to Madison Spring Hut.
+
+**Deferred, with sources found:** more from these three (Helen Gompertz's "Up and Down Bubb's Creek", SCB 1897; Chapin's "First Ascent of a Glacier in Colorado" and Fay's "Through San Luis Park to Sierra Blanca", Appalachia vol. V; the Mazama outings of 1916–18 to the Three Sisters, Mount Jefferson and the Wallowas); the government reports carried over from H14 (Emory's Notes of a Military Reconnoissance and Cooke's journal for the Gila and Mormon Battalion trails, the Valdez Trail and Hayden Survey reports). Not yet searched: The Mountaineer, the Colorado Mountain Club's Trail and Timberline, Outing, Forest and Stream, Overland Monthly, National Geographic, the Park Service and Forest Service publications, and the state historical journals. Each can be added later, one journey at a time, with the same checks. Owner: publish the journeys, and look over the new ones on a Pro account.
 
 ## Version 2: new data and Guardian (Sessions D01–D07)
 
@@ -3563,14 +3560,24 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 
 **Goal:** springs, waterfalls, passes and summits that OpenStreetMap lacks show up in offline search and on the map, with their source.
 
-- [ ] **Data:** the USGS Geographic Names Information System (GNIS) domestic names (public domain): official and alternate names.
-- [ ] **Pilot on one state first** (Colorado). Measure how many useful places it adds after removing those already in OpenStreetMap (same kind, a matching name, within a short distance), and only then run it for every state.
-- [ ] **Into the trail files' places** (`pois.py`), as their own source, and into the offline place search (Session 11), with alternate names searchable too.
-- [ ] A spring from GNIS shows "Source: USGS GNIS", and the water reports (23F) still tell hikers whether anyone has found water there recently.
-- [ ] **For Horizons (24B):** summit names that are missing from OpenStreetMap, alongside the Wikidata heights in `peaks_wikidata.py`. Where GNIS and OSM disagree on a name or position, list the match for review rather than guessing.
-- [ ] Add it to the monthly rebuild once the pilot is approved.
+- [x] **Data:** the USGS Geographic Names Information System (GNIS) domestic names (public domain): official and alternate names.
+- [x] **Pilot on one state first** (Colorado). Measure how many useful places it adds after removing those already in OpenStreetMap (same kind, a matching name, within a short distance), and only then run it for every state.
+- [x] **Into the trail files' places** (`pois.py`), as their own source, and into the offline place search (Session 11), with alternate names searchable too.
+- [x] A spring from GNIS shows "Source: USGS GNIS", and the water reports (23F) still tell hikers whether anyone has found water there recently.
+- [x] **For Horizons (24B):** summit names that are missing from OpenStreetMap, alongside the Wikidata heights in `peaks_wikidata.py`. Where GNIS and OSM disagree on a name or position, list the match for review rather than guessing.
+- [x] Add it to the monthly rebuild once the pilot is approved.
 
 **Done when:** the Colorado pilot's numbers are written here, and a GNIS-only spring and a GNIS-only summit are found by search in flight mode.
+
+**Built Dec 15 (Colorado pilot):**
+
+- **The source:** `tools/mapbuild/gnis.py` reads each state's GNIS gazetteer (GeoPackage, with the variant names table) for four kinds: Spring, Summit, Falls and Gap (GNIS's class for passes and saddles). It skips places marked "(historical)" (a spring that's gone mustn't be offered as water), drops "(not official)" from names, and leaves out variant names the Board on Geographic Names replaced as slurs.
+- **The match against OSM:** same kind (a spring may be mapped as drinking water), a matching name (case, accents, plurals, "Mt."/"Mount" and the kind's own word set aside) within 500 m (springs, falls) or 1 km (summits, passes): already in OSM, nothing added. An unnamed OSM spring within 100 m or waterfall within 150 m takes the GNIS name. Another name close by (50–200 m by kind), or the same name up to 5 km off, goes to `work/gnis/review-<state>.csv` for a person to decide; nothing is guessed. Everything else is added, then the usual near-trail rule applies (springs and waterfalls 1 km, passes 500 m, summits anywhere).
+- **Colorado's numbers:** GNIS has 4,686 of these places in the state (3,214 summits, 1,064 springs, 339 gaps, 80 falls, less a few historical). 3,205 are already in OSM by name (2,915 summits, 165 passes, 78 springs, 47 falls); 8 name an unnamed OSM spring or waterfall; 153 are for review (140 summits: 106 the same name 1–5 km apart, 34 another name close by); 1,320 are new. After the near-trail rule, **371 go into Colorado's trail file: 147 springs, 148 summits, 59 passes and 17 waterfalls**. Colorado's springs go from 127 to 274, passes from 126 to 185 (OSM's waterfalls and named passes are new in the file too: 250 and 126). 357 places carry alternate names.
+- **In the app:** waterfalls and passes are new place kinds (under the Views chip; an older app skips them), each GNIS place's sheet says "Source: USGS GNIS (public domain), not on OpenStreetMap", alternate names show as "Also called …" and search finds them (database 24 adds the column). GNIS springs get the water notes and water reports like any other; GNIS summits join Horizons, which reads every peak on the phone.
+- **Checked in flight mode on the emulator** with the pilot file: Curie Spring and Woodland Mountain (both GNIS only) are found by search; "Browns Hills" finds Basaltic Hills.
+- **Every state (approved Dec 15):** all 51 gazetteers (50 states and DC) matched against the US extract with no failures. GNIS has 114,083 of these places; 78,490 are already in OSM by name (64,156 summits, 10,319 springs, 2,722 passes, 1,293 falls), 930 name an unnamed OSM spring or waterfall, 3,043 are for review (2,427 summits, 411 springs, 128 falls, 77 passes; `work/gnis/review-<state>.csv`), and **31,620 are new before the near-trail rule: 23,218 springs, 5,497 passes, 1,888 summits and 1,017 waterfalls** (2,612 with alternate names). The most added: New Mexico (1,917 springs), Utah (1,539), California (1,379); Alaska adds the most summits (414). How many reach each trail file is known only after the full trail build.
+- **In the monthly rebuild:** `monthly.sh` now runs `trails.py --all --gnis`, so the next rebuild publishes the GNIS places. A state whose gazetteer can't be fetched goes without GNIS places that month rather than stopping the build. Ship the app update first: an app from before D02 skips waterfalls and passes but would credit GNIS springs and summits to OpenStreetMap.
 
 ### Session D03: Guardian (alerts where you are)
 
@@ -3578,14 +3585,18 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 
 **Stand-alone app (owner, Dec 15):** Guardian will also be a separate app, **Ridgeline GPS: Guardian**, with more features than the version built into Outdoors, for people who want alerts where they are without a whole hiking app. Its icon is `Icon/Ridgeline Guardian Emergency Badge.png`, and it's listed as coming soon on the website next to Offroad and MTB. Build the alert engine here so the stand-alone app can reuse it; its own sessions aren't planned yet.
 
+**Guardian Lite and Guardian Pro (owner, Dec 15):** what this session builds is **Guardian Lite**: free in Outdoors, Offroad and MTB, and in the free Guardian app. **Guardian Pro** is sold only with the Guardian app (it isn't part of Outdoors, Offroad or MTB Pro). The split (owner, Dec 15) is in `docs/pro-free-features.md` under Guardian: every official warning for where you are now is Lite, because it's safety; Pro adds saved places, a larger area, NGFS and faster checks, fire context, more alert kinds, quiet hours, history and widgets.
+
+- When the Guardian app is on the phone, Guardian Lite in Outdoors, Offroad and MTB should be turned off, so the two don't send the same alert twice. (How the apps find each other is for the Guardian app's sessions.)
+- Next to Lite's on/off setting, an **"Upgrade to Guardian Pro"** link, shown only once the Guardian app exists. Until then it stays hidden.
+
 **Already in the app:** NIFC fire perimeters (21B), NASA FIRMS hotspots and AirNow air quality (21D), NWS weather alerts (21A), USGS stream gauges (21B), and hazard notices for Wishlist trails and the route you're following (23F). Guardian adds notifications based on where you are, from those official feeds.
 
 - [ ] **Settings → Guardian:**
   - on or off (off by default)
-  - the area: how far around you to watch, 25 miles by default
+  - the area: how far around you to watch, 10 or 25 miles, 25 by default (larger areas are Guardian Pro)
   - which reports to be told about: NWS warnings (Red Flag Warnings, Flash Flood Warnings, Fire Weather Watches), new or growing fire perimeters, new fire hotspots, unhealthy air quality, and river gauges above flood stage
 - [ ] **A background check about once an hour** where you are. Decide the interval here, since it trades battery and data for speed, and measure both on a phone. Notify only for what's new since the last check, not again for the same report.
-- [ ] **NGFS hotspots** (NOAA's Next Generation Fire System, from the GOES weather satellites): they find a new fire within minutes, where FIRMS takes hours. They also raise more false alarms, so they're shown and announced as "possible fire".
 - [ ] **Every notification and the Guardian screen say plainly** that Guardian isn't an official evacuation warning, and to follow local authorities and emergency alerts.
 - [ ] Location permission in the background is asked for only when Guardian is turned on, with the reason (add it to `docs/permissions.md` and the Play data safety form).
 
@@ -3593,6 +3604,7 @@ Most of this category is manuals, not journeys, so it adds more passages than ro
 
 - firefighting aircraft (little use to a hiker, and ADS-B Exchange restricts commercial use)
 - evacuation zones (no national feed: each county has its own)
+- NGFS hotspots (NOAA's Next Generation Fire System, from the GOES satellites: a new fire within minutes, where FIRMS takes hours, but more false alarms, so announced as "possible fire"): Guardian Pro, in the Guardian app's sessions (owner, Dec 15)
 
 **Done when:** with Guardian on, a test NWS warning and a test fire within the chosen distance each send one notification, nothing comes from outside it, and the battery cost of a day is measured on a phone.
 

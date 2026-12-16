@@ -622,6 +622,11 @@
     <string name="poi_hospital">Hospital</string>
     <string name="poi_urgent_care">Urgent care</string>
     <string name="poi_rescue_base">Search and rescue</string>
+    <string name="poi_waterfall">Waterfall</string>
+    <string name="poi_mountain_pass">Pass</string>
+    <string name="poi_also_called">Also called %1$s</string>
+    <string name="poi_credit_gnis">Source: USGS GNIS (public domain), not on OpenStreetMap. Check local rules, closures and food storage requirements before you go.</string>
+    <string name="poi_credit_gnis_name">From OpenStreetMap contributors (ODbL); name from USGS GNIS. Check local rules, closures and food storage requirements before you go.</string>
     <string name="map_first_aid">First aid</string>
     <string name="map_historic">Historical Hikes and Treks</string>
     <string name="here_coordinates">Coordinates of this spot</string>

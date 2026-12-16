@@ -85,7 +85,19 @@ data class Poi(
     val updatedAt: Instant,
     /** A few OSM tags kept for the detail sheet (seasonal, opening_hours, fee, bear_box, ...). */
     val details: Map<String, String> = emptyMap(),
-)
+    /** Other names it goes by (USGS GNIS variants, Session D02), found by search too. */
+    val altNames: List<String> = emptyList(),
+) {
+    /** From USGS GNIS rather than OpenStreetMap (Session D02). */
+    val fromGnis: Boolean get() = details["data_source"] == GNIS
+
+    /** An OpenStreetMap place whose name came from USGS GNIS. */
+    val nameFromGnis: Boolean get() = details["name_source"] == GNIS
+
+    private companion object {
+        const val GNIS = "USGS GNIS"
+    }
+}
 
 data class Recording(
     val id: Long = 0,

@@ -168,6 +168,7 @@ fun PoiEntity.asModel() = Poi(
     seasonalNotes = seasonalNotes,
     updatedAt = updatedAt,
     details = decodeDetails(details),
+    altNames = decodeNames(altNames),
 )
 
 fun Poi.asEntity(regionCode: String = "") = PoiEntity(
@@ -182,7 +183,13 @@ fun Poi.asEntity(regionCode: String = "") = PoiEntity(
     updatedAt = updatedAt,
     regionCode = regionCode,
     details = encodeDetails(details),
+    altNames = encodeNames(altNames),
 )
+
+/** A place's other names, one string for the column (and for search's LIKE). */
+fun encodeNames(names: List<String>): String = names.joinToString(RECORD.toString()) { it.replace(RECORD, ' ') }
+
+fun decodeNames(text: String): List<String> = if (text.isEmpty()) emptyList() else text.split(RECORD)
 
 // POI details as key/value pairs joined by ASCII unit and record separators, which OSM text never uses.
 private const val UNIT = '\u001F'

@@ -7,7 +7,7 @@ Every feature of the app, built and planned, with what's Free and what's Pro. Pr
 - **Offline is never behind a paywall** (product principle). Every map you can see, you can download and use in flight mode, on Free.
 - **Trip plans and overdue alerts are Free** (Dec 5). Safety stays free.
 - **The live track is Pro** (Dec 5), checked on the server.
-- **One membership covers every Ridgeline GPS app** (Outdoors, Offroad, MTB), tied to the account.
+- **One membership covers every Ridgeline GPS app** (Outdoors, Offroad, MTB), tied to the account. **Guardian Pro is the exception** (owner, Dec 15): it's sold only with the Guardian app, not as part of any other app's Pro.
 - Licensing treats the whole app as commercial, Free tier included, so Free costs us nothing extra in licences.
 
 ## How the proposals were made
@@ -64,6 +64,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Collections, with download and zip export | 23D | ✅ | Free | Organising your own things |
 | Compare routes side by side | 23H | ✅ | **Free: 2; Pro: 3 or 4** | Owner, Dec 12. Free shows the first 2 of a bigger choice, with a Pro note |
 | "Good today" on a trail page: the trail's own verdict and its reasons | 23H | ✅ | Free | Owner, Dec 12: someone opening a trail sees the main reasons to check conditions in one place |
+| GNIS place names: springs, waterfalls, passes and summits OSM lacks, and alternate names in search | D02 | ✅ | Free | Part of the free trail files and offline search |
 | Tides: the tide card on trail and route pages, tide-limited sections in Good Today and the warnings | D01 | ✅ | Free | Safety: whether a stretch of coast can be passed that day |
 | "Good today" list: saved and nearby trails ranked for today | 23H | ✅ | **Free: the 3 best today; Pro: the whole list and Refresh** | Owner, Dec 12. Finding which trail looks best today is a planning benefit worth charging for; the top 3 show what it does |
 
@@ -106,6 +107,27 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | First aid: 911, nearest help, offline guides | 23B | ✅ | Free | Safety (guides need a medical review) |
 | Trip plans with overdue alerts by email | 22 | ✅ | Free | Safety |
 | Live track for your contact | 22 | ✅ | **Pro** | Our server and data every minute |
+
+## Guardian (owner, Dec 15, 2026)
+
+**Guardian Lite** is free in Outdoors, Offroad and MTB, and in the free Ridgeline GPS: Guardian app (Session D03 builds it). **Guardian Pro** is sold only with the Guardian app. When the Guardian app is on the phone, Lite in the other apps is turned off, so the same alert never comes twice; next to Lite's on/off setting, an "Upgrade to Guardian Pro" link shows once the Guardian app exists.
+
+The rule, as for tides: **an official warning for danger where you are now is safety, so it's free**. Pro adds reach (other places, a bigger area), speed and context, never the warning itself.
+
+| Feature | Session | Status | Decision | Why |
+| --- | --- | --- | --- | --- |
+| Alerts for where you are now, one area around you (10 or 25 miles) | D03 | ⏳ | Free (Lite) | Safety |
+| Every official warning type: NWS Red Flag and Flash Flood Warnings, Fire Weather Watches, new or growing fire perimeters, FIRMS hotspots, unhealthy air, river gauges above flood stage | D03 | ⏳ | Free (Lite) | Safety. Fire Weather Watches (the early warning before Red Flag days) and growing perimeters (a fire moving toward you) stay free on purpose |
+| A check about once an hour; one notification per report, saying it isn't an official evacuation warning | D03 | ⏳ | Free (Lite) | Safety |
+| The Guardian screen: what's active near you now | D03 | ⏳ | Free (Lite) | Safety |
+| Saved places (home, cabin, a parent's house), watched whether you're there or not | Guardian app | ⏳ | Guardian Pro | The main reason to buy the stand-alone app |
+| A larger or custom area, up to about 100 miles, set per alert type (fire 50 mi, flood 10 mi) | Guardian app | ⏳ | Guardian Pro | Reach beyond where you are |
+| NGFS "possible fire" (GOES satellites, within minutes) and checks every 15 minutes | Guardian app | ⏳ | Guardian Pro | Faster, but more battery and more false alarms: for people who opt in |
+| Fire context: how far, which direction, getting closer or not, wind toward or away from you | Guardian app | ⏳ | Guardian Pro | Turns an alert into a decision |
+| More alert kinds: heat, winter storm and high wind warnings, earthquakes (USGS), smoke forecast, avalanche center danger | Guardian app | ⏳ | Guardian Pro | Beyond fire, flood and air |
+| Quiet hours that still let the most serious warnings through; a sound per alert type | Guardian app | ⏳ | Guardian Pro | Comfort |
+| Alert history, and sharing an alert with family | Guardian app | ⏳ | Guardian Pro | Follow-up |
+| Home screen widget and watch complication | Guardian app | ⏳ | Guardian Pro | Convenience |
 
 ## Account, backup and the web
 

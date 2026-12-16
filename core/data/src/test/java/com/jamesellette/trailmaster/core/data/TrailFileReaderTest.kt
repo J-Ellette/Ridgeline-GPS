@@ -9,6 +9,7 @@ package com.jamesellette.trailmaster.core.data
 import com.jamesellette.trailmaster.core.data.trails.DefaultTrailRegionRepository
 import com.jamesellette.trailmaster.core.data.trails.TrailFileException
 import com.jamesellette.trailmaster.core.data.trails.TrailFileReader
+import com.jamesellette.trailmaster.core.database.asModel
 import com.jamesellette.trailmaster.core.database.entity.TrailRegionEntity
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.Difficulty
@@ -184,5 +185,16 @@ class TrailFileReaderTest {
         assertEquals(2100.5, poi.elevationMeters!!, 1e-9)
         assertEquals(mapOf("seasonal" to "summer", "fee" to "no"), com.jamesellette.trailmaster.core.database.decodeDetails(poi.details))
         assertThrows(TrailFileException::class.java) { contents(header2, sanitas, spring) }
+    }
+
+    @Test
+    fun readsGnisPlacesAndOtherNames() {
+        // Session D02: a USGS GNIS waterfall OSM lacks, with its source and the names it also goes by.
+        val falls = """{"poi":"g178133","category":"WATERFALL","name":"Ouzel Falls","lat":40.198,"lon":-105.583,"ele_m":2865.0,"details":{"data_source":"USGS GNIS","gnis_id":"178133"},"alt_names":["Ouzel Fall"," ",7]}"""
+        val header2 = header(count = 1, formatVersion = 2).replace("\"count\":1", "\"count\":1,\"poi_count\":1")
+        val poi = contents(header2, sanitas, falls).pois.single().asModel()
+        assertEquals(com.jamesellette.trailmaster.core.model.PoiCategory.WATERFALL, poi.category)
+        assertTrue(poi.fromGnis)
+        assertEquals(listOf("Ouzel Fall"), poi.altNames)
     }
 }

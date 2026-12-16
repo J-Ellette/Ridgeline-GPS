@@ -129,7 +129,7 @@ object HikeTimeline {
     val PLACES = setOf(
         PoiCategory.PEAK, PoiCategory.SPRING, PoiCategory.DRINKING_WATER, PoiCategory.VIEWPOINT, PoiCategory.SHELTER,
         PoiCategory.BACKCOUNTRY_CAMPSITE, PoiCategory.FIRE_LOOKOUT, PoiCategory.TRAILHEAD_PARKING, PoiCategory.STREAM_CROSSING,
-        PoiCategory.WARMING_HUT, PoiCategory.YURT, PoiCategory.RANGER_STATION,
+        PoiCategory.WARMING_HUT, PoiCategory.YURT, PoiCategory.RANGER_STATION, PoiCategory.WATERFALL, PoiCategory.MOUNTAIN_PASS,
     )
 
     /** Passing within this of a place counts (more for a peak, whose point is the very top). */

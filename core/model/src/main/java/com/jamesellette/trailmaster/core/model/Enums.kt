@@ -57,6 +57,10 @@ enum class PoiCategory {
     HOSPITAL,
     URGENT_CARE,
     RESCUE_BASE,
+
+    // Landmarks (Session D02), from OpenStreetMap and USGS GNIS.
+    WATERFALL,
+    MOUNTAIN_PASS,
 }
 
 enum class RoutingMode { SNAP_TO_TRAILS, SNAP_TO_ROADS, STRAIGHT_LINE }

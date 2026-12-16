@@ -16,7 +16,7 @@ enum class PoiGroup(val categories: Set<PoiCategory>) {
     SHELTERS(setOf(PoiCategory.SHELTER)),
     CROSSINGS(setOf(PoiCategory.STREAM_CROSSING)),
     TRAILHEADS(setOf(PoiCategory.TRAILHEAD_PARKING)),
-    VIEWS(setOf(PoiCategory.VIEWPOINT, PoiCategory.PEAK, PoiCategory.FIRE_LOOKOUT)),
+    VIEWS(setOf(PoiCategory.VIEWPOINT, PoiCategory.PEAK, PoiCategory.FIRE_LOOKOUT, PoiCategory.WATERFALL, PoiCategory.MOUNTAIN_PASS)),
     SERVICES(setOf(PoiCategory.RANGER_STATION, PoiCategory.TOILET)),
     TOWNS(setOf(PoiCategory.RESUPPLY_TOWN, PoiCategory.LODGING, PoiCategory.POST_OFFICE, PoiCategory.GROCERY)),
 

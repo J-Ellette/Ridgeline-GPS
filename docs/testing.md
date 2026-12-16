@@ -700,6 +700,20 @@ Needs the tide file on our map host (the owner runs `python tools/mapbuild/tides
 - [ ] The tide build left out the stations NOAA can't be matched at (work/tides/check.json lists every station; Anchorage is one).
 - [ ] Actions → Yearly tides → Run workflow (or its January run) ends green with "Published tides/v1/tides-<date>.json.gz", and its tides-check artifact lists each station. If NOAA blocked it part-way it fails with "Not published: … NOAA may have blocked the run" and the live file is unchanged.
 
+### D02: More place names from GNIS
+
+Needs a Colorado trail file built with `--gnis` (`python tools/mapbuild/trails.py CO --gnis`), published, or on a debug build served from this computer (`RIDGELINE_MAP_BASE_URL=http://localhost:8765` and `adb reverse tcp:8765 tcp:8765`).
+
+- [ ] `python tools/mapbuild/gnis.py CO` prints the pilot's table (in OSM, named, for review, added) and writes `work/gnis/review-CO.csv`.
+- [ ] In flight mode, search finds **Curie Spring** (a spring OSM lacks, west of Boulder): its sheet says "Source: USGS GNIS (public domain), not on OpenStreetMap", has the water notes, and Water reports still offers "Report water here".
+- [ ] In flight mode, search finds **Woodland Mountain** (a summit OSM lacks), and Horizons labels it like any other peak.
+- [ ] Searching **Browns Hills** finds Basaltic Hills, whose sheet says "Also called Browns Hills, Basalte Hill". No alternate name is a former slur (BGN's replaced names, e.g. Petite Tetons' old name, never shows).
+- [ ] **Missouri Falls** shows the waterfall symbol and **Chapin Pass** the pass symbol; both turn on with the Views chip.
+- [ ] An OSM place keeps "From OpenStreetMap contributors"; an unnamed OSM spring or waterfall that took a GNIS name says "name from USGS GNIS".
+- [ ] An older trail file (no alt_names, no waterfalls or passes) still installs and searches as before.
+- [ ] Upgrading from the last release keeps saved places, recordings and trails (database 23 to 24 adds a column).
+- [ ] After the next monthly rebuild (`trails.py --all --gnis`), another state's GNIS-only spring is found offline the same way, and the build log has a "GNIS:" line for each state (a state whose gazetteer couldn't be fetched says so and still builds).
+
 ## Tab switching
 
 - [ ] Tapping between Plan, Record, Offline and Profile switches at once, with no fade.

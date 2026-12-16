@@ -58,7 +58,7 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
  * database holds user recordings that exist nowhere else.
  */
 @Database(
-    version = 23,
+    version = 24,
     exportSchema = true,
     autoMigrations = [
         // Session 8: offline region corridor, elevation, Wi-Fi-only and progress columns.
@@ -101,6 +101,8 @@ import com.jamesellette.trailmaster.core.database.entity.WaypointEntity
         AutoMigration(from = 21, to = 22),
         // Session W3: photo backup (a photo's ID on the account, whether it's there, and deletions to send).
         AutoMigration(from = 22, to = 23),
+        // Session D02: places' other names (USGS GNIS variants), for search.
+        AutoMigration(from = 23, to = 24),
     ],
     entities = [
         TrailEntity::class,

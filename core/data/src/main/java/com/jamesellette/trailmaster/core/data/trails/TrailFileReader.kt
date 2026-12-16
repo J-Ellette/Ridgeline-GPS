@@ -7,6 +7,7 @@
 package com.jamesellette.trailmaster.core.data.trails
 
 import com.jamesellette.trailmaster.core.database.encodeDetails
+import com.jamesellette.trailmaster.core.database.encodeNames
 import com.jamesellette.trailmaster.core.database.entity.PoiEntity
 import com.jamesellette.trailmaster.core.database.entity.SpeciesEntity
 import com.jamesellette.trailmaster.core.database.entity.TrailAliasEntity
@@ -200,7 +201,7 @@ object TrailFileReader {
         }
     }
 
-    /** A POI line: {"poi": id, "category", "name", "lat", "lon", "ele_m", "details": {tag: value}}. */
+    /** A POI line: {"poi": id, "category", "name", "lat", "lon", "ele_m", "details": {tag: value}, "alt_names": [name]}. */
     private fun poi(o: JsonObject, region: String, installedAt: Instant): PoiEntity? {
         val id = o.string("poi").ifBlank { throw TrailFileException("no ID") }
         val lat = o.primitive("lat").doubleOrNull?.takeIf { it in -90.0..90.0 } ?: throw TrailFileException("$id: bad lat")
@@ -222,6 +223,8 @@ object TrailFileReader {
             updatedAt = installedAt,
             regionCode = region,
             details = encodeDetails(details),
+            // Other names (USGS GNIS variants, Session D02); absent from older files.
+            altNames = encodeNames((o["alt_names"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content?.trim()?.takeIf { n -> n.isNotEmpty() } }),
         )
     }
 

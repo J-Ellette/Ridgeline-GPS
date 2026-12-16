@@ -376,4 +376,18 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun version23To24_keepsPoisAndAddsOtherNames() {
+        helper.createDatabase(23).use { db ->
+            db.execSQL("INSERT INTO pois (id, name, category, lat, lon, elevation_m, description, seasonal_notes, updated_at, region_code, details) VALUES ('n1', 'Bear Spring', 'SPRING', 40, -105, NULL, '', NULL, 0, 'CO', '')")
+        }
+        helper.runMigrationsAndValidate(24).use { db ->
+            db.prepare("SELECT name, alt_names FROM pois").use { c ->
+                assertEquals(true, c.step())
+                assertEquals("Bear Spring", c.getText(0))
+                assertEquals("", c.getText(1))
+            }
+        }
+    }
 }
