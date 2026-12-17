@@ -271,6 +271,15 @@ internal object MapStyle {
      */
     private fun areaLayers(layer: MapLayer, visibility: String): List<String> {
         val src = jsonString(geoJsonSource(layer))
+        if (layer.id == MapLayers.EARTHQUAKES.id) {
+            val radius = """["interpolate", ["linear"], ["get", "mag"], 2.5, 4, 4, 7, 6, 13, 8, 20]"""
+            return listOf(
+                """{ "id": "${layer.id}-fill", "type": "circle", "source": $src, "layout": { "visibility": "$visibility" }, """ +
+                    """"paint": { "circle-radius": $radius, "circle-color": "#793BC1", "circle-opacity": ${layer.opacity} } }""",
+                """{ "id": "${layer.id}-line", "type": "circle", "source": $src, "layout": { "visibility": "$visibility" }, """ +
+                    """"paint": { "circle-radius": $radius, "circle-opacity": 0, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5 } }""",
+            )
+        }
         if (layer.id == MapLayers.HOTSPOTS.id) {
             // A dot per detection: bright red in the last 6 hours, orange before; growing with zoom.
             val radius = """["interpolate", ["linear"], ["zoom"], 4, 2.5, 8, 4, 12, 6, 16, 9]"""

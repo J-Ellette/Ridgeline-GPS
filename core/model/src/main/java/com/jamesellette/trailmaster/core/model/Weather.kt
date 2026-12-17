@@ -144,6 +144,7 @@ enum class Feed(
 
     /** Session 21D: satellite fire hotspots arrive within hours of each pass; a fire can start any time. */
     HOTSPOTS(Duration.ofHours(3), Duration.ofHours(24)),
+    EARTHQUAKES(Duration.ofMinutes(30), Duration.ofHours(6)),
 
     /** Session 21D: air quality is reported hourly, and smoke can arrive within hours. */
     AIR_QUALITY(Duration.ofHours(2), Duration.ofHours(6)),

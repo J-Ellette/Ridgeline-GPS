@@ -95,6 +95,7 @@ fun TideCard(line: List<GeoPoint>, modifier: Modifier = Modifier, date: LocalDat
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            if (onLine.isNotEmpty()) CoastalWarnings(onLine.map { it.section.line })
             Text(stringResource(R.string.tides_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { offset -= 1 }, enabled = offset > -1, modifier = Modifier.testTag(TIDE_PREV_DAY_TAG)) { Text("‹") }
@@ -219,3 +220,31 @@ private fun durationText(d: Duration): String {
 
 private fun zoneName(zone: ZoneId, date: LocalDate): String =
     DateTimeFormatter.ofPattern("zzzz").withZone(zone).format(date.atTime(12, 0).atZone(zone))
+
+/** Only current warnings belong above the offline predictions, even when browsing another date. */
+@Composable
+private fun CoastalWarnings(lines: List<List<GeoPoint>>) {
+    val context = LocalContext.current
+    val browser = androidx.compose.ui.platform.LocalUriHandler.current
+    val result by produceState<com.jamesellette.trailmaster.core.data.guardian.GuardianSources.WarningResult?>(null, lines) {
+        value = null
+        val feeds = dagger.hilt.android.EntryPointAccessors.fromApplication(
+            context.applicationContext, com.jamesellette.trailmaster.core.data.offline.TileNetworkEntryPoint::class.java,
+        ).guardianFeeds()
+        while (true) {
+            value = feeds.coastalAlerts(lines)
+            kotlinx.coroutines.delay(300_000)
+        }
+    }
+    val now = rememberNow()
+    result?.alerts?.filter { it.expires?.isAfter(now) == true && it.ends?.isAfter(now) != false }?.forEach { alert ->
+        Text(alert.event, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
+        Text(listOfNotNull(alert.issuer ?: "NWS", alert.headline, alert.areaDescription,
+            alert.expires?.let { stringResource(R.string.tides_expires, DateTimeFormatter.ofPattern("MMM d HH:mm z")
+                .withZone(ZoneId.systemDefault()).format(it)) }).joinToString("\n"))
+    }
+    if (result?.incomplete == true) Text(stringResource(R.string.tides_alerts_unavailable))
+    TextButton(onClick = { browser.openUri("https://www.tsunami.gov/") }) {
+        Text(stringResource(R.string.tides_check_tsunami))
+    }
+}

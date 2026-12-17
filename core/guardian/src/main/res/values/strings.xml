@@ -42,4 +42,8 @@
     </plurals>
     <string name="guardian_discovered">Reported discovery %1$s</string>
     <string name="guardian_expires">Expires %1$s</string>
+    <string name="guardian_quake_title">USGS earthquake M%1$.1f · %2$s</string>
+    <string name="guardian_quake_near">Nearby</string>
+    <string name="guardian_quake_depth">Depth %1$.1f %2$s</string>
+    <string name="guardian_quake_tsunami">Check tsunami.gov for official tsunami alerts.</string>
 </resources>

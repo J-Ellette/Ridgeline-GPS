@@ -54,10 +54,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** One thing active near you, as the Guardian screen lists it. */
-@Serializable
-data class GuardianItem(val kind: GuardianKind, val key: String, val title: String, val detail: String? = null)
-
 /**
  * The last check: when, for where (and how old that position was), what was active, which feeds couldn't be
  * reached, and today's checks and data, for measuring what Guardian costs on a phone.
@@ -65,11 +61,13 @@ data class GuardianItem(val kind: GuardianKind, val key: String, val title: Stri
 @Serializable
 data class GuardianStatus(
     val checkedAt: Long? = null,
+    val lastComplete: Long? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
     val placeAt: Long? = null,
     val noPlace: Boolean = false,
     val items: List<GuardianItem> = emptyList(),
+    val history: List<GuardianItem> = emptyList(),
     val missed: List<GuardianKind> = emptyList(),
     val day: String? = null,
     val checksToday: Int = 0,
@@ -134,15 +132,22 @@ class GuardianWatch internal constructor(
     }
 
     /** Turning on starts afresh: what's already there is listed, and only what's new from then on is notified. */
+    @Synchronized
     fun setOn(on: Boolean) {
         if (on == _settings.value.on) return
         save(_settings.value.copy(on = on))
         File(dir, MEMORY).delete()
-        if (!on) writeStatus(_status.value.copy(
-            items = emptyList(), missed = emptyList(), missedSources = emptyList(),
+        if (!on) persistStatus(_status.value.copy(
+            checkedAt = null, lastComplete = null, items = emptyList(), history = emptyList(), missed = emptyList(), missedSources = emptyList(),
             nationalLevel = null, regionalLevel = null, region = null,
         ))
         GuardianWorker.schedule(context, on)
+    }
+
+    suspend fun markRead(key: String, version: Long) = lock.withLock {
+        val status = _status.value
+        fun mark(row: GuardianItem) = if (row.key == key && row.firstSeen == version) row.copy(read = true) else row
+        writeStatus(status.copy(items = status.items.map(::mark), history = status.history.map(::mark)))
     }
 
     fun setRadius(miles: Int) {
@@ -171,6 +176,7 @@ class GuardianWatch internal constructor(
         val area = GuardianArea(GeoPoint(Math.round(place.latitude * 100) / 100.0, Math.round(place.longitude * 100) / 100.0), settings.radiusMeters)
         val missed = mutableListOf<GuardianKind>()
         val reports = mutableListOf<GuardianReport>()
+        val cancellations = mutableListOf<GuardianReport>()
         val missedSources = mutableListOf<String>()
         suspend fun feed(kind: GuardianKind, source: String? = null, block: suspend () -> Unit) {
             if (kind !in settings.kinds) return
@@ -185,7 +191,13 @@ class GuardianWatch internal constructor(
         }
         var perimeters = emptyList<com.jamesellette.trailmaster.core.model.FirePerimeter>()
         feed(GuardianKind.WARNINGS) {
-            val weather = sources.warnings(area, GuardianSettings.NWS_EVENTS)
+            val known = old.items + old.history
+            val superseded = known.flatMap { it.references }.toSet()
+            val prior = known.filter { it.source == "NWS" && !it.cancelled && it.key !in superseded &&
+                !it.expired(now.toEpochMilli()) && it.firstSeen >= now.minusSeconds(86400).toEpochMilli()
+            }.map { it.key }.toSet()
+            val weather = sources.warnings(area, GuardianSettings.NWS_EVENTS, prior)
+            cancellations += weather.cancellations
             reports += weather.alerts
             if (weather.incomplete) missedSources += "NWS (partial)"
         }
@@ -221,7 +233,10 @@ class GuardianWatch internal constructor(
         feed(GuardianKind.AIR) { sources.air(area.center)?.let { reports += it } }
         feed(GuardianKind.FLOODS) { reports += sources.floods(area) }
 
+        feed(GuardianKind.EARTHQUAKES, "USGS") { reports += sources.earthquakes(area) }
+
         // A feed that wasn't reached keeps its memory: a report it still has isn't new when it's back.
+        if (!_settings.value.on) return@withLock 0
         val memory = readMemory()
         val (notices, after) = Guardian.decide(reports, memory, now)
         // The first check is the starting point only once every wanted feed has answered; until then a feed
@@ -240,17 +255,18 @@ class GuardianWatch internal constructor(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) { null }
-        val items = reports.filter { it !is com.jamesellette.trailmaster.core.model.GuardianAir || it.category.code >= com.jamesellette.trailmaster.core.model.AqiCategory.UNHEALTHY.code }
-            .map { r -> text.item(r) }
+        if (!_settings.value.on) return@withLock notices.size
+        val items = (reports + cancellations).filter { it !is com.jamesellette.trailmaster.core.model.GuardianAir || it.category.code >= com.jamesellette.trailmaster.core.model.AqiCategory.UNHEALTHY.code }
+            .map { r -> text.item(r).describe(r, area.center) }
         writeStatus(
             counted(
-                old.copy(
+                GuardianInbox.merge(old, items, now.toEpochMilli()).copy(
                     checkedAt = now.toEpochMilli(),
+                    lastComplete = if (missed.isEmpty() && missedSources.isEmpty()) now.toEpochMilli() else old.lastComplete,
                     latitude = place.latitude,
                     longitude = place.longitude,
                     placeAt = (where?.time ?: old.placeAt?.let(Instant::ofEpochMilli) ?: now).toEpochMilli(),
                     noPlace = false,
-                    items = items,
                     missed = missed,
                     missedSources = missedSources,
                     nationalLevel = readiness?.national,
@@ -265,6 +281,7 @@ class GuardianWatch internal constructor(
     }
 
     private fun missedKey(key: String, missed: List<GuardianKind>): Boolean = when {
+        key.startsWith("quake:") -> GuardianKind.EARTHQUAKES in missed
         key.startsWith("fire:") -> GuardianKind.FIRES in missed
         key.startsWith("spot:") -> GuardianKind.HOTSPOTS in missed
         key.startsWith("flood:") -> GuardianKind.FLOODS in missed
@@ -295,12 +312,17 @@ class GuardianWatch internal constructor(
             on = prefs.getBoolean(KEY_ON, false),
             radiusMiles = prefs.getInt(KEY_RADIUS, GuardianSettings.DEFAULT_RADIUS_MILES).takeIf { it in GuardianSettings.RADII_MILES }
                 ?: GuardianSettings.DEFAULT_RADIUS_MILES,
-            kinds = kinds ?: GuardianKind.entries.toSet(),
+            // Add the new kind once for upgrades. A later explicit opt-out must survive restart.
+            kinds = when {
+                kinds == null -> GuardianKind.entries.toSet()
+                !prefs.contains("has_quake_setting") -> kinds + GuardianKind.EARTHQUAKES
+                else -> kinds
+            },
         )
     }
 
     private fun save(s: GuardianSettings) {
-        prefs.edit().putBoolean(KEY_ON, s.on).putInt(KEY_RADIUS, s.radiusMiles).putStringSet(KEY_KINDS, s.kinds.map { it.name }.toSet()).apply()
+        prefs.edit().putBoolean("has_quake_setting", true).putBoolean(KEY_ON, s.on).putInt(KEY_RADIUS, s.radiusMiles).putStringSet(KEY_KINDS, s.kinds.map { it.name }.toSet()).apply()
         _settings.value = s
     }
 
@@ -323,7 +345,13 @@ class GuardianWatch internal constructor(
     private fun readStatus(): GuardianStatus =
         runCatching { json.decodeFromString<GuardianStatus>(File(dir, STATUS).readText()) }.getOrNull() ?: GuardianStatus()
 
+    // A check or read can finish while the settings page switches the watch off.
+    @Synchronized
     private fun writeStatus(s: GuardianStatus) {
+        if (_settings.value.on) persistStatus(s)
+    }
+
+    private fun persistStatus(s: GuardianStatus) {
         write(STATUS, json.encodeToString(GuardianStatus.serializer(), s))
         _status.value = s
     }

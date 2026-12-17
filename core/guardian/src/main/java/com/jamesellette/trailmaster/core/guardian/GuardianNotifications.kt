@@ -28,6 +28,7 @@ import com.jamesellette.trailmaster.core.model.AqiCategory
 import com.jamesellette.trailmaster.core.model.FloodCategory
 import com.jamesellette.trailmaster.core.model.GuardianAir
 import com.jamesellette.trailmaster.core.model.GuardianFire
+import com.jamesellette.trailmaster.core.model.GuardianQuake
 import com.jamesellette.trailmaster.core.model.GuardianFlood
 import com.jamesellette.trailmaster.core.model.GuardianHotspots
 import com.jamesellette.trailmaster.core.model.GuardianNotice
@@ -65,6 +66,7 @@ class GuardianText(private val context: Context, private val units: UnitSystem, 
             context.getString(R.string.guardian_hotspots_text),
         )
         is GuardianAir -> Line(context.getString(R.string.guardian_air_title, airName(r.category)), context.getString(R.string.guardian_air_text))
+        is GuardianQuake -> quakeLine(r)
         is GuardianFlood -> Line(context.getString(R.string.guardian_flood_title, r.name), floodText(r))
     }
 
@@ -77,7 +79,21 @@ class GuardianText(private val context: Context, private val units: UnitSystem, 
             context.getString(R.string.guardian_hotspots_text),
         )
         is GuardianAir -> GuardianItem(r.kind, r.key, context.getString(R.string.guardian_air_title, airName(r.category)), context.getString(R.string.guardian_air_text))
+        is GuardianQuake -> quakeLine(r).let { GuardianItem(r.kind, r.key, it.title, it.text, r.url, r.tsunami) }
         is GuardianFlood -> GuardianItem(r.kind, r.key, context.getString(R.string.guardian_flood_title, r.name), floodText(r))
+    }
+
+    private fun quakeLine(q: GuardianQuake): Line {
+        val metric = units == UnitSystem.METRIC
+        val divisor = if (metric) 1000.0 else GuardianSettings.METERS_PER_MILE
+        val unit = if (metric) "km" else "mi"
+        val direction = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[(q.bearing / 45).roundToInt() % 8]
+        val distance = (q.distance / divisor).roundToInt()
+        val location = if (distance == 0) context.getString(R.string.guardian_quake_near) else "$distance $unit $direction"
+        val depth = q.depthKm?.let { context.getString(R.string.guardian_quake_depth, it * 1000 / divisor, unit) }
+        return Line(context.getString(R.string.guardian_quake_title, q.magnitude, location),
+            listOfNotNull(localTime(q.occurred), depth,
+                if (q.tsunami) context.getString(R.string.guardian_quake_tsunami) else null).joinToString(" · "))
     }
 
     private fun localTime(at: java.time.Instant): String =
@@ -128,6 +144,8 @@ object GuardianNotifications {
     const val CHANNEL = "guardian"
 
     /** Set on the app's launch intent: open the Guardian page. */
+    const val EXTRA_ITEM = "com.jamesellette.trailmaster.GUARDIAN_ITEM"
+    val selectedItem = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     const val EXTRA_OPEN_GUARDIAN = "com.jamesellette.trailmaster.OPEN_GUARDIAN"
 
     internal fun post(context: Context, notice: GuardianNotice, line: GuardianText.Line) {
@@ -149,6 +167,7 @@ object GuardianNotifications {
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             putExtra(EXTRA_OPEN_GUARDIAN, true)
+            putExtra(EXTRA_ITEM, notice.report.key)
         }
         val id = notice.report.key.hashCode()
         val tap = PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -169,7 +188,7 @@ object GuardianNotifications {
             .setGroup(GROUP)
             .build()
         runCatching { nm.notify(CHANNEL, id, n) }
-        summarize(context, nm, open)
+        summarize(context, nm, open?.let { Intent(it).apply { removeExtra(EXTRA_ITEM) } })
     }
 
     /**

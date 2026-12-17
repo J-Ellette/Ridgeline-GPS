@@ -137,6 +137,7 @@ fun TripPlanScreen(
                 .padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
+            com.jamesellette.trailmaster.core.ui.SosTextButton(viewModel::sosPosition)
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             state.error?.let { AccountErrorCard(it, onDismiss = viewModel::dismissError) }
             when {

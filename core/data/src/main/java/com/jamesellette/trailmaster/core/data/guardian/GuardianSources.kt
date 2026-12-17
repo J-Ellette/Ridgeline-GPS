@@ -21,6 +21,9 @@ import com.jamesellette.trailmaster.core.model.GuardianArea
 import com.jamesellette.trailmaster.core.model.GuardianFire
 import com.jamesellette.trailmaster.core.model.GuardianFlood
 import com.jamesellette.trailmaster.core.model.GuardianHotspots
+import com.jamesellette.trailmaster.core.model.GuardianQuake
+import com.jamesellette.trailmaster.core.model.LoopPlanning
+import com.jamesellette.trailmaster.core.model.distanceMeters
 import com.jamesellette.trailmaster.core.model.GuardianWarning
 import com.jamesellette.trailmaster.core.model.GuardianSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -37,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -88,13 +92,15 @@ class GuardianSources(
         val air: String = HazardsRepository.AIR_NOW_URL,
         val nwps: String = "https://api.water.noaa.gov/nwps/v1",
         val points: String = "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0/query",
+        val week: String = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson",
+        val quakes: String = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson",
         val levels: String = "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/API_SIT209_gacc_plevel/FeatureServer/0/query",
         val regions: String = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_GACC_Boundaries_Preparedness_Levels_view/FeatureServer/0/query",
         val california: String = "https://services.arcgis.com/BLN4oKB0N1YSgvY8/arcgis/rest/services/CA_EVACUATIONS_CalOESHosted_view/FeatureServer/0/query",
     )
 
     /** The NWS alerts of [events] for zones the area covers; flash flood polygons only where they reach it. */
-    suspend fun warnings(area: GuardianArea, events: List<String>): WarningResult = withContext(Dispatchers.IO) {
+    suspend fun warnings(area: GuardianArea, events: List<String>, previous: Set<String> = emptySet()): WarningResult = withContext(Dispatchers.IO) {
         if (events.isEmpty()) return@withContext WarningResult(emptyList(), false)
         // A cold zone cache can need 17 calls. Keep concurrency low, tolerate a missing cell
         // and leave failed cells uncached so the next hourly check tries them again.
@@ -122,7 +128,53 @@ class GuardianSources(
             }
             .map { it.first }
             .filter { it.event in events }
-        WarningResult(alerts, cells.any { it == null })
+        // A missing active message may have expired, moved out of range or been withdrawn.
+        // Only accept an explicit Actual/Cancel referencing a warning this phone saw.
+        val missing = previous - alerts.flatMap { it.references + it.id }.toSet()
+        var incomplete = cells.any { it == null }
+        val cancellations = if (missing.isEmpty()) emptyList() else try {
+            val cancellationsUrl = "${urls.nws}/alerts".toHttpUrl().newBuilder()
+                .addQueryParameter("zone", zones.joinToString(","))
+                .addQueryParameter("message_type", "cancel")
+                .addQueryParameter("start", now.minus(Duration.ofDays(1)).toString())
+                .addQueryParameter("limit", "100").build()
+            GuardianParsing.alerts(collection(cancellationsUrl.toString()), area, cancellationsOnly = true)
+                .map { it.first }.filter { alert -> alert.references.any { it in missing } }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            incomplete = true
+            emptyList()
+        }
+        WarningResult(alerts, incomplete, cancellations)
+    }
+
+    /** Tide pages use the public section geometry, independent of the personal watch area. */
+    suspend fun coastalAlerts(lines: List<List<GeoPoint>>): WarningResult = withContext(Dispatchers.IO) {
+        val samples = lines.filter { it.isNotEmpty() }.flatMap { line ->
+            listOf(line.first(), line[line.size / 2], line.last())
+        }.distinct()
+        val alerts = mutableListOf<GuardianWarning>()
+        var incomplete = samples.isEmpty()
+        for (point in samples) {
+            try {
+                val url = "${urls.nws}/alerts/active".toHttpUrl().newBuilder()
+                    .addQueryParameter("point", String.format(Locale.ROOT, "%.5f,%.5f", point.latitude, point.longitude))
+                    .addQueryParameter("event", GuardianSettings.TSUNAMI_EVENTS.joinToString(","))
+                    .build()
+                val now = clock.instant()
+                GuardianParsing.alerts(collection(url.toString()), GuardianArea(point, 0.0))
+                    .map { it.first }.filterTo(alerts) {
+                        it.event in GuardianSettings.TSUNAMI_EVENTS && it.expires?.isAfter(now) == true &&
+                            it.ends?.isAfter(now) != false
+                    }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                incomplete = true
+            }
+        }
+        WarningResult(alerts.distinctBy { it.id }.sortedBy { it.event != "Tsunami Warning" }, incomplete)
     }
 
     // X7. Fail closed on ArcGIS error bodies, incomplete pages and missing feeds.
@@ -178,6 +230,57 @@ class GuardianSources(
         Preparedness(national, regional?.field("GACC_NAME_ALT") ?: code, regional?.level())
     }
 
+    data class Event(
+        val id: String, val point: GeoPoint, val magnitude: Double, val depth: Double?,
+        val occurred: Instant, val tsunami: Boolean, val pager: String?, val place: String?,
+    ) {
+        val url get() = "https://earthquake.usgs.gov/earthquakes/eventpage/$id"
+    }
+
+    data class Week(val generated: Instant, val events: List<Event>) {
+        // IDs are restricted to USGS identifier characters by the parser. Keep text out of map JSON.
+        fun geoJson() = events.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { e ->
+            """{"type":"Feature","geometry":{"type":"Point","coordinates":[${e.point.longitude},${e.point.latitude}]},"properties":{"id":"${e.id}","mag":${e.magnitude}}}"""
+        }
+    }
+
+    private val weekLock = kotlinx.coroutines.sync.Mutex()
+
+    /** Opt-in map layer only. The hourly Guardian worker never downloads the global week. */
+    suspend fun earthquakeWeek(refresh: Boolean): Week? = withContext(Dispatchers.IO) {
+        weekLock.withLock {
+            val file = File(dir, "usgs-week.json")
+            val now = clock.instant()
+            fun read(root: JsonObject): Week {
+                val stamp = ((root["metadata"] as? JsonObject)?.get("generated") as? JsonPrimitive)?.doubleOrNull
+                    ?: throw IOException("No USGS generation time")
+                val generated = Instant.ofEpochMilli(stamp.toLong())
+                if (generated > now.plusSeconds(300)) throw IOException("Future USGS snapshot")
+                val events = GuardianParsing.events(root, now, Duration.ofDays(7)).filter { it.magnitude >= 2.5 }
+                return Week(generated, events.sortedBy { it.magnitude })
+            }
+            val old = runCatching { read(Json.parseToJsonElement(file.readText()) as JsonObject) }.getOrNull()
+            if (!refresh || (old != null && old.generated > now.minusSeconds(900))) return@withLock old
+            try {
+                val json = collection(urls.week)
+                val fresh = read(json)
+                if (old != null && fresh.generated <= old.generated) return@withLock old
+                dir.mkdirs()
+                val part = File(dir, "usgs-week.part")
+                part.writeText(json.toString())
+                java.nio.file.Files.move(part.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+                fresh
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) { old }
+        }
+    }
+
+    suspend fun earthquakes(area: GuardianArea) = withContext(Dispatchers.IO) {
+        GuardianParsing.quakes(collection(urls.quakes), area, clock.instant())
+    }
+
     suspend fun points(area: GuardianArea) = withContext(Dispatchers.IO) {
         // Current Incidents exposes ActiveFireCandidate and IncidentSize, not IsValid or DailyAcres.
         val json = nearby(urls.points, area,
@@ -186,7 +289,11 @@ class GuardianSources(
         GuardianParsing.points(json, area, clock.instant())
     }
 
-    data class WarningResult(val alerts: List<GuardianWarning>, val incomplete: Boolean)
+    data class WarningResult(
+        val alerts: List<GuardianWarning>,
+        val incomplete: Boolean,
+        val cancellations: List<GuardianWarning> = emptyList(),
+    )
 
     suspend fun california(area: GuardianArea) = withContext(Dispatchers.IO) {
         val b = area.bounds
@@ -307,13 +414,17 @@ internal object GuardianParsing {
     }
 
     /** NWS alerts in force (not cancelled, not tests), each with its polygon's rings if it has one. */
-    fun alerts(json: JsonElement, area: GuardianArea): List<Pair<GuardianWarning, Boolean>> =
+    fun alerts(json: JsonElement, area: GuardianArea, cancellationsOnly: Boolean = false): List<Pair<GuardianWarning, Boolean>> =
         ((json as? JsonObject)?.get("features") as? JsonArray).orEmpty().mapNotNull { e ->
             val f = e as? JsonObject ?: return@mapNotNull null
             val p = f.obj("properties") ?: return@mapNotNull null
-            if (p.str("status") != "Actual" || p.str("messageType") !in setOf("Alert", "Update")) return@mapNotNull null
-            val geometry = f["geometry"]?.takeUnless { it is JsonNull }
-            if (geometry != null && !reaches(geometry, area)) return@mapNotNull null
+            if (p.str("status") != "Actual") return@mapNotNull null
+            if (cancellationsOnly) {
+                if (p.str("messageType") != "Cancel") return@mapNotNull null
+            } else if (p.str("messageType") !in setOf("Alert", "Update")) return@mapNotNull null
+            val geometry = f["geometry"]?.takeUnless { it is JsonNull || cancellationsOnly }
+            val proximity = geometry?.let { boundaryDistance(it, area) }
+            if (proximity != null && proximity > area.radiusMeters) return@mapNotNull null
             val id = p.str("id") ?: return@mapNotNull null
             val event = p.str("event") ?: return@mapNotNull null
             fun time(key: String) = p.str(key)?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() }
@@ -324,11 +435,17 @@ internal object GuardianParsing {
                 areaDescription = p.str("areaDesc"),
                 ends = time("ends") ?: time("expires"),
                 expires = time("expires"),
+                issued = time("sent"),
+                severity = p.str("severity"),
+                proximity = proximity,
+                cancelled = cancellationsOnly,
+                sourceUrl = f.str("id")?.takeIf { it.startsWith("https://api.weather.gov/alerts/") },
+                fullText = listOfNotNull(p.str("description"), p.str("instruction")).distinct().joinToString("\n").ifBlank { null },
                 zones = (p["affectedZones"] as? JsonArray).orEmpty().mapNotNull {
                     (it as? JsonPrimitive)?.contentOrNull?.substringAfterLast('/')
                 },
                 issuer = p.str("senderName") ?: p.str("sender"),
-                message = if (event in GuardianSettings.CIVIL_EVENTS)
+                message = if (event in GuardianSettings.CIVIL_EVENTS || event in GuardianSettings.TSUNAMI_EVENTS)
                     listOfNotNull(p.str("headline"), p.str("description"), p.str("instruction"))
                         .distinct().joinToString("\n").ifBlank { null }
                 else null,
@@ -337,7 +454,7 @@ internal object GuardianParsing {
         }.distinctBy { it.first.id }
 
     // Polygon holes are exclusions. A watch circle wholly inside one must not receive the order.
-    private fun reaches(geometry: JsonElement?, area: GuardianArea): Boolean {
+    private fun boundaryDistance(geometry: JsonElement?, area: GuardianArea): Double {
         val g = geometry as? JsonObject ?: throw IOException("No alert boundary")
         val coords = g["coordinates"] as? JsonArray ?: throw IOException("Missing coordinates")
         val polygons = when (g.str("type")) {
@@ -346,7 +463,7 @@ internal object GuardianParsing {
             else -> throw IOException("Unexpected boundary type")
         }
         if (polygons.isEmpty()) throw IOException("Empty boundary")
-        return polygons.any { polygon ->
+        return polygons.minOf { polygon ->
             val rings = polygon.map { r ->
                 val ring = (r as JsonArray).map { pair ->
                     val xy = pair as JsonArray
@@ -356,11 +473,45 @@ internal object GuardianParsing {
                 if (ring.first() == ring.last()) ring else ring + ring.first()
             }
             if (rings.isEmpty()) throw IOException("Missing shell")
-            area.reaches(listOf(rings.first())) && rings.drop(1).none { hole ->
-                com.jamesellette.trailmaster.core.model.Hazards.inside(hole, area.center) &&
-                    (1 until hole.size).none { i -> area.reaches(listOf(hole.subList(i - 1, i + 1))) }
+            val hole = rings.drop(1).firstOrNull {
+                com.jamesellette.trailmaster.core.model.Hazards.inside(it, area.center)
             }
+            if (hole == null) Guardian.distance(area.center, listOf(rings.first()))
+            else (1 until hole.size).minOf { i -> Guardian.distance(area.center, listOf(hole.subList(i - 1, i + 1))) }
         }
+    }
+
+    fun quakes(root: JsonObject, area: GuardianArea, now: Instant): List<GuardianQuake> {
+        return events(root, now, Duration.ofHours(1)).mapNotNull { event ->
+            val distance = distanceMeters(area.center, event.point)
+            if (!GuardianQuake.relevant(event.magnitude, event.pager, distance, area.radiusMeters)) return@mapNotNull null
+            GuardianQuake(event.id, event.magnitude, event.depth, event.occurred, distance,
+                LoopPlanning.bearing(area.center, event.point), event.tsunami, event.url)
+        }.sortedByDescending { it.magnitude }
+    }
+
+    fun events(root: JsonObject, now: Instant, window: Duration): List<GuardianSources.Event> {
+        val cutoff = now.minus(window)
+        val generated = root.obj("metadata")?.num("generated")?.let { Instant.ofEpochMilli(it.toLong()) }
+        if (generated != null && generated < cutoff) throw IOException("Stale USGS feed")
+        return (root["features"] as JsonArray).mapNotNull { raw ->
+            val f = raw as? JsonObject ?: return@mapNotNull null
+            val props = f.obj("properties") ?: return@mapNotNull null
+            if (props.str("type") != "earthquake" || props.str("status") == "deleted") return@mapNotNull null
+            val id = f.str("id")?.takeIf { it.matches(Regex("[A-Za-z0-9_-]+")) } ?: return@mapNotNull null
+            val mag = props.num("mag") ?: return@mapNotNull null
+            val time = props.num("time")?.let { Instant.ofEpochMilli(it.toLong()) } ?: return@mapNotNull null
+            if (time < cutoff || time > now) return@mapNotNull null
+            val geom = f.obj("geometry") ?: return@mapNotNull null
+            if (geom.str("type") != "Point") return@mapNotNull null
+            val coords = geom["coordinates"] as? JsonArray ?: return@mapNotNull null
+            fun coord(i: Int) = (coords.getOrNull(i) as? JsonPrimitive)?.doubleOrNull
+            val lat = coord(1)?.takeIf { it in -90.0..90.0 } ?: return@mapNotNull null
+            val lon = coord(0)?.takeIf { it in -180.0..180.0 } ?: return@mapNotNull null
+            val point = GeoPoint(lat, lon)
+            GuardianSources.Event(id, point, mag, coord(2), time, props.num("tsunami") == 1.0,
+                props.str("alert"), props.str("place"))
+        }.distinctBy { it.id }
     }
 
     fun points(root: JsonObject, area: GuardianArea, now: Instant): List<GuardianFire> =
@@ -379,7 +530,7 @@ internal object GuardianParsing {
             if (time != null && time.isAfter(now)) return@mapNotNull null
             GuardianFire(FirePerimeter(id, p.str("IncidentName") ?: "Wildfire",
                 (p.num("IncidentSize") ?: p.num("DiscoveryAcres"))?.takeIf { it >= 0 },
-                p.num("PercentContained")?.takeIf { it in 0.0..100.0 }, null, emptyList(), "WF"), time)
+                p.num("PercentContained")?.takeIf { it in 0.0..100.0 }, null, emptyList(), "WF"), time, point)
         }.distinctBy { it.key }
 
     // Cal OES can return very old rows in the active layer. EDIT_DATE is the local order edit,
@@ -391,7 +542,8 @@ internal object GuardianParsing {
             val p = f.obj("properties") ?: throw IOException("Missing evacuation properties")
             val status = p.str("STATUS") ?: throw IOException("Missing evacuation status")
             if (status.uppercase() !in setOf("EVACUATION ORDER", "EVACUATION WARNING", "SHELTER IN PLACE", "SHELTER IN PLACE WARNING")) return@mapNotNull null
-            if (!reaches(f["geometry"], area)) return@mapNotNull null
+            val proximity = boundaryDistance(f["geometry"], area)
+            if (proximity > area.radiusMeters) return@mapNotNull null
             val edited = p.num("EDIT_DATE")?.let { Instant.ofEpochMilli(it.toLong()) }
             if (edited == null || edited > now || edited < now.minus(Duration.ofHours(24))) {
                 incomplete = true
@@ -402,7 +554,7 @@ internal object GuardianParsing {
             val text = listOfNotNull(p.str("ZONE_NAME"), zone, p.str("CRITICAL_INFO"), p.str("PUBLIC_INFO"))
                 .distinct().joinToString("\n")
             GuardianWarning("caloes:$county:$zone", status, null, zone, null,
-                issuer = "Cal OES · $county", message = text)
+                issuer = "Cal OES · $county", message = text, issued = edited, proximity = proximity)
         }.distinctBy { it.key }
 
         return GuardianSources.WarningResult(alerts, incomplete)
@@ -429,6 +581,7 @@ internal object GuardianParsing {
             val id = g.str("lid") ?: return@mapNotNull null
             val stage = observed.num("primary")?.takeIf { it > -999 && observed.str("primaryUnit") == "ft" }
             GuardianFlood(
+                point = GeoPoint(lat, lon),
                 gaugeId = id,
                 name = g.str("name")?.trim().orEmpty().ifEmpty { id },
                 category = category,

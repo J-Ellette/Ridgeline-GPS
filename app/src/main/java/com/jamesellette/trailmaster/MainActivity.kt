@@ -158,7 +158,12 @@ class MainActivity : ComponentActivity() {
         }
         intent.getStringExtra(com.jamesellette.trailmaster.core.integration.locator.HazardNotices.EXTRA_OPEN_TRAIL)?.let { viewModel.openTrail.value = it }
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingService.EXTRA_OPEN_RECORD, false)) viewModel.openRecord.value = true
-        if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.guardian.GuardianNotifications.EXTRA_OPEN_GUARDIAN, false)) viewModel.openGuardian.value = true
+        if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.guardian.GuardianNotifications.EXTRA_OPEN_GUARDIAN, false)) {
+            with(com.jamesellette.trailmaster.core.guardian.GuardianNotifications) {
+                selectedItem.value = intent.getStringExtra(EXTRA_ITEM)
+            }
+            viewModel.openGuardian.value = true
+        }
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.integration.locator.GroupNotifications.EXTRA_OPEN_GROUP, false)) viewModel.openGroup.value = true
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingControls.EXTRA_START_RECORDING, false)) {
             viewModel.openRecord.value = true

@@ -105,6 +105,7 @@ internal fun LiveLayerLabels(
     areas: ExploreViewModel.AreaLayers,
     now: Instant,
     modifier: Modifier = Modifier,
+    quakeTime: Instant? = null,
 ) {
     val on = selection.overlayIds
     val rows = buildList<Pair<String, Color>> {
@@ -121,6 +122,11 @@ internal fun LiveLayerLabels(
         if (MapLayers.AVALANCHE.id in on) add(
             (areas.avalancheAt?.let { stringResource(R.string.live_avalanche_age, ago(it, now)) }
                 ?: stringResource(R.string.live_not_loaded, stringResource(R.string.layer_avalanche_name))) to ageColor(Feed.AVALANCHE, areas.avalancheAt, now),
+        )
+        if (MapLayers.EARTHQUAKES.id in on) add(
+            (quakeTime?.let { stringResource(R.string.live_quakes_age, ago(it, now)) }
+                ?: stringResource(R.string.live_not_loaded, stringResource(R.string.layer_quakes_name))) to
+                ageColor(Feed.EARTHQUAKES, quakeTime, now),
         )
         if (MapLayers.HOTSPOTS.id in on) add(
             (areas.hotspotsAt?.let { stringResource(R.string.live_hotspots_age, ago(it, now)) }
@@ -620,6 +626,25 @@ fun ConditionsCard(conditions: RouteConditions?, modifier: Modifier = Modifier, 
                 FeedAge(Feed.STREAMFLOW, conditions.gaugesFetchedAt, now)
             }
             Text(stringResource(R.string.conditions_sources), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun QuakeSheet(event: com.jamesellette.trailmaster.core.data.guardian.GuardianSources.Event, onDismiss: () -> Unit) {
+    val browser = LocalUriHandler.current
+    TrailMasterBottomSheet(onDismissRequest = onDismiss) {
+        BottomSheetBody(title = stringResource(R.string.quake_magnitude, event.magnitude)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                event.place?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+                Text(dateTimeText(event.occurred))
+                event.depth?.let { Text(stringResource(R.string.quake_depth, it)) }
+                TextButton(onClick = { browser.openUri(event.url) }) { Text(stringResource(R.string.quake_open)) }
+                if (event.tsunami) TextButton(onClick = { browser.openUri("https://www.tsunami.gov/") }) {
+                    Text(stringResource(R.string.tides_check_tsunami))
+                }
+            }
         }
     }
 }

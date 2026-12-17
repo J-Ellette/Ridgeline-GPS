@@ -40,6 +40,8 @@ class GuardianSourcesTest {
     private val center = GeoPoint(38.58, -121.49)
     private val area = GuardianArea(center, 25 * GuardianSettings.METERS_PER_MILE)
     private val requests = java.util.concurrent.CopyOnWriteArrayList<RecordedRequest>()
+    private var week = "{}"
+    private var coastal: String? = null
     private var spots = emptyList<FireHotspot>()
 
     private fun at(milesEast: Double, milesNorth: Double = 0.0): GeoPoint =
@@ -57,13 +59,14 @@ class GuardianSourcesTest {
                 requests += request
                 val path = request.path.orEmpty()
                 val body = when {
+                    path.startsWith("/week") -> week
                     path.startsWith("/nws/points/") -> {
                         // Points east of the centre are in another fire zone.
                         val lon = path.substringAfterLast(',').toDouble()
                         val fire = if (lon > center.longitude + 0.2) "CAZ999" else "CAZ264"
                         """{"properties":{"forecastZone":"https://api.weather.gov/zones/forecast/CAZ017","county":"https://api.weather.gov/zones/county/CAC067","fireWeatherZone":"https://api.weather.gov/zones/fire/$fire"}}"""
                     }
-                    path.startsWith("/nws/alerts/active") -> alerts()
+                    path.startsWith("/nws/alerts/active") -> coastal ?: alerts()
                     path.startsWith("/fires") -> fires()
                     path.startsWith("/air") -> """{"features":[{"attributes":{"gridcode":4,"Unixtime":1785600000}}]}"""
                     path.startsWith("/nwps/gauges") -> gauges()
@@ -78,7 +81,7 @@ class GuardianSourcesTest {
             OkHttpClient(),
             Files.createTempDirectory("guardian").toFile(),
             Clock.fixed(now, ZoneOffset.UTC),
-            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps"),
+            GuardianSources.Urls(week = "$base/week", nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps"),
             { spots },
         )
     }
@@ -111,6 +114,36 @@ class GuardianSourcesTest {
         fun g(id: String, cat: String, p: GeoPoint) =
             """{"lid":"$id","name":"River $id","latitude":${p.latitude},"longitude":${p.longitude},"status":{"observed":{"floodCategory":"$cat","primary":14.2,"primaryUnit":"ft","validTime":"2026-08-01T19:30:00Z"}}}"""
         return """{"gauges":[${g("MINOR1", "minor", at(3.0))},${g("DRY1", "no_flooding", at(2.0))},${g("ACT1", "action", at(1.0))},${g("FAR1", "major", at(22.0, 22.0))}]}"""
+    }
+
+    @Test
+    fun weeklyMapCacheSurvivesFailedRefreshAndFiltersOldEvents() = runTest {
+        fun quake(id: String, mag: Double, age: Long) =
+            """{"id":"$id","geometry":{"type":"Point","coordinates":[-121.5,38.6,7.5]},"properties":{"type":"earthquake","time":${now.minusSeconds(age).toEpochMilli()},"mag":$mag}}"""
+        week = """{"metadata":{"generated":${now.minusSeconds(1800).toEpochMilli()}},"features":[${quake("ok",3.1,36000)},${quake("small",2.4,36000)},${quake("old",6.0,700000)}]}"""
+        assertNull(sources.earthquakeWeek(false))
+        val fresh = requireNotNull(sources.earthquakeWeek(true))
+        assertEquals("ok", fresh.events.single().id)
+        assertTrue(fresh.geoJson().contains(""""mag":3.1"""))
+        week = """{"error":"offline"}"""
+        assertEquals(fresh, sources.earthquakeWeek(true))
+        assertEquals(fresh, sources.earthquakeWeek(false))
+        assertEquals(2, requests.count { it.path!!.startsWith("/week") })
+    }
+
+    @Test
+    fun tideSectionsShowOnlyLiveTsunamiAlertsOnce() = runTest {
+        fun feature(event: String, seconds: Long) =
+            """{"geometry":null,"properties":{"id":"$event","event":"$event","senderName":"NWS","status":"Actual","messageType":"Alert","expires":"${now.plusSeconds(seconds)}"}}"""
+        coastal = """{"features":[${feature("Tsunami Advisory", 100)},${feature("Tsunami Warning", 300)},${feature("Red Flag Warning", 300)}]}"""
+        val section = listOf(listOf(at(1.0), at(2.0), at(3.0)))
+        val active = sources.coastalAlerts(section)
+        assertEquals(listOf("Tsunami Warning", "Tsunami Advisory"), active.alerts.map { it.event })
+        assertTrue(!active.incomplete)
+        coastal = """{"features":[${feature("Tsunami Warning", -1)}]}"""
+        assertTrue(sources.coastalAlerts(section).alerts.isEmpty())
+        coastal = """{"error":"unavailable"}"""
+        assertTrue(sources.coastalAlerts(section).incomplete)
     }
 
     @Test

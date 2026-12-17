@@ -174,6 +174,11 @@ internal val MapLayer.ui: LayerUi
             R.string.layer_fire_rules_name, R.string.layer_fire_rules_description, R.drawable.map_layer_preview_fire_rules,
             R.string.attribution_fire_rules_title, R.string.attribution_fire_rules_body,
         )
+        MapLayers.EARTHQUAKES.id -> LayerUi(
+            R.string.layer_quakes_name, R.string.layer_quakes_description, R.drawable.map_layer_preview_quakes,
+            R.string.attribution_quakes_title, R.string.attribution_quakes_body,
+            "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" to R.string.attribution_open_source,
+        )
         MapLayers.HOTSPOTS.id -> LayerUi(
             R.string.layer_hotspots_name, R.string.layer_hotspots_description, R.drawable.map_layer_preview_hotspots,
             R.string.attribution_firms_title, R.string.attribution_firms_body,

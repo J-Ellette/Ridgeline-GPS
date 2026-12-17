@@ -66,4 +66,14 @@
     <!-- Wikipedia summaries (Session D06): the text is CC BY-SA 4.0 and must show its article and licence. -->
     <string name="wiki_credit">From Wikipedia\'s article “%1$s”, shortened. Text CC BY-SA 4.0.</string>
     <string name="wiki_read_more">Read more on Wikipedia</string>
+    <string name="sos_open">Draft SOS text</string>
+    <string name="sos_about">Review recipients and press Send in your messaging app. This does not call 911. Text-to-911 availability varies.</string>
+    <string name="sos_contacts">SOS text contacts</string>
+    <string name="sos_numbers">Mobile numbers, one per line</string>
+    <string name="sos_contacts_detail">Saved on this device only. Leave blank to choose recipients in Messages. A group message may share numbers and require data.</string>
+    <string name="sos_invalid">Use a full phone number on each line.</string>
+    <string name="sos_save">Save</string>
+    <string name="sos_cancel">Cancel</string>
+    <string name="sos_failed">Could not open a messaging app.</string>
+    <string name="sos_save_failed">Could not save contacts.</string>
 </resources>

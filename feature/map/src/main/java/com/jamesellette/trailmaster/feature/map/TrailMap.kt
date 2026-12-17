@@ -252,7 +252,7 @@ class TrailMapController internal constructor() {
         val map = map ?: return null
         // The top layer first: a tap on a fire inside an avalanche zone is about the fire.
         for (layer in layers.reversed()) {
-            val r = if (layer.id == MapLayers.HOTSPOTS.id) slop else 1f
+            val r = if (layer.id == MapLayers.HOTSPOTS.id || layer.id == MapLayers.EARTHQUAKES.id) slop else 1f
             val box = RectF(point.x - r, point.y - r, point.x + r, point.y + r)
             val id = map.queryRenderedFeatures(box, "${layer.id}-fill")
                 .firstNotNullOfOrNull { runCatching { it.getStringProperty("id") }.getOrNull() } ?: continue

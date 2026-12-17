@@ -254,7 +254,10 @@ class TripPlanViewModel @Inject constructor(
     }
 
     @SuppressLint("MissingPermission") // checked just above
-    private fun lastKnownPosition(): GeoPoint? {
+    private fun lastKnownPosition(): GeoPoint? = sosPosition()?.point
+
+    @SuppressLint("MissingPermission")
+    fun sosPosition(): com.jamesellette.trailmaster.core.ui.SosPosition? {
         val granted = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
             .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
         if (!granted) return null
@@ -262,6 +265,10 @@ class TripPlanViewModel @Inject constructor(
         return lm.getProviders(true)
             .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
             .maxByOrNull { it.time }
-            ?.let { GeoPoint(it.latitude, it.longitude) }
+            ?.let {
+                com.jamesellette.trailmaster.core.ui.SosPosition(
+                    GeoPoint(it.latitude, it.longitude), if (it.hasAccuracy()) it.accuracy else null, it.time,
+                )
+            }
     }
 }

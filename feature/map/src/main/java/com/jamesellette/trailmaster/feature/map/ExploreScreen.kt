@@ -249,6 +249,9 @@ fun ExploreScreen(
     val easementsOn = MapLayers.EASEMENTS.id in overlaysOn
     val forestRoadsOn = MapLayers.FS_ROADS.id in overlaysOn
     val avalancheOn = MapLayers.AVALANCHE.id in overlaysOn
+    val quakesOn = MapLayers.EARTHQUAKES.id in overlaysOn
+    var quakeWeek by remember { mutableStateOf<com.jamesellette.trailmaster.core.data.guardian.GuardianSources.Week?>(null) }
+    var tappedQuake by remember { mutableStateOf<String?>(null) }
     val hotspotsOn = MapLayers.HOTSPOTS.id in overlaysOn
     val fireRulesOn = MapLayers.FIRE_RULES.id in overlaysOn
     val airOn = MapLayers.AIR_QUALITY.id in overlaysOn
@@ -263,6 +266,29 @@ fun ExploreScreen(
                 if (airOn) add(HazardsRepository.National.AIR)
             },
         )
+    }
+    LaunchedEffect(style, quakesOn) {
+        if (style == null || !quakesOn) {
+            tappedQuake = null
+            quakeWeek = null
+            return@LaunchedEffect
+        }
+        val feeds = dagger.hilt.android.EntryPointAccessors.fromApplication(
+            context.applicationContext, com.jamesellette.trailmaster.core.data.offline.TileNetworkEntryPoint::class.java,
+        ).guardianFeeds()
+        suspend fun showWeek(refresh: Boolean) {
+            val week = feeds.earthquakeWeek(refresh)
+            val json = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                week?.geoJson() ?: """{"type":"FeatureCollection","features":[]}"""
+            }
+            quakeWeek = week
+            controller.setAreaGeoJson(MapLayers.EARTHQUAKES, json)
+        }
+        showWeek(false)
+        while (true) {
+            showWeek(true)
+            delay(900_000)
+        }
     }
     LaunchedEffect(areaLayers.hotspots, style, hotspotsOn, now) {
         if (style != null && hotspotsOn) controller.setAreaGeoJson(MapLayers.HOTSPOTS, ConditionsGeoJson.hotspots(areaLayers.hotspots, now))
@@ -436,10 +462,12 @@ fun ExploreScreen(
                     MapLayers.FIRE_RULES.takeIf { fireRulesOn },
                     MapLayers.FIRES.takeIf { firesOn },
                     MapLayers.HOTSPOTS.takeIf { hotspotsOn },
+                    MapLayers.EARTHQUAKES.takeIf { quakesOn },
                 )
                 controller.areaAt(point, areas, tapSlop)?.let { (layer, areaId) ->
                     when (layer.id) {
                         MapLayers.FIRES.id -> tappedFire = areaId
+                        MapLayers.EARTHQUAKES.id -> tappedQuake = areaId
                         MapLayers.HOTSPOTS.id -> tappedHotspot = areaId
                         MapLayers.AIR_QUALITY.id -> tappedAir = areaId
                         MapLayers.FIRE_RULES.id -> tappedFireRules = controller.geoPoint(point)
@@ -613,7 +641,7 @@ fun ExploreScreen(
                         ) { AreaListButton(count = trails.size, onClick = { showList = true }, fetching = fetchingTrails) }
                     }
                     ScaleBar(metersPerDp = controller.metersPerPixel, unitSystem = TrailTheme.units.unitSystem)
-                    layers?.let { selection -> LiveLayerLabels(selection, { radarFrame }, liveTimes, areaLayers, now) }
+                    layers?.let { selection -> LiveLayerLabels(selection, { radarFrame }, liveTimes, areaLayers, now, quakeTime = quakeWeek?.generated) }
                     layers?.let { selection ->
                         AttributionLine(
                             credits = selection.layers.filter { it.id != MapLayers.GRID.id }.map { it.attribution }.distinct(),
@@ -787,6 +815,11 @@ fun ExploreScreen(
     tappedBurn?.let { burn -> BurnSheet(burn, onDismiss = { tappedBurn = null }) }
     tappedEasement?.let { easement -> EasementSheet(easement, onDismiss = { tappedEasement = null }) }
     tappedForestRoad?.let { road -> ForestRoadSheet(road, onDismiss = { tappedForestRoad = null }) }
+    tappedQuake?.let { id ->
+        quakeWeek?.events?.firstOrNull { it.id == id }?.let { event ->
+            QuakeSheet(event, onDismiss = { tappedQuake = null })
+        }
+    }
     tappedHotspot?.let { id ->
         areaLayers.hotspots.getOrNull(id.removePrefix("h").toIntOrNull() ?: -1)?.let { spot ->
             HotspotSheet(spot, areaLayers.hotspotsAt, onDismiss = { tappedHotspot = null })

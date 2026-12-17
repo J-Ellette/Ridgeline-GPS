@@ -102,6 +102,10 @@ class GuardianSettingsViewModel @Inject constructor(
         if (on) checkNow()
     }
 
+    fun readItem(key: String, version: Long) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { watch.markRead(key, version) }
+    }
+
     fun checkNow() {
         if (_checking.value) return
         _checking.value = true
@@ -189,6 +193,8 @@ fun GuardianSettingsPage(viewModel: GuardianSettingsViewModel = hiltViewModel())
             }
         }
         if (settings.on) {
+            SectionHeader(stringResource(R.string.guardian_near_you))
+            NearYou(status, checking, units, viewModel::readItem, onCheck = viewModel::checkNow)
             if (!foreground || !background) {
                 Text(
                     stringResource(if (!foreground) R.string.guardian_location_none else R.string.guardian_location_open_only),
@@ -221,8 +227,7 @@ fun GuardianSettingsPage(viewModel: GuardianSettingsViewModel = hiltViewModel())
                 KindRow(kind, kind in settings.kinds) { viewModel.watch.setKind(kind, it) }
             }
             HorizontalDivider(Modifier.padding(horizontal = Spacing.l))
-            SectionHeader(stringResource(R.string.guardian_near_you))
-            NearYou(status, checking, onCheck = viewModel::checkNow)
+
         }
     }
 
@@ -252,6 +257,7 @@ private fun KindRow(kind: GuardianKind, on: Boolean, onChange: (Boolean) -> Unit
         GuardianKind.FIRES -> R.string.guardian_kind_fires to R.string.guardian_kind_fires_summary
         GuardianKind.HOTSPOTS -> R.string.guardian_kind_hotspots to R.string.guardian_kind_hotspots_summary
         GuardianKind.AIR -> R.string.guardian_kind_air to R.string.guardian_kind_air_summary
+        GuardianKind.EARTHQUAKES -> R.string.guardian_kind_quakes to R.string.guardian_kind_quakes_summary
         GuardianKind.FLOODS -> R.string.guardian_kind_floods to R.string.guardian_kind_floods_summary
     }
     Row(
@@ -268,9 +274,10 @@ private fun KindRow(kind: GuardianKind, on: Boolean, onChange: (Boolean) -> Unit
 
 /** What's active near you now, from the last check, with when and for where. */
 @Composable
-private fun NearYou(status: GuardianStatus, checking: Boolean, onCheck: () -> Unit) {
+private fun NearYou(status: GuardianStatus, checking: Boolean, units: UnitSystem, onRead: (String, Long) -> Unit, onCheck: () -> Unit) {
     val context = LocalContext.current
     Column(Modifier.padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        val browser = androidx.compose.ui.platform.LocalUriHandler.current
         val checked = status.checkedAt
         Text(
             when {
@@ -285,18 +292,10 @@ private fun NearYou(status: GuardianStatus, checking: Boolean, onCheck: () -> Un
         if (missing.isNotEmpty()) {
             Text(stringResource(R.string.guardian_missed, missing.joinToString()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
-        if (checked != null && !status.noPlace) {
-            if (status.items.isEmpty() && missing.isEmpty()) {
-                Text(stringResource(R.string.guardian_nothing), style = MaterialTheme.typography.bodyLarge)
-            } else {
-                status.items.forEach { item ->
-                    Column(Modifier.fillMaxWidth().testTag("guardian:item:${item.key}")) {
-                        Text(item.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                        item.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                    }
-                }
-            }
+        if (checked != null && !status.noPlace && status.items.isEmpty() && missing.isEmpty()) {
+            Text(stringResource(R.string.guardian_nothing))
         }
+        GuardianInboxPanel(status, units, onRead)
         if (checked != null && !status.noPlace) {
             val national = status.nationalLevel
             val region = status.region
@@ -305,7 +304,6 @@ private fun NearYou(status: GuardianStatus, checking: Boolean, onCheck: () -> Un
                 else stringResource(R.string.guardian_pl, national))
             if (region != null && level != null) Text(stringResource(R.string.guardian_pl_region, region, level))
         }
-        val browser = androidx.compose.ui.platform.LocalUriHandler.current
         TextButton(onClick = { browser.openUri("https://www.nifc.gov/nicc") }) {
             Text(stringResource(R.string.guardian_nicc))
         }
@@ -330,18 +328,19 @@ private fun NearYou(status: GuardianStatus, checking: Boolean, onCheck: () -> Un
 /** A refusal this quick came without a question: the permission was refused for good. */
 private const val QUIET_REFUSAL_MS = 400L
 
-private fun when_(millis: Long): String {
+internal fun when_(millis: Long): String {
     val t = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
     val style = if (t.toLocalDate() == LocalDate.now()) DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) else DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
     return t.format(style)
 }
 
-private fun kindName(context: Context, kind: GuardianKind): String = context.getString(
+internal fun kindName(context: Context, kind: GuardianKind): String = context.getString(
     when (kind) {
         GuardianKind.WARNINGS -> R.string.guardian_kind_warnings
         GuardianKind.FIRES -> R.string.guardian_kind_fires
         GuardianKind.HOTSPOTS -> R.string.guardian_kind_hotspots
         GuardianKind.AIR -> R.string.guardian_kind_air
+        GuardianKind.EARTHQUAKES -> R.string.guardian_kind_quakes
         GuardianKind.FLOODS -> R.string.guardian_kind_floods
     },
 )

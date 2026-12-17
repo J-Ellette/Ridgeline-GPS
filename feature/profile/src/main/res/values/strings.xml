@@ -28,7 +28,7 @@
     <!-- Guardian (Session D03) -->
     <string name="settings_guardian">Guardian</string>
     <string name="settings_guardian_summary">Alerts for warnings, fires, air and floods where you are</string>
-    <string name="guardian_about">Guardian checks the area around you about once an hour, and notifies you once for each official warning, new or growing fire, new fire hotspots, unhealthy air or river above flood stage. It uses public feeds from the NWS, NIFC, Cal OES, NASA FIRMS, AirNow and NOAA.</string>
+    <string name="guardian_about">Guardian checks the area around you about once an hour, and notifies you once for each official warning, new or growing fire, new fire hotspots, earthquakes, unhealthy air or river above flood stage. It uses public feeds from the NWS, USGS, NIFC, Cal OES, NASA FIRMS, AirNow and NOAA.</string>
     <string name="guardian_not_official_screen">Guardian isn\'t an official evacuation warning. Follow local authorities and emergency alerts, and keep your phone\'s emergency alerts on.</string>
     <string name="guardian_lite">Guardian</string>
     <string name="guardian_lite_summary">Notify me about what\'s new near where I am</string>
@@ -46,7 +46,7 @@
     <string name="guardian_radius_km">%1$d km</string>
     <string name="guardian_kinds">Tell me about</string>
     <string name="guardian_kind_warnings">Weather and local emergency warnings</string>
-    <string name="guardian_kind_warnings_summary">NWS fire weather, flash floods and civil alerts, plus California evacuation zones from Cal OES. Coverage varies and alerts can arrive late.</string>
+    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus California evacuation zones from Cal OES. Coverage varies and alerts can arrive late.</string>
     <string name="guardian_kind_fires">New or growing fires</string>
     <string name="guardian_kind_fires_summary">NIFC wildfire discovery points and mapped perimeters</string>
     <string name="guardian_kind_hotspots">New fire hotspots</string>
@@ -361,4 +361,25 @@
     <string name="guardian_pl_region">%1$s preparedness · %2$d of 5 (NIFC)</string>
     <string name="guardian_pl_missed">National preparedness level unavailable</string>
     <string name="guardian_nicc">View national preparedness level (1–5) at NICC ↗</string>
+    <string name="guardian_kind_quakes">Recent earthquakes</string>
+    <string name="guardian_kind_quakes_summary">USGS reports from the past hour. M4+ within your area, M5+ within 100 mi, M6+ or elevated impact within 250 mi. These reports arrive after shaking begins.</string>
+    <string name="guardian_usgs_event">USGS event details ↗</string>
+    <string name="inbox_current">Current</string>
+    <string name="inbox_history">History</string>
+    <string name="inbox_unread">Unread</string>
+    <string name="inbox_sources">All sources</string>
+    <string name="inbox_types">All types</string>
+    <string name="inbox_nearest">Severity first · nearest ↓</string>
+    <string name="inbox_newest">Severity first · newest ↓</string>
+    <string name="inbox_cancel">Cancelled</string>
+    <string name="inbox_expired">Expired</string>
+    <string name="inbox_previous">Previous report</string>
+    <string name="inbox_km">%1$.1f km</string>
+    <string name="inbox_miles">%1$.1f mi</string>
+    <string name="inbox_empty">No matching reports</string>
+    <string name="inbox_end">Ends %1$s</string>
+    <string name="inbox_link">View source ↗</string>
+    <string name="inbox_versions">Other versions</string>
+    <string name="inbox_success">Last complete alert check %1$s</string>
+    <string name="inbox_inside">Watch position in affected area</string>
 </resources>

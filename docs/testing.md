@@ -605,6 +605,27 @@ The 25-mile watch in the Southwest displayed both national and regional levels. 
 
 For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS transfers at the D03 estimate of 390 kB would use roughly 3.4–4.0 MB. This is an extrapolation. A full day on a physical phone remains to be measured. The hourly interval and three-hour satellite cache are unchanged.
 
+### Session X8 first pass — earthquakes, tsunamis and SOS drafts
+
+- [x] GuardianWatchTest uses simulated USGS events. An M5 at 50 miles posts once. An M3 at five miles, a distant M5, an old event and a remote red PAGER event stay quiet. Rechecking, turning off earthquakes and receiving the same ID again must not post duplicates.
+- [x] GuardianSourcesTest returns repeated tsunami messages for three coastal samples, checks warning priority, rejects expired alerts and distinguishes a failed response. Live NWS point and zone queries returned valid collections during development. No real tsunami warning was used.
+- [x] GuardianSourcesTest keeps the seven-day snapshot through a failed refresh. A recent M3.1 appears in the map data even when too small for a Guardian alert. Discard M2.4 and events older than seven days. MapStyleTest checks marker and outline sizing by magnitude.
+- [x] In Explore → Map layers, enable Recent earthquakes. The USGS M3.6 marker northwest of Whites City, NM opened its report. Restart the app in airplane mode and tap again. Place, magnitude, depth and event link matched the online result. Recheck cold-start performance on hardware following emulator startup stalls.
+- [x] With airplane mode on in a temporary emulator, open First aid → Draft SOS text. Verify a last-known label and map link in Messages. In Profile save the fictional number 202-555-0143 and open Trip plan and check-in → Draft SOS text. Verify the recipient, body and map link. No message sent.
+- [x] SosTextTest covers fresh, old and missing positions, accuracy, the coordinate link, duplicate numbers and attempts to inject message options. The draft always requires manual review in the messaging app.
+- [ ] On a phone, test both entry points with a consenting test contact. Turn off mobile data, retain cellular service, inspect the address, fix time, accuracy, coordinates and map link. Cancel before sending. Check a missing messaging app and the behavior of multiple recipients with the installed messaging app.
+- [ ] Compare the proposed notification thresholds to USGS felt reports before release. They govern notification volume and do not predict shaking. Try a delayed background check crossing the one-hour feed window.
+- [ ] Test a simulated live warning on a D01 route, followed by cancellation and loss of signal. Tide predictions must remain available offline.
+
+### Session X8 — Guardian Lite inbox
+
+- [x] GuardianWatchTest covers read state across repeated checks, unread updates, a disappearance followed by a referenced cancellation, clearing history on switch-off and severity-first ordering with missing distances.
+
+- [ ] Use simulated warnings only. Tap one notification with the app open, in the background and after process death. Verify the selected report opens each time. Tap a grouped summary and verify it opens Near you with no detail selected.
+- [ ] Combine source, type and unread filters in Current and History. Open one version, reopen Guardian and check that only that version remains read. Check text wrapping at large font sizes, source links, area labels, miles and kilometres.
+- [ ] Interrupt the NWS feed after a successful check. Verify the last complete time stays visible, earlier warnings remain accessible and no cancellation appears. Restore the feed and verify an update can still notify.
+
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

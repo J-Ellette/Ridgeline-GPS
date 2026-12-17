@@ -935,4 +935,15 @@
     <string name="ridb_stay">Stay limit · %1$s</string>
     <string name="ridb_fee">Fees · %1$s</string>
     <string name="ridb_credit">Data Source: Recreation.gov</string>
+    <string name="tides_expires">Expires %1$s</string>
+    <string name="tides_alerts_unavailable">Could not check all current tsunami alerts. Tide times alone cannot establish safe passage.</string>
+    <string name="tides_check_tsunami">Check current alerts at tsunami.gov ↗</string>
+    <string name="layer_quakes_name">Recent earthquakes</string>
+    <string name="layer_quakes_description">USGS magnitude 2.5 and larger over seven days. Larger dots mark stronger earthquakes. Tap for the event page. The last report stays available offline for up to a week.</string>
+    <string name="attribution_quakes_title">USGS Earthquake Hazards Program</string>
+    <string name="attribution_quakes_body">US Geological Survey, worldwide M2.5+ seven-day summary. Preliminary reports may change. These are past events, not early warnings.</string>
+    <string name="live_quakes_age">Earthquakes · %1$s</string>
+    <string name="quake_magnitude">USGS earthquake · M%1$.1f</string>
+    <string name="quake_depth">Depth %1$.1f km</string>
+    <string name="quake_open">USGS event details ↗</string>
 </resources>

@@ -60,8 +60,10 @@ class GuardianWatchTest {
     }
 
     // What the fake feeds hold, all near home.
+    private var quakeFeatures = ""
     private var pointFeatures = ""
     private var civil = ""
+    private var cancellations = ""
     private var stateDown = false
     private var zoneDown = false
     private var stateFeatures = ""
@@ -87,6 +89,7 @@ class GuardianWatchTest {
                         val zone = if (lat < 40) "CAZ264" else "ORZ999"
                         """{"properties":{"fireWeatherZone":"https://api.weather.gov/zones/fire/$zone"}}"""
                     }
+                    path.startsWith("/nws/alerts?") -> """{"features":[$cancellations]}"""
                     path.startsWith("/nws/alerts/active") -> {
                         val ours = request.requestUrl!!.queryParameter("zone")!!.contains("CAZ264")
                         if (civil.isNotBlank()) return MockResponse().setBody("""{"features":[$civil]}""")
@@ -95,6 +98,7 @@ class GuardianWatchTest {
                             """{"geometry":null,"properties":{"id":"$id","event":"Red Flag Warning","headline":"Red Flag Warning until 8 PM","status":"Actual","messageType":"Alert"}}"""
                         }}]}"""
                     }
+                    path.startsWith("/quakes") -> """{"features":[$quakeFeatures]}"""
                     path.startsWith("/levels") -> """{"features":[{"attributes":{"GACC_ABBR":"ONCC","GACC_NAME_ALT":"Northern California","GACC_LEVEL":4}},{"attributes":{"GACC_ABBR":"NICC","GACC_LEVEL":2}}]}"""
                     path.startsWith("/regions") -> """{"features":[{"attributes":{"GACCAbbrev":"ONCC"}}]}"""
                     path.startsWith("/points") -> """{"features":[$pointFeatures]}"""
@@ -118,7 +122,7 @@ class GuardianWatchTest {
             OkHttpClient(),
             Files.createTempDirectory("guardian-sources").toFile(),
             clock,
-            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", levels = "$base/levels", regions = "$base/regions"),
+            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", quakes = "$base/quakes", levels = "$base/levels", regions = "$base/regions"),
             { emptyList() },
         )
         watch = GuardianWatch(
@@ -135,6 +139,69 @@ class GuardianWatchTest {
     fun tearDown() {
         server.shutdown()
         watch.setOn(false)
+    }
+
+    @Test
+    fun earthquakeDistanceAgeAndTsunamiFlag() = runTest {
+        watch.setOn(true)
+        assertEquals(0, watch.check())
+        fun quake(id: String, mag: Double, miles: Double, age: Long = 10, pager: String = "green"): String {
+            val point = nearHome(miles)
+            return """{"id":"$id","geometry":{"type":"Point","coordinates":[${point.longitude},${point.latitude},12.5]},"properties":{"type":"earthquake","mag":$mag,"time":${now.minusSeconds(age).toEpochMilli()},"alert":"$pager","tsunami":1}}"""
+        }
+        quakeFeatures = listOf(quake("big",5.0,50.0), quake("small",3.0,5.0), quake("far",5.0,110.0),
+            quake("old",6.5,10.0,3601), quake("remote",7.0,300.0,pager="red")).joinToString(",")
+        assertEquals(1, watch.check())
+        val item = watch.status.value.items.single()
+        assertEquals("quake:big", item.key)
+        assertTrue(item.title.contains("50 mi E"))
+        assertTrue(item.detail!!.contains("tsunami.gov"))
+        assertEquals("https://earthquake.usgs.gov/earthquakes/eventpage/big", item.eventUrl)
+        quakeFeatures += "," + quake("near",4.0,5.0) + "," + quake("impact",4.8,120.0,pager="yellow")
+        assertEquals(2, watch.check())
+        assertEquals(0, watch.check())
+        watch.setKind(GuardianKind.EARTHQUAKES, false)
+        quakeFeatures = quake("disabled",6.0,10.0)
+        assertEquals(0, watch.check())
+        assertTrue(watch.status.value.items.isEmpty())
+    }
+
+    @Test
+    fun severityAlwaysWinsAndUnknownDistancesRemainVisible() {
+        val far = GuardianItem(com.jamesellette.trailmaster.core.model.GuardianKind.WARNINGS,
+            "far", "Warning", issued = 20, distanceMeters = 500.0)
+        val near = far.copy(key = "near", issued = 10, distanceMeters = 5.0)
+        val unknown = far.copy(key = "unknown", issued = 30, distanceMeters = null)
+        val urgent = unknown.copy(key = "urgent", severity = "Extreme")
+        val rows = listOf(near, far, unknown, urgent)
+        assertEquals(listOf(urgent, near, far, unknown), GuardianInbox.ordered(rows, true))
+        assertEquals(listOf(urgent, unknown, far, near), GuardianInbox.ordered(rows, false))
+    }
+
+    @Test
+    fun inboxKeepsVersionsAndRequiresExplicitCancellation() = runTest {
+        watch.setOn(true)
+        fun report(id: String, type: String, ref: String) =
+            """{"geometry":null,"properties":{"status":"Actual","messageType":"$type","senderName":"County Sheriff","event":"Evacuation Immediate","id":"$id","references":[{"identifier":"$ref"}],"expires":"${now.plusSeconds(900)}","affectedZones":["CAZ264"]}}"""
+        civil = report("a", "Alert", "")
+        watch.check()
+        val first = watch.status.value.items.single()
+        watch.markRead(first.key, first.firstSeen)
+        assertEquals(0, watch.check())
+        assertTrue(watch.status.value.items.single().read)
+        civil = report("b", "Update", "a")
+        watch.check()
+        val update = watch.status.value.items.single()
+        assertTrue(!update.read && update.thread == "a")
+        civil = ""
+        watch.check()
+        assertTrue(watch.status.value.history.none { it.cancelled })
+        cancellations = report("c", "Cancel", "b")
+        assertEquals(0, watch.check())
+        assertEquals("a", watch.status.value.history.single { it.cancelled }.thread)
+        assertTrue(watch.status.value.history.single { it.key == "a" }.read)
+        watch.setOn(false)
+        assertTrue(watch.status.value.history.isEmpty())
     }
 
     @Test

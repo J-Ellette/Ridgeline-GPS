@@ -120,6 +120,17 @@ class MapStyleTest {
     }
 
     @Test
+    fun recentEarthquakesUseMagnitudeForTheMarkerAndOutline() {
+        val style = MapStyle.json("#EEEEEE", "#FFFFFF")
+        val id = MapLayers.EARTHQUAKES.id
+        for (suffix in listOf("fill", "line")) {
+            val layer = style.substringAfter(""""id": "$id-$suffix"""", "").substringBefore(""""id":""")
+            assertTrue(layer.contains(""""type": "circle""""))
+            assertTrue(layer.contains("""["get", "mag"]"""))
+        }
+    }
+
+    @Test
     fun overlaysDrawAboveBasesAndTrailsOnTop() {
         val style = MapStyle.json("#EEEEEE", "#FFFFFF")
         val positions = listOf("usgs-topo-0", "naip-aerial-0", "3dep-hillshade-0", "padus-public-lands-0", "padus-public-lands-1", MapStyle.TRAILS_LAYER)

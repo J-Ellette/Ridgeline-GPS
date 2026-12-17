@@ -504,6 +504,18 @@ object MapLayers {
      * Fires seen by satellite in about the last day (Session 21D; FIRMS's 24-hour files reach back about 28 hours): NASA FIRMS's VIIRS (375 m) and MODIS (1 km)
      * detections, often before a fire is mapped. Public domain.
      */
+    val EARTHQUAKES = MapLayer(
+        id = "recent-earthquakes",
+        kind = LayerKind.OVERLAY,
+        bands = emptyList(),
+        attribution = "USGS Earthquake Hazards Program",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = false,
+        opacity = 0.85f,
+        geoJson = true,
+        feed = Feed.EARTHQUAKES,
+    )
+
     val HOTSPOTS = MapLayer(
         id = "fire-hotspots",
         kind = LayerKind.OVERLAY,
@@ -536,7 +548,7 @@ object MapLayers {
     val WINTER_OVERLAYS: Set<String> get() = setOf(SLOPE.id, AVALANCHE.id)
 
     /** The live conditions layers (Sessions 21B and 21D), in drawing order. */
-    val conditions: List<MapLayer> = listOf(TRUE_COLOR, SNOW_COVER, SNOW_DEPTH, AIR_QUALITY, RADAR, AVALANCHE, FIRE_RULES, FIRES, HOTSPOTS)
+    val conditions: List<MapLayer> = listOf(TRUE_COLOR, SNOW_COVER, SNOW_DEPTH, AIR_QUALITY, RADAR, AVALANCHE, FIRE_RULES, FIRES, HOTSPOTS, EARTHQUAKES)
 
     /** Layers the phone draws itself (slope from elevation, the grid): nothing of theirs to download. */
     fun drawnOnPhone(layer: MapLayer): Boolean = layer.id == SLOPE.id || layer.id == GRID.id || layer.id == NIGHT_SKY.id

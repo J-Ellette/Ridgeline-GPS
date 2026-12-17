@@ -32,6 +32,8 @@ enum class GuardianKind {
 
     /** River gauges above flood stage (NOAA's National Water Prediction Service). */
     FLOODS,
+
+    EARTHQUAKES,
 }
 
 /** Guardian's settings: off by default; the area around you, 10 or 25 miles. */
@@ -54,7 +56,8 @@ data class GuardianSettings(
             "Civil Emergency Message", "Civil Danger Warning", "Local Area Emergency",
         )
         // Keep the original indices stable for the persisted notification memory.
-        val NWS_EVENTS = listOf("Red Flag Warning", "Flash Flood Warning", "Fire Weather Watch") + CIVIL_EVENTS
+        val TSUNAMI_EVENTS = listOf("Tsunami Warning", "Tsunami Advisory")
+        val NWS_EVENTS = listOf("Red Flag Warning", "Flash Flood Warning", "Fire Weather Watch") + CIVIL_EVENTS + TSUNAMI_EVENTS
     }
 }
 
@@ -90,13 +93,43 @@ data class GuardianWarning(
     val message: String? = null,
     val expires: Instant? = null,
     val zones: List<String> = emptyList(),
+    val issued: Instant? = null,
+    val severity: String? = null,
+    val proximity: Double? = null,
+    val cancelled: Boolean = false,
+    val sourceUrl: String? = null,
+    val fullText: String? = null,
 ) : GuardianReport {
     override val kind get() = GuardianKind.WARNINGS
     override val key get() = id
 }
 
+/** USGS impact colours apply to the whole event. Keep even high-impact reports regional. */
+data class GuardianQuake(
+    val id: String,
+    val magnitude: Double,
+    val depthKm: Double?,
+    val occurred: Instant,
+    val distance: Double,
+    val bearing: Double,
+    val tsunami: Boolean,
+    val url: String,
+) : GuardianReport {
+    override val kind get() = GuardianKind.EARTHQUAKES
+    override val key get() = "quake:$id"
+
+    companion object {
+        // X8 notification policy, not a prediction of local shaking.
+        fun relevant(magnitude: Double, pager: String?, meters: Double, radius: Double): Boolean {
+            val miles = meters / GuardianSettings.METERS_PER_MILE
+            return miles <= 250 && (magnitude >= 6 || pager in setOf("yellow", "orange", "red") ||
+                (magnitude >= 5 && miles <= 100) || (magnitude >= 4 && meters <= radius))
+        }
+    }
+}
+
 /** A wildfire whose perimeter reaches the area. */
-data class GuardianFire(val fire: FirePerimeter, val discovered: Instant? = null) : GuardianReport {
+data class GuardianFire(val fire: FirePerimeter, val discovered: Instant? = null, val origin: GeoPoint? = null) : GuardianReport {
     override val kind get() = GuardianKind.FIRES
     override val key get() = "fire:${fire.id.trim().removeSurrounding("{", "}").lowercase()}"
 }
@@ -118,7 +151,7 @@ data class GuardianAir(val category: AqiCategory, val observedAt: Instant?) : Gu
 }
 
 /** A river gauge in the area above flood stage. */
-data class GuardianFlood(val gaugeId: String, val name: String, val category: FloodCategory, val stageFeet: Double?, val observedAt: Instant?) : GuardianReport {
+data class GuardianFlood(val gaugeId: String, val name: String, val category: FloodCategory, val stageFeet: Double?, val observedAt: Instant?, val point: GeoPoint? = null) : GuardianReport {
     override val kind get() = GuardianKind.FLOODS
     override val key get() = "flood:$gaugeId"
 }
@@ -170,6 +203,7 @@ object Guardian {
 
     /** How long a report out of sight is remembered, by kind. */
     private fun keep(kind: GuardianKind?): Duration = when (kind) {
+        GuardianKind.EARTHQUAKES -> Duration.ofDays(7)
         GuardianKind.FIRES -> Duration.ofDays(30)
         GuardianKind.WARNINGS -> Duration.ofDays(7)
         GuardianKind.HOTSPOTS -> Duration.ofDays(2)
@@ -178,6 +212,7 @@ object Guardian {
     }
 
     private fun kindOf(key: String): GuardianKind? = when {
+        key.startsWith("quake:") -> GuardianKind.EARTHQUAKES
         key.startsWith("fire:") -> GuardianKind.FIRES
         key.startsWith("spot:") -> GuardianKind.HOTSPOTS
         key.startsWith("flood:") -> GuardianKind.FLOODS
@@ -213,6 +248,10 @@ object Guardian {
                         told[r.id] = GuardianTold(event, told[r.id]?.toldAt ?: now, now)
                     }
                     r.references.filter { it in told }.forEach { seen(it) }
+                }
+                is GuardianQuake -> {
+                    if (r.key !in told) notices += GuardianNotice(r)
+                    seen(r.key)
                 }
                 is GuardianFire -> {
                     val acres = r.fire.acres ?: 0.0
