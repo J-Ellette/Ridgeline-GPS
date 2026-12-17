@@ -550,6 +550,7 @@ On the emulator alone (debug build, no account needed):
 - [ ] The pretend group shows the route, Robin and Kai on the map and in the list, the invite code PRET-END2, Regroup here and End. Not recording: the amber "shared only while you record" note.
 - [ ] Record along a route of 2 km or more (emulator GPS, `adb emu geo fix`): within a couple of minutes "Robin (pretend) has fallen behind" comes as a notification; the list says how far behind each one is; Kai's position goes red with "last seen N min ago" between his fixes, and his pin says "(N min ago)".
 - [ ] Tap the notification while the app is open on the Record tab: the Group hike screen opens.
+- [ ] The same for the other notices while the app is open on another tab (fixed Dec 17; before, the app only came to the front): a Guardian notice opens Settings → Guardian, a hazard notice its trail page, and the recording, off-route and turn notifications the Record tab. The Record tile and widget start a recording with the app open, without the screen restarting.
 - [ ] Regroup here: an orange pin at your position and "Regroup at the pin, set at <time>"; Clear removes it.
 - [ ] End the group hike → confirm: "Ended" and "Positions are no longer shared, and they've been deleted"; Done goes back to join or start. After the app restarts, a pretend group is gone.
 - [ ] `https://share.ridgelinegps.com/g/abcd-efgh` opened on the phone goes to the Group hike screen with ABCD-EFGH in the code box.

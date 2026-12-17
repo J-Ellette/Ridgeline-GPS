@@ -3693,7 +3693,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 - [ ] Profile startup, map rendering and recording; add Baseline Profiles
 - [ ] **Blank screen after fast scrolling** (seen in Sessions 15 and 17C on the emulator): the whole app stops drawing until restarted, with its threads idle and no crash. The maps use MapLibre's Vulkan TextureView renderer; try the OpenGL build of MapLibre, and test on real phones first to see whether it's emulator-only.
-- [ ] **Tab-switch lag** (reported Dec 3 on an S26 Ultra, debug build): a visible hitch moving between tabs. It's drawing on the phone, not something a server would fix. Likely causes, to measure first:
+- [X] **Tab-switch lag** (reported Dec 3 on an S26 Ultra, debug build): a visible hitch moving between tabs. It's drawing on the phone, not something a server would fix. Likely causes, to measure first:
   - debug builds run Compose much slower; compare against a minified release build
   - the navigation library's default 0.7 s crossfade between tabs; make it instant or about 150 ms
   - the Explore map is rebuilt (style and tiles reloaded) on every return; keep it alive between tabs

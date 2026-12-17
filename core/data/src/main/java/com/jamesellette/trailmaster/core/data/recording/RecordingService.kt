@@ -292,7 +292,10 @@ class RecordingService : Service() {
                 description = "Shows while a hike is being recorded"
             })
         }
-        val open = packageManager.getLaunchIntentForPackage(packageName)?.apply { putExtra(EXTRA_OPEN_RECORD, true) }
+        val open = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(EXTRA_OPEN_RECORD, true)
+        }
         val openPending = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         fun action(action: String, code: Int) = RecordingControls.serviceAction(this, action, code)
         return NotificationCompat.Builder(this, CHANNEL)
@@ -365,7 +368,10 @@ class RecordingBootReceiver : android.content.BroadcastReceiver() {
             if (nm.getNotificationChannel(RecordingService.CHANNEL) == null) {
                 nm.createNotificationChannel(NotificationChannel(RecordingService.CHANNEL, "Recording", NotificationManager.IMPORTANCE_LOW))
             }
-            val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply { putExtra(RecordingService.EXTRA_OPEN_RECORD, true) }
+            val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                putExtra(RecordingService.EXTRA_OPEN_RECORD, true)
+            }
             val tap = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             nm.notify(
                 RecordingService.NOTIFICATION_ID + 1,

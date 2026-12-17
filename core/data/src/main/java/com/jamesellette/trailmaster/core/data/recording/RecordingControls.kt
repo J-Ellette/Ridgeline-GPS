@@ -49,14 +49,16 @@ object RecordingControls {
     /** Opens the app on the Record tab and starts recording there. */
     fun startIntent(context: Context): PendingIntent {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
-            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             ?.putExtra(EXTRA_START_RECORDING, true)
         return PendingIntent.getActivity(context, START_CODE, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     /** Opens the app on the Record tab. */
     fun openIntent(context: Context): PendingIntent {
-        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)?.putExtra(RecordingService.EXTRA_OPEN_RECORD, true)
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            ?.putExtra(RecordingService.EXTRA_OPEN_RECORD, true)
         return PendingIntent.getActivity(context, OPEN_CODE, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
@@ -166,7 +168,7 @@ class RecordingTileService : TileService() {
                     @Suppress("DEPRECATION")
                     startActivityAndCollapse(
                         packageManager.getLaunchIntentForPackage(packageName)!!
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                             .putExtra(RecordingControls.EXTRA_START_RECORDING, true),
                     )
                 }

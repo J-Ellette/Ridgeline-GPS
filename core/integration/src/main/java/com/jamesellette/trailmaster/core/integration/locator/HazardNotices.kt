@@ -11,6 +11,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -201,6 +202,7 @@ class HazardNotices internal constructor(
             val title = context.getString(R.string.hazard_notice_title, what, notice.trailName)
             val text = notice.hazard.description.ifBlank { context.getString(R.string.hazard_notice_text) }
             val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 notice.trailId?.let { putExtra(EXTRA_OPEN_TRAIL, it) }
                 if (notice.trailId == null) putExtra(com.jamesellette.trailmaster.core.data.recording.RecordingService.EXTRA_OPEN_RECORD, true)
             }
