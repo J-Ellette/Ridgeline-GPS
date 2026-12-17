@@ -455,13 +455,13 @@ private fun FeedAge(feed: Feed, at: Instant?, now: Instant) {
  * it's over half an hour old and there's signal.
  */
 @Composable
-fun ConditionsCard(line: List<GeoPoint>, hazards: HazardsRepository, modifier: Modifier = Modifier) {
+fun ConditionsCard(line: List<GeoPoint>, hazards: HazardsRepository, modifier: Modifier = Modifier, landManager: String? = null) {
     if (line.isEmpty()) return
     val changes by hazards.changes.collectAsState()
     var conditions by remember(line) { mutableStateOf<RouteConditions?>(null) }
     LaunchedEffect(line) { hazards.refreshInBackground(line) }
     LaunchedEffect(line, changes) { conditions = runCatching { hazards.conditions(line) }.getOrNull() ?: RouteConditions() }
-    ConditionsCard(conditions, modifier)
+    ConditionsCard(conditions, modifier, landManager)
 }
 
 /**
@@ -470,7 +470,7 @@ fun ConditionsCard(line: List<GeoPoint>, hazards: HazardsRepository, modifier: M
  * values read as such offline.
  */
 @Composable
-fun ConditionsCard(conditions: RouteConditions?, modifier: Modifier = Modifier) {
+fun ConditionsCard(conditions: RouteConditions?, modifier: Modifier = Modifier, landManager: String? = null) {
     val units = TrailTheme.units
     val now = rememberNow()
     val number = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
@@ -534,7 +534,9 @@ fun ConditionsCard(conditions: RouteConditions?, modifier: Modifier = Modifier) 
                 }
             }
             FeedAge(Feed.HOTSPOTS, conditions.hotspotsFetchedAt, now)
-            Text(stringResource(R.string.conditions_restrictions), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+            // Fire restrictions (Session X6): the agencies' own orders along the line, from the phone's file.
+            FireRulesRows(conditions.fireRules, landManager = landManager)
 
             // Air quality (Session 21D): the worst along the line now, and the forecast for its areas.
             Text(stringResource(R.string.conditions_air_title), style = MaterialTheme.typography.titleSmall)

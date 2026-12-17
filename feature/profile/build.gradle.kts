@@ -36,6 +36,8 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:ui"))
     implementation(project(":feature:account"))
+    // Session X6: the fire restrictions rows where you are, on the Guardian page.
+    implementation(project(":feature:map"))
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)

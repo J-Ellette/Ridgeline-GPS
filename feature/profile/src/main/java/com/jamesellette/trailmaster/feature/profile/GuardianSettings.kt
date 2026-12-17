@@ -296,6 +296,8 @@ private fun NearYou(status: GuardianStatus, checking: Boolean, onCheck: () -> Un
                 }
             }
         }
+        // Session X6: fire restrictions where Guardian last placed you, from the agencies' own orders.
+        status.place?.takeIf { !status.noPlace }?.let { com.jamesellette.trailmaster.feature.map.FireRulesAt(it) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             OutlinedButton(onClick = onCheck, enabled = !checking, modifier = Modifier.testTag(GUARDIAN_CHECK_TAG)) {
                 Text(stringResource(R.string.guardian_check_now))

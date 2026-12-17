@@ -407,6 +407,8 @@
     <string name="layer_avalanche_name">Avalanche danger</string>
     <string name="layer_avalanche_description">Today\'s avalanche danger by forecast zone, from avalanche.org. Tap a zone for its forecast.</string>
     <string name="layer_fires_name">Wildfires</string>
+    <string name="layer_fire_rules_name">Fire restrictions</string>
+    <string name="layer_fire_rules_description">Fire restrictions and campfire bans where an agency publishes them: Stage 1 orange, Stage 2 red, closures dark red, year-round orders brown; grey outlines where a source lists none. Tap an area for the order. Not drawn: places no source covers.</string>
     <string name="layer_fires_description">Active wildfire perimeters (NIFC). Tap a fire for its size and containment.</string>
     <string name="attribution_gibs_title">NASA GIBS</string>
     <string name="attribution_gibs_body">Imagery from NASA\'s Global Imagery Browse Services (GIBS), part of NASA\'s Earth Science Data and Information System (ESDIS): VIIRS on the NOAA-21 satellite. Public domain.</string>
@@ -471,6 +473,8 @@
     <string name="burn_sheet_unnamed">Unnamed fire</string>
     <string name="burn_sheet_body">Burned in %1$d · %2$s acres · %3$s</string>
     <string name="burn_sheet_ago">%1$d years ago. Burned areas can mean deadfall, washouts, little shade, closures, and flash floods and debris flows after heavy rain.</string>
+    <string name="attribution_fire_rules_title">Agency fire restriction orders</string>
+    <string name="attribution_fire_rules_body">Fire restriction layers published by the Forest Service, National Park Service, Bureau of Land Management, Bureau of Indian Affairs, Fish and Wildlife Service and the state forestry agencies of Arizona, Idaho, Montana, Nevada, New Mexico, Utah, Washington and Wyoming, most hosted by the National Interagency Fire Center. Checked every 4 hours; each order links to its source. Always check with the land manager.</string>
     <string name="attribution_nifc_title">NIFC wildfire perimeters</string>
     <string name="attribution_nifc_body">Current interagency wildfire perimeters (WFIGS) from the National Interagency Fire Center. Perimeters are mapped from the air and can lag a fast-moving fire. Public domain.</string>
 
@@ -527,7 +531,38 @@
     <string name="conditions_expired">Fetched %1$s: out of date</string>
     <string name="conditions_never">Not checked yet. Needs a signal.</string>
     <string name="conditions_none_nearby">None near the route.</string>
-    <string name="conditions_restrictions">Fire restrictions and campfire bans aren\'t published nationally: check with the forest, BLM office or park before you go.</string>
+    <!-- Fire restrictions (Session X6): the agencies' own orders. Never say a fire is allowed. -->
+    <string name="fire_rules_title">Fire restrictions</string>
+    <string name="fire_rules_no_file">Fire restrictions haven\'t been checked on this phone yet (it needs a signal once). Until then, check with the land manager before you go.</string>
+    <string name="fire_rules_no_source">Fire restrictions aren\'t published here in a form we can check: check with the land manager before you go.</string>
+    <string name="fire_rules_no_source_named">Fire restrictions aren\'t published here in a form we can check: check with the land manager (%1$s) before you go.</string>
+    <string name="fire_rules_none_listed">No restrictions listed by %1$s.</string>
+    <string name="fire_rules_none_listed_also">Also covered by %1$s, which lists none.</string>
+    <string name="fire_rules_can_change">Orders can start any day and some places have their own rules: check with the land manager before you light a fire.</string>
+    <string name="fire_rules_updated">updated %1$s</string>
+    <string name="fire_rules_failed">Couldn\'t check %1$s since %2$s: this shows what it listed then.</string>
+    <string name="fire_rules_failed_never">Couldn\'t check %1$s yet.</string>
+    <string name="fire_rules_source_updated">%1$s (list updated %2$s)</string>
+    <string name="fire_rules_from">From %1$s. Check the order for exemptions.</string>
+    <string name="fire_rules_from_since">From %1$s, since %2$s. Check the order for exemptions.</string>
+    <string name="fire_rules_from_dates">From %1$s, %2$s to %3$s. Check the order for exemptions.</string>
+    <string name="fire_rules_open">Open the order</string>
+    <string name="fire_rules_open_named">Open order %1$s</string>
+    <string name="fire_rules_more">And %1$d more orders here.</string>
+    <string name="fire_rules_checked">Checked %1$s</string>
+    <string name="fire_rules_checked_old">Last checked %1$s: the list may be out of date</string>
+    <string name="fire_stage_none">No restrictions listed</string>
+    <string name="fire_stage_year_round">Year-round fire order</string>
+    <string name="fire_stage_other">Fire order</string>
+    <string name="fire_stage_1">Stage 1 fire restrictions</string>
+    <string name="fire_stage_2">Stage 2 fire restrictions</string>
+    <string name="fire_stage_closure">Fire closure</string>
+    <string name="fire_stage_year_round_means">A standing order, in effect all year.</string>
+    <string name="fire_stage_1_means">Usually: no campfires outside developed sites\' fire rings, and no smoking outside vehicles and buildings.</string>
+    <string name="fire_stage_2_means">Usually: no campfires anywhere, even in developed sites.</string>
+    <string name="today_fire_closure">Fire closure: %1$s. Check the order</string>
+    <string name="today_campfire_ban">Campfire ban for an overnight trip: %1$s, %2$s</string>
+    <string name="fire_stage_closure_means">The area is closed: stay out.</string>
     <string name="conditions_sources">NIFC, NASA FIRMS, AirNow (US EPA), avalanche.org, NRCS SNOTEL and USGS.</string>
 
     <!-- Session 21D: fire hotspots and air quality -->

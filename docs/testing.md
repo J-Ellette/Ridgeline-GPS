@@ -568,6 +568,18 @@ With real accounts:
 - [ ] The leader ends the hike: everyone gets "The group hike has ended" and sharing stops (recording on, nothing more is sent); in the database, `group_positions` has no rows for the group. A group left to run out ends at its time the same way, within 15 minutes.
 - [ ] Delete account on a member's phone: they're gone from the group at once. On the leader's phone: the group is gone for everyone.
 
+### Session X6: Fire restrictions and campfire bans
+
+Run `python -m unittest tools/mapbuild/test_firerules.py` and the Gradle tests `FireRulesTest` and `FireRulesFileTest`. The small fixture belongs to the tests only. For an unpublished build, use `python tools/mapbuild/firerules.py` and copy the resulting `tools/mapbuild/work/firerules/firerules.json.gz` into the debug app's private `files/firerules/` directory. The app normally downloads it on the first online check.
+
+**Emulator, Dec 17, 2026** — local agency file. Orders change. For a later run choose an active polygon in the new file and compare with the linked agency order.
+
+- [x] Import a GPX crossing Kiowa National Grassland near Mills Canyon, NM. Open the saved route. The Cibola Stage 1 order, its dates, source date and order link appear.
+- [x] Open a GPX in Hocking Hills, Ohio. The fallback directs the hiker to the land manager. Repeat both routes in airplane mode.
+- [x] Explore → Map layers → Fire restrictions. Tap a shaded area in Wyoming. The Casper Field Office sheet shows both orders, source dates and links. On the final APK the Mills Canyon overlay tap also matched the saved route and the updated check time.
+- [ ] After publication, use a fresh install with a signal. Check the first download, then reopen both routes offline. Verify the check time advances after an unchanged publication and a changed order appears after a refresh.
+- [ ] On a phone, compare a campsite, nearby trail, Guardian's last location and the overlay inside the same area. Check Good Today on a short day hike and an overnight trip. Only the overnight trip should get a campfire note. A closure should affect both.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

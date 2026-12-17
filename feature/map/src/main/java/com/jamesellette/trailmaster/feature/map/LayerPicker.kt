@@ -170,6 +170,10 @@ internal val MapLayer.ui: LayerUi
             R.string.attribution_nifc_title, R.string.attribution_nifc_body,
             "https://data-nifc.opendata.arcgis.com/" to R.string.attribution_open_source,
         )
+        MapLayers.FIRE_RULES.id -> LayerUi(
+            R.string.layer_fire_rules_name, R.string.layer_fire_rules_description, R.drawable.map_layer_preview_fire_rules,
+            R.string.attribution_fire_rules_title, R.string.attribution_fire_rules_body,
+        )
         MapLayers.HOTSPOTS.id -> LayerUi(
             R.string.layer_hotspots_name, R.string.layer_hotspots_description, R.drawable.map_layer_preview_hotspots,
             R.string.attribution_firms_title, R.string.attribution_firms_body,

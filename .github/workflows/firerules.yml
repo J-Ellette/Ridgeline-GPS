@@ -1,0 +1,38 @@
+# Fire restrictions and campfire bans for the app (Session X6, tools/mapbuild/firerules.py): the agencies' own
+# restriction layers, made into one small file and published to R2 with firerules/v1/manifest.json. A run that
+# finds nothing new uploads only the manifest (its "checked" time), so phones download again only on a change.
+# A couple of minutes on GitHub's own runner; nothing to rent.
+#
+# Repository secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (the same as the monthly rebuild).
+name: Fire restrictions
+
+on:
+  schedule:
+    # Every four hours: orders are usually signed in the morning, Mountain time, and take effect at 00:01 or 08:00.
+    - cron: "17 1,5,9,13,17,21 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: firerules
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  firerules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install boto3
+      - run: python -m unittest tools/mapbuild/test_firerules.py
+      - name: Build and publish
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python tools/mapbuild/firerules.py --publish

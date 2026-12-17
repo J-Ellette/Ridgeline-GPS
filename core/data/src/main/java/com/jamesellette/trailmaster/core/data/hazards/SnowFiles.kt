@@ -17,6 +17,7 @@ import java.io.IOException
 import java.security.MessageDigest
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
@@ -37,8 +38,18 @@ import kotlinx.serialization.json.longOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-/** A grid's manifest on our map host (snow/v1/manifest.json, nightsky/v1/manifest.json): the current file. */
-data class GridManifest(val date: LocalDate, val path: String, val bytes: Long, val sha256: String) {
+/**
+ * A grid's manifest on our map host (snow/v1/manifest.json, nightsky/v1/manifest.json): the current file. Fire
+ * restrictions (Session X6) add [version], the file's content stamp, and [checked], when our job last confirmed it.
+ */
+data class GridManifest(
+    val date: LocalDate,
+    val path: String,
+    val bytes: Long,
+    val sha256: String,
+    val version: String? = null,
+    val checked: Instant? = null,
+) {
     companion object {
         fun parse(text: String, format: String): GridManifest {
             val o = Json.parseToJsonElement(text) as JsonObject
@@ -47,18 +58,24 @@ data class GridManifest(val date: LocalDate, val path: String, val bytes: Long, 
             val bytes = (o["bytes"] as? JsonPrimitive)?.longOrNull ?: throw IOException("Manifest has no bytes")
             val path = s("path")
             require(!path.contains("..") && !path.startsWith("/")) { "Bad path" }
-            return GridManifest(LocalDate.parse(s("date")), path, bytes, s("sha256"))
+            val version = (o["version"] as? JsonPrimitive)?.contentOrNull
+            val checked = (o["checked"] as? JsonPrimitive)?.contentOrNull?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            return GridManifest(LocalDate.parse(s("date")), path, bytes, s("sha256"), version, checked)
         }
     }
 }
 
-/** What a kind of grid file is: where its manifest lives, what it's saved as, how it's read and dated. */
+/**
+ * What a kind of grid file is: where its manifest lives, what it's saved as, how it's read and dated. A kind with
+ * [version] is replaced whenever the manifest names another version (it can change more than once a day).
+ */
 class GridKind<T>(
     val format: String,
     val manifestPath: String,
     val saved: String,
     val checkEvery: Duration,
     val read: (ByteArray) -> T,
+    val version: ((T) -> String)? = null,
     val date: (T) -> LocalDate,
 )
 
@@ -78,6 +95,19 @@ open class GridFiles<T : Any>(
     @Volatile private var memo: Pair<Long, T>? = null
     @Volatile private var checkedAt: Long? = null
     private val file get() = File(dir, kind.saved)
+    private val checkedFile get() = File(dir, "${kind.saved}.checked")
+
+    /** When our host last confirmed the file on the phone is its current one (from the manifest), if it says. */
+    fun hostChecked(): Instant? =
+        runCatching { Instant.parse(checkedFile.readText().trim()) }.getOrNull()
+
+    private fun saveHostChecked(at: Instant?) {
+        if (at == null) return
+        runCatching {
+            dir.mkdirs()
+            checkedFile.writeText(at.toString())
+        }
+    }
 
     /** The grid on the phone, or null if there's none (or it doesn't read). No network. */
     fun grid(): T? {
@@ -102,9 +132,13 @@ open class GridFiles<T : Any>(
         if (baseUrl.isBlank() || (last != null && now() - last < kind.checkEvery.toMillis())) return false
         try {
             withContext(Dispatchers.IO) {
-                val have = grid()?.let(kind.date)
+                val have = grid()
                 val manifest = GridManifest.parse(get(kind.manifestPath, MAX_MANIFEST_BYTES).toString(Charsets.UTF_8), kind.format)
-                if (have != null && !manifest.date.isAfter(have)) {
+                val stamp = kind.version
+                val current = have != null &&
+                    if (stamp != null) stamp(have) == manifest.version else !manifest.date.isAfter(kind.date(have))
+                if (current) {
+                    saveHostChecked(manifest.checked)
                     checkedAt = now()
                     return@withContext false
                 }
@@ -114,11 +148,13 @@ open class GridFiles<T : Any>(
                 if (!sum.equals(manifest.sha256, ignoreCase = true)) throw IOException("Grid file checksum differs")
                 val grid = kind.read(bytes)
                 if (kind.date(grid) != manifest.date) throw IOException("Grid file is for another date")
+                if (stamp != null && stamp(grid) != manifest.version) throw IOException("Grid file is another version")
                 dir.mkdirs()
                 val part = File(dir, "${kind.saved}.part")
                 part.writeBytes(bytes)
                 java.nio.file.Files.move(part.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
                 memo = file.lastModified() to grid
+                saveHostChecked(manifest.checked)
                 checkedAt = now()
                 true
             }

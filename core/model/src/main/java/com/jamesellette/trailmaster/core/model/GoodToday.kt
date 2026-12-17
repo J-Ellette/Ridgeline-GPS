@@ -125,6 +125,16 @@ sealed interface TodayReason {
         override val tone get() = if (windows.isEmpty()) ReasonTone.BAD else ReasonTone.NOTE
     }
 
+    /** A fire closure along the line (Session X6): the agencies closed the area. */
+    data class FireClosure(val unit: String) : TodayReason {
+        override val tone get() = ReasonTone.BAD
+    }
+
+    /** Campfires banned along the line, for an overnight trip (Session X6): Stage 1 or 2, from [unit]. */
+    data class CampfireBan(val stage: FireStage, val unit: String) : TodayReason {
+        override val tone get() = ReasonTone.NOTE
+    }
+
     /** Harder than the hardest the hiker said they'd do. */
     data class Harder(val difficulty: Difficulty, val hardest: Difficulty) : TodayReason {
         override val tone get() = ReasonTone.BAD
@@ -154,6 +164,11 @@ object GoodToday {
     /** A forecast older than this isn't used. */
     val FORECAST_MAX_AGE: Duration = Duration.ofHours(24)
 
+    /** A trail this long (20 miles), or a long-distance one, is taken as an overnight trip (Session X6). */
+    const val OVERNIGHT_METERS = 32_187.0
+
+    fun overnight(trail: Trail): Boolean = trail.isLongDistance || trail.lengthMeters >= OVERNIGHT_METERS
+
     /** Snow at stations this far above the line's highest point still counts (stations aren't on the trail). */
     const val SNOW_MARGIN_FEET = 1_000.0
 
@@ -167,6 +182,8 @@ object GoodToday {
         hardest: Difficulty? = null,
         highestMeters: Double? = null,
         tides: List<SectionTide> = emptyList(),
+        /** An overnight trip (Session X6): a campfire ban is worth a note. */
+        overnight: Boolean = false,
     ): TodayCheck {
         val reasons = mutableListOf<TodayReason>()
         var known = 0
@@ -236,6 +253,16 @@ object GoodToday {
 
         if (difficulty != null && hardest != null && difficulty.ordinal > hardest.ordinal) reasons += TodayReason.Harder(difficulty, hardest)
         tides.forEach { t -> reasons += TodayReason.TideLimited(t.section.name, t.section.belowFeet, t.usable, t.zone) }
+
+        // Fire restrictions (Session X6): a closure is against any trip; a campfire ban is a note for overnight ones.
+        conditions?.fireRules?.restrictions?.let { orders ->
+            val closure = orders.firstOrNull { it.stage == FireStage.CLOSURE }
+            val ban = orders.firstOrNull { it.stage.bansCampfires && it.stage != FireStage.CLOSURE }
+            when {
+                closure != null -> reasons += TodayReason.FireClosure(closure.area.unit ?: closure.source.name)
+                overnight && ban != null -> reasons += TodayReason.CampfireBan(ban.stage, ban.area.unit ?: ban.source.name)
+            }
+        }
 
         val verdict = when {
             reasons.any { it.tone == ReasonTone.BAD } -> TodayVerdict.CHECK_FIRST

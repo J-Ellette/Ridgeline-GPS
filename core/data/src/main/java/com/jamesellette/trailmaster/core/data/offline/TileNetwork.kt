@@ -149,6 +149,7 @@ interface TileNetworkEntryPoint {
     fun burns(): com.jamesellette.trailmaster.core.data.hazards.BurnRepository
     fun nightSky(): com.jamesellette.trailmaster.core.data.hazards.NightSkyRepository
     fun tides(): com.jamesellette.trailmaster.core.data.hazards.TideRepository
+    fun fireRules(): com.jamesellette.trailmaster.core.data.hazards.FireRulesRepository
 }
 
 /** Answers from the offline tile store when the tile has been downloaded. */

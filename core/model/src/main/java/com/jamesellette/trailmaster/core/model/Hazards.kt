@@ -228,6 +228,8 @@ data class RouteConditions(
     val snowOnLine: SnowOnLine? = null,
     /** Session M2: burned areas the line runs through (null: not known now, e.g. no signal and no saved tiles). */
     val burns: BurnsOnLine? = null,
+    /** Session X6: fire restrictions along the line from the phone's file (null: no file on the phone yet). */
+    val fireRules: FireRulesHere? = null,
 ) {
     companion object {
         /** Fires this close to the line are listed; within [FIRE_WARN_METERS], warned about. */

@@ -150,6 +150,9 @@ enum class Feed(
 
     /** Session 21D: air quality forecasts, issued each afternoon for today and tomorrow (also checked by date). */
     AIR_FORECAST(Duration.ofHours(12), Duration.ofHours(30)),
+
+    /** Session X6: fire restrictions, checked by our job every 4 hours; orders often start the next morning. */
+    FIRE_RULES(Duration.ofHours(8), Duration.ofHours(30)),
 }
 
 /** How old saved data is (Session 21A's freshness rules). */

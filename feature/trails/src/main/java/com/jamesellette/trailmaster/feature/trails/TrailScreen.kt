@@ -250,6 +250,7 @@ private fun TrailPage(
                 highestMeters = high,
                 inNationalPark = trail.landManager == com.jamesellette.trailmaster.core.model.LandManager.NATIONAL_PARK,
                 branches = trail.branches,
+                overnight = com.jamesellette.trailmaster.core.model.GoodToday.overnight(trail),
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             )
         }
@@ -283,10 +284,15 @@ private fun TrailPage(
         }
         item {
             // Session 21B: fires, avalanche forecast, snow and streams along it.
+            // Session X6: the fire restrictions line names who to ask where no source publishes them.
+            val manager = trail.landManager.takeIf {
+                it != com.jamesellette.trailmaster.core.model.LandManager.UNKNOWN && it != com.jamesellette.trailmaster.core.model.LandManager.OTHER
+            }?.let { stringResource(it.labelRes) }
             com.jamesellette.trailmaster.feature.map.ConditionsCard(
                 line = trail.geometry,
                 hazards = viewModel.startHike.hazards,
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+                landManager = manager,
             )
         }
         if (hazardsAlong.isNotEmpty()) {

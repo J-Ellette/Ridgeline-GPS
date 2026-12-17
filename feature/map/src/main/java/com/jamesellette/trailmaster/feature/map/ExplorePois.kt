@@ -182,6 +182,10 @@ internal fun PoiSheet(
                 if (com.jamesellette.trailmaster.core.model.WaterReports.isSource(poi)) WaterSection(poi)
                 // Session M3: how dark the sky is at a campsite or shelter, and the moon tonight.
                 if (poi.category == PoiCategory.BACKCOUNTRY_CAMPSITE || poi.category == PoiCategory.SHELTER) NightSkyRow(poi.point, Instant.now())
+                // Session X6: fire restrictions where you'd camp, from the agencies' own orders.
+                if (poi.category == PoiCategory.BACKCOUNTRY_CAMPSITE || poi.category == PoiCategory.SHELTER || poi.category == PoiCategory.RIDB_CAMPGROUND) {
+                    FireRulesAt(poi.point)
+                }
                 if (crossing) GaugeSection(gauge, gaugeLevel, gaugeStatus, onRefreshGauge) { id -> uriHandler.openUri("https://waterdata.usgs.gov/monitoring-location/${id.removePrefix("USGS-")}/") }
                 androidx.compose.material3.OutlinedButton(onClick = onGenerateHike) { Text(stringResource(R.string.poi_generate_hike)) }
                 Spacer(Modifier.size(Spacing.xs))

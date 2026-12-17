@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Session X6: the Fire restrictions overlay's tile in the layer picker: terrain with a Stage 1 area (orange)
+     and a Stage 2 area (red) inside an area where the source lists none (grey outline). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path android:fillColor="#E8E4D8" android:pathData="M0,0h96v96h-96z" />
+    <path android:fillColor="#00000000" android:strokeColor="#607D8B" android:strokeWidth="1.5" android:pathData="M6,10L88,6L90,86L8,90Z" />
+    <path android:fillColor="#66FB8C00" android:strokeColor="#E65100" android:strokeWidth="2" android:pathData="M14,18L60,14L66,50L40,62L16,56Z" />
+    <path android:fillColor="#66E53935" android:strokeColor="#B71C1C" android:strokeWidth="2" android:pathData="M46,54L80,44L84,80L50,84Z" />
+</vector>

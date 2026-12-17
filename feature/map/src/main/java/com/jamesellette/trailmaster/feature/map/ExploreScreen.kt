@@ -250,6 +250,7 @@ fun ExploreScreen(
     val forestRoadsOn = MapLayers.FS_ROADS.id in overlaysOn
     val avalancheOn = MapLayers.AVALANCHE.id in overlaysOn
     val hotspotsOn = MapLayers.HOTSPOTS.id in overlaysOn
+    val fireRulesOn = MapLayers.FIRE_RULES.id in overlaysOn
     val airOn = MapLayers.AIR_QUALITY.id in overlaysOn
     val radarOn = MapLayers.RADAR.id in overlaysOn
     val now = rememberNow()
@@ -270,6 +271,20 @@ fun ExploreScreen(
         if (style != null && airOn) controller.setAreaGeoJson(MapLayers.AIR_QUALITY, ConditionsGeoJson.air(areaLayers.air))
     }
     LaunchedEffect(overlaysOn) { viewModel.loadLiveTimes(overlaysOn) }
+    // Fire restrictions (Session X6): from the phone's file, fetched first if there's none; works offline after.
+    val rulesDay = now.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+    LaunchedEffect(style, fireRulesOn, rulesDay, now.epochSecond / 3600) {
+        if (style == null || !fireRulesOn) return@LaunchedEffect
+        val repo = fireRulesRepository(context)
+        suspend fun drawRules() {
+            val json = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                repo.rules()?.let { FireRulesGeoJson.of(it, rulesDay) }
+            }
+            json?.let { controller.setAreaGeoJson(MapLayers.FIRE_RULES, it) }
+        }
+        drawRules()
+        if (repo.refresh()) drawRules()
+    }
     LaunchedEffect(areaLayers.fires, style, firesOn) {
         if (style != null && firesOn) controller.setAreaGeoJson(MapLayers.FIRES, ConditionsGeoJson.fires(areaLayers.fires))
     }
@@ -295,6 +310,7 @@ fun ExploreScreen(
     var tappedZone by remember { mutableStateOf<String?>(null) }
     var tappedHotspot by remember { mutableStateOf<String?>(null) }
     var tappedAir by remember { mutableStateOf<String?>(null) }
+    var tappedFireRules by remember { mutableStateOf<com.jamesellette.trailmaster.core.model.GeoPoint?>(null) }
 
     // On the Winter map, hiking trails take one colour of their own, so they never read as ski runs (Session 21C).
     val winterMap = layers?.baseId == MapLayers.WINTER.id
@@ -417,6 +433,7 @@ fun ExploreScreen(
                 val areas = listOfNotNull(
                     MapLayers.AIR_QUALITY.takeIf { airOn },
                     MapLayers.AVALANCHE.takeIf { avalancheOn },
+                    MapLayers.FIRE_RULES.takeIf { fireRulesOn },
                     MapLayers.FIRES.takeIf { firesOn },
                     MapLayers.HOTSPOTS.takeIf { hotspotsOn },
                 )
@@ -425,6 +442,7 @@ fun ExploreScreen(
                         MapLayers.FIRES.id -> tappedFire = areaId
                         MapLayers.HOTSPOTS.id -> tappedHotspot = areaId
                         MapLayers.AIR_QUALITY.id -> tappedAir = areaId
+                        MapLayers.FIRE_RULES.id -> tappedFireRules = controller.geoPoint(point)
                         else -> tappedZone = areaId
                     }
                     return@TrailMap true
@@ -779,6 +797,7 @@ fun ExploreScreen(
             AirQualitySheet(area, areaLayers.airAt, onDismiss = { tappedAir = null })
         }
     }
+    tappedFireRules?.let { at -> FireRulesSheet(at, onDismiss = { tappedFireRules = null }) }
     tappedZone?.let { zoneId ->
         areaLayers.zones.firstOrNull { it.id == zoneId }?.let { zone ->
             AvalancheZoneSheet(zone, areaLayers.avalancheAt, onDismiss = { tappedZone = null })

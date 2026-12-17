@@ -74,6 +74,7 @@ class HazardsRepository @Inject constructor(
     private val weather: WeatherRepository,
     private val snow: SnowRepository,
     private val burns: BurnRepository,
+    private val fireRules: FireRulesRepository,
     private val clock: Clock,
 ) {
     private val dir = File(context.filesDir, "hazards")
@@ -161,6 +162,8 @@ class HazardsRepository @Inject constructor(
             snowOnLine = snow.grid()?.let { SnowAlong.of(line, it) },
             // May fetch a few tiles from our host; downloaded areas and the map's cache answer offline.
             burns = withContext(Dispatchers.IO) { runCatching { burns.along(line) }.getOrNull() },
+            // Session X6: from the file on the phone; null until one has been fetched.
+            fireRules = withContext(Dispatchers.IO) { runCatching { fireRules.along(line) }.getOrNull() },
         )
     }
 
@@ -215,6 +218,8 @@ class HazardsRepository @Inject constructor(
         }
         // The day's snow grid (Session M1): its own check, at most every few hours.
         if (snow.refresh()) any = true
+        // Fire restrictions (Session X6): a tiny manifest at most every 2 hours; the file only when it changed.
+        if (fireRules.refresh()) any = true
         if (older(File(dir, FIRES))) attempt { save(FIRES, firesText()) }
         if (!offline && older(File(dir, AVALANCHE))) attempt { save(AVALANCHE, get(AVALANCHE_URL)) }
         if (!offline && older(File(dir, HOTSPOTS))) attempt { save(HOTSPOTS, hotspotsText()) }
