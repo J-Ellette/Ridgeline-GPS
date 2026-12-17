@@ -113,6 +113,9 @@ fun FirstAidScreen(onBack: () -> Unit, viewModel: FirstAidViewModel = hiltViewMo
                 GuideDetail(guide)
             } else {
                 WhereYouAre(fix)
+                com.jamesellette.trailmaster.core.ui.SosTextButton {
+                    fix?.let { com.jamesellette.trailmaster.core.ui.SosPosition(it.point, it.accuracyMeters, it.atMillis) }
+                }
                 NearestHelp(fix, help)
                 Heading(stringResource(R.string.first_aid_guides))
                 GUIDES.forEach { g -> GuideRow(g) { open = g.id } }
