@@ -38,8 +38,21 @@
     <!-- Import -->
     <string name="import_title">Import</string>
     <string name="import_reading">Reading the file…</string>
+    <string name="import_pdf_big">This is a big map. Opening it can take a few minutes.</string>
     <string name="import_error">Couldn\'t import this file: %1$s</string>
-    <string name="import_not_gps">This doesn\'t look like a GPS file. Ridgeline GPS reads GPX, KML, KMZ, GeoJSON, FIT and TCX, and MBTiles maps.</string>
+    <string name="import_not_gps">This doesn\'t look like a GPS file. Ridgeline GPS reads GPX, KML, KMZ, GeoJSON, FIT and TCX, and MBTiles and GeoPDF maps.</string>
+    <string name="import_pdf_page">The map\'s page, with the part that\'s kept outlined</string>
+    <string name="import_pdf_details">1:%1$s · about %2$s × %3$s</string>
+    <string name="import_pdf_frame">The orange outline is what\'s kept: the map without its margins and legend. It\'s drawn into map tiles on your phone, so it works with no signal and shows where you are.</string>
+    <string name="import_pdf_size">Zoom %1$d–%2$d · about %3$s · %4$s</string>
+    <string name="import_pdf_add">Add to my maps</string>
+    <string name="import_pdf_drawing">Drawing the map… %1$d%%</string>
+    <string name="import_pdf_cancel">Cancel</string>
+    <string name="import_pdf_not_map">This PDF has no map coordinates, so it can\'t be placed on the map. Look for the \"GeoPDF\" or \"geospatial PDF\" version of the map: US Topo, FSTopo and most park and forest maps have one.</string>
+    <string name="import_pdf_locked">This PDF is password-protected, so it can\'t be read.</string>
+    <string name="import_pdf_projection">This map uses a projection Ridgeline GPS can\'t read yet (%1$s).</string>
+    <string name="import_pdf_bad_coordinates">This PDF\'s map coordinates don\'t agree with each other, so it can\'t be lined up with the map.</string>
+    <string name="import_pdf_unreadable">Couldn\'t read this PDF.</string>
     <string name="import_map_added">Map added: %1$s. It\'s in the map layers.</string>
     <string name="import_map_error">Couldn\'t add this map: %1$s</string>
     <string name="import_unreadable">Couldn\'t open the file. Try saving it to your phone first, then import it from Plan.</string>

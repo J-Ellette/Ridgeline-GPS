@@ -97,6 +97,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | D05. Public access to trailheads | ✅ Done (Dec 16, 2026); the owner publishes the first overlay | Forest Service and BLM MAPLand easements as an offline overlay: 24,875 Forest Service and 4,926 BLM easements, named by road or trail only (never landowners), with BLM's restrictions in plain words; kept out of routing. APK: `dist\session-d05-debug.apk`. |
 | D06. Wikipedia summaries | ✅ Done (Dec 16, 2026); the next monthly rebuild publishes it | The opening of a place's, trail's or long-distance route's English Wikipedia article, offline, with its credit and link (CC BY-SA 4.0). In Colorado 339 places and 5 trails; no lakes yet. APK: `dist\session-d06-debug.apk`. |
 | X1. Forest Service roads and trails (FSTopo) | 🟡 Built (Dec 16, 2026), checked on the emulator in Pike National Forest; the owner publishes the first overlay and checks a second forest and an area download | National Forest System roads and trails with their numbers, from the Forest Service's public-domain EDW data (not the HERE-based Forest Service Basemap): 170,794 roads and 74,535 trails, 182.6 MB, offline with area downloads. |
+| X2. GeoPDF map import | 🟡 Built (Dec 16, 2026), checked on the emulator with a US Topo, an FSTopo quad and the Pike and San Isabel forest map; a check on a real phone is on the owner's list | US Topo, FSTopo and forest or park map PDFs (ISO 32000 or OGC GeoPDF) drawn on the phone into a map layer with the margins cropped, shown in Your maps and offline. APK: `dist\session-x2-debug.apk`. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -188,7 +189,7 @@ Not every service has an open API. Some need partner approval, commercial agreem
 | Google Maps | Directions to the trailhead (12, 20) | Navigation intent | |
 | Health | Health Connect, and through it Samsung Health, Fitbit, Garmin Connect, COROS, Suunto, Polar Flow, Zepp, WHOOP and MyFitnessPal (19) | Health Connect API: the default for every app that syncs with it | Apple Health (with iOS) |
 | Fitness platforms | Strava (19), which doesn't use Health Connect for this | OAuth API; app review before public release | Direct partner APIs only for what Health Connect can't do (e.g. pushing routes to Garmin or COROS devices) |
-| Sensors and watches | Bluetooth heart rate (19); Galaxy Watch and Pixel Watch (24) | BLE Heart Rate Service; Wear OS Health Services; Bluetooth environmental sensors (X3) | Garmin Connect IQ, Apple Watch |
+| Sensors and watches | Bluetooth heart rate (19); Galaxy Watch and Pixel Watch (24) | BLE Heart Rate Service; Wear OS Health Services; Bluetooth environmental sensors (X3, later) | Garmin Connect IQ, Apple Watch |
 | Weather and environment | NWS forecasts and alerts, AirNow, EPA UV, NIFC wildfires, USGS stream gauges, sunrise/sunset, barometer (13, 18, 21) | Free public APIs, cached for offline | Avalanche.org, OpenWeather/Windy outside the US |
 | Safety | Live Locator (22), hazards (23), Guardian (D03, X7, X8), group hiking (X4), SOS text (X8) | Our backend; public alert feeds (NWS, USGS, FEMA) | Garmin inReach, what3words |
 | Backup | Any document-provider app: Google Drive, Dropbox, OneDrive, Nextcloud (23) | Android's file picker (Storage Access Framework) | Self-hosted WebDAV sync, Proton Drive |
@@ -3550,9 +3551,9 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - **Examples.** Longs Peak Trail starts about 370 m from [Longs Peak Campground](https://www.recreation.gov/camping/campgrounds/10317461) with its first-come fee instructions. [Wawona site 065](https://www.recreation.gov/camping/campsites/1) is on loop C, six people and two vehicles. Baxter Pass Trail starts about 5 m from entrance JM29 (Baxter Pass zone), opening [Inyo National Forest Wilderness Permits](https://www.recreation.gov/permits/233262). The website listings were checked separately. Phone checks are in `docs/testing.md`.
 - **Verification (Dec 16).** The offline Android catalog test checked campground fees, the site limits, the permit link, the nearest entrance and a distant entrance exclusion. All 12 targeted tests passed (3 exporter, 7 POI model, 2 Android data). Verified the APK signature and ZIP, checked that the packaged catalog matched the starter byte for byte and ran SQLite integrity checks on the extracted data. Review build at `dist/session-r1-debug.apk`. The phone walkthrough and first hosted update are pending.
 
-### Sessions X1–X8: Moved into v1 (owner, Dec 15; X8 added Dec 16)
+### Sessions X1–X8: Moved into v1 (owner, Dec 15; X8 added Dec 16; X3 and X5 moved to later, Dec 16)
 
-**Goal:** the app is complete at release. These were on the "Not in v1" list; the owner moved them into v1 on Dec 15 (`candidates-for-v1.md`), so they come before Session 25. Each one's Free or Pro decision goes in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md` (proposals are there now), its checks in `docs/testing.md` and anything needing permission in `docs/permissions.md`.
+**Goal:** the app is complete at release. These were on the "Not in v1" list; the owner moved them into v1 on Dec 15 (`candidates-for-v1.md`), so they come before Session 25. On Dec 16 the owner moved X3 (Bluetooth environmental sensors) and X5 (the web planner, saved for a possible website makeover) back to "Future plans: not in v1". Each one's Free or Pro decision goes in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md` (proposals are there now), its checks in `docs/testing.md` and anything needing permission in `docs/permissions.md`.
 
 #### Session X1: FSTopo
 
@@ -3580,24 +3581,22 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Goal:** open the map PDFs that land managers and USGS publish (US Topo, FSTopo, park and BLM maps, the ones people use in Avenza) as a map layer that shows your position.
 
-- [ ] Read both kinds of georeferencing: the ISO 32000 geospatial measure (the one US Topo uses) and the older OGC GeoPDF (LGIDict). Files with neither are refused with a plain message
-- [ ] Draw the page with Android's PDF renderer at a few zooms, warp it to the map's projection, and save it as an MBTiles layer, so it reuses Session 14B's Your maps list, layer switch and offline use
-- [ ] Open with, Share and the Plan tab's import, with a preview and the map's own name; a large file shows progress and can be cancelled
-- [ ] Collar and legend cropped away where the file says where the map's frame is
+- [x] Read both kinds of georeferencing: the ISO 32000 geospatial measure (the one US Topo uses) and the older OGC GeoPDF (LGIDict). Files with neither are refused with a plain message
+- [x] Draw the page with Android's PDF renderer at a few zooms, warp it to the map's projection, and save it as an MBTiles layer, so it reuses Session 14B's Your maps list, layer switch and offline use
+- [x] Open with, Share and the Plan tab's import, with a preview and the map's own name; a large file shows progress and can be cancelled
+- [x] Collar and legend cropped away where the file says where the map's frame is
 
 **Done when:** a USGS US Topo GeoPDF and a Forest Service map PDF each import, line up with the base map within about 20 m, and show the position in flight mode.
 
-#### Session X3: Bluetooth environmental sensors
+**How it was built (Dec 16):**
 
-**Goal:** temperature, humidity and pressure from a small Bluetooth sensor clipped to a pack, live while hiking and saved with the hike.
-
-- [ ] The standard Environmental Sensing Service (temperature, humidity, pressure) and RuuviTag's published broadcast format. Others only where the maker publishes the format (no reverse-engineered or encrypted ones)
-- [ ] Paired in Connected apps like a heart-rate strap (19B); shown on the Record tab and in a panel; saved on the hike's points
-- [ ] On the hike page: temperature, humidity and pressure over the hike; export in GPX extensions and CSV
-- [ ] A sensor's pressure helps the altitude where the phone has no barometer
-- [ ] A pretend sensor for the emulator (debug builds only), like the pretend strap
-
-**Done when:** a RuuviTag (or the pretend sensor on the emulator) shows live temperature on the Record tab and its readings are on the saved hike's chart.
+- **Reading the PDF.** Our own small PDF reader in `core/data/usermaps/geopdf` (no library): classic and compressed cross-reference tables, object streams, Flate with PNG predictors, inherited page boxes, and a rebuild by scanning for objects when the table is broken. PDFDocEncoding is decoded properly (the Pike map's Author has an en dash as byte 0x85). Only what's needed for the georeferencing is read; Android's `PdfRenderer` draws the page.
+- **Georeferencing.** The ISO 32000 measure: a page's `/VP` viewports with `/Measure /Subtype /GEO`, `/GPTS` (latitude, longitude) and `/LPTS` measured from the BBox's first written corner, as GDAL does (US Topo writes its BBox top-left first, and normalising it flipped the map). OGC's LGIDict: the CTM or registration points, the neatline, and its projection codes. The biggest viewport wins; a smaller one is only used if it's at least a quarter of that size, so a locator inset is never taken for the map. The fit is least squares; a residual over 60 m is refused as bad coordinates.
+- **Projections.** Transverse Mercator (Krüger series, so UTM is right to the zone edge), Mercator, Web Mercator, Lambert conformal conic (1 and 2 parallels), Albers, equidistant conic and equidistant cylindrical, from WKT1/WKT2 (Esri's names included) or an EPSG code (4326, 4269, 4267, 3857, NAD83, NAD27 and WGS84 UTM). NAD27 is shifted with an abridged Molodensky (within 10 m in the lower 48). Checked against pyproj in `GeoPdfTest`. A projection it can't read is named in the message.
+- **Frame.** The viewport's `/Bounds` polygon is the frame; a 7.5′ quad whose bounds hold exactly one quarter-quarter cell is snapped to that cell, so a US Topo's collar goes. Everything outside the frame is left transparent.
+- **Tiles.** Web Mercator tiles: the top zoom is where a tile pixel is about 2.5 PDF points' worth (zoom 15 for a 1:24,000 quad, 13 for a 1:158,000 forest map), six zooms below it, at most 40,000 tiles. The top zoom is drawn from the page in 8×8-tile blocks (each tile warped with a three-point `setPolyToPoly` and clipped to the frame); the lower zooms are made by halving four tiles, which keeps the paper map's look (drawing the whole page small made the contours swamp it). WebP at quality 82, written to an MBTiles file (`type=overlay`, credit from the PDF's Author) and added through 14B's `UserMaps`, so Your maps, the layer switch, offline use and removing all work as for MBTiles.
+- **Import screen.** A PDF is recognised by its `%PDF-` header from Open with, Share, the Plan tab's import and Map layers → Your maps → "Add a map file (MBTiles or GeoPDF)". The file is copied to the cache (the renderer needs a file); the preview shows the page with the kept part outlined, its own name (the PDF's Title unless that's just a file name), scale, size, where it is, zooms, size on the phone and projection. While drawing: a progress bar, Cancel (back to the preview, nothing left behind) and the screen kept on. A PDF over 80 MB says opening can take a few minutes. After adding, the map is turned on and the Map tab moves to it. `application/pdf` was added to the VIEW and SEND filters; no new permission.
+- **Checks run.** `GeoPdfTest` (14, including the three real samples when `GEOPDF_SAMPLES` is set: residuals 0.01 m, 0.10 m and 0.17 m) and the full unit tests. On the emulator: the Devils Head US Topo (52 MB, 13 s) and its FSTopo quad (5.9 MB, about 17 s) imported with the outline on the neatline, their trails, roads and campgrounds on the app's own within about 10 m, and the position shown on the US Topo in flight mode; the Pike and San Isabel forest map (133 MB, 1:158,350, equidistant conic) took about 3½ minutes to open and 3½ minutes to draw (56 MB), with the legend column cropped; Cancel part-way left nothing behind; a plain PDF got the "no map coordinates" message.
 
 #### Session X4: Group hiking and location sharing
 
@@ -3611,18 +3610,6 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] **Groups on the website** (owner, Dec 10: a calendar for group hikes and messages from the group's admin) can use the same group table; whether they come in v1 is the owner's call
 
 **Done when:** three phones (or two emulators and a phone) on one group hike see each other move, the "fallen behind" notice comes, and sharing stops when the hike ends.
-
-#### Session X5: Web planner in the browser
-
-**Goal:** plan a route at ridgelinegps.com on a big screen and find it on the phone.
-
-- [ ] ridgelinegps.com/plan, signed in with the app's account: the Outdoors map (the same PMTiles on R2, MapLibre GL JS), trails and POIs, and waypoints that snap to trails
-- [ ] **Routing:** BRouter with our own routing data on a small server (a cost the owner decides; the sheet's fallback router in the tech stack). The phone keeps routing offline as now
-- [ ] Elevation profile from the same elevation tiles; distance, climb and moving time as on the phone
-- [ ] Saved to the account and on the phone through sync (23E); open and edit the phone's synced routes; GPX import and export
-- [ ] Works with a mouse and keyboard; not a replacement for the phone's offline planner
-
-**Done when:** a route planned in the browser appears on the phone after sync, with the same distance and climb, and opens offline.
 
 #### Session X6: Fire restrictions and campfire bans
 
@@ -3646,11 +3633,15 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] **The fire restriction where you are** (X6) and the national Preparedness Level (NICC, 1 to 5) on the Guardian screen, as context, not notifications
 - [ ] The data used per day measured again (D03's line on the Guardian screen), and the interval kept at an hour unless the new feeds need otherwise
 
+**May be used**
+
+- Synoptic Data API: Used by Watch Duty for real-time surface weather stations (RAWS). Offers a free developer tier for wind speed, gusts, and relative humidity.
+
 **Not used (Dec 15):**
 
 - Google News (its terms don't allow taking its results into an app)
 - Genasys Protect evacuation zones (needs Genasys's agreement; ask before planning)
-- WildCAD dispatch logs (check the terms first; a Guardian Pro idea if allowed)
+- WildCAD dispatch logs (check the terms first; a Guardian Pro idea if allowed). Official Data Pipeline: IRWIN & NIFC Open Data (Recommended). WildCAD-E pushes active incident and resource records in real time to the federal Integrated Reporting of Wildfire Information (IRWIN) data exchange. Public Access (NIFC Open Data): External developers without agency credentials can query live and historical IRWIN-synced incident points via ArcGIS Feature Services (supporting GeoJSON, JSON, and PBF queries) on the NIFC Open Data Site.
 - Agency Facebook pages (links only, never copied)
 - AI extraction from county web pages (Guardian Pro idea; only a word-for-word quote from an allowlisted official page, with expiry, and lifting orders checked by a person)
 
@@ -3814,7 +3805,7 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 **Not in v1 (planned later):**
 
 - iOS app and Apple Watch: the Kotlin Multiplatform restructure is Sessions 28A–28C; the full iPhone app, Apple Health and the Apple Watch app follow as their own sessions
-- **Moved into v1 (owner, Dec 15):** the web planner, group hiking and location sharing, Bluetooth environmental sensors, GeoPDF import, FSTopo and fire restrictions are Sessions X1–X6, with more Guardian feeds as X7
+- **Moved into v1 (owner, Dec 15):** the web planner, group hiking and location sharing, Bluetooth environmental sensors, GeoPDF import, FSTopo and fire restrictions are Sessions X1–X6, with more Guardian feeds as X7. **Moved back to later (owner, Dec 16):** Bluetooth environmental sensors (Session X3) and the web planner (Session X5, saved for a possible website makeover); both are at the end of this section
 - **Posting sightings to iNaturalist** (was Session 24D; moved Dec 13, owner: "a future addition, if at all. I like the way iNaturalist works for us now", where a trail's Wildlife section shows what's been seen and links out). The plan, if taken up: connect an iNaturalist account (OAuth with PKCE), add a sighting from the Record tab, a hike's photos or the Wildlife section, species by iNaturalist's name search (offline: species seen near the trail), per-sighting location privacy (obscured by default for threatened species), offline queue, and the member's own photo licence. Needs iNaturalist app registration first (`docs/permissions.md`). The full checklist is in git history (before Dec 13).
 - Canada, a possible later expansion (Session 31), with Avalanche Canada (avalanche.org is in Session 21B). The app is US only (owner, Dec 15)
 - Pushing routes to dedicated GPS devices (Garmin Connect IQ, Garmin handhelds by file, etc.)
@@ -3853,3 +3844,31 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 - [ ] Pro or Free decided in `docs/Free-Pro-Settings.md`; checks in `docs/testing.md`
 
 **Done when:** in Colorado, the overlay matches the FCC's own map for each carrier at a few checked places, and a route through a coverage gap is flagged with its length.
+
+### Session X3: Bluetooth environmental sensors
+
+**Moved here from v1 (owner, Dec 16).**
+
+**Goal:** temperature, humidity and pressure from a small Bluetooth sensor clipped to a pack, live while hiking and saved with the hike.
+
+- [ ] The standard Environmental Sensing Service (temperature, humidity, pressure) and RuuviTag's published broadcast format. Others only where the maker publishes the format (no reverse-engineered or encrypted ones)
+- [ ] Paired in Connected apps like a heart-rate strap (19B); shown on the Record tab and in a panel; saved on the hike's points
+- [ ] On the hike page: temperature, humidity and pressure over the hike; export in GPX extensions and CSV
+- [ ] A sensor's pressure helps the altitude where the phone has no barometer
+- [ ] A pretend sensor for the emulator (debug builds only), like the pretend strap
+
+**Done when:** a RuuviTag (or the pretend sensor on the emulator) shows live temperature on the Record tab and its readings are on the saved hike's chart.
+
+### Session X5: Web planner in the browser
+
+**Moved here from v1 (owner, Dec 16):** saved to go with a possible makeover of the website.
+
+**Goal:** plan a route at ridgelinegps.com on a big screen and find it on the phone.
+
+- [ ] ridgelinegps.com/plan, signed in with the app's account: the Outdoors map (the same PMTiles on R2, MapLibre GL JS), trails and POIs, and waypoints that snap to trails
+- [ ] **Routing:** BRouter with our own routing data on a small server (a cost the owner decides; the sheet's fallback router in the tech stack). The phone keeps routing offline as now
+- [ ] Elevation profile from the same elevation tiles; distance, climb and moving time as on the phone
+- [ ] Saved to the account and on the phone through sync (23E); open and edit the phone's synced routes; GPX import and export
+- [ ] Works with a mouse and keyboard; not a replacement for the phone's offline planner
+
+**Done when:** a route planned in the browser appears on the phone after sync, with the same distance and climb, and opens offline.

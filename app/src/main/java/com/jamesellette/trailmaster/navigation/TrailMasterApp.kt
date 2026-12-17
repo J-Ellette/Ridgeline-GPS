@@ -195,6 +195,8 @@ fun TrailMasterApp(
                         onOpenFirstAid = { navController.navigate(FirstAidRoute) },
                         onOpenHistoric = { navController.navigate(HistoricRoute) },
                         onOpenHorizons = { navController.navigate(HorizonsRoute) },
+                        // A GeoPDF picked under Your maps (Session X2) is read on the import page.
+                        onImportMapFile = { navController.navigate(ImportRoute(it.toString())) },
                         // Session 23D: Route here, from your position when the map has one.
                         onRouteHere = { from, to ->
                             navController.navigate(RouteEditorRoute(fromLat = from?.latitude ?: 999.0, fromLon = from?.longitude ?: 999.0, toLat = to.latitude, toLon = to.longitude))
@@ -343,6 +345,11 @@ fun TrailMasterApp(
                     onSaved = {
                         navController.popBackStack()
                         navController.navigateToTab(TopLevelDestination.entries.first { it.route == PlanRoute })
+                    },
+                    // A GeoPDF (Session X2): the map, which moves to it.
+                    onShowMap = {
+                        navController.popBackStack()
+                        navController.navigateToTab(TopLevelDestination.entries.first { it.route == ExploreRoute })
                     },
                 )
             }

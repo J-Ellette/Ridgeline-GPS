@@ -142,6 +142,8 @@ fun ExploreScreen(
     onOpenHorizons: () -> Unit = {},
     /** Route here (Session 23D): the route editor from [from] (your position, when known) to [to]. */
     onRouteHere: (from: GeoPoint?, to: GeoPoint) -> Unit = { _, _ -> },
+    /** A GeoPDF picked under Your maps (Session X2): read, previewed and drawn on the import page. */
+    onImportMapFile: (android.net.Uri) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
     hazards: HazardsViewModel = hiltViewModel(),
@@ -171,7 +173,8 @@ fun ExploreScreen(
                     if (c.moveToFirst()) c.getString(0) else null
                 }
             }.getOrNull()
-            viewModel.addUserMap(uri, name)
+            val pdf = name?.endsWith(".pdf", ignoreCase = true) == true || context.contentResolver.getType(uri) == "application/pdf"
+            if (pdf) onImportMapFile(uri) else viewModel.addUserMap(uri, name)
         }
     }
     // Where the camera was when this screen opened; null on a fresh start.

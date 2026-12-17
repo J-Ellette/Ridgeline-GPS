@@ -526,6 +526,20 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Download an area with the layer on, then flight mode: the roads, trails and numbers still draw. The Offline screen lists "Forest roads and trails" in the area's layers.
 - [ ] Outside national forests the layer adds nothing (no lines on BLM, park or private land).
 
+### Session X2: GeoPDF map import
+
+Sample files: a US Topo from The National Map (for example Devils Head, CO), an FSTopo quad from the Forest Service's Raster Gateway, and a forest series map (for example Pike and San Isabel, 133 MB).
+
+- [ ] Open the US Topo PDF from a file manager with "Open with" Ridgeline GPS: the preview shows the page with an orange outline exactly on the map's neatline (the margins and legend outside it), the quad's name, "1:24,000 · about 6.7 × 8.6 mi" (or similar) and its place on a small map.
+- [ ] The size line says the zooms and size (about 9–15 and 4–6 MB for a quad). "Add to my maps" draws it in well under a minute and goes to the Map tab, moved to the map, with the map's name in the credit line.
+- [ ] Zoomed in, the PDF's trails, roads and campgrounds sit on the app's own within about 20 m; at low zoom it looks like the paper map, not darker.
+- [ ] Same with the FSTopo PDF (from Share, or Map layers → Your maps → "Add a map file (MBTiles or GeoPDF)").
+- [ ] Flight mode on, in the map's area: the map still draws and the blue dot shows your position on it.
+- [ ] A big forest map (100 MB or more): "This is a big map. Opening it can take a few minutes." shows while it opens; the outline leaves out the legend column; while drawing, a progress bar with a percentage and Cancel shows, and the screen stays on.
+- [ ] Cancel part-way: back to the preview, nothing added to Your maps. Add again and let it finish: it's listed with its zooms and size, and the credit has no stray box characters.
+- [ ] A plain PDF (no map coordinates): "This PDF has no map coordinates…" with the hint to look for the GeoPDF version. A password-protected PDF: the "locked" message.
+- [ ] Removing the map from Your maps deletes it (its size is freed under the app's storage).
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

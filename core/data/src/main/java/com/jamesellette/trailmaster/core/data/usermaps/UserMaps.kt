@@ -19,6 +19,8 @@ import com.jamesellette.trailmaster.core.model.LayerLicense
 import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.TileBand
+import com.jamesellette.trailmaster.core.data.usermaps.geopdf.GeoPdfTiler
+import com.jamesellette.trailmaster.core.data.usermaps.geopdf.TilePlan
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
@@ -70,7 +72,7 @@ data class UserMap(
 }
 
 /**
- * Raster MBTiles maps the user added (Session 14B), kept in the app's files and shown as layers in the
+ * Raster MBTiles maps the user added (Session 14B), and GeoPDFs drawn into MBTiles (Session X2), kept in the app's files and shown as layers in the
  * layer switcher. They work with no signal: tiles are read straight from the file.
  */
 @Singleton
@@ -118,6 +120,35 @@ class UserMaps @Inject constructor(@ApplicationContext private val context: Cont
         }
     }
 
+    /**
+     * Adds a GeoPDF's map (Session X2): [tiler] draws it into an MBTiles file, which is then kept and
+     * shown like any other. [onProgress] gets 0 to 1. Cancelling leaves nothing behind.
+     */
+    suspend fun addGeoPdf(tiler: GeoPdfTiler, plan: TilePlan, name: String, attribution: String?, onProgress: (Float) -> Unit): UserMap =
+        withContext(Dispatchers.IO) {
+            dir.mkdirs()
+            val id = "user-" + UUID.randomUUID().toString().take(8)
+            val incoming = File(dir, "$id.part")
+            try {
+                tiler.write(incoming, plan, name, attribution, onProgress)
+                // Android leaves an empty rollback journal next to a closed database.
+                File(dir, "$id.part-journal").delete()
+                val map = inspect(id, incoming, name)
+                if (!incoming.renameTo(file(id))) throw IOException("Couldn't keep the map file")
+                synchronized(lock) {
+                    maps = maps + map
+                    save()
+                }
+                publish()
+                map
+            } catch (e: Throwable) {
+                incoming.delete()
+                File(dir, "$id.part-journal").delete()
+                File(dir, "$id.preview").delete()
+                throw e
+            }
+        }
+
     suspend fun remove(id: String) = withContext(Dispatchers.IO) {
         synchronized(lock) {
             open.remove(id)?.close()
@@ -125,6 +156,7 @@ class UserMaps @Inject constructor(@ApplicationContext private val context: Cont
             save()
             file(id).delete()
             File(dir, "$id.preview").delete()
+            File(dir, "$id.part-journal").delete()
         }
         publish()
     }

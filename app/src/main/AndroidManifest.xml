@@ -58,6 +58,8 @@
                 <!-- MBTiles maps (Session 14B) -->
                 <data android:mimeType="application/vnd.sqlite3" />
                 <data android:mimeType="application/x-sqlite3" />
+                <!-- GeoPDF maps (Session X2); a PDF that isn't a map gets a plain message. -->
+                <data android:mimeType="application/pdf" />
                 <data android:mimeType="application/xml" />
                 <data android:mimeType="text/xml" />
             </intent-filter>
@@ -76,6 +78,8 @@
                 <!-- MBTiles maps (Session 14B) -->
                 <data android:mimeType="application/vnd.sqlite3" />
                 <data android:mimeType="application/x-sqlite3" />
+                <!-- GeoPDF maps (Session X2) -->
+                <data android:mimeType="application/pdf" />
                 <data android:mimeType="application/xml" />
                 <data android:mimeType="text/xml" />
             </intent-filter>

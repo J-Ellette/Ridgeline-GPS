@@ -10,6 +10,17 @@ import com.jamesellette.trailmaster.core.interop.readAtMost
 import com.jamesellette.trailmaster.core.data.usermaps.UserMaps
 import com.jamesellette.trailmaster.core.data.usermaps.UserMapException
 import com.jamesellette.trailmaster.core.data.usermaps.Mbtiles
+import com.jamesellette.trailmaster.core.data.usermaps.geopdf.FileSource
+import com.jamesellette.trailmaster.core.data.usermaps.geopdf.GeoPdf
+import com.jamesellette.trailmaster.core.data.usermaps.geopdf.GeoPdfException
+import com.jamesellette.trailmaster.core.data.usermaps.geopdf.GeoPdfMap
+import com.jamesellette.trailmaster.core.data.usermaps.geopdf.GeoPdfTiler
+import com.jamesellette.trailmaster.core.data.usermaps.geopdf.PdfDocument
+import com.jamesellette.trailmaster.core.data.usermaps.geopdf.TilePlan
+import android.graphics.Bitmap
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
@@ -493,14 +504,32 @@ class LibraryItemViewModel @Inject constructor(
 /** Reading an incoming file. */
 sealed interface ImportState {
     data object Reading : ImportState
-    data class Failed(val reason: Reason, val detail: String? = null) : ImportState {
-        enum class Reason { UNREADABLE, NOT_GPS, BAD_FILE, BAD_MAP }
+
+    /** A big PDF map: opening its page can take a few minutes on a phone (Session X2). */
+    data object ReadingBigMap : ImportState
+    data class Failed(val reason: Reason, val detail: String? = null, val pdf: GeoPdfException.Reason? = null) : ImportState {
+        enum class Reason { UNREADABLE, NOT_GPS, BAD_FILE, BAD_MAP, BAD_PDF }
     }
     data class Ready(val file: GeoFile, val format: GeoFormat, val duplicates: List<LikelyDuplicate>) : ImportState
     data class Saved(val counts: ImportCounts) : ImportState
 
-    /** The file was an MBTiles map, added to the map layers (Session 14B). */
-    data class MapAdded(val name: String) : ImportState
+    /** The file was an MBTiles map, added to the map layers (Session 14B); [showOnMap] for a GeoPDF, which goes to the map. */
+    data class MapAdded(val name: String, val showOnMap: Boolean = false) : ImportState
+
+    /** A GeoPDF, read and ready to draw into a map (Session X2). [frame] is its outline on the map. */
+    data class MapPreview(
+        val name: String,
+        val page: Bitmap,
+        val scale: Int,
+        val widthMeters: Double,
+        val heightMeters: Double,
+        val projection: String,
+        val plan: TilePlan,
+        val frame: List<GeoPoint>,
+    ) : ImportState
+
+    /** Drawing a GeoPDF's tiles: [progress] from 0 to 1. */
+    data class MapImporting(val preview: MapPreview, val progress: Float) : ImportState
 }
 
 @HiltViewModel
@@ -511,6 +540,7 @@ class ImportViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
     private val userMaps: UserMaps,
+    private val offline: OfflineRegionRepository,
 ) : ViewModel() {
     private val uri = Uri.parse(checkNotNull(savedState.get<String>(URI_KEY)))
 
@@ -536,14 +566,19 @@ class ImportViewModel @Inject constructor(
             // An MBTiles map (a SQLite file, often far bigger than a GPS file) becomes a map layer.
             val head = context.contentResolver.openInputStream(uri)?.use { it.readAtMost(16) }
             if (head != null && Mbtiles.isSqlite(head)) return@withContext addMap()
+            // A PDF: a GeoPDF map, drawn into tiles (Session X2).
+            val start = context.contentResolver.openInputStream(uri)?.use { it.readAtMost(1024) }
+            if (start != null && String(start, Charsets.ISO_8859_1).contains("%PDF-")) return@withContext readPdf()
             context.contentResolver.openInputStream(uri)?.use { input ->
                 val data = input.readAtMost(MAX_BYTES + 1)
                 if (data.size > MAX_BYTES) throw IOException("too large")
                 data
             } ?: return@withContext ImportState.Failed(ImportState.Failed.Reason.UNREADABLE)
         } catch (e: IOException) {
+            android.util.Log.w("Import", "Couldn't read the file", e)
             return@withContext ImportState.Failed(ImportState.Failed.Reason.UNREADABLE)
         } catch (e: SecurityException) {
+            android.util.Log.w("Import", "Not allowed to read the file", e)
             return@withContext ImportState.Failed(ImportState.Failed.Reason.UNREADABLE)
         }
         val format = GeoFormat.detect(bytes.copyOf(minOf(bytes.size, 1024)), displayName)
@@ -553,6 +588,92 @@ class ImportViewModel @Inject constructor(
             ImportState.Ready(file, format, library.findDuplicates(file))
         } catch (e: GeoFormatException) {
             ImportState.Failed(ImportState.Failed.Reason.BAD_FILE, e.message)
+        }
+    }
+
+    private var pdfFile: File? = null
+    private var geoMap: GeoPdfMap? = null
+    private var tiler: GeoPdfTiler? = null
+    private var importJob: Job? = null
+
+    /** Copies the PDF to the cache (the renderer needs a file), finds its map, and draws a preview. */
+    private fun readPdf(): ImportState {
+        val dir = File(context.cacheDir, "geopdf").apply { mkdirs() }
+        // Copies left by imports that were cut short.
+        dir.listFiles()?.forEach { if (it.lastModified() < System.currentTimeMillis() - 86_400_000L) it.delete() }
+        val file = File(dir, UUID.randomUUID().toString() + ".pdf")
+        pdfFile = file
+        context.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it, 256 * 1024) } }
+            ?: return ImportState.Failed(ImportState.Failed.Reason.UNREADABLE)
+        if (file.length() > BIG_PDF_BYTES) _state.value = ImportState.ReadingBigMap
+        return try {
+            val map = PdfDocument(FileSource(file)).use { GeoPdf.read(it) }
+            val t = GeoPdfTiler(file, map)
+            tiler = t
+            geoMap = map
+            val (w, h) = map.sizeMeters
+            val frame = GeoPdfMap.densify(map.frame, 8).mapNotNull { map.toLatLon(it)?.let { ll -> GeoPoint(ll[0], ll[1]) } }
+            ImportState.MapPreview(
+                name = map.title?.takeUnless { it.endsWith(".pdf", ignoreCase = true) } ?: displayName.substringBeforeLast('.').ifBlank { "My map" },
+                page = t.thumbnail(1200, FRAME_COLOR),
+                scale = map.scale,
+                widthMeters = w,
+                heightMeters = h,
+                projection = map.projection.label,
+                plan = t.plan(),
+                frame = frame + frame.take(1),
+            )
+        } catch (e: GeoPdfException) {
+            ImportState.Failed(ImportState.Failed.Reason.BAD_PDF, e.detail, e.reason)
+        } catch (e: IOException) {
+            ImportState.Failed(ImportState.Failed.Reason.BAD_PDF, null, GeoPdfException.Reason.UNREADABLE)
+        }
+    }
+
+    /** Draws the GeoPDF into a map; [cancelMap] stops it. */
+    fun importMap() {
+        val preview = _state.value as? ImportState.MapPreview ?: return
+        val t = tiler ?: return
+        if (importJob?.isActive == true) return
+        _state.value = ImportState.MapImporting(preview, 0f)
+        importJob = viewModelScope.launch {
+            try {
+                val map = userMaps.addGeoPdf(t, preview.plan, preview.name, geoMap?.author) { p ->
+                    if (_state.value is ImportState.MapImporting) _state.value = ImportState.MapImporting(preview, p)
+                }
+                // Show it straight away, over the base map, and go there.
+                preferences.updateMapLayers { it.copy(overlayIds = it.overlayIds + map.id) }
+                offline.showOnMap(map.bounds)
+                _state.value = ImportState.MapAdded(map.name, showOnMap = true)
+                cleanUp()
+            } catch (e: CancellationException) {
+                _state.value = preview
+                throw e
+            } catch (e: Exception) {
+                _state.value = ImportState.Failed(ImportState.Failed.Reason.BAD_MAP, e.message)
+            }
+        }
+    }
+
+    fun cancelMap() {
+        importJob?.cancel()
+    }
+
+    private fun cleanUp() {
+        tiler?.close()
+        tiler = null
+        pdfFile?.delete()
+        pdfFile = null
+    }
+
+    override fun onCleared() {
+        val job = importJob
+        if (job?.isActive == true) {
+            // The renderer is in use until the drawing stops at the end of a block.
+            job.invokeOnCompletion { cleanUp() }
+            job.cancel()
+        } else {
+            cleanUp()
         }
     }
 
@@ -582,5 +703,10 @@ class ImportViewModel @Inject constructor(
     companion object {
         const val URI_KEY = "uri"
         private const val MAX_BYTES = 64 * 1024 * 1024
+        /** The outline of what's kept, on the page preview. */
+        private const val FRAME_COLOR = 0xFFE65100.toInt()
+
+        /** Above this, the page can take minutes to open, so the screen says so. */
+        private const val BIG_PDF_BYTES = 80L * 1024 * 1024
     }
 }
