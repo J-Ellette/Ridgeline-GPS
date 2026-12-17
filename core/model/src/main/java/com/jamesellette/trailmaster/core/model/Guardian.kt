@@ -49,7 +49,12 @@ data class GuardianSettings(
         const val METERS_PER_MILE = 1609.344
 
         /** The NWS events Guardian Lite watches (their exact names in the NWS API). */
-        val NWS_EVENTS = listOf("Red Flag Warning", "Flash Flood Warning", "Fire Weather Watch")
+        val CIVIL_EVENTS = listOf(
+            "Evacuation Immediate", "Shelter In Place Warning", "Fire Warning",
+            "Civil Emergency Message", "Civil Danger Warning", "Local Area Emergency",
+        )
+        // Keep the original indices stable for the persisted notification memory.
+        val NWS_EVENTS = listOf("Red Flag Warning", "Flash Flood Warning", "Fire Weather Watch") + CIVIL_EVENTS
     }
 }
 
@@ -81,15 +86,19 @@ data class GuardianWarning(
     val areaDescription: String?,
     val ends: Instant?,
     val references: List<String> = emptyList(),
+    val issuer: String? = null,
+    val message: String? = null,
+    val expires: Instant? = null,
+    val zones: List<String> = emptyList(),
 ) : GuardianReport {
     override val kind get() = GuardianKind.WARNINGS
     override val key get() = id
 }
 
 /** A wildfire whose perimeter reaches the area. */
-data class GuardianFire(val fire: FirePerimeter) : GuardianReport {
+data class GuardianFire(val fire: FirePerimeter, val discovered: Instant? = null) : GuardianReport {
     override val kind get() = GuardianKind.FIRES
-    override val key get() = "fire:${fire.id}"
+    override val key get() = "fire:${fire.id.trim().removeSurrounding("{", "}").lowercase()}"
 }
 
 /** The satellite hotspots in the area that aren't at a mapped fire, each by its own [keys] entry. */

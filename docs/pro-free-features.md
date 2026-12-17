@@ -119,9 +119,10 @@ The rule, as for tides: **an official warning for danger where you are now is sa
 | Feature | Session | Status | Decision | Why |
 | --- | --- | --- | --- | --- |
 | Alerts for where you are now, one area around you (10 or 25 miles) | D03 | ✅ | Free (Lite) | Safety |
-| Every official warning type: NWS Red Flag and Flash Flood Warnings, Fire Weather Watches, new or growing fire perimeters, FIRMS hotspots, unhealthy air, river gauges above flood stage | D03 | ✅ | Free (Lite) | Safety. Fire Weather Watches (the early warning before Red Flag days) and growing perimeters (a fire moving toward you) stay free on purpose |
+| NWS Red Flag and Flash Flood Warnings, Fire Weather Watches, new or growing fire perimeters, FIRMS hotspots, unhealthy air, river gauges above flood stage | D03 | ✅ | Free (Lite) | Safety. Fire Weather Watches (the early warning before Red Flag days) and growing perimeters (a fire moving toward you) stay free on purpose |
 | A check about once an hour; one notification per report, saying it isn't an official evacuation warning | D03 | ✅ | Free (Lite) | Safety |
-| The Guardian screen: what's active near you now | D03 | ✅ | Free (Lite) | Safety |
+| Current WFIGS wildfire points, NWS civil alerts and Cal OES evacuation zones within the watch area | X7 | ✅ | Free (Lite) | Includes issuer and expiry when supplied. Coverage varies by agency. |
+| The Guardian screen: local restrictions, national and regional preparedness, and what is active near you | D03, X6, X7 | ✅ | Free (Lite) | Safety |
 | Saved places (home, cabin, a parent's house), watched whether you're there or not | Guardian app | ⏳ | Guardian Pro | The main reason to buy the stand-alone app |
 | A larger or custom area, up to about 100 miles, set per alert type (fire 50 mi, flood 10 mi) | Guardian app | ⏳ | Guardian Pro | Reach beyond where you are |
 | NGFS "possible fire" (GOES satellites, within minutes) and checks every 15 minutes | Guardian app | ⏳ | Guardian Pro | Faster, but more battery and more false alarms: for people who opt in |

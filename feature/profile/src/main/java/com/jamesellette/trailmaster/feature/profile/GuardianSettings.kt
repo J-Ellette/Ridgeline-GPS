@@ -281,11 +281,12 @@ private fun NearYou(status: GuardianStatus, checking: Boolean, onCheck: () -> Un
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (status.missed.isNotEmpty()) {
-            Text(stringResource(R.string.guardian_missed, status.missed.joinToString { kindName(context, it) }), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        val missing = status.missed.map { kindName(context, it) } + status.missedSources
+        if (missing.isNotEmpty()) {
+            Text(stringResource(R.string.guardian_missed, missing.joinToString()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
         if (checked != null && !status.noPlace) {
-            if (status.items.isEmpty()) {
+            if (status.items.isEmpty() && missing.isEmpty()) {
                 Text(stringResource(R.string.guardian_nothing), style = MaterialTheme.typography.bodyLarge)
             } else {
                 status.items.forEach { item ->
@@ -295,6 +296,18 @@ private fun NearYou(status: GuardianStatus, checking: Boolean, onCheck: () -> Un
                     }
                 }
             }
+        }
+        if (checked != null && !status.noPlace) {
+            val national = status.nationalLevel
+            val region = status.region
+            val level = status.regionalLevel
+            Text(if (national == null) stringResource(R.string.guardian_pl_missed)
+                else stringResource(R.string.guardian_pl, national))
+            if (region != null && level != null) Text(stringResource(R.string.guardian_pl_region, region, level))
+        }
+        val browser = androidx.compose.ui.platform.LocalUriHandler.current
+        TextButton(onClick = { browser.openUri("https://www.nifc.gov/nicc") }) {
+            Text(stringResource(R.string.guardian_nicc))
         }
         // Session X6: fire restrictions where Guardian last placed you, from the agencies' own orders.
         status.place?.takeIf { !status.noPlace }?.let { com.jamesellette.trailmaster.feature.map.FireRulesAt(it) }

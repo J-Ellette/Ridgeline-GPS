@@ -54,7 +54,7 @@ class GuardianText(private val context: Context, private val units: UnitSystem, 
         }
 
     fun notice(n: GuardianNotice): Line = when (val r = n.report) {
-        is GuardianWarning -> Line(context.getString(R.string.guardian_warning_title, r.event), r.headline ?: r.areaDescription ?: r.event)
+        is GuardianWarning -> Line(context.getString(R.string.guardian_warning_title, r.event), warningText(r))
         is GuardianFire -> Line(
             if (n.growing) context.getString(R.string.guardian_fire_growing_title, r.fire.name)
             else context.getString(R.string.guardian_fire_title, area, r.fire.name),
@@ -69,7 +69,7 @@ class GuardianText(private val context: Context, private val units: UnitSystem, 
     }
 
     fun item(r: GuardianReport): GuardianItem = when (r) {
-        is GuardianWarning -> GuardianItem(r.kind, r.key, r.event, r.headline ?: r.areaDescription)
+        is GuardianWarning -> GuardianItem(r.kind, r.key, r.event, warningText(r))
         is GuardianFire -> GuardianItem(r.kind, r.key, r.fire.name, fireText(r))
         is GuardianHotspots -> GuardianItem(
             r.kind, r.key,
@@ -80,9 +80,23 @@ class GuardianText(private val context: Context, private val units: UnitSystem, 
         is GuardianFlood -> GuardianItem(r.kind, r.key, context.getString(R.string.guardian_flood_title, r.name), floodText(r))
     }
 
-    private fun fireText(r: GuardianFire): String {
+    private fun localTime(at: java.time.Instant): String =
+        java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm z", Locale.getDefault())
+            .withZone(java.time.ZoneId.systemDefault()).format(at)
+
+    private fun warningText(r: GuardianWarning): String = listOfNotNull(
+        r.issuer, r.message ?: r.headline ?: r.areaDescription ?: r.event,
+        r.expires?.let { context.getString(R.string.guardian_expires, localTime(it)) },
+    ).joinToString("\n")
+
+    private fun fireText(r: GuardianFire): String = listOfNotNull(
+        "NIFC WFIGS", fireSize(r),
+        r.discovered?.let { context.getString(R.string.guardian_discovered, localTime(it)) },
+    ).joinToString(" · ")
+
+    private fun fireSize(r: GuardianFire): String {
         val acres = r.fire.acres ?: return context.getString(R.string.guardian_fire_text_no_size)
-        val n = NumberFormat.getIntegerInstance(Locale.getDefault()).format(acres.roundToInt())
+        val n = NumberFormat.getNumberInstance(Locale.getDefault()).format(acres)
         val contained = r.fire.containedPercent ?: return context.getString(R.string.guardian_fire_text_acres, n)
         return context.getString(R.string.guardian_fire_text, n, contained.roundToInt().toString())
     }
@@ -140,6 +154,11 @@ object GuardianNotifications {
         val tap = PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .apply {
+                val warning = notice.report as? GuardianWarning
+                val end = listOfNotNull(warning?.ends, warning?.expires).minOrNull()
+                if (end != null) setTimeoutAfter((end.toEpochMilli() - System.currentTimeMillis()).coerceAtLeast(1L))
+            }
             .setContentTitle(line.title)
             .setContentText(line.text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

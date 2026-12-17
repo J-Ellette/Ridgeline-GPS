@@ -74,6 +74,10 @@ data class GuardianStatus(
     val day: String? = null,
     val checksToday: Int = 0,
     val bytesToday: Long = 0,
+    val missedSources: List<String> = emptyList(),
+    val nationalLevel: Int? = null,
+    val region: String? = null,
+    val regionalLevel: Int? = null,
 ) {
     val place: GeoPoint? get() = if (latitude != null && longitude != null) GeoPoint(latitude, longitude) else null
 }
@@ -134,7 +138,10 @@ class GuardianWatch internal constructor(
         if (on == _settings.value.on) return
         save(_settings.value.copy(on = on))
         File(dir, MEMORY).delete()
-        if (!on) writeStatus(_status.value.copy(items = emptyList(), missed = emptyList()))
+        if (!on) writeStatus(_status.value.copy(
+            items = emptyList(), missed = emptyList(), missedSources = emptyList(),
+            nationalLevel = null, regionalLevel = null, region = null,
+        ))
         GuardianWorker.schedule(context, on)
     }
 
@@ -164,7 +171,8 @@ class GuardianWatch internal constructor(
         val area = GuardianArea(GeoPoint(Math.round(place.latitude * 100) / 100.0, Math.round(place.longitude * 100) / 100.0), settings.radiusMeters)
         val missed = mutableListOf<GuardianKind>()
         val reports = mutableListOf<GuardianReport>()
-        suspend fun feed(kind: GuardianKind, block: suspend () -> Unit) {
+        val missedSources = mutableListOf<String>()
+        suspend fun feed(kind: GuardianKind, source: String? = null, block: suspend () -> Unit) {
             if (kind !in settings.kinds) return
             try {
                 block()
@@ -172,15 +180,38 @@ class GuardianWatch internal constructor(
                 throw e
             } catch (e: Exception) {
                 android.util.Log.w(TAG, "Guardian: $kind not reached", e)
-                missed += kind
+                if (source == null) missed += kind else missedSources += source
             }
         }
         var perimeters = emptyList<com.jamesellette.trailmaster.core.model.FirePerimeter>()
-        feed(GuardianKind.WARNINGS) { reports += sources.warnings(area, GuardianSettings.NWS_EVENTS) }
+        feed(GuardianKind.WARNINGS) {
+            val weather = sources.warnings(area, GuardianSettings.NWS_EVENTS)
+            reports += weather.alerts
+            if (weather.incomplete) missedSources += "NWS (partial)"
+        }
         feed(GuardianKind.FIRES) {
             val (fires, all) = sources.fires(area)
-            reports += fires
+            reports += fires.distinctBy { it.key }
             perimeters = all
+        }
+        // Supplemental feeds fail independently. A state outage must not prevent the first baseline.
+        feed(GuardianKind.WARNINGS, "Cal OES") {
+            val state = sources.california(area)
+            reports += state.alerts
+            if (state.incomplete) missedSources += "Cal OES"
+        }
+        feed(GuardianKind.FIRES, "NIFC WFIGS") {
+            for (point in sources.points(area)) {
+                val index = reports.indexOfFirst { it.key == point.key }
+                if (index < 0) reports += point
+                else {
+                    val mapped = reports[index] as com.jamesellette.trailmaster.core.model.GuardianFire
+                    reports[index] = mapped.copy(discovered = point.discovered, fire = mapped.fire.copy(
+                        acres = point.fire.acres ?: mapped.fire.acres,
+                        containedPercent = point.fire.containedPercent ?: mapped.fire.containedPercent,
+                    ))
+                }
+            }
         }
         if (GuardianKind.HOTSPOTS in settings.kinds && GuardianKind.FIRES !in settings.kinds) {
             // Hotspots are placed against the mapped fires even when fires aren't wanted themselves.
@@ -203,6 +234,12 @@ class GuardianWatch internal constructor(
 
         val text = GuardianText(context, units(), settings.radiusMiles)
         for (n in notices) post(n, text.notice(n))
+        // Context never participates in alert memory, and cannot delay posting a warning.
+        val readiness = try {
+            sources.preparedness(area)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) { null }
         val items = reports.filter { it !is com.jamesellette.trailmaster.core.model.GuardianAir || it.category.code >= com.jamesellette.trailmaster.core.model.AqiCategory.UNHEALTHY.code }
             .map { r -> text.item(r) }
         writeStatus(
@@ -215,6 +252,10 @@ class GuardianWatch internal constructor(
                     noPlace = false,
                     items = items,
                     missed = missed,
+                    missedSources = missedSources,
+                    nationalLevel = readiness?.national,
+                    region = readiness?.region,
+                    regionalLevel = readiness?.regional,
                 ),
                 now,
                 before,
@@ -268,7 +309,9 @@ class GuardianWatch internal constructor(
         val m = runCatching { json.decodeFromString<MemoryFile>(f.readText()) }.getOrNull() ?: return GuardianMemory()
         return GuardianMemory(
             m.started,
-            m.told.mapValues { (_, t) -> GuardianTold(t.level, Instant.ofEpochMilli(t.toldAt), Instant.ofEpochMilli(t.seenAt)) },
+            m.told.mapKeys { (k, _) ->
+                if (k.startsWith("fire:")) "fire:" + k.removePrefix("fire:").trim().removeSurrounding("{", "}").lowercase() else k
+            }.mapValues { (_, t) -> GuardianTold(t.level, Instant.ofEpochMilli(t.toldAt), Instant.ofEpochMilli(t.seenAt)) },
         )
     }
 

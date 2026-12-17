@@ -39,7 +39,7 @@ class GuardianSourcesTest {
     private val now = Instant.parse("2026-08-01T20:00:00Z")
     private val center = GeoPoint(38.58, -121.49)
     private val area = GuardianArea(center, 25 * GuardianSettings.METERS_PER_MILE)
-    private val requests = mutableListOf<RecordedRequest>()
+    private val requests = java.util.concurrent.CopyOnWriteArrayList<RecordedRequest>()
     private var spots = emptyList<FireHotspot>()
 
     private fun at(milesEast: Double, milesNorth: Double = 0.0): GeoPoint =
@@ -115,14 +115,14 @@ class GuardianSourcesTest {
 
     @Test
     fun warnings_byTheAreasZones_polygonsOnlyWhereTheyReach() = runTest {
-        val found = sources.warnings(area, GuardianSettings.NWS_EVENTS)
+        val found = sources.warnings(area, GuardianSettings.NWS_EVENTS).alerts
         assertEquals(setOf("rfw", "ffw-near"), found.map { it.id }.toSet())
         assertEquals(listOf("old-rfw"), found.first { it.id == "rfw" }.references)
         val query = requests.last { it.path!!.startsWith("/nws/alerts/active") }.requestUrl!!
         val zones = query.queryParameter("zone")!!.split(',').toSet()
         // Each place's forecast zone, county and fire zone, the east side's own fire zone included.
         assertEquals(setOf("CAZ017", "CAC067", "CAZ264", "CAZ999"), zones)
-        assertEquals("Red Flag Warning,Flash Flood Warning,Fire Weather Watch", query.queryParameter("event"))
+        assertEquals(GuardianSettings.NWS_EVENTS.joinToString(","), query.queryParameter("event"))
         // 17 places in the area, each looked up once; asked again, the zones come from the phone.
         val lookups = requests.count { it.path!!.startsWith("/nws/points/") }
         assertTrue("lookups: $lookups", lookups in 1..17)

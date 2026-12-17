@@ -580,6 +580,31 @@ Run `python -m unittest tools/mapbuild/test_firerules.py` and the Gradle tests `
 - [ ] After publication, use a fresh install with a signal. Check the first download, then reopen both routes offline. Verify the check time advances after an unchanged publication and a changed order appears after a refresh.
 - [ ] On a phone, compare a campsite, nearby trail, Guardian's last location and the overlay inside the same area. Check Good Today on a short day hike and an overnight trip. Only the overnight trip should get a campfire note. A closure should affect both.
 
+### Session X7: Guardian Lite official feeds
+
+Run `./gradlew :core:guardian:testDebugUnitTest :core:data:testDebugUnitTest :core:model:test`. The GuardianWatchTest server supplies synthetic alerts, points, boundaries and readiness levels. No live alerts are required.
+
+- Start Guardian with a baseline check. An active wildfire point and an Evacuation Immediate in a matching zone should each post once with their source. Check the original text, instructions and expiry on the Guardian screen.
+- Repeat the check with a perimeter matching the point's IRWIN identifier in a different case and brace format. It should produce one fire row and no repeat. Move the point outside the radius or change WF to RX. Neither should notify.
+- Check that an outside zone, an expired message and the excluded interior of a polygon are silent. A polygon takes precedence over a zone.
+- Make Cal OES return HTTP 503. Check for a missed source, while WFIGS and NWS still work. A stale local order alongside a recent one should mark the feed incomplete and still report the recent one.
+- Check that NICC and the local coordination center can differ. Changes to these levels and X6 restrictions should never produce notifications.
+- On a phone with Guardian enabled, check the daily traffic counter after 24 hours, including periods without coverage. Keep the operating system's emergency alerts enabled.
+
+#### Feed ownership and limitations
+
+- [NIFC WFIGS current incident locations](https://www.arcgis.com/home/item.html?id=4181a117dc9e43db8598533e29972015) supplies the discovery time, IRWIN identifier, size and containment. The live schema provides ActiveFireCandidate and IncidentSize. Query only WF candidates without an out time. Discovery time is distinct from the first check that saw the fire.
+- [NWS active alerts](https://www.weather.gov/documentation/services-web-alerts) includes some non-weather emergencies. This covers Evacuation Immediate, Shelter In Place Warning, Civil Emergency Message, Civil Danger Warning, Fire Warning and Local Area Emergency. It cannot guarantee delivery of all IPAWS messages. Guardian polls hourly, so short warnings can begin and end between checks. Keep Wireless Emergency Alerts on.
+- [Cal OES California Active Evacuation Zones](https://www.arcgis.com/home/item.html?id=c0dd2a8779764c26910b83a7e974ee66) lists no special use restrictions on this public item. The related [aggregation item](https://www.arcgis.com/home/item.html?id=3ba86748155e4582954d6a0c217ecd3c) describes emergency operations use. The service aggregates county sources and can briefly be incomplete during refresh. Verify with the issuing county. Old orders appeared in live data even after a recent statewide reload. The app treats a missing, future or more than 24-hour-old local EDIT_DATE as unconfirmed and shows Cal OES as missed. That cutoff is a conservative app choice. An order can remain in force longer. There is no inferred lifting time.
+- [NIFC SIT/209](https://www.arcgis.com/home/item.html?id=b5a8c68267ea4c4e972ee0ea7a36390b) supplies both levels on the 1–5 scale. [FEMA GACC boundaries](https://www.arcgis.com/home/item.html?id=c4803511f8824711a7d5ae185592d108) identifies the region from a rounded position. The national value comes only from the NICC row. The check time indicates retrieval, not when the agency changed the level.
+- A quiet 25-mile Sacramento sample on Dec 17, 2026 returned 99 bytes for WFIGS, 99 for Cal OES, 169 for the expanded NWS query, 552 for SIT/209 and 273 for the regional lookup. At 24 checks that is about 29 KB of response bodies for those five calls, including the existing NWS call. TLS, headers, retries, alerts, moving into new zones and the other D03 feeds add traffic. The on-device counter includes the app's traffic during each check.
+
+#### Emulator measurements, Dec 17, 2026
+
+The 25-mile watch in the Southwest displayed both national and regional levels. Two early checks reported an NWS zone timeout, then all 17 zone lookups completed and the missed warning cleared. The first check used 405,070 bytes. The fifth check, with zones and the satellite file already cached, moved the counter from 483,229 to 495,214 bytes (11,985 bytes). The sixth check after installing the final APK used 34,679 bytes and completed without a missed feed. The screen showed 530 kB across six checks. Guardian was restored to off. X7 now requests at most three zone lookups concurrently and labels partial coverage when a lookup fails. A mock 503 on a subset of zones verified that another zone's warning posts once and the partial label clears after recovery.
+
+For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS transfers at the D03 estimate of 390 kB would use roughly 3.4–4.0 MB. This is an extrapolation. A full day on a physical phone remains to be measured. The hourly interval and three-hour satellite cache are unchanged.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.

@@ -2042,7 +2042,7 @@ Session 20 was split in two (Dec 4): 20A is following and the alerts; 20B is the
   - colours from the North American Public Avalanche Danger Scale; "No rating" is a grey fill with a blue outline, and "Extreme" has a thick red outline
   - **Still to do before release:** ask the National Avalanche Center whether a commercial app may show the layer, and keep their reply.
 - **Stream crossing POIs:** the gauge reading now says how it compares with normal for the day, and over how many years.
-- **Fire restrictions:** not built. There's no national source: only some agencies publish them as data (USFS Southwestern Region, Idaho, Montana DNRC, Wisconsin DNR), each in its own form. The card says to check with the land manager. Revisit with Session 23's closures.
+- **Fire restrictions:** Session X6 added regional agency orders, offline lookup and a land manager fallback where coverage is missing.
 - **Unnamed trails (tools/mapbuild/trails.py, extract v2):**
   - unnamed `path` and `bridleway`, and `footway` only with hiking tags (`hiking`, `sac_scale`, `trail_visibility`) or an unpaved surface; not sidewalks, crossings, links, `informal=yes`, private or `foot=no`
   - joined by shared nodes into one trail per connected group, ID `u<lowest way ID>`; kept at 1 km or more with at least half on public land (PAD-US, not private, unknown or NGO)
@@ -3377,7 +3377,7 @@ Bryant's What I Saw in California (the California Trail, the Hastings Cutoff and
 **Not included:**
 
 - firefighting aircraft (little use to a hiker, and ADS-B Exchange restricts commercial use)
-- evacuation zones (no national feed: each county has its own). Evacuation orders from IPAWS and the state feeds are Session X7
+- evacuation zones (no national feed: each county has its own). X7 uses NWS and Cal OES. X8 expands regional coverage. Direct FEMA IPAWS access is future work in X7C.
 - NGFS hotspots (NOAA's Next Generation Fire System, from the GOES satellites: a new fire within minutes, where FIRMS takes hours, but more false alarms, so announced as "possible fire"): Guardian Pro, in the Guardian app's sessions (owner, Dec 15)
 
 **Done when:** with Guardian on, a test NWS warning and a test fire within the chosen distance each send one notification, nothing comes from outside it, and the battery cost of a day is measured on a phone.
@@ -3625,46 +3625,139 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Goal:** "Stage 1 fire restrictions: no campfires outside developed sites" on the trail page and map for the land the route crosses, where an official source publishes it, and an honest "check with the land manager" everywhere else.
 
-- [ ] **Sources first (found Dec 15; check each one's terms and how current it is):** the Forest Service Southwestern Region's fire restriction service (Arizona and New Mexico forests, Stage 1, 2 and 3 polygons); NIFC-hosted state layers such as Idaho's "Fire Restrictions by SMA" and BLM Wyoming's; Montana DNRC's Fire Restriction Areas; Washington DNR's IFPL and burn restrictions; Oregon (ODF and county public-use restrictions, such as Deschutes County's). Then look for Colorado, Utah, Nevada, California and the other western states, and the national parks that publish theirs. A list in `tools/mapbuild/` says each source, its owner, its fields and what its stages mean
-- [ ] **A build job on GitHub, several times a day** (like the snow job): fetch every source, turn each into the same few fields (stage, what's banned in plain words, since when, the issuing unit, a link to the order), and publish one small file on R2. The phone fetches that file only, so it doesn't call a dozen servers, and keeps it for offline
-- [ ] **Honest gaps:** a source that failed is shown as "couldn't check since …", never as "no restrictions"; a place with no source keeps today's line "Fire restrictions aren't published here; check with the land manager", with the managing unit's name from PAD-US
-- [ ] **In the app:** a "Fire restrictions" overlay with the fire layers; a line on trail, route and campsite pages; Good Today notes a campfire ban for overnight trips; Guardian's screen shows the restriction where you are
-- [ ] Wording: "From the Forest Service, Dec 15. Check the order for exemptions"; never "allowed"
+- [x] **Sources first (found Dec 15; check each one's terms and how current it is):** the Forest Service Southwestern Region's fire restriction service (Arizona and New Mexico forests, Stage 1, 2 and 3 polygons); NIFC-hosted state layers such as Idaho's "Fire Restrictions by SMA" and BLM Wyoming's; Montana DNRC's Fire Restriction Areas; Washington DNR's IFPL and burn restrictions; Oregon (ODF and county public-use restrictions, such as Deschutes County's). Then look for Colorado, Utah, Nevada, California and the other western states, and the national parks that publish theirs. A list in `tools/mapbuild/` says each source, its owner, its fields and what its stages mean
+- [x] **A build job on GitHub, several times a day** (like the snow job): fetch every source, turn each into the same few fields (stage, what's banned in plain words, since when, the issuing unit, a link to the order), and publish one small file on R2. The phone fetches that file only, so it doesn't call a dozen servers, and keeps it for offline
+- [x] **Honest gaps:** a source that failed is shown as "couldn't check since …", never as "no restrictions"; a place with no source keeps today's line "Fire restrictions aren't published here; check with the land manager", with the managing unit's name from PAD-US
+- [x] **In the app:** a "Fire restrictions" overlay with the fire layers; a line on trail, route and campsite pages; Good Today notes a campfire ban for overnight trips; Guardian's screen shows the restriction where you are
+- [x] Wording: "From the Forest Service, Dec 15. Check the order for exemptions"; never "allowed"
 
 **Done when:** a trail in an Arizona or New Mexico national forest shows its current stage with the link to the order, a trail where no source exists says to check with the land manager, and both work in flight mode.
 
+
+**✅ Done locally (Dec 17, 2026).** Debug APK at `dist/session-x6-debug.apk`. All 18 sources responded in the final build, producing 226 areas in 1,028,912 bytes. The final APK passed both flight-mode cases and the Kiowa overlay tap. The map sheet and saved route showed the same order and check time. Gradle assembled the app and ran the model, data and map suites (503 passed, one skipped, including 16 passing X6 tests). All 20 Python tests passed. Hosting and the clean-install check are pending.
+
+**Implementation notes (Dec 17, 2026)**
+
+- **Coverage.** The job reads 18 agency layers. The Forest Service feed covers its Southwestern Region. NPS contributes parks across the country. BLM, BIA, Fish and Wildlife, state and county layers fill in parts of the West. A state in the list does not mean every jurisdiction in it publishes orders. California parks can appear through NPS. Oregon's login-only layer and Washington's industrial work levels are excluded. No inference from wildfire perimeters, fire danger or smoke.
+- **Source review.** The table below records the exact endpoints. Agency edit dates and the time our job last checked are separate. The NPS, Nevada BLM, Utah and Rocky Mountain BLM, BIA and FWS metadata describe reference data with limits on accuracy. Treat boundaries as approximate. Use the issuing agency's order for the actual terms and exemptions. Several records supply no separate usage terms. Washington DNR's map service was readable but its ArcGIS item metadata was inaccessible. Confirm any outstanding redistribution terms before public rollout.
+- **Build and storage.** `tools/mapbuild/firerules.py` normalizes dates, stages, issuing units, agency text and links when provided. It simplifies polygons, groups matching orders, stores coordinate differences and gzips the result. `.github/workflows/firerules.yml` tests the builder and runs every four hours or on manual dispatch. It uses the existing R2 secrets. The phone reads `firerules/v1/manifest.json`, verifies the file length, SHA-256, date and version and replaces the previous file atomically. A second order the same day gets a new version. An unchanged build advances only the check time.
+- **When a check fails.** An incomplete response keeps that agency's previous areas and last successful check. If every source fails the job stops. An unreadable live file also stops publication. A blank stage is unknown. Only explicit reports can say an agency lists none, and reports of none from state or private land layers are dropped. With no match the page directs the hiker to the land manager, named when the trail knows it. A phone that has never fetched the file explains that it needs a signal once. After 30 hours the page warns that the list may be old.
+- **On the phone.** The map draws orders by severity. Tap a shaded area for the issuing unit, dates and link when supplied. Holes stay clear and islands inside holes draw separately. A route checks line segments as well as its start, including crossings between sparse GPX points. Both the overlay and the lookup use the same saved geometry. The phone checks for changes at most every two hours after a successful check. An open overlay redraws after a download and at the local date change.
+- **Where it shows.** Trail and route conditions, campsite details, Guardian's last known place and Explore's Fire restrictions layer. Good Today flags closures on any trip. For campfire notes it treats long-distance trails and trails of at least 20 miles as overnight trips. That is an estimate until the planner has an explicit overnight choice.
+- **Emulator checks.** With a locally built file in the debug app, the Kiowa route in New Mexico showed the Cibola Stage 1 order and link. Hocking Hills in Ohio directed the hiker to the land manager. Both worked in flight mode. Tapping a shaded area in Wyoming showed the Casper Field Office Stage 1 and year-round orders together. See [the testing checklist](docs/testing.md) for the first hosted download and real-phone checks.
+- **Rollout.** The local file is separate from the APK. Run the Fire restrictions workflow after it reaches the default branch and check a clean install before release. The emulator's seeded cache does not exercise the public download.
+
+<details>
+<summary>Agency layers checked for X6 (Dec 17, 2026)</summary>
+
+| Source | Owner | Covers | Layer |
+| --- | --- | --- | --- |
+| Forest Service Southwestern Region | USDA Forest Service | National forests and grasslands in Arizona and New Mexico (orders in effect only) | https://apps.fs.usda.gov/fsgisx02/rest/services/r03/r03_FireRestriction_01/MapServer/0 |
+| National Park Service | National Park Service (on NIFC's host) | National park units | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/NPS_Unit_Fire_Restrictions_(Public_VIew)/FeatureServer/0 |
+| Nevada fire restrictions | Nevada interagency (nevadafireinfo.org, on NIFC's host) | Nevada's fire restriction zones, all agencies | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Nevada_Fire_Restrictions_Public_View/FeatureServer/0 |
+| Idaho fire restrictions | Idaho interagency fire restriction areas (on NIFC's host) | Idaho, by land manager | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Idaho_Fire_Restrictions_v2/FeatureServer/1 |
+| Montana fire restrictions | Montana DNRC and partners | Montana, by jurisdiction | https://services2.arcgis.com/DRQySz3VhPgOv7Bo/arcgis/rest/services/Fire_Restrictions_by_Jurisdiction_Update_-_Read_Only_view/FeatureServer/3 |
+| Utah fire restrictions | Utah Division of Forestry, Fire and State Lands | Utah orders from all agencies (in effect only) | https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/Fire_Restrictions/FeatureServer/0 |
+| BLM Rocky Mountain Area | Bureau of Land Management (on NIFC's host) | BLM land in Colorado, Wyoming, South Dakota and Nebraska | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Rocky_Mountain_Area_BLM_Fire_Restriction_Polygons_NEW_VIEW/FeatureServer/0 |
+| BLM Wyoming | Bureau of Land Management | BLM land in Wyoming | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/BLM_WY_Fire_Restrictions_view/FeatureServer/2 |
+| BIA Rocky Mountain Area | Bureau of Indian Affairs (on NIFC's host) | Tribal land in the Rocky Mountain Area | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Rocky_Mountain_Area_BIA_Fire_Restriction_Polygons_VIEW/FeatureServer/0 |
+| Fish and Wildlife Service Rocky Mountain Area | US Fish and Wildlife Service (on NIFC's host) | Wildlife refuges in the Rocky Mountain Area | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Rocky_Mountain_Area_FWS_Fire_Restriction_Polygons_NEW_VIEW/FeatureServer/1 |
+| BLM New Mexico | Bureau of Land Management (on NIFC's host) | BLM land in New Mexico | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/NM_BLM_Fire_Restrictions_Public/FeatureServer/0 |
+| BLM Arizona | Bureau of Land Management (on NIFC's host) | BLM land in Arizona | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/2023_BLM_AZ_Fire_Restrictions_view/FeatureServer/0 |
+| BLM Arizona year-round order | Bureau of Land Management (on NIFC's host) | BLM land in Arizona | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/2023_BLM_AZ_Year-Round_Fire_Restrictions_Public_View/FeatureServer/0 |
+| BIA Southwest | Bureau of Indian Affairs (on NIFC's host) | Tribal land in Arizona and New Mexico | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/SW_BIA_Fire_Restrictions_Public/FeatureServer/0 |
+| New Mexico Forestry | New Mexico Forestry Division (on NIFC's host) | State and private land in New Mexico, by county | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/New_Mexico_Division_of_Forestry_Fire_Restrictions___Public/FeatureServer/0 |
+| Arizona Forestry and Fire Management | Arizona DFFM (on NIFC's host) | State and private land in Arizona | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/AZ_DFFM_Fire_Restrictions_Public/FeatureServer/0 |
+| Wyoming counties | Wyoming counties (on NIFC's host) | County land and private land in Wyoming | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WY_County_Fire_Restrictions_(view)/FeatureServer/1 |
+| Washington DNR burn restrictions | Washington Department of Natural Resources | Land DNR protects (state and private forest land) in Washington | https://gis.dnr.wa.gov/site3/rest/services/Public_Wildfire/WADNR_PUBLIC_WD_WildfireDanger/MapServer/1 |
+
+</details>
+
 #### Session X7: Guardian: more official feeds (Lite)
 
-**Goal:** Guardian Lite hears about a new fire and an evacuation order sooner, from more official feeds. From the owner's list of Dec 15 (`candidates-for-v1.md`). What's added follows D03's rule: an official warning for where you are now is free; context, speed and saved places are Guardian Pro, for the Guardian app (`docs/pro-free-features.md`).
+**✅ Implemented and emulator-tested (Dec 17, 2026).** Review build at `dist/session-x7-debug.apk`. The phone still checks hourly. NWS remains the national warning source for now. Direct FEMA IPAWS access is deferred to X7C under Future plans.
 
-- [ ] **New fires as points:** NIFC's WFIGS incident locations (public domain), so a new wildfire is told when it's reported, before a perimeter is mapped (most small fires never get one). Prescribed burns left out, as now; the point's acres and "reported at" shown
-- [ ] **Evacuation and shelter-in-place orders:** the government's own alerts (IPAWS, the system behind Wireless Emergency Alerts): evacuation immediate, shelter in place, fire warnings and civil emergencies, relayed word for word with the issuing agency and expiry. **Check first:** IPAWS's live All-Hazards Information Feed needs a free agreement with FEMA (apply early, `docs/permissions.md`); OpenFEMA's public archive of IPAWS alerts is keyless but may lag. The NWS no longer sends its full alerts to IPAWS, so NWS stays on the NWS API
-- [ ] **State feeds where official and open:** CAL FIRE's incidents (California's own fires and evacuation links) first; then any state or county evacuation layer with documented official ownership and terms that allow it, each listed with its owner. A feed that's down is shown as missed, never as "no evacuations"
-- [ ] **The fire restriction where you are** (X6) and the national Preparedness Level (NICC, 1 to 5) on the Guardian screen, as context, not notifications
-- [ ] The data used per day measured again (D03's line on the Guardian screen), and the interval kept at an hour unless the new feeds need otherwise
+- [x] **New wildfires.** NIFC WFIGS discovery points can reach Guardian before a perimeter exists. The live layer uses ActiveFireCandidate, IncidentSize and DiscoveryAcres. Only wildfire candidates without an out time qualify. A point and a later perimeter share the IRWIN identifier, keeping the existing growth rules.
+- [x] **Civil alerts.** The existing NWS active alerts client now checks for evacuation, shelter in place, fire warnings, civil emergencies, civil danger and local area emergencies. Guardian preserves agency wording, instructions and expiry when supplied. An alert polygon takes precedence over zones. Missing zone lookups show partial coverage while successful zones continue to work.
+- [x] **California.** The Cal OES active evacuation layer supplies orders, warnings and shelter-in-place zones. A failed request or an unconfirmed local edit shows as missed. The app treats edits older than 24 hours as unconfirmed because years-old records appeared in the active layer. An order may remain in force beyond that cutoff. Check the issuing county.
+- [x] **Context only.** The Guardian screen keeps X6's local restrictions and shows NIFC SIT/209 national and regional preparedness levels. FEMA boundaries identify the region. Neither reading triggers a notification.
+- [x] **Verification.** Mock alerts and points notified once within the area. Expired and outside messages stayed silent. The emulator showed both preparedness levels and the daily counter. Six checks used 530 kB in total. The quiet-day estimate is 3.4–4.0 MB. A physical phone still needs a full-day check. See [testing and source notes](docs/testing.md#session-x7-guardian-lite-official-feeds).
 
-**May be used**
+**Limits.** NWS carries only some non-weather alerts. An alert can start and expire between hourly checks. Keep Wireless Emergency Alerts enabled. X8 addresses delivery and regional coverage separately.
 
-- Synoptic Data API: Used by Watch Duty for real-time surface weather stations (RAWS). Offers a free developer tier for wind speed, gusts, and relative humidity.
+<details>
+<summary>Original X7 source research and proposals (Dec 15–17). The implementation notes above record which ideas were verified and used.</summary>
+
+- **New fires as points:** NIFC's WFIGS incident locations (public domain), so a new wildfire is told when it's reported, before a perimeter is mapped (most small fires never get one). Prescribed burns left out, as now; the point's acres and "reported at" shown
+- **Evacuation and shelter-in-place orders:** the government's own alerts (IPAWS, the system behind Wireless Emergency Alerts): evacuation immediate, shelter in place, fire warnings and civil emergencies, relayed word for word with the issuing agency and expiry.
+
+- OpenFEMA's public archive of IPAWS alerts is keyless but may lag. The NWS no longer sends its full alerts to IPAWS, so NWS stays on the NWS API - instead, replace OpenFEMA IPAWS with the NWS/IPAWS CAP Atom Feed (Critical Latency Upgrade)
+• The Issue: In Session X7, it is noted using OpenFEMA’s public archive of IPAWS alerts, recognizing that it lags. In a life-safety scenario (evacuation immediate / shelter-in-place), even a 15-to-30-minute archive delay defeats the purpose.
+• The Better Source: Poll the NWS CAP v1.2 Atom Feed (https://weather.gov...) directly for non-weather civil emergencies, or subscribe to the public IPAWS-OPEN CAP feed via NWS/FEMA’s public aggregation endpoints.
+• Why it works: Even though NWS stopped forwarding weather alerts into IPAWS-OPEN, NWS’s public API (api.weather.gov/alerts/active) still ingests and redistributes non-weather IPAWS/EAS Civil Emergency Messages (CEM), Evacuation Immediate (EVI), Shelter in Place Warnings (SPW), Fire Warnings (FRW), and Local Area Emergencies (LAE) in real time with GeoJSON polygons and exact expiry timestamps—using the exact same keyless NWS client you already built in D03.
+- **State feeds where official and open:** CAL FIRE's incidents (California's own fires and evacuation links) first; then any state or county evacuation layer with documented official ownership and terms that allow it, each listed with its owner. A feed that's down is shown as missed, never as "no evacuations"
+- **The fire restriction where you are** (X6) and the national Preparedness Level (NICC, 1 to 5) on the Guardian screen, as context, not notifications
+- The data used per day measured again (D03's line on the Guardian screen), and the interval kept at an hour unless the new feeds need otherwise
+
+- Google News (its terms don't allow taking its results into an app), Will probably need to use State Forestry & Park RSS/GeoJSON Feeds. For state-level prescribed burns, wildfire bans, and state park trail closures. Most state agencies publish open RSS feeds or ArcGIS layers we can legally poll.
+
+- Local County/State Open Data Portals. Many participating counties (especially in California, Oregon, and Washington) publish static or periodically updated versions of their Genasys/Zonehaven evacuation zone boundaries as downloadable GeoJSON or Shapefiles on their county GIS portals.
+
+- Agency Facebook pages: Avoid Agency Facebook Pages
+• Why to drop it: Meta’s automated anti-scraping protections and Terms of Service aggressively block headless/background polling of public Facebook pages without a Meta Graph API token (and Graph API access for reading third-party pages is restricted). Relying on Facebook pages will introduce silent failures and violate platform terms. Stick strictly to ArcGIS REST services, CAP/Atom XML feeds, and official .gov RSS feeds.
+
+- Upgrade CAL FIRE to the California Statewide Evacuation ArcGIS Service.
+• The Issue: Scraping or parsing CAL FIRE incident pages for evacuation links only covers CAL FIRE-managed incidents, missing county-sheriff-led evacuations and non-wildfire evacuations (e.g., floods, hazmat).
+• The Better Source: Cal OES (California Governor's Office of Emergency Services) Statewide Evacuation Zones & Orders public ArcGIS REST Feature Service.
+• Why it works: Cal OES aggregates live evacuation statuses (Normal, Advisory, Warning, Order) across California counties—including counties that use Genasys Protect—into a single statewide, public-domain GIS layer. Because it is a standard Esri Feature Service, you can query it with the exact same bounding-box spatial query logic you already use for NIFC WFIGS perimeters.
+
+- NIFC "WFIGS Current Interagency Fire Locations" Layer Directly (Skip WildCAD)
+• The Issue: You noted WildCAD dispatch logs vs. IRWIN/NIFC Open Data. WildCAD web tables are notoriously brittle to parse, vary by dispatch center, and include unverified smoke checks that get canceled minutes later.
+• The Better Source: Query the NIFC WFIGS Current_Interagency_Fire_Locations ArcGIS Feature Service (https://arcgis.com).
+• Why it works: This is the official public-domain downstream feed of IRWIN. Filter on IncidentTypeCategory = 'WF' (Wildfire—automatically excluding 'RX' Prescribed Burns and 'IC' Incident Complexes) and IsValid = 1. It gives you the exact discovery timestamp (FireDiscoveryDateTime), calculated acres (DailyAcres or CalculatedAcres), and fire cause/containment status in lightweight JSON/PBF without needing WildCAD.
+
+- Use NIFC National Interagency Coordination Center (NICC) ArcGIS / JSON Feeds for Preparedness Level & Restrictions
+• The Issue: For X7's context cards (National Preparedness Level 1–5 and local fire restrictions), scraping NICC PDFs or HTML pages is fragile.
+• The Better Source:
+	• Fire Restrictions: NIFC hosts a national USFS / BLM Fire Restrictions ArcGIS Feature Layer (National_Fire_Restrictions) that maps active Stage 1, Stage 2, and area closure polygons nationwide. A simple point-in-polygon bounding box check gives you the exact restriction text and issuing forest/district for the user's current coordinates.
+	• Preparedness Level: Poll the NIFC IMSR (Incident Management Situation Report) JSON/RSS summary feed or GACC (Geographic Area Coordination Center) status layer, which exposes both the National PL (1–5) and the regional GACC PL (e.g., Northern Rockies, Southwest) so you can show local readiness alongside national readiness.
 
 **Not used (Dec 15):**
 
-- Google News (its terms don't allow taking its results into an app)
+- NWS/RAWS via MesoWest or NOAA MADIS (Commercial Licensing Trap)
+• The Issue: You mentioned Synoptic Data API for RAWS (Remote Automated Weather Stations) wind and humidity data. Synoptic’s free developer tier strictly prohibits commercial use—including free apps with in-app purchases or Pro upgrades.
+• The Better Source (for Guardian Pro): Pull RAWS and ASOS surface observations directly from the NWS Observations API (api.weather.gov/stations/{stationId}/observations/latest) or NOAA’s Aviation Weather Center (AWC) / MADIS public data feeds.
+• Why it works: Both are U.S. federal government sources (public domain, zero commercial restrictions, zero API keys) and include the exact same federal RAWS stations (USFS, BLM, NPS) that Synoptic aggregates.
+
 - Genasys Protect evacuation zones (needs Genasys's agreement; ask before planning)
 - WildCAD dispatch logs (check the terms first; a Guardian Pro idea if allowed). Official Data Pipeline: IRWIN & NIFC Open Data (Recommended). WildCAD-E pushes active incident and resource records in real time to the federal Integrated Reporting of Wildfire Information (IRWIN) data exchange. Public Access (NIFC Open Data): External developers without agency credentials can query live and historical IRWIN-synced incident points via ArcGIS Feature Services (supporting GeoJSON, JSON, and PBF queries) on the NIFC Open Data Site.
-- Agency Facebook pages (links only, never copied)
+
 - AI extraction from county web pages (Guardian Pro idea; only a word-for-word quote from an allowlisted official page, with expiry, and lifting orders checked by a person)
+
+</details>
 
 **Done when:** with Guardian on, a test WFIGS fire point and a test evacuation alert within the area each send one notification saying who issued it, a failed state feed shows as missed, and nothing comes from outside the area.
 
-#### Session X8: Earthquakes, disaster declarations, SOS text and weather radio
+#### Session X8: Guardian alert delivery, regional feeds, earthquakes, disaster declarations, SOS text and weather radio
 
 **Goal:** Guardian Lite tells you about an earthquake that matters where you are, a trip page says when a federal disaster is declared in its county, you can text your contacts your position with no data, and you know which weather radio channel to tune to. From the owner's review of alert sources (Dec 16). D03's rule holds: an official warning for where you are now is free; reach, speed and context are Guardian Pro (`docs/pro-free-features.md`).
+
+**Combined scope (Dec 17).** X8 absorbs the proposed X7A and X7B work. Keep it one session for planning and split implementation later if needed. Start with the X7 NWS client, WFIGS, Cal OES and the existing hourly fallback. X8 can proceed without FEMA feed access.
+
+**Emergency delivery and regional coverage**
+
+- [ ] **Server monitoring (formerly X7A).** Evaluate a Cloudflare Worker with Supabase for alert state, updates, cancellations and deduplication. Check urgent feeds at the fastest interval each publisher and the hosting plan support. Target 30–60 seconds where supported. Measure time from agency publication to receipt and show when a source was last reached.
+- [ ] **Android push.** Use Firebase Cloud Messaging for time-sensitive, visible alerts. Subscribe by coarse area, check the current watch radius on the phone and expire old subscriptions. Avoid sending exact positions. Share identifiers across push and hourly checks. Reject expired, cancelled and duplicate messages, including after reconnection. Keep the phone check as a fallback.
+- [ ] **Official state and county feeds (formerly X7B).** Start with California coverage gaps, Oregon, Washington, Colorado, Arizona, New Mexico, Montana, Idaho, Utah and Nevada. Record owner, reuse terms, update cadence, status meanings and boundaries for each accepted source. A static zone map cannot establish an active order. Distinguish an unavailable feed from a successful check with no matching reports.
+- [ ] **Lite and Pro review.** Keep official warnings for the current watch area free. Reuse the same ingestion, geographic matching and cancellation handling for Pro saved places and extra context. Review any paid speed features against D03 before implementation. Keep X6 restrictions and preparedness levels informational.
+- [ ] **Delivery checks.** Test one in-area order, an update, a cancellation, an outside order and a state outage. Verify one initial notification across push and polling. Test Doze, lost connectivity, expired messages, location changes and opt-out. Measure latency, battery and data use on a physical phone.
+
+**Existing X8 safety features**
 
 - [ ] **Earthquakes in Guardian Lite (USGS, public domain, no key):** the hourly check adds USGS's GeoJSON summary feed for the past hour (a few kB). Tell only shaking that matters: a quake USGS rates yellow or worse on its PAGER alert level, or above a magnitude that scales with distance (proposal: M4 within the area, M5 within 100 mi, M6 within 250 mi; set from the USGS "felt" data before building). One notification per quake, with magnitude, distance, direction, depth and the USGS event link; small quakes stay quiet
 - [ ] **Tsunamis:** a quake with USGS's tsunami flag gets a line saying to check tsunami.gov, never "no tsunami". The NWS's own Tsunami Warning and Advisory join D03's NWS alert types, and coastal tide-limited sections (D01) show an active tsunami warning above the tide times
 - [ ] **A "Recent earthquakes" map layer** (Outdoors; Offroad and MTB get it when built): the past week's M2.5+ from the same feeds, sized by magnitude, with the event page; the FDSN event API for a trail's past quakes if wanted. Online, cached for offline like the other live layers
-- [ ] **Federal disaster declarations (OpenFEMA, public domain, no key):** declarations from the Disaster Declarations Summaries dataset, fetched by a daily build job into one small file on R2 (like the snow job). Trail, route and campground pages say "Federal disaster declared in Larimer County: Severe Storms and Flooding, since Dec 3 (FEMA)" and that closures and damaged roads are likely; it's context, not a notification. Credit FEMA, no endorsement implied, per OpenFEMA's terms. OpenFEMA's IPAWS archive is not live, so X7 still needs FEMA's feed agreement
+- [ ] **Federal disaster declarations (OpenFEMA, public domain, no key):** declarations from the Disaster Declarations Summaries dataset, fetched by a daily build job into one small file on R2 (like the snow job). Trail, route and campground pages say "Federal disaster declared in Larimer County: Severe Storms and Flooding, since Dec 3 (FEMA)" and that closures and damaged roads are likely; it's context, not a notification. Credit FEMA, no endorsement implied, per OpenFEMA's terms. Direct FEMA alert access is deferred to X7C. The declarations dataset is separate from the IPAWS archive.
 - [ ] **SOS text to your emergency contacts:** one button on the First aid and Live Locator screens opens a text, already written, to your chosen contacts: "I need help. I'm at 37.81187, -107.66372 (±16 ft) at 2:41 pm, [map link]. Sent from Ridgeline GPS." It goes as an ordinary SMS, so it works with a single bar and no data. The app fills the message and you press send (Android's SMS app, no SMS permission: Google Play restricts that to default SMS apps). Contacts come from the profile (22B). Says plainly that it isn't a call to 911 and that text-to-911 isn't available everywhere. The idea is from SheGuard and SOS-alerter (no code used)
 - [ ] **Nearest NOAA Weather Radio transmitter, offline:** the NWS's station list (call sign, frequency, location, the counties each one covers) built once a year into the app's data; the Weather card and trail pages say "Weather radio: KXI49, 162.475 MHz, 18 mi" for the transmitter covering that county, and the SAME county code to program a radio. Check for a machine-readable copy of the station list first. The idea comes from the weather radio decoder projects (dsame, EAS_Listener, eas-station), whose code isn't needed
 - [ ] **The Guardian screen's look,** modelled on FOSS Warn's (severity first, plain words, the issuing agency, when it ends, filters by kind): design ideas only, as FOSS Warn is GPL
@@ -3685,7 +3778,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - emergency-alerts (a Linux desktop app) and the UK government's emergency-alerts-admin (for sending alerts): not relevant
 - EAS-Encoder: for making alert tones, not receiving them
 
-**Done when:** a test M5 quake 50 mi away sends one Guardian Lite notification and a test M3 doesn't; a flagged quake says to check tsunami.gov; a trail in a county with a current declaration shows it, offline too; the SOS button opens a written text with your position with mobile data off; and a Colorado trail page shows its weather radio transmitter and frequency offline.
+**Done when:** the delivery checks above pass, a verified regional feed reports an in-area test order and a missed check correctly, and the existing safety checks pass. A test M5 quake 50 mi away sends one Guardian Lite notification and a test M3 doesn't; a flagged quake says to check tsunami.gov; a trail in a county with a current declaration shows it, offline too; the SOS button opens a written text with your position with mobile data off; and a Colorado trail page shows its weather radio transmitter and frequency offline.
 
 ### Session 25: Performance, battery and accessibility
 
@@ -3882,3 +3975,22 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 - [ ] Works with a mouse and keyboard; not a replacement for the phone's offline planner
 
 **Done when:** a route planned in the browser appears on the phone after sync, with the same distance and climb, and opens offline.
+
+#### Session X7C: Get direct access to FEMA IPAWS
+
+**Future fix, outside v1.** Stay with NWS for now. The [NWS coverage notes](https://www.weather.gov/documentation/services-web-alerts) explain that its feed omits some non-weather emergency alerts.
+
+- [ ] Apply for the **FEMA IPAWS All-Hazards Information Feed** as an alert **distributor**. We would request access to receive and relay public alerts only. We would not request authority to issue alerts.
+- [ ] Contact [ipaws@fema.dhs.gov](mailto:ipaws@fema.dhs.gov) about the required Memorandum of Agreement (MOA). Follow [FEMA’s application guidance](https://content.govdelivery.com/attachments/USDHSFEMA/2020/09/24/file_attachments/1554592/IPAWS%20All%20Hazards%20Information%20Feed.pdf).
+- [ ] After approval, integrate the live feed with X8 delivery and check for overlap with NWS and regional alerts. Preserve the issuing authority, original instructions, affected area, expiry, updates and cancellations.
+
+**Expected additional coverage**
+
+- Evacuation orders
+- Shelter-in-place warnings
+- Civil emergencies
+- Hazardous material incidents
+- Law enforcement warnings
+- Other government-issued emergency alerts
+
+**Done when** the agreement is in place and test messages reach the intended area once, with updates and cancellations handled across all sources.

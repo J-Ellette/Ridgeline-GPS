@@ -60,6 +60,11 @@ class GuardianWatchTest {
     }
 
     // What the fake feeds hold, all near home.
+    private var pointFeatures = ""
+    private var civil = ""
+    private var stateDown = false
+    private var zoneDown = false
+    private var stateFeatures = ""
     private val warnings = mutableListOf<String>()
     private val fires = mutableListOf<Pair<String, Double>>()
     private val posted = mutableListOf<Pair<GuardianNotice, GuardianText.Line>>()
@@ -78,16 +83,23 @@ class GuardianWatchTest {
                     // Home's zone is CAZ264; anywhere far away (north of 40°) is another zone.
                     path.startsWith("/nws/points/") -> {
                         val lat = path.substringAfter("/points/").substringBefore(',').toDouble()
+                        if (zoneDown && lat > 38.7) return MockResponse().setResponseCode(503)
                         val zone = if (lat < 40) "CAZ264" else "ORZ999"
                         """{"properties":{"fireWeatherZone":"https://api.weather.gov/zones/fire/$zone"}}"""
                     }
                     path.startsWith("/nws/alerts/active") -> {
                         val ours = request.requestUrl!!.queryParameter("zone")!!.contains("CAZ264")
+                        if (civil.isNotBlank()) return MockResponse().setBody("""{"features":[$civil]}""")
                         val list = if (ours) warnings else emptyList()
                         """{"features":[${list.joinToString(",") { id ->
                             """{"geometry":null,"properties":{"id":"$id","event":"Red Flag Warning","headline":"Red Flag Warning until 8 PM","status":"Actual","messageType":"Alert"}}"""
                         }}]}"""
                     }
+                    path.startsWith("/levels") -> """{"features":[{"attributes":{"GACC_ABBR":"ONCC","GACC_NAME_ALT":"Northern California","GACC_LEVEL":4}},{"attributes":{"GACC_ABBR":"NICC","GACC_LEVEL":2}}]}"""
+                    path.startsWith("/regions") -> """{"features":[{"attributes":{"GACCAbbrev":"ONCC"}}]}"""
+                    path.startsWith("/points") -> """{"features":[$pointFeatures]}"""
+                    path.startsWith("/state") -> if (stateDown) return MockResponse().setResponseCode(503)
+                        else """{"features":[$stateFeatures]}"""
                     path.startsWith("/fires") -> """{"type":"FeatureCollection","features":[${fires.joinToString(",") { (id, acres) ->
                         val c = nearHome(6.0)
                         val d = 0.01
@@ -106,7 +118,7 @@ class GuardianWatchTest {
             OkHttpClient(),
             Files.createTempDirectory("guardian-sources").toFile(),
             clock,
-            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps"),
+            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", levels = "$base/levels", regions = "$base/regions"),
             { emptyList() },
         )
         watch = GuardianWatch(
@@ -123,6 +135,82 @@ class GuardianWatchTest {
     fun tearDown() {
         server.shutdown()
         watch.setOn(false)
+    }
+
+    @Test
+    fun pointAndCivilAlertNotifyOnceDespiteStateOutage() = runTest {
+        watch.setOn(true)
+        stateDown = true
+        assertEquals(0, watch.check())
+        assertEquals(listOf("Cal OES"), watch.status.value.missedSources)
+        assertEquals(2, watch.status.value.nationalLevel)
+        assertEquals(4, watch.status.value.regionalLevel)
+        fun point(id: String, lon: Double, category: String) =
+            """{"geometry":{"type":"Point","coordinates":[$lon,38.58]},"properties":{"IncidentTypeCategory":"$category","IrwinID":"$id","ActiveFireCandidate":1,"IncidentName":"Oak","IncidentSize":2.5,"FireDiscoveryDateTime":${now.toEpochMilli()}}}"""
+        pointFeatures = listOf(point("{ABC}", -121.48, "WF"), point("rx", -121.48, "RX"), point("far", -118.0, "WF")).joinToString(",")
+        fun alert(id: String, zone: String, expiry: Instant) =
+            """{"geometry":null,"properties":{"status":"Actual","messageType":"Alert","event":"Evacuation Immediate","id":"$id","senderName":"County Sheriff","description":"Leave via Pine Road.","instruction":"Use Gate 2.","expires":"$expiry","affectedZones":["https://api.weather.gov/zones/fire/$zone"]}}"""
+        civil = listOf(alert("go", "CAZ264", now.plusSeconds(900)), alert("far", "ORZ999", now.plusSeconds(900)), alert("old", "CAZ264", now)).joinToString(",")
+        assertEquals(2, watch.check())
+        assertEquals(setOf("go", "fire:abc"), posted.map { it.first.report.key }.toSet())
+        val details = watch.status.value.items.associate { it.key to it.detail.orEmpty() }
+        assertTrue(details.getValue("go").contains("County Sheriff\nLeave via Pine Road.\nUse Gate 2.\nExpires"))
+        assertTrue(details.getValue("fire:abc").contains("NIFC WFIGS"))
+        assertTrue(details.getValue("fire:abc").contains("2.5 acres"))
+        fires += "abc" to 2.5
+        assertEquals(0, watch.check())
+        assertEquals(2, watch.status.value.items.size)
+        stateDown = false
+        now += Duration.ofHours(1)
+        assertEquals(0, watch.check())
+        assertTrue(watch.status.value.missedSources.isEmpty())
+        assertEquals(1, watch.status.value.items.size)
+    }
+
+    @Test
+    fun aMissingZoneDoesNotDropOtherWarnings() = runTest {
+        zoneDown = true
+        watch.setOn(true)
+        watch.check()
+        warnings += "new"
+        assertEquals(1, watch.check())
+        assertEquals(listOf("NWS (partial)"), watch.status.value.missedSources)
+        zoneDown = false
+        assertEquals(0, watch.check())
+        assertTrue(watch.status.value.missedSources.isEmpty())
+    }
+
+    @Test
+    fun civilPolygonTakesPriorityOverZoneAndExcludesHoles() = runTest {
+        watch.setOn(true)
+        watch.check()
+        val shell = "[[-125,35],[-117,35],[-117,42],[-125,42],[-125,35]]"
+        val hole = "[[-123,37],[-120,37],[-120,40],[-123,40],[-123,37]]"
+        fun alert(id: String, rings: String) =
+            """{"geometry":{"type":"Polygon","coordinates":[$rings]},"properties":{"status":"Actual","messageType":"Alert","event":"Shelter In Place Warning","id":"$id","senderName":"County","description":"Stay indoors.","expires":"${now.plusSeconds(600)}","affectedZones":["CAZ264"]}}"""
+        civil = alert("excluded", "$shell,$hole") + "," + alert("inside", shell)
+        assertEquals(1, watch.check())
+        assertEquals("inside", posted.single().first.report.key)
+        assertEquals(0, watch.check())
+    }
+
+    @Test
+    fun stateOrderMustReachTheAreaAndBeCurrent() = runTest {
+        watch.setOn(true)
+        assertEquals(0, watch.check())
+        fun zone(id: String, lon: Double, age: Long) =
+            """{"geometry":{"type":"Polygon","coordinates":[[[$lon,38.58],[$lon,38.60],[${lon + 0.02},38.60],[$lon,38.58]]]},"properties":{"COUNTY":"Sacramento","ZONE_ID":"$id","STATUS":"Evacuation Order","PUBLIC_INFO":"Follow deputies.","EDIT_DATE":${now.minusSeconds(age).toEpochMilli()}}}"""
+        stateFeatures = zone("A", -121.48, 60) + "," + zone("B", -118.0, 60)
+        assertEquals(1, watch.check())
+        assertTrue(watch.status.value.items.single().detail!!.contains("Cal OES"))
+        assertEquals(0, watch.check())
+        stateFeatures = zone("old", -121.48, 90000) + "," + zone("C", -121.48, 20)
+        assertEquals(1, watch.check())
+        assertEquals(listOf("Cal OES"), watch.status.value.missedSources)
+        assertTrue(watch.status.value.items.single().key.endsWith(":C"))
+        stateFeatures = zone("old", -121.48, 90000)
+        assertEquals(0, watch.check())
+        assertEquals(listOf("Cal OES"), watch.status.value.missedSources)
     }
 
     @Test

@@ -40,4 +40,6 @@
         <item quantity="one">%1$d Guardian alert near you</item>
         <item quantity="other">%1$d Guardian alerts near you</item>
     </plurals>
+    <string name="guardian_discovered">Reported discovery %1$s</string>
+    <string name="guardian_expires">Expires %1$s</string>
 </resources>
