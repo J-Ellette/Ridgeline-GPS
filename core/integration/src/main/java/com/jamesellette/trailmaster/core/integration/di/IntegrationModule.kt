@@ -61,6 +61,13 @@ abstract class IntegrationModule {
         sender: com.jamesellette.trailmaster.core.integration.locator.LiveTrackSender,
     ): com.jamesellette.trailmaster.core.data.recording.KeptPointListener
 
+    // Session X4: while recording in a group hike, the newest position goes to the group once a minute.
+    @Binds
+    @IntoSet
+    abstract fun groupHike(
+        sync: com.jamesellette.trailmaster.core.integration.locator.GroupHikeSync,
+    ): com.jamesellette.trailmaster.core.data.recording.KeptPointListener
+
     // Session 23H: Pro is the account's plan, as the server records it.
     @Binds
     @javax.inject.Singleton

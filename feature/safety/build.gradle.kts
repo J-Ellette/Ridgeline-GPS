@@ -49,4 +49,5 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(project(":feature:account"))
+    implementation(project(":feature:map"))
 }

@@ -82,6 +82,7 @@ fun ProfileScreen(
     onCollections: () -> Unit = {},
     onHistoric: () -> Unit = {},
     onTripPlan: () -> Unit = {},
+    onGroupHike: () -> Unit = {},
     /** Session 23G: every hike as a heatmap, and trails not hiked yet. */
     onYourMap: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
@@ -117,6 +118,7 @@ fun ProfileScreen(
         LinkRow(R.drawable.ic_navigation, stringResource(R.string.profile_your_map), stringResource(R.string.profile_your_map_summary), onYourMap, tag = YOUR_MAP_ROW_TAG)
             LinkRow(R.drawable.ic_book, stringResource(R.string.profile_historic), stringResource(R.string.profile_historic_summary), onHistoric)
             LinkRow(R.drawable.ic_trip, stringResource(R.string.trip_plan_row_title), stringResource(R.string.trip_plan_row_summary), onTripPlan, tag = TRIP_PLAN_ROW_TAG)
+            LinkRow(R.drawable.ic_group, stringResource(R.string.group_row_title), stringResource(R.string.group_row_summary), onGroupHike, tag = GROUP_HIKE_ROW_TAG)
         }
     }
 }
@@ -172,6 +174,7 @@ internal fun LinkRow(icon: Int, title: String, summary: String?, onClick: () -> 
 
 const val CONNECTED_APPS_ROW_TAG = "profile:connected-apps"
 const val TRIP_PLAN_ROW_TAG = "profile:trip-plan"
+const val GROUP_HIKE_ROW_TAG = "profile:group-hike"
 
 @Composable
 internal fun SectionHeader(text: String) {

@@ -110,6 +110,7 @@ Nearest help and emergency calling
 Difficult-section and closure information
 Trip plans
 Overdue email alerts
+Join a group hike: see each other on the map
 Free local or image-based trip sharing
 Backcountry readiness checks
 Watch off-route and turn alerts
@@ -147,6 +148,7 @@ Free historical collection: the original nine journeys
 
 Server and account services
 Live position track during trip plans
+Start a group hike (up to 20 people)
 Unlimited synced hikes
 Unlimited synced routes
 Photo backup across phones

@@ -38,6 +38,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="share.ridgelinegps.com" android:pathPrefix="/t/" />
                 <data android:scheme="https" android:host="share.ridgelinegps.com" android:path="/r" />
+                <!-- Session X4: group hike invites. -->
+                <data android:scheme="https" android:host="share.ridgelinegps.com" android:pathPrefix="/g/" />
             </intent-filter>
             <!-- "Open with" for GPS files (Session 14A). Apps send these with many MIME types, so the
                  importer checks the content itself. -->

@@ -58,6 +58,7 @@ class MainActivityViewModel @Inject constructor(
 
     /** A Guardian notification was tapped: show Settings → Guardian (Session D03). */
     val openGuardian = MutableStateFlow(false)
+    val openGroup = MutableStateFlow(false)
 
     /** Start was tapped on the widget or the quick-settings tile: start recording on the Record tab (Session 18B). */
     val startRecord = MutableStateFlow(false)
@@ -104,6 +105,7 @@ class MainActivity : ComponentActivity() {
             val sharedLink by viewModel.sharedLink.collectAsStateWithLifecycle()
             val openTrail by viewModel.openTrail.collectAsStateWithLifecycle()
             val openGuardian by viewModel.openGuardian.collectAsStateWithLifecycle()
+            val openGroup by viewModel.openGroup.collectAsStateWithLifecycle()
             TrailMasterTheme(prefs) {
                 if (!prefs.onboardingDone) {
                     // First run (Session 18A): a welcome before anything else; permissions are asked later, where they're needed.
@@ -128,6 +130,8 @@ class MainActivity : ComponentActivity() {
                         onOpenTrailHandled = { viewModel.openTrail.value = null },
                         openGuardian = openGuardian,
                         onOpenGuardianHandled = { viewModel.openGuardian.value = false },
+                        openGroup = openGroup,
+                        onOpenGroupHandled = { viewModel.openGroup.value = false },
                     )
                 }
             }
@@ -146,7 +150,7 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
             else -> null
         }
-        // Session 23F: share.ridgelinegps.com/t/… and /r links are trails and routes, not files.
+        // Session 23F: share.ridgelinegps.com/t/… and /r links are trails and routes, not files (and X4: /g/… group invites).
         if (uri != null && uri.scheme == "https" && uri.host == com.jamesellette.trailmaster.core.model.ShareLinks.HOST) {
             viewModel.sharedLink.value = uri.toString()
         } else if (uri != null) {
@@ -155,6 +159,7 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra(com.jamesellette.trailmaster.core.integration.locator.HazardNotices.EXTRA_OPEN_TRAIL)?.let { viewModel.openTrail.value = it }
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingService.EXTRA_OPEN_RECORD, false)) viewModel.openRecord.value = true
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.guardian.GuardianNotifications.EXTRA_OPEN_GUARDIAN, false)) viewModel.openGuardian.value = true
+        if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.integration.locator.GroupNotifications.EXTRA_OPEN_GROUP, false)) viewModel.openGroup.value = true
         if (intent.getBooleanExtra(com.jamesellette.trailmaster.core.data.recording.RecordingControls.EXTRA_START_RECORDING, false)) {
             viewModel.openRecord.value = true
             viewModel.startRecord.value = true

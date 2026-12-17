@@ -90,7 +90,15 @@ fun TrailMasterApp(
     /** A Guardian notification was tapped (Session D03): open Settings → Guardian. */
     openGuardian: Boolean = false,
     onOpenGuardianHandled: () -> Unit = {},
+    /** A group hike notification was tapped (Session X4). */
+    openGroup: Boolean = false,
+    onOpenGroupHandled: () -> Unit = {},
 ) {
+    LaunchedEffect(openGroup) {
+        if (!openGroup) return@LaunchedEffect
+        navController.navigate(GroupHikeRoute())
+        onOpenGroupHandled()
+    }
     LaunchedEffect(openGuardian) {
         if (!openGuardian) return@LaunchedEffect
         navController.navigate(SettingsRoute(com.jamesellette.trailmaster.feature.profile.SettingsGroup.GUARDIAN.name))
@@ -98,7 +106,9 @@ fun TrailMasterApp(
     }
     LaunchedEffect(sharedLink) {
         val link = sharedLink ?: return@LaunchedEffect
-        navController.navigate(SharedLinkRoute(link))
+        // Session X4: share.ridgelinegps.com/g/ABCD-EFGH is an invite to a group hike.
+        val invite = if (android.net.Uri.parse(link).path.orEmpty().startsWith("/g/")) com.jamesellette.trailmaster.core.model.GroupHikes.code(link) else null
+        if (invite != null) navController.navigate(GroupHikeRoute(invite)) else navController.navigate(SharedLinkRoute(link))
         onSharedLinkHandled()
     }
     LaunchedEffect(openTrail) {
@@ -409,6 +419,7 @@ fun TrailMasterApp(
                         onCollections = { openPlan(com.jamesellette.trailmaster.feature.planner.PLAN_TAB_COLLECTIONS) },
                         onHistoric = { navController.navigate(HistoricRoute) },
                         onTripPlan = { navController.navigate(TripPlanRoute) },
+                        onGroupHike = { navController.navigate(GroupHikeRoute()) },
                         onYourMap = { navController.navigate(YourMapRoute) },
                     )
                 }
@@ -423,6 +434,7 @@ fun TrailMasterApp(
                     onAccount = { navController.navigate(AccountRoute) },
                     onConnectedApps = { navController.navigate(ConnectedAppsRoute) },
                     onTripPlan = { navController.navigate(TripPlanRoute) },
+                    onGroupHike = { navController.navigate(GroupHikeRoute()) },
                     onDownloads = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == OfflineRoute }) },
                     onSwitchingGuide = { navController.navigate(SwitchingGuideRoute) },
                     onFirstAid = { navController.navigate(FirstAidRoute) },
@@ -430,6 +442,7 @@ fun TrailMasterApp(
             }
             composable<ConnectedAppsRoute> { ConnectedAppsScreen(onBack = { navController.popBackStack() }) }
             composable<TripPlanRoute> { com.jamesellette.trailmaster.feature.safety.TripPlanScreen(onBack = { navController.popBackStack() }) }
+            composable<GroupHikeRoute> { com.jamesellette.trailmaster.feature.safety.GroupHikeScreen(onBack = { navController.popBackStack() }) }
             composable<AccountRoute> { com.jamesellette.trailmaster.feature.account.AccountScreen(onBack = { navController.popBackStack() }) }
         }
         }

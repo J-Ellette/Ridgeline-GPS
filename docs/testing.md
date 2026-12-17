@@ -540,6 +540,33 @@ Sample files: a US Topo from The National Map (for example Devils Head, CO), an 
 - [ ] A plain PDF (no map coordinates): "This PDF has no map coordinates…" with the hint to look for the GeoPDF version. A password-protected PDF: the "locked" message.
 - [ ] Removing the map from Your maps deletes it (its size is freed under the app's storage).
 
+### Session X4: Group hiking and location sharing
+
+Before testing on phones: the owner pushes the migration (`supabase db push`, `20261216000100_group_hikes`) and deploys the share Worker (the /g/ invite page). Three phones, or two emulators and a phone, each signed in to a different account; the leader's account has Pro.
+
+On the emulator alone (debug build, no account needed):
+
+- [ ] Profile → Group hike (and Settings → the same row): the intro, the privacy line, and "Try a pretend group on <line> (debug)"; "Use another saved line (debug)" steps through saved routes and Wishlist trails.
+- [ ] The pretend group shows the route, Robin and Kai on the map and in the list, the invite code PRET-END2, Regroup here and End. Not recording: the amber "shared only while you record" note.
+- [ ] Record along a route of 2 km or more (emulator GPS, `adb emu geo fix`): within a couple of minutes "Robin (pretend) has fallen behind" comes as a notification; the list says how far behind each one is; Kai's position goes red with "last seen N min ago" between his fixes, and his pin says "(N min ago)".
+- [ ] Tap the notification while the app is open on the Record tab: the Group hike screen opens.
+- [ ] Regroup here: an orange pin at your position and "Regroup at the pin, set at <time>"; Clear removes it.
+- [ ] End the group hike → confirm: "Ended" and "Positions are no longer shared, and they've been deleted"; Done goes back to join or start. After the app restarts, a pretend group is gone.
+- [ ] `https://share.ridgelinegps.com/g/abcd-efgh` opened on the phone goes to the Group hike screen with ABCD-EFGH in the code box.
+
+With real accounts:
+
+- [ ] Leader (Pro): pick a saved route or Wishlist trail, a name and a length; "Start the group hike" asks first, saying what's shared and with whom. Without Pro, the start card says starting is part of Pro, and joining still works.
+- [ ] Share the invite: the message has the hike's name, the code and the link. On a phone with the app, the link opens the Group hike screen with the code filled in; in a desktop browser, the /g/ page shows the code and how to join, and no positions.
+- [ ] Two others join with the code (one by typing it, one by the link), each with their own name, after the same "what's shared" question. A wrong code: "No open group hike has that code". The 21st person: "already has 20 people". Joining a second group: "You're already in a group hike".
+- [ ] All three record and walk: each sees the others move on the map about once a minute, with "ahead" and "behind" along the route, and "off the route" for someone 300 m away from it.
+- [ ] The one at the back drops 800 m behind the next person: the others get "<name> has fallen behind"; they get "You've fallen behind the group" themselves. It's told once, and again only after they've caught up to within 500 m and dropped back.
+- [ ] Leader: Regroup here; the others get "Regroup point" and see the orange pin. Leader removes someone: they see "The leader took you out of this group hike" and stop seeing the others.
+- [ ] One phone in flight mode for 10 minutes: the others see its last position with "last seen 10 min ago" in red, never as live; when signal returns its newest position comes through.
+- [ ] A member leaves: they disappear for the others; their position is gone from the server.
+- [ ] The leader ends the hike: everyone gets "The group hike has ended" and sharing stops (recording on, nothing more is sent); in the database, `group_positions` has no rows for the group. A group left to run out ends at its time the same way, within 15 minutes.
+- [ ] Delete account on a member's phone: they're gone from the group at once. On the leader's phone: the group is gone for everyone.
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.
@@ -557,3 +584,4 @@ Checks the emulator couldn't do, carried from the sessions above. They're in the
 - [ ] A GPX opened on a Garmin unit or another phone app; FIT and TCX files from a real watch (14A, 17A)
 - [ ] The watch: a turn cue at a real junction; the map with the phone in airplane mode; the tile and complication on the Galaxy Watch9 (24, 24C)
 - [ ] Horizons at a real viewpoint: names on the right peaks, hidden ones left out, offline too (24B)
+- [ ] A group hike with three phones on a real trail, through signal loss: the fallen-behind notice and sharing stopping at the end (X4)

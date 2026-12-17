@@ -15,6 +15,7 @@
  *   GET /tiles/<archive>/z/x/y.mvt one Outdoors map tile, read from the R2 bucket
  *   GET /delete-account            account deletion for someone without the app (Session 23E; see deletion.js)
  *   GET /t/<trail id>, GET /r      a shared trail or route, all from the link's "#" part (Session 23F; line.js)
+ *   GET /g/<code>                  a group hike invite: the code and how to join (Session X4; group.js)
  *   GET /.well-known/assetlinks.json  lets Android open those links in the app
  *   GET /api/nps/alerts?lat=&lon=  park alerts for the national park at a point, cached (Session 23F; nps.js)
  *   GET /api/ridb/facilities?lat=&lon=  Recreation.gov campgrounds and permit offices nearby, cached (ridb.js)
@@ -37,6 +38,7 @@
 
 import { boardPhoto, memberPicture, purgeBoardPhotos, storeBoardPhoto, validMemberId } from "./board.js";
 import { deletionHeaders, deletionPageHtml } from "./deletion.js";
+import { groupCode, groupPageHtml } from "./group.js";
 import { assetLinks, linePageHtml, validTrailId } from "./line.js";
 import { npsAlerts } from "./nps.js";
 import { ridbFacilities } from "./ridb.js";
@@ -138,6 +140,12 @@ export async function route(request, env, ctx, fetchImpl = fetch) {
   if ((path[0] === "t" && path.length === 2 && validTrailId(path[1])) || (path[0] === "r" && path.length === 1)) {
     return new Response(linePageHtml(), { headers: { ...PAGE_HEADERS, "X-Robots-Tag": "noindex" } });
   }
+  // Session X4: group hike invites. The app opens these itself when it's installed.
+  if (path[0] === "g" && path.length === 2) {
+    const code = groupCode(path[1]);
+    if (!code) return text("This invite link isn't valid.", 404);
+    return new Response(groupPageHtml(code), { headers: PAGE_HEADERS });
+  }
   // Session W2: trip reports. /h alone is a free one, all in the link's "#" part.
   if (path[0] === "h" && (path.length === 1 || (path.length === 2 && validReportId(path[1])))) {
     return new Response(reportPageHtml(), { headers: PAGE_HEADERS });
@@ -155,7 +163,8 @@ export async function route(request, env, ctx, fetchImpl = fetch) {
     const result = await npsAlerts(url, env, ctx, fetchImpl);
     return json(result.body, result.status, result.maxAge ? `public, max-age=${result.maxAge}` : "no-store");
   }
-  if (path[0] === "api" && path[1] === "ridb" && path[2] === "facilities" && path.length === 3) {
+
+  if (path[0] === "api" && path[1] === "ridb" && path[2] === "facilities" && path.length === 3) {
     const result = await ridbFacilities(url, env, ctx, fetchImpl);
     return json(result.body, result.status, result.maxAge ? `public, max-age=${result.maxAge}` : "no-store");
   }

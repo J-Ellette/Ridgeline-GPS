@@ -99,6 +99,7 @@ fun SettingsScreen(
     onAccount: () -> Unit = {},
     onConnectedApps: () -> Unit = {},
     onTripPlan: () -> Unit = {},
+    onGroupHike: () -> Unit = {},
     onDownloads: () -> Unit = {},
     onSwitchingGuide: () -> Unit = {},
     onFirstAid: () -> Unit = {},
@@ -156,6 +157,7 @@ fun SettingsScreen(
                     LinkRow(R.drawable.ic_account, stringResource(R.string.settings_account_row), stringResource(R.string.settings_account_row_summary), onAccount)
                     LinkRow(R.drawable.ic_link, stringResource(R.string.connected_apps_title), stringResource(R.string.connected_apps_summary), onConnectedApps, tag = CONNECTED_APPS_ROW_TAG)
                     LinkRow(R.drawable.ic_trip, stringResource(R.string.trip_plan_row_title), stringResource(R.string.trip_plan_row_summary), onTripPlan)
+                    LinkRow(R.drawable.ic_group, stringResource(R.string.group_row_title), stringResource(R.string.group_row_summary), onGroupHike)
                     // Session W5B: messages between members, in the browser.
                     val uriHandler = LocalUriHandler.current
                     LinkRow(

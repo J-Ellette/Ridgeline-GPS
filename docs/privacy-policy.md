@@ -1,6 +1,6 @@
 # Ridgeline GPS Privacy Policy
 
-**Effective date:** December 12, 2026
+**Effective date:** December 16, 2026
 **Contact:** [support@ridgelinegps.com](mailto:support@ridgelinegps.com)
 
 Ridgeline GPS: Outdoors ("Ridgeline GPS", "the app") is a hiking and navigation app. It is built to work offline, and your trail data stays on your device. This policy is also published at [ridgelinegps.com/privacy.html](https://ridgelinegps.com/privacy.html).
@@ -106,7 +106,7 @@ Our Sentry project is set not to store IP addresses. Sentry deletes reports afte
 
 ## Location
 
-The app uses your location only on your device: to show where you are on the map, to record hikes you choose to record, and to guide you along a route you choose to follow (including off-route alerts). Your location is not sent to us, to Sentry or to anyone else.
+The app uses your location only on your device: to show where you are on the map, to record hikes you choose to record, and to guide you along a route you choose to follow (including off-route alerts). Your location is not sent to us, to Sentry or to anyone else, except by the features you turn on that this policy describes: a trip plan's live track and a group hike (below), sync and trip report pages.
 
 Two features hand your location or a place to another app, and only when you tap them:
 
@@ -182,8 +182,18 @@ These are optional. The app offers to sign you in when you first open it, but ev
 - **How long it's kept:** a plan, its positions and its emails are deleted 7 days after the plan's return time. A cancelled plan's link stops working at once and is deleted on the same schedule.
 - **Where it's kept:** with Supabase, our database and sign-in provider, in the United States. The shared page is served by Cloudflare (share.ridgelinegps.com) and stores nothing.
 - **Signing out** removes your profile from your phone; it stays with your account. Your body stats stay on your phone.
-- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages and their photos, community board posts, replies, votes and photos (with the replies others made to your posts), backed-up hike photos, plans and positions from our server immediately (the photo files within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
+- **Deleting your account:** in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at [share.ridgelinegps.com/delete-account](https://share.ridgelinegps.com/delete-account), where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages and their photos, community board posts, replies, votes and photos (with the replies others made to your posts), backed-up hike photos, plans and positions, and group hikes you lead or joined, with your positions in them, from our server immediately (the photo files within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
 - **Ridgeline GPS isn't a rescue service.** An alert reaches help only if your contact reads their email and acts on it.
+
+## Group hikes
+
+A group hike lets people hiking together see each other on the map. It needs an account. Starting one is part of Pro; joining one is free.
+
+- **What's shared, and with whom:** the name you give for the group, and your newest position (with its time and accuracy), go to the people in that group and no one else. The app says this before you start or join. The leader also shares the hike's name, its route or trail, and a regroup point if they drop one. There's no web page that shows positions: the invite link (share.ridgelinegps.com/g/…) only shows the code.
+- **When it's sent:** about once a minute while you record a hike, when you have signal. Without signal the others see your last position and how old it is. We keep only your newest position, not a track.
+- **When it stops:** when the leader ends the hike, when you leave, when the leader removes you, or at the time the leader chose when starting it (3 days at most). Your position is deleted when you leave or are removed, and everyone's is deleted when the hike ends (within 15 minutes of its end time).
+- **How long it's kept:** the group (its name, route, the members' names and when they joined) is deleted a day after the hike ends. It's deleted with your account at once if you lead it; if you joined it, your membership and position are.
+- **Where it's kept:** with Supabase, in the United States.
 
 ## Park alerts and shared links
 

@@ -95,6 +95,9 @@ import kotlinx.serialization.Serializable
 /** Trip plan, check-in and live track (Session 22). */
 @Serializable data object TripPlanRoute
 
+/** Group hiking (Session X4); [code] from an invite link fills in the code to join. */
+@Serializable data class GroupHikeRoute(val code: String? = null)
+
 /** Account and profile (Session 22B). */
 @Serializable data object AccountRoute
 

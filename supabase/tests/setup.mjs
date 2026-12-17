@@ -49,12 +49,15 @@ before(async () => {
     create table storage.objects (bucket_id text, name text);
     create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
     create table public.entitlements (user_id uuid primary key references auth.users on delete cascade, pro_until timestamptz not null);
+    -- As the Live Locator migration has it (that migration needs pgcrypto, which PGlite lacks).
+    create function public.is_pro() returns boolean language sql stable security definer set search_path = ''
+      as $$ select exists (select 1 from public.entitlements e where e.user_id = auth.uid() and e.pro_until > now()) $$;
     -- As Supabase does: everything new starts open to its API roles, and the migrations close it.
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
   `);
   for (const name of ["20261206000200_profiles", "20261208000100_sync_items", "20261209000100_trip_reports",
-    "20261210000100_photo_backups", "20261210000200_web_account", "20261210000300_community", "20261211000100_messages"]) {
+    "20261210000100_photo_backups", "20261210000200_web_account", "20261210000300_community", "20261211000100_messages", "20261216000100_group_hikes"]) {
     await db.exec(migration(name));
   }
 });

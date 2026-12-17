@@ -37,4 +37,15 @@
     <string name="watch_start_failed">Couldn\'t start. Open Ridgeline GPS to begin recording.</string>
     <string name="watch_location_off_title">Turn on Location</string>
     <string name="watch_location_off_text">Start was tapped on your watch, but Location is off, so your hike can\'t be recorded. Tap to turn Location on, then press Start on the watch again.</string>
+    <!-- Session X4: group hike notices. -->
+    <string name="group_notice_channel">Group hike</string>
+    <string name="group_notice_channel_description">When someone in your group hike falls behind, the leader asks everyone to regroup, or the hike ends</string>
+    <string name="group_notice_behind_title">%1$s has fallen behind</string>
+    <string name="group_notice_me_behind_title">You\'ve fallen behind the group</string>
+    <string name="group_notice_behind_text">%1$s behind the next person ahead on %2$s.</string>
+    <string name="group_notice_regroup_title">Regroup point</string>
+    <string name="group_notice_regroup_named">Regroup at %1$s</string>
+    <string name="group_notice_regroup_text">The leader of %1$s asked everyone to meet here. Tap to see it on the map.</string>
+    <string name="group_notice_ended_title">The group hike has ended</string>
+    <string name="group_notice_ended_text">%1$s has ended. Your position is no longer shared with the group.</string>
 </resources>

@@ -114,9 +114,12 @@ fun LinesPreviewMap(
     gaps: List<List<GeoPoint>> = emptyList(),
     /** Where a hike's photos were taken (Session 23G), numbered as on the page. */
     photos: List<Pair<GeoPoint, String>> = emptyList(),
+    /** A meeting point (a group hike's regroup point, Session X4), in orange with its text. */
+    meeting: Pair<GeoPoint, String>? = null,
 ) {
-    val all = lines.flatten() + points
-    val bounds = remember(lines, points) { BoundingBox.of(all) ?: BoundingBox(24.5, -125.0, 49.5, -66.9) }
+    // Labelled pins and the meeting point are framed too, so a group member off the route stays in view.
+    val all = lines.flatten() + points + labelled.map { it.first } + listOfNotNull(meeting?.first)
+    val bounds = remember(lines, points, labelled, meeting) { BoundingBox.of(all) ?: BoundingBox(24.5, -125.0, 49.5, -66.9) }
     val json = remember(lines, colored, gaps) {
         val shownGaps = gaps.filter { it.size >= 2 }.map { it to MISSING_DATA_COLOR }
         when {
@@ -131,6 +134,7 @@ fun LinesPreviewMap(
         markers = warnings.map { PreviewMarker(it, WARNING_COLOR) } + points.map { PreviewMarker(it, START_COLOR) } +
             labelled.map { (p, label) -> PreviewMarker(p, FIELD_MARKER_COLOR, label) } +
             photos.map { (p, label) -> PreviewMarker(p, PHOTO_COLOR, label) } +
+            listOfNotNull(meeting?.let { (p, label) -> PreviewMarker(p, MEETING_COLOR, label) }) +
             listOfNotNull(cursor?.let { PreviewMarker(it, MapStyle.ROUTE_COLOR) }),
         layers = layers,
         modifier = modifier,
@@ -218,6 +222,9 @@ private const val EMPTY_COLLECTION = """{"type":"FeatureCollection","features":[
 
 /** A hike's photo pins (Session 23G). */
 const val PHOTO_COLOR = "#00838F"
+
+/** A group hike's regroup point (Session X4). */
+const val MEETING_COLOR = "#E65100"
 
 /** Lines with a `tier` each, for the historic layers. */
 internal fun tieredLinesGeoJson(lines: List<Pair<List<GeoPoint>, String>>): String = buildString {

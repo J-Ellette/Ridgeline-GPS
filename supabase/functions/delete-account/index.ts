@@ -2,6 +2,7 @@
 // Pro record, the profile, synced body stats, synced routes, recordings, places, saved trails and
 // collections (sync_items), trail name suggestions, hazard reports, water reports and everything on the community board
 // (Session W5A: posts, replies, votes, reports, blocks; the share Worker deletes the photos' files within the hour), and their messages (Session W5B: those they sent, and reports with copies of their conversations)
+// and group hikes (Session X4: those they lead, and their membership and position in others)
 // cascade from auth.users; the profile
 // picture and photos of trail signs and hazards are storage objects, so they're removed first (Supabase won't
 // delete a user who still owns objects). Called with the user's own access token from the app's Account

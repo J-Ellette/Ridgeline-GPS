@@ -105,6 +105,18 @@ test("shared trail and route pages are one fixed shell; others are 404", async (
   for (const path of ["/t/../etc", "/t/W1", "/t/w1/x", "/r/x"]) assert.equal((await get(path)).status, 404, path);
 });
 
+test("group hike invites show the code; bad codes are 404", async () => {
+  for (const [path, code] of [["/g/ABCD-EFGH", "ABCD-EFGH"], ["/g/abcdefgh", "ABCD-EFGH"], ["/g/2345-6789", "2345-6789"]]) {
+    const response = await get(path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("Cache-Control"), /no-store/);
+    assert.ok((await response.text()).includes(`<p class="code">${code}</p>`), path);
+  }
+  for (const path of ["/g/ABCD-EFG1", "/g/ABCDEFGHI", "/g/<script>", "/g", "/g/ABCD-EFGH/x", "/g/OOOO-0000"]) {
+    assert.equal((await get(path)).status, 404, path);
+  }
+});
+
 test("asset links list each package with its fingerprints, and skip bad entries", async () => {
   const fp = "B3:3F:36:45:96:EE:AA:4E:7E:09:C3:8D:16:FD:A9:1F:59:46:A2:DA:4F:A8:33:1C:F0:4B:84:10:70:5C:31:98";
   const links = assetLinks({ APP_LINKS: `com.example.app.debug=${fp} com.example.app=nope bad=${fp}` });

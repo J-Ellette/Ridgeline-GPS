@@ -167,7 +167,7 @@ The rule, as for tides: **an official warning for danger where you are now is sa
 | Forest roads and trails overlay (FSTopo's numbered roads and trails, from the Forest Service's own data), online and offline | X1 | 🔶 | Free (proposal) | Public domain, like the easements overlay; the numbers on the signs |
 | GeoPDF map import (US Topo, FSTopo, forest and park map PDFs drawn into a map layer on the phone) | X2 | 🔶 | Free (proposal) | Imports are free (GPX, MBTiles); nothing runs on our servers |
 | Bluetooth environmental sensors (moved to later, Dec 16) | X3 | ⏸ | To decide (proposal: Free, like heart-rate straps) | The owner's call; not in v1 now |
-| Group hiking: everyone's position on the map | X4 | ⏳ | To decide (proposal: joining free, starting a group hike Pro) | Our server and data every minute, like the Pro live track |
+| Group hiking: everyone's position on the map | X4 | 🔶 | Joining free, starting a group hike Pro (owner, Dec 16) | Our server and data every minute, like the Pro live track; anyone invited can join without paying |
 | Web planner at ridgelinegps.com (moved to later, Dec 16, for a possible website makeover) | X5 | ⏸ | To decide (proposal: Pro) | A routing server is a running cost; not in v1 now |
 | Fire restrictions and campfire bans | X6 | ⏳ | Free (proposal) | Safety and the law |
 
