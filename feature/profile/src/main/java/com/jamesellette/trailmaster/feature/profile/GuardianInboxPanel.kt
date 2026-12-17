@@ -90,7 +90,7 @@ internal fun GuardianInboxPanel(status: GuardianStatus, units: UnitSystem, onRea
                 when_(it) + " (" + age + ")"
             }, distance).joinToString(" · ")
     }
-    if (rows.isEmpty() && (history || active.isNotEmpty())) Text(stringResource(R.string.inbox_empty))
+    if (rows.isEmpty()) Text(stringResource(R.string.inbox_empty))
     rows.forEach { item ->
         Column(Modifier.fillMaxWidth().testTag("guardian:item:${item.key}").clickable { open(item) }.padding(vertical = 8.dp)) {
             Text((if (item.read) "" else "● ") + item.title, style = MaterialTheme.typography.titleMedium)

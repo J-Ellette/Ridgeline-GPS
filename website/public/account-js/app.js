@@ -507,4 +507,4 @@ if (query.has("code") || query.has("error")) {
 }
 window.addEventListener("hashchange", open);
 if (session.signedIn) enter();
-else signedOut(message || (session.next ? "Sign in to post, vote or reply." : ""));
+else signedOut(message || (session.next === "/admin/guardian" ? "Sign in to review Guardian alerts." : session.next ? "Sign in to post, vote or reply." : ""));

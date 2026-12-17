@@ -55,7 +55,8 @@
     <string name="guardian_kind_air_summary">AirNow\'s air quality where you are, when it\'s Unhealthy or worse</string>
     <string name="guardian_kind_floods">Rivers above flood stage</string>
     <string name="guardian_kind_floods_summary">NWS river gauges at minor flooding or worse</string>
-    <string name="guardian_near_you">Near you now</string>
+    <string name="guardian_near_you">Alert inbox</string>
+    <string name="inbox_off">Guardian is off. Turn it on to check for alerts near you.</string>
     <string name="guardian_not_checked">Not checked yet.</string>
     <string name="guardian_no_place">No location yet: open the map once, or allow location.</string>
     <string name="guardian_checked">Checked at %1$s, for where you were at %2$s.</string>

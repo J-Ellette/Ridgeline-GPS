@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Guardian review · Ridgeline GPS</title>
+<link rel="stylesheet" href="/guardian-admin.css">
+<script type="module" src="/guardian-admin.js"></script>
+</head><body>
+<header><a href="/community">Ridgeline GPS</a> / Guardian administration</header>
+<h1>Alert review</h1>
+<p>Nationwide NWS archive · Times are local. Current means unexpired with no later update or cancellation recorded here. Confirm active warnings with the issuing agency. Reviews never change the source message or delay delivery. Device delivery is not tracked here.</p>
+<p id="status" role="status">Checking access…</p>
+<a id="login" hidden href="/account?next=/admin/guardian">Sign in</a>
+<main hidden>
+<p id="totals"></p>
+<details><summary>Feed checks</summary><div id="health"></div></details>
+<form id="filters">
+<label>Search <input name="q" type="search" placeholder="Event, area, agency or ID"></label>
+<label>Report <select name="state"><option value="">All reports</option><option>Current</option><option>Updated</option><option>Expired</option><option>Cancelled</option><option>Cancellation</option></select></label>
+<label>Review <select name="review"><option value="">All reviews</option><option>Unreviewed</option><option>Flagged</option><option>Reviewed</option><option>Resolved</option></select></label>
+<button>Apply / refresh</button></form>
+<div id="list"></div>
+<button id="prev">Previous</button> <button id="next">Next</button>
+</main>
+<dialog><button id="close">Close</button>
+<div id="detail"></div>
+<form id="review">
+<label>Decision <select name="verdict"><option>Reviewed</option><option>Flagged</option><option>Resolved</option></select></label>
+<label>Internal note <textarea name="note" maxlength="2000" rows="3"></textarea></label>
+<button>Save review</button></form>
+<p id="result" role="status"></p>
+</dialog>
+</body></html>

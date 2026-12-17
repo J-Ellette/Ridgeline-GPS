@@ -2,6 +2,8 @@
 // own photos, and the community board's pictures, come from the share Worker (the SHARE binding), so the pages talk to
 // one address; /community/..., /messages/... and /u/<id> are all the board's one page; the rest is files.
 
+import { guardianApi, poll } from "./guardian.js";
+
 const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/(board\/)?photos\/[0-9a-f-]{36}|api\/members\/[0-9a-f]{12}\/picture)$/;
 const BOARD = /^\/(community(\/(\d{1,15}|new|reports|stop))?|messages(\/(new|[0-9a-f-]{36}))?|u\/[0-9a-f]{12})\/?$/;
 const SUPABASE = "https://qnvpwiercwyguxycrchz.supabase.co";
@@ -13,6 +15,9 @@ export const ACCOUNT_CSP = [
 ].join("; ");
 
 export default {
+  async scheduled(event, env) {
+    if (env.GUARDIAN_DB) await poll(env.GUARDIAN_DB, event.scheduledTime);
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname.startsWith("www.")) {
@@ -24,9 +29,11 @@ export default {
       if (request.method !== "GET" && request.method !== "HEAD" && !sending) return new Response("Not found", { status: 404 });
       return env.SHARE.fetch(request);
     }
+    if (url.pathname === "/api/guardian") return guardianApi(request, env);
+    const admin = /^\/admin\/guardian\/?$/.test(url.pathname);
     const board = BOARD.test(url.pathname);
-    const response = await env.ASSETS.fetch(board ? new Request(new URL("/community", url), request) : request);
-    if (url.pathname !== "/account" && !board) return response;
+    const response = await env.ASSETS.fetch((board || admin) ? new Request(new URL(admin ? "/guardian-admin" : "/community", url), request) : request);
+    if (url.pathname !== "/account" && !board && !admin) return response;
     const headers = new Headers(response.headers);
     headers.set("Content-Security-Policy", ACCOUNT_CSP);
     // Google sends the member back to the account page with a one-time code in the address, and the link in an email
@@ -34,7 +41,7 @@ export default {
     headers.set("Referrer-Policy", "no-referrer");
     headers.set("Cache-Control", "no-cache");
     // Search engines may list the board and its posts, not members' profiles, messages or the pages with nothing to read.
-    if (board && !/^\/community(\/\d+)?\/?$/.test(url.pathname)) headers.set("X-Robots-Tag", "noindex");
+    if (admin || board && !/^\/community(\/\d+)?\/?$/.test(url.pathname)) headers.set("X-Robots-Tag", "noindex");
     return new Response(response.body, { status: response.status, headers });
   },
 };

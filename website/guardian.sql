@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS reports (
+  id TEXT PRIMARY KEY, event TEXT NOT NULL, agency TEXT NOT NULL, area TEXT NOT NULL,
+  kind TEXT NOT NULL, severity TEXT NOT NULL, issued INTEGER NOT NULL,
+  expires INTEGER, received INTEGER NOT NULL, raw TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS by_time ON reports(issued DESC, id);
+CREATE TABLE IF NOT EXISTS supersedes (
+  successor TEXT REFERENCES reports(id), previous TEXT NOT NULL,
+  PRIMARY KEY(successor, previous)
+);
+CREATE INDEX IF NOT EXISTS by_previous ON supersedes(previous);
+CREATE TABLE IF NOT EXISTS reviews (
+  seq INTEGER PRIMARY KEY, report TEXT REFERENCES reports(id), actor TEXT NOT NULL,
+  at INTEGER NOT NULL, verdict TEXT NOT NULL, note TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS by_report ON reviews(report,seq DESC);
+CREATE TABLE IF NOT EXISTS polls (
+  at INTEGER PRIMARY KEY, success INTEGER NOT NULL, scanned INTEGER NOT NULL,
+  added INTEGER NOT NULL, rejected INTEGER NOT NULL, problem TEXT
+);

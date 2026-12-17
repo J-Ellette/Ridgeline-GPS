@@ -192,8 +192,10 @@ fun GuardianSettingsPage(viewModel: GuardianSettingsViewModel = hiltViewModel())
                 Text(stringResource(R.string.guardian_upgrade))
             }
         }
-        if (settings.on) {
-            SectionHeader(stringResource(R.string.guardian_near_you))
+        SectionHeader(stringResource(R.string.guardian_near_you))
+        if (!settings.on) {
+            Text(stringResource(R.string.inbox_off), modifier = Modifier.padding(horizontal = Spacing.l))
+        } else {
             NearYou(status, checking, units, viewModel::readItem, onCheck = viewModel::checkNow)
             if (!foreground || !background) {
                 Text(
@@ -292,7 +294,7 @@ private fun NearYou(status: GuardianStatus, checking: Boolean, units: UnitSystem
         if (missing.isNotEmpty()) {
             Text(stringResource(R.string.guardian_missed, missing.joinToString()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
-        if (checked != null && !status.noPlace && status.items.isEmpty() && missing.isEmpty()) {
+        if (checked != null && !status.noPlace && status.items.isEmpty() && status.history.isEmpty() && missing.isEmpty()) {
             Text(stringResource(R.string.guardian_nothing))
         }
         GuardianInboxPanel(status, units, onRead)

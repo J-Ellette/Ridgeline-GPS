@@ -619,9 +619,11 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 
 ### Session X8 — Guardian Lite inbox
 
+- [ ] With Guardian off, verify Alert inbox stays visible. Turn it on, check before the first successful poll, then check a successful empty feed and a failed one. Only the successful empty check should say nothing is active.
+
 - [x] GuardianWatchTest covers read state across repeated checks, unread updates, a disappearance followed by a referenced cancellation, clearing history on switch-off and severity-first ordering with missing distances.
 
-- [ ] Use simulated warnings only. Tap one notification with the app open, in the background and after process death. Verify the selected report opens each time. Tap a grouped summary and verify it opens Near you with no detail selected.
+- [ ] Use simulated warnings only. Tap one notification with the app open, in the background and after process death. Verify the selected report opens each time. Tap a grouped summary and verify it opens Alert inbox with no detail selected.
 - [ ] Combine source, type and unread filters in Current and History. Open one version, reopen Guardian and check that only that version remains read. Check text wrapping at large font sizes, source links, area labels, miles and kilometres.
 - [ ] Interrupt the NWS feed after a successful check. Verify the last complete time stays visible, earlier warnings remain accessible and no cancellation appears. Restore the feed and verify an update can still notify.
 

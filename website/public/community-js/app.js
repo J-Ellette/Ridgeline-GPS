@@ -355,7 +355,7 @@ async function list() {
     el("div", { class: "board-head" }, el("div", {}, el("h1", {}, "Community"),
       note("Ideas, bugs and questions about the Ridgeline GPS apps. Search first: if it's already here, vote for it.")),
     el("a", { class: "btn btn-main", href: me ? "/community/new" : signInAt("/community/new") }, "New post")),
-    me?.staff ? el("p", {}, el("a", { href: "/community/reports" }, "Reports and bans")) : null,
+    me?.staff ? el("p", {}, el("a", { href: "/community/reports" }, "Reports and bans"), " · ", el("a", { href: "/admin/guardian" }, "Guardian alerts")) : null,
     el("div", { class: "filters" }, kinds.map(([, b]) => b), own, state, sort, words),
     posts, status, more);
   await load();

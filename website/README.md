@@ -45,3 +45,20 @@ ridgelinegps.com and www.ridgelinegps.com are both Worker custom domains. If www
 - The Pro list follows `docs/pro-free-features.md`; prices aren't shown until launch.
 - The terms of service are published (`docs/terms-of-service.md`, effective Dec 14, 2026) and linked from the footers; the points still to settle are in `docs/terms-review-notes.md`.
 - "Coming soon to Google Play" becomes the Play badge and link once the listing is public.
+
+
+## Guardian administration · X8B and X8C
+
+Open `/admin/guardian` or use Guardian alerts in the staff community links. The HTML contains no report data. Every archive and review request verifies the current Supabase user and checks their UUID against the Worker allowlist. Community moderation alone does not grant access. Review notes are append-only and show the reviewer UUID. Keep personal information out of notes.
+
+### Owner activation
+
+1. From `website`, create a dedicated D1 database with `npx wrangler d1 create ridgeline-guardian`. Enable the commented GUARDIAN_DB binding in `wrangler.toml` with the returned database ID.
+2. Apply `npx wrangler d1 execute ridgeline-guardian --remote --file=guardian.sql`. The schema can be applied again without dropping existing rows.
+3. Set `npx wrangler secret put GUARDIAN_ADMINS` for the site Worker. Enter comma-separated Supabase Auth user UUIDs for approved reviewers. Never supply a service key. Keep the allowlist out of source control.
+4. Follow the owner deployment instructions above. Without the binding the scheduled handler is idle. Without the allowlist all users are denied. Check access with a signed-out browser, a regular account and an authorized account.
+5. After two five-minute runs verify Feed checks advances and overlapping reports occur once. Compare source IDs with NWS. Review a report, flag it with a note and resolve it. Confirm the original JSON is unchanged and all decisions remain visible.
+
+The archive uses the NWS alerts endpoint, with a 70-minute initial window and a ten-minute overlap. A delayed run looks back at most 24 hours. Twelve pages per run is the ceiling. An incomplete run leaves the last successful time unchanged and can leave some already archived rows. Check failures, rejected counts, D1 capacity, query usage and archive growth during the pilot. No retention purge is configured. The page refreshes the first results page once a minute when visible outside a detail dialog. There is no push sender here. The page cannot establish delivery to a device.
+
+Run `node --test test/` with a Node version supporting node:sqlite. The Guardian tests use in-memory SQLite, synthetic NWS messages and simulated authentication. They never write to the deployed site.
