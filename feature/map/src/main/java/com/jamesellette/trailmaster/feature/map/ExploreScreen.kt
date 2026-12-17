@@ -244,6 +244,7 @@ fun ExploreScreen(
     val firesOn = MapLayers.FIRES.id in overlaysOn
     val burnsOn = MapLayers.BURNS.id in overlaysOn
     val easementsOn = MapLayers.EASEMENTS.id in overlaysOn
+    val forestRoadsOn = MapLayers.FS_ROADS.id in overlaysOn
     val avalancheOn = MapLayers.AVALANCHE.id in overlaysOn
     val hotspotsOn = MapLayers.HOTSPOTS.id in overlaysOn
     val airOn = MapLayers.AIR_QUALITY.id in overlaysOn
@@ -287,6 +288,7 @@ fun ExploreScreen(
     var tappedFire by remember { mutableStateOf<String?>(null) }
     var tappedBurn by remember { mutableStateOf<com.jamesellette.trailmaster.core.model.Burn?>(null) }
     var tappedEasement by remember { mutableStateOf<com.jamesellette.trailmaster.core.model.AccessEasement?>(null) }
+    var tappedForestRoad by remember { mutableStateOf<com.jamesellette.trailmaster.core.model.ForestRoad?>(null) }
     var tappedZone by remember { mutableStateOf<String?>(null) }
     var tappedHotspot by remember { mutableStateOf<String?>(null) }
     var tappedAir by remember { mutableStateOf<String?>(null) }
@@ -428,6 +430,13 @@ fun ExploreScreen(
                 if (easementsOn) {
                     controller.easementAt(point, tapSlop)?.let { easement ->
                         tappedEasement = easement
+                        return@TrailMap true
+                    }
+                }
+                // A Forest Service road or trail (Session X1): a thin line, so the tap slop counts.
+                if (forestRoadsOn) {
+                    controller.forestRoadAt(point, tapSlop)?.let { road ->
+                        tappedForestRoad = road
                         return@TrailMap true
                     }
                 }
@@ -756,6 +765,7 @@ fun ExploreScreen(
     }
     tappedBurn?.let { burn -> BurnSheet(burn, onDismiss = { tappedBurn = null }) }
     tappedEasement?.let { easement -> EasementSheet(easement, onDismiss = { tappedEasement = null }) }
+    tappedForestRoad?.let { road -> ForestRoadSheet(road, onDismiss = { tappedForestRoad = null }) }
     tappedHotspot?.let { id ->
         areaLayers.hotspots.getOrNull(id.removePrefix("h").toIntOrNull() ?: -1)?.let { spot ->
             HotspotSheet(spot, areaLayers.hotspotsAt, onDismiss = { tappedHotspot = null })

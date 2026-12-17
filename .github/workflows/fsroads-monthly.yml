@@ -1,0 +1,43 @@
+# Forest Service roads and trails for the app (Session X1, tools/mapbuild/fsroads.py): National Forest System roads
+# and trails with their numbers, from the Forest Service's EDW, as one PMTiles overlay published to R2
+# (fsroads/us-<YYYY-MM>.pmtiles and fsroads/manifest.json). About half an hour on GitHub's own runner.
+#
+# Repository secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (the same as the monthly rebuild).
+name: Monthly Forest Service roads and trails
+
+on:
+  schedule:
+    # The 4th of each month, the day after the easements; the Forest Service updates EDW continually.
+    - cron: "0 9 4 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: fsroads-monthly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fsroads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install boto3
+      - run: python -m unittest tools/mapbuild/test_fsroads.py
+      - name: Build
+        run: python -u tools/mapbuild/fsroads.py --memory 6g
+      - name: Publish
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python tools/mapbuild/publish.py us --product fsroads --prune

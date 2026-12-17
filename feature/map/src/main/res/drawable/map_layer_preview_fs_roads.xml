@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Session X1: the Forest roads and trails overlay's tile in the layer picker: forest land (green) with a forest
+     road (dark brown, its number beside it as a small plate) and a trail (slate dashes), as the map draws them. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path android:fillColor="#DCEBD2" android:pathData="M0,0h96v96h-96z" />
+    <path android:strokeColor="#6D4C41" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M0,70 C22,64 34,48 52,44 C68,40 80,30 96,14" />
+    <path android:strokeColor="#37474F" android:strokeWidth="2.5" android:strokeLineCap="round"
+        android:pathData="M52,44 L56,54 M58,59 L61,67 M63,72 L66,80 M68,85 L71,93" />
+    <path android:fillColor="#FFFFFF" android:strokeColor="#6D4C41" android:strokeWidth="1.5"
+        android:pathData="M16,40 h24 v12 h-24 z" />
+    <path android:fillColor="#6D4C41" android:pathData="M21,44 h3 v5 h-3 z M27,44 h3 v5 h-3 z M33,44 h3 v5 h-3 z" />
+</vector>

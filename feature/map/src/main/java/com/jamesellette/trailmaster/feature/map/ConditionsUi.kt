@@ -219,6 +219,29 @@ internal fun EasementSheet(easement: com.jamesellette.trailmaster.core.model.Acc
 
 const val EASEMENT_SHEET_TAG = "easement-sheet"
 
+/** A Forest Service road or trail's sheet (Session X1): its number as signed, its name, and what a road is kept up for. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun ForestRoadSheet(road: com.jamesellette.trailmaster.core.model.ForestRoad, onDismiss: () -> Unit) {
+    val title = when {
+        road.ref.isNotBlank() -> stringResource(if (road.road) R.string.fs_road_title else R.string.fs_trail_title, road.ref)
+        else -> stringResource(if (road.road) R.string.fs_road_unnumbered else R.string.fs_trail_unnumbered)
+    }
+    TrailMasterBottomSheet(onDismissRequest = onDismiss) {
+        BottomSheetBody(title = title) {
+            Column(Modifier.testTag(FS_ROAD_SHEET_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                if (road.name.isNotBlank()) Text(road.name, style = MaterialTheme.typography.titleMedium)
+                if (road.level.isNotBlank()) Text(stringResource(R.string.fs_road_level, road.level), style = MaterialTheme.typography.bodyMedium)
+                if (road.surface.isNotBlank()) Text(stringResource(R.string.fs_road_surface, road.surface), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(if (road.road) R.string.fs_road_check else R.string.fs_trail_check), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.attribution_fs_roads_title), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+const val FS_ROAD_SHEET_TAG = "fs-road-sheet"
+
 private const val INCIWEB_URL = "https://inciweb.wildfire.gov/"
 private const val AIRNOW_URL = "https://www.airnow.gov/"
 

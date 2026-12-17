@@ -131,6 +131,11 @@ internal val MapLayer.ui: LayerUi
             R.string.attribution_easements_title, R.string.attribution_easements_body,
             "https://data.fs.usda.gov/geodata/edw/mapland.php" to R.string.attribution_open_source,
         )
+        MapLayers.FS_ROADS.id -> LayerUi(
+            R.string.layer_fs_roads_name, R.string.layer_fs_roads_description, R.drawable.map_layer_preview_fs_roads,
+            R.string.attribution_fs_roads_title, R.string.attribution_fs_roads_body,
+            "https://data.fs.usda.gov/geodata/edw/datasets.php" to R.string.attribution_open_source,
+        )
         MapLayers.NIGHT_SKY.id -> LayerUi(
             R.string.layer_night_sky_name, R.string.layer_night_sky_description, R.drawable.map_layer_preview_night_sky,
             R.string.attribution_black_marble_title, R.string.attribution_black_marble_body,

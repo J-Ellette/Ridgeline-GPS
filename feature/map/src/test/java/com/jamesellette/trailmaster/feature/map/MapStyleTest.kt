@@ -94,6 +94,23 @@ class MapStyleTest {
     }
 
     @Test
+    fun forestRoadsAndTrailsAreDrawnApartAndNumbered() {
+        // Session X1: roads solid, or dashed where only high clearance is kept up; trails dashed; numbers close up.
+        val style = MapStyle.json("#EEEEEE", "#FFFFFF")
+        val id = MapLayers.FS_ROADS.id
+        assertEquals(listOf("$id-road", "$id-rough", "$id-trail", "$id-label"), MapStyle.styleLayerIds(MapLayers.FS_ROADS))
+        // No dash that varies by feature: MapLibre on Android doesn't draw one (the roads vanished when it was tried).
+        assertTrue(!style.contains("\"line-dasharray\": [\"match\""))
+        assertTrue(style.contains("[\"==\", [\"get\", \"level\"], \"${MapStyle.FS_ROUGH_LEVEL}\"]"))
+        assertTrue(style, style.contains("\"source-layer\": \"${MapLayers.FS_ROADS_SOURCE_LAYER}\""))
+        assertTrue(style.contains("\"line-color\": \"${MapStyle.FS_ROAD_COLOR}\""))
+        assertTrue(style.contains("\"line-color\": \"${MapStyle.FS_TRAIL_COLOR}\""))
+        assertTrue(style.contains("\"text-field\": [\"get\", \"ref\"]"))
+        assertTrue(style.contains("\"minzoom\": ${MapStyle.FS_LABEL_MIN_ZOOM}"))
+        assertTrue(style.contains(MapLayers.FS_ROADS.bands.single().url))
+    }
+
+    @Test
     fun scaleAwareBandStartsAtItsZoom() {
         val style = MapStyle.json("#EEEEEE", "#FFFFFF")
         val id = MapLayers.PUBLIC_LANDS.id

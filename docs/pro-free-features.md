@@ -164,7 +164,7 @@ The rule, as for tides: **an official warning for danger where you are now is sa
 
 | Feature | Session | Status | Decision | Why |
 | --- | --- | --- | --- | --- |
-| FSTopo layer, online and offline | X1 | ⏳ | Free (proposal) | Public-domain base layer, like USGS topo |
+| Forest roads and trails overlay (FSTopo's numbered roads and trails, from the Forest Service's own data), online and offline | X1 | 🔶 | Free (proposal) | Public domain, like the easements overlay; the numbers on the signs |
 | GeoPDF map import | X2 | ⏳ | Free (proposal) | Imports are free (GPX, MBTiles) |
 | Bluetooth environmental sensors | X3 | ⏳ | To decide (proposal: Free, like heart-rate straps) | The owner's call |
 | Group hiking: everyone's position on the map | X4 | ⏳ | To decide (proposal: joining free, starting a group hike Pro) | Our server and data every minute, like the Pro live track |

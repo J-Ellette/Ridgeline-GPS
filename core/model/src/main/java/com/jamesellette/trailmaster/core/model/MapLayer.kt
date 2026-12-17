@@ -276,6 +276,28 @@ object MapLayers {
         offlineAllowed = true,
     )
 
+    /** Our map host answers this reserved host on the device, from the Forest Service roads and trails archive. */
+    const val FS_ROADS_HOST = "fsroads.ridgeline.invalid"
+
+    /** The roads and trails' layer in the tiles, and its fields: kind ("road", "trail"), ref, name, level, surface. */
+    const val FS_ROADS_SOURCE_LAYER = "fs"
+
+    /**
+     * Forest Service roads and trails (Session X1): National Forest System roads and trails with their numbers as
+     * the Forest Service records them, from its public-domain EDW data (the data FSTopo draws them from); vector
+     * tiles built by tools/mapbuild/fsroads.py, hosted on R2. Only on national forest land, since that's all it has.
+     */
+    val FS_ROADS = MapLayer(
+        id = "fs-roads",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(
+            TileBand("https://$FS_ROADS_HOST/{z}/{x}/{y}.mvt", minZoom = 9, maxZoom = 14, typicalTileBytes = 6_000, vector = true),
+        ),
+        attribution = "USFS",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = true,
+    )
+
     /** The phone answers this reserved host with night sky tiles drawn from the year's bands (Session M3). */
     const val NIGHT_SKY_HOST = "nightsky.ridgeline.invalid"
 
@@ -504,7 +526,7 @@ object MapLayers {
     fun drawnOnPhone(layer: MapLayer): Boolean = layer.id == SLOPE.id || layer.id == GRID.id || layer.id == NIGHT_SKY.id
 
     /** The layers the app ships with, in drawing order. */
-    val builtIn: List<MapLayer> = listOf(OUTDOORS, WINTER, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, EASEMENTS, BURNS, NIGHT_SKY) + conditions + listOf(TRAILS, GRID)
+    val builtIn: List<MapLayer> = listOf(OUTDOORS, WINTER, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, FS_ROADS, EASEMENTS, BURNS, NIGHT_SKY) + conditions + listOf(TRAILS, GRID)
 
     /** Our host answers this reserved host on the device, from the user's MBTiles files. */
     const val USER_MAPS_HOST = "mbtiles.ridgeline.invalid"
@@ -530,7 +552,7 @@ object MapLayers {
         get() {
             val user = _userMaps.value
             return listOf(OUTDOORS, WINTER, TOPO, AERIAL) + user.filter { it.kind == LayerKind.BASE } +
-                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, EASEMENTS, BURNS, NIGHT_SKY) + conditions + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
+                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, FS_ROADS, EASEMENTS, BURNS, NIGHT_SKY) + conditions + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
         }
     val bases: List<MapLayer> get() = all.filter { it.kind == LayerKind.BASE }
     val overlays: List<MapLayer> get() = all.filter { it.kind == LayerKind.OVERLAY }

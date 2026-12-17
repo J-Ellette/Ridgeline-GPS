@@ -61,6 +61,7 @@ class TileNetwork @Inject constructor(
     private val burnsArchives = VectorMapArchives(context, rangeClient, VectorMapArchives.BURNS)
     private val burnsTiles = VectorTileInterceptor(burnsArchives, MapLayers.BURNS_HOST)
     private val easementsTiles = VectorTileInterceptor(VectorMapArchives(context, rangeClient, VectorMapArchives.EASEMENTS), MapLayers.EASEMENTS_HOST)
+    private val fsRoadsTiles = VectorTileInterceptor(VectorMapArchives(context, rangeClient, VectorMapArchives.FS_ROADS), MapLayers.FS_ROADS_HOST)
     private val userMapTiles = UserMapInterceptor(userMaps)
 
     /** The Ridgeline Outdoors map version on our host. Blocking (may read the manifest): call off the main thread. */
@@ -90,6 +91,7 @@ class TileNetwork @Inject constructor(
         .addInterceptor(historicTiles)
         .addInterceptor(burnsTiles)
         .addInterceptor(easementsTiles)
+        .addInterceptor(fsRoadsTiles)
         .addInterceptor(userAgent)
         .build()
 
@@ -125,6 +127,7 @@ class TileNetwork @Inject constructor(
         .addInterceptor(historicTiles)
         .addInterceptor(burnsTiles)
         .addInterceptor(easementsTiles)
+        .addInterceptor(fsRoadsTiles)
         .addInterceptor(userAgent)
         .build()
 

@@ -36,6 +36,7 @@
     <string name="offline_layer_public_lands">Public lands</string>
     <string name="offline_layer_burns">Fire history</string>
     <string name="offline_layer_easements">Public access easements</string>
+    <string name="offline_layer_fs_roads">Forest roads and trails</string>
     <string name="offline_layer_other">Other layer</string>
     <string name="offline_layer_elevation">Elevation</string>
     <string name="offline_layer_elevation_long">Elevation (3D view and slope angle)</string>

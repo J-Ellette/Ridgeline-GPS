@@ -78,6 +78,8 @@ trustworthy from day one.
 - Dispersed camping corridors shaded where the MVUM marks them.
 - The "Public access easements" overlay (Session D05, Forest Service and BLM MAPLand) next to the MVUM: a
   published easement across private land to a forest road, labelled "Published easement: check local rules".
+- The "Forest roads and trails" overlay (Session X1, `fsroads/` on R2) already draws every National Forest System
+  road with its number, maintenance level and surface: the MVUM's open-to-whom can sit on the same lines.
 
 **Size:** small: the national MVUM is a few hundred MB raw, tens of MB as tiles.
 

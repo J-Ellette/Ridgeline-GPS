@@ -95,6 +95,7 @@ internal object MapStyle {
     fun styleLayerIds(layer: MapLayer): List<String> = when {
         layer.geoJson || layer.id == MapLayers.BURNS.id -> listOf("${layer.id}-fill", "${layer.id}-line")
         layer.id == MapLayers.EASEMENTS.id -> listOf("${layer.id}-fill", "${layer.id}-line", "${layer.id}-label")
+        layer.id == MapLayers.FS_ROADS.id -> listOf("${layer.id}-road", "${layer.id}-rough", "${layer.id}-trail", "${layer.id}-label")
         layer.bands.isEmpty() -> listOf(TRAILS_CASING_LAYER, TRAILS_LAYER)
         layer.id == MapLayers.WINTER.id -> OutdoorsStyle.layerIds(layer.id) + WinterStyle.layerIds(layer.id)
         layer.bands.first().vector -> OutdoorsStyle.layerIds(layer.id)
@@ -201,6 +202,8 @@ internal object MapStyle {
                     addAll(burnLayers(layer, visibility(layer)))
                 } else if (layer.id == MapLayers.EASEMENTS.id) {
                     addAll(easementLayers(layer, visibility(layer)))
+                } else if (layer.id == MapLayers.FS_ROADS.id) {
+                    addAll(forestRoadLayers(layer, visibility(layer)))
                 } else if (layer.bands.firstOrNull()?.vector == true) {
                     val winter = layer.id == MapLayers.WINTER.id
                     val p = if (winter) OutdoorsPalette.winter(palette) else palette
@@ -345,6 +348,45 @@ internal object MapStyle {
                 """"layout": { "visibility": "$visibility", "symbol-placement": "line", "text-field": "$EASEMENT_LABEL", """ +
                 """"text-font": ["${OutdoorsStyle.FONT_BOLD}"], "text-size": 11, "symbol-spacing": 300 }, """ +
                 """"paint": { "text-color": "$EASEMENT_COLOR", "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 } }""",
+        )
+    }
+
+    /** Forest Service roads (Session X1): the dark brown forest maps use; dashed where only high clearance is kept up. */
+    const val FS_ROAD_COLOR = "#6D4C41"
+
+    /** Forest Service trails (Session X1): a dark slate dash, apart from the base map's trails and every overlay. */
+    const val FS_TRAIL_COLOR = "#37474F"
+
+    /** The maintenance level drawn dashed: roads kept up only for high-clearance vehicles (fsroads.py's words). */
+    const val FS_ROUGH_LEVEL = "High-clearance vehicles"
+
+    /** Forest roads and trails show their numbers from this zoom, the scale of a forest map. */
+    const val FS_LABEL_MIN_ZOOM = 12
+
+    private fun forestRoadLayers(layer: MapLayer, visibility: String): List<String> {
+        val src = "\"${rasterId(layer, 0)}\""
+        val sl = "\"${MapLayers.FS_ROADS_SOURCE_LAYER}\""
+        val roadWidth = """["interpolate", ["linear"], ["zoom"], 9, 0.8, 12, 1.8, 16, 3.5]"""
+        val trailWidth = """["interpolate", ["linear"], ["zoom"], 10, 0.8, 12, 1.4, 16, 2.5]"""
+        val roadColor = """["match", ["get", "kind"], "trail", "$FS_TRAIL_COLOR", "$FS_ROAD_COLOR"]"""
+        // Two road layers, not one with a data-driven dash: MapLibre on Android doesn't draw a dash that varies by feature.
+        val rough = """["all", ["==", ["get", "kind"], "road"], ["==", ["get", "level"], "$FS_ROUGH_LEVEL"]]"""
+        val kept = """["all", ["==", ["get", "kind"], "road"], ["!=", ["get", "level"], "$FS_ROUGH_LEVEL"]]"""
+        return listOf(
+            """{ "id": "${layer.id}-road", "type": "line", "source": $src, "source-layer": $sl, """ +
+                """"filter": $kept, "layout": { "visibility": "$visibility", "line-join": "round", "line-cap": "round" }, """ +
+                """"paint": { "line-color": "$FS_ROAD_COLOR", "line-width": $roadWidth } }""",
+            """{ "id": "${layer.id}-rough", "type": "line", "source": $src, "source-layer": $sl, """ +
+                """"filter": $rough, "layout": { "visibility": "$visibility", "line-join": "round" }, """ +
+                """"paint": { "line-color": "$FS_ROAD_COLOR", "line-width": $roadWidth, "line-dasharray": [3, 1.5] } }""",
+            """{ "id": "${layer.id}-trail", "type": "line", "source": $src, "source-layer": $sl, """ +
+                """"filter": ["==", ["get", "kind"], "trail"], "layout": { "visibility": "$visibility", "line-join": "round" }, """ +
+                """"paint": { "line-color": "$FS_TRAIL_COLOR", "line-width": $trailWidth, "line-dasharray": [2, 1.2] } }""",
+            """{ "id": "${layer.id}-label", "type": "symbol", "source": $src, "source-layer": $sl, "minzoom": $FS_LABEL_MIN_ZOOM, """ +
+                """"filter": ["!=", ["get", "ref"], ""], """ +
+                """"layout": { "visibility": "$visibility", "symbol-placement": "line", "text-field": ["get", "ref"], """ +
+                """"text-font": ["${OutdoorsStyle.FONT_BOLD}"], "text-size": 11, "symbol-spacing": 350, "text-max-angle": 30 }, """ +
+                """"paint": { "text-color": $roadColor, "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 } }""",
         )
     }
 

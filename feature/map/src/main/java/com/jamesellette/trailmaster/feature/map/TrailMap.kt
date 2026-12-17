@@ -296,6 +296,24 @@ class TrailMapController internal constructor() {
         }
     }
 
+    /** The Forest Service road or trail (Session X1) the forest roads overlay draws under [point], or null. */
+    internal fun forestRoadAt(point: PointF, slop: Float): com.jamesellette.trailmaster.core.model.ForestRoad? {
+        val map = map ?: return null
+        val box = RectF(point.x - slop, point.y - slop, point.x + slop, point.y + slop)
+        val ids = arrayOf("${MapLayers.FS_ROADS.id}-trail", "${MapLayers.FS_ROADS.id}-road", "${MapLayers.FS_ROADS.id}-rough")
+        return map.queryRenderedFeatures(box, *ids).firstNotNullOfOrNull { f ->
+            runCatching {
+                com.jamesellette.trailmaster.core.model.ForestRoad(
+                    road = f.getStringProperty("kind") != "trail",
+                    ref = f.getStringProperty("ref").orEmpty(),
+                    name = f.getStringProperty("name").orEmpty(),
+                    level = f.getStringProperty("level").orEmpty(),
+                    surface = f.getStringProperty("surface").orEmpty(),
+                )
+            }.getOrNull()
+        }
+    }
+
     internal fun setTrailsGeoJson(json: String) {
         style?.getSourceAs<GeoJsonSource>(MapStyle.TRAILS_SOURCE)?.setGeoJson(json)
     }

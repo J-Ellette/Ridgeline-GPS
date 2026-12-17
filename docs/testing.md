@@ -516,6 +516,16 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Check a federal trail without a mapped entrance within 1 km. The name search still works. Confirm that the usual NPS closure alerts remain separate and no live availability is displayed.
 - [ ] After publication, check a changed catalog online, restart offline, and confirm the updated points survive. Failed or corrupt downloads must leave the prior catalog available.
 
+### Session X1: Forest Service roads and trails
+
+- [ ] Map layers has "Forest roads and trails" with its preview; turning it on adds "USFS" to the credit line.
+- [ ] In Pike National Forest near Devils Head (CO), Rampart Range Road is a solid brown line numbered 300 from zoom 12, Jackson Creek Road a dashed one numbered 502 (high-clearance only), and Forest Service trails slate dashes with their numbers.
+- [ ] Tapping the road to Devils Head campground shows "Forest Road 300.O", "Devils Head Th/cg", "Maintained for: Passenger cars", "Surface: Dirt", the MVUM note and the credit.
+- [ ] Tapping a Forest Service trail away from the app's own trail lines shows "Forest Trail <number>", its name and the ranger district note. The Devils Head spur is 679.A on the map and on its trail page.
+- [ ] Spot check in a second forest (outside Colorado): a forest road number on the map matches the sign or the forest's map.
+- [ ] Download an area with the layer on, then flight mode: the roads, trails and numbers still draw. The Offline screen lists "Forest roads and trails" in the area's layers.
+- [ ] Outside national forests the layer adds nothing (no lines on BLM, park or private land).
+
 ## Not yet tested on a real device
 
 Checks the emulator couldn't do, carried from the sessions above. They're in the lists above too; this is the short list.
