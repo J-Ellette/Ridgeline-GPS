@@ -139,6 +139,7 @@ class GuardianWatchTest {
     fun tearDown() {
         server.shutdown()
         watch.setOn(false)
+        WorkManagerTestInitHelper.closeWorkDatabase()
     }
 
     @Test
@@ -232,6 +233,28 @@ class GuardianWatchTest {
         assertEquals(0, watch.check())
         assertTrue(watch.status.value.missedSources.isEmpty())
         assertEquals(1, watch.status.value.items.size)
+    }
+
+    @Test
+    fun pushRequiresLocalConfirmationAndSharesTheHourlyNotificationMemory() = runTest {
+        val data = mapOf("type" to "guardian_nws_refresh", "id" to "abc",
+            "deadline" to now.plusSeconds(300).toEpochMilli().toString())
+        assertEquals(0, watch.checkPush(data))
+        watch.setOn(true)
+        watch.check()
+        assertEquals(0, watch.checkPush(data))
+        civil = """{"geometry":null,"properties":{"status":"Actual","messageType":"Alert","event":"Evacuation Immediate","id":"abc","senderName":"County Sheriff","expires":"${now.plusSeconds(900)}","affectedZones":["CAZ264"]}}"""
+        assertEquals(0, watch.checkPush(data + ("deadline" to now.toEpochMilli().toString())))
+        assertEquals(0, watch.checkPush(data + ("type" to "other")))
+        assertEquals(0, watch.checkPush(data + ("id" to "not-local")))
+        assertEquals(1, watch.checkPush(data))
+        assertEquals(0, watch.checkPush(data))
+        assertEquals(0, watch.check())
+        assertEquals("abc", posted.single().first.report.key)
+        civil = civil.replace("abc", "def")
+        assertEquals(1, watch.check())
+        assertEquals(0, watch.checkPush(data + ("id" to "def")))
+        assertEquals(2, posted.size)
     }
 
     @Test

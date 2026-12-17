@@ -18,3 +18,11 @@ CREATE TABLE IF NOT EXISTS polls (
   at INTEGER PRIMARY KEY, success INTEGER NOT NULL, scanned INTEGER NOT NULL,
   added INTEGER NOT NULL, rejected INTEGER NOT NULL, problem TEXT
 );
+
+-- One push decision per original NWS identifier. An empty zone means no routable target.
+CREATE TABLE IF NOT EXISTS push_checks (
+  report TEXT NOT NULL REFERENCES reports(id), zone TEXT NOT NULL,
+  mode TEXT NOT NULL, outcome TEXT NOT NULL, checked INTEGER NOT NULL,
+  deadline INTEGER, PRIMARY KEY(report,zone,mode)
+);
+CREATE INDEX IF NOT EXISTS push_recent ON push_checks(checked DESC);

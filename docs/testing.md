@@ -617,6 +617,13 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 - [ ] Compare the proposed notification thresholds to USGS felt reports before release. They govern notification volume and do not predict shaking. Try a delayed background check crossing the one-hour feed window.
 - [ ] Test a simulated live warning on a D01 route, followed by cancellation and loss of signal. Tide predictions must remain available offline.
 
+### Session X8D — Guardian push preview
+
+- [x] Synthetic website tests cover duplicate NWS zones, overlapping checks, expiry, updates, cancellation before validation, missing configuration and simulated Firebase errors. Ensure every mock provider request sets validate_only.
+- [x] GuardianWatchTest checks that off, expired, malformed and unconfirmed hints post nothing. For a locally confirmed NWS warning, check that push followed by hourly polling and the reverse order both notify once.
+- [ ] After binding the pilot database, compare Push checks with original NWS messages, including updates, outage recovery and multiple zones. Check the dashboard shows no device receipt counts.
+- [ ] After connecting Firebase on a dedicated test device, check topic changes when moving between zones, opting out, reconnecting after expiry and Android background limits. Keep the production sender disabled during testing.
+
 ### Session X8 — Guardian Lite inbox
 
 - [ ] With Guardian off, verify Alert inbox stays visible. Turn it on, check before the first successful poll, then check a successful empty feed and a failed one. Only the successful empty check should say nothing is active.

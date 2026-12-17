@@ -62,6 +62,7 @@ export async function poll(db, now = Date.now(), get = fetch) {
   await db.prepare("INSERT OR REPLACE INTO polls VALUES(?,?,?,?,?,?)")
     .bind(now, problem ? 0 : 1, scanned, added, rejected, problem).run();
   if (problem) throw Error(problem);
+  return { rejected };
 }
 
 const reply = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -100,7 +101,8 @@ export async function guardianApi(request, env, get = fetch) {
       const related = await rows(`SELECT id,event,issued,kind FROM reports WHERE id IN (
         SELECT previous FROM supersedes WHERE successor=? UNION SELECT successor FROM supersedes WHERE previous=?)
         ORDER BY issued DESC`,report,report);
-      return reply({ item, history, related });
+      const checks = await rows("SELECT * FROM push_checks WHERE report=? ORDER BY checked DESC,zone",report);
+      return reply({ item, history, related, checks });
     }
     const term = string(q.get("q")).slice(0,120);
     const offset = Math.max(0, parseInt(q.get("offset"),10) || 0);
@@ -121,7 +123,9 @@ export async function guardianApi(request, env, get = fetch) {
       count(CASE WHEN verdict='Flagged' THEN 1 END) flagged
       FROM reports r LEFT JOIN reviews v ON v.seq=(
         SELECT max(seq) FROM reviews WHERE report=r.id)`).bind(Date.now()-24*hour).first();
-    return reply({ items: items.slice(0,50), more: items.length > 50, totals,
+    const push = await rows(`SELECT mode,outcome,count(*) n,count(DISTINCT report) reports
+      FROM push_checks WHERE checked>=? GROUP BY mode,outcome ORDER BY mode,outcome`,Date.now()-24*hour);
+    return reply({ items: items.slice(0,50), more: items.length > 50, totals, push,
       lastGood: (await db.prepare(lastGood).first()).at,
       polls: (await db.prepare("SELECT * FROM polls ORDER BY at DESC LIMIT 10").all()).results });
   } catch {

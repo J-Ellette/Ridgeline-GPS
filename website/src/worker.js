@@ -2,6 +2,7 @@
 // own photos, and the community board's pictures, come from the share Worker (the SHARE binding), so the pages talk to
 // one address; /community/..., /messages/... and /u/<id> are all the board's one page; the rest is files.
 
+import { preview, validate } from "./guardian-push.js";
 import { guardianApi, poll } from "./guardian.js";
 
 const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/(board\/)?photos\/[0-9a-f-]{36}|api\/members\/[0-9a-f]{12}\/picture)$/;
@@ -16,7 +17,14 @@ export const ACCOUNT_CSP = [
 
 export default {
   async scheduled(event, env) {
-    if (env.GUARDIAN_DB) await poll(env.GUARDIAN_DB, event.scheduledTime);
+    const db = env.GUARDIAN_DB;
+    if (!db) return;
+    const { rejected } = await poll(db, event.scheduledTime);
+    // A rejected record might be a cancellation. Wait for another complete poll.
+    if (rejected) return;
+    // Failed or partial fetches throw before the push stage.
+    await preview(db, Date.now());
+    await validate(db, env);
   },
   async fetch(request, env) {
     const url = new URL(request.url);

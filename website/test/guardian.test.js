@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
+import { preview, validate, validationBody } from "../src/guardian-push.js";
 import { guardianApi, poll } from "../src/guardian.js";
 import worker from "../src/worker.js";
 import { safeNext } from "../public/account-js/session.js";
@@ -101,4 +102,85 @@ test("follow NWS cursors and page the archive without dropping a row",async () =
   assert.equal(first.items.length,50);
   assert.deepEqual(last.items.map(i=>i.id),["z"]);
   assert.equal(last.more,false);
+});
+
+function warning(id, overrides={}) {
+  const alert = feature(id,"Alert");
+  Object.assign(alert.properties, { event:"Flash Flood Warning", senderName:"NWS",
+    affectedZones:["https://api.weather.gov/zones/forecast/CAZ264"],
+    geocode:{UGC:["CAZ264","CAC067","invalid"]}, ...overrides });
+  return alert;
+}
+const staging = {
+  GUARDIAN_FCM_PROJECT:"example-project",
+  GUARDIAN_FCM_AUTH:{ fetch:async () => Response.json({access_token:"fake"}) }
+};
+test("preview is idempotent across overlapping polls, uses coarse zones, and requires no review",async () => {
+  const db = database();
+  const source = feed(warning("nws-id"));
+  await poll(db,now,source);
+  await preview(db,now);
+  await poll(db,now+1,source);
+  await preview(db,now+1);
+  const detail = await (await api(db,"id=nws-id")).json();
+  assert.deepEqual(detail.checks.map(c=>c.zone),["CAC067","CAZ264"]);
+  assert.equal(detail.history.length,0);
+  const summary = await (await api(db,"")).json();
+  assert.deepEqual(summary.push,[{mode:"preview",outcome:"eligible",n:2,reports:1}]);
+  let attempts = 0;
+  await validate(db,{},()=>now,async()=>{ attempts++; });
+  assert.equal(attempts,0);
+  const provider = async (url,init) => {
+    attempts++;
+    const request = JSON.parse(init.body);
+    assert.equal(request.validate_only,true);
+    assert.equal(request.message.notification,undefined);
+    assert.match(request.message.topic,/^guardian_nws_CA[CZ][0-9]{3}$/);
+    assert.deepEqual(request.message.data,{type:"guardian_nws_refresh",id:"nws-id",deadline:String(now+900000)});
+    assert.equal(request.message.android.ttl,"840s");
+    return Response.json({});
+  };
+  await validate(db,staging,()=>now+60000,provider);
+  await validate(db,staging,()=>now+60001,provider);
+  assert.equal(attempts,2);
+  const checked = await (await api(db,"id=nws-id")).json();
+  assert.equal(checked.checks.filter(c=>c.outcome==="validated").length,2);
+});
+test("expired, stale, unsupported and superseded warnings are never validated",async () => {
+  const db = database();
+  await poll(db,now,feed(
+    warning("expired",{ends:new Date(now-1).toISOString()}),
+    warning("stale",{sent:new Date(now-901000).toISOString()}),
+    warning("unknown",{affectedZones:[],geocode:null}),
+    warning("old"),feature("c","Cancel","old"),feature("other","Alert")
+  ));
+  await preview(db,now);
+  const summary = await (await api(db,"")).json();
+  assert.deepEqual(summary.push.map(c=>c.outcome),["cancel-or-test","expired","no-zone","outside-watch","superseded","too-old"]);
+  let requests = 0;
+  await validate(db,staging,()=>now,async()=>{requests++;});
+  assert.equal(requests,0);
+  assert.throws(()=>validationBody("old","CAZ264",now,now),/expired/);
+});
+test("updates and subsequent cancellation prevent validation of queued candidates",async () => {
+  const db = database();
+  await poll(db,now,feed(warning("original")));
+  await preview(db,now);
+  await poll(db,now+1,feed(warning("replacement",{messageType:"Update",references:[{identifier:"original"}]})));
+  await preview(db,now+1);
+  await poll(db,now+2,feed(feature("stop","Cancel","replacement")));
+  let attempts=0;
+  await validate(db,staging,()=>now+3,async()=>{attempts++;});
+  assert.equal(attempts,0);
+});
+test("clock advances while waiting for credentials and provider failures stay separate from receipt",async () => {
+  const db=database();
+  await poll(db,now,feed(warning("soon",{ends:new Date(now+5000).toISOString()})));
+  await preview(db,now);
+  let calls=0;
+  await validate(db,staging,()=>calls++ ? now+6000 : now,async()=>Response.json({}));
+  assert.equal((await (await api(db,"id=soon")).json()).checks.length,2);
+  await validate(db,staging,()=>now,async()=>new Response("",{status:429}));
+  const info=await (await api(db,"id=soon")).json();
+  assert.equal(info.checks.filter(c=>c.outcome==="http-429").length,2);
 });

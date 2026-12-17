@@ -62,3 +62,12 @@ Open `/admin/guardian` or use Guardian alerts in the staff community links. The 
 The archive uses the NWS alerts endpoint, with a 70-minute initial window and a ten-minute overlap. A delayed run looks back at most 24 hours. Twelve pages per run is the ceiling. An incomplete run leaves the last successful time unchanged and can leave some already archived rows. Check failures, rejected counts, D1 capacity, query usage and archive growth during the pilot. No retention purge is configured. The page refreshes the first results page once a minute when visible outside a detail dialog. There is no push sender here. The page cannot establish delivery to a device.
 
 Run `node --test test/` with a Node version supporting node:sqlite. The Guardian tests use in-memory SQLite, synthetic NWS messages and simulated authentication. They never write to the deployed site.
+
+
+### X8D push checks
+
+Reapply `guardian.sql` before updating the Worker so the dashboard can query `push_checks`. No credentials are needed to preview. After each successful poll with zero rejected records, the job considers up to 100 unchecked reports issued in the last hour, prioritizing Guardian events. The panel shows 24 hours of grouped checks and per-report decisions. Preview rows are historical. An eligible decision might later be superseded.
+
+For this pilot, the earlier of issue plus 15 minutes, expiry or event end is the deadline. Zone and county topics use the NWS UGC code. Each phone must still confirm the report locally. No subscription data is collected by the website.
+
+Optional staging validation requires a private service binding named `GUARDIAN_FCM_AUTH` returning JSON with a short-lived `access_token` to POST /token, plus the `GUARDIAN_FCM_PROJECT` project ID. This repository does not provision that service. Keep credentials off the public site. Only configure a staging project. Up to ten unexpired, unreplaced report and zone pairs per run can be checked once. HTTP failures are recorded without storing provider responses or tokens. A crashed request may remain marked checking. Validation uses [FCM validate_only](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages/send). There is no live send mode, subscriber registration, retry queue or device receipt tracking yet.

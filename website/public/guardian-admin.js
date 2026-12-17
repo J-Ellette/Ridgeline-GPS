@@ -20,6 +20,8 @@ function failure(e) {
     $("#list").replaceChildren();
     $("#detail").replaceChildren();
     $("#health").replaceChildren();
+    $("#push").replaceChildren();
+    $("#totals").replaceChildren();
   }
   $(dialog.open ? "#result" : "#status").textContent =
     e instanceof SignedOut ? "Please sign in as an administrator." : e.word || "Could not refresh. Previously loaded data may be stale.";
@@ -38,6 +40,9 @@ async function refresh() {
     $("#login").hidden = true;
     const { archived, recent, pending, flagged } = data.totals;
     $("#totals").textContent = [archived+" archived", recent+" issued in 24h",pending+" unreviewed",flagged+" flagged"].join(" · ");
+    $("#push").replaceChildren(...data.push.map(c => node("p",
+      [c.mode, c.outcome, c.reports+" reports", c.n+" checks"].join(" · "))));
+    if (!data.push.length) $("#push").textContent = "No checks recorded in this period.";
     const stale = !data.lastGood || Date.now() - data.lastGood > 900000 || data.polls[0]?.problem;
     $("#status").textContent = (stale ? "Feed unavailable or delayed · " : "NWS · ") + "Last successful check " + time(data.lastGood);
     $("#health").replaceChildren(...data.polls.map(p => node("p",
@@ -60,7 +65,7 @@ async function show(id) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   try {
-    const { item, history, related } = await api(new URLSearchParams({id}));
+    const { item, history, related, checks } = await api(new URLSearchParams({id}));
     if (chosen !== id) return;
     const p = JSON.parse(item.raw).properties;
     const raw = node("details","");
@@ -69,7 +74,11 @@ async function show(id) {
       node("p",[item.kind,item.agency,item.severity,item.area].join(" · ")),
       node("p","Issued " + time(item.issued) + " · Recorded " + time(item.received) + " · Expires " + time(item.expires)),
       node("p",p.description || ""),node("p",p.instruction || ""),raw,
-      node("h3","Linked reports"),...related.map(link),node("h3","Review log"),
+      node("h3","Linked reports"),...related.map(link),
+      node("h3","Push checks · no live sends"),
+      ...checks.map(c => node("p",[time(c.checked),c.mode,c.zone || "Report",c.outcome,
+        c.deadline ? "Deadline "+time(c.deadline) : ""].filter(Boolean).join(" · "))),
+      node("h3","Review log"),
       ...history.map(r => node("p",[time(r.at),r.verdict,r.actor,r.note].join(" · "))));
     $("#review").reset();
     $("#review").hidden = false;

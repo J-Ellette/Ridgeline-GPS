@@ -160,13 +160,34 @@ class GuardianWatch internal constructor(
     }
 
     /** Checks the area now; the number of notifications sent. Nothing when Guardian is off. */
-    suspend fun check(): Int = lock.withLock {
+    suspend fun check(): Int = check(null)
+
+    private data class Refresh(val id: String, val deadline: Long)
+
+    /** A transport hint carries no display text. Always verify against the local NWS result. */
+    suspend fun checkPush(data: Map<String, String>): Int {
+        if (data["type"] != "guardian_nws_refresh") return 0
+        val id = data["id"]?.takeIf { it.isNotBlank() && it.length <= 512 } ?: return 0
+        val deadline = data["deadline"]?.toLongOrNull() ?: return 0
+        return check(Refresh(id, deadline))
+    }
+
+    private suspend fun check(refresh: Refresh?): Int = lock.withLock {
         val settings = _settings.value
         if (!settings.on) return@withLock 0
         val now = clock.instant()
+        if (refresh != null) {
+            if (GuardianKind.WARNINGS !in settings.kinds ||
+                refresh.deadline <= now.toEpochMilli() || refresh.deadline > now.plusSeconds(900).toEpochMilli()
+            ) return@withLock 0
+            val known = _status.value
+            if ((known.items + known.history).any { it.key == refresh.id || refresh.id in it.references })
+                return@withLock 0
+        }
         val before = bytes()
         val where = runCatching { position() }.getOrNull()
         val old = _status.value
+        if (refresh != null && (where == null || where.time.isBefore(now.minus(FRESH)))) return@withLock 0
         val place = where?.point ?: old.place
         if (place == null) {
             writeStatus(counted(old.copy(checkedAt = now.toEpochMilli(), noPlace = true), now, before))
@@ -200,6 +221,14 @@ class GuardianWatch internal constructor(
             cancellations += weather.cancellations
             reports += weather.alerts
             if (weather.incomplete) missedSources += "NWS (partial)"
+        }
+        // A coarse topic may include other parts of the zone. A missing report must
+        // leave the normal polling baseline intact, even if the feed failed.
+        val target = refresh?.let { hint ->
+            val warnings = reports.filterIsInstance<com.jamesellette.trailmaster.core.model.GuardianWarning>()
+            if (warnings.any { hint.id in it.references }) return@withLock 0
+            warnings.firstOrNull { it.id == hint.id && !it.cancelled && it.expires != null }
+                ?: return@withLock 0
         }
         feed(GuardianKind.FIRES) {
             val (fires, all) = sources.fires(area)
@@ -237,6 +266,12 @@ class GuardianWatch internal constructor(
 
         // A feed that wasn't reached keeps its memory: a report it still has isn't new when it's back.
         if (!_settings.value.on) return@withLock 0
+        if (refresh != null) {
+            val finished = clock.instant()
+            if (settings != _settings.value || finished.toEpochMilli() >= refresh.deadline ||
+                target?.expires?.isAfter(finished) != true || target.ends?.isAfter(finished) == false
+            ) return@withLock 0
+        }
         val memory = readMemory()
         val (notices, after) = Guardian.decide(reports, memory, now)
         // The first check is the starting point only once every wanted feed has answered; until then a feed
