@@ -1,4 +1,4 @@
-import { DESTINATIONS, US, findDestination, formatCoordinates, parseCoordinates, readView, viewUrl } from "./map-data.js";
+import { DESTINATIONS, US, findDestination, formatCoordinates, parseCoordinates, readView, trailStateAt, trailStats, viewUrl } from "./map-data.js";
 
 const $ = (id) => document.getElementById(id);
 const publicMap = $("public-map");
@@ -77,11 +77,120 @@ async function main() {
     const region = document.createElement("small");
     region.textContent = d.region;
     button.append(region);
-    button.addEventListener("click", () => go(d));
+    button.addEventListener("click", () => go(d, true));
     list.append(button);
   }
 
-  let map, pending = null, failed = false, loaded = false;
+  let map, pending = null, failed = false, loaded = false, trailStates = [], trailRequest = 0, detailRequest = 0, selectedId = "", selectedTrail = null;
+  let manualState = false;
+  const stateSelect = $("trail-state");
+  const params = new URLSearchParams(location.search);
+  if (/^[A-Z]{2}$/.test(params.get("state") || "")) { manualState = true; stateSelect.value = params.get("state"); }
+  const addOption = (state) => {
+    if (!state || Array.from(stateSelect.options).some((o) => o.value === state)) return;
+    const option = document.createElement("option");
+    option.value = state;
+    option.textContent = state;
+    stateSelect.append(option);
+  };
+  if (manualState) { addOption(params.get("state")); stateSelect.value = params.get("state"); }
+  const stateName = (state) => trailStates.find((s) => s.code === state)?.name ?? state;
+  const setState = (state, manual = false) => {
+    if (!state) return;
+    addOption(state);
+    stateSelect.value = state;
+    if (manual) manualState = true;
+  };
+  const trailMessage = (text) => status($("trail-message"), text);
+  const clearResults = () => $("trail-results").replaceChildren();
+  const resultButton = (trail) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = trail.name;
+    const meta = document.createElement("small");
+    meta.textContent = [stateName(trail.state), trailStats(trail)].filter(Boolean).join(" · ");
+    button.append(meta);
+    button.addEventListener("click", () => openTrail(trail.state, trail.id));
+    return button;
+  };
+  const openTrail = async (state, id) => {
+    const mine = ++detailRequest;
+    try {
+      const response = await fetch(`/api/trails/${state}/${encodeURIComponent(id)}`);
+      if (!response.ok) { if (mine === detailRequest) trailMessage(response.status === 404 ? "This trail is no longer available." : "This trail couldn't load. Try again."); return; }
+      const trail = await response.json();
+      if (mine !== detailRequest) return;
+      setState(state, true);
+      selectTrail(trail);
+      const next = new URL(location.href);
+      next.searchParams.set("state", state);
+      next.searchParams.set("trail", id);
+      history.replaceState(null, "", `${next.pathname}${next.search}${next.hash}`);
+      if (trail.bounds?.length === 4 && map) {
+        const [south, west, north, east] = trail.bounds;
+        map.fitBounds([[west, south], [east, north]], { padding: { top: 60, bottom: 60, left: 45, right: 45 }, maxZoom: 15, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650 });
+      } else if (trail.start && map) go({ lat: trail.start[0], lon: trail.start[1], zoom: 13 });
+    } catch {
+      if (mine === detailRequest) trailMessage("This trail couldn't load. Check your connection and try again.");
+    }
+  };
+  const findTrails = async (query = "", nearby = false) => {
+    const state = stateSelect.value;
+    if (!state) { trailMessage("Choose a state to find trails."); stateSelect.focus(); return; }
+    if (!query && !nearby) { trailMessage("Enter a trail name or choose trails near the map center."); return; }
+    if (nearby && !map) { trailMessage("Wait for the map to load, then try again."); return; }
+    const mine = ++trailRequest;
+    clearResults();
+    trailMessage("Looking for trails…");
+    const url = new URL("/api/trails", location.origin);
+    url.searchParams.set("state", state);
+    if (query) url.searchParams.set("q", query);
+    if (nearby && map) {
+      const c = position();
+      url.searchParams.set("lat", c.lat);
+      url.searchParams.set("lon", c.lon);
+    }
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Trail search: ${response.status}`);
+      const data = await response.json();
+      if (mine !== trailRequest) return;
+      if (!data.trails.length) { trailMessage("No trails found. Try a shorter name or a different state."); return; }
+      trailMessage(`${data.trails.length} ${data.trails.length === 1 ? "trail" : "trails"} found in ${stateName(state)}.`);
+      for (const trail of data.trails) $("trail-results").append(resultButton(trail));
+    } catch {
+      if (mine === trailRequest) trailMessage("Trail search is unavailable. Check your connection and try again.");
+    }
+  };
+  stateSelect.addEventListener("change", () => {
+    manualState = true;
+    ++trailRequest;
+    clearResults();
+    $("selection-close").click();
+    trailMessage(stateSelect.value ? `Search trails in ${stateName(stateSelect.value)}.` : "Choose a state to search by trail name.");
+    const next = new URL(location.href);
+    if (stateSelect.value) next.searchParams.set("state", stateSelect.value); else next.searchParams.delete("state");
+    next.searchParams.delete("trail");
+    history.replaceState(null, "", `${next.pathname}${next.search}${next.hash}`);
+  });
+  $("nearby-trails").addEventListener("click", () => findTrails("", true));
+  fetch("/api/trails").then((r) => {
+    if (!r.ok) throw new Error(`Trail states: ${r.status}`);
+    return r.json();
+  }).then((data) => {
+    trailStates = data.states;
+    for (const state of trailStates) {
+      let option = Array.from(stateSelect.options).find((o) => o.value === state.code);
+      if (!option) { option = document.createElement("option"); option.value = state.code; stateSelect.append(option); }
+      option.textContent = state.name;
+    }
+    if (stateSelect.value) trailMessage(`Search trails in ${stateName(stateSelect.value)}.`);
+    if (!manualState && map && map.getZoom() >= 8) {
+      const c = position();
+      setState(trailStateAt(trailStates, c.lat, c.lon));
+    }
+    if (params.get("trail") && stateSelect.value) openTrail(stateSelect.value, params.get("trail"));
+  }).catch(() => { trailMessage("State and trail data is unavailable. Try again shortly."); });
   const position = () => {
     const c = map.getCenter();
     return { lat: c.lat, lon: c.lng, zoom: map.getZoom() };
@@ -98,8 +207,10 @@ async function main() {
     history.replaceState(null, "", `${next.pathname}${next.search}${next.hash}`);
     update();
   };
-  const go = (d) => {
+  const go = (d, clear = false) => {
     if (!d) return;
+    if (clear) $("selection-close").click();
+    if (d.state) setState(d.state);
     if (!map) { pending = d; return; }
     map.flyTo({ center: [d.lon, d.lat], zoom: d.zoom, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650 });
     say(d.name ? `Showing ${d.name}.` : `Showing ${formatCoordinates(d.lat, d.lon)}.`);
@@ -110,8 +221,11 @@ async function main() {
     const query = $("search").value.trim();
     if (!query) { say("Enter a place or coordinates."); return; }
     const d = parseCoordinates(query) ?? findDestination(query);
-    if (d) go(d);
-    else say("Try a starting point below, or enter latitude, longitude (for example 40.34, -105.68).");
+    if (d) go(d, true);
+    else {
+      say("Searching trail names in the selected state.");
+      findTrails(query);
+    }
   });
   $("reset-map").addEventListener("click", () => go(US));
   $("locate").addEventListener("click", () => {
@@ -137,6 +251,11 @@ async function main() {
   });
   const select = (feature) => {
     const p = feature.properties ?? {};
+    ++detailRequest;
+    selectedId = "";
+    selectedTrail = null;
+    if (map?.getSource("trail-detail")) map.getSource("trail-detail").setData({ type: "FeatureCollection", features: [] });
+    $("selection-description").textContent = "";
     $("selection-title").textContent = p.name || "Unnamed trail";
     const detail = [];
     if (p.surface) detail.push(`Surface: ${String(p.surface).replaceAll("_", " ")}`);
@@ -146,9 +265,36 @@ async function main() {
     $("selection").hidden = false;
     if (matchMedia("(max-width: 760px)").matches) panelOpen(true);
   };
+  const selectTrail = (trail) => {
+    selectedId = trail.id;
+    selectedTrail = trail;
+    $("selection-title").textContent = trail.name;
+    $("selection-info").textContent = [trailStats(trail), trail.verified ? "Verified against USGS trail data" : ""].filter(Boolean).join(" · ");
+    $("selection-description").textContent = trail.description || "Trail data from OpenStreetMap. Check local conditions before heading out.";
+    $("selection").hidden = false;
+    if (map?.getLayer("selected-trail")) map.setFilter("selected-trail", ["==", ["get", "name"], ""]);
+    drawSelectedTrail();
+    if (matchMedia("(max-width: 760px)").matches) panelOpen(true);
+  };
+  const drawSelectedTrail = () => {
+    if (selectedTrail && map?.getSource("trail-detail")) {
+      import("./account-js/data.js").then(({ decodeLines }) => {
+        if (!selectedTrail || selectedId !== selectedTrail.id) return;
+        const coordinates = decodeLines(selectedTrail.geometry);
+        map.getSource("trail-detail").setData(coordinates.length ? { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates } } : { type: "FeatureCollection", features: [] });
+      });
+    }
+  };
   $("selection-close").addEventListener("click", () => {
+    ++detailRequest;
+    selectedId = "";
+    selectedTrail = null;
     $("selection").hidden = true;
     if (map?.getLayer("selected-trail")) map.setFilter("selected-trail", ["==", ["get", "name"], ""]);
+    if (map?.getSource("trail-detail")) map.getSource("trail-detail").setData({ type: "FeatureCollection", features: [] });
+    const next = new URL(location.href);
+    next.searchParams.delete("trail");
+    history.replaceState(null, "", `${next.pathname}${next.search}${next.hash}`);
   });
   const setLayer = (key, checked) => {
     if (!map || !loaded) return;
@@ -179,6 +325,10 @@ async function main() {
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": "#E58A38", "line-width": 4 },
       });
+      map.addSource("trail-detail", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "trail-detail-halo", type: "line", source: "trail-detail", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 8 } });
+      map.addLayer({ id: "trail-detail", type: "line", source: "trail-detail", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#E58A38", "line-width": 4 } });
+      drawSelectedTrail();
       setLayer("trails", $("trails-layer").checked);
       setLayer("protected", $("protected-layer").checked);
       setLayer("labels", $("labels-layer").checked);
@@ -193,7 +343,13 @@ async function main() {
         status($("map-status"), e.sourceId === "outdoors" ? "Some map tiles couldn't load. Check your connection and reload to try again." : "The map couldn't load. Check your connection and reload to try again.");
       }
     });
-    map.on("moveend", writeView);
+    map.on("moveend", () => {
+      writeView();
+      if (!manualState && map.getZoom() >= 8) {
+        const c = position();
+        setState(trailStateAt(trailStates, c.lat, c.lon));
+      }
+    });
     map.on("move", update);
     map.on("click", (e) => {
       if (!loaded || !$("trails-layer").checked) return;

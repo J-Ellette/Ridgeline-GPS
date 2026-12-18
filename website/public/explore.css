@@ -79,6 +79,13 @@
 .layer input { width: 17px; height: 17px; accent-color: #e58a38; flex: none; }
 .panel-foot { color: #aebfb3; font-size: 11px; margin: 18px 0 0; }
 .text-button { border: 0; background: none; color: #f3ad68; padding: 8px 0 0; cursor: pointer; }
+.state-label { display: block; color: #d9e3dc; font-size: 13px; margin-bottom: 4px; }
+#trail-state { width: 100%; padding: 8px; border: 1px solid #537264; border-radius: 6px; background: #10211c; color: var(--snow); font: inherit; font-size: 13px; }
+.trail-results { display: grid; gap: 3px; margin-top: 8px; }
+.trail-results button { border: 1px solid #3d5549; border-radius: 6px; background: #244137; padding: 7px; color: var(--snow); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.trail-results button:hover { border-color: var(--expedition); }
+.trail-results small { display: block; color: #c5d0ca; font-size: 11px; margin-top: 3px; }
+.panel-note a { color: #f3ad68; }
 .map-area { flex: 1; min-width: 0; min-height: 0; position: relative; background: #f2efe7; }
 .public-map { position: absolute; inset: 0; }
 .public-map .maplibregl-ctrl-attrib { font-size: 10px; }

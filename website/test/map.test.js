@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import worker from "../src/worker.js";
 import { ACCOUNT_CSP, MAP_CSP } from "../src/policy.js";
-import { DESTINATIONS, US, findDestination, formatCoordinates, parseCoordinates, readView, validCoordinate, viewUrl } from "../public/map-data.js";
+import { DESTINATIONS, US, findDestination, formatCoordinates, parseCoordinates, readView, trailStateAt, trailStats, validCoordinate, viewUrl } from "../public/map-data.js";
 
 const asset = (path) => new URL(`../public/${path}`, import.meta.url);
 const env = { ASSETS: { fetch: async (req) => new Response(new URL(req.url).pathname, { headers: { "X-Content-Type-Options": "nosniff" } }) } };
@@ -34,7 +34,7 @@ test("the homepage and public map use the same real assets and do not advertise 
   assert.match(home, /id="home-map"/);
   assert.match(map, /id="public-map"/);
   assert.match(map, /id="trails-layer" type="checkbox" checked/);
-  assert.match(map, /Go to a place or coordinates/);
+  assert.match(map, /Find a trail, place or coordinates/);
   for (const html of [home, map]) {
     assert.match(html, /src="\/explore.js"/);
     assert.match(html, /href="\/static\/maplibre-gl\/maplibre-gl.css"/);
@@ -66,4 +66,13 @@ test("coordinates, map view and share URLs are validated and round-trip", () => 
   assert.equal(url.searchParams.get("z"), "10.12");
   assert.deepEqual(readView(url.search), { lat: 40.34, lon: -105.68, zoom: 10.12 });
   assert.equal(formatCoordinates(-1.25, -105.68), "1.2500° S, 105.6800° W");
+});
+
+test("trail state inference and stats use the app's published fields", () => {
+  const states = [{ code: "CO", bounds: [37, -109, 41, -102] }, { code: "UT", bounds: [37, -114, 42, -109] }];
+  assert.equal(trailStateAt(states, 40, -105), "CO");
+  assert.equal(trailStateAt(states, 39, -112), "UT");
+  assert.equal(trailStateAt(states, 20, -80), "");
+  assert.equal(trailStats({ length: 1609.344, ascent: 100, difficulty: "MODERATE", shape: "LOOP" }), "1.0 mi · 328 ft gain · Moderate · Loop");
+  assert.equal(trailStats({}), "");
 });
