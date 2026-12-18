@@ -24,6 +24,7 @@ test("public Guardian page is separate from staff review and permits optional lo
   assert.equal(admin.status, 401);
   const html = await readFile(new URL("../public/guardian.html", import.meta.url), "utf8");
   assert.match(html, /route-check/); assert.match(html, /not an emergency service/);
+  assert.doesNotMatch(html, /Open route planner →/);
   const syntax = spawnSync(process.execPath, ["--check", fileURLToPath(new URL("../public/guardian.js", import.meta.url))], { encoding: "utf8" });
   assert.equal(syntax.status, 0, syntax.stderr);
 });

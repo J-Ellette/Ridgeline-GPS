@@ -14,6 +14,8 @@
 .me { display: flex; align-items: center; gap: 12px; }
 .me select, #email, #code { font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid #3a3f46; border-radius: 8px; padding: 10px 12px; }
 .me select { font-size: 14px; padding: 9px 8px; }
+.foot .footer-action { padding: 0; border: 0; background: none; color: var(--amber); font: inherit; cursor: pointer; text-decoration: underline; }
+.foot .footer-action:hover { color: #ffc15a; }
 
 .tabs { display: block; border-bottom: 1px solid var(--line); background: var(--bg-2); overflow-x: auto; }
 .tabs .wrap { display: flex; gap: 22px; max-width: 860px; }

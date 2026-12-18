@@ -382,6 +382,7 @@ async function open() {
   const mine = clear();
   $("signin").hidden = true;
   $("me").hidden = false;
+  $("signout-wrap").hidden = false;
   show(note("Loading…"));
   try {
     account ??= await session.rpc("web_account", { tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" });
@@ -414,6 +415,7 @@ function signedOut(message = "") {
   cache = new Map();
   $("tabs").hidden = true;
   $("me").hidden = true;
+  $("signout-wrap").hidden = true;
   $("signin").hidden = false;
   $("status").textContent = message;
 }

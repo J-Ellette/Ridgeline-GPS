@@ -127,7 +127,7 @@ async function checkRoute() {
   const mine = ++routeRequest;
   try { route = draft(JSON.parse(localStorage.getItem(DRAFT_KEY))).points; }
   catch { route = []; }
-  if (route.length < 2) { say("route-status", "No route draft is available in this browser. Open the planner and add at least two waypoints."); return; }
+  if (route.length < 2) { say("route-status", "No route draft is available in this browser. Open Route planner from the top navigation and add at least two waypoints."); return; }
   const sample = routeSamples(route);
   say("route-status", sample.partial ? "Checking sampled areas only. This route is too long for a continuous check; split it into shorter sections." : `Checking ${sample.points.length} coarse ${sample.points.length === 1 ? "area" : "areas"} along your route…`);
   if (ready) { draw(); fitRoute(); }

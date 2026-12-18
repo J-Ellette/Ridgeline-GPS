@@ -13,3 +13,4 @@
 .hazard-card[data-kind="fire"] strong { color: #f3ad68; }
 .guardian-page #hazard-description, .guardian-page #hazard-instruction { white-space: pre-line; }
 .guardian-page #hazard-source { display: inline-block; margin-top: 8px; }
+.guardian-page #route-check { display: block; margin-top: 6px; }

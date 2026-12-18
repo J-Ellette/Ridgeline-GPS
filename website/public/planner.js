@@ -208,7 +208,7 @@ function accountView() {
   const signed = session.signedIn;
   $("save-route").hidden = !signed; $("account-routes").hidden = !signed; $("account-signin").hidden = signed;
   $("planner-account").href = signed ? "/account" : "/account?next=/plan";
-  $("planner-account").textContent = signed ? "Your account" : "Sign in";
+  $("planner-account").textContent = "Account";
   if (signed) $("account-note").textContent = "Save routes to your account. Turn on sync in the Android app to bring them to your phone. Free includes 100 routes; Pro is unlimited.";
 }
 

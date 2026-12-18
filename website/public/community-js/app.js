@@ -598,7 +598,7 @@ async function open() {
       }
     }
     const account = document.getElementById("account");
-    account.textContent = me ? "Your account" : "Sign in";
+    account.textContent = "Account";
     account.href = me ? "/account" : signInAt(name === "stop" ? "/community" : here());
     const mail = document.getElementById("messages");
     mail.hidden = !me;

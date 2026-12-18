@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
+import { readFile } from "node:fs/promises";
 import worker from "../src/worker.js";
 import { ACCOUNT_CSP, MAP_CSP } from "../src/policy.js";
 import { collectionItems, decodeLines, decodeTrack, formats, timeline, trackLines, trailName } from "../public/account-js/data.js";
@@ -18,6 +19,26 @@ test("the account page alone may reach the account server, and isn't cached or n
   assert.equal(page.headers.get("referrer-policy"), "no-referrer");
   assert.equal(page.headers.get("x-content-type-options"), "nosniff");
   assert.equal((await site("/")).headers.get("content-security-policy"), MAP_CSP);
+});
+
+test("account navigation includes Guardian and sign-out sits in the footer between terms and deletion", async () => {
+  const html = await readFile(new URL("../public/account.html", import.meta.url), "utf8");
+  assert.match(html, /<a href="\/guardian">Guardian<\/a>/);
+  assert.doesNotMatch(html.split("</header>")[0], /id="signout"/);
+  assert.match(html, /href="\/terms.html">Terms of service<\/a> · <span id="signout-wrap" hidden><button id="signout"[^>]*>Sign out<\/button> · <\/span><a href="https:\/\/share\.ridgelinegps\.com\/delete-account">Delete your account<\/a>/);
+  const app = await readFile(new URL("../public/account-js/app.js", import.meta.url), "utf8");
+  assert.match(app, /\$\("signout-wrap"\)\.hidden = false/);
+  assert.match(app, /\$\("signout-wrap"\)\.hidden = true/);
+});
+
+test("public navigation consistently names the account link Account", async () => {
+  for (const name of ["index", "map", "trail", "guardian", "guides", "guide", "community"]) {
+    const html = await readFile(new URL(`../public/${name}.html`, import.meta.url), "utf8");
+    assert.match(html, /href="\/account">Account<\/a>/, name);
+    assert.doesNotMatch(html, /href="\/account">Sign in<\/a>/, name);
+  }
+  const planner = await readFile(new URL("../public/plan.html", import.meta.url), "utf8");
+  assert.match(planner, /id="planner-account" href="\/account\?next=\/plan">Account<\/a>/);
 });
 
 test("only map tiles and photos go to the share Worker, and only to read", async () => {
