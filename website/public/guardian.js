@@ -12,8 +12,8 @@ if (matchMedia("(max-width: 760px)").matches) panelOpen(false);
 
 let map, ready = false, hazards = [], filter = "all", requestId = 0, routeRequest = 0, route = [];
 const params = new URLSearchParams(location.search);
-const start = params.has("lat") && params.has("lon") ? readView(location.search) : { ...DESTINATIONS[0], zoom: 8 };
-let place = params.has("lat") && params.has("lon") ? start : DESTINATIONS[0];
+const initialView = params.has("lat") && params.has("lon") ? readView(location.search) : { ...DESTINATIONS[0], zoom: 8 };
+let place = params.has("lat") && params.has("lon") ? initialView : DESTINATIONS[0];
 const say = (id, value) => { $(id).textContent = value; };
 const date = (value) => value ? new Date(value).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
 const distance = (n) => Number.isFinite(n) ? `~${Math.round(n / 1.609344)} mi` : "";
@@ -154,7 +154,7 @@ async function start() {
   try {
     const [maplibre, { outdoorsStyle }, response] = await Promise.all([import("/static/maplibre-gl/maplibre-gl.mjs"), import("/static/map-style.js"), fetch("/api/map")]);
     if (!response.ok) throw new Error("Map archive unavailable");
-    map = new maplibre.Map({ container: $("guardian-map"), style: addMapLayers(outdoorsStyle(await response.json()), true), center: [start.lon, start.lat], zoom: start.zoom, minZoom: 2, maxZoom: 18, renderWorldCopies: false, attributionControl: { compact: true }, cooperativeGestures: matchMedia("(pointer: coarse)").matches });
+    map = new maplibre.Map({ container: $("guardian-map"), style: addMapLayers(outdoorsStyle(await response.json()), true), center: [initialView.lon, initialView.lat], zoom: initialView.zoom, minZoom: 2, maxZoom: 18, renderWorldCopies: false, attributionControl: { compact: true }, cooperativeGestures: matchMedia("(pointer: coarse)").matches });
     map.addControl(new maplibre.NavigationControl({ showCompass: true }), "top-right");
     map.addControl(new maplibre.ScaleControl({ unit: "imperial" }), "bottom-right");
     const setup = () => {

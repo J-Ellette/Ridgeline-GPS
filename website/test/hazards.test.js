@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import worker from "../src/worker.js";
 import { hazardsApi } from "../src/hazards.js";
 import { distanceToRoute, hazardCategory, routeAdvisories, routeGeometry, routeSamples } from "../public/hazards-data.js";
@@ -22,6 +24,8 @@ test("public Guardian page is separate from staff review and permits optional lo
   assert.equal(admin.status, 401);
   const html = await readFile(new URL("../public/guardian.html", import.meta.url), "utf8");
   assert.match(html, /route-check/); assert.match(html, /not an emergency service/);
+  const syntax = spawnSync(process.execPath, ["--check", fileURLToPath(new URL("../public/guardian.js", import.meta.url))], { encoding: "utf8" });
+  assert.equal(syntax.status, 0, syntax.stderr);
 });
 
 test("hazard API validates location, queries official sources and preserves independent failures", async () => {
