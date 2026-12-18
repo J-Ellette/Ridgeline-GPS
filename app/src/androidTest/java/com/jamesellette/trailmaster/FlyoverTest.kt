@@ -19,7 +19,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import com.jamesellette.trailmaster.feature.map.OPEN_3D_BUTTON_TAG
 import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_PLAY_TAG
-import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_SAMPLE_TAG
+import com.jamesellette.trailmaster.feature.map.terrain.Terrain3DViewModel
 import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_SPEED_TAG
 import com.jamesellette.trailmaster.feature.map.terrain.flyoverSpeedTag
 import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_STATUS_TAG
@@ -46,12 +46,12 @@ class FlyoverTest {
 
     @Test
     fun sampleRouteFlyoverPlaysToTheEnd() {
+        Terrain3DViewModel.loadSampleForTest.set(true)
         compose.onNodeWithTag(OPEN_3D_BUTTON_TAG).performClick()
         compose.onNodeWithTag(TERRAIN3D_SCREEN_TAG).assertIsDisplayed()
         // The 3D view is full screen.
         compose.onNodeWithTag(BOTTOM_BAR_TAG).assertDoesNotExist()
 
-        compose.onNodeWithTag(FLYOVER_SAMPLE_TAG).performClick()
         // The play button turns on once the 3D map has loaded.
         compose.waitUntil(60_000) {
             compose.onAllNodes(hasTestTag(FLYOVER_PLAY_TAG) and isEnabled()).fetchSemanticsNodes().isNotEmpty()

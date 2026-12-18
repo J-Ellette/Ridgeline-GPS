@@ -135,12 +135,26 @@ class CloudSync internal constructor(
     )
     val state: StateFlow<SyncState> = _state.asStateFlow()
 
+    // Show a single prompt per overflow period. Wait for the server allowance so
+    // a large local import never blocks, or guesses the subscription while offline.
+    private val overflow = MutableStateFlow<Pair<String, Int>?>(null)
+    val limitNotice = kotlinx.coroutines.flow.combine(overflow, account.account, state) { notice, owner, sync ->
+        notice?.takeIf { sync.on && it.first == owner?.userId }?.second
+    }
+
+    fun dismissLimitNotice() {
+        val current = overflow.value ?: return
+        prefs.edit().putString("limit_ack", current.first).apply()
+        overflow.compareAndSet(current, null)
+    }
+
     val available: Boolean get() = account.available
 
     /** Turns sync on (and runs it soon) or off. Off keeps the account's copies; [deleteFromAccount] removes them. */
     fun setOn(on: Boolean) {
         prefs.edit().putBoolean(KEY_ON, on).apply()
         _state.update { it.copy(on = on) }
+        if (!on) overflow.value = null
         if (on) CloudSyncWorker.schedule(context, soon = true) else CloudSyncWorker.cancel(context)
     }
 
@@ -169,6 +183,12 @@ class CloudSync internal constructor(
             if (prefs.getString(KEY_ALLOWANCE, null) != allowance.signature) prefs.edit().remove(KEY_CURSOR).apply()
             val received = pull(allowance)
             val (sent, waiting) = push(allowance)
+            if (waiting == 0 || allowance.pro) {
+                prefs.edit().remove("limit_ack").apply()
+                overflow.value = null
+            } else if (prefs.getString("limit_ack", null) != me.userId) {
+                overflow.value = me.userId to allowance.limit
+            }
             prefs.edit().putString(KEY_ALLOWANCE, allowance.signature).apply()
             prefs.edit().putLong(KEY_LAST_AT, clock.instant().toEpochMilli()).apply()
             _state.update { it.copy(running = false, lastAt = clock.instant(), lastError = null, received = received, sent = sent, waiting = waiting, freeLimit = allowance.limit) }

@@ -677,15 +677,9 @@ Sample files: a US Topo from The National Map (for example Devils Head, CO), an 
 
 Before testing on phones: the build sheet says the migration (`20261216000100_group_hikes`) was pushed Dec 17; the owner still needs to deploy the share Worker (the /g/ invite page) if not already live. Three phones, or two emulators and a phone, each signed in to a different account; the leader's account has Pro.
 
-On the emulator alone (debug build, no account needed):
+On the emulator or a phone, including debug builds
 
-- [ ] Profile → Group hike (and Settings → the same row): the intro, the privacy line, and "Try a pretend group on <line> (debug)"; "Use another saved line (debug)" steps through saved routes and Wishlist trails.
-- [ ] The pretend group shows the route, Robin and Kai on the map and in the list, the invite code PRET-END2, Regroup here and End. Not recording: the amber "shared only while you record" note.
-- [ ] Record along a route of 2 km or more (emulator GPS, `adb emu geo fix`): within a couple of minutes "Robin (pretend) has fallen behind" comes as a notification; the list says how far behind each one is; Kai's position goes red with "last seen N min ago" between his fixes, and his pin says "(N min ago)".
-- [ ] Tap the notification while the app is open on the Record tab: the Group hike screen opens.
-- [ ] The same for the other notices while the app is open on another tab (fixed Dec 17; before, the app only came to the front): a Guardian notice opens Settings → Guardian, a hazard notice its trail page, and the recording, off-route and turn notifications the Record tab. The Record tile and widget start a recording with the app open, without the screen restarting.
-- [ ] Regroup here: an orange pin at your position and "Regroup at the pin, set at <time>"; Clear removes it.
-- [ ] End the group hike → confirm: "Ended" and "Positions are no longer shared, and they've been deleted"; Done goes back to join or start. After the app restarts, a pretend group is gone.
+- [ ] Open Group hike from Profile and Settings, both signed out and signed in. Verify there are no pretend-group or debug route buttons. Use the repository fixtures for synthetic group checks.
 - [ ] `https://share.ridgelinegps.com/g/abcd-efgh` opened on the phone goes to the Group hike screen with ABCD-EFGH in the code box.
 
 With real accounts:
@@ -808,7 +802,7 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 - [ ] Check the Play Console listing (screenshots, description, content rating, US availability), English strings and the closed-testing release AAB; retain a signed APK for direct installs.
 - [ ] Verify foreground service type, background-location declaration and demo video, and Health Connect/data-safety declarations. Confirm Strava's API app review before offering sync to everyone.
 - [ ] Check all map/data attribution and links, release map requests to `maps.ridgelinegps.com` (not `r2.dev`) with TLS 1.2+, and that account/data deletion is linked from the listing.
-- [ ] Test Pro purchase, restore and the Pro/Free comparison screen: $3.99/month, $29.99/year, 7-day trial. Check Pro across Android and web; a signed-in Free account sees the paid-feature upgrade message. Existing Free exceptions stay Free.
+- [ ] Test Pro purchase, restore and the Pro/Free comparison screen: $5.99/month, $29.99/year, 7-day trial. Check Pro across Android and web; a signed-in Free account sees the paid-feature upgrade message. Existing Free exceptions stay Free.
 - [ ] Verify first-run onboarding: location explanation, trail and map download, Explore/Plan/Record tour and safety disclaimer. Confirm privacy and terms links; retain the EMT sign-off already recorded for first aid.
 - [ ] Install from Play closed testing and complete the release-review checks; do not treat a local APK or emulator run as the store-release test.
 
@@ -903,4 +897,13 @@ Follow the [pilot runbook](../guardian/x8-operations.md) for setup and release c
 #### X8H: End-to-end and outage checks
 
 - [ ] On two test devices check zone changes, stale hints, opt-out and Doze. Compare polling with push using isolated synthetic alerts.
-- [ ] Exercise monitoring with no console open: automatic checks continue; compare agency publication to receipt and source-health timing, then replay an outage, delayed update and stale data without sending a production test.
+- [x] Confirm scheduled polls in production independently of the console. Compare issuance and archive poll times, separating first import from ongoing checks. See the X8H build sheet notes.
+- [x] Simulate repeated pages and verify a subsequent poll restores missed cancellations without duplicates. Reject a push for a missing or different zone and disable push during a check. The local watch should still announce the warning once.
+- [ ] Replay a delayed update and stale data through the isolated delivery environment. Compare device receipt with the archive time.
+
+
+### Pre-release pricing and usage checks
+
+- [ ] Import 101 finished hikes or 101 routes with Free sync enabled. Check the prompt after the server confirms excess items. Check the account link, 10 GB photo backup copy, dismissal across repeat syncs and local access in airplane mode. 60 hikes and 60 routes should show no prompt.
+- [ ] Verify a Pro subscription removes the overflow, and a signed-out or different owner never sees the previous account’s prompt.
+- [ ] Before X5/X9 launch verify the planner shows both remaining counts. Exhaust each separately across devices, check both reset at midnight UTC, and ensure Free, signed-out and Guardian-only accounts never start paid work.

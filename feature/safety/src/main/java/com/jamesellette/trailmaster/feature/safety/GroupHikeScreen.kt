@@ -128,7 +128,6 @@ fun GroupHikeScreen(
                     Text(stringResource(R.string.group_intro), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.group_sign_in), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     SignInPanel()
-                    if (BuildConfig.DEBUG) PretendButton(state, viewModel)
                 }
                 else -> NoGroup(state, viewModel)
             }
@@ -284,21 +283,6 @@ private fun NoGroup(state: GroupHikeUiState, viewModel: GroupHikeViewModel) {
             }
         }
     }
-    if (BuildConfig.DEBUG) PretendButton(state, viewModel)
-}
-
-@Composable
-private fun PretendButton(state: GroupHikeUiState, viewModel: GroupHikeViewModel) {
-    val chosen = state.chosen ?: return
-    OutlinedButton(onClick = viewModel::pretend, modifier = Modifier.fillMaxWidth().testTag(GROUP_PRETEND_TAG)) {
-        Text(stringResource(R.string.group_pretend, chosen.name))
-    }
-    // Signed out there's no line picker, so step through the saved lines here.
-    if (state.lines.size > 1) {
-        TextButton(onClick = { viewModel.chooseLine(state.lines[(state.lines.indexOf(chosen) + 1) % state.lines.size]) }) {
-            Text(stringResource(R.string.group_pretend_next))
-        }
-    }
 }
 
 // --- In a group ----------------------------------------------------------------------------------------
@@ -448,6 +432,5 @@ private fun shareInvite(context: Context, group: GroupHike) {
 const val GROUP_CODE_TAG = "group:code"
 const val GROUP_JOIN_TAG = "group:join"
 const val GROUP_START_TAG = "group:start"
-const val GROUP_PRETEND_TAG = "group:pretend"
 const val GROUP_REGROUP_TAG = "group:regroup"
 const val GROUP_INVITE_CODE_TAG = "group:invite-code"

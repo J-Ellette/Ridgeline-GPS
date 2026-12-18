@@ -26,6 +26,7 @@ import java.net.URLDecoder
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
@@ -110,7 +111,7 @@ class CloudSyncTest {
         server.dispatcher = account
         server.start()
         val context = ApplicationProvider.getApplicationContext<Context>()
-        context.getSharedPreferences("cloud_sync", Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences("cloud_sync", Context.MODE_PRIVATE).edit().clear().putBoolean("on", true).commit()
         File(context.noBackupFilesDir, "integrations").deleteRecursively()
         db = Room.inMemoryDatabaseBuilder(context, TrailMasterDatabase::class.java).allowMainThreadQueries().build()
         val config = LocatorConfig(url = server.url("/").toString().trimEnd('/'), key = "sb_publishable_test")
@@ -144,10 +145,14 @@ class CloudSyncTest {
         sync.syncNow()
         assertEquals(listOf("one", "two"), account.rows.values.map { it.getJSONObject("payload").getString("name") })
         assertEquals(2, sync.state.value.waiting)
+        assertEquals(2, sync.limitNotice.first())
+        sync.dismissLimitNotice()
+        assertEquals(null, sync.limitNotice.first())
         assertEquals(2, sync.state.value.sent)
         assertEquals("what would be skipped isn't sent", 2, account.sent.flatten().size)
 
         sync.syncNow()
+        assertEquals(null, sync.limitNotice.first())
         assertEquals("and nothing is sent again", 2, account.sent.flatten().size)
 
         account.pro = true

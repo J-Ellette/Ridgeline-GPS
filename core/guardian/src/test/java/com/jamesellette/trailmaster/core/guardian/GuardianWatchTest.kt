@@ -52,6 +52,7 @@ class GuardianWatchTest {
     private val server = MockWebServer()
     private val home = GeoPoint(38.58, -121.49)
     private var here = home
+    private var onLocate: () -> Unit = {}
     private var now = Instant.parse("2026-08-01T20:00:00Z")
     private val clock = object : Clock() {
         override fun getZone(): ZoneId = ZoneOffset.UTC
@@ -131,10 +132,11 @@ class GuardianWatchTest {
         watch = GuardianWatch(
             context,
             sources,
-            { TimedPosition(here, now) },
+            { onLocate(); TimedPosition(here, now) },
             { UnitSystem.IMPERIAL },
             clock,
             { notice, line -> posted += notice to line },
+            pilot = { _, _ -> }, // Never contact Firebase from a test.
         )
     }
 
@@ -280,10 +282,11 @@ class GuardianWatchTest {
 
     @Test
     fun pushRequiresLocalConfirmationAndSharesTheHourlyNotificationMemory() = runTest {
-        val data = mapOf("type" to "guardian_nws_refresh", "id" to "abc",
+        val data = mapOf("type" to "guardian_nws_refresh", "id" to "abc", "zone" to "CAZ264",
             "deadline" to now.plusSeconds(300).toEpochMilli().toString())
         assertEquals(0, watch.checkPush(data))
         watch.setOn(true)
+        watch.setPush(true)
         watch.check()
         assertEquals(0, watch.checkPush(data))
         civil = """{"geometry":null,"properties":{"status":"Actual","messageType":"Alert","event":"Evacuation Immediate","id":"abc","senderName":"County Sheriff","expires":"${now.plusSeconds(900)}","affectedZones":["CAZ264"]}}"""
@@ -298,6 +301,30 @@ class GuardianWatchTest {
         assertEquals(1, watch.check())
         assertEquals(0, watch.checkPush(data + ("id" to "def")))
         assertEquals(2, posted.size)
+    }
+
+    @Test
+    fun queuedRefreshCannotConsumeAnAlertAfterOptOutOrZoneChange() = runTest {
+        watch.setOn(true)
+        watch.setPush(true)
+        watch.check()
+        val data = mapOf("type" to "guardian_nws_refresh", "id" to "queued", "zone" to "CAZ264",
+            "deadline" to now.plusSeconds(300).toEpochMilli().toString())
+        civil = """{"geometry":null,"properties":{"status":"Actual","messageType":"Alert","event":"Evacuation Immediate","id":"queued","senderName":"County Sheriff","expires":"${now.plusSeconds(900)}","affectedZones":["CAZ264"]}}"""
+        val before = server.requestCount
+        assertEquals(0, watch.checkPush(data - "zone"))
+        assertEquals(0, watch.checkPush(data + ("zone" to "ORZ999")))
+        assertEquals(before, server.requestCount)
+        onLocate = { watch.setPush(false) }
+        assertEquals(0, watch.checkPush(data))
+        onLocate = {}
+        assertTrue(!watch.pushEnabled.value)
+        assertEquals(0, watch.checkPush(data))
+        assertTrue(posted.isEmpty())
+        // Lite polling must still find the warning exactly once.
+        assertEquals(1, watch.check())
+        assertEquals(0, watch.check())
+        assertEquals("queued", posted.single().first.report.key)
     }
 
     @Test

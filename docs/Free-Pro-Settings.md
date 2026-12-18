@@ -143,7 +143,9 @@ Free trip sharing: link with data contained after #
 Free historical collection: the original nine journeys
 AI route generation: 0 per day; Pro feature
 
-## Pro ($3.99 a month, or $29.99/year; not shown on the website until launch)
+## Pro ($5.99 a month, or $29.99/year; not shown on the website until launch)
+
+The annual Outdoors plan saves about 58% against twelve monthly payments. The planned server limits are 5 AI generations shared by Android and web and 5 separate web trail snaps per account each UTC day. Guardian Pro is a separate subscription.
 
 ### Following a 7-day free trial. All “free” features, plus
 

@@ -171,7 +171,7 @@ The rule, as for tides: **an official warning for danger where you are now is sa
 | GeoPDF map import (US Topo, FSTopo, forest and park map PDFs drawn into a map layer on the phone) | X2 | 🔶 | Free (proposal) | Imports are free (GPX, MBTiles); nothing runs on our servers |
 | Bluetooth environmental sensors (moved to later, Dec 16) | X3 | ⏸ | To decide (proposal: Free, like heart-rate straps) | The owner's call; not in v1 now |
 | Group hiking: everyone's position on the map | X4 | 🔶 | Joining free, starting a group hike Pro (owner, Dec 16) | Our server and data every minute, like the Pro live track; anyone invited can join without paying |
-| Web planner at ridgelinegps.com | X5 | ⏸ | **Manual planning, elevation and moving time Free; BRouter snapping Pro** (owner, Dec 18) | The dedicated routing server is a running cost; Android offline snapping stays Free. Website snapping requires Pro sign-in |
+| Web planner at ridgelinegps.com | X5 | ⏸ | **Manual planning, elevation and moving time Free; BRouter snapping Pro** (owner, Dec 18) | The dedicated routing server is a running cost; Android offline snapping stays Free. Website snapping requires Pro sign-in and has its own 5 snaps per UTC day, separate from AI |
 | Fire restrictions and campfire bans | X6 | ⏳ | Free (proposal) | Safety and the law |
 
 ## Account, backup and the web
@@ -223,15 +223,15 @@ There's no Pro Plus at this time (owner, Dec 12): only Outdoors exists, so only 
 - **Moving from Pro to Pro Plus:** inside the same app the store can switch plans and credit the unused time. If someone has Pro in one app and buys Pro Plus in another, the stores can't credit across apps, so the app should tell them to cancel the old Pro first (the server sees both).
 - **Web-only features** (web profile, trip report pages, photo backup) count as Pro in any app: they're shared by the account.
 
-## Prices (owner's list, Dec 12, 2026)
+## Outdoors prices (owner, Dec 18, 2026)
 
 | Plan | Price | Notes |
 | --- | --- | --- |
 | Yearly | $29.99 | The main plan, with a 7-day free trial. Below AllTrails Plus ($35.99) and Gaia GPS Premium ($59.90). |
-| Monthly | $3.99 | About $48 a year, so yearly is the better buy; suits a single thru-hiking season. |
+| Monthly | $5.99 | Twelve payments total $71.88. Annual saves $41.89, about 58%. |
 | Lifetime | Not sold | Owner, Dec 12: unlisted, a private grant for selected testers (set on the account by hand, `entitlements.pro_until = 'infinity'`). |
 
-Earlier on Dec 12 the owner set $5.99 and $39.99, and on Dec 8 the same; the owner's tier list then gave $3.99 and $29.99. The website doesn't show prices until launch (owner, Dec 12). These cover Ridgeline GPS: Outdoors. These are the Pro prices for one app. Pro Plus is priced when the second app launches (proposal to weigh then: about 1.75 times Pro, so $9.99 a month and $69.99 a year). Prices are compared against other hiking apps' late-2026 US prices; check the market again before release (Session 27).
+The website doesn't show prices until launch (owner, Dec 12). These cover Ridgeline GPS: Outdoors. These are the Pro prices for one app. Pro Plus is priced when the second app launches (proposal to weigh then: about 1.75 times Pro, so $9.99 a month and $69.99 a year). Prices are compared against other hiking apps' late-2026 US prices; check the market again before release (Session 27).
 
 ## Settled Dec 10, 2026 (owner)
 

@@ -23,6 +23,7 @@ test("planner serves extensionless with the map policy and links from the public
   assert.ok(PLANNER_CSP.includes("supabase")); assert.ok(PLANNER_CSP.includes("font-src 'self'")); assert.ok(!MAP_CSP.includes("supabase"));
   assert.deepEqual(seen, ["/plan", "/plan"]);
   const page = await readFile(asset("plan.html"), "utf8");
+  assert.match(page, /5 AI route generations and 5 separate web trail snaps per day.*00:00 UTC/);
   assert.match(page, /straight lines, not trail snapping/); assert.match(page, /Sign in to save routes to your account and sync them to your phone/);
   assert.match(page, /id="gpx-file"/);
   assert.match(page, /id="save-route"/); assert.match(page, /id="account-routes"/);

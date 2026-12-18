@@ -211,13 +211,6 @@ class GroupHikeViewModel @Inject constructor(
 
     fun dismiss() = run { groups.dismiss() }
 
-    /** Debug builds: try the screen with two made-up hikers. */
-    fun pretend() {
-        val s = state.value
-        val line = s.chosen ?: return
-        run { groups.startPretend(s.form.title.ifBlank { line.name }, line.line, s.form.name.ifBlank { "Me" }) }
-    }
-
     fun dismissProblem() = transient.update { it.copy(problem = null) }
 
     private fun run(block: suspend () -> Unit) {

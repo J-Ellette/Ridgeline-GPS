@@ -230,7 +230,8 @@ class GuardianRefreshWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         if (!watch.acceptsTopic(inputData.getString("zone"))) return Result.success()
-        watch.checkPush(mapOf("type" to "guardian_nws_refresh", "id" to inputData.getString("id").orEmpty(),
+        watch.checkPush(mapOf("zone" to inputData.getString("zone").orEmpty(),
+            "type" to "guardian_nws_refresh", "id" to inputData.getString("id").orEmpty(),
             "deadline" to inputData.getString("deadline").orEmpty()))
         return Result.success()
     }

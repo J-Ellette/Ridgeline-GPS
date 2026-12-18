@@ -34,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,7 +62,6 @@ import com.jamesellette.trailmaster.feature.map.OutdoorsPalette
 import com.jamesellette.trailmaster.feature.map.R
 
 const val TERRAIN3D_SCREEN_TAG = "screen:terrain3d"
-const val FLYOVER_SAMPLE_TAG = "flyover:sample"
 const val FLYOVER_PLAY_TAG = "flyover:play"
 const val FLYOVER_SPEED_TAG = "flyover:speed"
 fun flyoverSpeedTag(speed: Float) = "flyover:speed:${speedText(speed)}"
@@ -153,7 +151,6 @@ fun Terrain3DScreen(
             controller = controller,
             speed = speed,
             credits = (selection.layers.filter { it.id != MapLayers.GRID.id }.map { it.attribution } + MapLayers.TERRAIN_ATTRIBUTION).distinct(),
-            onSample = viewModel::loadSample,
             onOpenGpx = { openGpx.launch(GPX_TYPES) },
             onClose = viewModel::clearRoute,
             onSpeed = viewModel::setSpeed,
@@ -184,7 +181,6 @@ private fun FlyoverPanel(
     controller: Terrain3DController,
     speed: Float,
     credits: List<String>,
-    onSample: () -> Unit,
     onOpenGpx: () -> Unit,
     onClose: () -> Unit,
     onSpeed: (Float) -> Unit,
@@ -211,12 +207,7 @@ private fun FlyoverPanel(
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (route == FlyoverRoute.Unreadable) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        OutlinedButton(onClick = onSample, modifier = Modifier.testTag(FLYOVER_SAMPLE_TAG)) {
-                            Text(stringResource(R.string.flyover_sample))
-                        }
-                        TextButton(onClick = onOpenGpx) { Text(stringResource(R.string.flyover_open_gpx)) }
-                    }
+                    TextButton(onClick = onOpenGpx) { Text(stringResource(R.string.flyover_open_gpx)) }
                 }
             }
             Text(

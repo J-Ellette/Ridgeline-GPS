@@ -99,6 +99,8 @@ class GuardianWatch internal constructor(
     private val units: suspend () -> UnitSystem,
     private val clock: Clock,
     private val post: (GuardianNotice, GuardianText.Line) -> Unit,
+    private val pilot: ((Context, Set<String>) -> Unit)? =
+        if (PushTransport.available) PushTransport::reconcile else null,
 ) {
     @Inject constructor(
         @ApplicationContext context: Context,
@@ -125,7 +127,7 @@ class GuardianWatch internal constructor(
     val settings: StateFlow<GuardianSettings> = _settings.asStateFlow()
     val status: StateFlow<GuardianStatus> = _status.asStateFlow()
 
-    val pushAvailable get() = PushTransport.available
+    val pushAvailable get() = pilot != null
     val pushEnabled = MutableStateFlow(prefs.getBoolean("pilot_enabled", false) && pushAvailable)
 
     internal fun acceptsTopic(zone: String?): Boolean = pushEnabled.value &&
@@ -149,14 +151,14 @@ class GuardianWatch internal constructor(
         val codes = if (pushEnabled.value) zones.filter { it.matches(Regex("[A-Z]{2}[CZ][0-9]{3}")) }.toSet() else emptySet()
         prefs.edit().putStringSet("pilot_zones",codes)
             .putLong("pilot_until",if (codes.isEmpty()) 0L else clock.millis() + 7200000L).apply()
-        runCatching { PushTransport.reconcile(context,codes) }
+        runCatching { pilot?.invoke(context,codes) }
     }
 
     /** Restore the pilot only while its local lease remains valid. */
     fun start() {
         if (pushAvailable) runCatching {
             val retained = prefs.getStringSet("pilot_zones",emptySet()).orEmpty().filter(::acceptsTopic).toSet()
-            PushTransport.reconcile(context,retained)
+            pilot?.invoke(context,retained)
         }
         if (_settings.value.on && GuardianApp.installed(context)) setOn(false)
         GuardianWorker.schedule(context, _settings.value.on)
@@ -195,14 +197,15 @@ class GuardianWatch internal constructor(
     /** Checks the area now; the number of notifications sent. Nothing when Guardian is off. */
     suspend fun check(): Int = check(null)
 
-    private data class Refresh(val id: String, val deadline: Long)
+    private data class Refresh(val id: String, val deadline: Long, val zone: String)
 
     /** A transport hint carries no display text. Always verify against the local NWS result. */
     suspend fun checkPush(data: Map<String, String>): Int {
         if (data["type"] != "guardian_nws_refresh") return 0
         val id = data["id"]?.takeIf { it.isNotBlank() && it.length <= 512 } ?: return 0
         val deadline = data["deadline"]?.toLongOrNull() ?: return 0
-        return check(Refresh(id, deadline))
+        val zone = data["zone"] ?: return 0
+        return check(Refresh(id, deadline, zone))
     }
 
     private suspend fun check(refresh: Refresh?): Int = lock.withLock {
@@ -210,7 +213,7 @@ class GuardianWatch internal constructor(
         if (!settings.on) return@withLock 0
         val now = clock.instant()
         if (refresh != null) {
-            if (GuardianKind.WARNINGS !in settings.kinds ||
+            if (!acceptsTopic(refresh.zone) || GuardianKind.WARNINGS !in settings.kinds ||
                 refresh.deadline <= now.toEpochMilli() || refresh.deadline > now.plusSeconds(900).toEpochMilli()
             ) return@withLock 0
             val known = _status.value
@@ -310,7 +313,8 @@ class GuardianWatch internal constructor(
         if (!_settings.value.on) return@withLock 0
         if (refresh != null) {
             val finished = clock.instant()
-            if (settings != _settings.value || finished.toEpochMilli() >= refresh.deadline ||
+            // A queued hint can outlive opt-in or its zone while the feeds are loading.
+            if (!acceptsTopic(refresh.zone) || settings != _settings.value || finished.toEpochMilli() >= refresh.deadline ||
                 target?.expires?.isAfter(finished) != true || target.ends?.isAfter(finished) == false
             ) return@withLock 0
         }

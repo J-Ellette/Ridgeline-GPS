@@ -534,6 +534,7 @@ sealed interface ImportState {
 
 @HiltViewModel
 class ImportViewModel @Inject constructor(
+    private val cloudSync: com.jamesellette.trailmaster.core.integration.sync.CloudSync,
     savedState: SavedStateHandle,
     private val library: LibraryRepository,
     @param:ApplicationContext private val context: Context,
@@ -697,6 +698,7 @@ class ImportViewModel @Inject constructor(
         viewModelScope.launch {
             val name = displayName.substringBeforeLast('.').ifBlank { "Imported" }
             _state.value = ImportState.Saved(library.import(ready.file, tracksAs.value, name))
+            cloudSync.soon()
         }
     }
 

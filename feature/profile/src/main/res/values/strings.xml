@@ -282,8 +282,8 @@
     <string name="sync_last">Last synced %1$s: %2$d in, %3$d out</string>
     <string name="sync_now">Sync now</string>
     <plurals name="sync_waiting">
-        <item quantity="one">%1$d hike or route isn\'t synced: Free keeps the first %2$d of each in sync. It\'s safe on this phone, and Pro syncs everything.</item>
-        <item quantity="other">%1$d hikes and routes aren\'t synced: Free keeps the first %2$d of each in sync. They\'re safe on this phone, and Pro syncs everything.</item>
+        <item quantity="one">%1$d hike or route isn\'t synced: Free keeps the first %2$d of each in sync. It\'s safe on this phone, and Outdoors Pro adds unlimited sync and 10 GB of photo backup. View synced items at ridgelinegps.com/account.</item>
+        <item quantity="other">%1$d hikes and routes aren\'t synced: Free keeps the first %2$d of each in sync. They\'re safe on this phone, and Outdoors Pro adds unlimited sync and 10 GB of photo backup. View synced items at ridgelinegps.com/account.</item>
     </plurals>
     <string name="sync_delete">Delete my synced things from my account</string>
     <string name="sync_delete_title">Delete your synced things?</string>

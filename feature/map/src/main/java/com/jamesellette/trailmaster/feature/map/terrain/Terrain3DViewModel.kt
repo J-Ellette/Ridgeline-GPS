@@ -79,6 +79,7 @@ class Terrain3DViewModel @Inject constructor(
     private var trailId: String? = savedState.get<String>(TRAIL_ID_KEY)
 
     init {
+        if (loadSampleForTest.getAndSet(false)) load { context.assets.open(SAMPLE_ROUTE_ASSET) }
         // Opened from a long-distance route's stage: fly that stretch of the route, the way it's walked.
         savedState.get<String>(ROUTE_ID_KEY)?.let { routeId ->
             val from = savedState.get<Double>(FROM_KEY) ?: 0.0
@@ -111,8 +112,6 @@ class Terrain3DViewModel @Inject constructor(
     fun toggleOverlay(id: String) {
         viewModelScope.launch { preferences.updateMapLayers { it.toggle(id) } }
     }
-
-    fun loadSample() = load { context.assets.open(SAMPLE_ROUTE_ASSET) }
 
     fun loadGpx(uri: Uri) = load { context.contentResolver.openInputStream(uri) ?: throw IOException("Can't open $uri") }
 
@@ -152,6 +151,9 @@ class Terrain3DViewModel @Inject constructor(
     }
 
     companion object {
+        /** One-shot fixture for instrumentation. No sample picker in the app. */
+        @androidx.annotation.VisibleForTesting
+        val loadSampleForTest = java.util.concurrent.atomic.AtomicBoolean()
         const val SAMPLE_ROUTE_ASSET = "routes/mount-sanitas.gpx"
 
         /** The navigation argument naming the trail to fly (the 3D route's `trailId`). */

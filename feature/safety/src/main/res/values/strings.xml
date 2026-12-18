@@ -95,8 +95,6 @@
         <item quantity="other">%d hours</item>
     </plurals>
     <string name="group_start">Start the group hike</string>
-    <string name="group_pretend">Try a pretend group on %1$s (debug)</string>
-    <string name="group_pretend_next">Use another saved line (debug)</string>
     <string name="group_pretend_note">A pretend group with two made-up hikers, only on this phone (debug builds).</string>
     <string name="group_share_title">Share your position with this group?</string>
     <string name="group_share_text">Your name and your newest position go to everyone in this group (up to %1$d people) about once a minute while you record a hike, until the hike ends or you leave. Only the newest position is kept, and it\'s deleted when the hike ends.</string>

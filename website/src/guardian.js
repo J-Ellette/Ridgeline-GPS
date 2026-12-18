@@ -14,9 +14,15 @@ export async function poll(db, now = Date.now(), get = fetch) {
     status: "actual", limit: "500" });
   let scanned = 0, added = 0, rejected = 0, problem = null;
   try {
+    const visited = new Set();
     for (let page = 0; url; page++) {
-      if (page >= 12 || url.origin !== "https://api.weather.gov" || url.pathname !== "/alerts")
-        throw Error("Incomplete pagination");
+      // Distinguish a loop from a large backlog without logging upstream cursors.
+      if (url.origin !== "https://api.weather.gov" || url.pathname !== "/alerts" || url.username || url.password)
+        throw Error("Incomplete pagination: unexpected endpoint");
+      url.hash = "";
+      if (visited.has(url.href)) throw Error("Incomplete pagination: repeated page");
+      if (page >= 12) throw Error("Incomplete pagination: 12-page limit");
+      visited.add(url.href);
       const r = await get(url, { headers: { "User-Agent": "RidgelineGuardian (https://ridgelinegps.com)",
         Accept: "application/geo+json" }, redirect: "manual", signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw Error("NWS HTTP " + r.status);
@@ -54,7 +60,10 @@ export async function poll(db, now = Date.now(), get = fetch) {
         if (statements.length >= 40) await flush();
       }
       await flush();
-      url = body.pagination?.next ? new URL(body.pagination.next) : null;
+      const next = body.pagination?.next;
+      if (next && (typeof next !== "string" || !URL.canParse(next, url)))
+        throw Error("Incomplete pagination: invalid link");
+      url = next ? new URL(next, url) : null;
     }
   } catch (e) {
     problem = String(e.message).slice(0, 160);

@@ -238,3 +238,24 @@ test("an overlapping poll preserves notes and original source text",async()=>{
   assert.equal(record.duplicate.last_seen,now+1);
   assert.equal(record.lastGoodAt,now+1);
 });
+
+test("a stuck NWS cursor stops early and the next scheduled window repairs a partial archive", async () => {
+  const db = database();
+  const tick = 300000;
+  await poll(db, now, feed());
+  let calls = 0;
+  await assert.rejects(poll(db, now + tick, async url => {
+    calls++;
+    assert.equal(url.origin, "https://api.weather.gov");
+    return Response.json({features:[feature("first","Alert")],pagination:{next:"?cursor=stuck"}});
+  }), /repeated page/);
+  assert.equal(calls, 2);
+  assert.equal(db.prepare("SELECT success FROM polls ORDER BY at DESC LIMIT 1").first().success, 0);
+  await poll(db, now + 2*tick, async url => {
+    assert.equal(Date.parse(url.searchParams.get("start")), now - 2*tick);
+    return Response.json({features:[feature("first","Alert"),feature("end","Cancel","first")]});
+  });
+  assert.equal(db.prepare("SELECT count(*) n FROM reports").first().n, 2);
+  assert.equal(db.prepare("SELECT successor FROM supersedes WHERE previous='first'").first().successor, "end");
+  assert.equal(db.prepare("SELECT added FROM polls ORDER BY at DESC LIMIT 1").first().added, 1);
+});

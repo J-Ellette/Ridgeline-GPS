@@ -23,4 +23,8 @@
     <string name="health_rationale_where_body">It stays on your phone. We never sell it, use it for advertising, or send it to anyone, and it is never included in crash reports. Ridgeline GPS is not a medical device: its figures are estimates for your own interest.</string>
     <string name="health_rationale_manage">You can change these permissions, or see and delete what\'s stored, in Health Connect at any time. Switching Health Connect off in Ridgeline GPS (Profile → Connected apps) hands back every permission.</string>
     <string name="health_rationale_close">Close</string>
+    <string name="sync_limit_title">Free sync limit reached</string>
+    <string name="sync_limit_detail">Your files are safe on this phone. Free syncs your first %1$d hikes and %1$d routes. View synced items in your web account. Outdoors Pro syncs the rest and includes 10 GB of photo backup.</string>
+    <string name="sync_limit_account">Open web account</string>
+    <string name="sync_limit_later">Keep on phone</string>
 </resources>

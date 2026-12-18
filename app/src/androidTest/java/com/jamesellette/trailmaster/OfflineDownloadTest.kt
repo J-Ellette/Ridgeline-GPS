@@ -24,7 +24,7 @@ import com.jamesellette.trailmaster.core.model.OfflinePlanner
 import com.jamesellette.trailmaster.feature.map.OPEN_3D_BUTTON_TAG
 import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_DOWNLOAD_TAG
 import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_PLAY_TAG
-import com.jamesellette.trailmaster.feature.map.terrain.FLYOVER_SAMPLE_TAG
+import com.jamesellette.trailmaster.feature.map.terrain.Terrain3DViewModel
 import com.jamesellette.trailmaster.feature.offline.NEW_DOWNLOAD_SCREEN_TAG
 import com.jamesellette.trailmaster.feature.offline.NEW_DOWNLOAD_START_TAG
 import com.jamesellette.trailmaster.feature.offline.OFFLINE_SCREEN_TAG
@@ -74,8 +74,8 @@ class OfflineDownloadTest {
     @Test
     fun downloadedCorridorIsServedInFlightMode() {
         // Pick the route: the 3D view's sample, then "Download for offline".
+        Terrain3DViewModel.loadSampleForTest.set(true)
         compose.onNodeWithTag(OPEN_3D_BUTTON_TAG).performClick()
-        compose.onNodeWithTag(FLYOVER_SAMPLE_TAG).performClick()
         compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag(FLYOVER_PLAY_TAG) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag(FLYOVER_DOWNLOAD_TAG).performClick()
 

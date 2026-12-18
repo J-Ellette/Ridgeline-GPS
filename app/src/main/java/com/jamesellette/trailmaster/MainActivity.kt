@@ -43,6 +43,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
+    val cloudSync: com.jamesellette.trailmaster.core.integration.sync.CloudSync,
     private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
     private val repository get() = preferencesRepository
@@ -107,6 +108,9 @@ class MainActivity : ComponentActivity() {
             val openGuardian by viewModel.openGuardian.collectAsStateWithLifecycle()
             val openGroup by viewModel.openGroup.collectAsStateWithLifecycle()
             TrailMasterTheme(prefs) {
+                val notice = androidx.compose.runtime.remember(viewModel) { viewModel.cloudSync.limitNotice }
+                val limit by notice.collectAsStateWithLifecycle(initialValue = null)
+                if (prefs.onboardingDone) limit?.let { SyncLimitDialog(it, viewModel.cloudSync::dismissLimitNotice) }
                 if (!prefs.onboardingDone) {
                     // First run (Session 18A): a welcome before anything else; permissions are asked later, where they're needed.
                     // Then (Session 22B) sign-in is offered, with "Continue without an account".
@@ -176,4 +180,25 @@ class MainActivity : ComponentActivity() {
         val LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
         val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
     }
+}
+
+@androidx.compose.runtime.Composable
+private fun SyncLimitDialog(limit: Int, dismiss: () -> Unit) {
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = dismiss,
+        title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.sync_limit_title)) },
+        text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.sync_limit_detail, limit)) },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                dismiss()
+                uri.openUri("https://ridgelinegps.com/account")
+            }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.sync_limit_account)) }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = dismiss) {
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.sync_limit_later))
+            }
+        },
+    )
 }
