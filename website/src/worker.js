@@ -8,6 +8,7 @@ import { guardianApi, poll } from "./guardian.js";
 import { trailsApi } from "./trails.js";
 import { trailPage, trailRoute } from "./trail-page.js";
 import { terrainTile } from "./terrain.js";
+import { guideApi, guidePage, guideSitemap } from "./guides.js";
 
 const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/(board\/)?photos\/[0-9a-f-]{36}|api\/members\/[0-9a-f]{12}\/picture)$/;
 const BOARD = /^\/(community(\/(\d{1,15}|new|reports|stop))?|messages(\/(new|[0-9a-f-]{36}))?|u\/[0-9a-f]{12})\/?$/;
@@ -35,7 +36,16 @@ export default {
       return env.SHARE.fetch(request);
     }
     if (url.pathname === "/api/guardian") return guardianApi(request, env);
+    if (url.pathname === "/sitemap.xml") return guideSitemap(env);
+    if (url.pathname.startsWith("/api/guides/")) return guideApi(request, env);
     if (/^\/api\/trails(?:\/|$)/.test(url.pathname)) return trailsApi(request, env);
+    if (/^\/(?:guide(?:\.html)?|guides\.html)\/?$/.test(url.pathname)) return new Response("Not found", { status: 404 });
+    if (/^\/(?:guides(?:\/long-trails(?:\/[a-z0-9-]+)?)?|historical(?:\/[a-z0-9-]+)?)\/?$/.test(url.pathname)) {
+      const page = await guidePage(request, env);
+      const headers = new Headers(page.headers);
+      headers.set("Content-Security-Policy", PLANNER_CSP);
+      return new Response(page.body, { status: page.status, headers });
+    }
     if (url.pathname.startsWith("/api/terrain/")) {
       try { return await terrainTile(request); }
       catch (error) { console.error("Terrain tile failed", error); return new Response("Terrain tiles are unavailable", { status: 502, headers: { "Cache-Control": "no-store" } }); }

@@ -1,0 +1,35 @@
+.guide-page { background: var(--forest); }
+.guide-page .top { background: var(--forest); }
+.guide-directory, .guide-detail { padding: 35px 0 65px; }
+.guide-directory .trail-heading, .guide-detail .trail-heading { margin-bottom: 25px; }
+.guide-search { display: block; max-width: 520px; color: #d9e3dc; font-size: 14px; }
+.guide-search input { display: block; width: 100%; margin-top: 6px; padding: 11px; color: var(--snow); background: #10211c; border: 1px solid #537264; border-radius: 8px; font: inherit; }
+.guide-section { margin-top: 32px; }
+.guide-section h2 { font-size: 25px; margin: 0 0 4px; }
+.guide-section > p { margin: 0 0 15px; color: #c5d0ca; }
+.guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.guide-card { display: block; padding: 18px; border: 1px solid #3d5549; border-radius: 13px; background: #19352b; color: var(--snow); text-decoration: none; min-width: 0; }
+.guide-card:hover { border-color: var(--expedition); color: var(--snow); }
+.guide-card > span { color: #f3ad68; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.guide-card h3 { margin: 7px 0; font-size: 19px; overflow-wrap: anywhere; }
+.guide-card p { margin: 0 0 10px; color: #d9e3dc; font-size: 13px; }
+.guide-card b { color: #f3ad68; font-size: 13px; }
+.guide-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+.guide-box { background: #19352b; border: 1px solid #3d5549; border-radius: 13px; padding: 18px; margin-bottom: 20px; min-width: 0; }
+.guide-box h2 { font-size: 22px; margin: 0 0 12px; }
+.guide-box p { color: #e9e3d5; margin: 8px 0; }
+#guide-body .guide-box { margin-top: 20px; }
+#guide-map { height: 440px; border-radius: 8px; overflow: hidden; position: relative; background: #f2efe7; color: #253d31; }
+#guide-map-status { position: absolute; z-index: 2; top: 8px; left: 8px; max-width: calc(100% - 16px); background: #f8f9f6e8; padding: 7px 10px; border-radius: 6px; margin: 0; font-size: 13px; }
+.guide-facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.guide-facts dt { color: #b4c3b9; font-size: 13px; }
+.guide-facts dd { color: var(--snow); margin: 3px 0 0; font-size: 15px; }
+.guide-sections, .guide-towns, .guide-stops { margin: 0; padding-left: 23px; }
+.guide-sections li, .guide-towns li, .guide-stops li { padding: 6px 0; color: #f3ad68; }
+.guide-sections button { background: #274238; color: var(--snow); border: 1px solid #537264; border-radius: 6px; padding: 7px 9px; text-align: left; font: inherit; font-size: 13px; cursor: pointer; width: 100%; }
+.guide-sections button:hover { border-color: var(--expedition); }
+.guide-sections small, .guide-towns small, .guide-stops small { display: block; color: #c5d0ca; font-size: 12px; }
+.guide-stops p { margin: 5px 0 0; }
+.guide-page #guide-status { margin: 0 0 12px; }
+@media (max-width: 860px) { .guide-grid { grid-template-columns: 1fr 1fr; } .guide-layout { grid-template-columns: 1fr; } .guide-page nav { display: flex; } }
+@media (max-width: 520px) { .guide-grid { grid-template-columns: 1fr; } #guide-map { height: 330px; } .guide-facts { grid-template-columns: 1fr 1fr; } }

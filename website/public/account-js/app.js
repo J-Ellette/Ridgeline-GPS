@@ -507,4 +507,4 @@ if (query.has("code") || query.has("error")) {
 }
 window.addEventListener("hashchange", open);
 if (session.signedIn) enter();
-else signedOut(message || (session.next === "/admin/guardian" ? "Sign in to review Guardian alerts." : session.next?.startsWith("/plan") ? "Sign in to save routes to your account and sync them to your phone." : session.next ? "Sign in to post, vote or reply." : ""));
+else signedOut(message || (session.next === "/admin/guardian" ? "Sign in to review Guardian alerts." : session.next?.startsWith("/plan") ? "Sign in to save routes to your account and sync them to your phone." : session.next?.startsWith("/historical/") ? "Sign in to read this historical journey with your Pro account." : session.next ? "Sign in to post, vote or reply." : ""));

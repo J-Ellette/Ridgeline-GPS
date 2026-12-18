@@ -1,6 +1,6 @@
 # Ridgeline GPS: Outdoors — retest checklist
 
-Every check made on each session's APK, from Session 1 to now, as a list to work through on a phone. It comes from the build sheet's "Done when", "Checked on the emulator" and "Checked on the owner's phone" notes. Each session adds its checks here when it's built.
+Every check made on each session's APK, from Session 1 to now, as a list to work through on a phone. It comes from the build sheet's "Done when", "Checked on the emulator" and "Checked on the owner's phone" notes. Each session adds its checks here when it's built; future/gated checks are listed separately.
 
 ## How to use it
 
@@ -8,6 +8,9 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - **✈** means do it in flight mode (Wi-Fi and mobile data off). **⌚** needs the Galaxy Watch9. **👥** needs a second phone or a second account. **⭐** needs a Pro account (the owner's account has Pro). **🌐** is on the website.
 - Most checks name the place they were first tested (Boulder, CO). They work anywhere: download Colorado in the Offline tab first, or use an equivalent trail near you.
 - Before starting: sign in, and in the Offline tab download Colorado's trails and a map area around Boulder (Topo, Outdoors, Historic and Elevation, zoom 10–16).
+- **Owner / rollout** means a publication, account, device or store check still needs you; an emulator check does not replace it. **Future / gated** means don't run it until its feature or prerequisite is available. Existing `[x]` entries are retained; don't mistake them for a real-device pass when the build sheet says emulator-only.
+- This list covers the build sheet's owner checks and the website's current planner, not just Android unit tests. The [build sheet](../Ridgeline%20GPS%20%E2%80%94%20Android%20Build%20Sheet.md) remains the source for implementation status and deferred work.
+- Quick links: [website planner](#website-planner-checks) · [historical journeys](#historical-journey-checks) · [release checks](#release-checks) · [Guardian device checks](#guardian-device-checks) · [future/gated checks](#future-checks).
 
 ---
 
@@ -136,6 +139,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Importing the same file again warns that it's already there.
 - [ ] Export a route as GPX, KML/KMZ and GeoJSON; sharing the GPX back into the app gives the same name and length, flagged as a duplicate.
 - [ ] "Open with" Ridgeline GPS from a file manager imports the file.
+- [ ] Cold-start "Open with" from a file manager while the app is not running: it opens the import screen, not Explore. Repeat after force-stopping the app.
 - [ ] Settings → Help → "Switching from another app" guide opens.
 - [ ] ✈ Searching "bluebell shelter" finds the POI and opens its sheet.
 
@@ -156,6 +160,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Saving opens the route's page; Edit reopens it as drawn.
 - [ ] Where routing data is missing, the app says so plainly (and, with signal, downloads it: "Downloading routing data for this area…").
 - [ ] Browsing to a new state fetches its trails ("Getting Kansas trails…"), and it then appears in the Offline tab.
+- [ ] Repeat fast drags and scrolling; if the whole app goes blank with idle threads and no crash, record the device, build and steps for Session 25.
 
 ### Session 15B: Draw a route with a finger
 
@@ -197,7 +202,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 - [ ] The PCT's page lists its resupply towns with services (e.g. Cascade Locks: lodging, post office, grocery, bus stop with distances).
 - [ ] The CDT's page lists its 11 alternates; picking one zooms the map to it.
-- [ ] Trail miles stay hidden (see `docs/permissions.md`).
+- [ ] After publishing the calibrated routes file, spot-check the PCT, AT, CDT and JMT against their landmarks and confirm their credits. The Long Trail and the new L1 routes still keep approximate miles hidden; don't expect those to show.
 
 ### Session 17D: Everyday places
 
@@ -217,6 +222,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Force-stop the app mid-recording, then open it: it offers to resume; resuming carries on with a break in the track. Same after restarting the phone.
 - [ ] Poor GPS shows on the map and the dashboard.
 - [ ] **On a real hike:** 3 hours with the screen off records a clean track and uses under about 15% battery.
+- [ ] Repeat the background recording and force-stop tests on Samsung; also on Xiaomi and OnePlus if available, since they can kill services. Keep a separate note for battery and for any lost track.
 
 ### Session 18B: Field tools
 
@@ -238,6 +244,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Pair a Bluetooth chest strap from Connected apps; live heart rate and zones while recording; average and max on the hike's page.
 - [ ] The Physical panel: heart rate, zones, calories, steps and cadence, moving vs resting time.
 - [ ] Strava: connect (Strava's own login page), a finished hike uploads once and shows "View on Strava"; Sync now adds nothing; disconnecting works; "Send to Strava" again doesn't make a second copy.
+- [ ] **Owner:** before a real Strava test, confirm the API app and deployed sign-in Worker; see the build sheet's Session 19B setup. Test with a real account and a real strap, not just the debug provider.
 
 ### Session 20A: Follow a route and off-route alerts
 
@@ -258,6 +265,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Difficult sections ahead are announced before you reach them.
 - [ ] The screen turns off on straight stretches and wakes before a cue (when switched on).
 - [ ] UTM/MGRS grid lines on the map; typing "13TDE7691529457" in search goes to Boulder.
+- [ ] On a real phone with a lock screen, check that the screen wakes before a cue, the spoken cue is audible in a pocket and the double buzz is felt.
 
 ### Session 21A: Weather, alerts and freshness
 
@@ -296,11 +304,14 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 - [ ] A new install offers sign-in (Google or an email code) after the welcome screen, with "Continue without an account".
 - [ ] Set a name and profile picture; 👥 sign in on another phone and they're there.
+- [ ] Check that skipping sign-in works in flight mode; save name, bio and picture, then sign out and back in. Verify Pro/Lifetime and body-stat sync to a second install; deleting the account removes the picture.
+- [ ] On an unlisted path, "Plan a hike from here" follows the tapped path rather than going out to a road; confirm trail files update overnight on Wi-Fi.
 
 ### Session 22C: Trail name suggestions
 
 - [ ] "Name this trail" on an unnamed trail, and "Suggest a name change" on a named one, send a suggestion.
 - [ ] (Owner) the suggestion shows up in the review sheet.
+- [ ] Signed out: either button asks for sign-in. Send a suggestion with a photo and check "waiting for review"; the 21st suggestion that day is refused. In the owner review tool, pull, accept or decline and apply it; after publication check the trail page and resulting name.
 
 ### Session 23: Hazard reports
 
@@ -365,6 +376,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Automatic backups run on their schedule.
 - [ ] 👥 With "Keep my things on my account" on, a route saved on one phone appears on the other.
 - [ ] Deleting the account from the app, and from the web deletion page, removes the data.
+- [ ] On Free, check the 100-hike and 100-route caps and the waiting count; ⭐ Pro has no cap. A local edit and a cloud edit are not silently lost; a deletion reaches the other phone. A lapsed Pro stops syncing excess items without deleting them from the phone.
 
 ### Session 23F: Water reports, permits, links and park alerts
 
@@ -428,6 +440,33 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] ✈ Somewhere with no elevation on the phone: a note says nothing could be checked, and at most six names show, marked "?".
 - [ ] With no trails downloaded for the state, it says to download them.
 
+### Session 24F: The Outdoors map on the watch ⌚
+
+- [ ] On the Galaxy Watch9, follow a route in a downloaded Outdoors area with the phone in airplane mode (Bluetooth on). The map shows contours, hillshade, trails, roads, water and names under the route, and moves as you walk.
+- [ ] Check zoom in/out, turning the map and route/track/position alignment; the route has a dark outline and “© OpenStreetMap” appears.
+- [ ] Outside a downloaded area, in flight mode, the watch says to download it on the phone. Turn “Map on your watch” off: the watch stops requesting pictures and the phone stops drawing them.
+- [ ] Check that the picture is requested only while the watch map is visible and that battery use is acceptable during a real hike; the emulator couldn't check this.
+
+### Sessions M1–M3: Ridgeline's own map data
+
+#### Session M1: Snow today
+
+- [ ] **Owner:** run the snow workflow once if not published. On a Colorado trail in spring, compare snow-covered miles and deepest depth with SNOTEL and SNODAS at three points; Good Today says “Snow on 3.2 mi” or the measured equivalent. Repeat in flight mode after a refresh.
+
+#### Session M2: Fire history
+
+- [ ] **Owner:** publish the burns overlay if not published (`gh workflow run burns-monthly.yml`). On a phone, Cameron Peak, East Troublesome and Hayman show the right years; a trail through Cameron Peak gives its crossed miles. Check tap details and an area download offline.
+
+#### Session M3: Night sky
+
+- [ ] The Colorado overlay shows Great Sand Dunes and the West Elks as darkest and the Front Range cities as brightest; a campsite shows its band and tonight's moon phase/rise/set. Repeat after a restart in flight mode; the data is an estimate, not a sky measurement.
+
+### Session L1: More US long-distance routes
+
+- [ ] **Owner:** publish the routes file by the next monthly rebuild if not published; on a phone, measure installation of the 3.8 MB file (54 routes) in Offline.
+- [ ] Search Colorado Trail and North Country Trail: each opens with sections, a profile and towns. The Boundary Trail runs from the Hummocks to Council Bluff.
+- [ ] Check the Western Rim Trail and a group-B route with known gaps (for example Sky Islands Traverse); gaps are shown, not joined into a false route. New routes keep approximate miles hidden.
+
 ## Website and server (W1–W6) 🌐
 
 ### W1: Product site and the rename
@@ -443,27 +482,112 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 ### W3: Photo backup ⭐
 
 - [ ] Settings → Backup and sync → Photo backup: photos back up on Wi-Fi; "N of M backed up" and space used; delete backed-up photos.
+- [ ] With Pro, reinstall or use a second phone: photos return for synced hikes. Check mobile-data opt-in, the 10 GB cap and that a deletion reaches the other phone; Free sees what Pro adds, not an upload.
 
 ### W4: Your account on the web
 
 - [ ] Sign in at ridgelinegps.com/account (email code or Google): Free shows name, picture, totals and the Done list; ⭐ Pro shows hikes with maps, timelines and photos, routes, lists and Your map.
+- [ ] Keep the session for this tab or for the computer; signing out here does not sign out a phone. A signed-out visitor cannot read member data. Check a synced hike's map gaps, timeline and photos, plus miles/kilometres.
 
 ### W5A: Public profiles and the board
 
 - [ ] /community: post with photos, vote, reply; the owner's tools under Manage.
 - [ ] Turn on a public profile with chosen totals; it shows at /u/….
 - [ ] The app's Settings → Help → Send feedback opens the board with the app version.
+- [ ] Verify public-profile totals are opt-in, blocked members and moderation work, and a report hides a post after three reports. Staff controls can hide, lock, merge or ban; ordinary members cannot.
 
 ### W5B: Messages between members 👥
 
 - [ ] Turn messages on (18+); a first message arrives as a request to accept, ignore or block.
 - [ ] Conversations update; delete a message and a conversation; report and block.
+- [ ] Check a first-message request, acceptance/ignore/block, reply-email opt-in and that messages stay private to participants.
 
 ### W6: Historical journeys on R2
 
 - [ ] Historical Hikes and Treks shows the journeys at once, offline too; a newer published file arrives without an app update.
 
+<a id="website-planner-checks"></a>
+### Website redesign and Session X5: public map and browser planner 🌐
+
+- [ ] On desktop and phone widths: the homepage shows the live Outdoors preview; open the map and confirm Trails is enabled, the map loads, and navigation/links fit without a horizontal scroll.
+- [ ] Search a named trail by state, try nearby search and each trail filter (difficulty, type, distance and gain). Open a profile, check its facts, trail geometry and source, and use a share link; invalid searches stay explicit.
+- [ ] On `/map`, toggle hillshade and hiker-place categories, inspect a place and retry a failed terrain request. The map remains usable without hillshade; layer settings and coordinates survive a shared URL.
+- [ ] On `/plan`, add, drag and remove waypoints; undo/redo and clear; import/export GPX; confirm a route draft survives reload. Check that the waypoint label and remove button remain distinct on phone width.
+- [ ] Verify elevation gain/loss, chart keyboard/pointer inspection and moving time at Relaxed, Average and Brisk; if terrain is unavailable, the flat-ground estimate is labelled and planning still works.
+- [ ] 👥 ⭐ Save a manual route, reopen it from My synced routes, edit it and sync it to a second phone with sync on. Check that distance and climb agree and the route opens in flight mode after downloading it. A routed or staged phone route opens as a manual copy, leaving the original unchanged.
+- [ ] Free/signed-out users can still use the manual planner and GPX; website BRouter snapping is a separate Pro-only, future-gated check below.
+- [ ] 🌐 Open `/guides`: search for Appalachian, PCT and John Muir; open a long-trail guide and check its sections, map, gaps, towns and GPX download. The sitemap should list guide URLs.
+- [ ] 🌐 Open `/historical`: search for Muir, open a Free journey and check its source, map, stops and walk-today notes. A Pro journey shows a preview only; ⭐ sign in with Pro to see its full map and stops, then download walk-today waypoints (not a routed track).
+
+<a id="historical-journey-checks"></a>
+## Version 2: Historical Hikes (H01–H15) ⭐
+
+The build sheet calls for owner review on a Pro account, then build/publish. On each entry below, open it in the app, inspect placed/unplaced stops and confidence tiers, read the source/notes and try “Walk it today” where access is allowed. Check that Free sees the Pro label and summary but not the full map/stops/route; the original nine v1 journeys stay Free. These checks do not mean every deferred work is scheduled.
+
+#### Session H01: John Muir
+- [ ] Review 11 Pro journeys, including Mount Ritter, Tenaya Canyon/Clouds Rest and the Shasta ascents. A restricted Tenaya Canyon route must not be offered as a walk today.
+
+#### Session H02: Appalachians and East
+- [ ] Review 10 Pro journeys, including Chesuncook, Allegash, Cape Cod, Crawford Path and Slide Mountain; a section without placed end stops must not draw a false line.
+
+#### Session H03: Rockies / Divide
+- [ ] Review five Pro journeys, including Bird's Colorado ride, Mills's snowshoe crossing, the Astorians, Russell's Yellowstone hunt and Roosevelt's Yellowstone camp.
+
+#### Session H04: California / Sierra
+- [ ] Review four Pro journeys, including King's two Whitney attempts, the 1869 Mariposa Trail and Stevenson's Mount St. Helena.
+
+#### Session H05: Pacific Northwest
+- [ ] Review two Pro journeys: Winthrop across Naches Pass and the 1870 Rainier ascent.
+
+#### Session H06: Southwest / Grand Canyon
+- [ ] Review three Pro journeys: Powell's river voyage, the old Hance Trail and Lummis's tramp; check approximate river lines and section dates.
+
+#### Session H07: Alaska
+- [ ] Review three Pro journeys and the blue 1879/1794/1890 Glacier Bay ice fronts against today's map; unplaced camps stay unplaced.
+
+#### Session H08: Overland / pioneers
+- [ ] Review five Pro journeys, including both Meeker trips, Gregg and Nuttall; each Meeker page links to the other.
+
+#### Session H09: Exploration
+- [ ] Review nine Pro journeys, including Lewis and Clark's 506 camps and Long's 1820 Pikes Peak ascent; check merged camps, unplaced stops and approximate lines. The Bergantino campsite layer's licence remains an unresolved permissions check.
+
+#### Session H10: Great Plains / Midwest / Great Lakes
+- [ ] Review Twain's 1882 river trip and Muir's Wisconsin boyhood, including approximate/unplaced details.
+
+#### Session H11: South / Florida
+- [ ] Review four Pro journeys, including Bartram and Olmsted; check the slavery context and that no cruel scenes are quoted.
+
+#### Session H12: Hawaii
+- [ ] Review five Pro journeys, Hawaiian diacritics, and the Waipiʻo and Mauna Loa access notes. The closed valley road and sacred/restricted places must not become walk-today routes.
+
+#### Session H13: Camping / tramping
+- [ ] Review White's Sierra pack trip and Nessmuk's canoe cruise; check the history-not-advice “How they did it” card, including Bird's free Longs Peak page.
+
+#### Session H14: Historic routes
+- [ ] Review the Pony Express and six part-two Pro journeys; 26 of 58 routes are mapped. Trail of Tears and Nez Perce memorials remain on hold; don't expect them to be published.
+
+#### Session H15: Periodicals / government reports
+- [ ] Review the three Pro journeys (Sierra Club Bulletin, Mazama and Appalachia), their source notes and walk-today routes.
+
+- [ ] **Owner:** publish the reviewed journey sets and verify an older app still receives only Free journeys, while a Pro account receives the full file without an app update.
+
 ## Version 2: new data and Guardian (D01–D07A)
+
+### Session D01: Tides for coastal hikes ✈
+
+- [ ] **Owner:** publish the tide file if needed. On Lost Coast and Olympic coast trails, compare the selected day's windows with NOAA and the land-manager guidance; a window shorter than the walk is not offered.
+- [ ] In flight mode, check the tide card, its station/time zone, split-route days, Good Today and difficult-section warnings. A tsunami warning should appear above tide times; failed checks must leave offline predictions available.
+
+### Session D02: GNIS place names ✈
+
+- [ ] In Colorado, download the rebuilt catalog and find Curie Spring and Woodland Mountain; “Browns Hills” finds Basaltic Hills. Check “Source: USGS GNIS” and that springs retain water reports.
+- [ ] Confirm GNIS-only summits reach Horizons, alternate names are searchable, and a pre-D02 app is not offered the incompatible file without an app update. The owner publishes the monthly rebuild if not already published.
+
+### Session D03: Guardian Lite — local warnings
+
+- [ ] With Guardian enabled, use a synthetic NWS warning and fire inside the chosen 10/25-mile area: one notification each; outside events are silent, and rechecks don't duplicate them. Check the disclaimer and that a notification opens Settings → Guardian.
+- [ ] Test baseline-on/turn-off, 10 vs 25 miles, a failed source and recovery; permission refusal shows a clear note. Keep operating-system emergency alerts on; Guardian is not an official evacuation warning.
+- [ ] **Owner:** measure a full day on a phone, including signal loss and battery/data use; compare the counter with the build sheet's emulator estimate. Complete Play's background-location declaration and the demo video.
 
 ### Session D04: Resupply towns and nearest services
 
@@ -515,6 +639,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] In California, open Baxter Pass Trail near 36.844746, -118.297658. The nearby permit action opens Inyo National Forest Wilderness Permits (233262). Check the Baxter Pass zone on the entrance sheet. Nearby is not confirmation that the permit applies.
 - [ ] Check a federal trail without a mapped entrance within 1 km. The name search still works. Confirm that the usual NPS closure alerts remain separate and no live availability is displayed.
 - [ ] After publication, check a changed catalog online, restart offline, and confirm the updated points survive. Failed or corrupt downloads must leave the prior catalog available.
+- [ ] **Owner:** publish the first hosted catalog when ready, then run this checklist on a real phone, including a fresh install and a changed catalog; emulator integrity checks are not a replacement.
 
 ### Session X1: Forest Service roads and trails
 
@@ -525,6 +650,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] Spot check in a second forest (outside Colorado): a forest road number on the map matches the sign or the forest's map.
 - [ ] Download an area with the layer on, then flight mode: the roads, trails and numbers still draw. The Offline screen lists "Forest roads and trails" in the area's layers.
 - [ ] Outside national forests the layer adds nothing (no lines on BLM, park or private land).
+- [ ] **Owner:** publish the first overlay if not already published (`python tools/mapbuild/publish.py us --product fsroads --prune`), then repeat the second-forest and area-download checks outside debug.
 
 ### Session X2: GeoPDF map import
 
@@ -539,10 +665,11 @@ Sample files: a US Topo from The National Map (for example Devils Head, CO), an 
 - [ ] Cancel part-way: back to the preview, nothing added to Your maps. Add again and let it finish: it's listed with its zooms and size, and the credit has no stray box characters.
 - [ ] A plain PDF (no map coordinates): "This PDF has no map coordinates…" with the hint to look for the GeoPDF version. A password-protected PDF: the "locked" message.
 - [ ] Removing the map from Your maps deletes it (its size is freed under the app's storage).
+- [ ] Repeat on a physical phone, not only the emulator; compare the US Topo/FSTopo alignment and the big forest map's opening/drawing progress.
 
 ### Session X4: Group hiking and location sharing
 
-Before testing on phones: the owner pushes the migration (`supabase db push`, `20261216000100_group_hikes`) and deploys the share Worker (the /g/ invite page). Three phones, or two emulators and a phone, each signed in to a different account; the leader's account has Pro.
+Before testing on phones: the build sheet says the migration (`20261216000100_group_hikes`) was pushed Dec 17; the owner still needs to deploy the share Worker (the /g/ invite page) if not already live. Three phones, or two emulators and a phone, each signed in to a different account; the leader's account has Pro.
 
 On the emulator alone (debug build, no account needed):
 
@@ -579,6 +706,7 @@ Run `python -m unittest tools/mapbuild/test_firerules.py` and the Gradle tests `
 - [x] Explore → Map layers → Fire restrictions. Tap a shaded area in Wyoming. The Casper Field Office sheet shows both orders, source dates and links. On the final APK the Mills Canyon overlay tap also matched the saved route and the updated check time.
 - [ ] After publication, use a fresh install with a signal. Check the first download, then reopen both routes offline. Verify the check time advances after an unchanged publication and a changed order appears after a refresh.
 - [ ] On a phone, compare a campsite, nearby trail, Guardian's last location and the overlay inside the same area. Check Good Today on a short day hike and an overnight trip. Only the overnight trip should get a campfire note. A closure should affect both.
+- [ ] **Owner:** run the Fire restrictions workflow on the default branch if not already published; check a fresh install's first hosted download, then recheck both routes offline. A source failure must say it couldn't check, never “no restrictions”; verify an unchanged publication advances the check time and a changed order appears after refresh.
 
 ### Session X7: Guardian Lite official feeds
 
@@ -590,6 +718,8 @@ Run `./gradlew :core:guardian:testDebugUnitTest :core:data:testDebugUnitTest :co
 - Make Cal OES return HTTP 503. Check for a missed source, while WFIGS and NWS still work. A stale local order alongside a recent one should mark the feed incomplete and still report the recent one.
 - Check that NICC and the local coordination center can differ. Changes to these levels and X6 restrictions should never produce notifications.
 - On a phone with Guardian enabled, check the daily traffic counter after 24 hours, including periods without coverage. Keep the operating system's emergency alerts enabled.
+- [ ] **Owner / regional feeds:** verify terms and update cadence for each accepted state or county source (California gaps, Oregon, Washington, Colorado, Arizona, New Mexico, Montana, Idaho, Utah and Nevada). Distinguish an unavailable feed from a successful empty check; a static zone alone cannot establish an active order.
+- [ ] **Owner / delivery:** measure publication-to-receipt latency for urgent feeds; target 30–60 seconds only where the publisher and hosting plan support it. Check a verified in-area order, an update, cancellation, an outside order and a source outage. Keep NWS as the current fallback.
 
 #### Feed ownership and limitations
 
@@ -614,8 +744,10 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 - [x] With airplane mode on in a temporary emulator, open First aid → Draft SOS text. Verify a last-known label and map link in Messages. In Profile save the fictional number 202-555-0143 and open Trip plan and check-in → Draft SOS text. Verify the recipient, body and map link. No message sent.
 - [x] SosTextTest covers fresh, old and missing positions, accuracy, the coordinate link, duplicate numbers and attempts to inject message options. The draft always requires manual review in the messaging app.
 - [ ] On a phone, test both entry points with a consenting test contact. Turn off mobile data, retain cellular service, inspect the address, fix time, accuracy, coordinates and map link. Cancel before sending. Check a missing messaging app and the behavior of multiple recipients with the installed messaging app.
+- [ ] With a consenting test contact, send one test SOS as an ordinary SMS with mobile data off and cellular service on; confirm it arrives and remains editable before sending. Keep a separate cancelled draft test. Check a missing messaging app and multiple recipients in the installed app.
 - [ ] Compare the proposed notification thresholds to USGS felt reports before release. They govern notification volume and do not predict shaking. Try a delayed background check crossing the one-hour feed window.
 - [ ] Test a simulated live warning on a D01 route, followed by cancellation and loss of signal. Tide predictions must remain available offline.
+- [ ] Repeat cold startup on a physical phone; the emulator showed System UI/app not-responding dialogs during a busy start. The map worked after relaunch, but that is not a device pass.
 
 ### Session X8D — Guardian push preview
 
@@ -623,8 +755,11 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 - [x] GuardianWatchTest checks that off, expired, malformed and unconfirmed hints post nothing. For a locally confirmed NWS warning, check that push followed by hourly polling and the reverse order both notify once.
 - [ ] After binding the pilot database, compare Push checks with original NWS messages, including updates, outage recovery and multiple zones. Check the dashboard shows no device receipt counts.
 - [ ] After connecting Firebase on a dedicated test device, check topic changes when moving between zones, opting out, reconnecting after expiry and Android background limits. Keep the production sender disabled during testing.
+- [ ] **Owner:** the debug `google-services.json` has been added. Confirm actual device registration on the dedicated pilot phone, separate opt-in, topic subscription/removal, reconnect after expiry, and sender retry rules. Keep live sending disabled; distinguish Firebase acceptance from actual device receipt.
 
 ### Session X8 — Guardian Lite inbox
+
+#### X8A: Permanent Alert inbox
 
 - [ ] With Guardian off, verify Alert inbox stays visible. Turn it on, check before the first successful poll, then check a successful empty feed and a failed one. Only the successful empty check should say nothing is active.
 
@@ -634,6 +769,91 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 - [ ] Combine source, type and unread filters in Current and History. Open one version, reopen Guardian and check that only that version remains read. Check text wrapping at large font sizes, source links, area labels, miles and kilometres.
 - [ ] Interrupt the NWS feed after a successful check. Verify the last complete time stays visible, earlier warnings remain accessible and no cancellation appears. Restore the feed and verify an update can still notify.
 
+#### X8B: Central monitoring
+
+- [ ] **Owner:** with no console open and no manual seed, confirm the five-minute NWS job continues. In D1, compare a successful overlapping poll (no duplicate archive rows), a failed poll (checkpoint unchanged) and the recorded last successful time.
+
+### Session X8F: County context and weather radio
+
+- [ ] **Owner:** run the `guardian-context.yml` workflow on the default branch if its first successful run is still outstanding. After publication, refresh a phone, then repeat in flight mode and with a failed download; confirm the last usable data remains.
+- [ ] Compare a Colorado trail page, a campsite and a shelter: the weather-radio card uses the selected point, shows call sign, frequency, approximate miles, SAME code and directory date when suitable. Compare it with the NOAA station listing; no unsupported details should be invented.
+- [ ] Check a county with a current FEMA declaration and a county without one. The card says when declared and that closures/damaged roads are likely; it is dated context, not an alert or a guarantee. Rebuild radio assets annually.
+
+<a id="release-checks"></a>
+## Still to do before release (Sessions 25–27)
+
+### Session 25: Performance, battery and accessibility
+
+- [ ] Measure cold start on a mid-range phone (aim under ~2 s), 60 fps panning and a long recording's battery; compare a minified release build with debug, and check tab-switch lag on the S26 Ultra.
+- [ ] Reproduce the blank-screen-after-fast-scroll bug on real phones (seen in Sessions 15/17C); test MapLibre's OpenGL alternative if needed. Record device, build and steps if it still stops drawing.
+- [ ] Test large-screen, foldable and landscape layouts, TalkBack labels and font scaling; verify difficulty and steepness colours work for colour-blind users. Run the accessibility scanner and resolve critical findings.
+- [ ] Check offline storage overview and delete-all; verify Wi-Fi/charging auto-updates for downloaded areas, trail catalogs and routing data if enabled. Recheck POI icons, the shared card/section style and red-light night mode.
+
+### Session 26: Field testing and QA
+
+- [ ] Run three real field tests: a short loop, a full day in a no-signal area and an overnight trip. Before each, readiness must show complete coverage; during each, the hike must need nothing that readiness said was missing.
+- [ ] On a real hike, check Health Connect/Samsung Health, Strava upload, a real chest strap and watch heart rate. Import GPX from at least three other apps; test a GPX round-trip and recording recovery after interruption.
+- [ ] Run planner/GPX/recording instrumented tests in CI on an emulator, then retest offline flows end to end. Keep a fix-list from field notes; verify no lost tracks or blank tiles in downloaded areas.
+- [ ] Complete the pre-release security review: 3D WebView page/bridge, tile proxy/interceptors, backend and access rules. Check the Live Locator page through signal loss, reconnection and link expiry/revocation.
+- [ ] Install an older release with saved recordings and offline downloads, upgrade it and confirm nothing was lost.
+
+### Session 27: Store release and owner checks
+
+- [ ] Check the Play Console listing (screenshots, description, content rating, US availability), English strings and the closed-testing release AAB; retain a signed APK for direct installs.
+- [ ] Verify foreground service type, background-location declaration and demo video, and Health Connect/data-safety declarations. Confirm Strava's API app review before offering sync to everyone.
+- [ ] Check all map/data attribution and links, release map requests to `maps.ridgelinegps.com` (not `r2.dev`) with TLS 1.2+, and that account/data deletion is linked from the listing.
+- [ ] Test Pro purchase, restore and the Pro/Free comparison screen: $3.99/month, $29.99/year, 7-day trial. Check Pro across Android and web; a signed-in Free account sees the paid-feature upgrade message. Existing Free exceptions stay Free.
+- [ ] Verify first-run onboarding: location explanation, trail and map download, Explore/Plan/Record tour and safety disclaimer. Confirm privacy and terms links; retain the EMT sign-off already recorded for first aid.
+- [ ] Install from Play closed testing and complete the release-review checks; do not treat a local APK or emulator run as the store-release test.
+
+<a id="future-checks"></a>
+## Future / gated checks — not current release blockers
+
+These entries are for when the owner starts the feature. Keep them separate from v1 acceptance; no paid service is authorized just because a checkbox exists.
+
+### Session X3: Bluetooth environmental sensors
+
+- [ ] Pair a RuuviTag (or the debug pretend sensor); temperature, humidity and pressure appear in Connected apps, Record and the hike chart. Check GPX/CSV export and the no-barometer altitude fallback.
+
+### Session X5: BRouter website snapping ⭐ 🌐
+
+- [ ] **Owner:** approve hosting and confirm the BRouter hiking profile/data compatibility before provisioning. Use our routing data (92 US tiles, 1.79 GB); do not send visitor coordinates to a third-party router.
+- [ ] Signed-out visitors are prompted to sign in; Free gets “Upgrade to Pro to use this feature” and never reaches the routing service. ⭐ Pro can snap waypoints to known trails; check failures, retries and the manual fallback.
+- [ ] Save a snapped route and sync it to Android; compare distance and climb and open it offline after downloading. Android's existing offline snapping stays Free.
+
+### Session X7C: Direct FEMA IPAWS access
+
+- [ ] **Owner:** apply as an alert distributor, obtain the MOA and confirm reuse terms. Do not request authority to issue alerts.
+- [ ] After approval, compare a controlled test message with NWS and regional feeds: one result for overlapping sources, correct affected area, issuing authority, expiry and cancellation. Updates and cancellations must remain distinct; no production recipient receives a replay.
+
+### Session X9: AI route generation ⭐ 🌐
+
+- [ ] **Owner:** enable Firebase AI Logic / Gemini and App Check for Android and web; confirm provider/billing and spending cap. The debug Firebase registration is already supplied; website and production Android registrations may still need separate setup.
+- [ ] Signed-out website visitors are prompted to sign in. Free gets “Upgrade to Pro to use this feature” and never reaches Gemini; a Free account has zero generations. ⭐ Pro gets five completed generations per account per UTC day across Android/web; test concurrent calls, retries with the same ID, “Try another”, rollover, sign-out and downgrade.
+- [ ] Invalid requests, model failures and no-match results don't consume quota; ordinary search, edits, saving and GPX don't consume it. Confirm remaining usage and reset time are shown.
+- [ ] Use the example: three days, camping, no fire restrictions, dogs allowed and 150 miles. Show real trail links, trailhead distance, stages and legal campsites; verify returned IDs and geometry against Ridgeline data. Ask when dates or another constraint would change the answer.
+- [ ] Check missing dog rules, stale/failed fire sources, explicit “no restrictions” and missing campsites. Never treat unknown as allowed; show the issuing source and a land-manager follow-up. No invented routes, permits or exemptions.
+- [ ] Test privacy and failure paths: no exact location/account details in model prompts unless explicitly reviewed, no prompt logging by default, timeout and spending cap. In flight mode, ordinary search, saved routes and navigation remain usable. Check account deletion and that results aren't silently saved.
+
+### Session 28A: Multiplatform shared logic
+
+- [ ] JVM and iOS simulator unit tests pass; Android behavior is unchanged and APK size stays within a few percent.
+
+### Session 28B: Multiplatform data and network
+
+- [ ] Upgrade a v1 database without losing saved hikes; shared repositories run on iOS, and Android's offline tile hosts and Session 26 flight-mode checks still pass.
+
+### Session 28C: First iPhone build
+
+- [ ] The iPhone simulator shows Explore, search and a trail page from a downloaded state offline; Android is unchanged. Owner prerequisites: Mac (or rental), Apple Developer account and iPhone.
+
+### Session 31: Canada, if approved
+
+- [ ] Only if Canada is approved: in Banff, check Canadian maps, official alerts and conditions in flight mode; check French/metric presentation and source licences/coverage before rollout.
+
+### Session M6: Cell signal
+
+- [ ] Once scheduled, compare the Colorado carrier overlay with FCC BDC at several places; a route through a coverage gap reports its length. Carrier claims must not become a promise of signal; check download/offline and credits. The tier is still to be decided.
 
 ## Not yet tested on a real device
 
@@ -654,12 +874,27 @@ Checks the emulator couldn't do, carried from the sessions above. They're in the
 - [ ] Horizons at a real viewpoint: names on the right peaks, hidden ones left out, offline too (24B)
 - [ ] A group hike with three phones on a real trail, through signal loss: the fallen-behind notice and sharing stopping at the end (X4)
 
+<a id="guardian-device-checks"></a>
 ### X8C through X8H
 
 Follow the [pilot runbook](../guardian/x8-operations.md) for setup and release checks.
 
+#### X8C: Archive and reviews
+
 - [x] Owner confirmed archive access. Compare Android and website exercise wording using the shared fixture.
 - [ ] Save a legitimate review and reload after a poll. Confirm a signed-in ordinary account cannot read or write reviews.
-- [ ] On two test devices check zone changes, stale hints, opt-out and Doze. Compare polling with push using isolated synthetic alerts.
-- [ ] Verify the Oregon source with a real incident and check links and escalation. Compare county radio details offline with a station listing. Refresh the declaration file and check cached behavior after a failed download.
+- [ ] Compare a controlled notification on a physical handset with the website preview, including locale and time zone; distinguish provider acceptance from actual device receipt.
+
+#### X8E: Oregon and regional feeds
+
+- [ ] Verify the Oregon source with a real incident and check links and escalation.
+- [ ] For Oregon, check reuse terms and overlap with NWS before rollout; a local edit more than 24 hours old needs confirmation, levels 1–3 stay distinct, and a missing edit is not an inferred cancellation.
+
+#### X8G: Guardian Pro saved places
+
 - [ ] Verify standalone Pro consent withdrawal, account separation and server deletion once persistence is connected.
+
+#### X8H: End-to-end and outage checks
+
+- [ ] On two test devices check zone changes, stale hints, opt-out and Doze. Compare polling with push using isolated synthetic alerts.
+- [ ] Exercise monitoring with no console open: automatic checks continue; compare agency publication to receipt and source-health timing, then replay an outage, delayed update and stale data without sending a production test.
