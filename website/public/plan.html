@@ -7,6 +7,8 @@
   <meta name="description" content="Plan a route on the Ridgeline Outdoors map. Place waypoints, import or export GPX, and keep a draft on this device.">
   <meta name="theme-color" content="#142b25">
   <link rel="canonical" href="https://ridgelinegps.com/plan">
+  <meta name="supabase-url" content="https://qnvpwiercwyguxycrchz.supabase.co">
+  <meta name="supabase-key" content="sb_publishable_XqIfg-ycM0HiqsezD2WU2g_2v0WbJp2">
   <link rel="icon" type="image/png" href="/img/favicon-64.png">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/static/maplibre-gl/maplibre-gl.css">
@@ -18,7 +20,7 @@
   <a class="skip" href="#main">Skip to planner</a>
   <header class="top"><div class="wrap top-row">
     <a class="brand" href="/" aria-label="Ridgeline GPS home"><svg class="brand-mark" viewBox="0 0 48 28" aria-hidden="true"><path d="M2 26 L17 6 L23 14 L30 4 L46 26 L36 26 L30 17 L25 24 L17 13 L10 26 Z"/><circle cx="38" cy="7" r="5"/></svg><span>Ridgeline <b>GPS</b></span></a>
-    <nav aria-label="Main"><a href="/map">Explore the map</a><a href="/plan" aria-current="page">Route planner</a><a href="/account">Sign in</a></nav>
+    <nav aria-label="Main"><a href="/map">Explore the map</a><a href="/plan" aria-current="page">Route planner</a><a id="planner-account" href="/account?next=/plan">Sign in</a></nav>
   </div></header>
   <main id="main" class="map-workspace">
     <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="true" aria-controls="map-panel"><span aria-hidden="true">☰</span> Route</button>
@@ -26,11 +28,12 @@
       <div class="panel-heading"><div><p class="eyebrow">Make it your route</p><h1>Route planner</h1></div><button id="panel-close" class="icon-button" type="button" aria-label="Close route panel">×</button></div>
       <label class="planner-label" for="route-name">Route name</label><input id="route-name" class="planner-input" type="text" maxlength="120" placeholder="Untitled route">
       <p id="planner-mode" class="panel-note">Manual waypoints · straight lines, not trail snapping. No account needed.</p>
-      <div class="planner-actions"><button id="undo" type="button" disabled>Undo</button><button id="redo" type="button" disabled>Redo</button><button id="clear" type="button" disabled>Clear</button></div>
+      <div class="planner-actions"><button id="undo" type="button" disabled>Undo</button><button id="redo" type="button" disabled>Redo</button><button id="clear" type="button" disabled>Clear</button><button id="new-route" type="button">New route</button></div>
       <section class="panel-section"><h2>Waypoints <span id="point-count">0</span></h2><p class="panel-note">Click the map to add points; drag a point to move it. Select a waypoint below to remove it.</p><ol id="waypoints" class="waypoints"></ol></section>
       <section class="panel-section"><h2>Route details</h2><p id="distance" class="planner-distance">0.0 mi</p><p class="panel-note">Distance is calculated between your waypoints. Elevation and moving time are not available for manual routes.</p></section>
       <section class="panel-section"><h2>GPX</h2><div class="planner-actions"><button id="import" type="button">Import GPX</button><button id="export" type="button" disabled>Export GPX</button></div><input id="gpx-file" type="file" accept=".gpx,application/gpx+xml" hidden><p class="panel-note">Import a route, track or waypoints (up to 1,000 points). Import replaces the current draft.</p></section>
-      <p id="planner-status" class="panel-note" role="status">Drafts stay in this browser; phone sync is not connected yet.</p>
+      <section class="panel-section"><h2>Your account</h2><p id="account-note" class="panel-note">Drafts stay in this browser. Sign in to save routes to your account and sync them to your phone.</p><div class="planner-actions"><button id="save-route" type="button" disabled hidden>Save to account</button><button id="account-routes" type="button" hidden>My synced routes</button><a id="account-signin" class="text-button" href="/account?next=/plan">Sign in to sync</a></div><div id="account-route-list" class="planner-route-list" aria-live="polite"></div><p id="account-status" class="panel-note" role="status"></p></section>
+      <p id="planner-status" class="panel-note" role="status">Drafts stay in this browser. Your account and phone are separate from this local draft.</p>
       <p class="panel-foot">Map data is not a guarantee of access or safety. Check local conditions; straight lines may cross terrain or private land.</p>
     </aside>
     <div class="map-area">

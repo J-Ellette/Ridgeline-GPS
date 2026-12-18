@@ -271,7 +271,7 @@ async function routeList(mine) {
   const list = await routes();
   if (mine !== visit) return;
   show(el("h1", {}, "Routes"), rows(list.map((r) => ({ href: `#/route/${encodeURIComponent(r.uid)}`, title: r.name, detail: summaryOf(r) })),
-    "Routes you plan in the app appear here once your phone has synced."));
+    "Routes you plan in the app or web planner appear here once synced."));
 }
 
 async function routePage(mine, uid) {
@@ -293,7 +293,7 @@ async function routePage(mine, uid) {
     box,
     stages.length > 0 ? [el("h2", {}, "Stages"), rows(stages.map((s) => ({ title: s.name })))] : null,
     named.length > 0 ? [el("h2", {}, "Waypoints"), rows(named.map((w) => ({ title: w.name })))] : null,
-    note("Open it in the app to change it or follow it."),
+    el("p", { class: "note" }, el("a", { href: `/plan?route=${encodeURIComponent(uid)}` }, "Open in the web planner"), " · Open it in the app to follow it offline."),
   );
   startMap(box, lines, points, mine, (m) => {
     drawLine(m, "route", lines);
@@ -507,4 +507,4 @@ if (query.has("code") || query.has("error")) {
 }
 window.addEventListener("hashchange", open);
 if (session.signedIn) enter();
-else signedOut(message || (session.next === "/admin/guardian" ? "Sign in to review Guardian alerts." : session.next ? "Sign in to post, vote or reply." : ""));
+else signedOut(message || (session.next === "/admin/guardian" ? "Sign in to review Guardian alerts." : session.next?.startsWith("/plan") ? "Sign in to save routes to your account and sync them to your phone." : session.next ? "Sign in to post, vote or reply." : ""));

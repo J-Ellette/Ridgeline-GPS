@@ -2,7 +2,7 @@
 // own photos, and the community board's pictures, come from the share Worker (the SHARE binding), so the pages talk to
 // one address; /community/..., /messages/... and /u/<id> are all the board's one page; the rest is files.
 
-import { ACCOUNT_CSP, MAP_CSP } from "./policy.js";
+import { ACCOUNT_CSP, MAP_CSP, PLANNER_CSP } from "./policy.js";
 import { preview, validate } from "./guardian-push.js";
 import { guardianApi, poll } from "./guardian.js";
 import { trailsApi } from "./trails.js";
@@ -60,8 +60,9 @@ export default {
     const response = await env.ASSETS.fetch(asset ? new Request(new URL(asset, url), request) : request);
     if (map || plan || home) {
       const headers = new Headers(response.headers);
-      headers.set("Content-Security-Policy", MAP_CSP);
+      headers.set("Content-Security-Policy", plan ? PLANNER_CSP : MAP_CSP);
       if (map) headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
+      if (plan) { headers.set("Referrer-Policy", "no-referrer"); headers.set("Cache-Control", "no-cache"); }
       return new Response(response.body, { status: response.status, headers });
     }
     if (url.pathname !== "/account" && !board && !admin) return response;

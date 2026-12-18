@@ -1,12 +1,20 @@
 import { US, formatCoordinates, readView, viewUrl } from "./map-data.js";
 import { addMapLayers } from "./map-layers.js";
-import { DRAFT_KEY, MAX_POINTS, distance, draft, exportGpx, importGpx, point, routeBounds, routeGeojson } from "./planner-data.js";
+import { DRAFT_KEY, MAX_POINTS, accountUid, distance, draft, exportGpx, importGpx, point, routeBounds, routeGeojson } from "./planner-data.js";
+import { Offline, Refused, Session, SignedOut } from "./account-js/session.js";
+import { wording } from "./account-js/words.js";
+import { PlannerSync } from "./planner-sync.js";
 
 const $ = (id) => document.getElementById(id);
 const empty = () => ({ name: "", points: [] });
 const clone = (value) => JSON.parse(JSON.stringify(value));
 let route = empty(), past = [], future = [], map, ready = false, dragging = null, suppressClick = 0, storage = true, mapFailed = false, renameTimer;
 const status = (message) => { $("planner-status").textContent = message; };
+const accountStatus = (message) => { $("account-status").textContent = message; };
+const meta = (name) => document.querySelector(`meta[name="${name}"]`).content;
+const session = new Session({ url: meta("supabase-url"), key: meta("supabase-key") });
+const sync = new PlannerSync(session);
+let syncing = false;
 const panel = $("map-panel"), toggle = $("panel-toggle");
 const panelOpen = (open, focus = false) => {
   panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open));
@@ -41,6 +49,8 @@ function render() {
   $("distance").textContent = `${(distance(route.points) / 1609.344).toFixed(1)} mi`;
   $("undo").disabled = !past.length; $("redo").disabled = !future.length; $("clear").disabled = !route.points.length && !route.name;
   $("export").disabled = route.points.length < 2;
+  $("save-route").disabled = syncing || route.points.length < 2;
+  $("save-route").textContent = route.account ? "Save changes" : "Save to account";
   const list = $("waypoints");
   list.replaceChildren();
   route.points.forEach((p, index) => {
@@ -66,6 +76,11 @@ function redo() {
 $("undo").addEventListener("click", undo);
 $("redo").addEventListener("click", redo);
 $("clear").addEventListener("click", () => { if (route.points.length || route.name) change(empty()); });
+$("new-route").addEventListener("click", () => {
+  if ((route.points.length || route.name) && !confirm("Start a new route? This replaces the draft in this browser; your saved account route stays unchanged.")) return;
+  change(empty()); const next = new URL(location.href); next.searchParams.delete("route"); history.replaceState(null, "", `${next.pathname}${next.search}${next.hash}`);
+  accountStatus("New local draft. Save it to your account when you're ready.");
+});
 $("route-name").addEventListener("input", (event) => {
   const name = event.target.value;
   clearTimeout(renameTimer);
@@ -94,6 +109,68 @@ $("export").addEventListener("click", () => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (error) { status(error.message || "The route could not be exported."); }
 });
+
+function accountView() {
+  const signed = session.signedIn;
+  $("save-route").hidden = !signed; $("account-routes").hidden = !signed; $("account-signin").hidden = signed;
+  $("planner-account").href = signed ? "/account" : "/account?next=/plan";
+  $("planner-account").textContent = signed ? "Your account" : "Sign in";
+  if (signed) $("account-note").textContent = "Save routes to your account. Turn on sync in the Android app to bring them to your phone. Free includes 100 routes; Pro is unlimited.";
+}
+
+const syncError = (error) => {
+  if (error instanceof SignedOut) { accountView(); accountStatus("Sign in again to access your account."); }
+  else if (error instanceof Offline || error instanceof Refused) accountStatus(wording(error));
+  else if (error instanceof Error && error.message && !error.message.startsWith("HTTP ")) accountStatus(error.message);
+  else accountStatus(wording(error));
+};
+
+async function listRoutes() {
+  $("account-routes").disabled = true;
+  accountStatus("Loading your routes…");
+  try {
+    const rows = await sync.list();
+    const list = $("account-route-list"); list.replaceChildren();
+    if (!rows.length) accountStatus("No routes have synced to your account yet.");
+    else {
+      accountStatus(`${rows.length} ${rows.length === 1 ? "route" : "routes"} on your account.`);
+      for (const row of rows) {
+        const button = document.createElement("button"), small = document.createElement("small");
+        button.type = "button"; button.textContent = row.summary?.name || "Untitled route";
+        small.textContent = row.summary?.mode === "STRAIGHT_LINE" ? "Open route" : "Open as a manual copy";
+        button.append(small); button.addEventListener("click", () => openRoute(row.uid)); list.append(button);
+      }
+    }
+  } catch (error) { syncError(error); }
+  finally { $("account-routes").disabled = false; }
+}
+
+async function openRoute(uid) {
+  if (route.account?.uid !== uid && (route.points.length || route.name) && !confirm("Open this saved route? It replaces the draft in this browser. Unsaved changes will be lost.")) return;
+  try {
+    const { route: next, editable } = await sync.load(uid);
+    change(next); fit();
+    const url = new URL(location.href); if (editable) url.searchParams.set("route", uid); else url.searchParams.delete("route"); history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    accountStatus(editable ? "Opened from your account. Changes are sent only when you save." : "Opened as a manual copy. The phone's original route stays unchanged; save to create a separate route.");
+  } catch (error) { syncError(error); }
+}
+
+$("account-routes").addEventListener("click", listRoutes);
+$("save-route").addEventListener("click", async () => {
+  if (syncing) return;
+  clearTimeout(renameTimer);
+  const named = { ...route, name: $("route-name").value };
+  if (named.name !== route.name) change(named);
+  syncing = true; render(); accountStatus("Saving to your account…");
+  try {
+    const saved = await sync.save(route);
+    route = saved; save(); render();
+    const url = new URL(location.href); url.searchParams.set("route", saved.account.uid); history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    accountStatus("Saved to your account. Turn on sync in the Android app to bring it to your phone.");
+  } catch (error) { syncError(error); }
+  finally { syncing = false; render(); }
+});
+accountView();
 
 function fit() {
   const bounds = routeBounds(route.points);
@@ -179,3 +256,11 @@ async function start() {
 
 render();
 start();
+const requested = new URLSearchParams(location.search).get("route");
+if (accountUid(requested) && session.signedIn && route.account?.uid !== requested) openRoute(requested);
+else if (accountUid(requested) && session.signedIn) accountStatus("This draft is linked to your account. Save changes when you're ready.");
+else if (accountUid(requested)) {
+  $("account-signin").href = `/account?next=${encodeURIComponent(`/plan?route=${requested}`)}`;
+  $("planner-account").href = $("account-signin").href;
+  accountStatus("Sign in to open this route from your account.");
+}

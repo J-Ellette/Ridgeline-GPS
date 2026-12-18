@@ -1,16 +1,94 @@
 export const DRAFT_KEY = "ridgeline-planner-v1";
 export const MAX_POINTS = 1000;
 
-export function point(lat, lon, name = "") {
+export function point(lat, lon, name = "", extra = {}) {
   if (typeof lat !== "number" || typeof lon !== "number" || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180) return null;
-  return { lat, lon, ...(typeof name === "string" && name ? { name: name.slice(0, 120) } : {}) };
+  return { lat, lon, ...(typeof name === "string" && name ? { name: name.slice(0, 120) } : {}),
+    ...(typeof extra.ele === "number" && Number.isFinite(extra.ele) ? { ele: extra.ele } : {}),
+    ...(typeof extra.poi === "string" && extra.poi ? { poi: extra.poi } : {}) };
 }
 
 export function draft(value) {
   if (!value || !Array.isArray(value.points) || value.points.length > MAX_POINTS) throw new Error("Invalid route draft.");
-  const points = value.points.map((p) => p && point(p.lat, p.lon, p.name));
+  const points = value.points.map((p) => p && point(p.lat, p.lon, p.name, p));
   if (points.some((p) => !p)) throw new Error("Invalid route coordinates.");
-  return { name: typeof value.name === "string" ? value.name.slice(0, 120) : "", points };
+  const account = value.account;
+  return { name: typeof value.name === "string" ? value.name.slice(0, 120) : "", points,
+    ...(account && accountUid(account.uid) && typeof account.updated === "string" ? { account: { uid: account.uid, updated: account.updated } } : {}) };
+}
+
+export const accountUid = (value) => typeof value === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(value);
+
+const encodeValue = (value) => {
+  let n = value < 0 ? -value * 2 - 1 : value * 2, out = "";
+  while (n >= 32) { out += String.fromCharCode(63 + 32 + n % 32); n = Math.floor(n / 32); }
+  return out + String.fromCharCode(63 + n);
+};
+
+/** Android's PolylineCodec: six decimals, deltas, latitude then longitude. */
+export function encodeLine(points) {
+  let lat = 0, lon = 0, out = "";
+  for (const p of points) {
+    const nextLat = Math.round(p.lat * 1e6), nextLon = Math.round(p.lon * 1e6);
+    out += encodeValue(nextLat - lat) + encodeValue(nextLon - lon);
+    lat = nextLat; lon = nextLon;
+  }
+  return out;
+}
+
+const same = (a, b) => !!a && !!b && Math.round(a.lat * 1e6) === Math.round(b.lat * 1e6) && Math.round(a.lon * 1e6) === Math.round(b.lon * 1e6);
+
+export function editableAccountRoute(payload) {
+  if (!payload || payload.mode !== "STRAIGHT_LINE" || !Array.isArray(payload.waypoints) || payload.waypoints.length < 2 || payload.waypoints.length > MAX_POINTS || payload.stages?.length) return false;
+  if (payload.waypoints.some((p) => !p || !point(p.lat, p.lon) || (p.legMode && p.legMode !== "STRAIGHT_LINE") || (p.legSource && p.legSource !== "STRAIGHT") || p.legFlags)) return false;
+  if (payload.waypoints.some((p, i) => i > 0 && p.legLine && p.legLine !== encodeLine([payload.waypoints[i - 1], p]))) return false;
+  if (typeof payload.geometry !== "string") return false;
+  return payload.geometry === encodeLine(payload.waypoints);
+}
+
+export function accountRoute(row, decode) {
+  const payload = row?.payload;
+  if (!payload || !accountUid(row.uid) || typeof row.updated_at !== "string") throw new Error("This route is unavailable on your account.");
+  const editable = editableAccountRoute(payload);
+  const waypoints = Array.isArray(payload.waypoints) ? payload.waypoints.filter((w) => w && point(w.lat, w.lon)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) : [];
+  let points;
+  if (editable) points = waypoints.map((w) => point(w.lat, w.lon, w.name, w));
+  else {
+    const lines = decode(payload.geometry);
+    if (lines.length > 1) throw new Error("This route has disconnected sections. Export it from the phone to keep those sections separate.");
+    if (lines.length === 0 && payload.geometry) throw new Error("This route's geometry could not be read. Export it from the phone instead.");
+    if (lines.length === 0 && payload.mode !== "STRAIGHT_LINE") throw new Error("This route has no readable geometry. Export it from the phone instead.");
+    points = lines.length ? lines[0].map(([lon, lat]) => point(lat, lon)) : waypoints.map((w) => point(w.lat, w.lon, w.name, w));
+    for (const w of waypoints) {
+      if (!w.name) continue;
+      const match = points.find((p) => same(p, w));
+      if (match) match.name = w.name.slice(0, 120);
+    }
+  }
+  const route = draft({ name: payload.name, points });
+  if (route.points.length < 2) throw new Error("This route has fewer than two readable waypoints.");
+  return { route: editable ? { ...route, account: { uid: row.uid, updated: row.updated_at } } : route, editable };
+}
+
+export function accountPayload(value, original = null, now = Date.now()) {
+  const route = draft(value);
+  if (route.points.length < 2) throw new Error("Add at least two waypoints to save a route.");
+  const sameGeometry = original && original.geometry === encodeLine(route.points);
+  const previous = Array.isArray(original?.waypoints) ? original.waypoints : [];
+  const waypoints = route.points.map((p, order) => {
+    const old = previous.find((w) => same(w, p));
+    const w = { order, lat: p.lat, lon: p.lon };
+    if (p.name) w.name = p.name;
+    if (old?.ele !== undefined && old.ele !== null) w.ele = old.ele;
+    if (old?.poi) w.poi = old.poi;
+    if (order) {
+      w.legMode = "STRAIGHT_LINE"; w.legSource = "STRAIGHT"; w.legLine = encodeLine([route.points[order - 1], p]);
+    }
+    return w;
+  });
+  return { ...(original ?? {}), name: route.name.trim() || "Untitled route", mode: "STRAIGHT_LINE", geometry: encodeLine(route.points),
+    distance: distance(route.points), ascent: sameGeometry ? original.ascent ?? 0 : 0, descent: sameGeometry ? original.descent ?? 0 : 0,
+    created: original?.created ?? now, updated: now, waypoints, stages: original?.stages ?? [] };
 }
 
 export function distance(points) {
