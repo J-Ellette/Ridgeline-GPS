@@ -1,0 +1,15 @@
+.planner-page .panel-heading h1 { margin-bottom: 14px; }
+.planner-label { display: block; color: #d9e3dc; font-size: 13px; margin-bottom: 5px; }
+.planner-input { width: 100%; color: var(--snow); background: #10211c; border: 1px solid #537264; border-radius: 7px; padding: 9px; font: inherit; font-size: 14px; }
+.planner-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+.planner-actions button, .waypoints button { background: #274238; color: var(--snow); border: 1px solid #537264; border-radius: 6px; padding: 6px 9px; font: inherit; font-size: 13px; cursor: pointer; }
+.planner-actions button:hover, .waypoints button:hover { border-color: var(--expedition); }
+.planner-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.waypoints { padding-left: 23px; margin: 9px 0 0; }
+.waypoints li { color: #f3ad68; padding: 3px 0; }
+.waypoints li > div { display: flex; gap: 5px; }
+.waypoints li > div > button:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.waypoints button { width: 100%; text-align: left; }
+.waypoints small { display: block; color: #c5d0ca; font-size: 11px; }
+.planner-distance { color: #f3ad68; font-size: 24px; font-weight: 700; margin: 0; }
+.planner-page #planner-status { margin-top: 17px; color: #f3ad68; }

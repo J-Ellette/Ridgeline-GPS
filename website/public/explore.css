@@ -130,7 +130,7 @@
   .map-page .top-row { width: calc(100% - 20px); }
   .map-page .top nav { gap: 7px 10px; }
   .map-page .top nav a { font-size: 11px; }
-  .map-page .top nav a[aria-current], .map-page .top nav a:nth-child(2), .map-page .top nav a:nth-child(3) { display: none; }
+  .map-page .top nav a[aria-current], .map-page .top nav a[href="/#features"], .map-page .top nav a[href="/#pro"] { display: none; }
   .map-area > .map-status { top: 56px; }
 }
 @media (max-width: 480px) {

@@ -99,7 +99,15 @@ async function main() {
     if (hill.checked) next.searchParams.delete("hillshade"); else next.searchParams.set("hillshade", "0");
     if (poi.checked) next.searchParams.set("pois", poiInputs.filter((i) => i.checked).map((i) => i.value).join(",")); else next.searchParams.delete("pois");
     history.replaceState(null, "", `${next.pathname}${next.search}${next.hash}`);
+    $("open-planner").href = `/plan${next.search}`;
   };
+  $("open-planner").href = `/plan${location.search}`;
+  $("open-planner").addEventListener("click", (event) => {
+    if (!map) return;
+    const center = map.getCenter();
+    const next = viewUrl(location.href, { lat: center.lat, lon: center.lng, zoom: map.getZoom() });
+    event.currentTarget.href = `/plan${next.search}`;
+  });
   const applyPoi = () => {
     if (!map || !loaded) return;
     const filter = poiFilter(poiInputs.filter((i) => i.checked).map((i) => i.value));
