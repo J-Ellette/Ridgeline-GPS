@@ -40,7 +40,12 @@ From the root, install pyshp 3.x as listed in the map builder requirements. The 
 
 ## X8G and X8H
 
-The [saved-place rules](../core/model/src/main/java/com/jamesellette/trailmaster/core/model/GuardianPlaces.kt) build per-kind subscriptions only for entitled, opted-in places. They operate on already matched feed results. Matching areas, purchase verification, a consent UI, secure persistence and server deletion still need standalone integration. There is no saved-place upload from Outdoors.
+The [saved-place rules](../core/model/src/main/java/com/jamesellette/trailmaster/core/model/GuardianPlaces.kt) build per-kind subscriptions only for entitled, opted-in places. They operate on already matched feed results. The [database migration](../supabase/migrations/20261218000100_guardian_places.sql) and Android GuardianPlaceRepository are staged for the standalone app. Outdoors never calls them. Local tests use synthetic places only.
+
+- The app supplies a random UUID for each place. A save replaces that place’s full set of radii after explicit consent. Coordinates, radii, UUID, owner and consent time are stored. Labels and elevation stay on the device. Do not log RPC bodies.
+- Only an independent Guardian entitlement can authorize saves. No purchase handler is connected yet. The matcher must read guardian_private.active_watches and recheck eligibility before dispatch. No staff, website dashboard or public archive access is granted.
+- Expiry pauses monitoring and preserves saved places, radii and consent until the owner deletes the place or account. Renewal automatically resumes monitoring for retained places only. Explain this before consent and show paused status during expiry. The owner can list or remove inactive places. An offline deletion needs a visible pending state until the server confirms it.
+- Before rollout, connect purchase verification, account-scoped local labels, consent and deletion screens, a geographic matcher and delivery. Exercise offline retry and account changes on a test deployment. Verify the subscription lifecycle on staging before rollout.
 
 Run the tests listed in [the testing guide](../docs/testing.md). Sign off live access, two-installation behavior, outages, changing locations, queued messages after opt-out and real delivery on test devices separately. Do not use production alerts for exercises.
 

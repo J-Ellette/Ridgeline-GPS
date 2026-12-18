@@ -3789,7 +3789,12 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 - [ ] **X8G · Guardian Pro saved places.** Keep local official warnings free and separate saved-place subscriptions from staff review.
 
-  **Rules only · Dec 18.** GuardianPlaces creates separate watches per place and alert type only with Pro and explicit consent. It keeps independent baselines and combines matching incident IDs. Revocation or downgrade removes inactive watch memory. No user location is uploaded. Standalone UI, billing, persistence, geographic matching service and deletion remain open.
+  **Rules only · Dec 18.** GuardianPlaces creates separate watches per place and alert type only with Pro and explicit consent. It keeps independent baselines and combines matching incident IDs. Revocation or downgrade removes inactive watch memory. No user location is uploaded. Standalone UI, billing and geographic matching remain open.
+
+  - [x] **Storage and authorization · Dec 18.** Added a [local Supabase migration](supabase/migrations/20261218000100_guardian_places.sql) and owner-specific save, list and remove tests. The 50 database tests passed. A separate Guardian purchase and explicit consent are required to save. Outdoors Pro and staff status confer no access. Expired places stop matching and can still be removed. Deleting the account clears its places.
+  - [x] **Android client · Dec 18.** The repository and saved-place rule tests passed against simulated accounts and feeds. Checked consent before upload, account mismatch rejection, coordinate and radius payloads without labels or elevation, inactive places, failed removal and a successful retry. The free local watch has no dependency on this client.
+  - [x] **Subscription lifecycle · owner approved Dec 18.** Expiry pauses monitoring and retains places and alert settings. Renewal automatically resumes retained watches. Owners can delete places at any time, including while expired. Renewal never restores a deleted place. See [Guardian operations](guardian/x8-operations.md).
+  - [ ] **Standalone integration.** Connect the consent screen and verified Guardian purchases to the Android client. Test pending deletions offline, and connect geographic matching and delivery. No production migration, saved-place uploads or live alerts in this pass.
 
 - [ ] **X8H · End-to-end checks.** Exercise outages, replay, delayed updates, stale data, account access and device delivery. Verify monitoring remains automatic when nobody has the console open.
 

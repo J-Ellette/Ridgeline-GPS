@@ -228,7 +228,7 @@ The [build sheet](../Ridgeline%20GPS%20%E2%80%94%20Android%20Build%20Sheet.md) r
 | X8D | Optional debug receiver and validation path | Configure a test project and measure delivery before enabling sends |
 | X8E | Oregon OEM adapter tested with simulated incidents | Confirm reuse terms, real incidents and other agencies |
 | X8F | Offline radio and declaration snapshot implemented | Verify scheduled publication, refresh and field coverage |
-| X8G | Local saved-place rules tested | Build standalone consent, storage, entitlement and deletion flows |
+| X8G | Local rules, database and Android client in testing | Connect standalone consent, billing, geographic matching and delivery. Expiry pauses watches and renewal resumes retained places |
 | X8H | Shared exercise and automated checks | Verify two devices, outages, Doze, opt-out and account isolation |
 | Standalone Guardian | Product direction agreed | Package, app target, host arbitration, billing and release plan still to be specified |
 
