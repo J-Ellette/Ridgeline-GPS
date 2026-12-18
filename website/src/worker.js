@@ -38,7 +38,9 @@ export default {
     const board = BOARD.test(url.pathname);
     const map = /^\/map\/?$/.test(url.pathname);
     const home = url.pathname === "/" || url.pathname === "/index.html";
-    const asset = admin ? "/guardian-admin" : board ? "/community" : map ? "/map.html" : null;
+    // The asset layer's HTML handling resolves /map to map.html itself; asking it for /map.html
+    // produces a canonical redirect back to /map and would loop through this Worker.
+    const asset = admin ? "/guardian-admin" : board ? "/community" : map ? "/map" : null;
     const response = await env.ASSETS.fetch(asset ? new Request(new URL(asset, url), request) : request);
     if (map || home) {
       const headers = new Headers(response.headers);

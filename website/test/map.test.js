@@ -12,7 +12,7 @@ const site = (path) => worker.fetch(new Request(`https://ridgelinegps.com${path}
 test("the public map has its own shell and only it can ask for browser location", async () => {
   for (const path of ["/map", "/map/"]) {
     const response = await site(path);
-    assert.equal(await response.text(), "/map.html");
+    assert.equal(await response.text(), "/map");
     assert.equal(response.headers.get("content-security-policy"), MAP_CSP);
     assert.match(response.headers.get("permissions-policy"), /geolocation=\(self\)/);
   }
@@ -25,6 +25,22 @@ test("the public map has its own shell and only it can ask for browser location"
   assert.ok(MAP_CSP.includes("font-src 'self'"));
   assert.ok(!MAP_CSP.includes("unsafe-eval"));
   assert.equal((await site("/account")).headers.get("content-security-policy"), ACCOUNT_CSP);
+});
+
+test("the map asks Cloudflare for the extensionless asset so HTML canonicalization cannot loop", async () => {
+  const seen = [];
+  const cloudflare = { ASSETS: { fetch: async (request) => {
+    const path = new URL(request.url).pathname;
+    seen.push(path);
+    if (path.endsWith(".html")) return new Response(null, { status: 307, headers: { Location: path.slice(0, -5) } });
+    return new Response("map shell");
+  } } };
+  for (const path of ["/map?lat=40", "/map/"]) {
+    const response = await worker.fetch(new Request(`https://ridgelinegps.com${path}`), cloudflare);
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), "map shell");
+  }
+  assert.deepEqual(seen, ["/map", "/map"]);
 });
 
 test("the homepage and public map use the same real assets and do not advertise unsupported search or planning", async () => {
