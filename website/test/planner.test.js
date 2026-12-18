@@ -22,6 +22,15 @@ test("planner serves extensionless with the map policy and links from the public
   assert.match(await readFile(asset("index.html"), "utf8"), /href="\/plan"/);
 });
 
+test("waypoint labels take the available width while only the remove button has a fixed width", async () => {
+  const css = await readFile(asset("planner.css"), "utf8");
+  const rule = (selector) => css.split("}").find((part) => part.includes(selector))?.split("{")[1] ?? "";
+  assert.doesNotMatch(rule(".waypoints button {"), /\bwidth\s*:/);
+  assert.match(rule(".waypoints li > div > button:first-child"), /flex:\s*1/);
+  assert.match(rule(".waypoints li > div > button:last-child"), /flex:\s*0 0 34px/);
+  assert.match(rule(".waypoints li > div > button:last-child"), /width:\s*34px/);
+});
+
 test("drafts reject invalid coordinates and limit points; distance and geometry are explicit", () => {
   assert.equal(point(86, 0), null); assert.equal(point(0, 181), null); assert.equal(point(null, 0), null);
   assert.deepEqual(draft({ name: "A", points: [{ lat: 0, lon: 0 }, { lat: 0, lon: 1, name: "End" }] }), { name: "A", points: [{ lat: 0, lon: 0 }, { lat: 0, lon: 1, name: "End" }] });

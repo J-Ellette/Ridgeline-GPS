@@ -9,7 +9,8 @@
 .waypoints li { color: #f3ad68; padding: 3px 0; }
 .waypoints li > div { display: flex; gap: 5px; }
 .waypoints li > div > button:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.waypoints button { width: 100%; text-align: left; }
+.waypoints li > div > button:last-child { flex: 0 0 34px; width: 34px; padding: 6px 0; text-align: center; }
+.waypoints button { text-align: left; }
 .waypoints small { display: block; color: #c5d0ca; font-size: 11px; }
 .planner-distance { color: #f3ad68; font-size: 24px; font-weight: 700; margin: 0; }
 .planner-page #planner-status { margin-top: 17px; color: #f3ad68; }
