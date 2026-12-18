@@ -1,0 +1,62 @@
+name: Guardian annual radio directory
+
+on:
+  schedule:
+    - cron: "23 10 15 1 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardian-radio
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pyshp>=3.1,<4"
+      - run: python tools/mapbuild/guardian_context.py --radio
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - run: bash gradlew :feature:map:testDebugUnitTest --tests '*CountySafetyTest'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardian-radio
+          if-no-files-found: error
+          path: |
+            feature/map/src/main/assets/guardian/counties.bin
+            feature/map/src/main/assets/guardian/radio.tsv
+
+  propose:
+    needs: rebuild
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: guardian-radio
+          path: feature/map/src/main/assets/guardian
+      - name: Propose verified assets for the next Android release
+        run: |
+          git add -- feature/map/src/main/assets/guardian/{radio.tsv,counties.bin}
+          if git diff --cached --quiet; then exit 0; fi
+          branch="guardian-radio-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh Guardian offline radio directory"
+          git push origin "$branch"
+          echo "[Review the directory and open a pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"

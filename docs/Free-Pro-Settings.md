@@ -1,6 +1,6 @@
 # Membership tiers
 
-The owner's tier list (Dec 12, 2026), as members will read it. The detail and the reasons are in [`pro-free-features.md`](pro-free-features.md). Not yet built: items under Pro marked *(planned)*.
+The owner's tier list (Dec 12, 2026; Dec 18 additions marked planned), as members will read it. The detail and the reasons are in [`pro-free-features.md`](pro-free-features.md). Not yet built: items under Pro marked *(planned)*.
 
 ## Basic (Free)
 
@@ -141,6 +141,7 @@ Free photo sharing: no server-hosted photo page
 Free account page: name, picture, lifetime totals and Done list
 Free trip sharing: link with data contained after #
 Free historical collection: the original nine journeys
+AI route generation: 0 per day; Pro feature
 
 ## Pro ($3.99 a month, or $29.99/year; not shown on the website until launch)
 
@@ -164,6 +165,8 @@ Stored trip reports beyond the free link format
 Licensed map-provider hosting or per-user licensed map delivery *(planned)*
 Premium planning
 Unlimited Generate a Hike
+AI route generation in the app and on the website: 5 per account per UTC day *(planned)*
+Website trail snapping with the routing server *(planned; offline phone routing stays Free)*
 More advanced generated loops *(planned)*
 Compare 3 or 4 routes or trails
 Advanced route-comparison features *(planned)*

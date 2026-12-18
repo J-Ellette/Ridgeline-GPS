@@ -1,6 +1,6 @@
 # Ridgeline GPS: Outdoors — features, Free or Pro
 
-Every feature of the app, built and planned, with what's Free and what's Pro. Proposals Dec 8, 2026; the owner's decisions Dec 8, 9 and 12, 2026. The owner's own tier list, written as members will read it, is [`Free-Pro-Settings.md`](Free-Pro-Settings.md); this page has the detail and the reasons. The website's Pro section (`website/public/index.html`) and Play Billing (Session 27) follow both.
+Every feature of the app, built and planned, with what's Free and what's Pro. Proposals Dec 8, 2026; the owner's decisions Dec 8, 9, 12 and 18, 2026. The owner's own tier list, written as members will read it, is [`Free-Pro-Settings.md`](Free-Pro-Settings.md); this page has the detail and the reasons. The website's Pro section (`website/public/index.html`) and Play Billing (Session 27) follow both.
 
 ## Rules
 
@@ -9,6 +9,7 @@ Every feature of the app, built and planned, with what's Free and what's Pro. Pr
 - **The live track is Pro** (Dec 5), checked on the server.
 - **One membership covers every Ridgeline GPS app** (Outdoors, Offroad, MTB), tied to the account. **Guardian Pro is the exception** (owner, Dec 15): it's sold only with the Guardian app, not as part of any other app's Pro.
 - Licensing treats the whole app as commercial, Free tier included, so Free costs us nothing extra in licences.
+- **Paid-server and paid-per-use features are Pro** (owner, Dec 18): website BRouter snapping and AI route generation are examples. Website use requires sign-in to a Pro account; Free sees **“Upgrade to Pro to use this feature”** and paid background work never runs for Free. Enforce entitlement and quotas on the server. This does not gate ordinary hosting, offline maps/on-phone routing, or existing Free safety features. Guardian-only paid features use Guardian Pro.
 
 ## How the proposals were made
 
@@ -60,6 +61,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Routing offline on the phone | 15 | ✅ | Free | Product principle |
 | Draw a route with a finger | 15B | ✅ | Free | Owner, Dec 12: another way to use the core route editor, especially on a touch screen |
 | Elevation profile, pace, moving time | 16A | ✅ | Free | Core |
+| AI route generation from natural-language search, Android and website | X9 | ⏳ | **Pro: 5 successful route generations per account per UTC day; Free: 0** | Owner, Dec 18. Firebase AI Logic / Gemini; the website requires Pro sign-in and the quota is shared across Android and web |
 | Difficult-section warnings (scrambles, fords, steep) | 16B | ✅ | Free | Safety |
 | Multi-day stages that end at camps, per-day GPX | 17A | ✅ | Free | Backpackers expect it |
 | Generate a Hike (loops of a chosen length) | 17B | ✅ | **Free: 3 a month; Pro unlimited** | Owner, Dec 12. A visit counts once, when its first loop is made; Try another and new lengths in that visit are free. Counted on the phone |
@@ -169,7 +171,7 @@ The rule, as for tides: **an official warning for danger where you are now is sa
 | GeoPDF map import (US Topo, FSTopo, forest and park map PDFs drawn into a map layer on the phone) | X2 | 🔶 | Free (proposal) | Imports are free (GPX, MBTiles); nothing runs on our servers |
 | Bluetooth environmental sensors (moved to later, Dec 16) | X3 | ⏸ | To decide (proposal: Free, like heart-rate straps) | The owner's call; not in v1 now |
 | Group hiking: everyone's position on the map | X4 | 🔶 | Joining free, starting a group hike Pro (owner, Dec 16) | Our server and data every minute, like the Pro live track; anyone invited can join without paying |
-| Web planner at ridgelinegps.com (moved to later, Dec 16, for a possible website makeover) | X5 | ⏸ | To decide (proposal: Pro) | A routing server is a running cost; not in v1 now |
+| Web planner at ridgelinegps.com | X5 | ⏸ | **Manual planning, elevation and moving time Free; BRouter snapping Pro** (owner, Dec 18) | The dedicated routing server is a running cost; Android offline snapping stays Free. Website snapping requires Pro sign-in |
 | Fire restrictions and campfire bans | X6 | ⏳ | Free (proposal) | Safety and the law |
 
 ## Account, backup and the web

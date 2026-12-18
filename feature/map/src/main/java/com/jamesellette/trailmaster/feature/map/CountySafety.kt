@@ -16,6 +16,8 @@ import dagger.hilt.android.EntryPointAccessors
 import java.io.DataInputStream
 import java.io.File
 import java.io.InputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.math.roundToInt
@@ -79,45 +81,64 @@ internal fun radioAt(input: InputStream, county: County, point: GeoPoint): Radio
             }
     }
 
-private object Declarations {
-    private var lastAttempt = 0L
+internal class DeclarationCache(private val file: File, private val bundledText: () -> String) {
+    fun read(today: LocalDate, download: (() -> String)? = null): JSONObject {
+        fun parse(text: String) = JSONObject(text).also { root ->
+            val date = LocalDate.parse(root.getString("date"))
+            require(!date.isAfter(today))
+            val counties = root.getJSONObject("counties")
+            // Validate every county before replacing a usable offline snapshot.
+            for (code in counties.keys()) {
+                require(code.length == 5 && code.all { it in '0'..'9' })
+                val entries = counties.getJSONObject(code)
+                require(entries.length() > 0)
+                for (id in entries.keys()) {
+                    val row = entries.getJSONArray(id)
+                    require(id.isNotBlank() && row.length() == 2)
+                    require(!LocalDate.parse(row.getString(0)).isAfter(date))
+                    require(row.get(1) is String && row.getString(1).isNotBlank())
+                }
+            }
+        }
+        val bundled = runCatching { parse(bundledText()) }.getOrNull()
+        val cached = runCatching { parse(file.readText()) }.getOrNull()
+        val current = listOfNotNull(bundled, cached).maxByOrNull { it.getString("date") }
+            ?: JSONObject().put("date", "0001-01-01").put("counties", JSONObject())
+        if (download == null || current.getString("date") == today.toString()) return current
+        return runCatching {
+            val text = download()
+            val next = parse(text)
+            if (next.getString("date") <= current.getString("date")) return current
+            val temp = File(file.parentFile, file.name + ".part")
+            temp.writeText(text)
+            Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+            next
+        }.getOrDefault(current)
+    }
+}
 
-    // No coordinates sent. Keep the last valid national snapshot on download failure.
+private object Declarations {
+    private var lastAttempt: Long? = null
+
     @Synchronized
     fun snapshot(context: Context, refresh: Boolean): JSONObject {
-        val file = File(context.filesDir, "guardian-declarations.json")
-        val today = LocalDate.now(ZoneOffset.UTC)
-        fun parse(text: String) = JSONObject(text).also {
-            require(!LocalDate.parse(it.getString("date")).isAfter(today))
-            it.getJSONObject("counties")
+        val cache = DeclarationCache(File(context.filesDir, "guardian-declarations.json")) {
+            context.assets.open("guardian/declarations.json").bufferedReader().use { it.readText() }
         }
-        // A phone with an incorrect clock can predate the packaged snapshot.
-        // Keep the radio directory available and hide future declarations.
-        val bundled = runCatching {
-            context.assets.open("guardian/declarations.json").bufferedReader().use { parse(it.readText()) }
-        }.getOrElse { JSONObject().put("date", "0001-01-01").put("counties", JSONObject()) }
-        val current = runCatching { parse(file.readText()) }.getOrNull()?.takeIf {
-            it.getString("date") >= bundled.getString("date")
-        } ?: bundled
+        val today = LocalDate.now(ZoneOffset.UTC)
         val base = BuildConfig.MAP_BASE_URL
-        val now = System.currentTimeMillis()
-        if (!refresh || !base.startsWith("https://") || current.getString("date") == today.toString() ||
-            now - lastAttempt < 3600000L) return current
-        lastAttempt = now
-        return runCatching {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!refresh || !base.startsWith("https://") || lastAttempt?.let { now - it < 3600000L } == true)
+            return cache.read(today)
+        return cache.read(today) {
+            lastAttempt = now
             val client = EntryPointAccessors.fromApplication(context, TileNetworkEntryPoint::class.java).tileNetwork().downloadClient
             val request = Request.Builder().url("$base/guardian/v1/declarations.json").build()
             client.newCall(request).execute().use { response ->
                 check(response.isSuccessful)
-                val text = checkNotNull(response.body).string()
-                val next = parse(text)
-                if (next.getString("date") <= current.getString("date")) return current
-                val temp = File(file.parentFile, file.name + ".part")
-                temp.writeText(text)
-                check(temp.renameTo(file))
-                next
+                checkNotNull(response.body).string()
             }
-        }.getOrDefault(current)
+        }
     }
 }
 
