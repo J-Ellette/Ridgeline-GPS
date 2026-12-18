@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import worker from "../src/worker.js";
 import { ACCOUNT_CSP, MAP_CSP } from "../src/policy.js";
-import { DESTINATIONS, US, findDestination, formatCoordinates, parseCoordinates, readView, trailStateAt, trailStats, validCoordinate, viewUrl } from "../public/map-data.js";
+import { DESTINATIONS, US, findDestination, formatCoordinates, parseCoordinates, readView, trailFilters, trailPath, trailSlug, trailStateAt, trailStats, validCoordinate, viewUrl } from "../public/map-data.js";
 
 const asset = (path) => new URL(`../public/${path}`, import.meta.url);
 const env = { ASSETS: { fetch: async (req) => new Response(new URL(req.url).pathname, { headers: { "X-Content-Type-Options": "nosniff" } }) } };
@@ -91,4 +91,16 @@ test("trail state inference and stats use the app's published fields", () => {
   assert.equal(trailStateAt(states, 20, -80), "");
   assert.equal(trailStats({ length: 1609.344, ascent: 100, difficulty: "MODERATE", shape: "LOOP" }), "1.0 mi · 328 ft gain · Moderate · Loop");
   assert.equal(trailStats({}), "");
+});
+
+test("trail profile links are stable and filters preserve only their supported values", () => {
+  assert.equal(trailSlug("  John Muir & Élan! "), "john-muir-elan");
+  assert.equal(trailPath("CO", "w1", "Royal Arch"), "/trails/CO/w1-royal-arch");
+  assert.equal(trailPath("CO", "w1", "!!!"), "/trails/CO/w1");
+  assert.deepEqual(trailFilters(new FormData()), {});
+  const filters = new FormData();
+  filters.set("difficulty", "HARD");
+  filters.set("shape", "LINE");
+  filters.set("unrelated", "x");
+  assert.deepEqual(trailFilters(filters), { difficulty: "HARD", shape: "LINE" });
 });

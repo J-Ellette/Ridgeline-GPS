@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}} · Ridgeline GPS</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="robots" content="{{ROBOTS}}">
+  <meta name="theme-color" content="#142b25">
+  <link rel="canonical" href="{{CANONICAL}}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{TITLE}} · Ridgeline GPS">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="{{CANONICAL}}">
+  <meta property="og:image" content="https://ridgelinegps.com/img/og.jpg">
+  <link rel="icon" type="image/png" href="/img/favicon-64.png">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/static/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="/explore.css">
+  <script type="module" src="/trail.js"></script>
+</head>
+<body class="trail-page" data-trail="{{DATA}}">
+  <a class="skip" href="#main">Skip to trail</a>
+  <header class="top"><div class="wrap top-row">
+    <a class="brand" href="/" aria-label="Ridgeline GPS home"><svg class="brand-mark" viewBox="0 0 48 28" aria-hidden="true"><path d="M2 26 L17 6 L23 14 L30 4 L46 26 L36 26 L30 17 L25 24 L17 13 L10 26 Z"/><circle cx="38" cy="7" r="5"/></svg><span>Ridgeline <b>GPS</b></span></a>
+    <nav aria-label="Main"><a href="/map">Explore the map</a><a href="/#features">Features</a><a href="/#pro">Pro</a><a href="/community">Community</a><a href="/account">Sign in</a></nav>
+  </div></header>
+  <main id="main" class="wrap trail-profile">
+    <p class="trail-breadcrumb"><a href="/map">Explore the map</a> / Trail profile</p>
+    <header class="trail-heading"><p class="eyebrow">Ridgeline GPS: Outdoors · {{STATE}}</p><h1>{{NAME}}</h1><p id="trail-status" role="status">{{STATUS}}</p></header>
+    <div class="trail-actions" {{HIDE}}>
+      <a class="btn-primary" href="{{MAP}}">Open in the map <span aria-hidden="true">→</span></a>
+      <a class="btn-ghost" href="{{DIRECTIONS}}" target="_blank" rel="noopener">Directions to trailhead</a>
+      <button id="share-trail" class="btn-ghost" type="button">Share trail</button>
+    </div>
+    <div class="trail-layout" {{HIDE}}>
+      <section class="trail-map-box"><h2>Trail map</h2><div id="trail-map" aria-label="Map of the trail"><p id="trail-map-status" role="status">Loading the trail map…</p></div><p class="fine">Trail data from <a href="{{OSM}}" target="_blank" rel="noopener">OpenStreetMap</a>. Check local conditions and access rules before heading out.</p></section>
+      <section class="trail-facts"><h2>Trail details</h2><dl>{{FACTS}}</dl></section>
+    </div>
+    <section class="trail-about" {{HIDE}}><h2>About this trail</h2><p>{{ABOUT}}</p></section>
+    <p class="trail-credit">Data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors (ODbL)</a> and USGS National Digital Trails / PAD-US. Trail data does not guarantee access or safety.</p>
+  </main>
+  <footer class="foot"><div class="wrap foot-row"><p>© 2026 Ridgeline GPS · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p></div></footer>
+</body>
+</html>

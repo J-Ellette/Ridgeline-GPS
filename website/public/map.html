@@ -34,6 +34,15 @@
       <section class="panel-section"><h2>Trail discovery</h2>
         <label class="state-label" for="trail-state">State</label>
         <select id="trail-state"><option value="">Choose a state</option></select>
+        <details class="trail-filters"><summary>Filter trails</summary>
+          <div>
+            <label>Difficulty<select id="trail-difficulty"><option value="">Any difficulty</option><option value="EASY">Easy</option><option value="MODERATE">Moderate</option><option value="HARD">Hard</option><option value="STRENUOUS">Strenuous</option></select></label>
+            <label>Route type<select id="trail-shape"><option value="">Any type</option><option value="LOOP">Loop</option><option value="LINE">Out &amp; back / point-to-point</option></select></label>
+            <label>Max distance (mi)<input id="trail-max-distance" type="number" min="0" max="1000" step="0.1" placeholder="Any"></label>
+            <label>Max gain (ft)<input id="trail-max-gain" type="number" min="0" max="100000" step="50" placeholder="Any"></label>
+            <button id="trail-clear-filters" class="text-button" type="button">Clear filters</button>
+          </div>
+        </details>
         <button id="nearby-trails" class="text-button" type="button">Find trails near the map center</button>
         <p id="trail-message" class="panel-note" role="status">Choose a state to search by trail name, or zoom to a starting point.</p>
         <div id="trail-results" class="trail-results" aria-live="polite"></div>
@@ -46,7 +55,7 @@
         <label class="layer"><span><i class="layer-protected"></i> Protected areas <small>Parks, forests and wilderness</small></span><input id="protected-layer" type="checkbox" checked></label>
         <label class="layer"><span><i class="layer-labels"></i> Map labels <small>Places and protected-area names</small></span><input id="labels-layer" type="checkbox" checked></label>
       </section>
-      <section id="selection" class="panel-section" hidden><h2>On the map</h2><h3 id="selection-title"></h3><p id="selection-info" class="panel-note"></p><p id="selection-description" class="panel-note"></p><button id="selection-close" class="text-button" type="button">Clear selection</button></section>
+      <section id="selection" class="panel-section" hidden><h2>On the map</h2><h3 id="selection-title"></h3><p id="selection-info" class="panel-note"></p><p id="selection-description" class="panel-note"></p><a id="selection-profile" class="text-button" hidden>Open trail profile →</a><button id="selection-close" class="text-button" type="button">Clear selection</button></section>
       <p class="panel-foot">This map is for discovery. Download maps in the Android app for offline use. Map data is not a guarantee of access or safety; check local conditions.</p>
     </aside>
     <div class="map-area">

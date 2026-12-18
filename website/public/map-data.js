@@ -61,3 +61,18 @@ export function trailStats(trail) {
   if (trail.shape === "LOOP") text.push("Loop");
   return text.join(" · ");
 }
+
+export function trailSlug(name) {
+  return String(name).normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80).replace(/-$/g, "");
+}
+
+export function trailPath(state, id, name) {
+  const slug = trailSlug(name);
+  return `/trails/${state}/${id}${slug ? `-${slug}` : ""}`;
+}
+
+export function trailFilters(form) {
+  const values = {};
+  for (const name of ["difficulty", "shape", "maxDistance", "maxGain"]) if (form.get(name)) values[name] = form.get(name);
+  return values;
+}

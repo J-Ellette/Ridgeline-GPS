@@ -6,6 +6,7 @@ import { ACCOUNT_CSP, MAP_CSP } from "./policy.js";
 import { preview, validate } from "./guardian-push.js";
 import { guardianApi, poll } from "./guardian.js";
 import { trailsApi } from "./trails.js";
+import { trailPage, trailRoute } from "./trail-page.js";
 
 const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/(board\/)?photos\/[0-9a-f-]{36}|api\/members\/[0-9a-f]{12}\/picture)$/;
 const BOARD = /^\/(community(\/(\d{1,15}|new|reports|stop))?|messages(\/(new|[0-9a-f-]{36}))?|u\/[0-9a-f]{12})\/?$/;
@@ -34,6 +35,15 @@ export default {
     }
     if (url.pathname === "/api/guardian") return guardianApi(request, env);
     if (/^\/api\/trails(?:\/|$)/.test(url.pathname)) return trailsApi(request, env);
+    if (/^\/trail(?:\.html)?\/?$/.test(url.pathname)) return new Response("Not found", { status: 404 });
+    if (url.pathname.startsWith("/trails/")) {
+      const route = trailRoute(url.pathname);
+      if (!route) return new Response("Trail not found", { status: 404 });
+      const page = await trailPage(request, env, route);
+      const headers = new Headers(page.headers);
+      headers.set("Content-Security-Policy", MAP_CSP);
+      return new Response(page.body, { status: page.status, headers });
+    }
     const admin = /^\/admin\/guardian\/?$/.test(url.pathname);
     const board = BOARD.test(url.pathname);
     const map = /^\/map\/?$/.test(url.pathname);

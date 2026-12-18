@@ -1,0 +1,52 @@
+import { decodeLines } from "./account-js/data.js";
+
+const $ = (id) => document.getElementById(id);
+const trail = JSON.parse(document.body.dataset.trail);
+const share = $("share-trail");
+share.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    share.textContent = "Link copied";
+  } catch {
+    $("trail-status").textContent = "Copy the address from your browser to share this trail.";
+  }
+});
+
+if (trail) {
+  try {
+    const [maplibre, { outdoorsStyle }, response] = await Promise.all([
+      import("/static/maplibre-gl/maplibre-gl.mjs"), import("/static/map-style.js"), fetch("/api/map"),
+    ]);
+    if (!response.ok) throw new Error(`Map archive: ${response.status}`);
+    const m = new maplibre.Map({
+      container: $("trail-map"), style: outdoorsStyle(await response.json()), center: [trail.start[1], trail.start[0]], zoom: 12,
+      minZoom: 2, maxZoom: 18, renderWorldCopies: false, attributionControl: { compact: true },
+      cooperativeGestures: matchMedia("(pointer: coarse)").matches,
+    });
+    m.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+    m.addControl(new maplibre.ScaleControl({ unit: "imperial" }), "bottom-right");
+    m.on("load", () => {
+      $("trail-map-status").hidden = true;
+      const coordinates = decodeLines(trail.geometry);
+      if (coordinates.length) {
+        m.addSource("profile-trail", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates } } });
+        m.addLayer({ id: "profile-halo", type: "line", source: "profile-trail", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 8 } });
+        m.addLayer({ id: "profile-line", type: "line", source: "profile-trail", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#E58A38", "line-width": 4 } });
+      }
+      m.addSource("profile-start", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [trail.start[1], trail.start[0]] } } });
+      m.addLayer({ id: "profile-start", type: "circle", source: "profile-start", paint: { "circle-radius": 7, "circle-color": "#E58A38", "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+      if (trail.bounds?.length === 4) {
+        const [south, west, north, east] = trail.bounds;
+        m.fitBounds([[west, south], [east, north]], { padding: 45, maxZoom: 15, duration: 0 });
+      }
+    });
+    m.on("error", (e) => {
+      if (e.sourceId === "outdoors" || e.error?.message?.includes("WebGL")) {
+        $("trail-map-status").hidden = false;
+        $("trail-map-status").textContent = "The map couldn't load. Check your connection and reload to try again.";
+      }
+    });
+  } catch {
+    $("trail-map-status").textContent = "The map couldn't load. Check your connection and reload to try again.";
+  }
+}
