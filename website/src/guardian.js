@@ -18,7 +18,7 @@ export async function poll(db, now = Date.now(), get = fetch) {
       if (page >= 12 || url.origin !== "https://api.weather.gov" || url.pathname !== "/alerts")
         throw Error("Incomplete pagination");
       const r = await get(url, { headers: { "User-Agent": "RidgelineGuardian (https://ridgelinegps.com)",
-        Accept: "application/geo+json" }, redirect: "error", signal: AbortSignal.timeout(20000) });
+        Accept: "application/geo+json" }, redirect: "manual", signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw Error("NWS HTTP " + r.status);
       const body = await r.json();
       if (!Array.isArray(body.features)) throw Error("Invalid collection");
@@ -73,7 +73,7 @@ export async function guardianApi(request, env, get = fetch) {
   const admins = (env.GUARDIAN_ADMINS || "").split(",").map(s => s.trim()).filter(Boolean);
   if (!admins.length) return fail("Administrator access required", 403);
   try {
-    const user = await get(auth, { headers: { Authorization: token, apikey: publishable }, redirect: "error" });
+    const user = await get(auth, { headers: { Authorization: token, apikey: publishable }, redirect: "manual" });
     if (!user.ok) return fail("Authentication failed", [401,403].includes(user.status) ? 401 : 503);
     const { id } = await user.json();
     if (!admins.includes(id)) return fail("Administrator access required", 403);

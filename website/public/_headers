@@ -7,3 +7,6 @@
 
 /img/*
   Cache-Control: public, max-age=604800
+
+/static/maplibre-gl/*
+  Content-Security-Policy: default-src 'self'; connect-src 'self'

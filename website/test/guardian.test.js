@@ -184,3 +184,24 @@ test("clock advances while waiting for credentials and provider failures stay se
   const info=await (await api(db,"id=soon")).json();
   assert.equal(info.checks.filter(c=>c.outcome==="http-429").length,2);
 });
+
+test("the Worker only exports handlers and refuses upstream redirects",async () => {
+  const entry = await import("../src/worker.js");
+  assert.deepEqual(Object.keys(entry),["default"]);
+  const db=database();
+  const redirects=[];
+  const redirect = async (url,options) => {
+    redirects.push(options.redirect);
+    return Response.redirect("https://invalid.example/",302);
+  };
+  await assert.rejects(poll(db,now,redirect),/NWS HTTP 302/);
+  const request=new Request("https://ridgelinegps.com/api/guardian",{headers:{Authorization:"Bearer example"}});
+  const denied=await guardianApi(request,{GUARDIAN_DB:db,GUARDIAN_ADMINS:"owner"},redirect);
+  assert.equal(denied.status,503);
+  await poll(db,now+1,feed(warning("abc")));
+  await preview(db,now+1);
+  await validate(db,staging,()=>now+1,redirect);
+  assert.deepEqual(redirects,["manual","manual","manual","manual"]);
+  const summary=await (await api(db,"")).json();
+  assert.equal(summary.push.find(c=>c.mode==="validate").outcome,"http-302");
+});

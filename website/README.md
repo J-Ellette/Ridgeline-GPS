@@ -3,6 +3,7 @@
 The Ridgeline GPS product site (Session W1): Ridgeline GPS: Outdoors, Pro, the apps coming soon (Offroad, MTB, Guardian, iPhone), and the privacy policy. Since Session W4 it also has **your account on the web** at `/account`. Static files in `public/`, served by a small Cloudflare Worker that also redirects `www.` to the apex.
 
 - `public/index.html`, `public/site.css`: the home page. Colours and lettering come from the app icons in `Icon/`.
+- `public/map.html`, `public/explore.js`, `public/explore.css`, `public/map-data.js`: the public `/map` workspace and the homepage's live preview. Both use the same Outdoors archive and Trails style as the account; the public map does not use Supabase or require sign-in. The map supports shareable coordinates, a handful of starting points, coordinates, optional browser location and layer toggles. It is not a trail directory or a route planner; browser route planning is reserved for Session X5.
 - `public/privacy.html`: **built, don't edit.** Made from `docs/privacy-policy.md` by `npm run build`; edit the Markdown and rebuild.
 - `public/terms.html`: built the same way from `docs/terms-of-service.md`, but only while it has no "DRAFT, not in effect" notice. Published Dec 14, 2026, after a law student's review the owner accepted. Until then the build leaves it out (and deletes an old copy), so a draft can't go live.
 - `public/_headers`: security headers (no inline scripts or styles allowed) and image caching.
@@ -12,6 +13,7 @@ The Ridgeline GPS product site (Session W1): Ridgeline GPS: Outdoors, Pro, the a
 - `public/community.html`, `community.css`, `community-js/`: the community board, public profiles (W5A) and messages between members (W5B, `messages.js`), at `/community`, `/community/<number>`, `/community/new`, `/community/reports` (ours), `/community/stop` (from an email), `/u/<id>`, `/messages`, `/messages/new?to=<id>` and `/messages/<conversation>`: one page, which `src/worker.js` serves for all of them. Signing in happens on `/account?next=…`. The rules are in the database (`supabase/migrations/20261210000300_community.sql` and `20261211000100_messages.sql`).
 - `public/static/`: **built, not in the repo.** MapLibre and the fonts from the app, and the map style from `tools/share-worker`, copied by `npm run build`.
 - `src/worker.js`: the `www.` redirect, the account page's own security headers, and `/tiles/`, `/api/map`, `/api/photos/`, `/api/board/photos/` and `/api/members/` handed to the share Worker through the `SHARE` binding. Everything else is a file.
+- The homepage and public map have their own security policy for MapLibre and its worker. Only `/map` allows browser geolocation, requested by the visitor's button. The homepage preview is not interactive.
 
 ## Check it
 
@@ -51,13 +53,23 @@ ridgelinegps.com and www.ridgelinegps.com are both Worker custom domains. If www
 
 Open `/admin/guardian` or use Guardian alerts in the staff community links. The HTML contains no report data. Every archive and review request verifies the current Supabase user and checks their UUID against the Worker allowlist. Community moderation alone does not grant access. Review notes are append-only and show the reviewer UUID. Keep personal information out of notes.
 
-### Owner activation
+### Production monitoring
 
-1. From `website`, create a dedicated D1 database with `npx wrangler d1 create ridgeline-guardian`. Enable the commented GUARDIAN_DB binding in `wrangler.toml` with the returned database ID.
-2. Apply `npx wrangler d1 execute ridgeline-guardian --remote --file=guardian.sql`. The schema can be applied again without dropping existing rows.
-3. Set `npx wrangler secret put GUARDIAN_ADMINS` for the site Worker. Enter comma-separated Supabase Auth user UUIDs for approved reviewers. Never supply a service key. Keep the allowlist out of source control.
-4. Follow the owner deployment instructions above. Without the binding the scheduled handler is idle. Without the allowlist all users are denied. Check access with a signed-out browser, a regular account and an authorized account.
-5. After two five-minute runs verify Feed checks advances and overlapping reports occur once. Compare source IDs with NWS. Review a report, flag it with a note and resolve it. Confirm the original JSON is unchanged and all decisions remain visible.
+Cloudflare runs the ridgeline-site Worker every five minutes on UTC clock boundaries. The production GUARDIAN_DB binding points to ridgeline-guardian. No local process, open browser, manual import or first-run command is needed. The first successful scheduled run starts the archive. Normal deployments reuse this database. Apply future additive schema changes from the website directory with `npx wrangler d1 execute ridgeline-guardian --remote --file=guardian.sql` before publishing code that requires them.
+
+**Guardian administration is enabled for the verified owner account.** The production Worker stores the allowlist in GUARDIAN_ADMINS. The page shell is public. Report and review data require server authorization. Monitoring continues while access is disabled. The Android app still checks local sources independently.
+
+An optional read-only operator check from the website directory shows the last three automatic attempts without exposing any report text.
+
+```sh
+npx wrangler d1 execute ridgeline-guardian --remote --command="SELECT datetime(at/1000,'unixepoch') AS utc,success,scanned,added,rejected,problem FROM polls ORDER BY at DESC LIMIT 3"
+```
+
+A successful run can add zero records when all messages overlap a prior run. Investigate repeated failures, rejected records or a gap of more than 15 minutes. The next automatic attempt uses the last successful checkpoint.
+
+### Administrator changes
+
+After the owner approves specific reviewers, set `npx wrangler secret put GUARDIAN_ADMINS` for the site Worker. Enter the complete comma-separated list of approved Supabase Auth user UUIDs, including any existing administrators who should retain access. Never supply a service key. Keep the allowlist out of source control. Check access with a signed-out browser, a regular account and an authorized account. Compare source IDs with NWS. Flag and resolve a report and verify both decisions survive subsequent polls without modifying the original JSON.
 
 The archive uses the NWS alerts endpoint, with a 70-minute initial window and a ten-minute overlap. A delayed run looks back at most 24 hours. Twelve pages per run is the ceiling. An incomplete run leaves the last successful time unchanged and can leave some already archived rows. Check failures, rejected counts, D1 capacity, query usage and archive growth during the pilot. No retention purge is configured. The page refreshes the first results page once a minute when visible outside a detail dialog. There is no push sender here. The page cannot establish delivery to a device.
 
@@ -71,3 +83,22 @@ Reapply `guardian.sql` before updating the Worker so the dashboard can query `pu
 For this pilot, the earlier of issue plus 15 minutes, expiry or event end is the deadline. Zone and county topics use the NWS UGC code. Each phone must still confirm the report locally. No subscription data is collected by the website.
 
 Optional staging validation requires a private service binding named `GUARDIAN_FCM_AUTH` returning JSON with a short-lived `access_token` to POST /token, plus the `GUARDIAN_FCM_PROJECT` project ID. This repository does not provision that service. Keep credentials off the public site. Only configure a staging project. Up to ten unexpired, unreplaced report and zone pairs per run can be checked once. HTTP failures are recorded without storing provider responses or tokens. A crashed request may remain marked checking. Validation uses [FCM validate_only](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages/send). There is no live send mode, subscriber registration, retry queue or device receipt tracking yet.
+
+
+### Local scheduled Worker check
+
+Use the isolated config from the website folder. These commands use local D1, read public NWS data and omit Firebase and administrator bindings. Do not use the local config for deployment.
+
+```sh
+npx wrangler d1 execute guardian-local --local --config wrangler.guardian-local.toml --persist-to .wrangler/x8b/state --file=guardian.sql
+npx wrangler dev --local --ip 127.0.0.1 --port 8796 --config wrangler.guardian-local.toml --persist-to .wrangler/x8b/state --test-scheduled
+```
+
+In a second terminal run the scheduled request twice. An overlapping fetch can legitimately add newer source IDs. The archive must retain only one row per ID.
+
+```sh
+curl "http://127.0.0.1:8796/cdn-cgi/handler/scheduled?cron=*/5+*+*+*+*"
+npx wrangler d1 execute guardian-local --local --config wrangler.guardian-local.toml --persist-to .wrangler/x8b/state --command="SELECT * FROM polls ORDER BY at DESC LIMIT 2; SELECT count(*),count(DISTINCT id) FROM reports"
+```
+
+Check that /admin/guardian loads and /api/guardian returns HTTP 401 without a session. Stop the local server after testing.

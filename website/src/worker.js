@@ -2,18 +2,12 @@
 // own photos, and the community board's pictures, come from the share Worker (the SHARE binding), so the pages talk to
 // one address; /community/..., /messages/... and /u/<id> are all the board's one page; the rest is files.
 
+import { ACCOUNT_CSP, MAP_CSP } from "./policy.js";
 import { preview, validate } from "./guardian-push.js";
 import { guardianApi, poll } from "./guardian.js";
 
 const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/(board\/)?photos\/[0-9a-f-]{36}|api\/members\/[0-9a-f]{12}\/picture)$/;
 const BOARD = /^\/(community(\/(\d{1,15}|new|reports|stop))?|messages(\/(new|[0-9a-f-]{36}))?|u\/[0-9a-f]{12})\/?$/;
-const SUPABASE = "https://qnvpwiercwyguxycrchz.supabase.co";
-
-// The account page and the community board talk to Supabase and draw maps and photos; no other page may.
-export const ACCOUNT_CSP = [
-  "default-src 'none'", "script-src 'self'", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
-  `connect-src 'self' ${SUPABASE}`, "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
-].join("; ");
 
 export default {
   async scheduled(event, env) {
@@ -40,7 +34,16 @@ export default {
     if (url.pathname === "/api/guardian") return guardianApi(request, env);
     const admin = /^\/admin\/guardian\/?$/.test(url.pathname);
     const board = BOARD.test(url.pathname);
-    const response = await env.ASSETS.fetch((board || admin) ? new Request(new URL(admin ? "/guardian-admin" : "/community", url), request) : request);
+    const map = /^\/map\/?$/.test(url.pathname);
+    const home = url.pathname === "/" || url.pathname === "/index.html";
+    const asset = admin ? "/guardian-admin" : board ? "/community" : map ? "/map.html" : null;
+    const response = await env.ASSETS.fetch(asset ? new Request(new URL(asset, url), request) : request);
+    if (map || home) {
+      const headers = new Headers(response.headers);
+      headers.set("Content-Security-Policy", MAP_CSP);
+      if (map) headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
+      return new Response(response.body, { status: response.status, headers });
+    }
     if (url.pathname !== "/account" && !board && !admin) return response;
     const headers = new Headers(response.headers);
     headers.set("Content-Security-Policy", ACCOUNT_CSP);

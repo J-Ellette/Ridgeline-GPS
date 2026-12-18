@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { ACCOUNT_CSP } from "../src/worker.js";
+import worker from "../src/worker.js";
+import { ACCOUNT_CSP } from "../src/policy.js";
 import { address, choices, merge, pieces, place, when } from "../public/community-js/text.js";
 import { Offline, Refused, safeNext, Session, SignedOut } from "../public/account-js/session.js";
 import { wording } from "../public/account-js/words.js";

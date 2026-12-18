@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ridgeline GPS: Outdoors · Offline hiking maps and navigation</title>
   <meta name="description" content="Ridgeline GPS: Outdoors is an offline-first hiking app for the US: free offline topo maps, trails and long-distance routes, a route planner, navigation with spoken cues, and your hikes kept private on your phone.">
-  <meta name="theme-color" content="#0e0f11">
+  <meta name="theme-color" content="#142b25">
   <link rel="icon" type="image/png" href="/img/favicon-64.png">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -15,6 +15,9 @@
   <meta property="og:image" content="https://ridgelinegps.com/img/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/static/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="/explore.css">
+  <script type="module" src="/explore.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -26,12 +29,12 @@
         <span>Ridgeline <b>GPS</b></span>
       </a>
       <nav aria-label="Main">
+        <a href="/map">Explore the map</a>
         <a href="#features">Features</a>
         <a href="#pro">Pro</a>
         <a href="#family">Coming soon</a>
-        <a href="#privacy">Privacy</a>
         <a href="/community">Community</a>
-        <a href="/account">Your account</a>
+        <a href="/account">Sign in</a>
       </nav>
     </div>
   </header>
@@ -41,24 +44,26 @@
     <section class="hero topo">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Now in development for Android</p>
-          <h1><span class="h-white">Ridgeline GPS:</span> <span class="h-orange">Outdoors</span></h1>
-          <p class="lede">Offline hiking maps and navigation for the whole US. Download the map for free, find your trail, plan your route and follow it with no signal at all.</p>
+          <p class="eyebrow">Ridgeline GPS: Outdoors · In development for Android</p>
+          <h1><span class="h-white">Every Trail.</span> <span class="h-orange">Every Terrain.</span> <span class="h-white">Every Adventure.</span></h1>
+          <p class="lede">Discover places to go, plan your route, and keep navigating when the signal disappears. Start with our live Outdoors map and Trails layer.</p>
           <div class="cta-row">
-            <span class="badge-soon" aria-label="Coming soon to Google Play">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5v19l10-9.5z" opacity=".9"/><path d="M14 12l3.2-3.1L5.6 2.3z" opacity=".7"/><path d="M14 12l3.2 3.1L5.6 21.7z" opacity=".7"/><path d="M17.2 8.9 21 11l.1.1c.6.4.6 1.3 0 1.7L17.2 15.1 14 12z"/></svg>
-              <span><small>Coming soon to</small>Google Play</span>
-            </span>
-            <a class="btn-ghost" href="#features">See what it does</a>
+            <a class="btn-primary" href="/map">Explore the map <span aria-hidden="true">→</span></a>
+            <a class="btn-ghost" href="#family">Get Ridgeline GPS</a>
           </div>
+          <p class="release-note">Android app coming soon to Google Play.</p>
           <ul class="promise">
             <li>Offline maps are free, always</li>
             <li>Your hikes stay on your phone</li>
             <li>No account needed</li>
           </ul>
         </div>
-        <div class="hero-art">
-          <img src="/img/outdoors-640.webp" srcset="/img/outdoors-320.webp 320w, /img/outdoors-640.webp 640w" sizes="(max-width: 760px) 70vw, 420px" width="420" height="420" alt="The Ridgeline GPS: Outdoors app icon: a hiker on a rocky ridge at sunset, with a glowing route to a map pin.">
+        <div class="hero-map">
+          <div class="hero-map-top"><span><i></i> The Outdoors map</span><span>Live preview</span></div>
+          <div id="home-map" class="home-map" aria-label="Preview of the Ridgeline Outdoors map around Rocky Mountain National Park">
+            <p id="home-map-status" class="map-status" role="status">Loading the Outdoors map…</p>
+          </div>
+          <a class="hero-map-link" href="/map?lat=40.34&lon=-105.68&z=10"><span><b>Rocky Mountain National Park</b><small>Colorado · Explore with the Trails layer</small></span><span>Open map <span aria-hidden="true">↗</span></span></a>
         </div>
       </div>
     </section>
@@ -66,7 +71,19 @@
     <!-- Principle -->
     <section class="band">
       <div class="wrap band-row">
-        <p><strong>Offline is never behind a paywall.</strong> Every map you can see, you can download and use in flight mode, on the free plan.</p>
+        <p><strong>Offline is never behind a paywall.</strong> Download the maps in the free Android app and use them in flight mode.</p>
+      </div>
+    </section>
+
+    <section class="section adventure" aria-labelledby="adventure-title">
+      <div class="wrap">
+        <h2 id="adventure-title" class="section-title"><span>Discover. Plan.</span> Navigate. Protect.</h2>
+        <p class="section-lede">One Ridgeline for the whole adventure.</p>
+        <div class="adventure-grid">
+          <a class="adventure-card" href="/map"><span>01 / Discover</span><h3>Find your next trail.</h3><p>Explore the live Outdoors map. See trails, places and protected areas without signing in.</p><b>Explore the map →</b></a>
+          <a class="adventure-card" href="#features"><span>02 / Plan</span><h3>Make it your route.</h3><p>Sketch a route, see elevation and split longer adventures into days in the Android app.</p><b>See what it does →</b></a>
+          <a class="adventure-card" href="#family"><span>03 / Go further</span><h3>Take the whole family.</h3><p>Outdoors, Offroad, MTB and Guardian: different adventures, one Ridgeline account.</p><b>Meet the apps →</b></a>
+        </div>
       </div>
     </section>
 
@@ -141,6 +158,7 @@
               <li>Navigation, spoken cues and alerts, on your phone and Wear OS watch</li>
               <li>Recording, photos and your hiking story</li>
               <li>Weather, wildfire, snow and avalanche information, and hazard reports</li>
+              <li><b>Guardian Lite:</b> free alerts for where you are now</li>
               <li>Trip plans with overdue alerts</li>
               <li>The first nine Historical Hikes</li>
               <li>Sync with your account, up to 100 hikes and 100 routes</li>
@@ -158,6 +176,7 @@
               <li><b>Horizons:</b> point your camera at the skyline and see the names of the peaks</li>
               <li><b>The full Historical Hikes collection</b> as it grows</li>
             </ul>
+            <p class="fine"><b>Guardian Pro</b> is separate: it will be available in the standalone Ridgeline GPS: Guardian app, not included with Outdoors Pro.</p>
           </div>
         </div>
       </div>
@@ -197,7 +216,7 @@
             <div>
               <p class="status">Coming soon</p>
               <h3>Ridgeline GPS: <em>Guardian</em></h3>
-              <p>Wildfire, storm, flood and other alerts for where you are, without a whole hiking app.</p>
+              <p>Wildfire, storm, flood and other alerts for where you are, without a whole hiking app. Guardian Lite is free; Guardian Pro will be available in this separate app.</p>
             </div>
           </article>
           <article class="app app-ios">

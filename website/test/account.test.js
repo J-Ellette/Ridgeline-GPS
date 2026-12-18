@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import worker, { ACCOUNT_CSP } from "../src/worker.js";
+import worker from "../src/worker.js";
+import { ACCOUNT_CSP, MAP_CSP } from "../src/policy.js";
 import { collectionItems, decodeLines, decodeTrack, formats, timeline, trackLines, trailName } from "../public/account-js/data.js";
 import { Offline, Refused, Session, SignedOut } from "../public/account-js/session.js";
 
@@ -16,7 +17,7 @@ test("the account page alone may reach the account server, and isn't cached or n
   assert.equal(page.headers.get("content-security-policy"), ACCOUNT_CSP);
   assert.equal(page.headers.get("referrer-policy"), "no-referrer");
   assert.equal(page.headers.get("x-content-type-options"), "nosniff");
-  assert.equal((await site("/")).headers.get("content-security-policy"), "default-src 'self'");
+  assert.equal((await site("/")).headers.get("content-security-policy"), MAP_CSP);
 });
 
 test("only map tiles and photos go to the share Worker, and only to read", async () => {

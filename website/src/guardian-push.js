@@ -99,7 +99,7 @@ export async function validate(db, env, clock = Date.now, get = fetch) {
     let outcome;
     try {
       const response = await get("https://fcm.googleapis.com/v1/projects/"+env.GUARDIAN_FCM_PROJECT+"/messages:send", {
-        method:"POST",redirect:"error",signal:AbortSignal.timeout(5000),
+        method:"POST",redirect:"manual",signal:AbortSignal.timeout(5000),
         headers:{ Authorization:"Bearer "+access_token, "Content-Type":"application/json" },
         body:JSON.stringify(validationBody(row.report,row.zone,row.deadline,clock()))
       });
