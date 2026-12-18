@@ -54,6 +54,16 @@
         <label class="layer"><span><i class="layer-trail"></i> Trails <small>Paths and named trails</small></span><input id="trails-layer" type="checkbox" checked></label>
         <label class="layer"><span><i class="layer-protected"></i> Protected areas <small>Parks, forests and wilderness</small></span><input id="protected-layer" type="checkbox" checked></label>
         <label class="layer"><span><i class="layer-labels"></i> Map labels <small>Places and protected-area names</small></span><input id="labels-layer" type="checkbox" checked></label>
+        <label class="layer"><span><i class="layer-terrain"></i> Hillshade <small>Terrain relief · Mapterhorn / USGS 3DEP</small></span><input id="hillshade-layer" type="checkbox" checked></label>
+        <p id="terrain-status" class="panel-note" role="status"></p><button id="retry-terrain" class="text-button" type="button" hidden>Retry hillshade</button>
+        <label class="layer"><span><i class="layer-poi"></i> Hiker places <small>Water, camps, trailheads and more</small></span><input id="poi-layer" type="checkbox"></label>
+        <details id="poi-filters" class="poi-filters"><summary>Choose hiker places</summary>
+          <label><input type="checkbox" value="water" checked> Water</label>
+          <label><input type="checkbox" value="camps" checked> Camps &amp; shelters</label>
+          <label><input type="checkbox" value="access" checked> Trailheads &amp; parking</label>
+          <label><input type="checkbox" value="views" checked> Views &amp; peaks</label>
+          <label><input type="checkbox" value="services" checked> Services</label>
+        </details>
       </section>
       <section id="selection" class="panel-section" hidden><h2>On the map</h2><h3 id="selection-title"></h3><p id="selection-info" class="panel-note"></p><p id="selection-description" class="panel-note"></p><a id="selection-profile" class="text-button" hidden>Open trail profile →</a><button id="selection-close" class="text-button" type="button">Clear selection</button></section>
       <p class="panel-foot">This map is for discovery. Download maps in the Android app for offline use. Map data is not a guarantee of access or safety; check local conditions.</p>

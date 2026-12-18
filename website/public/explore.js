@@ -1,4 +1,5 @@
 import { DESTINATIONS, US, findDestination, formatCoordinates, parseCoordinates, readView, trailFilters, trailPath, trailStateAt, trailStats, viewUrl } from "./map-data.js";
+import { POI_GROUPS, TERRAIN_TILES, addMapLayers, poiCategory, poiFilter, poiLabel } from "./map-layers.js";
 
 const $ = (id) => document.getElementById(id);
 const publicMap = $("public-map");
@@ -9,7 +10,7 @@ const layers = {
   labels: ["place", "trail-name", "protected-label"],
 };
 
-async function mapLibrary() {
+async function mapLibrary(rich = false) {
   const [maplibre, { outdoorsStyle }, response] = await Promise.all([
     import("/static/maplibre-gl/maplibre-gl.mjs"), import("/static/map-style.js"), fetch("/api/map"),
   ]);
@@ -21,6 +22,7 @@ async function mapLibrary() {
     layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12, "text-max-width": 8 },
     paint: { "text-color": "#285C3B", "text-halo-color": "#F2EFE7", "text-halo-width": 1.5 },
   });
+  if (rich) addMapLayers(style);
   return { maplibre, style };
 }
 
@@ -85,6 +87,48 @@ async function main() {
   let manualState = false;
   const stateSelect = $("trail-state");
   const params = new URLSearchParams(location.search);
+  const hill = $("hillshade-layer"), poi = $("poi-layer"), poiInputs = Array.from(document.querySelectorAll("#poi-filters input"));
+  if (params.get("hillshade") === "0") hill.checked = false;
+  if (params.has("pois")) {
+    const enabled = params.get("pois").split(",").filter((key) => POI_GROUPS[key]);
+    poi.checked = enabled.length > 0;
+    for (const input of poiInputs) input.checked = enabled.includes(input.value);
+  }
+  const syncLayers = () => {
+    const next = new URL(location.href);
+    if (hill.checked) next.searchParams.delete("hillshade"); else next.searchParams.set("hillshade", "0");
+    if (poi.checked) next.searchParams.set("pois", poiInputs.filter((i) => i.checked).map((i) => i.value).join(",")); else next.searchParams.delete("pois");
+    history.replaceState(null, "", `${next.pathname}${next.search}${next.hash}`);
+  };
+  const applyPoi = () => {
+    if (!map || !loaded) return;
+    const filter = poiFilter(poiInputs.filter((i) => i.checked).map((i) => i.value));
+    for (const id of ["poi-points", "poi-symbols", "poi-names"]) {
+      map.setFilter(id, filter);
+      map.setLayoutProperty(id, "visibility", poi.checked ? "visible" : "none");
+    }
+  };
+  const applyHill = () => {
+    if (!map || !loaded) return;
+    map.setLayoutProperty("hillshade", "visibility", hill.checked ? "visible" : "none");
+    if (!hill.checked) { $("terrain-status").textContent = ""; $("retry-terrain").hidden = true; }
+  };
+  hill.addEventListener("change", () => { applyHill(); syncLayers(); });
+  poi.addEventListener("change", () => {
+    if (poi.checked && !poiInputs.some((input) => input.checked)) for (const input of poiInputs) input.checked = true;
+    applyPoi(); syncLayers();
+  });
+  for (const input of poiInputs) input.addEventListener("change", () => {
+    if (input.checked) poi.checked = true;
+    else if (!poiInputs.some((i) => i.checked)) poi.checked = false;
+    applyPoi(); syncLayers();
+  });
+  $("retry-terrain").addEventListener("click", () => {
+    if (!map || !loaded) return;
+    $("terrain-status").textContent = "Retrying hillshade…";
+    $("retry-terrain").hidden = true;
+    map.getSource("terrain").setTiles([`${TERRAIN_TILES}?retry=${Date.now()}`]);
+  });
   const filters = new FormData();
   for (const [name, id] of Object.entries({ difficulty: "trail-difficulty", shape: "trail-shape", maxDistance: "trail-max-distance", maxGain: "trail-max-gain" })) {
     if (params.has(name)) { $(id).value = params.get(name); filters.set(name, params.get(name)); }
@@ -298,6 +342,25 @@ async function main() {
     $("selection").hidden = false;
     if (matchMedia("(max-width: 760px)").matches) panelOpen(true);
   };
+  const selectPoi = (feature) => {
+    const p = feature.properties ?? {};
+    ++detailRequest;
+    selectedId = ""; selectedTrail = null;
+    if (map?.getSource("trail-detail")) map.getSource("trail-detail").setData({ type: "FeatureCollection", features: [] });
+    if (map?.getLayer("selected-trail")) map.setFilter("selected-trail", ["==", ["get", "name"], ""]);
+    $("selection-title").textContent = p.name || poiLabel(p.class);
+    const detail = [poiLabel(p.class)];
+    if (p.ele !== undefined && p.ele !== null && p.ele !== "" && Number.isFinite(Number(p.ele))) detail.push(`${Math.round(Number(p.ele) * 3.28084).toLocaleString("en-US")} ft`);
+    if (p.fee === true || p.fee === "true") detail.push("Fee reported");
+    if (p.seasonal === true || p.seasonal === "true") detail.push("Seasonal");
+    if (p.drinkable === "no") detail.push("Not marked potable");
+    if (p.drinkable === "yes") detail.push("Marked potable");
+    $("selection-info").textContent = detail.join(" · ");
+    $("selection-description").textContent = "OpenStreetMap data. Check current access and conditions locally.";
+    $("selection-profile").hidden = true;
+    $("selection").hidden = false;
+    if (matchMedia("(max-width: 760px)").matches) panelOpen(true);
+  };
   const selectTrail = (trail) => {
     selectedId = trail.id;
     selectedTrail = trail;
@@ -342,7 +405,7 @@ async function main() {
     $(id).addEventListener("change", (e) => setLayer(key, e.target.checked));
   }
   try {
-    const result = await mapLibrary();
+    const result = await mapLibrary(true);
     const { maplibre } = result;
     const start = readView(location.search);
     map = new maplibre.Map({
@@ -368,10 +431,16 @@ async function main() {
       setLayer("trails", $("trails-layer").checked);
       setLayer("protected", $("protected-layer").checked);
       setLayer("labels", $("labels-layer").checked);
+      applyHill(); applyPoi();
       if (pending) { go(pending); pending = null; }
       update();
     });
     map.on("error", (e) => {
+      if (e.sourceId === "terrain") {
+        $("terrain-status").textContent = "Hillshade is unavailable. The base map still works.";
+        $("retry-terrain").hidden = false;
+        return;
+      }
       if (failed || !e.error) return;
       if (e.error.message?.includes("WebGL") || (!loaded && e.error.message?.includes("Failed to fetch")) || e.sourceId === "outdoors") {
         failed = true;
@@ -388,7 +457,12 @@ async function main() {
     });
     map.on("move", update);
     map.on("click", (e) => {
-      if (!loaded || !$("trails-layer").checked) return;
+      if (!loaded) return;
+      if (poi.checked) {
+        const point = map.queryRenderedFeatures(e.point, { layers: ["poi-points", "poi-symbols"] })[0];
+        if (point && poiCategory(point.properties?.class)) { selectPoi(point); return; }
+      }
+      if (!$("trails-layer").checked) return;
       const feature = map.queryRenderedFeatures(e.point, { layers: ["trail"] })[0];
       if (!feature) return;
       select(feature);
@@ -396,7 +470,9 @@ async function main() {
       map.setFilter("selected-trail", name ? ["==", ["get", "name"], name] : ["==", ["get", "name"], ""]);
     });
     map.on("mousemove", (e) => {
-      if (loaded && $("trails-layer").checked) publicMap.style.cursor = map.queryRenderedFeatures(e.point, { layers: ["trail"] }).length ? "pointer" : "";
+      if (!loaded) return;
+      const ids = [...(poi.checked ? ["poi-points", "poi-symbols"] : []), ...($("trails-layer").checked ? ["trail"] : [])];
+      publicMap.style.cursor = ids.length && map.queryRenderedFeatures(e.point, { layers: ids }).length ? "pointer" : "";
     });
     const resize = new ResizeObserver(() => map.resize());
     resize.observe(publicMap);

@@ -76,7 +76,13 @@
 .layer .layer-trail { background: repeating-linear-gradient(90deg, #f3ad68 0 4px, transparent 4px 6px); }
 .layer .layer-protected { background: #80bb86; height: 11px; top: 4px; border-radius: 2px; }
 .layer .layer-labels { background: #e9e3d5; height: 2px; }
+.layer .layer-terrain { background: #8a9b75; height: 9px; top: 5px; border-radius: 2px; }
+.layer .layer-poi { background: #1683ad; width: 10px; height: 10px; top: 4px; border-radius: 50%; }
 .layer input { width: 17px; height: 17px; accent-color: #e58a38; flex: none; }
+.poi-filters { color: #d9e3dc; font-size: 12px; margin: 5px 0; }
+.poi-filters summary { color: #f3ad68; cursor: pointer; }
+.poi-filters label { display: flex; gap: 6px; align-items: center; padding-top: 4px; }
+.poi-filters input { accent-color: #e58a38; }
 .panel-foot { color: #aebfb3; font-size: 11px; margin: 18px 0 0; }
 .text-button { border: 0; background: none; color: #f3ad68; padding: 8px 0 0; cursor: pointer; }
 .state-label { display: block; color: #d9e3dc; font-size: 13px; margin-bottom: 4px; }
@@ -146,7 +152,7 @@
 .trail-layout h2, .trail-about h2 { font-size: 22px; margin: 0 0 14px; }
 .trail-map-box, .trail-facts, .trail-about { background: #19352b; border: 1px solid #3d5549; border-radius: 15px; padding: 20px; }
 #trail-map { height: 400px; position: relative; border-radius: 10px; overflow: hidden; background: #f2efe7; color: #253d31; }
-#trail-map-status { padding: 20px; margin: 0; }
+#trail-map-status { position: absolute; z-index: 2; top: 8px; left: 8px; max-width: calc(100% - 16px); background: #f8f9f6e8; border-radius: 6px; padding: 8px 12px; margin: 0; font-size: 13px; }
 .trail-facts dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .trail-facts dt { color: #b4c3b9; font-size: 13px; }
 .trail-facts dd { margin: 3px 0 0; font-size: 15px; color: var(--snow); }

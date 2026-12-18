@@ -7,6 +7,7 @@ import { preview, validate } from "./guardian-push.js";
 import { guardianApi, poll } from "./guardian.js";
 import { trailsApi } from "./trails.js";
 import { trailPage, trailRoute } from "./trail-page.js";
+import { terrainTile } from "./terrain.js";
 
 const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/(board\/)?photos\/[0-9a-f-]{36}|api\/members\/[0-9a-f]{12}\/picture)$/;
 const BOARD = /^\/(community(\/(\d{1,15}|new|reports|stop))?|messages(\/(new|[0-9a-f-]{36}))?|u\/[0-9a-f]{12})\/?$/;
@@ -35,6 +36,10 @@ export default {
     }
     if (url.pathname === "/api/guardian") return guardianApi(request, env);
     if (/^\/api\/trails(?:\/|$)/.test(url.pathname)) return trailsApi(request, env);
+    if (url.pathname.startsWith("/api/terrain/")) {
+      try { return await terrainTile(request); }
+      catch (error) { console.error("Terrain tile failed", error); return new Response("Terrain tiles are unavailable", { status: 502, headers: { "Cache-Control": "no-store" } }); }
+    }
     if (/^\/trail(?:\.html)?\/?$/.test(url.pathname)) return new Response("Not found", { status: 404 });
     if (url.pathname.startsWith("/trails/")) {
       const route = trailRoute(url.pathname);

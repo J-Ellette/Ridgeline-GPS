@@ -1,4 +1,5 @@
 import { decodeLines } from "./account-js/data.js";
+import { addMapLayers } from "./map-layers.js";
 
 const $ = (id) => document.getElementById(id);
 const trail = JSON.parse(document.body.dataset.trail);
@@ -14,19 +15,20 @@ share.addEventListener("click", async () => {
 
 if (trail) {
   try {
+    let terrainFailed = false;
     const [maplibre, { outdoorsStyle }, response] = await Promise.all([
       import("/static/maplibre-gl/maplibre-gl.mjs"), import("/static/map-style.js"), fetch("/api/map"),
     ]);
     if (!response.ok) throw new Error(`Map archive: ${response.status}`);
     const m = new maplibre.Map({
-      container: $("trail-map"), style: outdoorsStyle(await response.json()), center: [trail.start[1], trail.start[0]], zoom: 12,
+      container: $("trail-map"), style: addMapLayers(outdoorsStyle(await response.json()), true), center: [trail.start[1], trail.start[0]], zoom: 12,
       minZoom: 2, maxZoom: 18, renderWorldCopies: false, attributionControl: { compact: true },
       cooperativeGestures: matchMedia("(pointer: coarse)").matches,
     });
     m.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
     m.addControl(new maplibre.ScaleControl({ unit: "imperial" }), "bottom-right");
     m.on("load", () => {
-      $("trail-map-status").hidden = true;
+      if (!terrainFailed) $("trail-map-status").hidden = true;
       const coordinates = decodeLines(trail.geometry);
       if (coordinates.length) {
         m.addSource("profile-trail", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates } } });
@@ -41,6 +43,12 @@ if (trail) {
       }
     });
     m.on("error", (e) => {
+      if (e.sourceId === "terrain") {
+        terrainFailed = true;
+        $("trail-map-status").hidden = false;
+        $("trail-map-status").textContent = "Hillshade is unavailable. The base map still works.";
+        return;
+      }
       if (e.sourceId === "outdoors" || e.error?.message?.includes("WebGL")) {
         $("trail-map-status").hidden = false;
         $("trail-map-status").textContent = "The map couldn't load. Check your connection and reload to try again.";
