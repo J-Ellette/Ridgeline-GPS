@@ -26,3 +26,14 @@ CREATE TABLE IF NOT EXISTS push_checks (
   deadline INTEGER, PRIMARY KEY(report,zone,mode)
 );
 CREATE INDEX IF NOT EXISTS push_recent ON push_checks(checked DESC);
+
+-- Count repeated source IDs without rewriting the official record or its first receipt.
+CREATE TABLE IF NOT EXISTS duplicate_reports (
+  report TEXT PRIMARY KEY REFERENCES reports(id), repeats INTEGER NOT NULL, last_seen INTEGER NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS track_duplicate BEFORE INSERT ON reports
+WHEN EXISTS(SELECT 1 FROM reports WHERE id=NEW.id)
+BEGIN
+  INSERT INTO duplicate_reports VALUES(NEW.id,1,NEW.received)
+  ON CONFLICT(report) DO UPDATE SET repeats=repeats+1,last_seen=max(last_seen,excluded.last_seen);
+END;

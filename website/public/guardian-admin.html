@@ -3,6 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Guardian review · Ridgeline GPS</title>
+<link rel="stylesheet" href="/static/maplibre-gl/maplibre-gl.css">
 <link rel="stylesheet" href="/guardian-admin.css">
 <script type="module" src="/guardian-admin.js"></script>
 </head><body>
@@ -12,6 +13,9 @@
 <p id="status" role="status">Checking access…</p>
 <a id="login" hidden href="/account?next=/admin/guardian">Sign in</a>
 <main hidden>
+<details id="practice"><summary>Practice reviews · simulated data</summary>
+<p>Fictional examples. Notes stay in this tab and disappear on reload. No alerts are sent.</p>
+<div id="examples"></div></details>
 <p id="totals"></p>
 <details><summary>Feed checks</summary><div id="health"></div></details>
 <details><summary>Push checks · past 24 hours</summary>

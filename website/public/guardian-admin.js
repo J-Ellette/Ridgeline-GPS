@@ -1,4 +1,6 @@
 import { Session, SignedOut } from "/account-js/session.js";
+import { examples, notification } from "./guardian-review.js";
+import { boundary } from "./guardian-boundary.js";
 const session = new Session({ url: "https://qnvpwiercwyguxycrchz.supabase.co",
   key: "sb_publishable_XqIfg-ycM0HiqsezD2WU2g_2v0WbJp2" });
 const $ = selector => document.querySelector(selector);
@@ -11,6 +13,9 @@ function node(tag, text) {
 }
 const api = async (query, init) => (await session.request("/api/guardian?" + query, init)).json();
 let offset = 0, chosen, requestNumber = 0;
+const samples = examples(Date.now());
+let practice = false, releaseMap = () => {}, detailRequest = 0;
+dialog.onclose = () => { detailRequest++; releaseMap(); };
 let filters = new URLSearchParams();
 function failure(e) {
   if (e instanceof SignedOut || e.status === 403) {
@@ -26,9 +31,9 @@ function failure(e) {
   $(dialog.open ? "#result" : "#status").textContent =
     e instanceof SignedOut ? "Please sign in as an administrator." : e.word || "Could not refresh. Previously loaded data may be stale.";
 }
-function link(row) {
+function link(row, simulated=false) {
   const button = node("button", row.kind + " · " + row.event + " · " + time(row.issued));
-  button.onclick = () => show(row.id);
+  button.onclick = () => show(row.id,simulated);
   return button;
 }
 async function refresh() {
@@ -57,7 +62,16 @@ async function refresh() {
     $("#next").disabled = !data.more;
   } catch(e) { if (n === requestNumber) failure(e); }
 }
-async function show(id) {
+for (const [id,title] of [["duplicate","Repeated alert"],["cancel","Cancelled order"],["offline","Offline phone"]]) {
+  const button=node("button",title);
+  button.onclick=()=>show(id,true);
+  $("#examples").append(button);
+}
+async function show(id, simulated=false) {
+  const request = ++detailRequest;
+  releaseMap();
+  practice = simulated;
+  dialog.classList.toggle("practice", simulated);
   chosen = id;
   $("#result").textContent = "";
   $("#review").hidden = true;
@@ -65,34 +79,60 @@ async function show(id) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   try {
-    const { item, history, related, checks } = await api(new URLSearchParams({id}));
-    if (chosen !== id) return;
+    const record = simulated ? samples.get(id) : await api(new URLSearchParams({id}));
+    if (request !== detailRequest) return;
+    const {item,history,related,checks,duplicate,lastGoodAt}=record;
     const p = JSON.parse(item.raw).properties;
+    const area = node("section","");
+    const comparison = node("p",notification(item,p));
+    comparison.className="preview";
     const raw = node("details","");
     raw.append(node("summary","Original NWS record"),node("pre",JSON.stringify(JSON.parse(item.raw),null,2)));
-    $("#detail").replaceChildren(node("h2",p.headline || item.event),
+    $("#detail").replaceChildren(node("h2",(simulated?"Practice · ":"")+(p.headline || item.event)),
+      node("p","Source ID · "+id),
+      node("p","Last successful feed check · "+time(lastGoodAt)),
+      node("p",duplicate ? duplicate.repeats+" duplicate records ignored · last seen "+time(duplicate.last_seen) : "No duplicate recorded since tracking began."),
+      node("p",simulated && id==="offline" ? "Simulation · Provider accepted. Phone offline. Receipt unknown." :
+        "Provider acceptance unknown · Device receipt unknown"),
       node("p",[item.kind,item.agency,item.severity,item.area].join(" · ")),
       node("p","Issued " + time(item.issued) + " · Recorded " + time(item.received) + " · Expires " + time(item.expires)),
       node("p",p.description || ""),node("p",p.instruction || ""),raw,
-      node("h3","Linked reports"),...related.map(link),
+      node("h3","Area comparison"),area,
+      node("h3","Android notification preview"),
+      node("p","Reconstructed from the source in English using this browser’s time zone. Actual device text is unavailable."),
+      comparison,
+      node("h3","Linked reports"),...related.map(r=>link(r,simulated)),
       node("h3","Push checks · no live sends"),
       ...checks.map(c => node("p",[time(c.checked),c.mode,c.zone || "Report",c.outcome,
         c.deadline ? "Deadline "+time(c.deadline) : ""].filter(Boolean).join(" · "))),
       node("h3","Review log"),
       ...history.map(r => node("p",[time(r.at),r.verdict,r.actor,r.note].join(" · "))));
+    releaseMap=boundary(area,record,async zone=>(await api(new URLSearchParams({id,zone}))).geometry);
+    $("#review button").textContent=simulated?"Save practice review":"Save review";
     $("#review").reset();
     $("#review").hidden = false;
-  } catch(e) { failure(e); }
+  } catch(e) { if (request === detailRequest) failure(e); }
 }
 $("#review").onsubmit = async e => {
   e.preventDefault();
   const id = chosen;
+  const data=Object.fromEntries(new FormData(e.target));
+  if (data.verdict==="Flagged" && !data.note.trim()) {
+    $("#result").textContent="Add a note describing the issue.";
+    return;
+  }
+  if (practice) {
+    samples.get(id).history.unshift({...data,at:Date.now(),actor:"Practice only"});
+    await show(id,true);
+    return;
+  }
+  const request=detailRequest;
   const button = $("#review button");
   button.disabled = true;
   try {
     await api(new URLSearchParams({id}), { method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(Object.fromEntries(new FormData(e.target))) });
-    if (chosen === id && dialog.open) await show(id);
+      body:JSON.stringify(data) });
+    if (request === detailRequest && dialog.open) await show(id);
     refresh();
   } catch(e) { failure(e); } finally { button.disabled = false; }
 };

@@ -58,6 +58,7 @@ test("archive deduplicates pages, links updates, preserves records and audits re
   const first = await (await api(db,"state=Current")).json();
   assert.equal(first.items.length,1);
   assert.equal(first.polls[0].added,1);
+  assert.equal((await (await api(db,"id=a")).json()).duplicate.repeats,1);
   assert.equal(first.polls[0].rejected,1);
   await poll(db,now+1,feed(feature("b","Update","a"),feature("c","Cancel","b")));
   const result = await (await api(db,"q=county")).json();
@@ -204,4 +205,36 @@ test("the Worker only exports handlers and refuses upstream redirects",async () 
   assert.deepEqual(redirects,["manual","manual","manual","manual"]);
   const summary=await (await api(db,"")).json();
   assert.equal(summary.push.find(c=>c.mode==="validate").outcome,"http-302");
+});
+
+test("admin zone requests are limited to NWS URLs in this report",async () => {
+  const db=database();
+  await poll(db,now,feed(warning("local")));
+  const allowed="https://api.weather.gov/zones/forecast/CAZ264";
+  const calls=[];
+  const get=async (url,init)=>{
+    if (url.endsWith("/auth/v1/user")) return Response.json({id:"owner"});
+    assert.equal(init.headers.Authorization,undefined);
+    calls.push(url);
+    return Response.json({geometry:{type:"Polygon",coordinates:[]}});
+  };
+  for (const zone of [allowed,allowed+"0","https://invalid.example/zones/forecast/CAZ264"]) {
+    const request=new Request("https://ridgelinegps.com/api/guardian?"+new URLSearchParams({id:"local",zone}),
+      {headers:{Authorization:"Bearer example"}});
+    const result=await guardianApi(request,{GUARDIAN_DB:db,GUARDIAN_ADMINS:"owner"},get);
+    assert.equal(result.status,zone===allowed?200:400);
+  }
+  assert.deepEqual(calls,[allowed]);
+});
+
+test("an overlapping poll preserves notes and original source text",async()=>{
+  const db=database();
+  await poll(db,now,feed(warning("same")));
+  await api(db,"id=same",{verdict:"Flagged",note:"verify polygon"});
+  await poll(db,now+1,feed(warning("same",{event:"unexpected change"})));
+  const record=await (await api(db,"id=same")).json();
+  assert.equal(record.history[0].note,"verify polygon");
+  assert.equal(record.item.event,"Flash Flood Warning");
+  assert.equal(record.duplicate.last_seen,now+1);
+  assert.equal(record.lastGoodAt,now+1);
 });

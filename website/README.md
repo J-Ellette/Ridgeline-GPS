@@ -54,6 +54,12 @@ ridgelinegps.com and www.ridgelinegps.com are both Worker custom domains. If www
 
 Open `/admin/guardian` or use Guardian alerts in the staff community links. The HTML contains no report data. Every archive and review request verifies the current Supabase user and checks their UUID against the Worker allowlist. Community moderation alone does not grant access. Review notes are append-only and show the reviewer UUID. Keep personal information out of notes.
 
+### Review tools and migration
+
+Apply `guardian.sql` to the intended D1 database before deploying the updated report detail endpoint. Its additive trigger counts attempts to insert an existing source ID, including overlaps between polls. The counter starts at migration and never overwrites the original message. A repeat does not indicate a second notification.
+
+Use **Practice reviews** to exercise the three synthetic scenarios. Practice decisions live in tab memory and never enter the review API. The area comparison overlays the archived source polygon and one current NWS zone at a time. A matching code denotes a coarse push preview. Zone boundaries can change over time and an unavailable geometry cannot establish coverage. The Android section reconstructs English text in the browser time zone. Actual receipt and display remain unknown.
+
 ### Production monitoring
 
 Cloudflare runs the ridgeline-site Worker every five minutes on UTC clock boundaries. The production GUARDIAN_DB binding points to ridgeline-guardian. No local process, open browser, manual import or first-run command is needed. The first successful scheduled run starts the archive. Normal deployments reuse this database. Apply future additive schema changes from the website directory with `npx wrangler d1 execute ridgeline-guardian --remote --file=guardian.sql` before publishing code that requires them.

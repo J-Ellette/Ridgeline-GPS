@@ -97,12 +97,26 @@ export async function guardianApi(request, env, get = fetch) {
     if (report) {
       const item = await db.prepare("SELECT * FROM reports WHERE id=?").bind(report).first();
       if (!item) return fail("Unknown report", 404);
+      // Never proxy arbitrary URLs. Only serve a zone listed on this archived record.
+      const zone = q.get("zone");
+      if (zone !== null) {
+        const allowed = JSON.parse(item.raw).properties.affectedZones;
+        if (!Array.isArray(allowed) || !allowed.includes(zone) ||
+            !/^https:\/\/api\.weather\.gov\/zones\/(forecast|county|fire|public|marine|coastal|offshore|land)\/[A-Z]{2}[CZ]\d{3}$/.test(zone))
+          return fail("Unknown zone",400);
+        const boundary = await get(zone,{redirect:"manual",signal:AbortSignal.timeout(8000),
+          headers:{"User-Agent":"RidgelineGuardian (https://ridgelinegps.com)",Accept:"application/geo+json"}});
+        if (!boundary.ok) return fail("Zone unavailable",502);
+        return reply({geometry:(await boundary.json()).geometry});
+      }
       const history = await rows("SELECT * FROM reviews WHERE report=? ORDER BY seq DESC", report);
       const related = await rows(`SELECT id,event,issued,kind FROM reports WHERE id IN (
         SELECT previous FROM supersedes WHERE successor=? UNION SELECT successor FROM supersedes WHERE previous=?)
         ORDER BY issued DESC`,report,report);
       const checks = await rows("SELECT * FROM push_checks WHERE report=? ORDER BY checked DESC,zone",report);
-      return reply({ item, history, related, checks });
+      const duplicate = await db.prepare("SELECT repeats,last_seen FROM duplicate_reports WHERE report=?").bind(report).first();
+      const lastGoodAt = (await db.prepare(lastGood).first()).at;
+      return reply({ item, history, related, checks, duplicate, lastGoodAt });
     }
     const term = string(q.get("q")).slice(0,120);
     const offset = Math.max(0, parseInt(q.get("offset"),10) || 0);

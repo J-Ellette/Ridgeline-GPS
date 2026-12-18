@@ -6,3 +6,8 @@ input,select,textarea,button{display:block;font:inherit;padding:.55rem;color:inh
 button{cursor:pointer;display:inline-block;background:#164d41;color:white}button:disabled{opacity:.5}summary{cursor:pointer}
 article{border-top:1px solid #bbcfc6;padding:.8rem 0}article button{background:transparent;color:#164d41;text-align:left;font-weight:bold}
 p{white-space:pre-line}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}#status{font-weight:600}
+.boundary{height:clamp(15rem,40vh,25rem);margin:.5rem 0}
+#examples{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+#detail .preview{border-left:4px solid #164d41;padding:1rem;background:white;white-space:pre-wrap}
+dialog.practice{border:4px solid #a65c09}
+.practice h2{color:#8b4900}
