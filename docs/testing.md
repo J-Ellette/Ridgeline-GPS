@@ -519,6 +519,12 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] 🌐 Open `/guides`: search for Appalachian, PCT and John Muir; open a long-trail guide and check its sections, map, gaps, towns and GPX download. The sitemap should list guide URLs.
 - [ ] 🌐 Open `/historical`: search for Muir, open a Free journey and check its source, map, stops and walk-today notes. A Pro journey shows a preview only; ⭐ sign in with Pro to see its full map and stops, then download walk-today waypoints (not a routed track).
 
+### Public Guardian hazard dashboard 🌐
+
+- [ ] Open `/guardian` without an account; check that it is separate from `/admin/guardian`. Choose a place or coordinates and use location permission; NWS and NIFC each show their own status and failures never imply an all-clear.
+- [ ] Check weather, flood and fire filters, select an alert or fire, and follow its official source. An alert without a polygon is an area advisory; a wildfire point is not a perimeter.
+- [ ] From `/plan`, use “Check hazards for this route”; confirm the local draft is drawn, only coarse sample areas are checked, and a long route is marked incomplete. No route is uploaded or stored and no notification is sent.
+
 <a id="historical-journey-checks"></a>
 ## Version 2: Historical Hikes (H01–H15) ⭐
 

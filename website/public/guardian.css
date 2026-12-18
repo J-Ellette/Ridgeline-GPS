@@ -1,0 +1,15 @@
+.guardian-page .panel-heading h1 { margin-bottom: 12px; }
+.guardian-page .map-search { margin-top: 10px; }
+.hazard-filters { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+.hazard-filters button { border: 1px solid #537264; border-radius: 6px; background: #274238; color: var(--snow); padding: 5px 8px; cursor: pointer; font: inherit; font-size: 12px; }
+.hazard-filters button[aria-pressed="true"] { border-color: var(--expedition); color: #f3ad68; }
+.hazard-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.hazard-presets button { border: 0; border-radius: 5px; background: #274238; color: #f3ad68; padding: 4px 7px; cursor: pointer; font: inherit; font-size: 11px; }
+.hazards { display: grid; gap: 6px; margin-top: 8px; }
+.hazard-card { display: block; width: 100%; min-width: 0; text-align: left; border: 1px solid #3d5549; border-radius: 7px; background: #244137; color: var(--snow); padding: 8px; font: inherit; font-size: 13px; cursor: pointer; }
+.hazard-card:hover { border-color: var(--expedition); }
+.hazard-card strong { display: block; overflow-wrap: anywhere; }
+.hazard-card small { display: block; color: #d9e3dc; font-size: 11px; margin-top: 3px; }
+.hazard-card[data-kind="fire"] strong { color: #f3ad68; }
+.guardian-page #hazard-description, .guardian-page #hazard-instruction { white-space: pre-line; }
+.guardian-page #hazard-source { display: inline-block; margin-top: 8px; }

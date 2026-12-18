@@ -166,7 +166,7 @@ const api = (data, status = 200) => Response.json(data, { status, headers: { "Ca
 export async function guideSitemap(env) {
   try {
     const [m, js] = await Promise.all([trailManifest(env), journeys(env)]);
-    const paths = ["/guides", "/historical", ...(m.routes ?? []).map(longPath), ...js.map(historicPath)];
+    const paths = ["/guides", "/historical", "/guardian", ...(m.routes ?? []).map(longPath), ...js.map(historicPath)];
     const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>https://ridgelinegps.com${escape(p)}</loc></url>`).join("")}</urlset>`;
     return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300" } });
   } catch (error) { console.error("Guide sitemap failed", error); return new Response("Guide sitemap unavailable", { status: 503, headers: { "Cache-Control": "no-store" } }); }

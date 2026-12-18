@@ -9,6 +9,7 @@ import { trailsApi } from "./trails.js";
 import { trailPage, trailRoute } from "./trail-page.js";
 import { terrainTile } from "./terrain.js";
 import { guideApi, guidePage, guideSitemap } from "./guides.js";
+import { hazardsApi } from "./hazards.js";
 
 const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/(board\/)?photos\/[0-9a-f-]{36}|api\/members\/[0-9a-f]{12}\/picture)$/;
 const BOARD = /^\/(community(\/(\d{1,15}|new|reports|stop))?|messages(\/(new|[0-9a-f-]{36}))?|u\/[0-9a-f]{12})\/?$/;
@@ -36,6 +37,7 @@ export default {
       return env.SHARE.fetch(request);
     }
     if (url.pathname === "/api/guardian") return guardianApi(request, env);
+    if (url.pathname === "/api/hazards") return hazardsApi(request);
     if (url.pathname === "/sitemap.xml") return guideSitemap(env);
     if (url.pathname.startsWith("/api/guides/")) return guideApi(request, env);
     if (/^\/api\/trails(?:\/|$)/.test(url.pathname)) return trailsApi(request, env);
@@ -63,15 +65,17 @@ export default {
     const board = BOARD.test(url.pathname);
     const map = /^\/map\/?$/.test(url.pathname);
     const plan = /^\/plan\/?$/.test(url.pathname);
+    const guardian = /^\/guardian(?:\/map)?\/?$/.test(url.pathname);
+    if (guardian && url.pathname !== "/guardian") return new Response(null, { status: 301, headers: { Location: `/guardian${url.search}` } });
     const home = url.pathname === "/" || url.pathname === "/index.html";
     // The asset layer's HTML handling resolves /map to map.html itself; asking it for /map.html
     // produces a canonical redirect back to /map and would loop through this Worker.
-    const asset = admin ? "/guardian-admin" : board ? "/community" : map ? "/map" : plan ? "/plan" : null;
+    const asset = admin ? "/guardian-admin" : board ? "/community" : map ? "/map" : plan ? "/plan" : guardian ? "/guardian" : null;
     const response = await env.ASSETS.fetch(asset ? new Request(new URL(asset, url), request) : request);
-    if (map || plan || home) {
+    if (map || plan || guardian || home) {
       const headers = new Headers(response.headers);
       headers.set("Content-Security-Policy", plan ? PLANNER_CSP : MAP_CSP);
-      if (map) headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
+      if (map || guardian) headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
       if (plan) { headers.set("Referrer-Policy", "no-referrer"); headers.set("Cache-Control", "no-cache"); }
       return new Response(response.body, { status: response.status, headers });
     }
