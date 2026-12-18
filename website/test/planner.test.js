@@ -8,6 +8,7 @@ import { PlannerSync } from "../public/planner-sync.js";
 import { decodeLines } from "../public/account-js/data.js";
 import { safeNext } from "../public/account-js/session.js";
 import { CLIMB_THRESHOLD, ElevationSampler, MAX_SAMPLES, decodeTerrain, elevationChart, elevationStats, elevationZoom, profilePositions, sampleElevation, terrainPixel, terrainTile } from "../public/planner-elevation.js";
+import { PACES, formatMovingTime, hikingPace, movingTime, profileGrades, speedKmh } from "../public/planner-time.js";
 
 const asset = (path) => new URL(`../public/${path}`, import.meta.url);
 
@@ -26,6 +27,7 @@ test("planner serves extensionless with the map policy and links from the public
   assert.match(page, /id="gpx-file"/);
   assert.match(page, /id="save-route"/); assert.match(page, /id="account-routes"/);
   assert.match(page, /id="elevation-chart"/); assert.match(page, /id="retry-elevation"/);
+  assert.match(page, /id="pace"/); assert.match(page, /id="moving-time"/);
   assert.equal(safeNext("/plan"), "/plan"); assert.equal(safeNext("/plan?route=abc-123"), "/plan?route=abc-123"); assert.equal(safeNext("/plan?route=abc&next=evil"), null);
   assert.match(await readFile(asset("map.html"), "utf8"), /href="\/plan" id="open-planner"/);
   assert.match(await readFile(asset("index.html"), "utf8"), /href="\/plan"/);
@@ -171,4 +173,26 @@ test("elevation profiles retry coarser tiles and chart and sync only use measure
   assert.equal(draft({ name: "Measured", points, elevation: { geometry, ascent: 22, descent: 12 } }).elevation.ascent, 22);
   const unavailable = new ElevationSampler(async () => null);
   await assert.rejects(unavailable.profile(points), /unavailable/);
+});
+
+test("moving time matches Android paces and Tobler grades, with a 100 m window", () => {
+  assert.deepEqual(PACES, { relaxed: { label: "Relaxed", speed: 3.2 }, average: { label: "Average", speed: 4 }, brisk: { label: "Brisk", speed: 4.8 } });
+  assert.equal(hikingPace("invalid"), "average");
+  assert.equal(movingTime(4000, "average"), 3600);
+  assert.equal(movingTime(4000, "brisk"), 3000);
+  assert.equal(movingTime(4000, "relaxed"), 4500);
+  assert.ok(speedKmh(-0.05, "average") > speedKmh(0, "average"));
+  const flat = Array.from({ length: 161 }, (_, i) => ({ at: i * 25, ele: 1600 }));
+  const up = flat.map((p) => ({ ...p, ele: 1600 + p.at * 0.15 }));
+  assert.equal(movingTime(4000, "average", { points: flat }), 3600);
+  assert.ok(movingTime(4000, "average", { points: up }) > 3600);
+  assert.ok(movingTime(4000, "average", { points: up }) > movingTime(4000, "average", { points: up.map((p) => ({ ...p, ele: 2200 - p.ele })) }));
+  assert.ok(Math.abs(profileGrades(up)[0] - 0.15) < 1e-10);
+  assert.equal(formatMovingTime(59), "< 1 min"); assert.equal(formatMovingTime(60), "1 min"); assert.equal(formatMovingTime(3605), "1 h 00 min");
+});
+
+test("moving time never drops missing terrain spans and keeps a flat fallback", () => {
+  const points = [{ at: 100, ele: 100 }, { at: 200, ele: 100 }, { at: 400, ele: 100 }];
+  assert.equal(movingTime(500, "average", { points, missing: 1, spacing: 100 }), 450);
+  assert.equal(movingTime(0), 0); assert.equal(movingTime(500, "invalid"), 450);
 });

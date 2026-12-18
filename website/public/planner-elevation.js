@@ -131,7 +131,7 @@ export class ElevationSampler {
       if (ele === null) missing.push(p); else samples.push({ ...p, ele });
     }
     if (samples.length < 2 || missing.length > positions.length * 0.1) throw new Error("Elevation is unavailable for too much of this route.");
-    return { points: samples, missing: missing.length, ...elevationStats(samples) };
+    return { points: samples, missing: missing.length, spacing: positions[1].at - positions[0].at, ...elevationStats(samples) };
   }
 }
 

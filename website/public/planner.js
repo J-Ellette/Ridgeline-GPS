@@ -2,6 +2,7 @@ import { US, formatCoordinates, readView, viewUrl } from "./map-data.js";
 import { addMapLayers } from "./map-layers.js";
 import { DRAFT_KEY, MAX_POINTS, accountUid, distance, draft, encodeLine, exportGpx, importGpx, point, routeBounds, routeGeojson } from "./planner-data.js";
 import { ElevationSampler, browserTerrain, elevationChart } from "./planner-elevation.js";
+import { PACE_KEY, formatMovingTime, hikingPace, movingTime } from "./planner-time.js";
 import { Offline, Refused, Session, SignedOut } from "./account-js/session.js";
 import { wording } from "./account-js/words.js";
 import { PlannerSync } from "./planner-sync.js";
@@ -18,6 +19,14 @@ const sync = new PlannerSync(session);
 let syncing = false;
 const elevations = new ElevationSampler(browserTerrain);
 let elevationKey = null, elevationController = null, elevationPending = null, elevationProfile = null, elevationIndex = 0;
+let pace = "average", elevationState = "none";
+try { pace = hikingPace(localStorage.getItem(PACE_KEY)); } catch { /* browser storage can be disabled */ }
+$("pace").value = pace;
+$("pace").addEventListener("change", () => {
+  pace = hikingPace($("pace").value);
+  try { localStorage.setItem(PACE_KEY, pace); } catch { status("This browser couldn't remember your pace."); }
+  renderMovingTime();
+});
 const panel = $("map-panel"), toggle = $("panel-toggle");
 const panelOpen = (open, focus = false) => {
   panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open));
@@ -67,10 +76,21 @@ function render() {
   });
   if (map && ready) map.getSource("planner-route").setData(routeGeojson(route.points));
   refreshElevation();
+  renderMovingTime();
 }
 
 const feet = (meters) => `${Math.round(meters * 3.28084).toLocaleString("en-US")} ft`;
 const miles = (meters) => `${(meters / 1609.344).toFixed(1)} mi`;
+
+function renderMovingTime() {
+  const length = distance(route.points);
+  $("moving-time").textContent = length > 0 ? formatMovingTime(movingTime(length, pace, elevationProfile)) : "—";
+  $("moving-time-note").textContent = length > 0
+    ? elevationState === "ready" ? (elevationProfile?.missing ? "Includes available elevation; gaps use flat-ground time. Stops not included." : "Includes elevation. Stops not included.")
+      : elevationState === "loading" ? "Flat-ground estimate while elevation loads. Stops not included."
+      : "Flat-ground estimate; elevation is unavailable. Stops not included."
+    : "Add two waypoints for an estimate. Stops are not included.";
+}
 
 function elevationStats(value) {
   $("elevation-gain").textContent = value ? `Gain: ${feet(value.ascent)}` : "";
@@ -117,19 +137,22 @@ function refreshElevation(force = false) {
   if (route.elevation?.geometry !== key) delete route.elevation;
   elevationStats(route.elevation);
   if (route.points.length < 2) {
-    elevationPending = null; $("elevation-status").textContent = "Add at least two waypoints to see elevation."; return;
+    elevationState = "none"; elevationPending = null; $("elevation-status").textContent = "Add at least two waypoints to see elevation."; renderMovingTime(); return;
   }
+  elevationState = "loading"; renderMovingTime();
   $("elevation-status").textContent = "Loading elevation…";
   const controller = elevationController;
   elevationPending = elevations.profile(route.points, controller.signal).then((profile) => {
     if (controller.signal.aborted || elevationKey !== key) return null;
-    if (!profile) { $("elevation-status").textContent = "Elevation needs two distinct waypoints."; return null; }
+    if (!profile) { elevationState = "unavailable"; renderMovingTime(); $("elevation-status").textContent = "Elevation needs two distinct waypoints."; return null; }
     elevationProfile = profile; drawElevation(profile); elevationStats(profile);
+    elevationState = "ready"; renderMovingTime();
     route.elevation = { geometry: key, ascent: profile.ascent, descent: profile.descent }; save();
     $("elevation-status").textContent = profile.missing ? `Partial terrain coverage: ${profile.missing} ${profile.missing === 1 ? "sample" : "samples"} unavailable. Terrain: Mapterhorn / USGS 3DEP.` : "Terrain: Mapterhorn / USGS 3DEP.";
     return profile;
   }).catch((error) => {
     if (controller.signal.aborted) return null;
+    elevationState = "unavailable"; renderMovingTime();
     $("elevation-status").textContent = error.message || "Elevation couldn't load. Try again.";
     $("retry-elevation").hidden = false;
     return null;

@@ -4074,3 +4074,10 @@ After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, late
 - Other government-issued emergency alerts
 
 **Done when** the agreement is in place and test messages reach the intended area once, with updates and cancellations handled across all sources.
+
+### Future website feature: BRouter trail snapping
+
+- [ ] Come back to **trail snapping in the browser route planner** (`/plan`): snap waypoints to mapped hiking trails instead of connecting them with straight lines. Keep the phone's existing offline routing; this is for planning on the website.
+- [ ] The owner already has a Cloudflare account attached to the app. Investigate a small BRouter service on Cloudflare Containers (or another small Java-capable host if it fits better), using our own routing data. The Android routing mirror currently has **92 tiles / 1.79 GB** for the US (`tools/mapbuild/README.md`, Routing data). Do not send a visitor's route coordinates to a public third-party router.
+- [ ] **Hosting estimate, Dec 18, 2026:** Cloudflare [Containers pricing](https://developers.cloudflare.com/containers/platform/pricing/) requires Workers Paid at **$5/month** plus usage; a rough budget for a small always-on setup is **$10–$25/month total**, depending on CPU, memory and disk usage. This is a planning estimate, not a quote; check actual usage and the account's current plan before provisioning. No service or recurring charge is authorized yet.
+- [ ] Before enabling it: confirm BRouter's hiking profile and data compatibility, test a few known trails, expose routing failures explicitly, and keep manual planning available when the service is unavailable.

@@ -25,3 +25,8 @@
 .elevation-area { fill: #e58a3838; }
 .elevation-line { fill: none; stroke: #f3ad68; stroke-width: 2; stroke-linejoin: round; }
 .elevation-marker { stroke: #f8f9f6; stroke-width: 1; stroke-dasharray: 3 3; }
+.planner-time { margin-top: 10px; }
+.planner-time label { display: block; color: #d9e3dc; font-size: 12px; margin-bottom: 3px; }
+.planner-time select { width: 100%; background: #10211c; color: var(--snow); border: 1px solid #537264; border-radius: 6px; padding: 6px; font: inherit; font-size: 13px; }
+.planner-time > p:not(.panel-note) { margin: 7px 0 0; display: flex; justify-content: space-between; gap: 8px; color: #d9e3dc; font-size: 13px; }
+.planner-time strong { color: #f3ad68; white-space: nowrap; }
