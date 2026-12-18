@@ -18,3 +18,10 @@
 .planner-route-list button { width: 100%; min-width: 0; overflow-wrap: anywhere; background: #274238; color: var(--snow); border: 1px solid #537264; border-radius: 6px; padding: 6px 9px; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .planner-route-list button:hover { border-color: var(--expedition); }
 .planner-route-list small { display: block; color: #c5d0ca; font-size: 11px; }
+.elevation { margin-top: 8px; }
+.elevation-stats, .elevation-scale { display: flex; justify-content: space-between; gap: 8px; color: #d9e3dc; font-size: 12px; }
+.elevation-stats { color: #f3ad68; }
+.elevation-chart { display: block; width: 100%; height: auto; margin-top: 7px; border-radius: 6px; background: #10211c; }
+.elevation-area { fill: #e58a3838; }
+.elevation-line { fill: none; stroke: #f3ad68; stroke-width: 2; stroke-linejoin: round; }
+.elevation-marker { stroke: #f8f9f6; stroke-width: 1; stroke-dasharray: 3 3; }

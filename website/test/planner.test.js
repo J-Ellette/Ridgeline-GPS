@@ -7,6 +7,7 @@ import { MAX_POINTS, accountPayload, accountRoute, distance, draft, editableAcco
 import { PlannerSync } from "../public/planner-sync.js";
 import { decodeLines } from "../public/account-js/data.js";
 import { safeNext } from "../public/account-js/session.js";
+import { CLIMB_THRESHOLD, ElevationSampler, MAX_SAMPLES, decodeTerrain, elevationChart, elevationStats, elevationZoom, profilePositions, sampleElevation, terrainPixel, terrainTile } from "../public/planner-elevation.js";
 
 const asset = (path) => new URL(`../public/${path}`, import.meta.url);
 
@@ -24,6 +25,7 @@ test("planner serves extensionless with the map policy and links from the public
   assert.match(page, /straight lines, not trail snapping/); assert.match(page, /Sign in to save routes to your account and sync them to your phone/);
   assert.match(page, /id="gpx-file"/);
   assert.match(page, /id="save-route"/); assert.match(page, /id="account-routes"/);
+  assert.match(page, /id="elevation-chart"/); assert.match(page, /id="retry-elevation"/);
   assert.equal(safeNext("/plan"), "/plan"); assert.equal(safeNext("/plan?route=abc-123"), "/plan?route=abc-123"); assert.equal(safeNext("/plan?route=abc&next=evil"), null);
   assert.match(await readFile(asset("map.html"), "utf8"), /href="\/plan" id="open-planner"/);
   assert.match(await readFile(asset("index.html"), "utf8"), /href="\/plan"/);
@@ -118,4 +120,55 @@ test("account sync saves once, conditionally edits, and reports conflicts and Fr
   reply = [];
   await assert.rejects(sync.save({ name: "New", points }, uid, 456), /100 routes/);
   assert.throws(() => accountPayload({ points: [] }), /at least two/);
+});
+
+test("elevation samples the route evenly and uses Android's zoom and three-metre climb threshold", () => {
+  const points = [{ lat: 0, lon: 0 }, { lat: 0, lon: 0.01 }];
+  const samples = profilePositions(points);
+  assert.equal(samples.length, 46); assert.equal(samples[0].at, 0); assert.equal(samples.at(-1).at, distance(points));
+  assert.equal(profilePositions(points, 25, 3).length, 3);
+  assert.equal(profilePositions([{ lat: 0, lon: 0 }, { lat: 0, lon: 0 }]).length, 0);
+  assert.equal(profilePositions([{ lat: 0, lon: 0 }, { lat: 0, lon: 1 }], 25, MAX_SAMPLES).length, MAX_SAMPLES);
+  assert.deepEqual([elevationZoom(100000), elevationZoom(100001), elevationZoom(400001), elevationZoom(2000000)], [13, 12, 11, 9]);
+  assert.equal(CLIMB_THRESHOLD, 3);
+  assert.deepEqual(elevationStats([100, 102, 105, 103, 99, 101].map((ele) => ({ ele }))), { ascent: 5, descent: 6, min: 99, max: 105 });
+  assert.deepEqual(terrainPixel(0, 0, 0), { x: 256, y: 256 });
+  assert.deepEqual(terrainTile(0, 0, 0), { z: 0, x: 0, y: 0 });
+});
+
+test("Terrarium pixels decode and bilinearly sample the 512-to-256 Android grid", () => {
+  const rgba = new Uint8ClampedArray(4 * 4 * 4);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const i = (y * 4 + x) * 4, ele = x < 2 ? 100 : 200;
+    rgba[i] = 128; rgba[i + 1] = ele; rgba[i + 2] = 0; rgba[i + 3] = 255;
+  }
+  // 128*256 + G - 32768 is G at 128 red.
+  const tile = { z: 0, x: 0, y: 0, ...decodeTerrain(rgba, 4) };
+  assert.deepEqual([...tile.grid], [100, 200, 100, 200]);
+  assert.equal(sampleElevation(tile, 0, 0), 150);
+  rgba[3] = 0; rgba[7] = 0; rgba[19] = 0; rgba[23] = 0;
+  assert.equal(Number.isNaN(decodeTerrain(rgba, 4).grid[0]), true);
+  assert.equal(decodeTerrain(rgba, 4).grid[1], 200);
+  assert.throws(() => decodeTerrain(new Uint8ClampedArray(3)), /Invalid terrain tile/);
+});
+
+test("elevation profiles retry coarser tiles and chart and sync only use measured values", async () => {
+  const calls = [], points = [{ lat: 40, lon: -105 }, { lat: 40.01, lon: -105.01 }];
+  const sampler = new ElevationSampler(async (tile) => {
+    calls.push(tile.z);
+    if (tile.z === 13) return null;
+    return { size: 2, grid: new Float32Array([100, 100, 100, 100]) };
+  });
+  const profile = await sampler.profile(points);
+  assert.equal(profile.points.length, profilePositions(points).length); assert.equal(profile.ascent, 0); assert.equal(profile.min, 100);
+  assert.ok(calls.includes(13)); assert.ok(calls.includes(12)); assert.ok(calls.length <= 4);
+  const chart = elevationChart(profile.points);
+  assert.match(chart.line, /^M8.0,50.0/); assert.match(chart.area, /L272.0,92 L8.0,92 Z/);
+  const geometry = encodeLine(points);
+  const saved = accountPayload({ name: "Measured", points, elevation: { geometry, ascent: 22, descent: 12 } });
+  assert.equal(saved.ascent, 22); assert.equal(saved.descent, 12);
+  assert.equal(accountPayload({ name: "Changed", points: [points[0], { lat: 41, lon: -105 }], elevation: { geometry, ascent: 22, descent: 12 } }).ascent, 0);
+  assert.equal(draft({ name: "Measured", points, elevation: { geometry, ascent: 22, descent: 12 } }).elevation.ascent, 22);
+  const unavailable = new ElevationSampler(async () => null);
+  await assert.rejects(unavailable.profile(points), /unavailable/);
 });

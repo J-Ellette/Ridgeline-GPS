@@ -13,8 +13,11 @@ export function draft(value) {
   const points = value.points.map((p) => p && point(p.lat, p.lon, p.name, p));
   if (points.some((p) => !p)) throw new Error("Invalid route coordinates.");
   const account = value.account;
+  const elevation = value.elevation;
+  const geometry = encodeLine(points);
   return { name: typeof value.name === "string" ? value.name.slice(0, 120) : "", points,
-    ...(account && accountUid(account.uid) && typeof account.updated === "string" ? { account: { uid: account.uid, updated: account.updated } } : {}) };
+    ...(account && accountUid(account.uid) && typeof account.updated === "string" ? { account: { uid: account.uid, updated: account.updated } } : {}),
+    ...(elevation?.geometry === geometry && Number.isFinite(elevation.ascent) && elevation.ascent >= 0 && Number.isFinite(elevation.descent) && elevation.descent >= 0 ? { elevation: { geometry, ascent: elevation.ascent, descent: elevation.descent } } : {}) };
 }
 
 export const accountUid = (value) => typeof value === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(value);
@@ -80,6 +83,7 @@ export function accountPayload(value, original = null, now = Date.now()) {
     const w = { order, lat: p.lat, lon: p.lon };
     if (p.name) w.name = p.name;
     if (old?.ele !== undefined && old.ele !== null) w.ele = old.ele;
+    else if (p.ele !== undefined) w.ele = p.ele;
     if (old?.poi) w.poi = old.poi;
     if (order) {
       w.legMode = "STRAIGHT_LINE"; w.legSource = "STRAIGHT"; w.legLine = encodeLine([route.points[order - 1], p]);
@@ -87,7 +91,7 @@ export function accountPayload(value, original = null, now = Date.now()) {
     return w;
   });
   return { ...(original ?? {}), name: route.name.trim() || "Untitled route", mode: "STRAIGHT_LINE", geometry: encodeLine(route.points),
-    distance: distance(route.points), ascent: sameGeometry ? original.ascent ?? 0 : 0, descent: sameGeometry ? original.descent ?? 0 : 0,
+    distance: distance(route.points), ascent: route.elevation?.ascent ?? (sameGeometry ? original.ascent ?? 0 : 0), descent: route.elevation?.descent ?? (sameGeometry ? original.descent ?? 0 : 0),
     created: original?.created ?? now, updated: now, waypoints, stages: original?.stages ?? [] };
 }
 
@@ -130,7 +134,7 @@ const number = (value) => String(Math.round(value * 1e7) / 1e7);
 export function exportGpx(value) {
   const route = draft(value);
   if (route.points.length < 2) throw new Error("Add at least two waypoints to export a route.");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Ridgeline GPS" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xml(route.name || "Ridgeline route")}</name></metadata><rte><name>${xml(route.name || "Ridgeline route")}</name>${route.points.map((p) => `<rtept lat="${number(p.lat)}" lon="${number(p.lon)}">${p.name ? `<name>${xml(p.name)}</name>` : ""}</rtept>`).join("")}</rte></gpx>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Ridgeline GPS" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xml(route.name || "Ridgeline route")}</name></metadata><rte><name>${xml(route.name || "Ridgeline route")}</name>${route.points.map((p) => `<rtept lat="${number(p.lat)}" lon="${number(p.lon)}">${p.ele !== undefined ? `<ele>${number(p.ele)}</ele>` : ""}${p.name ? `<name>${xml(p.name)}</name>` : ""}</rtept>`).join("")}</rte></gpx>`;
 }
 
 const attr = (text, name) => {
@@ -157,7 +161,8 @@ export function importGpx(source) {
   if (matches.length > MAX_POINTS) throw new Error(`This GPX file has more than ${MAX_POINTS} points. Simplify it before importing.`);
   const points = matches.map((m) => {
     const lat = attr(m[1], "lat"), lon = attr(m[1], "lon");
-    return lat === null || lon === null || !lat.trim() || !lon.trim() ? null : point(Number(lat), Number(lon), text(inner(m[2] ?? "", tag("name"))));
+    const ele = text(inner(m[2] ?? "", tag("ele")));
+    return lat === null || lon === null || !lat.trim() || !lon.trim() ? null : point(Number(lat), Number(lon), text(inner(m[2] ?? "", tag("name"))), { ele: ele ? Number(ele) : undefined });
   });
   if (points.some((p) => !p)) throw new Error("The GPX file contains invalid coordinates.");
   const name = text(inner(chosen || source, tag("name"))) || text(inner(source, tag("name"))) || "Imported route";

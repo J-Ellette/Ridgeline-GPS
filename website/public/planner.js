@@ -1,6 +1,7 @@
 import { US, formatCoordinates, readView, viewUrl } from "./map-data.js";
 import { addMapLayers } from "./map-layers.js";
-import { DRAFT_KEY, MAX_POINTS, accountUid, distance, draft, exportGpx, importGpx, point, routeBounds, routeGeojson } from "./planner-data.js";
+import { DRAFT_KEY, MAX_POINTS, accountUid, distance, draft, encodeLine, exportGpx, importGpx, point, routeBounds, routeGeojson } from "./planner-data.js";
+import { ElevationSampler, browserTerrain, elevationChart } from "./planner-elevation.js";
 import { Offline, Refused, Session, SignedOut } from "./account-js/session.js";
 import { wording } from "./account-js/words.js";
 import { PlannerSync } from "./planner-sync.js";
@@ -15,6 +16,8 @@ const meta = (name) => document.querySelector(`meta[name="${name}"]`).content;
 const session = new Session({ url: meta("supabase-url"), key: meta("supabase-key") });
 const sync = new PlannerSync(session);
 let syncing = false;
+const elevations = new ElevationSampler(browserTerrain);
+let elevationKey = null, elevationController = null, elevationPending = null, elevationProfile = null, elevationIndex = 0;
 const panel = $("map-panel"), toggle = $("panel-toggle");
 const panelOpen = (open, focus = false) => {
   panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open));
@@ -38,7 +41,7 @@ function save() {
 function change(next) {
   if (JSON.stringify(route) === JSON.stringify(next)) return;
   past.push(clone(route)); if (past.length > 100) past.shift();
-  future = []; route = clone(next); save(); render();
+  future = []; route = draft(next); save(); render();
 }
 
 function updatePoints(points) { change({ ...route, points }); }
@@ -63,6 +66,74 @@ function render() {
     const row = document.createElement("div"); row.append(button, remove); item.append(row); list.append(item);
   });
   if (map && ready) map.getSource("planner-route").setData(routeGeojson(route.points));
+  refreshElevation();
+}
+
+const feet = (meters) => `${Math.round(meters * 3.28084).toLocaleString("en-US")} ft`;
+const miles = (meters) => `${(meters / 1609.344).toFixed(1)} mi`;
+
+function elevationStats(value) {
+  $("elevation-gain").textContent = value ? `Gain: ${feet(value.ascent)}` : "";
+  $("elevation-loss").textContent = value ? `Loss: ${feet(value.descent)}` : "";
+}
+
+function drawElevation(profile) {
+  const chart = $("elevation-chart"), scale = $("elevation-scale"), marker = $("elevation-marker");
+  const shape = profile && elevationChart(profile.points);
+  chart.toggleAttribute("hidden", !shape); scale.hidden = !shape; marker.toggleAttribute("hidden", true);
+  $("elevation-hover").textContent = "";
+  if (!shape) return;
+  $("elevation-area").setAttribute("d", shape.area); $("elevation-line").setAttribute("d", shape.line);
+  $("elevation-min").textContent = `Low: ${feet(shape.min)}`; $("elevation-max").textContent = `High: ${feet(shape.max)}`;
+  chart.setAttribute("aria-label", `Elevation profile: ${feet(shape.min)} low, ${feet(shape.max)} high. Use arrow keys to inspect.`);
+}
+
+function hoverElevation(index) {
+  if (!elevationProfile) return;
+  const samples = elevationProfile.points;
+  elevationIndex = Math.max(0, Math.min(samples.length - 1, index));
+  const p = samples[elevationIndex], chart = elevationChart(samples), marker = $("elevation-marker"), x = chart.x(p.at);
+  marker.setAttribute("x1", x); marker.setAttribute("x2", x); marker.toggleAttribute("hidden", false);
+  $("elevation-hover").textContent = `${miles(p.at)} · ${feet(p.ele)}`;
+}
+
+$("elevation-chart").addEventListener("pointermove", (e) => {
+  if (!elevationProfile) return;
+  const rect = e.currentTarget.getBoundingClientRect(), fraction = (e.clientX - rect.left) / rect.width;
+  hoverElevation(Math.round(Math.max(0, Math.min(1, (fraction * 280 - 8) / 264)) * (elevationProfile.points.length - 1)));
+});
+$("elevation-chart").addEventListener("keydown", (e) => {
+  if (!elevationProfile || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+  e.preventDefault(); hoverElevation(e.key === "Home" ? 0 : e.key === "End" ? elevationProfile.points.length - 1 : elevationIndex + (e.key === "ArrowRight" ? 1 : -1));
+});
+$("retry-elevation").addEventListener("click", () => refreshElevation(true));
+
+function refreshElevation(force = false) {
+  const key = encodeLine(route.points);
+  if (!force && elevationKey === key) return;
+  elevationKey = key; elevationController?.abort(); elevationController = new AbortController();
+  elevationProfile = null; elevationIndex = 0; drawElevation(null);
+  $("retry-elevation").hidden = true;
+  if (route.elevation?.geometry !== key) delete route.elevation;
+  elevationStats(route.elevation);
+  if (route.points.length < 2) {
+    elevationPending = null; $("elevation-status").textContent = "Add at least two waypoints to see elevation."; return;
+  }
+  $("elevation-status").textContent = "Loading elevation…";
+  const controller = elevationController;
+  elevationPending = elevations.profile(route.points, controller.signal).then((profile) => {
+    if (controller.signal.aborted || elevationKey !== key) return null;
+    if (!profile) { $("elevation-status").textContent = "Elevation needs two distinct waypoints."; return null; }
+    elevationProfile = profile; drawElevation(profile); elevationStats(profile);
+    route.elevation = { geometry: key, ascent: profile.ascent, descent: profile.descent }; save();
+    $("elevation-status").textContent = profile.missing ? `Partial terrain coverage: ${profile.missing} ${profile.missing === 1 ? "sample" : "samples"} unavailable. Terrain: Mapterhorn / USGS 3DEP.` : "Terrain: Mapterhorn / USGS 3DEP.";
+    return profile;
+  }).catch((error) => {
+    if (controller.signal.aborted) return null;
+    $("elevation-status").textContent = error.message || "Elevation couldn't load. Try again.";
+    $("retry-elevation").hidden = false;
+    return null;
+  });
 }
 
 function undo() {
@@ -163,6 +234,7 @@ $("save-route").addEventListener("click", async () => {
   if (named.name !== route.name) change(named);
   syncing = true; render(); accountStatus("Saving to your account…");
   try {
+    if (elevationPending) await elevationPending;
     const saved = await sync.save(route);
     route = saved; save(); render();
     const url = new URL(location.href); url.searchParams.set("route", saved.account.uid); history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
