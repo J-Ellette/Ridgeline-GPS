@@ -7,6 +7,9 @@ const KEY = "sb_publishable_XqIfg-ycM0HiqsezD2WU2g_2v0WbJp2";
 const cache = new Map();
 const id = (value) => typeof value === "string" && /^[a-z0-9-]{1,80}$/.test(value);
 const number = (value) => typeof value === "number" && Number.isFinite(value);
+// The Android v1 collection is the explicit Free set. A missing flag or a new v2 journey must never grant access.
+const FREE_JOURNEYS = new Set(["muir-thousand-mile-walk", "muir-first-summer", "thoreau-wachusett", "thoreau-ktaadn", "washburn-yellowstone", "bird-longs-peak", "king-tyndall", "james-bright-angel", "lewis-clark-lolo"]);
+export const isFreeJourney = (journey) => FREE_JOURNEYS.has(journey?.id) && journey.pro === false;
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const xml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);
 const safe = (value) => typeof value === "string" ? value : "";
@@ -66,7 +69,7 @@ async function journeys(env) {
 
 export function journeyPreview(j) {
   return { id: j.id, title: j.title, author: j.author, book: j.book, published: j.published, year: j.year, travelled: j.travelled,
-    method: j.method, categories: j.categories ?? [], summary: j.summary, context: j.context, pro: j.pro === true };
+    method: j.method, categories: j.categories ?? [], summary: j.summary, context: j.context, pro: !isFreeJourney(j) };
 }
 
 function simplify(line, limit) {
@@ -123,7 +126,7 @@ function routeCards(list) {
 }
 
 function journeyCards(list) {
-  return list.map((j) => `<a class="guide-card" href="${escape(historicPath(j))}" data-search="${escape(`${j.title} ${j.author} ${j.book} ${(j.categories ?? []).join(" ")}`.toLowerCase())}"><span>${escape(j.pro ? "Historical journey · Pro" : "Historical journey · Free")}</span><h3>${escape(j.title)}</h3><p>${escape([j.author, j.travelled].filter(Boolean).join(" · "))}</p><b>Open guide →</b></a>`).join("");
+  return list.map((j) => `<a class="guide-card" href="${escape(historicPath(j))}" data-search="${escape(`${j.title} ${j.author} ${j.book} ${(j.categories ?? []).join(" ")}`.toLowerCase())}"><span>${escape(isFreeJourney(j) ? "Historical journey · Free" : "Historical journey · Pro")}</span><h3>${escape(j.title)}</h3><p>${escape([j.author, j.travelled].filter(Boolean).join(" · "))}</p><b>Open guide →</b></a>`).join("");
 }
 
 function facts(fields) {
@@ -146,14 +149,14 @@ function historicalDetail(j, full) {
   const stops = full ? (data.stops ?? []).map((s) => `<li><strong>${escape(s.name)}</strong><small>${escape([s.date, s.placed].filter(Boolean).join(" · "))}</small>${s.passage ? `<p>${escape(s.passage)}</p>` : ""}</li>`).join("") : "";
   const how = full ? (j.how ?? []).map((h) => `<li><strong>${escape(h.about)}</strong><small>${escape([h.author, h.book, h.chapter].filter(Boolean).join(" · "))}</small><p>${escape(h.passage)}</p></li>`).join("") : "";
   return { kind: "historical", title: `${j.title} · Historical journey`, description: safe(j.summary), data,
-    facts: facts([["Author", j.author], ["Book", j.book], ["Published", j.published], ["Travelled", j.travelled], ["Method", j.method], ["Distance", miles(j.lengthMeters)], ["Collection", j.pro ? "Pro" : "Free"]]),
-    intro: j.summary || "", body: full ? `<section class="guide-box"><h2>Stops and passages</h2><ol class="guide-stops">${stops}</ol></section>${j.walkToday ? `<section class="guide-box"><h2>Walk it today: ${escape(j.walkToday.name)}</h2><p>${escape(j.walkToday.note)}</p><p>${escape(j.walkToday.differs)}</p></section>` : ""}${j.context ? `<section class="guide-box"><h2>Historical context</h2><p>${escape(j.context)}</p></section>` : ""}${how ? `<section class="guide-box"><h2>How they did it</h2><p>History, not advice.</p><ul class="guide-stops">${how}</ul></section>` : ""}` : `<section class="guide-box" id="journey-lock"><h2>Part of the Pro collection</h2><p>Sign in with a Pro account to read the full journey, its map, stops and walk-today notes.</p><a class="btn-primary" id="journey-signin" href="/account?next=${encodeURIComponent(historicPath(j))}">Sign in to read</a></section><section id="journey-full" hidden></section>`,
+    facts: facts([["Author", j.author], ["Book", j.book], ["Published", j.published], ["Travelled", j.travelled], ["Method", j.method], ["Distance", miles(j.lengthMeters)], ["Collection", isFreeJourney(j) ? "Free" : "Pro"]]),
+    intro: j.summary || "", body: full ? `<section class="guide-box"><h2>Stops and passages</h2><ol class="guide-stops">${stops}</ol></section>${j.walkToday ? `<section class="guide-box"><h2>Walk it today: ${escape(j.walkToday.name)}</h2><p>${escape(j.walkToday.note)}</p><p>${escape(j.walkToday.differs)}</p></section>` : ""}${j.context ? `<section class="guide-box"><h2>Historical context</h2><p>${escape(j.context)}</p></section>` : ""}${how ? `<section class="guide-box"><h2>How they did it</h2><p>History, not advice.</p><ul class="guide-stops">${how}</ul></section>` : ""}` : `<section class="guide-box" id="journey-lock"><h2>Part of the Pro collection</h2><p>Only the nine Free journeys include downloads. Sign in with Pro to read this journey and download its walk-today waypoints.</p><a class="btn-primary" id="journey-signin" href="/account?next=${encodeURIComponent(historicPath(j))}">Sign in to read</a></section><section id="journey-full" hidden></section>`,
     action: full && j.walkToday?.points?.length >= 2 ? `/api/guides/historical/${j.id}/gpx` : "", actionLabel: "Download walk-today waypoints", actionHidden: full && j.walkToday?.points?.length >= 2 ? "" : "hidden",
     credit: `${j.publicDomain || "Public-domain source"}${j.book ? ` · ${j.book}` : ""}`, source: j.url || "", sourceHidden: j.url ? "" : "hidden" };
 }
 
 function render(html, values) {
-  return html.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => key === "DATA" ? json(values[key] ?? null) : key === "FACTS" || key === "BODY" || key === "LONG" || key === "HISTORICAL" ? values[key] ?? "" : escape(values[key] ?? ""));
+  return html.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => key === "DATA" ? json(values[key] ?? null) : key === "ACTION_HTML" ? (values.ACTION ? `<a id="guide-action" class="btn-primary" href="${escape(values.ACTION)}">${escape(values.ACTION_LABEL)}</a>` : "") : key === "FACTS" || key === "BODY" || key === "LONG" || key === "HISTORICAL" ? values[key] ?? "" : escape(values[key] ?? ""));
 }
 
 const notFound = () => new Response("Guide not found", { status: 404 });
@@ -190,14 +193,14 @@ export async function guideApi(request, env, get = fetch) {
       if (!id(parts[3])) return api({ error: "Invalid guide" }, 400);
       const j = (await journeys(env)).find((j) => j.id === parts[3]);
       if (!j) return api({ error: "Guide not found" }, 404);
-      let allowed = !j.pro;
-      if (j.pro && request.headers.has("Authorization")) {
+      let allowed = isFreeJourney(j);
+      if (!allowed && request.headers.has("Authorization")) {
         allowed = await pro(request, get);
         if (allowed === null) return api({ error: "Sign in again" }, 401);
       }
       if (parts[4] === "gpx") {
         if (!allowed) return api({ error: "Pro required" }, 403);
-        return gpx(j.walkToday?.name || j.title, [{ name: j.walkToday?.name || j.title, points: (j.walkToday?.points ?? []).map((p) => ({ lat: p.at?.[0], lon: p.at?.[1], name: p.name })) }], request.method, j.pro === true, true);
+        return gpx(j.walkToday?.name || j.title, [{ name: j.walkToday?.name || j.title, points: (j.walkToday?.points ?? []).map((p) => ({ lat: p.at?.[0], lon: p.at?.[1], name: p.name })) }], request.method, !isFreeJourney(j), true);
       }
       return api({ journey: journeyData(j, allowed), access: allowed ? "full" : "pro" });
     }
@@ -242,7 +245,7 @@ export async function guidePage(request, env) {
       if (!id(parts[1])) return notFound();
       const j = (await journeys(env)).find((j) => j.id === parts[1]);
       if (!j) return notFound();
-      const detail = historicalDetail(j, !j.pro), html = await asset("/guide");
+      const detail = historicalDetail(j, isFreeJourney(j)), html = await asset("/guide");
       return response(request.method === "HEAD" ? null : render(html, { ...detail, TITLE: detail.title, DESCRIPTION: detail.description, NAME: j.title, INTRO: detail.intro, FACTS: detail.facts, BODY: detail.body, ACTION: detail.action, ACTION_LABEL: detail.actionLabel, ACTION_HIDDEN: detail.actionHidden, CREDIT: detail.credit, SOURCE: detail.source, SOURCE_HIDDEN: detail.sourceHidden, CANONICAL: `https://ridgelinegps.com${historicPath(j)}`, KIND: "Historical journey", DATA: detail.data }));
     }
     return notFound();

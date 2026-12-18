@@ -25,6 +25,15 @@ function element(tag, text, cls) {
   const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; return el;
 }
 
+function journeyAction(j) {
+  let action = $("guide-action");
+  if (!action) {
+    action = element("a", "Download walk-today waypoints", "btn-primary"); action.id = "guide-action";
+    $("guide-share").before(action);
+  }
+  action.href = `/api/guides/historical/${j.id}/gpx`; action.hidden = false; action.onclick = downloadJourney;
+}
+
 function fullJourney(j) {
   const lock = $("journey-lock"), body = $("journey-full");
   if (lock) lock.hidden = true;
@@ -47,9 +56,19 @@ function fullJourney(j) {
     for (const h of j.how) { const item = element("li"); item.append(element("strong", h.about), element("small", [h.author, h.book, h.chapter].filter(Boolean).join(" · ")), element("p", h.passage)); list.append(item); }
     how.append(list); body.append(how);
   }
-  if (j.walk?.points?.length >= 2) {
-    const action = $("guide-action"); action.href = `/api/guides/historical/${j.id}/gpx`; action.hidden = false;
-  }
+  if (j.walk?.points?.length >= 2) journeyAction(j);
+}
+
+async function downloadJourney(event) {
+  event.preventDefault();
+  const meta = (name) => document.querySelector(`meta[name="${name}"]`).content;
+  const session = new Session({ url: meta("supabase-url"), key: meta("supabase-key") });
+  try {
+    const response = session.signedIn ? await session.request(event.currentTarget.href) : await fetch(event.currentTarget.href);
+    if (!response.ok) throw new Error("GPX unavailable");
+    const url = URL.createObjectURL(await response.blob()), a = document.createElement("a");
+    a.href = url; a.download = `${data.id}-walk-today.gpx`; a.hidden = true; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch { status("The walk-today waypoints couldn't download. Try again."); }
 }
 
 function geo(lines, stops = [], tiers = []) {
@@ -123,6 +142,7 @@ if (!data.directory) {
         const result = await response.json();
         if (result.access !== "full") {
           const link = $("journey-signin"); link.textContent = "Upgrade to Pro to use this feature"; link.href = "/#pro";
+          $("journey-lock").querySelector("p").textContent = "This journey is Pro. Free accounts cannot download its GPX.";
           status("This journey is part of the Pro collection.");
           return;
         }
@@ -130,16 +150,6 @@ if (!data.directory) {
       }).catch((error) => { if (error instanceof SignedOut) status("Sign in again to read the full journey."); else status("The full journey couldn't load. Try again."); });
     }
   }
-  if (data.kind === "historical") $("guide-action").addEventListener("click", async (event) => {
-    event.preventDefault();
-    const meta = (name) => document.querySelector(`meta[name="${name}"]`).content;
-    const session = new Session({ url: meta("supabase-url"), key: meta("supabase-key") });
-    try {
-      const response = session.signedIn ? await session.request(event.currentTarget.href) : await fetch(event.currentTarget.href);
-      if (!response.ok) throw new Error("GPX unavailable");
-      const url = URL.createObjectURL(await response.blob()), a = document.createElement("a");
-      a.href = url; a.download = `${data.id}-walk-today.gpx`; a.hidden = true; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch { status("The walk-today waypoints couldn't download. Try again."); }
-  });
+  if (data.kind === "historical" && $("guide-action")) $("guide-action").onclick = downloadJourney;
   startMap();
 }
