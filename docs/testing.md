@@ -653,3 +653,13 @@ Checks the emulator couldn't do, carried from the sessions above. They're in the
 - [ ] The watch: a turn cue at a real junction; the map with the phone in airplane mode; the tile and complication on the Galaxy Watch9 (24, 24C)
 - [ ] Horizons at a real viewpoint: names on the right peaks, hidden ones left out, offline too (24B)
 - [ ] A group hike with three phones on a real trail, through signal loss: the fallen-behind notice and sharing stopping at the end (X4)
+
+### X8C through X8H
+
+Follow the [pilot runbook](../guardian/x8-operations.md) for setup and release checks.
+
+- [x] Owner confirmed archive access. Compare Android and website exercise wording using the shared fixture.
+- [ ] Save a legitimate review and reload after a poll. Confirm a signed-in ordinary account cannot read or write reviews.
+- [ ] On two test devices check zone changes, stale hints, opt-out and Doze. Compare polling with push using isolated synthetic alerts.
+- [ ] Verify the Oregon source with a real incident and check links and escalation. Compare county radio details offline with a station listing. Refresh the declaration file and check cached behavior after a failed download.
+- [ ] Verify standalone Pro consent withdrawal, account separation and server deletion once persistence is connected.

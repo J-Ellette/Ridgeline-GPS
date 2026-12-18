@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {notification,polygonBounds,zoneOptions,examples} from "../public/guardian-review.js";
@@ -34,4 +35,11 @@ test("zone labels distinguish source coverage from historical preview matches",(
   const options=zoneOptions(p,[{mode:"preview",zone:"CAZ102",outcome:"eligible"}]);
   assert.deepEqual(options.map(o=>o.matched),[true,false,false]);
   assert.equal(options[0].code,"CAZ102");
+});
+test("panel preview matches the Android exercise fixture",()=>{
+  const expected = readFileSync(new URL("../../core/guardian/src/test/resources/guardian-exercise.txt", import.meta.url),"utf8")
+    .trimEnd().replaceAll("\r\n","\n");
+  const item = {kind:"Alert",event:"Evacuation Immediate",agency:"Exercise agency"};
+  const text = notification(item,{headline:"Exercise only",description:"Practice message",instruction:"Training instruction"});
+  assert.equal(text,expected);
 });

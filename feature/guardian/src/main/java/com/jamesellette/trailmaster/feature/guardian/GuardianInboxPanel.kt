@@ -4,7 +4,7 @@
  * Proprietary and confidential. Unauthorized copying, modification, distribution,
  * or use of this file, via any medium, is strictly prohibited.
  */
-package com.jamesellette.trailmaster.feature.profile
+package com.jamesellette.trailmaster.feature.guardian
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jamesellette.trailmaster.core.guardian.*
 import com.jamesellette.trailmaster.core.model.UnitSystem
-import com.jamesellette.trailmaster.feature.map.rememberNow
+import com.jamesellette.trailmaster.core.ui.rememberNow
 
 @Composable
 internal fun GuardianInboxPanel(status: GuardianStatus, units: UnitSystem, onRead: (String, Long) -> Unit) {

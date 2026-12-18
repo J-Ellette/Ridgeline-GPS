@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.profile
 
+import com.jamesellette.trailmaster.core.ui.SectionHeader
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts

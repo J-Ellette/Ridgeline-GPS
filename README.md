@@ -4,6 +4,8 @@ Ridgeline GPS is an offline-first hiking app for Android, built with Kotlin and
 Jetpack Compose. The initial project setup targets Android phones; Wear OS
 support is developed in its own module.
 
+See the [Android app family guide](docs/app-family.md) for the shared modules and proposed Guardian, MTB and Offroad applications.
+
 ## Requirements
 
 - JDK 17

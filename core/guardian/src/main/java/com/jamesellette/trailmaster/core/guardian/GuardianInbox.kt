@@ -43,7 +43,11 @@ data class GuardianItem(
 
 internal fun GuardianItem.describe(report: GuardianReport, center: GeoPoint): GuardianItem = when (report) {
     is GuardianWarning -> copy(
-        source = if (report.id.startsWith("caloes:")) "Cal OES" else "NWS",
+        source = when {
+            report.id.startsWith("caloes:") -> "Cal OES"
+            report.id.startsWith("oregon:") -> "Oregon OEM"
+            else -> "NWS"
+        },
         issued = report.issued?.toEpochMilli(), severity = report.severity,
         expires = listOfNotNull(report.ends, report.expires).minOrNull()?.toEpochMilli(),
         references = report.references, area = report.areaDescription, distanceMeters = report.proximity,

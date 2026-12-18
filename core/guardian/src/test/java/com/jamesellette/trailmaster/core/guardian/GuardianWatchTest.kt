@@ -65,6 +65,7 @@ class GuardianWatchTest {
     private var civil = ""
     private var cancellations = ""
     private var stateDown = false
+    private var oregon = ""
     private var zoneDown = false
     private var stateFeatures = ""
     private val warnings = mutableListOf<String>()
@@ -102,6 +103,8 @@ class GuardianWatchTest {
                     path.startsWith("/levels") -> """{"features":[{"attributes":{"GACC_ABBR":"ONCC","GACC_NAME_ALT":"Northern California","GACC_LEVEL":4}},{"attributes":{"GACC_ABBR":"NICC","GACC_LEVEL":2}}]}"""
                     path.startsWith("/regions") -> """{"features":[{"attributes":{"GACCAbbrev":"ONCC"}}]}"""
                     path.startsWith("/points") -> """{"features":[$pointFeatures]}"""
+                    path.startsWith("/oregon") -> if (stateDown) return MockResponse().setResponseCode(503)
+                        else """{"features":[$oregon]}"""
                     path.startsWith("/state") -> if (stateDown) return MockResponse().setResponseCode(503)
                         else """{"features":[$stateFeatures]}"""
                     path.startsWith("/fires") -> """{"type":"FeatureCollection","features":[${fires.joinToString(",") { (id, acres) ->
@@ -122,7 +125,7 @@ class GuardianWatchTest {
             OkHttpClient(),
             Files.createTempDirectory("guardian-sources").toFile(),
             clock,
-            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", quakes = "$base/quakes", levels = "$base/levels", regions = "$base/regions"),
+            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", oregon = "$base/oregon", quakes = "$base/quakes", levels = "$base/levels", regions = "$base/regions"),
             { emptyList() },
         )
         watch = GuardianWatch(
@@ -140,6 +143,46 @@ class GuardianWatchTest {
         server.shutdown()
         watch.setOn(false)
         WorkManagerTestInitHelper.closeWorkDatabase()
+    }
+
+    @Test
+    fun androidAndReviewPanelUseSameExerciseText() {
+        val report = GuardianWarning("exercise", "Evacuation Immediate", "Exercise only", "Practice area", null,
+            issuer = "Exercise agency", message = "Exercise only\nPractice message\nTraining instruction")
+        val line = GuardianText(context, UnitSystem.IMPERIAL, 25).notice(GuardianNotice(report))
+        val expected = requireNotNull(javaClass.getResourceAsStream("/guardian-exercise.txt"))
+            .bufferedReader().use { it.readLines().joinToString("\n") }
+        assertEquals(expected, line.title + "\n" + line.text + "\n\n" + context.getString(R.string.guardian_not_official))
+    }
+
+    @Test
+    fun oregonWarningEscalatesAndDoesNotRepeatAfterOutage() = runTest {
+        here = GeoPoint(44.0, -121.0)
+        watch.setOn(true)
+        watch.check()
+        fun zone(level: Int, edited: Instant = now) =
+            """{"geometry":{"type":"Polygon","coordinates":[[[-121.1,43.9],[-120.9,43.9],[-120.9,44.1],[-121.1,44.1],[-121.1,43.9]]]},"properties":{"County":"Deschutes","GlobalID":"{ABC}","Fire_Evacuation_Level":$level,"last_edited_date":${edited.toEpochMilli()}}}"""
+        oregon = zone(2).replace("-121.", "-119.").replace("-120.", "-118.")
+        assertEquals(0, watch.check())
+        assertTrue(watch.status.value.items.isEmpty())
+        oregon = zone(2)
+        assertEquals(1, watch.check())
+        assertEquals("Oregon OEM", watch.status.value.items.single().source)
+        assertEquals(0, watch.check())
+        oregon = zone(3)
+        assertEquals(1, watch.check())
+        stateDown = true
+        assertEquals(0, watch.check())
+        assertTrue("Oregon OEM" in watch.status.value.missedSources)
+        stateDown = false
+        assertEquals(0, watch.check())
+        oregon = zone(9)
+        assertEquals(0, watch.check())
+        assertTrue("Oregon OEM" in watch.status.value.missedSources)
+        oregon = zone(3, now.minusSeconds(90000))
+        assertEquals(0, watch.check())
+        assertTrue("Oregon OEM" in watch.status.value.missedSources)
+        assertTrue(watch.status.value.history.none { it.cancelled })
     }
 
     @Test

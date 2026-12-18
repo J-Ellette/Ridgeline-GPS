@@ -946,4 +946,6 @@
     <string name="quake_magnitude">USGS earthquake · M%1$.1f</string>
     <string name="quake_depth">Depth %1$.1f km</string>
     <string name="quake_open">USGS event details ↗</string>
+    <string name="guardian_radio">NOAA Weather Radio · %1$s · %2$s %3$s MHz · ~%4$d mi · SAME %5$s\nDirectory %6$s. Reception and current service may vary.</string>
+    <string name="guardian_fema">FEMA declaration · %1$s · %2$s (%3$s) · declared %4$s. Snapshot %5$s. Check local closures and road damage. No FEMA endorsement.</string>
 </resources>

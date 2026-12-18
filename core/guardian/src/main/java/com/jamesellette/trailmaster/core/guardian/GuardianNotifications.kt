@@ -221,11 +221,22 @@ object GuardianNotifications {
     }
 }
 
-/**
- * The hourly check (Session D03). Hourly trades a little battery and data for speed: NWS warnings are issued
- * hours ahead, perimeters are mapped a few times a day and FIRMS updates a few times a day, so checking more
- * often adds cost more than warning (faster checks are Guardian Pro). Android may run it later in Doze.
- */
+/** A refresh hint has to be confirmed against the active local feed before any notification. */
+@HiltWorker
+class GuardianRefreshWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val watch: GuardianWatch,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        if (!watch.acceptsTopic(inputData.getString("zone"))) return Result.success()
+        watch.checkPush(mapOf("type" to "guardian_nws_refresh", "id" to inputData.getString("id").orEmpty(),
+            "deadline" to inputData.getString("deadline").orEmpty()))
+        return Result.success()
+    }
+}
+
+/** Connected fallback check. WorkManager may run it later in Doze. */
 @HiltWorker
 class GuardianWorker @AssistedInject constructor(
     @Assisted context: Context,

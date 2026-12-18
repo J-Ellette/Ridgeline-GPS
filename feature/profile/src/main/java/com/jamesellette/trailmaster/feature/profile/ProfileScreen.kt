@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.profile
 
+import com.jamesellette.trailmaster.core.ui.SectionHeader
 import com.jamesellette.trailmaster.core.model.OffRouteSettings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -176,19 +177,6 @@ internal fun LinkRow(icon: Int, title: String, summary: String?, onClick: () -> 
 const val CONNECTED_APPS_ROW_TAG = "profile:connected-apps"
 const val TRIP_PLAN_ROW_TAG = "profile:trip-plan"
 const val GROUP_HIKE_ROW_TAG = "profile:group-hike"
-
-@Composable
-internal fun SectionHeader(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .padding(horizontal = Spacing.l)
-            .padding(top = Spacing.m)
-            .semantics { heading() },
-    )
-}
 
 @Composable
 internal fun OptionRow(label: String, selected: Boolean, detail: String? = null, tag: String? = null, onClick: () -> Unit) {

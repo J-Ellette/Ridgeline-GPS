@@ -36,3 +36,6 @@ name-suggestions*.csv
 
 # Visual Studio cache
 .vs/
+
+# Local Android Firebase project registration
+google-services.json

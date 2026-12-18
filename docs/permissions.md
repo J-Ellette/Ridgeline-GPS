@@ -85,3 +85,7 @@ No permission is needed for these; the app must keep their credit and follow the
 - **Wikipedia:** used only for facts (official trail lengths).
 - **Historic journey stops (H sessions):** named places (peaks, lakes, passes, groves) were looked up on OpenStreetMap's Nominatim to place stops; positions are facts, credited under OpenStreetMap above. Nominatim's usage policy allows light, one-at-a-time lookups with a named client; results are cached, and the app never calls it.
 - **Wanderer** (cancelled): AGPL; it would only ever have been reached through its API.
+
+### Guardian X8 data flows
+
+The Oregon source receives a rounded watch envelope when checking that region. County matching uses bundled boundaries and radio data locally. Declaration refresh downloads a national file. The optional configured debug Firebase pilot sends device registration data and coarse NWS zone subscriptions to Google after opt-in. It uses the existing notification and location permissions. Saved-place rules currently run locally without uploads. See [pilot operations](../guardian/x8-operations.md).

@@ -36,6 +36,7 @@ include(
     ":feature:account",
     ":feature:safety",
     ":feature:profile",
+    ":feature:guardian",
     ":feature:firstaid",
     ":feature:historic",
     ":wear",

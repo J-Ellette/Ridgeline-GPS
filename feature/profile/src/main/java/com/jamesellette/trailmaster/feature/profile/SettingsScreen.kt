@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.feature.profile
 
+import com.jamesellette.trailmaster.core.ui.SectionHeader
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -134,7 +135,9 @@ fun SettingsScreen(
                 SettingsGroup.CUSTOMIZE -> CustomizeSettings(state, viewModel)
                 SettingsGroup.BODY -> BodySettings(state, viewModel)
                 SettingsGroup.NAVIGATION -> NavigationSettings(state, viewModel)
-                SettingsGroup.GUARDIAN -> GuardianSettingsPage()
+                SettingsGroup.GUARDIAN -> com.jamesellette.trailmaster.feature.guardian.GuardianSettingsPage { point ->
+                    com.jamesellette.trailmaster.feature.map.FireRulesAt(point)
+                }
                 SettingsGroup.MAPS -> {
                     LinkRow(R.drawable.ic_map, stringResource(R.string.settings_downloads), stringResource(R.string.settings_downloads_summary), onDownloads)
                     HorizontalDivider(Modifier.padding(horizontal = Spacing.l))

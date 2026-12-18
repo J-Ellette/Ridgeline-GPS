@@ -185,6 +185,7 @@ internal fun PoiSheet(
                 // Session X6: fire restrictions where you'd camp, from the agencies' own orders.
                 if (poi.category == PoiCategory.BACKCOUNTRY_CAMPSITE || poi.category == PoiCategory.SHELTER || poi.category == PoiCategory.RIDB_CAMPGROUND) {
                     FireRulesAt(poi.point)
+                    CountySafety(poi.point)
                 }
                 if (crossing) GaugeSection(gauge, gaugeLevel, gaugeStatus, onRefreshGauge) { id -> uriHandler.openUri("https://waterdata.usgs.gov/monitoring-location/${id.removePrefix("USGS-")}/") }
                 androidx.compose.material3.OutlinedButton(onClick = onGenerateHike) { Text(stringResource(R.string.poi_generate_hike)) }

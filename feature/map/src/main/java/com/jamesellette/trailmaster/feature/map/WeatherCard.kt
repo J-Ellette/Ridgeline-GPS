@@ -68,7 +68,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 const val WEATHER_TAG = "weather"
@@ -123,6 +122,7 @@ fun WeatherCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            CountySafety(start)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.weather_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
@@ -438,17 +438,8 @@ private fun WatchForBlock(items: List<WatchFor>) {
     }
 }
 
-/** The time now, updated each minute, for ages and daylight left. */
 @Composable
-fun rememberNow(): Instant {
-    val now by produceState(Instant.now()) {
-        while (true) {
-            delay(60_000)
-            value = Instant.now()
-        }
-    }
-    return now
-}
+fun rememberNow(): Instant = com.jamesellette.trailmaster.core.ui.rememberNow()
 
 /** The place's time zone if the NWS gave one, else the phone's. */
 fun zoneOf(report: WeatherReport?): ZoneId =

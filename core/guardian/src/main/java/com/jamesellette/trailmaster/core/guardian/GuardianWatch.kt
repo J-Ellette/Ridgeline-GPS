@@ -125,8 +125,39 @@ class GuardianWatch internal constructor(
     val settings: StateFlow<GuardianSettings> = _settings.asStateFlow()
     val status: StateFlow<GuardianStatus> = _status.asStateFlow()
 
-    /** At app start: the hourly check, if on. Off when the Guardian app is on the phone, so alerts never come twice. */
+    val pushAvailable get() = PushTransport.available
+    val pushEnabled = MutableStateFlow(prefs.getBoolean("pilot_enabled", false) && pushAvailable)
+
+    internal fun acceptsTopic(zone: String?): Boolean = pushEnabled.value &&
+        clock.millis() < prefs.getLong("pilot_until",0) && zone != null &&
+        zone in prefs.getStringSet("pilot_zones",emptySet()).orEmpty()
+
+    @Synchronized
+    fun setPush(enabled: Boolean) {
+        if (!pushAvailable) return
+        pushEnabled.value = enabled && settings.value.on && GuardianKind.WARNINGS in settings.value.kinds
+        prefs.edit().putBoolean("pilot_enabled", pushEnabled.value).apply()
+        if (!pushEnabled.value) {
+            updateTopics(emptySet())
+            androidx.work.WorkManager.getInstance(context).cancelAllWorkByTag("guardian-pilot")
+        }
+    }
+
+    @Synchronized
+    private fun updateTopics(zones: Set<String>) {
+        if (!pushAvailable) return
+        val codes = if (pushEnabled.value) zones.filter { it.matches(Regex("[A-Z]{2}[CZ][0-9]{3}")) }.toSet() else emptySet()
+        prefs.edit().putStringSet("pilot_zones",codes)
+            .putLong("pilot_until",if (codes.isEmpty()) 0L else clock.millis() + 7200000L).apply()
+        runCatching { PushTransport.reconcile(context,codes) }
+    }
+
+    /** Restore the pilot only while its local lease remains valid. */
     fun start() {
+        if (pushAvailable) runCatching {
+            val retained = prefs.getStringSet("pilot_zones",emptySet()).orEmpty().filter(::acceptsTopic).toSet()
+            PushTransport.reconcile(context,retained)
+        }
         if (_settings.value.on && GuardianApp.installed(context)) setOn(false)
         GuardianWorker.schedule(context, _settings.value.on)
     }
@@ -136,6 +167,7 @@ class GuardianWatch internal constructor(
     fun setOn(on: Boolean) {
         if (on == _settings.value.on) return
         save(_settings.value.copy(on = on))
+        if (!on) setPush(false)
         File(dir, MEMORY).delete()
         if (!on) persistStatus(_status.value.copy(
             checkedAt = null, lastComplete = null, items = emptyList(), history = emptyList(), missed = emptyList(), missedSources = emptyList(),
@@ -155,6 +187,7 @@ class GuardianWatch internal constructor(
     }
 
     fun setKind(kind: GuardianKind, on: Boolean) {
+        if (!on && kind == GuardianKind.WARNINGS) setPush(false)
         val kinds = if (on) _settings.value.kinds + kind else _settings.value.kinds - kind
         save(_settings.value.copy(kinds = kinds))
     }
@@ -184,6 +217,7 @@ class GuardianWatch internal constructor(
             if ((known.items + known.history).any { it.key == refresh.id || refresh.id in it.references })
                 return@withLock 0
         }
+        if (pushEnabled.value && prefs.getLong("pilot_until",0) <= clock.millis()) updateTopics(emptySet())
         val before = bytes()
         val where = runCatching { position() }.getOrNull()
         val old = _status.value
@@ -218,6 +252,9 @@ class GuardianWatch internal constructor(
                 !it.expired(now.toEpochMilli()) && it.firstSeen >= now.minusSeconds(86400).toEpochMilli()
             }.map { it.key }.toSet()
             val weather = sources.warnings(area, GuardianSettings.NWS_EVENTS, prior)
+            if (pushEnabled.value && settings == _settings.value && where != null && !where.time.isBefore(now.minus(FRESH))) {
+                updateTopics(weather.zones)
+            }
             cancellations += weather.cancellations
             reports += weather.alerts
             if (weather.incomplete) missedSources += "NWS (partial)"
@@ -240,6 +277,11 @@ class GuardianWatch internal constructor(
             val state = sources.california(area)
             reports += state.alerts
             if (state.incomplete) missedSources += "Cal OES"
+        }
+        feed(GuardianKind.WARNINGS, "Oregon OEM") {
+            val state = sources.oregon(area)
+            reports += state.alerts
+            if (state.incomplete) missedSources += "Oregon OEM"
         }
         feed(GuardianKind.FIRES, "NIFC WFIGS") {
             for (point in sources.points(area)) {

@@ -4,8 +4,10 @@
  * Proprietary and confidential. Unauthorized copying, modification, distribution,
  * or use of this file, via any medium, is strictly prohibited.
  */
-package com.jamesellette.trailmaster.feature.profile
+package com.jamesellette.trailmaster.feature.guardian
 
+import com.jamesellette.trailmaster.core.ui.SectionHeader
+import com.jamesellette.trailmaster.core.model.GeoPoint
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -125,7 +127,10 @@ class GuardianSettingsViewModel @Inject constructor(
  * first; without that, Guardian watches the last place the app knew.
  */
 @Composable
-fun GuardianSettingsPage(viewModel: GuardianSettingsViewModel = hiltViewModel()) {
+fun GuardianSettingsPage(
+    viewModel: GuardianSettingsViewModel = hiltViewModel(),
+    placeContext: @Composable (GeoPoint) -> Unit = {},
+) {
     val context = LocalContext.current
     val settings by viewModel.watch.settings.collectAsStateWithLifecycle()
     val status by viewModel.watch.status.collectAsStateWithLifecycle()
@@ -196,7 +201,17 @@ fun GuardianSettingsPage(viewModel: GuardianSettingsViewModel = hiltViewModel())
         if (!settings.on) {
             Text(stringResource(R.string.inbox_off), modifier = Modifier.padding(horizontal = Spacing.l))
         } else {
-            NearYou(status, checking, units, viewModel::readItem, onCheck = viewModel::checkNow)
+            NearYou(status, checking, units, viewModel::readItem, onCheck = viewModel::checkNow, placeContext = placeContext)
+            if (viewModel.watch.pushAvailable && GuardianKind.WARNINGS in settings.kinds) {
+                val enabled by viewModel.watch.pushEnabled.collectAsStateWithLifecycle()
+                Row(Modifier.padding(horizontal = Spacing.l), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.guardian_pilot), Modifier.weight(1f))
+                    Switch(checked = enabled, onCheckedChange = {
+                        viewModel.watch.setPush(it)
+                        if (it) viewModel.checkNow()
+                    })
+                }
+            }
             if (!foreground || !background) {
                 Text(
                     stringResource(if (!foreground) R.string.guardian_location_none else R.string.guardian_location_open_only),
@@ -276,7 +291,7 @@ private fun KindRow(kind: GuardianKind, on: Boolean, onChange: (Boolean) -> Unit
 
 /** What's active near you now, from the last check, with when and for where. */
 @Composable
-private fun NearYou(status: GuardianStatus, checking: Boolean, units: UnitSystem, onRead: (String, Long) -> Unit, onCheck: () -> Unit) {
+private fun NearYou(status: GuardianStatus, checking: Boolean, units: UnitSystem, onRead: (String, Long) -> Unit, onCheck: () -> Unit, placeContext: @Composable (GeoPoint) -> Unit) {
     val context = LocalContext.current
     Column(Modifier.padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         val browser = androidx.compose.ui.platform.LocalUriHandler.current
@@ -310,7 +325,7 @@ private fun NearYou(status: GuardianStatus, checking: Boolean, units: UnitSystem
             Text(stringResource(R.string.guardian_nicc))
         }
         // Session X6: fire restrictions where Guardian last placed you, from the agencies' own orders.
-        status.place?.takeIf { !status.noPlace }?.let { com.jamesellette.trailmaster.feature.map.FireRulesAt(it) }
+        status.place?.takeIf { !status.noPlace }?.let { placeContext(it) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             OutlinedButton(onClick = onCheck, enabled = !checking, modifier = Modifier.testTag(GUARDIAN_CHECK_TAG)) {
                 Text(stringResource(R.string.guardian_check_now))

@@ -96,6 +96,7 @@ class GuardianSources(
         val quakes: String = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson",
         val levels: String = "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/API_SIT209_gacc_plevel/FeatureServer/0/query",
         val regions: String = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_GACC_Boundaries_Preparedness_Levels_view/FeatureServer/0/query",
+        val oregon: String = "https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Fire_Evacuation_Areas_Public/FeatureServer/0/query",
         val california: String = "https://services.arcgis.com/BLN4oKB0N1YSgvY8/arcgis/rest/services/CA_EVACUATIONS_CalOESHosted_view/FeatureServer/0/query",
     )
 
@@ -146,7 +147,7 @@ class GuardianSources(
             incomplete = true
             emptyList()
         }
-        WarningResult(alerts, incomplete, cancellations)
+        WarningResult(alerts, incomplete, cancellations, zones)
     }
 
     /** Tide pages use the public section geometry, independent of the personal watch area. */
@@ -293,7 +294,18 @@ class GuardianSources(
         val alerts: List<GuardianWarning>,
         val incomplete: Boolean,
         val cancellations: List<GuardianWarning> = emptyList(),
+        val zones: Set<String> = emptySet(),
     )
+
+    // Oregon OEM public operational layer. Request only public incident fields.
+    suspend fun oregon(area: GuardianArea) = withContext(Dispatchers.IO) {
+        val b = area.bounds
+        if (b.east < -124.8 || b.west > -116.4 || b.north < 41.98 || b.south > 46.4)
+            return@withContext WarningResult(emptyList(), false)
+        val json = nearby(urls.oregon, area, "1=1",
+            "GlobalID,County,Evac_Area_Name,Fire_Name,Fire_Evacuation_Level,HazardType,last_edited_date")
+        GuardianParsing.oregon(json, area, clock.instant())
+    }
 
     suspend fun california(area: GuardianArea) = withContext(Dispatchers.IO) {
         val b = area.bounds
@@ -532,6 +544,36 @@ internal object GuardianParsing {
                 (p.num("IncidentSize") ?: p.num("DiscoveryAcres"))?.takeIf { it >= 0 },
                 p.num("PercentContained")?.takeIf { it in 0.0..100.0 }, null, emptyList(), "WF"), time, point)
         }.distinctBy { it.key }
+
+    fun oregon(root: JsonObject, area: GuardianArea, now: Instant): GuardianSources.WarningResult {
+        var partial = false
+        val reports = (root["features"] as JsonArray).mapNotNull { raw ->
+            val f = raw as JsonObject
+            val distance = boundaryDistance(f["geometry"], area)
+            if (distance > area.radiusMeters) return@mapNotNull null
+            val p = f.obj("properties") ?: throw IOException("Missing Oregon evacuation properties")
+            val id = p.str("GlobalID")?.trim()?.removeSurrounding("{", "}")?.lowercase()
+            val county = p.str("County")
+            val updated = p.num("last_edited_date")?.let { Instant.ofEpochMilli(it.toLong()) }
+            val level = p.num("Fire_Evacuation_Level")
+            if (id.isNullOrBlank() || county.isNullOrBlank() || updated == null || updated > now ||
+                updated < now.minus(Duration.ofHours(24)) || level !in listOf(1.0, 2.0, 3.0)) {
+                partial = true
+                return@mapNotNull null
+            }
+            val event = when (level) {
+                3.0 -> "Level 3: Go (Leave immediately)"
+                2.0 -> "Level 2: Be Set (Prepare to leave at a moment's notice)"
+                else -> "Level 1: Be Ready (Prepare to Evacuate)"
+            }
+            GuardianWarning("oregon:$id", event, null, p.str("Evac_Area_Name") ?: county, null,
+                issuer = "Oregon OEM · $county", issued = updated, proximity = distance,
+                message = listOfNotNull(event,p.str("Evac_Area_Name"),p.str("Fire_Name"),p.str("HazardType")).distinct().joinToString("\n"),
+                severity = when (level) { 3.0 -> "Extreme"; 2.0 -> "Severe"; else -> "Moderate" },
+                sourceUrl = "https://www.arcgis.com/home/item.html?id=dd2bee51e3004dc4b1004df34fbd9e29")
+        }
+        return GuardianSources.WarningResult(reports.distinctBy { it.id }, partial)
+    }
 
     // Cal OES can return very old rows in the active layer. EDIT_DATE is the local order edit,
     // unlike EditDate which changes on a statewide reload. Never infer a cancellation or an expiry.
