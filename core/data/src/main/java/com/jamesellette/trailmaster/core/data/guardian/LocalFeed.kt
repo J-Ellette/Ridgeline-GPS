@@ -26,11 +26,13 @@ class LocalFeed private constructor(
             north >= this@LocalFeed.south && south <= this@LocalFeed.north
     }
 
-    private enum class Codes { STANDARD, JEFFERSON, LEVY, SANTA_FE, OSWEGO, COCONINO, TETON, FRANKLIN, ARVADA, CROOK, EAU_CLAIRE, ALBANY }
+    private enum class Codes { STANDARD, JEFFERSON, LEVY, SANTA_FE, OSWEGO, COCONINO, TETON, FRANKLIN, ARVADA, CROOK, EAU_CLAIRE, ALBANY, DOUGLAS, KING, RUIDOSO }
 
     // Identical ArcGIS field names do not imply identical agency instructions.
     internal fun outsideEvacuationScope(code: String?) =
-        (codes == Codes.TETON && code == "Voluntary Evacuation") ||
+        (codes == Codes.DOUGLAS && code in setOf("Training", "Normal", "Evacuation Order Lifted")) ||
+            (codes == Codes.KING && code in setOf("Boil", "Emergency Notice")) ||
+            (codes == Codes.TETON && code == "Voluntary Evacuation") ||
             (codes == Codes.FRANKLIN && (code == "Boil Advisory" || code == "Boil Order"))
 
     internal fun action(code: String?): Pair<String, String>? {
@@ -60,7 +62,15 @@ class LocalFeed private constructor(
                 "Voluntary Evacuation" -> "Voluntary Evacuation" to "Severe"
                 else -> null
             }
-            Codes.ARVADA -> when (code) {
+            Codes.KING, Codes.RUIDOSO -> when (code) {
+                "Level 1" -> (if (codes == Codes.KING) "Level 1 - Get Ready" else "READY STATUS") to "Moderate"
+                "Level 2" -> (if (codes == Codes.KING) "Level 2 - Get Set" else "SET STATUS") to "Severe"
+                "Level 3" -> (if (codes == Codes.KING) "Level 3 - GO NOW" else "GO STATUS") to "Extreme"
+                "Voluntary Evacuation" -> code to "Severe"
+                else -> null
+            }
+            Codes.ARVADA, Codes.DOUGLAS -> when (code) {
+                "Advisory Notice" -> if (codes == Codes.DOUGLAS) code to "Moderate" else null
                 "Evacuation Order" -> code to "Extreme"
                 "Evacuation Warning" -> code to "Severe"
                 else -> null
@@ -95,6 +105,14 @@ class LocalFeed private constructor(
 
     companion object {
         val all = listOf(
+            LocalFeed("douglas-co", "Douglas County, CO", Codes.DOUGLAS, -105.34, -104.64, 39.11, 39.58,
+                "9c83584615a84fc68214f07c419ebacd", "6", "Ur3PIvD5d4LWnRgi", "777f001c8a344e0b83b9fa4645504622"),
+            LocalFeed("king-wa", "King County, WA", Codes.KING, -122.56, -121.0, 47.06, 47.8,
+                "74beca10985f4fd78fb07dbd70c6c356", "", "Ej0PsM5Aw677QF1W", "6e0ca9e8f25344ffa4c4a11b305884c3"),
+            LocalFeed("marin-ca", "Marin County, CA", Codes.STANDARD, -123.05, -122.35, 37.79, 38.34,
+                "0914f3ee651846c0a02b346c14b83cc3", "6", "T8eS7sop5hLmgRRH", "644e875191144d27aa4ce6e9ea195909"),
+            LocalFeed("ruidoso-nm", "Ruidoso, NM", Codes.RUIDOSO, -105.81, -105.52, 33.26, 33.43,
+                "8cf3a1180ff843619d114791aea6bc86", "2", "Rj8QhN9Wb2hxHgpN", "913eb0fb75d849f5aceff5fe6ffcf4bd"),
             LocalFeed("harvey-ks", "Harvey County, KS", Codes.STANDARD, -97.73, -97.12, 37.9, 38.2,
                 "86391319d40d4d60a7473e38784294b0", "2", "NYSVwQ7Ci1T1U8La", "4fe2b3bd"),
             LocalFeed("arvada-co", "Arvada, CO", Codes.ARVADA, -105.33, -105.03, 39.73, 39.94,

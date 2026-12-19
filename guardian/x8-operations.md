@@ -20,6 +20,25 @@ No Firebase configuration is needed for ordinary Outdoors builds, hourly Guardia
 
 The test switch is separate from the free local watch. No production service credentials or live sends are configured by this change. Validate Firebase registration, topic removal, delivery latency and battery use on devices before enabling sends. Never interpret validation-only success as delivery.
 
+## X8E · Fifth regional expansion · Dec 19, 2026
+
+**Current pilot.** 43 local views plus three state sources cover parts of 21 states. All four additions below are in states already represented. The app queries incident polygons near the watch area during ordinary Guardian checks, about hourly. None of the four publishers guarantees a refresh interval in the reviewed metadata.
+
+| Public incident view | Reference | Codes |
+| --- | --- | --- |
+| [Douglas County, CO](https://www.arcgis.com/home/item.html?id=9c83584615a84fc68214f07c419ebacd) | [Public app](https://www.arcgis.com/home/item.html?id=c59ab7119aa64099a1640bac9a45cfad) · [Map](https://www.arcgis.com/home/item.html?id=bf9b69b100494d35b318aa21c3bd1ad5) | DOUGLAS |
+| [King County, WA](https://www.arcgis.com/home/item.html?id=74beca10985f4fd78fb07dbd70c6c356) | [Public app](https://www.arcgis.com/home/item.html?id=76723ae3ab7c42869fadc3b38f405420) · [Map](https://www.arcgis.com/home/item.html?id=e0fbefad694e40f498df9855db71cfca) | KING |
+| [Marin County, CA](https://www.arcgis.com/home/item.html?id=0914f3ee651846c0a02b346c14b83cc3) | [Public app](https://www.arcgis.com/home/item.html?id=d8496454fa0b4f00b5b3e9294674d3d1) · [Map](https://www.arcgis.com/home/item.html?id=9641b79ae9ca4dc6a369be7cf895c33e) | STANDARD |
+| [Ruidoso, NM](https://www.arcgis.com/home/item.html?id=8cf3a1180ff843619d114791aea6bc86) | [Public app](https://www.arcgis.com/home/item.html?id=eed1f3a10ae84484a0650aae4b6a3ae2) · [Map](https://www.arcgis.com/home/item.html?id=8ddfbdac6f4f49b2b38dc77c08122c10) | RUIDOSO |
+
+**Checks.** Traced the public apps to their maps and polygon services. Confirmed status domains, identifiers, issue and edit fields. All four active public GeoJSON queries succeeded with no matching records. Check real incidents and cancellations before declaring field verification complete. Ely, Honolulu and Arkansas remain excluded pending confirmation of an operational map.
+
+**Publisher differences.** Douglas uses literal Evacuation Order, Evacuation Warning and Advisory Notice. Training, Normal and Evacuation Order Lifted never create a warning. King uses Get Ready, Get Set and GO NOW. Its Boil and Emergency Notice codes fall outside this evacuation check. Ruidoso uses READY, SET and GO STATUS. Marin uses STANDARD. Shelter in Place is handled separately in all four.
+
+**Reuse.** Douglas, Ruidoso and Marin public items display Esri Apache 2.0 terms. Check incident-data rights separately before mirroring. [King County terms](https://kingcounty.gov/en/dept/kcit/data-information-services/gis-center/about/terms-conditions-copyrights) restrict sale of county information without a written agreement and note possible third-party rights. Keep this direct public check in free Guardian Lite. Review before any paid or redistributed use.
+
+**Possible overlap.** Under Compare regional checks with NWS, this subset of Both counts complete paired polls with an evacuation order or shelter instruction of the same type in the watch area and timestamps no more than 15 minutes apart. This is a pilot review window. Timestamps can be agency edits for Oregon and California. Missing times, preparation notices and unlike actions do not qualify. Multiple polygons count once per provider per check. Repeated checks can count the same incident again. Existing installations start this new count at zero without backfilling old polls. No alerts are suppressed. Verify incident identity and boundaries separately.
+
 ## X8E · Fourth regional expansion · Dec 18, 2026
 
 **Pilot scope.** 39 local views plus Florida Division of Emergency Management, Oregon OEM and Cal OES give 42 supplemental providers in parts of 21 states. Wisconsin joins through Eau Claire County. Only the listed jurisdictions and their published incident polygons are covered.

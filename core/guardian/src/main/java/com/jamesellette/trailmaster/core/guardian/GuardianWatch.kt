@@ -34,6 +34,7 @@ import com.jamesellette.trailmaster.core.model.GuardianTold
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import com.jamesellette.trailmaster.core.model.GuardianWarning
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -63,11 +64,30 @@ data class RegionalChecks(
     val regionalOnly: Int = 0,
     val nwsOnly: Int = 0,
     val neither: Int = 0,
+    val possibleOverlap: Int = 0,
 ) {
-    fun record(regional: Boolean, nws: Boolean) = when {
-        regional && nws -> copy(both = both + 1)
-        regional -> copy(regionalOnly = regionalOnly + 1)
-        nws -> copy(nwsOnly = nwsOnly + 1)
+    fun record(regional: List<GuardianWarning>, nws: List<GuardianWarning>) = when {
+        regional.isNotEmpty() && nws.isNotEmpty() -> {
+            // Count a paired poll once, even if multiple polygons match. No incident IDs leave the device.
+            val candidate = regional.any { local ->
+                val issued = local.issued ?: return@any false
+                val action = when (local.event.uppercase()) {
+                    "SHELTER IN PLACE", "SHELTER IN PLACE WARNING" -> "Shelter In Place Warning"
+                    "EVACUATION ORDER", "MANDATORY EVACUATION ORDER", "GO!", "GO! (EVACUATION ORDER)",
+                    "LEVEL 3: GO (LEAVE IMMEDIATELY)", "LEVEL 3: GO NOW!", "LEVEL 3: GO", "GO",
+                    "LEVEL 3 - GO NOW", "GO STATUS" -> "Evacuation Immediate"
+                    else -> return@any false
+                }
+                nws.any { national ->
+                    national.event == action && national.issued?.let {
+                        Duration.between(issued, it).abs() <= Duration.ofMinutes(15)
+                    } == true
+                }
+            }
+            copy(both = both + 1, possibleOverlap = possibleOverlap + if (candidate) 1 else 0)
+        }
+        regional.isNotEmpty() -> copy(regionalOnly = regionalOnly + 1)
+        nws.isNotEmpty() -> copy(nwsOnly = nwsOnly + 1)
         else -> copy(neither = neither + 1)
     }
 }
@@ -292,7 +312,7 @@ class GuardianWatch internal constructor(
                 if (source == null) missed += kind else missedSources += source
             }
         }
-        var nwsProtectiveAction: Boolean? = null
+        var nwsProtectiveAction: List<GuardianWarning>? = null
         var perimeters = emptyList<com.jamesellette.trailmaster.core.model.FirePerimeter>()
         feed(GuardianKind.WARNINGS) {
             val known = old.items + old.history
@@ -304,7 +324,7 @@ class GuardianWatch internal constructor(
             if (pushEnabled.value && settings == _settings.value && where != null && !where.time.isBefore(now.minus(FRESH))) {
                 updateTopics(weather.zones)
             }
-            if (!weather.incomplete) nwsProtectiveAction = weather.alerts.any {
+            if (!weather.incomplete) nwsProtectiveAction = weather.alerts.filter {
                 it.event == "Evacuation Immediate" || it.event == "Shelter In Place Warning"
             }
             cancellations += weather.cancellations
@@ -331,9 +351,10 @@ class GuardianWatch internal constructor(
                 val result = load()
                 reports += result.alerts
                 if (result.incomplete) missedSources += name
-                if (result.queried && !result.incomplete && nwsProtectiveAction != null && refresh == null) {
+                val national = nwsProtectiveAction
+                if (result.queried && !result.incomplete && national != null && refresh == null) {
                     comparisons[name] = (comparisons[name] ?: RegionalChecks())
-                        .record(result.alerts.isNotEmpty(), nwsProtectiveAction == true)
+                        .record(result.alerts, national)
                 }
             }
         }

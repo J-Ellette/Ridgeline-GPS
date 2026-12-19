@@ -66,8 +66,8 @@
     <string name="guardian_pilot">Test Firebase refreshes. Shares a device token and approximate NWS zones with Google. Live server sending is off.</string>
     <string name="guardian_compare_show">Compare regional checks with NWS</string>
     <string name="guardian_compare_hide">Hide regional checks</string>
-    <string name="guardian_compare_help">Complete checks on this device since Guardian was enabled. Counts compare regional reports with NWS evacuation and shelter warnings in the same watch area. Both can cover different incidents. Neither does not mean the area is safe.</string>
-    <string name="guardian_compare_counts">%1$s only %2$d · NWS only %3$d · Both %4$d · Neither %5$d</string>
+    <string name="guardian_compare_help">Complete checks on this device since Guardian was enabled. Counts compare regional reports with NWS evacuation and shelter warnings in the same watch area. Possible overlap counts checks where both sources report the same evacuation or shelter action with timestamps within 15 minutes. These can be different incidents. Neither does not mean the area is safe.</string>
+    <string name="guardian_compare_counts">%1$s only %2$d · NWS only %3$d · Both %4$d · Neither %5$d · Possible overlap %6$d</string>
     <string name="guardian_manual_help">Local resources near your last check open online. Guardian does not monitor these pages. Maps can be outdated. Confirm current instructions with local authorities.</string>
     <string name="guardian_manual_error">Unable to open this page. Check that a browser is installed.</string>
 </resources>

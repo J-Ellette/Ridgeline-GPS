@@ -183,6 +183,26 @@ class GuardianWatchTest {
     }
 
     @Test
+    fun overlapNeedsMatchingActionAndNearbyTimesAndCountsEachPollOnce() {
+        val order = com.jamesellette.trailmaster.core.model.GuardianWarning(
+            "local", "Level 3 - GO NOW", null, null, null, issued = now)
+        val nws = order.copy(id = "nws", event = "Evacuation Immediate", issued = now.plusSeconds(900))
+        val local = listOf(order, order.copy(id = "second"))
+        val paired = RegionalChecks().record(local, listOf(nws, nws))
+        assertEquals(1, paired.both)
+        assertEquals(1, paired.possibleOverlap)
+        for (other in listOf(nws.copy(issued = null), nws.copy(issued = now.minusSeconds(901)),
+            nws.copy(event = "Shelter In Place Warning"))) {
+            val unrelated = paired.record(local, listOf(other))
+            assertEquals(2, unrelated.both)
+            assertEquals(1, unrelated.possibleOverlap)
+        }
+        assertEquals(0, RegionalChecks().record(listOf(order.copy(event = "Level 2 - Get Set")), listOf(nws)).possibleOverlap)
+        assertEquals(1, RegionalChecks().record(listOf(order.copy(event = "Shelter In Place")),
+            listOf(nws.copy(event = "Shelter In Place Warning"))).possibleOverlap)
+    }
+
+    @Test
     fun floridaStateCheckContinuesDuringMunicipalOutage() = runTest {
         here = GeoPoint(28.15, -82.76)
         watch.setOn(true)
@@ -221,10 +241,13 @@ class GuardianWatchTest {
         assertEquals(0, watch.check())
         fun counts() = watch.status.value.regionalChecks.getValue("Jefferson County, WA")
         assertEquals(2, counts().regionalOnly)
-        assertEquals(setOf("Jefferson County, WA"), watch.status.value.regionalChecks.keys)
+        // This watch also reaches King's query envelope. Its empty feed must stay independent.
+        assertEquals(setOf("Jefferson County, WA", "King County, WA"), watch.status.value.regionalChecks.keys)
+        assertEquals(0, watch.status.value.regionalChecks.getValue("King County, WA").regionalOnly)
         civil = """{"geometry":null,"properties":{"status":"Actual","messageType":"Alert","event":"Evacuation Immediate","id":"nws-1","senderName":"County Sheriff","expires":"${now.plusSeconds(900)}","affectedZones":["ORZ999"]}}"""
         assertEquals(1, watch.check())
         assertEquals(1, counts().both)
+        assertEquals(1, watch.status.value.regionalChecks.getValue("King County, WA").nwsOnly)
         assertEquals(2, watch.status.value.items.size)
         jefferson = ""
         assertEquals(0, watch.check())

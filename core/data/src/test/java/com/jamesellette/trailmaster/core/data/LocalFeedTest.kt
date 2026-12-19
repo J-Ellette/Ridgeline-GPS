@@ -17,6 +17,10 @@ import org.junit.Test
 
 class LocalFeedTest {
     private val sites = mapOf(
+        "douglas-co" to GeoPoint(39.37, -104.86),
+        "king-wa" to GeoPoint(47.6, -122.33),
+        "marin-ca" to GeoPoint(38.0, -122.58),
+        "ruidoso-nm" to GeoPoint(33.33, -105.67),
         "harvey-ks" to GeoPoint(38.05, -97.35),
         "arvada-co" to GeoPoint(39.8, -105.1),
         "yuma-co" to GeoPoint(40.12, -102.72),
@@ -83,7 +87,7 @@ class LocalFeedTest {
                     [$x,$y],[${x+0.1},$y],[$x,${y+0.1}],[$x,$y]]]}}]}""").jsonObject, area, Instant.ofEpochMilli(now))
             val code = when (feed.key) {
                 "franklin-ks" -> "Level 2"
-                "arvada-co", "levy-fl" -> "Evacuation Order"
+                "douglas-co", "arvada-co", "levy-fl" -> "Evacuation Order"
                 "crook-wy" -> "Evacuate Now"
                 "coconino-az" -> "Go"
                 else -> "Level 3"
@@ -99,6 +103,22 @@ class LocalFeedTest {
             val stale = parse(code, now = 86_402_001L)
             assertTrue(stale.incomplete && stale.alerts.isEmpty())
             when (feed.key) {
+                "douglas-co" -> {
+                    assertEquals("Evacuation Order", warning.event)
+                    for (status in listOf("Training", "Normal", "Evacuation Order Lifted")) {
+                        val result = parse(status)
+                        assertTrue(result.alerts.isEmpty() && !result.incomplete)
+                    }
+                }
+                "king-wa" -> {
+                    assertEquals("Level 3 - GO NOW", warning.event)
+                    assertTrue(parse("Boil").alerts.isEmpty())
+                    assertTrue(parse("Emergency Notice").alerts.isEmpty())
+                }
+                "ruidoso-nm" -> {
+                    assertEquals("GO STATUS", warning.event)
+                    assertEquals("SET STATUS", parse("Level 2").alerts.single().event)
+                }
                 "arvada-co" -> {
                     assertEquals("Evacuation Order", warning.event)
                     assertEquals("Severe", parse("Evacuation Warning").alerts.single().severity)

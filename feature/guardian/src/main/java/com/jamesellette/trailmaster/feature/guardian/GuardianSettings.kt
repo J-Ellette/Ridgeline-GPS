@@ -357,7 +357,7 @@ private fun NearYou(status: GuardianStatus, radiusMeters: Double, checking: Bool
                 Text(stringResource(R.string.guardian_compare_help), style = MaterialTheme.typography.bodySmall)
                 for ((source, checks) in status.regionalChecks) {
                     Text(stringResource(R.string.guardian_compare_counts, source, checks.regionalOnly,
-                        checks.nwsOnly, checks.both, checks.neither), style = MaterialTheme.typography.bodySmall)
+                        checks.nwsOnly, checks.both, checks.neither, checks.possibleOverlap), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
