@@ -26,10 +26,12 @@ class LocalFeed private constructor(
             north >= this@LocalFeed.south && south <= this@LocalFeed.north
     }
 
-    private enum class Codes { STANDARD, JEFFERSON, LEVY, SANTA_FE, OSWEGO, COCONINO, TETON }
+    private enum class Codes { STANDARD, JEFFERSON, LEVY, SANTA_FE, OSWEGO, COCONINO, TETON, FRANKLIN }
 
     // Identical ArcGIS field names do not imply identical agency instructions.
-    internal fun informationOnly(code: String?) = codes == Codes.TETON && code == "Voluntary Evacuation"
+    internal fun outsideEvacuationScope(code: String?) =
+        (codes == Codes.TETON && code == "Voluntary Evacuation") ||
+            (codes == Codes.FRANKLIN && (code == "Boil Advisory" || code == "Boil Order"))
 
     internal fun action(code: String?): Pair<String, String>? {
         if (code == "Shelter in Place") return "Shelter In Place" to "Extreme"
@@ -49,6 +51,13 @@ class LocalFeed private constructor(
                 "Level 1" -> "AVOID! (Avoid Area)" to "Severe"
                 "Level 2" -> "Set (Prepare Now)" to "Severe"
                 "Level 3" -> "GO! (Evacuation Order)" to "Extreme"
+                else -> null
+            }
+            // Franklin County has two levels. Its separate boil-water codes are outside this check.
+            Codes.FRANKLIN -> when (code) {
+                "Level 1" -> "Evacuation Warning" to "Severe"
+                "Level 2" -> "Mandatory Evacuation Order" to "Extreme"
+                "Voluntary Evacuation" -> "Voluntary Evacuation" to "Severe"
                 else -> null
             }
             Codes.STANDARD -> when (code) {
@@ -75,6 +84,24 @@ class LocalFeed private constructor(
 
     companion object {
         val all = listOf(
+            LocalFeed("franklin-ks", "Franklin County, KS", Codes.FRANKLIN, -95.53, -95.03, 38.37, 38.76,
+                "b08ba41e614447f385540032c5bfc5d8", "1", "Cdr6tOjJ99MjOR6x", "13f1d58dd67e4c04824b872eb08e7b56"),
+            LocalFeed("woodland-ca", "Woodland, CA", Codes.STANDARD, -121.9, -121.64, 38.6, 38.78,
+                "748644bcc252415e88fbcf30f5deef27", "5", "QfFJJU2FARaLlY26", "f9f2d69d90c047dbb654d7e86004a1c7"),
+            LocalFeed("oxford-ms", "Oxford, MS", Codes.STANDARD, -89.65, -89.38, 34.22, 34.47,
+                "c03bd87dcd5347518edb7cb035a4cf10", "3", "HJKXwJwr6cXL7ioD", "0f88499040cb46ca88837b8e5cb58904"),
+            LocalFeed("naperville-il", "Naperville, IL", Codes.STANDARD, -88.28, -88.07, 41.63, 41.86,
+                "0e5e4b6843de4a9791c1933aa989214b", "1", "rXJ6QApc2sOtl1Pd", "8d0f6a08b19848cc9dec539a9204da9d"),
+            LocalFeed("fdem-fl", "Florida Division of Emergency Management", Codes.STANDARD, -87.8, -79.6, 24.4, 31.2,
+                "5c225540dff44ec484f7c9fbe23f9bc3", "", "3wFbqsFPLeKqOlIK", "44fa58f6fda24081bce0176721df8ba3"),
+            LocalFeed("webster-tx", "Webster, TX", Codes.STANDARD, -95.19, -95.05, 29.47, 29.59,
+                "44cc84a0d7334cc5ae35e7c3a4f6b6d0", "1", "jTMGdwGfKulaQiS9", "640f0de29e3743daadd608dbe2d1c069"),
+            LocalFeed("butler-ia", "Butler County, IA", Codes.STANDARD, -93.08, -92.52, 42.53, 42.93,
+                "35eb233ba72740158303fe08e6ad48bc", "9", "jIUaDZdgfolKpFKx", "2552ffa94b6c45abbdc40c1ccdfa31f1"),
+            LocalFeed("san-juan-nm", "San Juan County, NM", Codes.STANDARD, -109.06, -107.4, 35.98, 37.02,
+                "6abc18db963a479083f241f6c3156bcb", "", "Iq7du96UAXAOM1at", "2138e33169f84386aff983b9a18b12b4"),
+            LocalFeed("tarpon-springs-fl", "Tarpon Springs, FL", Codes.STANDARD, -82.86, -82.66, 28.06, 28.23,
+                "64258a1527f94d148098bc70eb18be91", "7", "uPEHWbHQ6349r7Xq", "10f5ccf389fd4c2bbdd5d20db8033d31"),
             LocalFeed("virginia-beach-va", "Virginia Beach, VA", Codes.STANDARD, -76.25, -75.8, 36.53, 36.98,
                 "63b5f007cf724dc7a3f2350a887fce09", "1", "iM09lHgNpufqQHem", "5f93f2a6d9584e55b5d9bbbc303e968b"),
             LocalFeed("fayetteville-nc", "Fayetteville, NC", Codes.STANDARD, -79.1, -78.7, 34.9, 35.25,

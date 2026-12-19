@@ -106,7 +106,11 @@ class GuardianWatchTest {
                     path.startsWith("/levels") -> """{"features":[{"attributes":{"GACC_ABBR":"ONCC","GACC_NAME_ALT":"Northern California","GACC_LEVEL":4}},{"attributes":{"GACC_ABBR":"NICC","GACC_LEVEL":2}}]}"""
                     path.startsWith("/regions") -> """{"features":[{"attributes":{"GACCAbbrev":"ONCC"}}]}"""
                     path.startsWith("/points") -> """{"features":[$pointFeatures]}"""
-                    path.startsWith("/jefferson") -> if (stateDown) return MockResponse().setResponseCode(503)
+                    path.startsWith("/local/tarpon-springs-fl") && stateDown ->
+                        return MockResponse().setResponseCode(503)
+                    path.startsWith("/local/") && !path.startsWith("/local/jefferson-wa") ->
+                        """{"features":[]}"""
+                    path.startsWith("/local/jefferson-wa") -> if (stateDown) return MockResponse().setResponseCode(503)
                         else """{"features":[$jefferson]}"""
                     path.startsWith("/oregon") -> if (stateDown) return MockResponse().setResponseCode(503)
                         else """{"features":[$oregon]}"""
@@ -130,7 +134,7 @@ class GuardianWatchTest {
             OkHttpClient(),
             Files.createTempDirectory("guardian-sources").toFile(),
             clock,
-            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", oregon = "$base/oregon", localOverrides = LocalFeed.all.associate { it.key to "$base/jefferson" }, quakes = "$base/quakes", levels = "$base/levels", regions = "$base/regions"),
+            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", oregon = "$base/oregon", localOverrides = LocalFeed.all.associate { it.key to "$base/local/${it.key}" }, quakes = "$base/quakes", levels = "$base/levels", regions = "$base/regions"),
             { emptyList() },
         )
         watch = GuardianWatch(
@@ -176,6 +180,23 @@ class GuardianWatchTest {
             assertTrue(status.copy(checkedAt = null).localResources(16093.0).isEmpty())
         }
         assertTrue(GuardianStatus(latitude = 38.58, longitude = -121.49, checkedAt = 1L).localResources(40234.0).isEmpty())
+    }
+
+    @Test
+    fun floridaStateCheckContinuesDuringMunicipalOutage() = runTest {
+        here = GeoPoint(28.15, -82.76)
+        watch.setOn(true)
+        val state = "Florida Division of Emergency Management"
+        val city = "Tarpon Springs, FL"
+        stateDown = true
+        watch.check()
+        assertTrue(city in watch.status.value.missedSources)
+        assertEquals(setOf(state), watch.status.value.regionalChecks.keys)
+        stateDown = false
+        watch.check()
+        assertTrue(city !in watch.status.value.missedSources)
+        assertEquals(2, watch.status.value.regionalChecks.getValue(state).neither)
+        assertEquals(1, watch.status.value.regionalChecks.getValue(city).neither)
     }
 
     @Test

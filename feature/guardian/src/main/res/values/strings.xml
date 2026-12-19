@@ -1,5 +1,5 @@
 <resources>
-    <string name="guardian_about">Guardian checks the area around you about once an hour, and notifies you once for each official warning, new or growing fire, new fire hotspots, earthquakes, unhealthy air or river above flood stage. It uses public feeds from the NWS, USGS, NIFC, Cal OES, Oregon OEM, local emergency agencies via ArcGIS, NASA FIRMS, AirNow and NOAA.</string>
+    <string name="guardian_about">Guardian checks the area around you about once an hour, and notifies you once for each official warning, new or growing fire, new fire hotspots, earthquakes, unhealthy air or river above flood stage. It uses public feeds from the NWS, USGS, NIFC, Cal OES, Oregon OEM, Florida and local emergency agencies via ArcGIS, NASA FIRMS, AirNow and NOAA.</string>
     <string name="guardian_not_official_screen">Guardian isn\'t an official evacuation warning. Follow local authorities and emergency alerts, and keep your phone\'s emergency alerts on.</string>
     <string name="guardian_lite">Guardian</string>
     <string name="guardian_lite_summary">Notify me about what\'s new near where I am</string>
@@ -9,7 +9,7 @@
     <string name="guardian_location_allow">Allow location</string>
     <string name="guardian_location_allow_always">Allow all the time</string>
     <string name="guardian_background_title">Location all the time</string>
-    <string name="guardian_background_text">Ridgeline GPS collects location data to enable Guardian\'s alerts for where you are, even when the app is closed or not in use. Guardian looks about once an hour, using the phone\'s lowest-power location, and asks the public feeds (NWS, NIFC, Cal OES, Oregon OEM, local emergency agencies via ArcGIS, NASA, AirNow and NOAA) only about the area around you, to about 1 km. Your location isn\'t saved on our servers or shared with anyone else. On the next screen, choose \"Allow all the time\".</string>
+    <string name="guardian_background_text">Ridgeline GPS collects location data to enable Guardian\'s alerts for where you are, even when the app is closed or not in use. Guardian looks about once an hour, using the phone\'s lowest-power location, and asks the public feeds (NWS, NIFC, Cal OES, Oregon OEM, Florida and local emergency agencies via ArcGIS, NASA, AirNow and NOAA) only about the area around you, to about 1 km. Your location isn\'t saved on our servers or shared with anyone else. On the next screen, choose \"Allow all the time\".</string>
     <string name="guardian_background_continue">Continue</string>
     <string name="guardian_background_not_now">Not now</string>
     <string name="guardian_area">Area around you</string>
@@ -17,7 +17,7 @@
     <string name="guardian_radius_km">%1$d km</string>
     <string name="guardian_kinds">Tell me about</string>
     <string name="guardian_kind_warnings">Weather and local emergency warnings</string>
-    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus Cal OES, Oregon OEM and selected local agencies in AZ, CA, CO, FL, GA, IA, MI, NC, NJ, NM, NY, OH, VA, WA and WY. Coverage varies and alerts can arrive late.</string>
+    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus Cal OES, Oregon OEM, Florida Emergency Management and selected local agencies in AZ, CA, CO, FL, GA, IA, IL, KS, MI, MS, NC, NJ, NM, NY, OH, TX, VA, WA and WY. Coverage varies and alerts can arrive late.</string>
     <string name="guardian_kind_fires">New or growing fires</string>
     <string name="guardian_kind_fires_summary">NIFC wildfire discovery points and mapped perimeters</string>
     <string name="guardian_kind_hotspots">New fire hotspots</string>

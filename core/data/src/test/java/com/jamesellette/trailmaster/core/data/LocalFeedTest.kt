@@ -17,6 +17,15 @@ import org.junit.Test
 
 class LocalFeedTest {
     private val sites = mapOf(
+        "franklin-ks" to GeoPoint(38.61, -95.27),
+        "woodland-ca" to GeoPoint(38.68, -121.77),
+        "oxford-ms" to GeoPoint(34.37, -89.52),
+        "naperville-il" to GeoPoint(41.75, -88.15),
+        "fdem-fl" to GeoPoint(28.54, -81.38),
+        "webster-tx" to GeoPoint(29.54, -95.12),
+        "butler-ia" to GeoPoint(42.75, -92.79),
+        "san-juan-nm" to GeoPoint(36.73, -108.2),
+        "tarpon-springs-fl" to GeoPoint(28.15, -82.76),
         "teton-wy" to GeoPoint(43.48, -110.76),
         "fayetteville-nc" to GeoPoint(35.05, -78.88),
         "virginia-beach-va" to GeoPoint(36.85, -75.98),
@@ -44,15 +53,18 @@ class LocalFeedTest {
         for (feed in LocalFeed.all) {
             val point = sites.getValue(feed.key)
             val area = GuardianArea(point, 1000.0)
-            assertEquals(listOf(feed), LocalFeed.all.filter { it.nearby(area) })
+            // Florida state and municipal views are independent, even for an identical GlobalID.
+            val expected = if (feed.key.endsWith("-fl")) setOf(feed.key, "fdem-fl") else setOf(feed.key)
+            assertEquals(expected, LocalFeed.all.filter { it.nearby(area) }.map { it.key }.toSet())
             val x = point.longitude
             val y = point.latitude
-            fun parse(code: String, name: String = "Hill Fire") = GuardianParsing.localWarnings(feed,
+            fun parse(code: String, name: String = "Hill Fire", now: Long = 3000L) = GuardianParsing.localWarnings(feed,
                 Json.parseToJsonElement("""{"features":[{"properties":{"activeincid":"Yes","publicview":"Yes",
                     "GlobalID":"{ABC}","evactype":"$code","incidentnm":"$name","EditDate":2000,"dateissued":1000,
                     "description":"Exercise caution."},"geometry":{"type":"Polygon","coordinates":[[
-                    [$x,$y],[${x+0.1},$y],[$x,${y+0.1}],[$x,$y]]]}}]}""").jsonObject, area, Instant.ofEpochMilli(3000))
+                    [$x,$y],[${x+0.1},$y],[$x,${y+0.1}],[$x,$y]]]}}]}""").jsonObject, area, Instant.ofEpochMilli(now))
             val code = when (feed.key) {
+                "franklin-ks" -> "Level 2"
                 "levy-fl" -> "Evacuation Order"
                 "coconino-az" -> "Go"
                 else -> "Level 3"
@@ -65,8 +77,19 @@ class LocalFeedTest {
             assertTrue(parse(code, "TEST incident").alerts.isEmpty())
             assertTrue(parse("No Evacuation Order").alerts.isEmpty())
             assertTrue(parse("unrecognized").incomplete)
+            val stale = parse(code, now = 86_402_001L)
+            assertTrue(stale.incomplete && stale.alerts.isEmpty())
             when (feed.key) {
                 "levy-fl" -> assertTrue(parse("Level 3").incomplete)
+                "franklin-ks" -> {
+                    assertEquals("Mandatory Evacuation Order", warning.event)
+                    assertEquals("Evacuation Warning", parse("Level 1").alerts.single().event)
+                    assertTrue(parse("Level 3").incomplete)
+                    for (other in listOf("Boil Advisory", "Boil Order")) {
+                        val water = parse(other)
+                        assertTrue(water.alerts.isEmpty() && !water.incomplete)
+                    }
+                }
                 "teton-wy" -> {
                     assertEquals("GO! (Evacuation Order)", warning.event)
                     assertEquals("AVOID! (Avoid Area)", parse("Level 1").alerts.single().event)

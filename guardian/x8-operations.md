@@ -20,6 +20,28 @@ No Firebase configuration is needed for ordinary Outdoors builds, hourly Guardia
 
 The test switch is separate from the free local watch. No production service credentials or live sends are configured by this change. Validate Firebase registration, topic removal, delivery latency and battery use on devices before enabling sends. Never interpret validation-only success as delivery.
 
+## X8E · Third regional expansion · Dec 18, 2026
+
+**Current scope.** 28 local views plus Cal OES, Oregon OEM and Florida Division of Emergency Management give 31 supplemental sources in parts of 20 states. Florida's state map is a separate source from Levy County, Homestead and Tarpon Springs. Each has independent checks, incident IDs, failures and comparison counts. A single incident can be reported by multiple agencies. The state map alone cannot establish complete county coverage.
+
+| Provider and public incident view | Reference | Status mapping |
+| --- | --- | --- |
+| [Franklin County, KS](https://www.arcgis.com/home/item.html?id=b08ba41e614447f385540032c5bfc5d8) | [Agency map](https://www.arcgis.com/home/item.html?id=20d8e279a53e499eae1e08f5c3d06495) | FRANKLIN |
+| [Woodland, CA](https://www.arcgis.com/home/item.html?id=748644bcc252415e88fbcf30f5deef27) | [Agency map](https://www.arcgis.com/home/item.html?id=c9e80e4359b24129846ad00cf449a955) | STANDARD |
+| [Oxford, MS](https://www.arcgis.com/home/item.html?id=c03bd87dcd5347518edb7cb035a4cf10) | [Agency map](https://www.arcgis.com/home/item.html?id=e844e286d6664b3d92ebc320a71c11f2) | STANDARD |
+| [Naperville, IL](https://www.arcgis.com/home/item.html?id=0e5e4b6843de4a9791c1933aa989214b) | [Agency map](https://www.arcgis.com/home/item.html?id=fec498b53c1940588a30c960bff8cd2a) | STANDARD |
+| [Florida Division of Emergency Management](https://www.arcgis.com/home/item.html?id=5c225540dff44ec484f7c9fbe23f9bc3) | [Agency map](https://www.arcgis.com/home/item.html?id=aa34a25720dc4f498c3a34c0bdae5020) | STANDARD |
+| [Webster, TX](https://www.arcgis.com/home/item.html?id=44cc84a0d7334cc5ae35e7c3a4f6b6d0) | [Agency map](https://www.arcgis.com/home/item.html?id=b72140b715b64ffab368ceb4bce2c3d3) | STANDARD |
+| [Butler County, IA](https://www.arcgis.com/home/item.html?id=35eb233ba72740158303fe08e6ad48bc) | [Agency map](https://www.arcgis.com/home/item.html?id=36e4e4c4c2d54c87b9a310cb981b4820) | STANDARD |
+| [San Juan County, NM](https://www.arcgis.com/home/item.html?id=6abc18db963a479083f241f6c3156bcb) | [Agency map](https://www.arcgis.com/home/item.html?id=300118f7741d4de5a06ca79bf3cf7643) | STANDARD |
+| [Tarpon Springs, FL](https://www.arcgis.com/home/item.html?id=64258a1527f94d148098bc70eb18be91) | [Agency map](https://www.arcgis.com/home/item.html?id=942e19a2e2e7439b81d47afd1fb99b69) | STANDARD |
+
+**Verification.** Checked publisher organizations, links from public web maps to polygon layers, coded values, public and active flags, timestamps and actual GeoJSON queries with the provider envelopes. The nine ArcGIS items list Esri Apache 2.0 terms. Keep direct phone access and review any downstream redistribution separately. No guaranteed agency cadence identified. Guardian checks about hourly. Envelopes select providers, then the incident polygons determine proximity.
+
+**Franklin County, Kansas.** Level 1 is Evacuation Warning and Level 2 is Mandatory Evacuation Order. Voluntary and shelter orders retain their own meanings. Clear does not generate a new order. Boil Advisory and Boil Order are water notices outside this evacuation check. Unknown codes mark the result incomplete.
+
+**Live observations.** Eight views returned no matching records. Webster returned two records marked active with November edits. They exceed the 24-hour freshness limit. Tarpon Springs briefly returned HTTP 503 and recovered on retry. No fresh live order verified. Fullerton returned two Test Incident records and stays excluded. Ely, Minnesota and Honolulu need a confirmed operational map before integration.
+
 ## X8E · Second regional expansion · Dec 18, 2026
 
 The pilot now includes 20 local views plus Cal OES and Oregon OEM across 16 states. Only the jurisdictions listed here and in the earlier batches have supplemental coverage. The same phone polling schedule, active/public filters, local polygon matching, freshness checks and redistribution caveats apply.
