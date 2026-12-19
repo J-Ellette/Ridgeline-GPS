@@ -1,0 +1,6 @@
+{
+  "name": "ridgeline-guardian-fcm-auth",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/" }
+}

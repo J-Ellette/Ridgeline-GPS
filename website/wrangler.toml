@@ -43,5 +43,11 @@ database_id = "bd46a043-7378-49c1-abc3-348a7ff5d1fe"
 binding = "ROUTE_PARSER"
 service = "ridgeline-route-parser"
 
+# Private Guardian token service. Empty project keeps Firebase validation disabled.
+[[services]]
+binding = "GUARDIAN_FCM_AUTH"
+service = "ridgeline-guardian-fcm-auth"
+
 [vars]
 ROUTE_PILOT = "disabled"
+GUARDIAN_FCM_PROJECT = "guardian-fcm-staging"
