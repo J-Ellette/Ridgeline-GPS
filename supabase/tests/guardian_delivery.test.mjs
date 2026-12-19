@@ -130,3 +130,19 @@ test("cancellation or loss of all matched subscriptions prevents provider dispat
   assert.equal((await ledger(id)).state,"cancelled");
   assert.equal((await ledger(id)).attempts,0);
 });
+
+test("an owner can acknowledge only an accepted row using its per-delivery receipt secret", async () => {
+  await ready();
+  const time=Date.now()+1000,id=randomUUID();
+  await review(id,time);
+  const pending=await ledger(id);
+  assert.equal(await call(ANN,"guardian_delivery_acknowledge",{report:id,receipt_key:pending.receipt_key}),false);
+  await dispatchWarnings(db,{clock:()=>time,recheck,send:async()=>({outcome:"accepted",providerId:"synthetic"})});
+  assert.equal(await call(BEN,"guardian_delivery_acknowledge",{report:id,receipt_key:pending.receipt_key}),false);
+  assert.equal(await call(ANN,"guardian_delivery_acknowledge",{report:id,receipt_key:randomUUID()}),false);
+  assert.equal(await call(ANN,"guardian_delivery_acknowledge",{report:id,receipt_key:pending.receipt_key}),true);
+  const first=(await ledger(id)).receipt_at;
+  assert.ok(first);
+  assert.equal(await call(ANN,"guardian_delivery_acknowledge",{report:id,receipt_key:pending.receipt_key}),true);
+  assert.equal((await ledger(id)).receipt_at.getTime(),first.getTime());
+});

@@ -36,3 +36,23 @@ create policy stage_delivery_insert on guardian_private.warning_deliveries for i
 create policy stage_delivery_update on guardian_private.warning_deliveries for update to guardian_preview_stage using (true) with check (true);
 create policy stage_delivery_delete on guardian_private.warning_deliveries for delete to guardian_preview_stage using (deadline<=clock_timestamp()-interval '1 day');
 create index if not exists warning_delivery_due on guardian_private.warning_deliveries(next_attempt_at) where state in ('pending','retry','sending');
+
+alter table guardian_private.warning_deliveries add column if not exists receipt_at timestamptz;
+alter table guardian_private.warning_deliveries add column if not exists receipt_key uuid not null default gen_random_uuid();
+
+-- Owner-scoped endpoint for a signed-in staging client; provider acceptance is not receipt.
+create or replace function public.guardian_delivery_acknowledge(report text, receipt_key text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  owner uuid := auth.uid();
+begin
+  if owner is null or report is null or length(report) not between 1 and 1024 or
+     receipt_key is null or receipt_key !~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then return false; end if;
+  update guardian_private.warning_deliveries d set receipt_at=coalesce(d.receipt_at,clock_timestamp())
+    where d.user_id=owner and d.report_id=report and d.receipt_key=guardian_delivery_acknowledge.receipt_key::uuid
+      and d.state='accepted' and d.deadline>clock_timestamp();
+  return found;
+end;
+$$;
+revoke all on function public.guardian_delivery_acknowledge(text,text) from public, anon;
+grant execute on function public.guardian_delivery_acknowledge(text,text) to authenticated;

@@ -136,7 +136,17 @@ async function main() {
     assert.deepEqual([first.purged,first.scanned,first.incomplete,first.added,first.checked,first.reviewed,first.failed],[0,1,0,1,1,1,0]);
     if (delivery) {
       assert.equal(first.accepted,1,"synthetic provider acceptance count");
-      assert.equal((await a.query("select state,provider_id from guardian_private.warning_deliveries where report_id=$1",[ids[0]])).rows[0].state,"accepted","hosted ledger state");
+      const ledger=(await a.query("select state,provider_id,receipt_key from guardian_private.warning_deliveries where report_id=$1",[ids[0]])).rows[0];
+      assert.equal(ledger.state,"accepted","hosted ledger state");
+      await admin.query("begin");
+      try {
+        await admin.query("set local role authenticated");
+        await admin.query("select set_config('request.jwt.claim.sub',$1,true)",[user]);
+        assert.equal((await admin.query("select public.guardian_delivery_acknowledge($1,$2) as received",[ids[0],randomUUID()])).rows[0].received,false);
+        assert.equal((await admin.query("select public.guardian_delivery_acknowledge($1,$2) as received",[ids[0],ledger.receipt_key])).rows[0].received,true);
+        await admin.query("commit");
+      } catch(error) { await admin.query("rollback"); throw error; }
+      assert.equal((await a.query("select receipt_at is not null as received from guardian_private.warning_deliveries where report_id=$1",[ids[0]])).rows[0].received,true);
       assert.equal((await dispatchWarnings(a,{clock:Date.now,recheck:async c=>c,send:deliveryOptions.delivery.send})).attempted,0);
     }
     await seed(archive,ids[1],now);

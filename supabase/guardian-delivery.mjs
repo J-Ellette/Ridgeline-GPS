@@ -74,7 +74,7 @@ async function claim(db, now, attempt, lease) {
   ) UPDATE guardian_private.warning_deliveries d
     SET state='sending',attempts=d.attempts+1,attempt_id=$3::uuid,lease_until=$4::timestamptz
     FROM next WHERE d.user_id=next.user_id AND d.report_id=next.report_id
-    RETURNING d.user_id AS owner,d.report_id AS report,d.deadline,d.attempts,d.attempt_id AS attempt,d.place_ids AS places`,
+    RETURNING d.user_id AS owner,d.report_id AS report,d.deadline,d.attempts,d.attempt_id AS attempt,d.place_ids AS places,d.receipt_key AS receipt`,
     [new Date(now),MAX_ATTEMPTS,attempt,new Date(now+lease)]);
   return result.rows[0];
 }
@@ -131,7 +131,7 @@ async function dispatch(db, {send,recheck,clock=Date.now,max=20,leaseMs=LEASE_MS
         continue;
       }
       result = await send({key:deliveryKey(row.owner,row.report),report:row.report,
-        deadline:new Date(row.deadline).getTime(),attempt:row.attempts});
+        deadline:new Date(row.deadline).getTime(),attempt:row.attempts,receipt:row.receipt});
     } catch { result = {outcome:"ambiguous"}; }
     const end = clock();
     if (end >= new Date(row.deadline).getTime()) {
