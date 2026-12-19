@@ -9,7 +9,8 @@ const events = new Set([
 const minute = 60000;
 const maxAge = 15 * minute;
 
-export function decide(row, now) {
+// Saved places can use an issued polygon even when there is no Android topic.
+export function warningEligibility(row, now) {
   const p = JSON.parse(row.raw).properties;
   if (p.status !== "Actual" || !["Alert","Update"].includes(row.kind)) return "cancel-or-test";
   if (!events.has(row.event)) return "outside-watch";
@@ -27,10 +28,15 @@ export function decide(row, now) {
     const code = typeof value === "string" && value.split("/").pop();
     if (/^[A-Z]{2}[CZ][0-9]{3}$/.test(code)) zones.add(code);
   }
-  if (!zones.size) return "no-zone";
   const deadline = Math.min(row.expires, Date.parse(p.ends) || Infinity, row.issued + maxAge);
   if (deadline - now < 1000) return "expired";
   return { zones: [...zones], deadline };
+}
+
+export function decide(row, now) {
+  const decision = warningEligibility(row, now);
+  if (typeof decision !== "string" && !decision.zones.length) return "no-zone";
+  return decision;
 }
 
 export function validationBody(report, zone, deadline, now) {

@@ -199,6 +199,16 @@ The [saved-place rules](../core/model/src/main/java/com/jamesellette/trailmaster
 - **Deletion lifecycle.** Read localState() to show pendingRemoval independently of network access. A pending place may still receive alerts until the server confirms removal. The repository writes the request first, then calls the owner-scoped delete RPC. It keeps a failed request across restarts, rejects saves of a pending ID and retries on list() or explicit retryPending(). A partial retry preserves only outstanding requests. Never discard unreadable storage or report a failed request as a completed deletion. Sign-out leaves the queue for the original owner.
 - Before rollout, connect purchase verification, consent and deletion screens, reconnect retry, a geographic matcher and delivery. Exercise offline retry and account changes on a test deployment. Verify the subscription lifecycle on staging before rollout.
 
+### X8G · Private NWS matching rehearsal · Dec 19
+
+The [matcher](../supabase/guardian-matcher.mjs) runs locally with synthetic records. No public endpoint, scheduled invocation or live dispatch is connected. Keep the database adapter private. Never pass saved-place rows to the website or staff console.
+
+- `previewPlaces` reads a report with its supersession flag from the archive and selects WARNINGS subscriptions from `guardian_private.active_watches`. It checks consent time, the shared NWS event list, effective time, expiry and the 15-minute pilot deadline. A place added after an alert was issued does not receive that alert.
+- A polygon takes precedence over coarse zones. Check the saved circle against the exterior and hole edges, including separate islands. Longitude is unwrapped for date-line crossings. The existing route geometry calculation approximates distance to each segment. Verify boundary accuracy on representative NWS features before rollout.
+- For zone-only reports, supply a Map keyed by UGC code with trusted GeoJSON boundary geometries. Missing boundaries produce an incomplete check. A malformed issued polygon cannot fall back to a broader zone. The preview returns an owner ID, matching place IDs, report ID and deadline per owner. Treat those as private.
+- `recheckPlace` repeats archive and entitlement reads and re-evaluates the radius before any future handoff. Deleted, moved, expired or superseded candidates drop out. Never reuse an earlier result after a failed check. Production still needs authenticated service connections, refreshed zone boundaries, durable deduplication across polls and delivery checks. No dispatch occurs here.
+- Run `node --test supabase/tests/guardian_matcher.test.mjs website/test/guardian.test.js` with the database test dependencies installed. Tests use the local PGlite migrations and SQLite archive schema.
+
 Run the tests listed in [the testing guide](../docs/testing.md). Sign off live access, two-installation behavior, outages, changing locations, queued messages after opt-out and real delivery on test devices separately. Do not use production alerts for exercises.
 
 ## Regional source backlog
