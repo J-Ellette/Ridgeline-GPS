@@ -20,6 +20,32 @@ No Firebase configuration is needed for ordinary Outdoors builds, hourly Guardia
 
 The test switch is separate from the free local watch. No production service credentials or live sends are configured by this change. Validate Firebase registration, topic removal, delivery latency and battery use on devices before enabling sends. Never interpret validation-only success as delivery.
 
+## X8E · Fourth regional expansion · Dec 18, 2026
+
+**Pilot scope.** 39 local views plus Florida Division of Emergency Management, Oregon OEM and Cal OES give 42 supplemental providers in parts of 21 states. Wisconsin joins through Eau Claire County. Only the listed jurisdictions and their published incident polygons are covered.
+
+| Incident view | Public references | Codes |
+| --- | --- | --- |
+| [Harvey County, KS](https://www.arcgis.com/home/item.html?id=86391319d40d4d60a7473e38784294b0) | [Public app](https://www.arcgis.com/home/item.html?id=da10ed117659491899557f693e51db09) · [Map](https://www.arcgis.com/home/item.html?id=0ae4290306c04db09f8aeb09ca8a7ef1) | STANDARD |
+| [Arvada, CO](https://www.arcgis.com/home/item.html?id=9449d838824f4ff19c9f1182ff43c054) | [Public app](https://www.arcgis.com/home/item.html?id=dcaf2edd146742d399c0d4af1ff9619b) · [Map](https://www.arcgis.com/home/item.html?id=96e81cdae6ce4e6b8305bacc28d594c4) | ARVADA |
+| [Yuma County, CO](https://www.arcgis.com/home/item.html?id=3d21ec0e7f664b548c540603740060b1) | [Public app](https://www.arcgis.com/home/item.html?id=2de83162384a486c8a2e35c302df8d01) · [Map](https://www.arcgis.com/home/item.html?id=eca91e16e3184072a25b82e7e4d6421a) | STANDARD |
+| [Eau Claire County, WI](https://www.arcgis.com/home/item.html?id=84c115bce26f45baad3db3ad7af4a784) | [Public app](https://www.arcgis.com/home/item.html?id=75da1787949142bdbf9ab2e20ef44b87) · [Map](https://www.arcgis.com/home/item.html?id=4689d4149e54470caa8031676fd5a050) | EAU_CLAIRE |
+| [Emmet County, IA](https://www.arcgis.com/home/item.html?id=fc498c4e13b34d8bbf91af9bacf99635) | [Public app](https://www.arcgis.com/home/item.html?id=3d51d1a5403c4b86b6cb6a29cf620eb6) · [Map](https://www.arcgis.com/home/item.html?id=dfe318d392e54873883ba40670596cef) | STANDARD |
+| [McKinney, TX](https://www.arcgis.com/home/item.html?id=29f2293a9bc44f669007660f39768799) | [Public app](https://www.arcgis.com/home/item.html?id=a43f9ac27cec434e8e99da98c6ef3c62) · [Map](https://www.arcgis.com/home/item.html?id=d277b333f75849788fc670b7507b56cb) | STANDARD |
+| [Broomfield, CO](https://www.arcgis.com/home/item.html?id=e7b590dbb63c40da9ae9c0be5125f86b) | [Public app](https://www.arcgis.com/home/item.html?id=a0fb3c37609b4369992b8b3aa45da65f) · [Map](https://www.arcgis.com/home/item.html?id=e54e756124db4d419ff5a942dd85fe21) | STANDARD |
+| [Crook County, WY](https://www.arcgis.com/home/item.html?id=e8efde3b1a6f4423bbd5c307d45116fb) | [Public app](https://www.arcgis.com/home/item.html?id=4e86411812364056bcb48fbd4015b397) · [Map](https://www.arcgis.com/home/item.html?id=0388c61ea8b74dfaaa6cbb853b0382e8) | CROOK |
+| [Shelby County, IA](https://www.arcgis.com/home/item.html?id=25ce87edd1fe4d2994a375e03ae58af8) | [Public app](https://www.arcgis.com/home/item.html?id=9b2b58fa6b224554b4888f53b9e309cb) · [Map](https://www.arcgis.com/home/item.html?id=29032d6e9f4647a09f22884b68a757d7) | STANDARD |
+| [Albany County, WY](https://www.arcgis.com/home/item.html?id=0152001917cb48cdbbe895a41a305cc1) | [Public app](https://www.arcgis.com/home/item.html?id=5493db6aec3e4d6f8a7e340504bf45f8) · [Map](https://www.arcgis.com/home/item.html?id=2150cc2229d740c7a9ef1f10218f4d15) | ALBANY |
+| [Roanoke, TX](https://www.arcgis.com/home/item.html?id=3a264906dbda4cb39ebfc05cb3304a15) | [Public app](https://www.arcgis.com/home/item.html?id=0d74267b9c4c43588111c8f5d4aa9755) · [Map](https://www.arcgis.com/home/item.html?id=a5998315b6a141c0896cde5c2bcf90d4) | STANDARD |
+
+**Evidence.** Verified public application → map → incident service references for each entry. Organization profile requests returned 403, so the review used the public app configuration, item ownership, organization map catalogs and geographic context. The public views list Esri Apache 2.0 terms. Confirm incident-data rights before server redistribution. Public access and successful checks do not establish ongoing agency maintenance or an update guarantee.
+
+**Live checks.** Queried each polygon layer with the app’s public and active flags, geographic bounds, requested fields and GeoJSON output. Ten returned no matching records. Harvey County returned a shelter record edited in November. Guardian excludes stale reports after 24 hours and marks matching stale coverage incomplete. No fresh live order verified. The phone polls about hourly. Envelopes select which agencies to ask. The watch circle must still intersect the published incident polygon. Where agencies overlap, preserve both source IDs and review any duplicates against NWS.
+
+**Agency wording.** Arvada publishes Evacuation Warning and Evacuation Order directly. Crook County maps Be Prepared to Ready, Be Alert to Set and Evacuate Now to GO! Eau Claire County calls Level 3 Evacuation Order. Albany County calls Level 2 Pre-Evacuation Warning. Remaining levels use the STANDARD mapping below. All four separately support Shelter in Place. No inferred orders from static zones or cancellations from disappearance.
+
+**Next review.** Confirm incident maps for Ely, MN and Honolulu, HI. Keep separate Know Your Zone views and the second Warren County, OH candidate out of polling pending proof of active incident use and independent coverage.
+
 ## X8E · Third regional expansion · Dec 18, 2026
 
 **Current scope.** 28 local views plus Cal OES, Oregon OEM and Florida Division of Emergency Management give 31 supplemental sources in parts of 20 states. Florida's state map is a separate source from Levy County, Homestead and Tarpon Springs. Each has independent checks, incident IDs, failures and comparison counts. A single incident can be reported by multiple agencies. The state map alone cannot establish complete county coverage.

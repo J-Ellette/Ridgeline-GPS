@@ -17,7 +17,7 @@
     <string name="guardian_radius_km">%1$d km</string>
     <string name="guardian_kinds">Tell me about</string>
     <string name="guardian_kind_warnings">Weather and local emergency warnings</string>
-    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus Cal OES, Oregon OEM, Florida Emergency Management and selected local agencies in AZ, CA, CO, FL, GA, IA, IL, KS, MI, MS, NC, NJ, NM, NY, OH, TX, VA, WA and WY. Coverage varies and alerts can arrive late.</string>
+    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus Cal OES, Oregon OEM, Florida Emergency Management and selected local agencies in AZ, CA, CO, FL, GA, IA, IL, KS, MI, MS, NC, NJ, NM, NY, OH, TX, VA, WA, WI and WY. Coverage varies and alerts can arrive late.</string>
     <string name="guardian_kind_fires">New or growing fires</string>
     <string name="guardian_kind_fires_summary">NIFC wildfire discovery points and mapped perimeters</string>
     <string name="guardian_kind_hotspots">New fire hotspots</string>

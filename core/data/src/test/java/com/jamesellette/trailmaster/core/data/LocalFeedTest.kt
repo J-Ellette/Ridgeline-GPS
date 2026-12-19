@@ -17,6 +17,17 @@ import org.junit.Test
 
 class LocalFeedTest {
     private val sites = mapOf(
+        "harvey-ks" to GeoPoint(38.05, -97.35),
+        "arvada-co" to GeoPoint(39.8, -105.1),
+        "yuma-co" to GeoPoint(40.12, -102.72),
+        "eau-claire-wi" to GeoPoint(44.81, -91.49),
+        "emmet-ia" to GeoPoint(43.4, -94.83),
+        "mckinney-tx" to GeoPoint(33.2, -96.62),
+        "broomfield-co" to GeoPoint(39.98, -105.06),
+        "crook-wy" to GeoPoint(44.41, -104.37),
+        "shelby-ia" to GeoPoint(41.65, -95.33),
+        "albany-wy" to GeoPoint(41.31, -105.59),
+        "roanoke-tx" to GeoPoint(33.0, -97.23),
         "franklin-ks" to GeoPoint(38.61, -95.27),
         "woodland-ca" to GeoPoint(38.68, -121.77),
         "oxford-ms" to GeoPoint(34.37, -89.52),
@@ -48,6 +59,13 @@ class LocalFeedTest {
         "miami-oh" to GeoPoint(40.04, -84.2),
     )
 
+    @Test fun overlappingColoradoEnvelopesSelectBothAgencies() {
+        val area = GuardianArea(GeoPoint(39.90, -105.1), 1000.0)
+        val agencies = LocalFeed.all.filter { it.nearby(area) }
+        assertEquals(setOf("arvada-co", "broomfield-co"), agencies.map { it.key }.toSet())
+        assertEquals(2, agencies.map { it.source }.distinct().size)
+    }
+
     @Test fun localOrdersKeepDistinctIdsAndPublisherMeanings() {
         assertEquals(sites.size, LocalFeed.all.map { it.query }.distinct().size)
         for (feed in LocalFeed.all) {
@@ -65,7 +83,8 @@ class LocalFeedTest {
                     [$x,$y],[${x+0.1},$y],[$x,${y+0.1}],[$x,$y]]]}}]}""").jsonObject, area, Instant.ofEpochMilli(now))
             val code = when (feed.key) {
                 "franklin-ks" -> "Level 2"
-                "levy-fl" -> "Evacuation Order"
+                "arvada-co", "levy-fl" -> "Evacuation Order"
+                "crook-wy" -> "Evacuate Now"
                 "coconino-az" -> "Go"
                 else -> "Level 3"
             }
@@ -80,6 +99,22 @@ class LocalFeedTest {
             val stale = parse(code, now = 86_402_001L)
             assertTrue(stale.incomplete && stale.alerts.isEmpty())
             when (feed.key) {
+                "arvada-co" -> {
+                    assertEquals("Evacuation Order", warning.event)
+                    assertEquals("Severe", parse("Evacuation Warning").alerts.single().severity)
+                    assertTrue(parse("Level 3").incomplete)
+                }
+                "crook-wy" -> {
+                    assertEquals("GO!", warning.event)
+                    assertEquals("Ready", parse("Be Prepared").alerts.single().event)
+                    assertEquals("Set", parse("Be Alert").alerts.single().event)
+                    assertTrue(parse("Level 3").incomplete)
+                }
+                "eau-claire-wi" -> assertEquals("Evacuation Order", warning.event)
+                "albany-wy" -> {
+                    assertEquals("Mandatory Evacuation Order", warning.event)
+                    assertEquals("Pre-Evacuation Warning", parse("Level 2").alerts.single().event)
+                }
                 "levy-fl" -> assertTrue(parse("Level 3").incomplete)
                 "franklin-ks" -> {
                     assertEquals("Mandatory Evacuation Order", warning.event)
