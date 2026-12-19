@@ -20,6 +20,29 @@ No Firebase configuration is needed for ordinary Outdoors builds, hourly Guardia
 
 The test switch is separate from the free local watch. No production service credentials or live sends are configured by this change. Validate Firebase registration, topic removal, delivery latency and battery use on devices before enabling sends. Never interpret validation-only success as delivery.
 
+## X8E · Second regional expansion · Dec 18, 2026
+
+The pilot now includes 20 local views plus Cal OES and Oregon OEM across 16 states. Only the jurisdictions listed here and in the earlier batches have supplemental coverage. The same phone polling schedule, active/public filters, local polygon matching, freshness checks and redistribution caveats apply.
+
+| Provider and public incident view | Reference | Status mapping |
+| --- | --- | --- |
+| [Virginia Beach, VA](https://www.arcgis.com/home/item.html?id=63b5f007cf724dc7a3f2350a887fce09) | [Public information map](https://www.arcgis.com/home/item.html?id=5e5a239d69d6435386687bdb24168ee0) | STANDARD |
+| [Fayetteville, NC](https://www.arcgis.com/home/item.html?id=d6eed1e9f2aa4c5aa773e9935b70eddf) | [Public information map](https://www.arcgis.com/home/item.html?id=7fbd6084151344f3bcef84dee644c758) | STANDARD |
+| [Teton County, WY](https://www.arcgis.com/home/item.html?id=3e80d18ef1a3471c8026a85cb688b9e3) | [Public information map](https://www.arcgis.com/home/item.html?id=10d17eec971547d5bc5a26968481b831) | TETON |
+
+Checked organization ownership, public map references, polygon fields, coded values and filtered GeoJSON queries for each. All three public items list Esri Apache 2.0 terms. No agency update guarantee identified. Fayetteville and Teton returned zero matching records. Virginia Beach returned one Level 1 record with an edit over 24 hours old. Treat a stale eligible polygon as incomplete. No fresh order verified.
+
+Teton County Level 1 is AVOID, Level 2 is Set and Level 3 is GO. Shelter in Place means STAY. The code Voluntary Evacuation means Information Only in this particular view. Clear indicates a lifted GO or AVOID order. Neither generates a warning. Check the agency domain again before changing the mapping.
+
+### Manual resources only
+
+Guardian lists the following links near the last checked area. The links contain no device coordinates. They require internet access and do not contribute alerts, completeness or comparison counts.
+
+- [Pocatello fire zones, ID](https://www.arcgis.com/home/item.html?id=272ba7bd1b1547e4a1e72b49c2b5e49d). The city map uses layer 2 with Ready, Set and Go codes. Old Go rows and no distinct issuance timestamp prevent reliable automatic interpretation.
+- [Davis County incident dashboard map, UT](https://www.arcgis.com/home/item.html?id=873b60d0abcd418c91888d109b78b466). Layer 5 exposes evacuationstatus. The public fields omit the per-zone edit date. Only None was observed. A layer-wide edit cannot date a zone.
+- [Missoula County evacuation guidance, MT](https://www.missoulacounty.gov/departments/office-of-emergency-management/evacuation-process). Guidance and local notification channels only. The public page was readable through web search. A direct automated request returned HTTP 403. Verify on a handset.
+- [Washoe County, NV](https://washoelife.washoecounty.gov/washoe-county/numerous-washoe-county-jurisdictions-launch-new-real-time-emergency-mapping-tool/) directs visitors to [Perimeter](https://perimetermap.com/). No supported public incident API verified.
+
 ## X8E · Local evacuation providers · Dec 18, 2026
 
 These **16 additional jurisdictions** join Jefferson County, Washington. Together with Cal OES and Oregon OEM the pilot has 19 regional sources across 13 states. Each city or county covers only the reports it publishes. A provider entry does not establish continuous monitoring by that agency or state-wide coverage.
@@ -49,7 +72,7 @@ These **16 additional jurisdictions** join Jefferson County, Washington. Togethe
 
 **Code meanings.** STANDARD maps Levels 1, 2 and 3 to Advisory Notice, Evacuation Warning and Mandatory Evacuation Order. Voluntary Evacuation stays separate. Oakland’s Clear also covers a lifted shelter order. SANTA_FE uses Ready, Set and Go. LEVY uses Evacuation Order directly. OSWEGO uses Level 3 for Evacuation Order and waterway closures are outside this pilot. COCONINO publishes Ready, Set, Go, advisory and voluntary codes directly. All views distinguish Shelter in Place. See below for Jefferson County.
 
-**Next review.** Saline County, KS exposed a public test record. Keep it excluded. Confirm the operational map for Arkansas ADEM and Teton County, WY before accepting their views. Teton Level 1 means AVOID. Do not reuse STANDARD there. Prioritize the remaining western states and county gaps. Recheck domains and active/public flags before each expansion. Real incident and cancellation checks remain open.
+**Next review.** Saline County, KS exposed a public test record. Keep it excluded. Confirm the operational map for Arkansas ADEM. Teton County is covered by the second expansion above. Prioritize the remaining western states and county gaps. Recheck domains and active/public flags before each expansion. Real incident and cancellation checks remain open.
 
 ## X8E · Jefferson County, Washington pilot · Dec 18
 

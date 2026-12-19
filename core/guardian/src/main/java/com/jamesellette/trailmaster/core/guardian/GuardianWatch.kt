@@ -99,6 +99,32 @@ data class GuardianStatus(
     val place: GeoPoint? get() = if (latitude != null && longitude != null) GeoPoint(latitude, longitude) else null
 }
 
+// These coarse bounds select links only. Never treat them as alert boundaries or send a location.
+enum class LocalResource(
+    val label: String, val url: String,
+    val west: Double, val east: Double, val south: Double, val north: Double,
+) {
+    POCATELLO("Pocatello, ID · Fire zones (may be stale)",
+        "https://www.arcgis.com/apps/mapviewer/index.html?webmap=272ba7bd1b1547e4a1e72b49c2b5e49d",
+        -112.64, -112.35, 42.79, 42.94),
+    DAVIS("Davis County, UT · Incident map",
+        "https://www.arcgis.com/apps/mapviewer/index.html?webmap=873b60d0abcd418c91888d109b78b466",
+        -112.15, -111.73, 40.81, 41.16),
+    MISSOULA("Missoula County, MT · Evacuation guidance",
+        "https://www.missoulacounty.gov/departments/office-of-emergency-management/evacuation-process",
+        -114.85, -113.25, 46.3, 47.65),
+    WASHOE("Washoe County, NV · Perimeter map",
+        "https://perimetermap.com/", -120.02, -119.15, 39.15, 42.02),
+}
+
+fun GuardianStatus.localResources(radiusMeters: Double): List<LocalResource> {
+    if (noPlace || checkedAt == null) return emptyList()
+    val bounds = GuardianArea(place ?: return emptyList(), radiusMeters).bounds
+    return LocalResource.entries.filter {
+        bounds.east >= it.west && bounds.west <= it.east && bounds.north >= it.south && bounds.south <= it.north
+    }
+}
+
 @Serializable
 private data class ToldEntry(val level: Double, val toldAt: Long, val seenAt: Long)
 

@@ -60,6 +60,7 @@ import androidx.lifecycle.viewModelScope
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.guardian.GuardianApp
 import com.jamesellette.trailmaster.core.guardian.GuardianStatus
+import com.jamesellette.trailmaster.core.guardian.localResources
 import com.jamesellette.trailmaster.core.guardian.GuardianWatch
 import com.jamesellette.trailmaster.core.model.GuardianKind
 import com.jamesellette.trailmaster.core.model.GuardianSettings as Settings_
@@ -201,7 +202,7 @@ fun GuardianSettingsPage(
         if (!settings.on) {
             Text(stringResource(R.string.inbox_off), modifier = Modifier.padding(horizontal = Spacing.l))
         } else {
-            NearYou(status, checking, units, viewModel::readItem, onCheck = viewModel::checkNow, placeContext = placeContext)
+            NearYou(status, settings.radiusMeters, checking, units, viewModel::readItem, onCheck = viewModel::checkNow, placeContext = placeContext)
             if (viewModel.watch.pushAvailable && GuardianKind.WARNINGS in settings.kinds) {
                 val enabled by viewModel.watch.pushEnabled.collectAsStateWithLifecycle()
                 Row(Modifier.padding(horizontal = Spacing.l), verticalAlignment = Alignment.CenterVertically) {
@@ -291,7 +292,7 @@ private fun KindRow(kind: GuardianKind, on: Boolean, onChange: (Boolean) -> Unit
 
 /** What's active near you now, from the last check, with when and for where. */
 @Composable
-private fun NearYou(status: GuardianStatus, checking: Boolean, units: UnitSystem, onRead: (String, Long) -> Unit, onCheck: () -> Unit, placeContext: @Composable (GeoPoint) -> Unit) {
+private fun NearYou(status: GuardianStatus, radiusMeters: Double, checking: Boolean, units: UnitSystem, onRead: (String, Long) -> Unit, onCheck: () -> Unit, placeContext: @Composable (GeoPoint) -> Unit) {
     val context = LocalContext.current
     Column(Modifier.padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         val browser = androidx.compose.ui.platform.LocalUriHandler.current
@@ -313,6 +314,21 @@ private fun NearYou(status: GuardianStatus, checking: Boolean, units: UnitSystem
             Text(stringResource(R.string.guardian_nothing))
         }
         GuardianInboxPanel(status, units, onRead)
+        if (checked != null && !status.noPlace) {
+            val links = remember(status.place, radiusMeters) { status.localResources(radiusMeters) }
+            if (links.isNotEmpty()) {
+                Text(stringResource(R.string.guardian_manual_help), style = MaterialTheme.typography.bodySmall)
+                for (link in links) {
+                    TextButton(onClick = {
+                        try {
+                            browser.openUri(link.url)
+                        } catch (_: IllegalArgumentException) {
+                            android.widget.Toast.makeText(context, R.string.guardian_manual_error, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }) { Text(link.label) }
+                }
+            }
+        }
         if (checked != null && !status.noPlace) {
             val national = status.nationalLevel
             val region = status.region

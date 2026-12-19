@@ -570,7 +570,7 @@ internal object GuardianParsing {
                 continue
             }
             val code = p.str("evactype")
-            if (code in setOf("Clear", "Notice", "No Evacuation Order", "publicsafetynotice")) continue
+            if (feed.informationOnly(code) || code in setOf("Clear", "Notice", "No Evacuation Order", "publicsafetynotice")) continue
             val action = feed.action(code)
             if (action == null) {
                 partial = true

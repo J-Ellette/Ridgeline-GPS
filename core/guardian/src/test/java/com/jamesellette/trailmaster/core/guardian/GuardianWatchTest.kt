@@ -162,6 +162,23 @@ class GuardianWatchTest {
     }
 
     @Test
+    fun manualResourcesAreLocalAndRequireACheckedPlace() {
+        val sites = mapOf(
+            LocalResource.MISSOULA to GeoPoint(46.87, -114.0),
+            LocalResource.WASHOE to GeoPoint(39.53, -119.81),
+            LocalResource.POCATELLO to GeoPoint(42.87, -112.45),
+            LocalResource.DAVIS to GeoPoint(41.06, -111.97),
+        )
+        for ((link, point) in sites) {
+            val status = GuardianStatus(latitude = point.latitude, longitude = point.longitude, checkedAt = 1L)
+            assertEquals(listOf(link), status.localResources(16093.0))
+            assertTrue(status.copy(noPlace = true).localResources(16093.0).isEmpty())
+            assertTrue(status.copy(checkedAt = null).localResources(16093.0).isEmpty())
+        }
+        assertTrue(GuardianStatus(latitude = 38.58, longitude = -121.49, checkedAt = 1L).localResources(40234.0).isEmpty())
+    }
+
+    @Test
     fun jeffersonPublicOrdersRespectScopeFreshnessAndOutages() = runTest {
         here = GeoPoint(47.9, -123.0)
         watch.setOn(true)

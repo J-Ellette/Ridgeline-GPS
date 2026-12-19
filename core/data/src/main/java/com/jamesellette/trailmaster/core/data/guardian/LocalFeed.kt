@@ -26,9 +26,11 @@ class LocalFeed private constructor(
             north >= this@LocalFeed.south && south <= this@LocalFeed.north
     }
 
-    private enum class Codes { STANDARD, JEFFERSON, LEVY, SANTA_FE, OSWEGO, COCONINO }
+    private enum class Codes { STANDARD, JEFFERSON, LEVY, SANTA_FE, OSWEGO, COCONINO, TETON }
 
     // Identical ArcGIS field names do not imply identical agency instructions.
+    internal fun informationOnly(code: String?) = codes == Codes.TETON && code == "Voluntary Evacuation"
+
     internal fun action(code: String?): Pair<String, String>? {
         if (code == "Shelter in Place") return "Shelter In Place" to "Extreme"
         return when (codes) {
@@ -40,6 +42,13 @@ class LocalFeed private constructor(
                 "Go" -> "Go" to "Extreme"
                 "Voluntary Evacuation" -> "Voluntary Evacuation" to "Severe"
                 "Advisory Notice", "Advisory" -> code to "Moderate"
+                else -> null
+            }
+            // Teton uses the template's voluntary code for information only.
+            Codes.TETON -> when (code) {
+                "Level 1" -> "AVOID! (Avoid Area)" to "Severe"
+                "Level 2" -> "Set (Prepare Now)" to "Severe"
+                "Level 3" -> "GO! (Evacuation Order)" to "Extreme"
                 else -> null
             }
             Codes.STANDARD -> when (code) {
@@ -66,6 +75,12 @@ class LocalFeed private constructor(
 
     companion object {
         val all = listOf(
+            LocalFeed("virginia-beach-va", "Virginia Beach, VA", Codes.STANDARD, -76.25, -75.8, 36.53, 36.98,
+                "63b5f007cf724dc7a3f2350a887fce09", "1", "iM09lHgNpufqQHem", "5f93f2a6d9584e55b5d9bbbc303e968b"),
+            LocalFeed("fayetteville-nc", "Fayetteville, NC", Codes.STANDARD, -79.1, -78.7, 34.9, 35.25,
+                "d6eed1e9f2aa4c5aa773e9935b70eddf", "", "j3zNT485kmwrBtMJ", "458cad8a60b540ca8ec1cbc0cd014936"),
+            LocalFeed("teton-wy", "Teton County, WY", Codes.TETON, -111.1, -109.95, 43.1, 44.7,
+                "3e80d18ef1a3471c8026a85cb688b9e3", "9", "6ukHJ1QHS9lvQoRO", "e8ea8c3a825645f3b74f657c09433efd"),
             LocalFeed("crawford-ia", "Crawford County, IA", Codes.STANDARD, -95.72, -95.0, 41.8, 42.26,
                 "74ddd36b4def49d7ad5bff61dd658b6f", "2", "95l1Y2RBeQB2qjhe", "3384dfd429af450ebed64f4e7a0e0afb"),
             LocalFeed("homestead-fl", "Homestead, FL", Codes.STANDARD, -80.6, -80.35, 25.35, 25.57,

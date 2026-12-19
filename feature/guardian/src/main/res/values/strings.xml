@@ -17,7 +17,7 @@
     <string name="guardian_radius_km">%1$d km</string>
     <string name="guardian_kinds">Tell me about</string>
     <string name="guardian_kind_warnings">Weather and local emergency warnings</string>
-    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus Cal OES, Oregon OEM and selected local agencies in AZ, CA, CO, FL, GA, IA, MI, NJ, NM, NY, OH and WA. Coverage varies and alerts can arrive late.</string>
+    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus Cal OES, Oregon OEM and selected local agencies in AZ, CA, CO, FL, GA, IA, MI, NC, NJ, NM, NY, OH, VA, WA and WY. Coverage varies and alerts can arrive late.</string>
     <string name="guardian_kind_fires">New or growing fires</string>
     <string name="guardian_kind_fires_summary">NIFC wildfire discovery points and mapped perimeters</string>
     <string name="guardian_kind_hotspots">New fire hotspots</string>
@@ -32,7 +32,7 @@
     <string name="guardian_no_place">No location yet: open the map once, or allow location.</string>
     <string name="guardian_checked">Checked at %1$s, for where you were at %2$s.</string>
     <string name="guardian_missed">Couldn\'t reach this time: %1$s. Tried again at the next check.</string>
-    <string name="guardian_nothing">Nothing active near you.</string>
+    <string name="guardian_nothing">No matching reports in the feeds checked.</string>
     <string name="guardian_check_now">Check now</string>
     <plurals name="guardian_today">
         <item quantity="one">Today: %1$d check, %2$s of data</item>
@@ -68,4 +68,6 @@
     <string name="guardian_compare_hide">Hide regional checks</string>
     <string name="guardian_compare_help">Complete checks on this device since Guardian was enabled. Counts compare regional reports with NWS evacuation and shelter warnings in the same watch area. Both can cover different incidents. Neither does not mean the area is safe.</string>
     <string name="guardian_compare_counts">%1$s only %2$d · NWS only %3$d · Both %4$d · Neither %5$d</string>
+    <string name="guardian_manual_help">Local resources near your last check open online. Guardian does not monitor these pages. Maps can be outdated. Confirm current instructions with local authorities.</string>
+    <string name="guardian_manual_error">Unable to open this page. Check that a browser is installed.</string>
 </resources>

@@ -17,6 +17,9 @@ import org.junit.Test
 
 class LocalFeedTest {
     private val sites = mapOf(
+        "teton-wy" to GeoPoint(43.48, -110.76),
+        "fayetteville-nc" to GeoPoint(35.05, -78.88),
+        "virginia-beach-va" to GeoPoint(36.85, -75.98),
         "crawford-ia" to GeoPoint(42.02, -95.35),
         "homestead-fl" to GeoPoint(25.47, -80.48),
         "warren-oh" to GeoPoint(39.44, -84.2),
@@ -64,6 +67,14 @@ class LocalFeedTest {
             assertTrue(parse("unrecognized").incomplete)
             when (feed.key) {
                 "levy-fl" -> assertTrue(parse("Level 3").incomplete)
+                "teton-wy" -> {
+                    assertEquals("GO! (Evacuation Order)", warning.event)
+                    assertEquals("AVOID! (Avoid Area)", parse("Level 1").alerts.single().event)
+                    assertEquals("Set (Prepare Now)", parse("Level 2").alerts.single().event)
+                    val info = parse("Voluntary Evacuation")
+                    assertTrue(info.alerts.isEmpty() && !info.incomplete)
+                    assertTrue(parse("Clear").alerts.isEmpty())
+                }
                 "oswego-ny" -> assertEquals("Evacuation Order", warning.event)
                 "coconino-az" -> {
                     assertEquals("Go", warning.event)
