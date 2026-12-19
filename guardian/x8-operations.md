@@ -20,6 +20,37 @@ No Firebase configuration is needed for ordinary Outdoors builds, hourly Guardia
 
 The test switch is separate from the free local watch. No production service credentials or live sends are configured by this change. Validate Firebase registration, topic removal, delivery latency and battery use on devices before enabling sends. Never interpret validation-only success as delivery.
 
+## X8E · Local evacuation providers · Dec 18, 2026
+
+These **16 additional jurisdictions** join Jefferson County, Washington. Together with Cal OES and Oregon OEM the pilot has 19 regional sources across 13 states. Each city or county covers only the reports it publishes. A provider entry does not establish continuous monitoring by that agency or state-wide coverage.
+
+| Public incident view | Reference | Status mapping |
+| --- | --- | --- |
+| [Coconino County, AZ](https://www.arcgis.com/home/item.html?id=16b65691eb4c412b868d22dfcdf8531b) | [Agency map](https://www.arcgis.com/home/item.html?id=d14d499c94cb4737b8948ee9f1567362) | COCONINO |
+| [Oxnard, CA](https://www.arcgis.com/home/item.html?id=1666a14ce63e41d58f8e57dedfa7f19d) | [Agency map](https://www.arcgis.com/home/item.html?id=149481f432874f438c523fe2d4b22a95) | STANDARD |
+| [Longmont, CO](https://www.arcgis.com/home/item.html?id=8b2ba986df8f4096876584a01935bc22) | [Agency map](https://www.arcgis.com/home/item.html?id=ab772c74b2e84f8484639f13d47c0f22) | STANDARD |
+| [Costilla County, CO](https://www.arcgis.com/home/item.html?id=7f4a35c2361c4a0f81a3ad293a130b33) | [Agency map](https://www.arcgis.com/home/item.html?id=119c7b77248a4f6a918a068775daf280) | STANDARD |
+| [Levy County, FL](https://www.arcgis.com/home/item.html?id=ddc13fd3aa2a45239e2f8759a6fa1e53) | [Agency map](https://www.arcgis.com/home/item.html?id=59dedad9dfd94b91ac3702a051f2185c) | LEVY |
+| [Homestead, FL](https://www.arcgis.com/home/item.html?id=46baa775cd7b47559f7d6020dc6fb847) | [Agency map](https://www.arcgis.com/home/item.html?id=86bb119734f8458f94e20a03a75aa2a6) | STANDARD |
+| [Spalding County, GA](https://www.arcgis.com/home/item.html?id=d5d4c5a938154040a5e6281adaae690c) | [Agency map](https://www.arcgis.com/home/item.html?id=66fcbfd4452a4bb89098508031bb8242) | STANDARD |
+| [Marietta, GA](https://www.arcgis.com/home/item.html?id=f366e57b7dbe4b0bbb4d533356caaf86) | [Agency map](https://www.arcgis.com/home/item.html?id=f5edc54da763449baa7f6be990cb0e56) | STANDARD |
+| [Crawford County, IA](https://www.arcgis.com/home/item.html?id=74ddd36b4def49d7ad5bff61dd658b6f) | [Agency map](https://www.arcgis.com/home/item.html?id=eea55b5947f446cab79fc8bbda190ba4) | STANDARD |
+| [Ingham County, MI](https://www.arcgis.com/home/item.html?id=3aa3e1b156714cc1b11522fb24f23af6) | [Agency map](https://www.arcgis.com/home/item.html?id=635ec0077d7c468f937fdcb917f2684c) | STANDARD |
+| [Oakland County, MI](https://www.arcgis.com/home/item.html?id=e83f6357263443199c1605eb5877fb23) | [Agency map](https://www.arcgis.com/home/item.html?id=e35eacde0b3649948c096998fa2c2c40) | STANDARD |
+| [Burlington County, NJ](https://www.arcgis.com/home/item.html?id=ffcc16c26a2740aa8522f9310c357b6a) | [Agency map](https://www.arcgis.com/home/item.html?id=4c080c6256d242568fb519909a209c1b) | STANDARD |
+| [Santa Fe, NM](https://www.arcgis.com/home/item.html?id=870c196d6be94a4c816d74b8e252bfa2) | [Agency map](https://www.arcgis.com/home/item.html?id=33701bef3076423a959506486411220c) | SANTA_FE |
+| [Oswego County, NY](https://www.arcgis.com/home/item.html?id=fd46fe6974bb4413891d65b54aff58fd) | [Agency map](https://www.arcgis.com/home/item.html?id=4b82affdff2b4e4a8d840379066dd758) | OSWEGO |
+| [Miami County, OH](https://www.arcgis.com/home/item.html?id=c16a3fa1e0374be08ef25846f430bf32) | [Agency map](https://www.arcgis.com/home/item.html?id=06b4c3032f3c4cd997dbef9e41a20f0d) | STANDARD |
+| [Warren County, OH](https://www.arcgis.com/home/item.html?id=0611d5beaf084399835b9c735e773234) | [Agency map](https://www.arcgis.com/home/item.html?id=80e311d6ddce480980a81d722aa598a7) | STANDARD |
+
+**Evidence and reuse.** Checked the ArcGIS organization, item, public polygon service, coded values and filtered GeoJSON response. Each listed public item displays Esri Apache 2.0 terms. As for Jefferson County, check incident-data rights separately before server redistribution. These are direct phone queries only. The linked agency maps reference each service except Coconino. Its [map layer](https://www.arcgis.com/home/item.html?id=d6039172d3664b2e9d969cbbf3bba5bb) is a separate all-zones view with matching active public GlobalIDs at inspection. No guarantee of future parity. The configured Coconino view returned two Flood Watch polygons marked No Evacuation Order. All 37 active public Santa Fe records also carried No Evacuation Order. The final filtered requests returned zero qualifying features for every provider. Empty responses establish connectivity only.
+
+**Cadence and boundaries.** No guaranteed update interval identified. The hourly Android warning check uses approximate provider envelopes in LocalFeed.kt to choose which agencies to query. An envelope can cross a jurisdiction line. Only the published incident polygon can match the watch area. Public and active flags must both be Yes. Require issuance and an edit within the last 24 hours, respect start and end dates and retain source ID, description, issue time and agency. Unknown codes or stale eligible rows mark coverage incomplete. The practice filter excludes obvious exercises and may miss unmarked drills or misclassify names. Inactive, lifted or absent records never create new warnings. Cross-provider alerts are independent.
+
+**Code meanings.** STANDARD maps Levels 1, 2 and 3 to Advisory Notice, Evacuation Warning and Mandatory Evacuation Order. Voluntary Evacuation stays separate. Oakland’s Clear also covers a lifted shelter order. SANTA_FE uses Ready, Set and Go. LEVY uses Evacuation Order directly. OSWEGO uses Level 3 for Evacuation Order and waterway closures are outside this pilot. COCONINO publishes Ready, Set, Go, advisory and voluntary codes directly. All views distinguish Shelter in Place. See below for Jefferson County.
+
+**Next review.** Saline County, KS exposed a public test record. Keep it excluded. Confirm the operational map for Arkansas ADEM and Teton County, WY before accepting their views. Teton Level 1 means AVOID. Do not reuse STANDARD there. Prioritize the remaining western states and county gaps. Recheck domains and active/public flags before each expansion. Real incident and cancellation checks remain open.
+
 ## X8E · Jefferson County, Washington pilot · Dec 18
 
 - **Provider and provenance.** JeffersonCountyWA publishes [NoticesAndEvacuations_public](https://www.arcgis.com/home/item.html?id=189ca81404e9401280e5913faca2b07b). The [polygon layer](https://services3.arcgis.com/RPU019D0wA2T8GMO/arcgis/rest/services/NoticesAndEvacuations_public_b2ad031dbe524e2b81f263cbc0e1c443/FeatureServer/0) returned a successful empty GeoJSON collection with the public/active filter and selected fields. No active order was verified. The public item lists Copyright 2024 Esri and [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Confirm how these terms apply to county incident data before redistribution. The phone reads the public view directly. No server mirror.

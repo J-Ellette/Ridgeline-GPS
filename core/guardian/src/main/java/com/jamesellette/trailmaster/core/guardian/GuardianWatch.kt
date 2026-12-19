@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.core.guardian
 
+import com.jamesellette.trailmaster.core.data.guardian.LocalFeed
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -312,7 +313,9 @@ class GuardianWatch internal constructor(
         }
         regional("Cal OES") { sources.california(area) }
         regional("Oregon OEM") { sources.oregon(area) }
-        regional("Jefferson County, WA") { sources.jeffersonWa(area) }
+        for (feed in LocalFeed.all) {
+            if (feed.nearby(area)) regional(feed.label) { sources.localWarnings(feed, area) }
+        }
         feed(GuardianKind.FIRES, "NIFC WFIGS") {
             for (point in sources.points(area)) {
                 val index = reports.indexOfFirst { it.key == point.key }

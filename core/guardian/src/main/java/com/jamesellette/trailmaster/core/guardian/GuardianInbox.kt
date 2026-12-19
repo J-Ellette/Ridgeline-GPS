@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.core.guardian
 
+import com.jamesellette.trailmaster.core.data.guardian.LocalFeed
 import com.jamesellette.trailmaster.core.model.*
 import kotlinx.serialization.Serializable
 
@@ -45,9 +46,8 @@ internal fun GuardianItem.describe(report: GuardianReport, center: GeoPoint): Gu
     is GuardianWarning -> copy(
         source = when {
             report.id.startsWith("caloes:") -> "Cal OES"
-            report.id.startsWith("jefferson-wa:") -> "Jefferson County, WA"
             report.id.startsWith("oregon:") -> "Oregon OEM"
-            else -> "NWS"
+            else -> LocalFeed.all.find { report.id.startsWith(it.key + ":") }?.label ?: "NWS"
         },
         issued = report.issued?.toEpochMilli(), severity = report.severity,
         expires = listOfNotNull(report.ends, report.expires).minOrNull()?.toEpochMilli(),

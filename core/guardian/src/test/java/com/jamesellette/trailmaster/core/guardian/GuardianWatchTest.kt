@@ -6,6 +6,7 @@
  */
 package com.jamesellette.trailmaster.core.guardian
 
+import com.jamesellette.trailmaster.core.data.guardian.LocalFeed
 import android.Manifest
 import android.app.Application
 import android.app.Notification
@@ -129,7 +130,7 @@ class GuardianWatchTest {
             OkHttpClient(),
             Files.createTempDirectory("guardian-sources").toFile(),
             clock,
-            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", oregon = "$base/oregon", jeffersonWa = "$base/jefferson", quakes = "$base/quakes", levels = "$base/levels", regions = "$base/regions"),
+            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", oregon = "$base/oregon", localOverrides = LocalFeed.all.associate { it.key to "$base/jefferson" }, quakes = "$base/quakes", levels = "$base/levels", regions = "$base/regions"),
             { emptyList() },
         )
         watch = GuardianWatch(
