@@ -61,20 +61,86 @@ class GuardianPlaceRepositoryTest {
 
     private fun json(body: String, code: Int = 200) = MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body)
 
-    private suspend fun signIn() {
-        server.enqueue(json("""{"access_token":"a1","refresh_token":"r1","expires_at":${now.epochSecond + 3600},"expires_in":3600,"user":{"id":"u-ben","email":"ben@example.com"}}"""))
+    private suspend fun signIn(user: String = "u-ben") {
+        server.enqueue(json("""{"access_token":"a1","refresh_token":"r1","expires_at":${now.epochSecond + 3600},"expires_in":3600,"user":{"id":"$user","email":"ben@example.com"}}"""))
         account.verifyEmailCode("ben@example.com", "123456")
         server.takeRequest()
     }
 
+    @Test fun damagedQueueCannotBeOverwrittenByAnotherRemoval() = runBlocking {
+        signIn()
+        val repo = GuardianPlaceRepository("u-ben", account, store, client)
+        val id = UUID.randomUUID()
+        server.enqueue(json("{}", 503))
+        assertTrue(runCatching { repo.remove(id) }.isFailure)
+        server.takeRequest()
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val file = File(context.noBackupFilesDir, "integrations").listFiles()!!.single {
+            it.name.startsWith("guardian-places-")
+        }
+        val intact = file.readBytes()
+        file.writeText("unreadable")
+        val before = server.requestCount
+        assertTrue(runCatching { repo.remove(UUID.randomUUID()) }.isFailure)
+        assertEquals(before, server.requestCount)
+        assertEquals("unreadable", file.readText())
+        file.writeBytes(intact)
+        assertEquals(setOf(id), repo.localState().pendingRemoval)
+    }
+
+    @Test fun pendingRemovalsSurviveRestartAndStayWithOwner() = runBlocking {
+        signIn()
+        fun repo(owner: String = "u-ben") = GuardianPlaceRepository(owner, account, store, client)
+        val first = UUID.randomUUID()
+        val second = UUID.randomUUID()
+        val place = GuardianPlace(first.toString(), "Private cabin", GeoPoint(44.0, -121.0),
+            mapOf(GuardianKind.WARNINGS to 10), remoteConsent = true)
+        server.enqueue(MockResponse().setResponseCode(204))
+        repo().save(place)
+        assertFalse(server.takeRequest().body.readUtf8().contains(place.label))
+        for (id in listOf(first, second)) {
+            server.enqueue(json("{}", 503))
+            assertTrue(runCatching { repo().remove(id) }.isFailure)
+            server.takeRequest()
+        }
+        val local = repo().localState()
+        assertEquals(setOf(first, second), local.pendingRemoval)
+        assertEquals(place.label, local.labels[first])
+        assertFalse(local.toString().contains(place.label))
+        assertTrue(runCatching { repo().save(place) }.isFailure)
+        signIn("u-other")
+        val before = server.requestCount
+        assertTrue(runCatching { repo().retryPending() }.isFailure)
+        assertTrue(runCatching { repo().localState() }.isFailure)
+        val other = repo("u-other")
+        other.retryPending()
+        assertTrue(other.localState().labels.isEmpty())
+        assertEquals(before, server.requestCount)
+        signIn()
+        server.enqueue(MockResponse().setResponseCode(204))
+        server.enqueue(json("{}", 503))
+        assertTrue(runCatching { repo().retryPending() }.isFailure)
+        val confirmed = UUID.fromString(JSONObject(server.takeRequest().body.readUtf8()).getString("place"))
+        val failed = UUID.fromString(JSONObject(server.takeRequest().body.readUtf8()).getString("place"))
+        assertEquals(setOf(first, second), setOf(confirmed, failed))
+        assertEquals(setOf(failed), repo().localState().pendingRemoval)
+        server.enqueue(MockResponse().setResponseCode(204))
+        server.enqueue(json("[]"))
+        assertTrue(repo().list().isEmpty())
+        assertEquals(failed.toString(), JSONObject(server.takeRequest().body.readUtf8()).getString("place"))
+        assertEquals("/rest/v1/rpc/guardian_place_list", server.takeRequest().path)
+        assertTrue(repo().localState().pendingRemoval.isEmpty())
+        assertTrue(repo().localState().labels.isEmpty())
+    }
+
     @Test fun consentAndAccountGuardEveryUpload() = runBlocking {
         signIn()
-        val repo = GuardianPlaceRepository("u-ben", account, client)
+        val repo = GuardianPlaceRepository("u-ben", account, store, client)
         val id = UUID.randomUUID()
         val place = GuardianPlace(id.toString(), "Private cabin", GeoPoint(44.0, -121.0, 200.0),
             mapOf(GuardianKind.FIRES to 50))
         assertTrue(runCatching { repo.save(place) }.isFailure)
-        assertTrue(runCatching { GuardianPlaceRepository("another", account, client).remove(id) }.isFailure)
+        assertTrue(runCatching { GuardianPlaceRepository("another", account, store, client).remove(id) }.isFailure)
         assertEquals(1, server.requestCount)
         server.enqueue(MockResponse().setResponseCode(204))
         repo.save(place.copy(remoteConsent = true))

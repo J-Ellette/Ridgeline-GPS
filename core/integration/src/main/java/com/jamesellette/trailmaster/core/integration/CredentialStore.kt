@@ -86,11 +86,17 @@ class CredentialStore @Inject constructor(@ApplicationContext context: Context, 
 
     /** The stored sign-in, or null if there's none or it can't be read (the key was lost: connect again). */
     fun load(providerId: String): Credentials? {
-        val f = file(providerId).takeIf { it.exists() } ?: return null
-        return runCatching {
-            val o = JSONObject(String(box.open(f.readBytes()), Charsets.UTF_8))
-            Credentials(o.keys().asSequence().associateWith { o.getString(it) })
-        }.getOrNull()
+        val f = file(providerId)
+        return runCatching { readStrict(f) }.getOrNull()
+    }
+
+    // Pending owner requests must survive a temporary keystore failure. Only a missing file is empty.
+    internal fun loadStrict(providerId: String): Credentials? = readStrict(file(providerId))
+
+    private fun readStrict(f: File): Credentials? {
+        if (Files.notExists(f.toPath())) return null
+        val o = JSONObject(String(box.open(f.readBytes()), Charsets.UTF_8))
+        return Credentials(o.keys().asSequence().associateWith { o.getString(it) })
     }
 
     fun delete(providerId: String) {
