@@ -12,6 +12,21 @@ function node(tag, text) {
   return el;
 }
 const api = async (query, init) => (await session.request("/api/guardian?" + query, init)).json();
+$("#fcm-health").onclick = async () => {
+  const button=$("#fcm-health"), status=$("#fcm-health-status");
+  button.disabled=true;
+  status.textContent="Checking the private Firebase credential…";
+  try {
+    const response=await session.request("/api/guardian?fcm=health",{cache:"no-store"});
+    const result=await response.json();
+    status.textContent=result.available ? "Firebase staging credential accepted. No message was sent." : "Firebase staging credential unavailable.";
+  } catch (error) {
+    status.textContent=error instanceof SignedOut ? "Sign in as an administrator." :
+      error.status===403 ? "Administrator access required." :
+      "Firebase staging credential unavailable. No message was sent." +
+      (error.word && /^guardian|^private|^project|^missing|^invalid|^signing|^network|^binding|^google/.test(error.word) ? " "+error.word : "");
+  } finally { button.disabled=false; }
+};
 let offset = 0, chosen, requestNumber = 0;
 const samples = examples(Date.now());
 let practice = false, releaseMap = () => {}, detailRequest = 0;

@@ -1,7 +1,7 @@
 const tokenUrl = "https://oauth2.googleapis.com/token";
 const scope = "https://www.googleapis.com/auth/firebase.messaging";
 const header = { "Cache-Control":"no-store" };
-const failure = status => new Response(null,{status,headers:header});
+const failure = (status,reason) => Response.json({error:reason},{status,headers:header});
 const encode = value => btoa(String.fromCharCode(...new TextEncoder().encode(value)))
   .replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
 
@@ -30,31 +30,36 @@ async function sign(value,key,crypto,now) {
 export function createTokenWorker({get=fetch,clock=Date.now,crypto=globalThis.crypto}={}) {
   let cached;
   return {async fetch(request,env) {
-    if (request.method !== "POST" || new URL(request.url).pathname !== "/token") return failure(404);
-    if (request.body && request.headers.get("content-length") !== "0") return failure(400);
+    if (request.method !== "POST" || new URL(request.url).pathname !== "/token") return failure(404,"not-found");
+    if (request.body && request.headers.get("content-length") !== "0") return failure(400,"request-body");
     let data;
     try { data=account(env.GUARDIAN_FCM_SERVICE_ACCOUNT); }
-    catch { return failure(503); }
+    catch { return failure(503,"missing-or-invalid-credential"); }
     const expected = env.GUARDIAN_FCM_PROJECT;
-    if (expected && expected !== data.value.project_id) return failure(503);
+    if (expected && expected !== data.value.project_id) return failure(503,"project-mismatch");
     const now = Math.floor(clock()/1000);
     if (cached?.email === data.value.client_email && cached.project === data.value.project_id &&
         cached.keyId === data.value.private_key_id && cached.until > now+60)
       return Response.json({access_token:cached.token,expires_in:cached.until-now},{headers:header});
+    let jwt;
+    try { jwt=await sign(data.value,data.key,crypto,now); }
+    catch { return failure(503,"signing-failed"); }
+    let response;
     try {
-      const jwt = await sign(data.value,data.key,crypto,now);
-      const response = await get(tokenUrl,{method:"POST",redirect:"error",signal:AbortSignal.timeout(8000),
+      response = await get(tokenUrl,{method:"POST",redirect:"manual",signal:AbortSignal.timeout(8000),
         headers:{"Content-Type":"application/x-www-form-urlencoded"},
-        body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:jwt})});
-      if (!response.ok) return failure(502);
+        body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:jwt}).toString()});
+    } catch (error) { return failure(503,error.name==="TimeoutError"?"network-timeout":"network-failed"); }
+    if (!response.ok) return failure(502,`google-${response.status}`);
+    try {
       const reply = await response.json();
       if (typeof reply.access_token !== "string" || !reply.access_token || !Number.isInteger(reply.expires_in) ||
-          reply.expires_in < 1 || reply.expires_in > 3600) return failure(502);
+          reply.expires_in < 1 || reply.expires_in > 3600) return failure(502,"invalid-google-response");
       const until = now+reply.expires_in;
       if (reply.expires_in > 60) cached={email:data.value.client_email,project:data.value.project_id,
         keyId:data.value.private_key_id,token:reply.access_token,until};
       return Response.json({access_token:reply.access_token,expires_in:reply.expires_in},{headers:header});
-    } catch { return failure(503); }
+    } catch { return failure(502,"invalid-google-response"); }
   }};
 }
 

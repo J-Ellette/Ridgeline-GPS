@@ -18,7 +18,7 @@ test("private route mints and caches a short-lived Google token without followin
   const worker=createTokenWorker({crypto,clock:()=>clock,get:async(url,init)=>{
     calls++;
     assert.equal(url,"https://oauth2.googleapis.com/token");
-    assert.equal(init.redirect,"error");
+    assert.equal(init.redirect,"manual");
     assert.equal(init.headers["Content-Type"],"application/x-www-form-urlencoded");
     const params=new URLSearchParams(init.body);
     assert.equal(params.get("grant_type"),"urn:ietf:params:oauth:grant-type:jwt-bearer");
@@ -46,11 +46,11 @@ test("misconfigured accounts and provider failures never expose credentials or u
   for(const bad of [{},{GUARDIAN_FCM_SERVICE_ACCOUNT:"bad"},{...env,GUARDIAN_FCM_PROJECT:"wrong-project-id"}]) {
     const response=await worker.fetch(request(),bad);
     assert.equal(response.status,503);
-    assert.equal(await response.text(),"");
+    assert.deepEqual(await response.json(),{error:bad.GUARDIAN_FCM_PROJECT?"project-mismatch":"missing-or-invalid-credential"});
   }
   const response=await worker.fetch(request(),env);
   assert.equal(response.status,502);
-  assert.equal(await response.text(),"");
+  assert.deepEqual(await response.json(),{error:"google-403"});
   const invalid=createTokenWorker({crypto,get:async()=>Response.json({access_token:"x",expires_in:999999})});
   assert.equal((await invalid.fetch(request(),env)).status,502);
 });

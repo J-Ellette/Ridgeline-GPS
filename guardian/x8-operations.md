@@ -253,7 +253,7 @@ The ledger stores state, attempts, retry time, short lease, last HTTP status and
 
 The [FCM adapter](../supabase/guardian-fcm.mjs) accepts an explicit recipient lookup and token callback; it never falls back to a topic. It defaults to `validate_only:true`, sends no notification text, and includes the report ID, deadline and private per-delivery receipt secret. The authenticated staging RPC `public.guardian_delivery_acknowledge(report, receipt_key)` only acknowledges an accepted, unexpired row for the signed-in owner and an exact secret; repeated calls preserve the first time. A client self-report is not independent proof of device delivery. The hosted rehearsal can verify this RPC using a synthetic owner and a fake provider; `--delivery` still sends nothing to Firebase.
 
-The [private token Worker](../tools/guardian-fcm-auth/README.md) is separate from the public site and from the existing Strava auth Worker. It mints short-lived Google tokens from `GUARDIAN_FCM_SERVICE_ACCOUNT` without a public route. The site binding is `GUARDIAN_FCM_AUTH`; `GUARDIAN_FCM_PROJECT` is `guardian-fcm-staging`. The private Worker rejects a credential from another project. Firebase validation is enabled for that dedicated project only; live sends remain disabled.
+The [private token Worker](../tools/guardian-fcm-auth/README.md) is separate from the public site and from the existing Strava auth Worker. It mints short-lived Google tokens from `GUARDIAN_FCM_SERVICE_ACCOUNT` without a public route. The site binding is `GUARDIAN_FCM_AUTH`; `GUARDIAN_FCM_PROJECT` is `ridgeline-guardian-staging`. The private Worker rejects a credential from another project. Live sends remain disabled.
 
 ## Regional source backlog
 

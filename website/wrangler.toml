@@ -50,4 +50,4 @@ service = "ridgeline-guardian-fcm-auth"
 
 [vars]
 ROUTE_PILOT = "disabled"
-GUARDIAN_FCM_PROJECT = "guardian-fcm-staging"
+GUARDIAN_FCM_PROJECT = "ridgeline-guardian-staging"

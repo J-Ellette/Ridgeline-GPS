@@ -89,6 +89,21 @@ export async function guardianApi(request, env, get = fetch) {
     if (!db) return fail("Monitoring database is not configured", 503);
     const q = new URL(request.url).searchParams;
     const report = q.get("id");
+    if (q.get("fcm") === "health") {
+      if (request.method !== "GET") return fail("Method not allowed", 405);
+      if (!env.GUARDIAN_FCM_PROJECT || !env.GUARDIAN_FCM_AUTH) return reply({configured:false,available:false},503);
+      let response;
+      try { response = await env.GUARDIAN_FCM_AUTH.fetch("https://internal/token",{method:"POST",signal:AbortSignal.timeout(10000)}); }
+      catch { return reply({configured:true,available:false,reason:"binding-unavailable",message:"binding-unavailable"},503); }
+      if (!response.ok) {
+        const detail = await response.json().catch(()=>({}));
+        const reason = /^(missing-or-invalid-credential|project-mismatch|google-\d{3}|invalid-google-response|signing-failed|network-failed|network-timeout|request-body)$/.test(detail.error) ? detail.error : "private-worker-error";
+        return reply({configured:true,available:false,reason,message:reason},503);
+      }
+      const data = await response.json();
+      if (typeof data.access_token !== "string" || !data.access_token.trim()) return reply({configured:true,available:false,reason:"invalid-token",message:"invalid-token"},503);
+      return reply({configured:true,available:true});
+    }
     if (request.method === "POST") {
       if (!report || !request.headers.get("content-type")?.startsWith("application/json"))
         return fail("Report and JSON required", 400);

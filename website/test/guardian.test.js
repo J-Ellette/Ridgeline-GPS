@@ -51,6 +51,21 @@ test("admin route, sign-in return and server-side authorization", async () => {
   assert.equal((await api(null,"id=a",{verdict:"Reviewed",note:""},"member")).status,403);
   assert.equal((await api(null,"")).status,503);
 });
+test("Firebase credential health is admin-only and never returns the token",async()=>{
+  const request=(user="owner")=>new Request("https://ridgelinegps.com/api/guardian?fcm=health",{headers:{Authorization:"Bearer "+user}});
+  const auth=async (_,options)=>Response.json({id:options.headers.Authorization==="Bearer owner"?"owner":"member"});
+  const base={GUARDIAN_DB:database(),GUARDIAN_ADMINS:"owner",GUARDIAN_FCM_PROJECT:"ridgeline-guardian-staging"};
+  assert.equal((await guardianApi(request("member"),base,auth)).status,403);
+  assert.equal((await guardianApi(request(),base,auth)).status,503);
+  let calls=0;
+  const binding={fetch:async(url,init)=>{calls++; assert.equal(url,"https://internal/token"); assert.equal(init.method,"POST"); return Response.json({access_token:"private-token"});}};
+  const good=await guardianApi(request(),{...base,GUARDIAN_FCM_AUTH:binding},auth);
+  assert.deepEqual(await good.json(),{configured:true,available:true});
+  assert.equal(calls,1);
+  const failed=await guardianApi(request(),{...base,GUARDIAN_FCM_AUTH:{fetch:async()=>new Response("private error",{status:502})}},auth);
+  assert.equal(failed.status,503);
+  assert.deepEqual(await failed.json(),{configured:true,available:false,reason:"private-worker-error",message:"private-worker-error"});
+});
 test("archive deduplicates pages, links updates, preserves records and audits review changes", async () => {
   const db = database();
   const initial = feature("a","Alert");
