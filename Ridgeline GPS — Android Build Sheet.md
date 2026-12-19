@@ -4167,3 +4167,113 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 - [ ] Later, consider connected-trail recommendations, forecast comparisons, equipment checklists, camping discovery, offline preparation and historical points; personalized suggestions from authorized activity history are opt-in. Let users inspect and edit candidates in the planner; do not silently create a route.
 
 **Done when:** a signed-in Pro user can review a suggested multi-day itinerary grounded in real trails and available conditions, see what is unverified, and choose whether to open or save it; Free never reaches a paid service, and the UI never implies a safety guarantee.
+
+## Future Outdoors Pro additions · Exploration and Intelligence (E01–E10)
+
+**Owner decision · Dec 18, 2026.** All ten sessions are proposed for Outdoors Pro after v1. They are outside the Session 27 release checklist. The session numbers suggest a development order. None requires AI assistance or a Guardian Pro subscription.
+
+**Shared requirements.** Preserve existing Free features, including historic map comparison, offline routing, basic water information, safety alerts and personal records. Apply the Outdoors Pro entitlement to the additional tools below. Use downloaded data and on-device calculations wherever possible. Show coverage, source dates and missing information. Test each applicable workflow in flight mode and retain access to personal records and exports after a subscription lapses.
+
+### Session E01 · Water Intelligence
+
+**Goal.** Identify the longest stretches of a planned route between mapped water sources and help hikers evaluate the evidence for each stop.
+
+- [ ] Use route geometry, water POIs, stream gauges and community observations from Sessions 13, 16A and 21B. Order stops by distance along the walk and show how far each lies off the route.
+- [ ] Calculate distance and ascent between stops, including the start and finish. Highlight the longest mapped gap for each stage and the whole trip. Handle reversed routes, out-and-backs and repeated visits to a source.
+- [ ] Separate taps, springs, crossings and gauges. Show report age, recent dry or flowing observations and seasonal patterns where observations support them. A mapped point or gauge reading cannot establish availability or potability.
+
+**Done when** a downloaded route with a known 9.4-mile gap shows the correct endpoints, distance and climb offline. A route with no mapped sources clearly describes the missing information.
+
+### Session E02 · Expedition Mode
+
+**Goal.** Bring preparation, navigation and the trip journal together for multi-day hikes.
+
+- [ ] Link a persistent expedition record to the planned route, daily stages, camps, recordings, photos and field markers. Reuse Sessions 17A, 18A–18B, 20A–20B and 23G.
+- [ ] Before departure, gather offline map and routing coverage, forecast and alert freshness, fire restrictions, water gaps, camps, daylight, emergency contacts, trip plan and expected return. Show missing coverage and unresolved checks.
+- [ ] During the trip, prioritize position, remaining distance, next waypoint, water, camp, daylight and battery. Preserve navigation and recovery after an app restart, a changed itinerary or a missed day.
+- [ ] After the trip, organize the daily recordings and observations into one reviewable journal. Let the hiker correct associations without changing original tracks.
+
+**Done when** a three-day trip can be prepared, followed offline across a restart and reviewed as one expedition with each daily recording intact.
+
+### Session E03 · Personal Trail Passport
+
+**Goal.** Extend Session 23G’s personal map, state totals and completion tracking into a private geographic history.
+
+- [ ] Show first visits, repeats, annual summaries and progress by state, National Scenic Trail, historical journey, summit and national park. Distinguish recorded, imported and manually marked accomplishments.
+- [ ] Calculate unique trail mileage on the device. Account for drift, overlapping tracks, repeated legs, parallel trails, trail aliases and reroutes. Show uncertainty where matching is ambiguous.
+- [ ] Recalculate after an edit, deletion or replacement import. Offer an exportable annual summary and personal exploration map without public rankings.
+
+**Done when** hiking the same out-and-back twice adds two visits but counts the covered trail once. Removing either track preserves the coverage supported by the other.
+
+### Session E04 · Ridgeline Field Notebook
+
+**Goal.** Make personal observations searchable across hikes, places and seasons.
+
+- [ ] Extend field markers and the photo journal with structured entries for trail conditions, wildlife, plants, water, geology, history, campsites, photographs and personal notes.
+- [ ] Store date, position, optional accuracy, tags, attachments and links to a trail or recording. Allow standalone observations and offline editing.
+- [ ] Show previous observations near a selected location, grouped by season or year. Keep entries private by default and require deliberate sharing. Support export and deletion.
+
+**Done when** a hiker can record observations at the same creek in four seasons, retrieve them together offline and export a chosen entry without publishing anything.
+
+### Session E05 · Terrain Intelligence
+
+**Goal.** Extend the elevation, slope, profile and Horizons tools to arbitrary locations and lines.
+
+- [ ] **Terrain Inspector.** Long-press a point to see elevation, slope angle, aspect, local relief and estimated approach grades. Show the sampling radius and terrain resolution.
+- [ ] **Terrain Cross-Section.** Draw a line without saving a route. Show distance, gain, loss, high and low points, maximum grade and a profile linked to the map cursor.
+- [ ] **Terrain Visibility.** Extend Horizons line-of-sight calculations into a terrain viewshed. Offer observer height, radius and quality controls, cancellation and a legend separating visible, obscured and unknown terrain. Explain vegetation and building limitations.
+- [ ] Benchmark memory, latency and battery use on representative phones. Bound the work and handle missing elevation tiles without fabricating terrain.
+
+**Done when** all three tools work on downloaded terrain in flight mode. Verify profiles against known elevations and visibility against a test ridge with a known obstruction.
+
+### Session E06 · Trail DNA
+
+**Goal.** Help hikers compare trail character and filter for an experience using measured attributes.
+
+- [ ] Precompute climbing density, grade distribution, surface, mapped crossings and water, road and service proximity, junction complexity and nearby historical journeys during the monthly trail rebuild.
+- [ ] Evaluate tree cover, open terrain and scenic visibility separately where suitable data exists. Keep mapped trail visibility distinct from junction complexity. Document sources, units and confidence for each metric.
+- [ ] Show a visual profile with accessible text, raw measurements and unknown values. Add combined filters and comparisons to Android and the web catalog. Preserve compatibility with older state files.
+
+**Done when** a user can find high-climbing trails with little road exposure, inspect the evidence and repeat the search offline. Missing attributes never become zero scores.
+
+### Session E07 · Trail Discovery Radar
+
+**Goal.** Extend “Haven’t been” with personalized discovery and a “What’s new nearby?” view.
+
+- [ ] Compare successive monthly catalogs by stable IDs, aliases and geometry. Publish compact changes by state for newly mapped trails, extensions, reroutes, trailheads, water points and material access changes.
+- [ ] Combine changes with unvisited trails, unexplored peaks, nearby journeys, unusual Trail DNA profiles and connections to completed routes.
+- [ ] Let users choose a radius and saved discovery areas. Match history and saved areas locally. Show the two catalog dates and distinguish newly mapped features from newly constructed trails.
+
+**Done when** a monthly update identifies genuine additions near a saved area, avoids counting a renamed or split trail as new and remains browsable offline after download.
+
+### Session E08 · Historical Journey Companion
+
+**Goal.** Enhance the existing offline story stops, spoken passages and journey navigation from Sessions 23C, 23G and H01–H15.
+
+- [ ] Build an optional journey dashboard with upcoming landmarks, historical and walkable lines, period maps, visited stops and replay controls. Reuse the existing proximity and narration logic.
+- [ ] Add source citations, dated excerpts, location confidence and cleared historical illustrations where available. Separate documented locations from approximate ones.
+- [ ] Download the necessary content with the journey. Provide narration preferences, prevent duplicate triggers after restart and give navigation and safety cues priority.
+
+**Done when** a downloaded journey can be followed offline with optional narration, a period map and source details. A hiker can replay a passage or mute the companion without losing ordinary navigation.
+
+### Session E09 · Ridgeline Time Machine
+
+**Goal.** Connect historic maps, documented journeys and modern walks at the location a user selects.
+
+- [ ] Add “Explore this place through time” to the map. Build a geographic index of historical sheets, dated routes, roads, landmarks, story stops and nearby modern trails.
+- [ ] Show the earliest available sheet in Ridgeline’s catalog, its date, scale and coverage. Audit the Session 9C sheet-selection rules and estimate storage before promising additional editions or a continuous timeline.
+- [ ] Link period maps to the existing comparison divider, journey pages and E08. Show modern walking options only with supporting access evidence. Historical lines alone do not establish public access.
+- [ ] Pilot a documented Oklahoma location. Check attribution, date ranges, confidence and behavior outside historic sheet coverage.
+
+**Done when** a user can select a location, inspect dated sources, compare historic and modern maps and open a documented nearby walk where one exists. Existing Free historic maps and comparison remain available.
+
+### Session E10 · Landscape Evolution
+
+**Goal.** Show how a landscape changed using dated maps, imagery and documented boundaries.
+
+- [ ] Reuse E09’s time controls and geographic index. Start with dated wildfire perimeters and a reservoir comparison at Keystone Lake, Oklahoma, subject to source availability.
+- [ ] Compare pre-reservoir maps with modern imagery and shoreline data. Identify roads, settlements or submerged features only when records support their location and date.
+- [ ] Extend to documented glacier boundaries, historic trail changes and additional aerial imagery where coverage and redistribution rights permit. Record imagery dates, alignment error and source resolution.
+- [ ] Keep observed boundaries separate from interpretation. Do not generate missing historical scenes or infer measured terrain change from a single modern elevation model. Estimate hosting and offline package sizes before expanding coverage.
+
+**Done when** a user can compare two dated views at a pilot location, inspect the source for each feature and see gaps in the record clearly. Downloaded comparisons work in flight mode.
