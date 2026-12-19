@@ -57,7 +57,8 @@ before(async () => {
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
   `);
   for (const name of ["20261206000200_profiles", "20261208000100_sync_items", "20261209000100_trip_reports",
-    "20261210000100_photo_backups", "20261210000200_web_account", "20261210000300_community", "20261211000100_messages", "20261216000100_group_hikes", "20261218000100_guardian_places", "20261218000200_outdoors_quota"]) {
+    "20261210000100_photo_backups", "20261210000200_web_account", "20261210000300_community", "20261211000100_messages", "20261216000100_group_hikes", "20261218000100_guardian_places", "20261218000200_outdoors_quota",
+    "20261219000100_guardian_warning_previews"]) {
     await db.exec(migration(name));
   }
 });

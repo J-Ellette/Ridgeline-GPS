@@ -206,8 +206,18 @@ The [matcher](../supabase/guardian-matcher.mjs) runs locally with synthetic reco
 - `previewPlaces` reads a report with its supersession flag from the archive and selects WARNINGS subscriptions from `guardian_private.active_watches`. It checks consent time, the shared NWS event list, effective time, expiry and the 15-minute pilot deadline. A place added after an alert was issued does not receive that alert.
 - A polygon takes precedence over coarse zones. Check the saved circle against the exterior and hole edges, including separate islands. Longitude is unwrapped for date-line crossings. The existing route geometry calculation approximates distance to each segment. Verify boundary accuracy on representative NWS features before rollout.
 - For zone-only reports, supply a Map keyed by UGC code with trusted GeoJSON boundary geometries. Missing boundaries produce an incomplete check. A malformed issued polygon cannot fall back to a broader zone. The preview returns an owner ID, matching place IDs, report ID and deadline per owner. Treat those as private.
-- `recheckPlace` repeats archive and entitlement reads and re-evaluates the radius before any future handoff. Deleted, moved, expired or superseded candidates drop out. Never reuse an earlier result after a failed check. Production still needs authenticated service connections, refreshed zone boundaries, durable deduplication across polls and delivery checks. No dispatch occurs here.
+- `recheckPlace` repeats archive and entitlement reads and re-evaluates the radius before any future handoff. Deleted, moved, expired or superseded candidates drop out. Never reuse an earlier result after a failed check. Production still needs authenticated service connections, refreshed zone boundaries, a delivery ledger and delivery checks. No dispatch occurs here.
 - Run `node --test supabase/tests/guardian_matcher.test.mjs website/test/guardian.test.js` with the database test dependencies installed. Tests use the local PGlite migrations and SQLite archive schema.
+
+### X8G · Durable warning preview rehearsal · Dec 19
+
+The [local migration](../supabase/migrations/20261219000100_guardian_warning_previews.sql) adds a private preview queue. No hosted database was changed. The following functions are for private local testing only.
+
+- Call `queueWarning` on eligible archive records. A unique owner and NWS report ID prevents duplicate entries across overlapping polls. A new update ID is evaluated separately. Retry after a failed poll, including one that stopped after only some owners were queued.
+- Resume with `pendingWarnings` in pages of up to 100. Pass the last returned key for the next page. Start each sweep from the beginning. These keys are private. Never log them or expose them to staff or clients.
+- Resolve zone boundaries and call `reviewWarning` for each key. It repeats the archive and watch checks. Only one competing reviewer can complete the transition. A failed read leaves work retryable. A cancelled, moved or revoked match cannot complete unless subsequently eligible before expiry.
+- Completing the preview clears the pending place IDs. Retain the owner/report key through its deadline to prevent replay. Call `purgeWarningPreviews` after each sweep, including sweeps with no new alerts. No scheduled process is enabled. Account deletion cascades to this table.
+- Run `node --test supabase/tests/guardian_matcher.test.mjs` with the local test dependencies. Validate concurrency and restart behavior on staging before rollout. A completed preview is no evidence of delivery. Live dispatch still needs separate retry and acknowledgement tracking.
 
 Run the tests listed in [the testing guide](../docs/testing.md). Sign off live access, two-installation behavior, outages, changing locations, queued messages after opt-out and real delivery on test devices separately. Do not use production alerts for exercises.
 

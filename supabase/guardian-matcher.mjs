@@ -84,7 +84,7 @@ async function active(db, owner) {
   return result.rows;
 }
 
-// Local rehearsal only. A production dispatcher also needs durable per-owner deduplication.
+// Read-only preview. The private queue below handles repeated polls.
 export async function previewPlaces(db, archive, id, zones, clock = Date.now) {
   const row = await report(archive, id);
   if (!eligible(row, clock())) return {state:"ineligible", candidates:[]};
@@ -104,4 +104,71 @@ export async function recheckPlace(db, archive, candidate, zones, clock = Date.n
   if (!fresh) return null;
   const places = fresh.places.filter(id => candidate.places.includes(id));
   return places.length ? {...fresh, places, deadline:Math.min(candidate.deadline, fresh.deadline)} : null;
+}
+
+// Local dry run only. A completed preview must never count as a provider acknowledgement.
+// One atomic insert per owner lets a partially failed poll resume without duplicating work.
+export async function queueWarning(db, archive, id, zones, clock = Date.now) {
+  const preview = await previewPlaces(db, archive, id, zones, clock);
+  let added = 0;
+  for (const candidate of preview.candidates) {
+    const now = clock();
+    if (candidate.deadline <= now) continue;
+    const result = await db.query(`
+      INSERT INTO guardian_private.warning_previews(user_id,report_id,deadline,place_ids)
+      SELECT user_id, $2, $3::timestamptz, array_agg(place_id ORDER BY place_id)
+      FROM guardian_private.active_watches
+      WHERE user_id=$1 AND kind='WARNINGS' AND place_id=ANY($4::uuid[])
+        AND $3::timestamptz > clock_timestamp()
+      GROUP BY user_id
+      ON CONFLICT (user_id,report_id) DO NOTHING
+      RETURNING 1`, [candidate.owner, candidate.report, new Date(candidate.deadline), candidate.places]);
+    added += result.rows.length;
+  }
+  return {state: preview.state, added};
+}
+
+// Read without holding a transaction across the archive call. Only one reviewer can
+// transition a pending row and receive the result. Exceptions leave the row retryable.
+export async function reviewWarning(db, archive, owner, id, zones, clock = Date.now) {
+  const {rows} = await db.query(`
+    SELECT place_ids, deadline, clock_timestamp()::text AS started FROM guardian_private.warning_previews
+    WHERE user_id=$1 AND report_id=$2 AND reviewed_at IS NULL
+      AND deadline > clock_timestamp()`, [owner,id]);
+  if (!rows.length) return null;
+  const candidate = {owner, report:id, places:rows[0].place_ids,
+    deadline:new Date(rows[0].deadline).getTime()};
+  const fresh = await recheckPlace(db, archive, candidate, zones, clock);
+  if (!fresh || fresh.deadline <= clock()) return null;
+
+  // Recheck the private view in the same statement as the transition. If any selected
+  // subscription changed during archive I/O, retry the match on the next pass.
+  const changed = await db.query(`
+    UPDATE guardian_private.warning_previews q
+    SET reviewed_at=clock_timestamp(), place_ids='{}'
+    WHERE q.user_id=$1 AND q.report_id=$2 AND q.reviewed_at IS NULL
+      AND least(q.deadline,$3::timestamptz) > clock_timestamp()
+      AND cardinality($4::uuid[]) = (
+        SELECT count(*) FROM guardian_private.active_watches w
+        WHERE w.user_id=q.user_id AND w.kind='WARNINGS' AND w.place_id=ANY($4::uuid[])
+          AND w.consent_at <= $5::timestamptz)
+    RETURNING 1`, [owner,id,new Date(fresh.deadline),fresh.places,rows[0].started]);
+  return changed.rows.length ? fresh : null;
+}
+
+// Recover pending work without storing place coordinates or requiring an in-memory poll cursor.
+// Callers still need to resolve zones and run reviewWarning on each key.
+export async function pendingWarnings(db, after = null) {
+  const result = await db.query(`
+    SELECT user_id AS owner, report_id AS report FROM guardian_private.warning_previews
+    WHERE reviewed_at IS NULL AND deadline > clock_timestamp()
+      AND ($1::uuid IS NULL OR (user_id,report_id) > ($1::uuid,$2::text))
+    ORDER BY user_id,report_id LIMIT 100`, [after?.owner ?? null,after?.report ?? null]);
+  return result.rows;
+}
+
+export async function purgeWarningPreviews(db) {
+  const result = await db.query(`
+    DELETE FROM guardian_private.warning_previews WHERE deadline <= clock_timestamp()`);
+  return result.affectedRows ?? result.rowCount;
 }
