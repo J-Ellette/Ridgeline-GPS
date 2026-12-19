@@ -947,4 +947,11 @@
     <string name="quake_open">USGS event details ↗</string>
     <string name="guardian_radio">NOAA Weather Radio · %1$s · %2$s %3$s MHz · ~%4$d mi · SAME %5$s\nDirectory %6$s. Reception and current service may vary.</string>
     <string name="guardian_fema">FEMA declaration · %1$s · %2$s (%3$s) · declared %4$s. Snapshot %5$s. Check local closures and road damage. No FEMA endorsement.</string>
+    <string name="guardian_county_samples">Counties sampled along the route · %1$d. Brief crossings may be missed. Radio distance is from the first sample in each county.</string>
+    <string name="guardian_county_missing">Some route points fall outside the offline county directory.</string>
+    <string name="guardian_radio_missing">%1$s · No full-county NOAA Weather Radio station listed.</string>
+    <string name="guardian_radio_more">Show radio stations along the route</string>
+    <string name="guardian_radio_less">Show first station only</string>
+    <string name="guardian_fema_missing">FEMA declaration snapshot unavailable. Check local conditions.</string>
+    <string name="guardian_fema_empty">No matching declarations in the %1$s FEMA snapshot. Check local closures separately.</string>
 </resources>

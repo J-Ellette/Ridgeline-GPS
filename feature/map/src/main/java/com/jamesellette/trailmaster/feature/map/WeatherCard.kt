@@ -95,6 +95,7 @@ fun WeatherCard(
     modifier: Modifier = Modifier,
     watchFor: List<WatchFor> = emptyList(),
     elevationMeters: Double? = null,
+    countyLines: List<List<GeoPoint>> = listOf(line),
 ) {
     val start = line.firstOrNull() ?: return
     val report by produceState<WeatherReport?>(null, start) { weather.observe(start).collect { value = it } }
@@ -122,7 +123,7 @@ fun WeatherCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            CountySafety(start)
+            CountySafety(countyLines)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.weather_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })

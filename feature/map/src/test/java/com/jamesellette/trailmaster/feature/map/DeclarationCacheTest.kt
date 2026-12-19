@@ -18,6 +18,18 @@ class DeclarationCacheTest {
     private fun snapshot(day: Int) =
         """{"date":"2026-12-$day","counties":{"08069":{"DR-TEST":["2026-12-10","Exercise"]}}}"""
 
+    @Test fun declarationAfterStartAppearsOnceOnReturnTrip() {
+        val county = County("08069", "Larimer")
+        val start = County("08031", "Denver")
+        val data = org.json.JSONObject(snapshot(17))
+        assertTrue(routeDeclarations(listOf(start), data).isEmpty())
+        val found = routeDeclarations(listOf(start, county, start, county), data).single()
+        assertEquals(county, found.county)
+        assertEquals("DR-TEST", found.id)
+        assertEquals("Exercise", found.title)
+        assertEquals("2026-12-10", found.date)
+    }
+
     @Test fun refreshSurvivesRestartAndRejectsDamagedOrOlderData() {
         val file = File(folder.root, "cache")
         fun cache() = DeclarationCache(file) { snapshot(15) }

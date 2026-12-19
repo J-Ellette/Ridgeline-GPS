@@ -213,6 +213,7 @@ fun LibraryItemScreen(
                         // Session 21A: the forecast, alerts, sun and UV along it.
                         com.jamesellette.trailmaster.feature.map.WeatherCard(
                             line = it.lines.flatten(),
+                            countyLines = it.lines,
                             weather = viewModel.startHike.weather,
                         )
                         // Session D01: tide-limited sections on it, for the trip's day when it has one.
