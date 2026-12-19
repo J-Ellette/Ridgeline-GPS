@@ -220,3 +220,48 @@ test("zone review sees cancellation during lookup and skips lookup for issued po
   assert.equal((await preview()).candidates.length,1);
   assert.equal(calls,2);
 });
+
+import { createPreviewWorker } from "../guardian-preview-worker.mjs";
+
+test("private sweep pages through D1, retries zones and resumes pending work after restart", async t => {
+  const {row} = await rehearsal();
+  const clock = () => row.issued;
+  const sqlite = new DatabaseSync(":memory:");
+  t.after(()=>sqlite.close());
+  sqlite.exec(readFileSync(new URL("../../website/guardian.sql", import.meta.url), "utf8"));
+  const insert = sqlite.prepare("INSERT INTO reports VALUES(?,?,?,?,?,?,?,?,?,?)");
+  function add(r) {
+    insert.run(r.id,r.event,"Exercise","Example",r.kind,"Severe",r.issued,r.expires,r.issued,r.raw);
+  }
+  for (let i=0;i<51;i++) add(alert(null,row.issued,{id:"zone-"+i}));
+  add(alert(area,row.issued-900000,{id:"old"}));
+  add(alert(area,row.issued+1,{id:"future"}));
+  let unavailable = true, requests = 0;
+  const get = async () => {
+    requests++;
+    return {ok:!unavailable,json:async()=>({type:"Feature",properties:{id:"ORC001"},geometry:area})};
+  };
+  let failReview = true;
+  const client = {query:async (sql,args)=>{
+    if (failReview && sql.includes("UPDATE guardian_private.warning_previews")) {
+      failReview = false;
+      throw Error("temporary review failure");
+    }
+    return db.query(sql,args);
+  }};
+  const archive = {prepare:sql=>({bind:(...args)=>({
+    all:async()=>({results:sqlite.prepare(sql).all(...args)}),
+    first:async()=>{
+      return sqlite.prepare(sql).get(...args);
+    }
+  })})};
+  const start = () => createPreviewWorker(client,archive,{clock,get});
+  const sweep = start();
+  assert.deepEqual(await sweep(),{purged:0,scanned:51,incomplete:51,added:0,checked:0,reviewed:0,failed:0});
+  unavailable = false;
+  requests = 0;
+  assert.deepEqual(await sweep(),{purged:0,scanned:51,incomplete:0,added:102,checked:102,reviewed:101,failed:1});
+  assert.equal(requests,1);
+  assert.deepEqual(await start()(),{purged:0,scanned:51,incomplete:0,added:0,checked:1,reviewed:1,failed:0});
+  assert.deepEqual(await pendingWarnings(db),[]);
+});

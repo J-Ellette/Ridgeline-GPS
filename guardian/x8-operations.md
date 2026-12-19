@@ -221,6 +221,14 @@ The [local migration](../supabase/migrations/20261219000100_guardian_warning_pre
 
 Run the tests listed in [the testing guide](../docs/testing.md). Sign off live access, two-installation behavior, outages, changing locations, queued messages after opt-out and real delivery on test devices separately. Do not use production alerts for exercises.
 
+## X8G staging rehearsal
+
+Use `createPreviewWorker(db, archive)` from `supabase/guardian-preview-worker.mjs` with a private PostgreSQL query client and a D1 archive binding. Reuse the returned function and await each sweep. Use isolated staging tables because review consumes pending previews and cleanup deletes expired entries. No scheduler or production bindings are installed.
+
+The sweep returns counts only. A per-item exception increments `failed`. Missing boundaries increment `incomplete` during scanning. A failed page read or cleanup rejects the sweep. Retry within the 15-minute eligibility window. The next sweep starts from the beginning and rechecks pending rows. Reviewed counts indicate local matches only and give no evidence of device receipt.
+
+Run `node --test supabase/tests/guardian_matcher.test.mjs` for the local rehearsal with synthetic feeds and databases.
+
 ## Regional source backlog
 
 [Washington EOC](https://www.arcgis.com/home/item.html?id=cee84395f08a4d32b2ae128e8f149cd3) describes county update delays and indemnity terms. TLS verification also failed during the endpoint check. Resolve both issues before integration. [Arizona](https://www.arcgis.com/home/item.html?id=282118c1fe054a749fa91dcb2079bed9) and [Davis County, Utah](https://www.arcgis.com/home/item.html?id=991e428ae5f944518c14c2064ba5e0ec) need confirmed live order status. Static zone boundaries alone cannot trigger warnings. Colorado, New Mexico, Montana, Idaho and Nevada still need qualified feeds. Oregon and NWS retain separate identifiers and can overlap.
