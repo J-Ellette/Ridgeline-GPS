@@ -223,7 +223,11 @@ Run the tests listed in [the testing guide](../docs/testing.md). Sign off live a
 
 ## X8G staging rehearsal
 
-Use `createPreviewWorker(db, archive)` from `supabase/guardian-preview-worker.mjs` with a private PostgreSQL query client and a D1 archive binding. Reuse the returned function and await each sweep. Use isolated staging tables because review consumes pending previews and cleanup deletes expired entries. No scheduler or production bindings are installed.
+Run `npm ci --prefix supabase/tests` and `node --test supabase/tests/guardian_staging.test.mjs` for a disposable Miniflare D1 and PGlite rehearsal. The test seeds synthetic data and checks role and database mismatches before cleanup.
+
+For hosted staging, use isolated databases with synthetic data only. The scripts under `supabase/staging` are excluded from production migrations. After applying the Guardian places and preview schemas to staging PostgreSQL and `website/guardian.sql` to staging D1, apply `postgres.sql` and `archive.sql` respectively. As the staging owner, insert one row in each marker table with the same new lowercase UUID. Use `(true, pair_id)` in `guardian_private.preview_stage` and `(1, pair_id)` in D1's `preview_stage`. This identifier detects wiring mistakes and provides no authentication.
+
+Use a dedicated PostgreSQL client permitted to assume `guardian_preview_stage`. Set that role on the pinned session before calling `createStagingSweep({postgres, archive, pairId})` from `supabase/staging/sweep.mjs`. Supply the isolated D1 binding and the expected UUID from staging configuration. Await each call to the returned function. Close the session after use. Review consumes pending previews and cleanup deletes expired entries. No hosted bindings or scheduler have been installed.
 
 The sweep returns counts only. A per-item exception increments `failed`. Missing boundaries increment `incomplete` during scanning. A failed page read or cleanup rejects the sweep. Retry within the 15-minute eligibility window. The next sweep starts from the beginning and rechecks pending rows. Reviewed counts indicate local matches only and give no evidence of device receipt.
 
