@@ -84,22 +84,35 @@ async function active(db, owner) {
   return result.rows;
 }
 
+// Only public zone references leave the matcher. Re-read after network I/O so a
+// cancellation during lookup wins and a changed report cannot reuse old shapes.
+async function boundaries(archive, id, zones, clock) {
+  const row = await report(archive, id);
+  const warning = eligible(row, clock());
+  if (!warning || warning.geometry != null || typeof zones !== "function") return [row, zones];
+  const shapes = await zones(JSON.parse(row.raw).properties.affectedZones);
+  const latest = await report(archive, id);
+  return [latest, latest?.raw === row.raw ? shapes : new Map()];
+}
+
 // Read-only preview. The private queue below handles repeated polls.
 export async function previewPlaces(db, archive, id, zones, clock = Date.now) {
-  const row = await report(archive, id);
+  const [row, shapes] = await boundaries(archive, id, zones, clock);
   if (!eligible(row, clock())) return {state:"ineligible", candidates:[]};
-  return matchWarning(row, await active(db), zones, clock());
+  return matchWarning(row, await active(db), shapes, clock());
 }
 
 // Repeat both reads immediately before handoff. Never add a place that was not selected
 // originally, or extend a preview's expiry because its cached candidate was retried.
 export async function recheckPlace(db, archive, candidate, zones, clock = Date.now) {
   if (!candidate.owner || !(candidate.deadline > clock())) return null;
+  const [initial, shapes] = await boundaries(archive, candidate.report, zones, clock);
   const watches = await active(db, candidate.owner);
   const row = await report(archive, candidate.report);
+  if (!row || row.raw !== initial?.raw) return null;
   const now = clock();
   if (candidate.deadline <= now) return null;
-  const result = matchWarning(row, watches, zones, now);
+  const result = matchWarning(row, watches, shapes, now);
   const fresh = result.candidates.find(c => c.owner === candidate.owner && c.report === candidate.report);
   if (!fresh) return null;
   const places = fresh.places.filter(id => candidate.places.includes(id));

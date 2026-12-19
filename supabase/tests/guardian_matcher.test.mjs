@@ -179,3 +179,44 @@ test("a fresh reader can resume pending work and a new NWS revision gets its own
   assert.equal((await enqueue()).added,0);
   assert.equal((await review(ANN)).report,"update-2");
 });
+
+import { createZoneResolver } from "../guardian-zones.mjs";
+
+test("typed NWS links only, isolated failures, bounded freshness and retry", async () => {
+  let time = now, calls = 0, offline = false;
+  const county = "https://api.weather.gov/zones/county/ORC001";
+  const resolve = createZoneResolver(async (url, options) => {
+    calls++;
+    if (offline) throw Error("offline");
+    return {ok:options.redirect === "error", json:async () =>
+      ({type:"Feature",properties:{id:"ORC001"},geometry:area})};
+  }, () => time);
+  const refs = [county, county, county.replace("001","003"), county+"?x",
+    county.replace("api.weather.gov","example.org"), county.replace("county","fire")];
+  assert.deepEqual(await resolve(refs),new Map([["ORC001",area]]));
+  assert.equal(calls,2);
+  offline = true;
+  assert.equal((await resolve([county])).size,1);
+  time += 300001;
+  assert.equal((await resolve([county])).size,0);
+  offline = false;
+  assert.equal((await resolve([county])).size,1);
+  assert.equal(calls,4);
+});
+
+test("zone review sees cancellation during lookup and skips lookup for issued polygons", async () => {
+  let row = alert(null), calls = 0;
+  const archive = {prepare:()=>({bind:()=>({first:async()=>row})})};
+  const database = {query:async()=>({rows:[watch]})};
+  const resolve = async refs => {
+    assert.deepEqual(refs,["https://api.weather.gov/zones/county/ORC001"]);
+    if (++calls === 2) row = {...row,replaced:1};
+    return new Map([["ORC001",area]]);
+  };
+  const preview = () => previewPlaces(database,archive,"report",resolve,()=>now);
+  const [candidate] = (await preview()).candidates;
+  assert.equal(await recheckPlace(database,archive,candidate,resolve,()=>now),null);
+  row = alert(area);
+  assert.equal((await preview()).candidates.length,1);
+  assert.equal(calls,2);
+});
