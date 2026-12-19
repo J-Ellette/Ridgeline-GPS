@@ -62,6 +62,8 @@ import kotlinx.serialization.Serializable
  * from ([fromLat], [fromLon]) to ([toLat], [toLon]); out-of-range values (the defaults) mean none. */
 @Serializable data class RouteEditorRoute(
     val routeId: Long = 0,
+    val aiName: String? = null,
+    val aiLine: String? = null,
     val fromLat: Double = 999.0,
     val fromLon: Double = 999.0,
     val toLat: Double = 999.0,

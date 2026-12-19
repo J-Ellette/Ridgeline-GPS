@@ -37,3 +37,11 @@ crons = ["*/5 * * * *"]
 binding = "GUARDIAN_DB"
 database_name = "ridgeline-guardian"
 database_id = "bd46a043-7378-49c1-abc3-348a7ff5d1fe"
+
+# X9 is paused. The private parser remains available for a future pilot.
+[[services]]
+binding = "ROUTE_PARSER"
+service = "ridgeline-route-parser"
+
+[vars]
+ROUTE_PILOT = "disabled"

@@ -512,6 +512,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] On desktop and phone widths: the homepage shows the live Outdoors preview; open the map and confirm Trails is enabled, the map loads, and navigation/links fit without a horizontal scroll.
 - [ ] Search a named trail by state, try nearby search and each trail filter (difficulty, type, distance and gain). Open a profile, check its facts, trail geometry and source, and use a share link; invalid searches stay explicit.
 - [ ] On `/map`, toggle hillshade and hiker-place categories, inspect a place and retry a failed terrain request. The map remains usable without hillshade; layer settings and coordinates survive a shared URL.
+- [ ] On `/map`, `/plan`, `/guardian`, trail profiles and guide maps, use the icon-only Locate me target and the share arrow. Locate me asks only when clicked; denial leaves the current view unchanged. Share copies the current map center and zoom, and opening it restores that view. The US reset button is absent.
 - [ ] On `/plan`, add, drag and remove waypoints; undo/redo and clear; import/export GPX; confirm a route draft survives reload. Check that the waypoint label and remove button remain distinct on phone width.
 - [ ] Verify elevation gain/loss, chart keyboard/pointer inspection and moving time at Relaxed, Average and Brisk; if terrain is unavailable, the flat-ground estimate is labelled and planning still works.
 - [ ] 👥 ⭐ Save a manual route, reopen it from My synced routes, edit it and sync it to a second phone with sync on. Check that distance and climb agree and the route opens in flight mode after downloading it. A routed or staged phone route opens as a manual copy, leaving the original unchanged.
@@ -907,3 +908,31 @@ Follow the [pilot runbook](../guardian/x8-operations.md) for setup and release c
 - [ ] Import 101 finished hikes or 101 routes with Free sync enabled. Check the prompt after the server confirms excess items. Check the account link, 10 GB photo backup copy, dismissal across repeat syncs and local access in airplane mode. 60 hikes and 60 routes should show no prompt.
 - [ ] Verify a Pro subscription removes the overflow, and a signed-out or different owner never sees the previous account’s prompt.
 - [ ] Before X5/X9 launch verify the planner shows both remaining counts. Exhaust each separately across devices, check both reset at midnight UTC, and ensure Free, signed-out and Guardian-only accounts never start paid work.
+
+### X9A · AI route request and candidate checks
+
+- [x] Run `node --test test/route-generation.test.js` in website and `node --test outdoors_quota.test.mjs` in supabase/tests. Confirm no parser calls on missing auth, invalid point, Free, unavailable entitlement, duplicate or exhausted quota. Check the fifth use, stored geometry, dog exclusions, and unverified camping and fire restrictions.
+- [ ] On staging, issue concurrent requests for one account from Android and web. Check end-of-day rollover, sign-out, downgrade, timeouts, retry IDs, failed result release and no charges for a no-match.
+- [ ] Compare real trail links, geometry and distances with the source file. Confirm a missing dog rule, unavailable fire feed or unverified campsite never becomes a positive recommendation.
+- [ ] Verify both clients disclose prompt handling, show remaining usage before and after generation, require confirmation to save and retain offline manual planning.
+
+### X9B · Browser and private parser
+
+- [x] From website run `node --test test/route-parser.test.js test/route-generation.test.js`. Use stubbed Google responses and in-memory SQLite. Check fail-closed setup, cost cap, unsupported constraints and disconnected geometry.
+- [x] Apply only the Outdoors quota migration, then configure the dedicated private parser D1 binding BUDGET with `tools/route-parser/budget.sql`. The production parser is private: DAILY_ATTEMPTS is 10 and GEMINI_MODEL is `gemini-3.1-flash-lite`. Confirmed GEMINI_KEY only on the parser, and OUTDOORS_SERVER_KEY on the site Worker. Never expose secrets in browser code.
+- [ ] Confirm missing bindings hide the panel. Verify signed-out, Free, Guardian-only and Outdoors Pro behavior. Inspect outgoing requests for prompt-only inference, check the fifth and sixth uses, try an invalid state, sign out mid-search and test an unavailable provider. Check timeout resolution before rollout.
+- [ ] Confirm a candidate can be opened, cancelled, undone, edited, exported and saved explicitly. Test keyboard navigation, mobile layouts and offline manual planning.
+
+### X9C · Production readiness
+
+- [x] AI is paused: the Android Plan tab does not show the AI entry point; the website hides the panel and copy, does not call availability on load, and rejects POST before authentication or quota. Manual planning and map controls stay available.
+- [x] Confirm the disabled pilot returns false from GET /api/routes/generate, rejects unauthenticated POST and leaves the manual planner usable.
+- [x] Run the itinerary tests with simulated fire polygons and approved camps. Never publish the fixture permissions.
+- [x] Use a private service binding for one nonpersonal test prompt. The live response parsed a day hike with a dog and a 15-mile radius; D1 recorded two attempts, including the first failed call. Both secrets were verified in their intended Workers before activating ROUTE_PILOT.
+- [x] Verify the enabled pilot reports true, signed-out POST remains 401, the planner and client script load, and the live signed-out browser panel offers sign-in without showing the form.
+- [x] Verify the live signed-in browser Pro flow: 5 remaining before search, three linked dog-allowed Colorado results, 4 remaining after search, and a 22-point local draft opened without automatically saving it. The global counter reached 3, including the earlier failed isolated call.
+- [x] Cloudflare dashboard secret edits create a version; publish that version explicitly. `wrangler deploy --keep-vars` does not activate an unpublished dashboard secret version. The website quota uses the Supabase secret in both `apikey` and `Authorization: Bearer`.
+- [ ] On Android test sign-in, Free, exhausted Pro, location denial, explicit coordinates, sign-out during generation, a cancelled search, route editing and manual offline planning. Verify no automatic saves.
+- [ ] On Android, tap AI result → Trail details: it opens the native trail page, not a browser. Download the selected state and verify the page, maps and layers work in flight mode; when it is missing, Open Offline leads to the download list. Check that reopening AI after going offline still shows prior results for the same account without another paid call, and a different account does not inherit them.
+- [ ] On the website planner, click Locate me, allow browser location, and verify the map centers there and selects the matching state for AI search. Deny permission or simulate an unavailable fix: show an explicit message, keep the existing map center and let the user choose a state manually. Verify no location request occurs until clicking.
+- [ ] Review the camping dataset before publishing it. The expected R2 key is itineraries/v1/camps.json. Each ridgeline-camp-permissions-v1 site requires a matching poi ID, name, permitted flag, dog status, government URL, checked timestamp and validThrough timestamp. Review at least daily and reject expired or ambiguous evidence.

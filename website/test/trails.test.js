@@ -113,8 +113,11 @@ test("trail profiles are canonical, rendered before delivery and do not expose t
   const response = await page("/trails/CO/w1-royal-arch");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-security-policy"), /font-src 'self'/);
+  assert.match(response.headers.get("permissions-policy"), /geolocation=\(self\)/);
   assert.equal(response.headers.get("cache-control"), "public, max-age=300");
   const text = await response.text();
+  assert.match(text, /id="locate" class="embedded-locate"/);
+  assert.match(text, /id="share-map" class="embedded-share"/);
   assert.match(text, /<title>Royal Arch · CO trail · Ridgeline GPS/);
   assert.match(text, /<h1>Royal Arch<\/h1>/);
   assert.match(text, /<dt>Elevation gain<\/dt><dd>328 ft<\/dd>/);

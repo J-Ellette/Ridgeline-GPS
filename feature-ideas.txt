@@ -1,0 +1,338 @@
+1. Ridgeline Time Machine
+
+I already have:
+
+Historical USGS topographic maps
+A swipe comparison tool
+84 historical journeys
+Historic routes and story stops
+Modern terrain and trail data
+
+What I don't appear to have is a unified experience that connects all of them.
+
+The feature
+
+A user opens a location and selects Time Machine.
+
+They can then explore:
+
+Historic topographic maps.
+The earliest available map of that location.
+Historical expeditions passing nearby.
+Historic trails and roads.
+Changes in the landscape.
+Modern trails that follow historical routes.
+
+Imagine standing near an old trail in Oklahoma and opening Time Machine.
+
+Ridgeline could show the historic topographic map, identify documented historical routes nearby, and offer a modern walking route where public access is available.
+
+What makes it special
+
+The user wouldn't just be looking at an old map.
+
+They would be exploring the history of the exact location where they're standing.
+
+I would make this a signature Pro feature while keeping my existing historic map layers free.
+
+2. Terrain Intelligence
+
+Turn the elevation data into something more useful than a contour map.
+
+The application already calculates slope angles, elevation profiles, 3D terrain, and difficult sections.
+
+I'd combine those capabilities into a terrain-analysis tool.
+
+Features
+
+Terrain Inspector
+
+Press and hold anywhere on the map to display:
+
+Elevation
+Slope angle
+Slope direction
+Local terrain relief
+Estimated steepness of nearby approaches
+
+Terrain Visibility
+
+Select a viewpoint and calculate which surrounding terrain is visible.
+
+The Horizons feature already performs line-of-sight calculations for peaks. This would extend that capability to the landscape.
+
+Terrain Cross-Section
+
+Draw a line anywhere on the map and instantly see a side-view elevation profile.
+
+Unlike the existing route profile, this wouldn't require a trail or planned route.
+
+Why I like it
+
+This turns Ridgeline into a geographic exploration tool, not simply a hiking navigator.
+
+Most of the necessary data and mathematical groundwork already exist.
+
+3. Trail DNA
+
+A detailed personality profile for every trail.
+
+Right now, Ridgeline describes trails using distance, elevation, difficulty, wildlife, conditions, and other measurements.
+
+Trail DNA would combine those into a visual trail-characteristics profile.
+
+Example: Trail DNA
+
+A trail could be characterized by:
+
+Characteristic	Measurement
+Climbing	Total gain and climbing density
+Steepness	Percentage of route above selected grades
+Exposure	Open terrain versus tree-covered terrain
+Remoteness	Distance from mapped roads and services
+Water	Number of mapped sources and crossings
+Terrain	Surface and difficulty information
+Navigation	Trail visibility and mapped junction complexity
+History	Historical routes or journeys nearby
+
+The results would be displayed as a distinctive visual profile.
+
+The real advantage
+
+Users could search for experiences rather than just distances.
+
+For example:
+
+"Show me trails with lots of climbing, good views, and very little road exposure."
+
+No AI required.
+
+These would be ordinary filters calculated from the existing datasets, with unknown characteristics clearly identified.
+
+4. Landscape Evolution
+
+Show how the physical landscape has changed.
+
+This would be a natural extension of Time Machine, but I'd consider it a separate feature.
+
+The application already has:
+
+Historic topographic maps
+Fire history since 1984
+Elevation models
+Modern aerial imagery
+Historical glacier information for selected journeys
+Possible capabilities
+
+Wildfire history
+
+Select a location and explore successive wildfire boundaries over time.
+
+Glacier retreat
+
+Compare documented historical glacier boundaries against modern geographic data.
+
+Reservoir history
+
+Show documented historical land features that were submerged after reservoirs were constructed.
+
+Historic trail changes
+
+Compare a historic route with today's trail network.
+
+Example
+
+At Keystone Lake in Oklahoma, a user could examine an old topographic map and compare the landscape before and after the reservoir existed.
+
+The important distinction is that this would be based on actual dated maps and records, not generated reconstructions.
+
+This is one of the strongest opportunities to give Ridgeline a recognizable identity.
+
+5. Expedition Mode
+
+A dedicated interface for serious backcountry trips.
+
+You already have most of the individual components.
+
+What I'd add is a single mode that coordinates them.
+
+Before departure
+
+Expedition Mode creates a preparation screen covering:
+
+Offline map coverage
+Routing data
+Weather and alerts
+Planned campsites
+Water availability
+Estimated daylight
+Emergency contacts
+Trip plan and expected return
+During the expedition
+
+The interface prioritizes:
+
+Current position
+Distance remaining
+Next important waypoint
+Water and camps ahead
+Daylight remaining
+Battery status
+Offline navigation
+After the expedition
+
+It automatically organizes the completed trip into the existing hiking journal.
+
+What makes it different
+
+Instead of requiring users to visit several screens, Expedition Mode provides one coherent workflow.
+
+I would prioritize this highly because it builds on features you've already paid the development cost to create.
+
+6. Personal Trail Passport
+
+The current trail-completion system is already impressive.
+
+I'd expand it into a personal record of exploration.
+
+Features
+Trails completed by state
+National Scenic Trails completed
+Historical journeys explored
+Summits reached
+National parks visited
+Total unique trail mileage
+First-time versus repeat visits
+The distinctive feature
+
+A personal map of everywhere you've actually explored.
+
+Unlike a simple activity history, this would emphasize geographic accomplishments.
+
+For example:
+
+"During 2027, you explored 143 unique miles of trail, visited 12 new trail systems, and completed 18 trails for the first time."
+
+All calculated locally from recorded and imported tracks.
+
+I would avoid turning it into a competitive leaderboard. Its appeal is documenting a personal exploration history.
+
+7. Water Intelligence
+
+The existing water information includes springs, taps, community reports, stream gauges, and historical observations.
+
+I'd build a dedicated water-planning tool around those sources.
+
+Features
+Water sources along a planned route
+Distance between known sources
+Latest community reports
+Seasonal reliability where supported by observations
+Streamflow information
+Elevation gain between water stops
+Signature capability
+
+Longest distance between mapped water sources.
+
+For example:
+
+"Your planned route has a 9.4-mile section without a mapped water source."
+
+This could become especially valuable for long-distance hikers.
+
+The feature should distinguish mapped sources from confirmed available water and never interpret missing reports as proof that water is present or absent.
+
+8. Trail Discovery Radar
+
+This would expand the existing "Haven't been" feature.
+
+Instead of only identifying unvisited trails, Ridgeline would identify interesting geographic opportunities around the user.
+
+Examples
+Unvisited trails within 10 miles
+Unexplored peaks
+Historic journeys passing nearby
+Trails with unusual elevation profiles
+New trail data added since the last update
+Trails connecting to previously completed routes
+My favorite addition
+
+"What's new around me?"
+
+Each monthly map rebuild could identify newly added trails and significant trail-data changes.
+
+A user could open the feature and see:
+
+"Five trails were added to Ridgeline's map within 20 miles of your saved home area."
+
+That would be based on differences between catalog versions, not a claim that the trails were newly constructed.
+
+It gives people a reason to reopen the application even when they aren't planning a hike.
+
+9. Historical Journey Companion
+
+The Historical Hikes collection is probably the most distinctive existing content feature.
+
+I'd make it more immersive.
+
+The feature
+
+While following a historical journey:
+
+Story stops appear automatically.
+The application reads selected passages aloud.
+Historic maps appear alongside modern navigation.
+The user sees the historical route and the modern walkable route.
+Important historical landmarks are highlighted.
+
+You already have much of this.
+
+The next improvement would be location-triggered historical interpretation.
+
+For example, approaching a documented expedition campsite could bring up:
+
+Who stopped there
+When they arrived
+A short passage from the original source
+What the location looked like on the available period map
+How confidently the location has been identified
+
+This should work completely offline once the journey is downloaded.
+
+I would make the experience optional so it doesn't interrupt ordinary navigation.
+
+10. Ridgeline Field Notebook
+
+This would turn Ridgeline into a personal outdoor reference journal.
+
+Features
+
+Users could record:
+
+Trail conditions
+Wildlife observations
+Water sources
+Interesting geological formations
+Historical landmarks
+Campsites
+Photographs
+Personal notes
+
+The current field markers already provide the foundation.
+
+The difference would be a structured notebook that organizes observations across multiple hikes.
+
+Example
+
+A hiker visits the same trail four times throughout the year.
+
+Ridgeline could show their personal observations by season:
+
+March: creek running high
+June: wildflowers blooming
+September: water source dry
+December: snow covering upper trail
+
+Everything remains private unless deliberately shared.
+
+This would give Ridgeline a useful long-term purpose beyond recording individual hikes.

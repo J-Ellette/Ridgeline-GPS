@@ -91,6 +91,7 @@ import com.jamesellette.trailmaster.feature.map.R as MapR
 const val PLAN_SCREEN_TAG = "screen:plan"
 const val PLAN_IMPORT_TAG = "plan:import"
 const val PLAN_GENERATE_TAG = "plan:generate"
+const val PLAN_AI_TAG = "plan:ai"
 const val PLAN_NEW_ROUTE_TAG = "plan:new-route"
 const val PLAN_SEARCH_TAG = "plan:search"
 const val PLAN_SORT_TAG = "plan:sort"
@@ -111,6 +112,8 @@ const val PLAN_TAB_PLACES = 2
 const val PLAN_TAB_TRAILS = 3
 const val PLAN_TAB_COLLECTIONS = 4
 
+private val aiRouteSearchEnabled = false
+
 /** Which saved trails the Trails tab shows. */
 private enum class TrailsShown { ALL, WISHLIST, DONE }
 
@@ -129,6 +132,8 @@ fun PlanScreen(
     modifier: Modifier = Modifier,
     onNewRoute: () -> Unit = {},
     onGenerateHike: () -> Unit = {},
+    onAiDraft: (String, String) -> Unit = { _, _ -> },
+    onAiAccount: () -> Unit = {},
     onOpenTrail: (String) -> Unit = {},
     onOpenCollection: (Long) -> Unit = {},
     /** Compare 2 to 4 picked routes and trails (Session 23H). */
@@ -219,6 +224,7 @@ fun PlanScreen(
                     Text(stringResource(R.string.library_import))
                 }
             }
+            if (aiRouteSearchEnabled) AiRouteSearch(open = onAiDraft, signIn = onAiAccount, openTrail = onOpenTrail)
             FilledTonalButton(
                 onClick = onGenerateHike,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l).testTag(PLAN_GENERATE_TAG),

@@ -1,0 +1,14 @@
+name = "ridgeline-route-parser"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[vars]
+GEMINI_MODEL = "gemini-3.1-flash-lite"
+DAILY_ATTEMPTS = "10"
+
+[[d1_databases]]
+binding = "BUDGET"
+database_name = "ridgeline-route-budget"
+database_id = "44e40a11-1cbb-44cf-87ab-56cd836a776f"

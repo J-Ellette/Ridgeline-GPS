@@ -1,3 +1,6 @@
+import { fireCheck, stages } from "./itinerary.js";
+import { candidateDraft } from "../public/planner-candidate.js";
+
 const MANIFEST = "trails/manifest.json";
 const TTL = 5 * 60_000;
 const STATE_TTL = 15 * 60_000;
@@ -25,7 +28,7 @@ async function list(env) {
   return regions;
 }
 
-async function read(env, region, onRecord) {
+async function read(env, region, onRecord, onCamp) {
   const object = await env.MAPS?.get(region.path);
   if (!object) throw new Error(`Trail file unavailable: ${region.code}`);
   const stream = object.body.pipeThrough(new DecompressionStream("gzip"));
@@ -40,6 +43,8 @@ async function read(env, region, onRecord) {
       if (record.format !== "ridgeline-trails" || record.region !== region.code || !Number.isInteger(record.count)) throw new Error("Invalid trail file header");
       return false;
     }
+    if (onCamp && record.poi && record.category === "BACKCOUNTRY_CAMPSITE" &&
+        number(record.lat) && number(record.lon)) onCamp(record);
     if (record.id && record.name) return onRecord(record);
     return false;
   };
@@ -192,4 +197,47 @@ export async function trailsApi(request, env) {
     console.error("Trail discovery failed", error);
     return failure(503, "Trail data is temporarily unavailable. Try again shortly.");
   }
+}
+
+// X9 searches a selected state in one streaming pass. Ranking uses distance to
+// the stored trailhead. The model cannot supply a route ID or its geometry.
+export async function routeCandidates(env, state, origin, criteria, evidence = {}) {
+  const region = (await list(env)).find(r => r.code === state);
+  if (!region) throw Error("Region unavailable");
+  const routes = [];
+  const gaps = new Set();
+  const overnight = criteria.days > 1;
+  const sites = [];
+  if (overnight) {
+    const permissions = new Map(evidence.camps.map(site=>[site.poi,site]));
+    await read(env,region,()=>false,poi=>{
+      const approved = permissions.get(poi.poi);
+      if (approved) sites.push({...approved,lat:poi.lat,lon:poi.lon});
+    });
+    if (sites.length < criteria.days-1) return {routes:[],gaps:["No verified overnight stops in this state"]};
+  }
+  await read(env, region, r => {
+    if (!Array.isArray(r.start) || r.start.length !== 2 || !r.start.every(coordinate) ||
+        Math.abs(r.start[0]) > 85 || !number(r.length_m) || r.length_m <= 0 ||
+        typeof r.geometry !== "string" || !r.geometry || !r.name || !r.id) return false;
+    const meters = distance(origin, r.start);
+    if (meters > criteria.radiusMiles * 1609.344) return false;
+    if (criteria.dogs && r.dogs !== true) {
+      if (r.dogs !== false) gaps.add("Dog access unknown");
+      return false;
+    }
+    if (routes.length === 3 && Math.round(meters) > routes[2].trailheadMeters) return false;
+    const candidate = candidateDraft(r);
+    if (!candidate) return false;
+    const itinerary = overnight ? stages(candidate.points,sites,criteria.days,distance) : [];
+    if (!itinerary) { gaps.add("No verified camping stops near the daily splits"); return false; }
+    const fire = fireCheck(candidate.points,evidence.fire,criteria.fire ?? "any");
+    if (fire.gap) { gaps.add(fire.gap); return false; }
+    routes.push({id:r.id, name:r.name, state, lengthMeters:r.length_m, stages:itinerary,fireNote:fire.note,
+      trailheadMeters:Math.round(meters), geometry:r.geometry, dogs:typeof r.dogs === "boolean" ? r.dogs : null});
+    routes.sort((a,b) => a.trailheadMeters-b.trailheadMeters || a.id.localeCompare(b.id));
+    if (routes.length > 3) routes.pop();
+    return false;
+  });
+  return {routes, gaps:[...gaps]};
 }

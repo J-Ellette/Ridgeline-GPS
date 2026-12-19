@@ -183,6 +183,16 @@ class RouteEditorViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
+        if (routeId == 0L) savedState.get<String>("aiLine")?.let { encoded ->
+            val line = com.jamesellette.trailmaster.core.model.PolylineCodec.decodeWithElevation(encoded)
+            if (line.size in 2..1000) {
+                val leg = com.jamesellette.trailmaster.core.model.PlannedLeg(RoutingMode.SNAP_TO_TRAILS, line, LegSource.ROUTED)
+                val candidate = RouteDraft(listOf(line.first(), line.last()), listOf(leg))
+                history.replace(candidate)
+                _state.update { it.copy(name = savedState.get<String>("aiName").orEmpty(), draft = candidate, loaded = true) }
+                measure()
+            }
+        }
         // Route here (Session 23D): a new route from your position (when known) to the long-pressed spot.
         val to = point(savedState, TO_LAT_KEY, TO_LON_KEY)
         if (routeId == 0L && to != null) {

@@ -9,6 +9,7 @@ import { decodeLines } from "../public/account-js/data.js";
 import { safeNext } from "../public/account-js/session.js";
 import { CLIMB_THRESHOLD, ElevationSampler, MAX_SAMPLES, decodeTerrain, elevationChart, elevationStats, elevationZoom, profilePositions, sampleElevation, terrainPixel, terrainTile } from "../public/planner-elevation.js";
 import { PACES, formatMovingTime, hikingPace, movingTime, profileGrades, speedKmh } from "../public/planner-time.js";
+import { AI_ROUTE_SEARCH_ENABLED, setupRouteSearch } from "../public/planner-ai.js";
 
 const asset = (path) => new URL(`../public/${path}`, import.meta.url);
 
@@ -19,12 +20,20 @@ test("planner serves extensionless with the map policy and links from the public
     const r = await worker.fetch(new Request(`https://ridgelinegps.com${path}`), env);
     assert.equal(r.status, 200); assert.equal(await r.text(), "planner"); assert.equal(r.headers.get("content-security-policy"), PLANNER_CSP);
     assert.equal(r.headers.get("referrer-policy"), "no-referrer"); assert.equal(r.headers.get("cache-control"), "no-cache");
+    assert.equal(r.headers.get("permissions-policy"), "camera=(), microphone=(), geolocation=(self)");
   }
   assert.ok(PLANNER_CSP.includes("supabase")); assert.ok(PLANNER_CSP.includes("font-src 'self'")); assert.ok(!MAP_CSP.includes("supabase"));
   assert.deepEqual(seen, ["/plan", "/plan"]);
   const page = await readFile(asset("plan.html"), "utf8");
-  assert.match(page, /5 AI route generations and 5 separate web trail snaps per day.*00:00 UTC/);
+  assert.match(page, /id="planner-pro-limits" hidden>Outdoors Pro · 5 AI route generations per day, shared with Android\. Limit resets at 00:00 UTC\./);
+  assert.match(page, /id="ai-planner" class="panel-section" hidden/);
+  assert.doesNotMatch(page, /Web trail snapping is planned separately/);
   assert.match(page, /straight lines, not trail snapping/); assert.match(page, /Sign in to save routes to your account and sync them to your phone/);
+  assert.match(page, /id="ai-submit" class="planner-action" type="submit">Find hikes/);
+  assert.match(page, /id="locate" class="map-locate" type="button" title="Locate me" aria-label="Locate me" disabled>◎<\/button>/);
+  assert.match(page, /id="share-map" type="button" title="Copy a link to this map" aria-label="Copy a link to this map" disabled>↗<\/button>/);
+  assert.doesNotMatch(page, /id="reset-map"|Show the United States/);
+  assert.match(page, /Use Locate me or center the map on your search area/);
   assert.match(page, /id="gpx-file"/);
   assert.match(page, /id="save-route"/); assert.match(page, /id="account-routes"/);
   assert.match(page, /id="elevation-chart"/); assert.match(page, /id="retry-elevation"/);
@@ -42,6 +51,21 @@ test("waypoint labels take the available width while only the remove button has 
   assert.match(rule(".waypoints li > div > button:first-child"), /flex:\s*1/);
   assert.match(rule(".waypoints li > div > button:last-child"), /flex:\s*0 0 34px/);
   assert.match(rule(".waypoints li > div > button:last-child"), /width:\s*34px/);
+});
+
+test("AI search and candidate buttons share the existing planner button style", async () => {
+  const css = await readFile(asset("planner.css"), "utf8");
+  const js = await readFile(asset("planner-ai.js"), "utf8");
+  const rule = (selector) => css.split("}").find((part) => part.includes(selector))?.split("{")[1] ?? "";
+  assert.match(rule(".planner-actions button, .waypoints button, .planner-action {"), /background: #274238; color: var\(--snow\); border: 1px solid #537264; border-radius: 6px; padding: 6px 9px; font: inherit; font-size: 13px; cursor: pointer/);
+  assert.match(rule(".planner-actions button:hover, .waypoints button:hover, .planner-action:hover"), /border-color: var\(--expedition\)/);
+  assert.match(rule(".planner-actions button:disabled, .planner-action:disabled"), /opacity: \.45; cursor: not-allowed/);
+  assert.match(js, /button\.className = "planner-action"/);
+});
+
+test("paused AI does not initialize its panel or call availability", async () => {
+  assert.equal(AI_ROUTE_SEARCH_ENABLED,false);
+  await setupRouteSearch(null,null,null);
 });
 
 test("drafts reject invalid coordinates and limit points; distance and geometry are explicit", () => {

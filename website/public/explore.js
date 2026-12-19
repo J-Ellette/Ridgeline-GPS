@@ -1,5 +1,6 @@
-import { DESTINATIONS, US, findDestination, formatCoordinates, parseCoordinates, readView, trailFilters, trailPath, trailStateAt, trailStats, viewUrl } from "./map-data.js";
+import { DESTINATIONS, findDestination, formatCoordinates, parseCoordinates, readView, trailFilters, trailPath, trailStateAt, trailStats, viewUrl } from "./map-data.js";
 import { POI_GROUPS, TERRAIN_TILES, addMapLayers, poiCategory, poiFilter, poiLabel } from "./map-layers.js";
+import { wireMapShare } from "./map-controls.js";
 
 const $ = (id) => document.getElementById(id);
 const publicMap = $("public-map");
@@ -311,27 +312,20 @@ async function main() {
       findTrails(query);
     }
   });
-  $("reset-map").addEventListener("click", () => go(US));
+  const locateStatus = (message) => {
+    say(message);
+    $("map-location-status").textContent = message;
+    $("map-location-status").hidden = !message;
+  };
+  wireMapShare($("share-map"), () => map, locateStatus);
   $("locate").addEventListener("click", () => {
-    if (!navigator.geolocation) { say("This browser doesn't provide location. Enter coordinates instead."); return; }
-    say("Finding your location…");
+    if (!navigator.geolocation) { locateStatus("This browser doesn't provide location. Enter coordinates instead."); return; }
+    locateStatus("Finding your location…");
     navigator.geolocation.getCurrentPosition(
-      (p) => go({ lat: p.coords.latitude, lon: p.coords.longitude, zoom: 13 }),
-      (e) => say(e.code === 1 ? "Location permission was denied. You can still enter coordinates." : "Your location couldn't be found. Enter coordinates instead."),
+      (p) => { go({ lat: p.coords.latitude, lon: p.coords.longitude, zoom: 13 }); locateStatus("Location centered."); },
+      (e) => locateStatus(e.code === 1 ? "Location permission was denied. You can still enter coordinates." : "Your location couldn't be found. Enter coordinates instead."),
       { timeout: 10000, maximumAge: 60000 },
     );
-  });
-  $("share-map").addEventListener("click", async () => {
-    if (!map) return;
-    const url = viewUrl(location.href, position());
-    try {
-      await navigator.clipboard.writeText(url.href);
-      say("Map link copied.");
-    } catch {
-      if (location.protocol === "https:" || location.hostname === "localhost") say("Couldn't copy automatically. Copy the address from your browser.");
-      else say("Copy the address from your browser to share this map.");
-      history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-    }
   });
   const select = (feature) => {
     const p = feature.properties ?? {};
@@ -421,6 +415,7 @@ async function main() {
       minZoom: 2, maxZoom: 18, renderWorldCopies: false, attributionControl: { compact: true },
       cooperativeGestures: matchMedia("(pointer: coarse)").matches,
     });
+    $("share-map").disabled = false;
     map.addControl(new maplibre.NavigationControl({ showCompass: true }), "top-right");
     map.addControl(new maplibre.ScaleControl({ unit: "imperial" }), "bottom-right");
     map.on("load", () => {

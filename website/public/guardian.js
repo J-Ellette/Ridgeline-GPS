@@ -1,7 +1,8 @@
-import { DESTINATIONS, US, findDestination, formatCoordinates, parseCoordinates, readView, viewUrl } from "./map-data.js";
+import { DESTINATIONS, findDestination, formatCoordinates, parseCoordinates, readView, viewUrl } from "./map-data.js";
 import { addMapLayers } from "./map-layers.js";
 import { DRAFT_KEY, draft } from "./planner-data.js";
 import { routeAdvisories, routeSamples } from "./hazards-data.js";
+import { wireMapShare } from "./map-controls.js";
 
 const $ = (id) => document.getElementById(id);
 const panel = $("map-panel"), toggle = $("panel-toggle");
@@ -15,6 +16,11 @@ const params = new URLSearchParams(location.search);
 const initialView = params.has("lat") && params.has("lon") ? readView(location.search) : { ...DESTINATIONS[0], zoom: 8 };
 let place = params.has("lat") && params.has("lon") ? initialView : DESTINATIONS[0];
 const say = (id, value) => { $(id).textContent = value; };
+const mapStatus = (message) => {
+  $("map-location-status").textContent = message;
+  $("map-location-status").hidden = !message;
+};
+wireMapShare($("share-map"), () => map, mapStatus);
 const date = (value) => value ? new Date(value).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
 const distance = (n) => Number.isFinite(n) ? `~${Math.round(n / 1.609344)} mi` : "";
 
@@ -114,13 +120,20 @@ $("hazard-search").addEventListener("submit", (e) => {
   go(p);
 });
 $("locate").addEventListener("click", () => {
-  if (!navigator.geolocation) { say("location-status", "This browser doesn't provide location. Enter coordinates instead."); return; }
-  say("location-status", "Finding your location…");
-  navigator.geolocation.getCurrentPosition((p) => go({ lat: p.coords.latitude, lon: p.coords.longitude, zoom: 9 }), () => say("location-status", "Location was unavailable. Enter coordinates instead."), { timeout: 10000, maximumAge: 60000 });
+  const status = (message) => {
+    say("location-status", message);
+    mapStatus(message);
+  };
+  if (!navigator.geolocation) { status("This browser doesn't provide location. Enter coordinates instead."); return; }
+  status("Finding your location…");
+  navigator.geolocation.getCurrentPosition((p) => {
+    go({ lat: p.coords.latitude, lon: p.coords.longitude, zoom: 9 });
+    status("Location centered. Checking nearby hazards…");
+  }, (e) => status(e.code === 1 ? "Location permission was denied. Enter coordinates instead." : "Location was unavailable. Enter coordinates instead."),
+  { timeout: 10000, maximumAge: 60000 });
 });
 $("center").addEventListener("click", () => { if (map) { const c = map.getCenter(); go({ lat: c.lat, lon: c.lng, zoom: map.getZoom() }); } });
 $("refresh").addEventListener("click", () => { if (place) load(place, true); });
-$("reset-map").addEventListener("click", () => { if (map) map.flyTo({ center: [US.lon, US.lat], zoom: US.zoom }); });
 for (const button of document.querySelectorAll("[data-place]")) button.addEventListener("click", () => { const p = findDestination(button.dataset.place); if (p) go(p); });
 
 async function checkRoute() {
@@ -155,6 +168,7 @@ async function start() {
     const [maplibre, { outdoorsStyle }, response] = await Promise.all([import("/static/maplibre-gl/maplibre-gl.mjs"), import("/static/map-style.js"), fetch("/api/map")]);
     if (!response.ok) throw new Error("Map archive unavailable");
     map = new maplibre.Map({ container: $("guardian-map"), style: addMapLayers(outdoorsStyle(await response.json()), true), center: [initialView.lon, initialView.lat], zoom: initialView.zoom, minZoom: 2, maxZoom: 18, renderWorldCopies: false, attributionControl: { compact: true }, cooperativeGestures: matchMedia("(pointer: coarse)").matches });
+    $("share-map").disabled = false;
     map.addControl(new maplibre.NavigationControl({ showCompass: true }), "top-right");
     map.addControl(new maplibre.ScaleControl({ unit: "imperial" }), "bottom-right");
     const setup = () => {

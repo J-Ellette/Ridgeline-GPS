@@ -9,6 +9,7 @@ import { trailsApi } from "./trails.js";
 import { trailPage, trailRoute } from "./trail-page.js";
 import { terrainTile } from "./terrain.js";
 import { guideApi, guidePage, guideSitemap } from "./guides.js";
+import { generateRoute } from "./route-generation.js";
 import { hazardsApi } from "./hazards.js";
 
 const SHARED = /^\/(tiles\/[^/]+\/\d+\/\d+\/\d+\.mvt|api\/map|api\/(board\/)?photos\/[0-9a-f-]{36}|api\/members\/[0-9a-f]{12}\/picture)$/;
@@ -36,6 +37,7 @@ export default {
       if (request.method !== "GET" && request.method !== "HEAD" && !sending) return new Response("Not found", { status: 404 });
       return env.SHARE.fetch(request);
     }
+    if (url.pathname === "/api/routes/generate") return generateRoute(request, env);
     if (url.pathname === "/api/guardian") return guardianApi(request, env);
     if (url.pathname === "/api/hazards") return hazardsApi(request);
     if (url.pathname === "/sitemap.xml") return guideSitemap(env);
@@ -46,6 +48,7 @@ export default {
       const page = await guidePage(request, env);
       const headers = new Headers(page.headers);
       headers.set("Content-Security-Policy", PLANNER_CSP);
+      if (/^\/(?:guides\/long-trails|historical)\/[^/]+\/?$/.test(url.pathname)) headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
       return new Response(page.body, { status: page.status, headers });
     }
     if (url.pathname.startsWith("/api/terrain/")) {
@@ -59,6 +62,7 @@ export default {
       const page = await trailPage(request, env, route);
       const headers = new Headers(page.headers);
       headers.set("Content-Security-Policy", MAP_CSP);
+      headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
       return new Response(page.body, { status: page.status, headers });
     }
     const admin = /^\/admin\/guardian\/?$/.test(url.pathname);
@@ -75,7 +79,7 @@ export default {
     if (map || plan || guardian || home) {
       const headers = new Headers(response.headers);
       headers.set("Content-Security-Policy", plan ? PLANNER_CSP : MAP_CSP);
-      if (map || guardian) headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
+      if (map || plan || guardian) headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
       if (plan) { headers.set("Referrer-Policy", "no-referrer"); headers.set("Cache-Control", "no-cache"); }
       return new Response(response.body, { status: response.status, headers });
     }

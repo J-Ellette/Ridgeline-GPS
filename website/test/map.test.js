@@ -9,7 +9,7 @@ const asset = (path) => new URL(`../public/${path}`, import.meta.url);
 const env = { ASSETS: { fetch: async (req) => new Response(new URL(req.url).pathname, { headers: { "X-Content-Type-Options": "nosniff" } }) } };
 const site = (path) => worker.fetch(new Request(`https://ridgelinegps.com${path}`), env);
 
-test("the public map has its own shell and only it can ask for browser location", async () => {
+test("the public map has its own shell and permits optional browser location", async () => {
   for (const path of ["/map", "/map/"]) {
     const response = await site(path);
     assert.equal(await response.text(), "/map");
@@ -51,6 +51,9 @@ test("the homepage and public map use the same real assets and do not advertise 
   assert.match(map, /id="public-map"/);
   assert.match(map, /id="trails-layer" type="checkbox" checked/);
   assert.match(map, /Find a trail, place or coordinates/);
+  assert.match(map, /id="locate" class="map-locate" type="button" title="Locate me" aria-label="Locate me">◎<\/button>/);
+  assert.match(map, /id="share-map" type="button" title="Copy a link to this map"/);
+  assert.doesNotMatch(map, /id="reset-map"|Show the United States/);
   for (const html of [home, map]) {
     assert.match(html, /src="\/explore.js"/);
     assert.match(html, /href="\/static\/maplibre-gl\/maplibre-gl.css"/);

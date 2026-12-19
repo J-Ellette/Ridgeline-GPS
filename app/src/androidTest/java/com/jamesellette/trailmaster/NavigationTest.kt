@@ -8,6 +8,7 @@ package com.jamesellette.trailmaster
 
 import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -18,6 +19,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import com.jamesellette.trailmaster.feature.map.EXPLORE_SCREEN_TAG
 import com.jamesellette.trailmaster.feature.offline.OFFLINE_SCREEN_TAG
+import com.jamesellette.trailmaster.feature.planner.PLAN_AI_TAG
+import com.jamesellette.trailmaster.feature.planner.PLAN_GENERATE_TAG
 import com.jamesellette.trailmaster.feature.planner.PLAN_SCREEN_TAG
 import com.jamesellette.trailmaster.feature.profile.PROFILE_SCREEN_TAG
 import com.jamesellette.trailmaster.feature.record.RECORD_SCREEN_TAG
@@ -66,6 +69,10 @@ class NavigationTest {
             tab(label).performClick()
             compose.onNode(hasTestTag(screenTag)).assertIsDisplayed()
             tabItem(label).assertIsSelected()
+            if (label == "Plan") {
+                compose.onNode(hasTestTag(PLAN_AI_TAG)).assertDoesNotExist()
+                compose.onNode(hasTestTag(PLAN_GENERATE_TAG)).assertIsDisplayed().assertIsEnabled()
+            }
         }
     }
 }

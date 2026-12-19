@@ -110,6 +110,13 @@
 .map-tools { position: absolute; right: 10px; top: 115px; display: grid; gap: 5px; z-index: 2; }
 .map-tools button { width: 30px; height: 30px; border-radius: 4px; background: #fff; color: #263d31; border: 1px solid #b4b4ae; font-size: 13px; font-weight: 700; cursor: pointer; }
 .map-tools button:hover { background: #e9e3d5; }
+.map-tools .map-locate { padding: 0; font-size: 18px; line-height: 1; }
+.map-tools button:disabled { opacity: .55; cursor: not-allowed; }
+.map-area > .map-location-status { top: 65px; z-index: 4; }
+.embedded-locate, .embedded-share { position: absolute; right: 10px; top: 80px; z-index: 3; width: 30px; height: 30px; padding: 0; border-radius: 4px; background: #fff; color: #263d31; border: 1px solid #b4b4ae; font-size: 18px; line-height: 1; cursor: pointer; }
+.embedded-share { top: 115px; font-size: 15px; }
+.embedded-locate:hover, .embedded-share:hover { background: #e9e3d5; }
+.embedded-locate:disabled, .embedded-share:disabled { opacity: .55; cursor: not-allowed; }
 .map-footer { position: absolute; bottom: 0; left: 0; display: flex; gap: 12px; padding: 4px 8px; color: #263d31; background: #f8f9f6e8; font: 11px/1.4 ui-monospace, monospace; z-index: 1; max-width: 75%; overflow: hidden; white-space: nowrap; }
 
 @media (max-width: 1000px) {
@@ -132,6 +139,7 @@
   .map-page .top nav a { font-size: 11px; }
   .map-page .top nav a[aria-current], .map-page .top nav a[href="/#features"], .map-page .top nav a[href="/#pro"] { display: none; }
   .map-area > .map-status { top: 56px; }
+  .map-area > .map-location-status { top: 100px; }
 }
 @media (max-width: 480px) {
   .hero h1 { font-size: clamp(34px, 9vw, 43px); }

@@ -89,3 +89,7 @@ No permission is needed for these; the app must keep their credit and follow the
 ### Guardian X8 data flows
 
 The Oregon source receives a rounded watch envelope when checking that region. County matching uses bundled boundaries and radio data locally. Declaration refresh downloads a national file. The optional configured debug Firebase pilot sends device registration data and coarse NWS zone subscriptions to Google after opt-in. It uses the existing notification and location permissions. Saved-place rules currently run locally without uploads. See [pilot operations](../guardian/x8-operations.md).
+
+### X9 · Optional route planning pilot
+
+Plan uses the existing last-position source only on explicit request. Users can type a center instead. A signed-in generation request sends text, selected state, coordinates, request UUID and authorization to Ridgeline. Only prompt text reaches the private Gemini adapter. Coordinates or names entered in free text are part of that text. The quota table retains request IDs and per-account usage. The global D1 budget holds a UTC date and count. No new Android permission is required.

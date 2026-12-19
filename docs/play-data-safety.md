@@ -68,3 +68,7 @@ Not requested: READ_HEALTH_DATA_IN_BACKGROUND, READ_HEALTH_DATA_HISTORY.
 - **Category:** fitness and wellness (activity tracking).
 - **Disclosure before asking:** the Connected apps consent dialog, then Health Connect's own permission screen, with our rationale screen (HealthPermissionsActivity) linked from it.
 - **Not a medical device:** stated in the rationale screen and the privacy policy.
+
+### X9 · Pre-activation review
+
+Review optional search text and location collection, account ID and quota metadata, Gemini provider data handling, retention and deletion before enabling public AI generation. The app sends the search center to the Ridgeline Worker. Text entered by users goes to Gemini and may contain personal details. Verify the disclosure against the configured provider terms before store release.

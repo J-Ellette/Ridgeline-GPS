@@ -141,11 +141,14 @@ fun TrailScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (val s = state) {
                 TrailState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                TrailState.Missing -> Text(
-                    stringResource(R.string.trail_missing),
-                    style = MaterialTheme.typography.bodyLarge,
+                TrailState.Missing -> Column(
                     modifier = Modifier.align(Alignment.Center).padding(Spacing.xl),
-                )
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.m),
+                ) {
+                    Text(stringResource(R.string.trail_missing), style = MaterialTheme.typography.bodyLarge)
+                    FilledTonalButton(onClick = onOpenOffline) { Text(stringResource(R.string.trail_open_offline)) }
+                }
                 is TrailState.Loaded -> TrailPage(s.trail, viewModel, nameViewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute, onGenerateHike, onStartHike, onOpenRecording)
             }
         }

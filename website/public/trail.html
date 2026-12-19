@@ -34,7 +34,7 @@
       <button id="share-trail" class="btn-ghost" type="button">Share trail</button>
     </div>
     <div class="trail-layout" {{HIDE}}>
-      <section class="trail-map-box"><h2>Trail map</h2><div id="trail-map" aria-label="Map of the trail"><p id="trail-map-status" role="status">Loading the trail map…</p></div><p class="fine">Trail data from <a href="{{OSM}}" target="_blank" rel="noopener">OpenStreetMap</a>. Check local conditions and access rules before heading out.</p></section>
+      <section class="trail-map-box"><h2>Trail map</h2><div id="trail-map" aria-label="Map of the trail"><p id="trail-map-status" role="status">Loading the trail map…</p><button id="locate" class="embedded-locate" type="button" title="Locate me" aria-label="Locate me" disabled>◎</button><button id="share-map" class="embedded-share" type="button" title="Copy a link to this map" aria-label="Copy a link to this map" disabled>↗</button></div><p id="trail-location-status" class="panel-note" role="status"></p><p class="fine">Trail data from <a href="{{OSM}}" target="_blank" rel="noopener">OpenStreetMap</a>. Check local conditions and access rules before heading out.</p></section>
       <section class="trail-facts"><h2>Trail details</h2><dl>{{FACTS}}</dl></section>
     </div>
     <section class="trail-about" {{HIDE}}><h2>About this trail</h2><p>{{ABOUT}}</p></section>

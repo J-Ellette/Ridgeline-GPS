@@ -28,7 +28,22 @@
       <div class="panel-heading"><div><p class="eyebrow">Make it your route</p><h1>Route planner</h1></div><button id="panel-close" class="icon-button" type="button" aria-label="Close route panel">×</button></div>
       <label class="planner-label" for="route-name">Route name</label><input id="route-name" class="planner-input" type="text" maxlength="120" placeholder="Untitled route">
       <p id="planner-mode" class="panel-note">Manual waypoints · straight lines, not trail snapping. No account needed.</p>
-      <p class="panel-note" id="planner-pro-limits">Planned for Outdoors Pro · 5 AI route generations and 5 separate web trail snaps per day. Both limits reset at 00:00 UTC.</p>
+      <p class="panel-note" id="planner-pro-limits" hidden>Outdoors Pro · 5 AI route generations per day, shared with Android. Limit resets at 00:00 UTC.</p>
+      <details id="ai-planner" class="panel-section" hidden>
+        <summary>Find a hike with AI · Outdoors Pro</summary>
+        <p id="ai-balance" class="panel-note" role="status"></p>
+        <a id="ai-sign-in" href="/account?next=/plan" hidden>Sign in to use Outdoors Pro</a>
+        <form id="ai-search" hidden>
+          <label class="planner-label" for="ai-state">State abbreviation</label>
+          <input id="ai-state" class="planner-input" placeholder="CO" maxlength="2" pattern="[A-Za-z]{2}" required>
+          <label class="planner-label" for="ai-prompt">What would you like to hike?</label>
+          <textarea id="ai-prompt" class="planner-input" rows="3" maxlength="1000" required placeholder="Day hike with my dog within 15 miles"></textarea>
+          <p class="panel-note">Use Locate me or center the map on your search area. Ridgeline uses the map center to find trailheads in the selected state. Gemini receives your text. Leave out addresses and private details.</p>
+          <button id="ai-submit" class="planner-action" type="submit">Find hikes</button>
+        </form>
+        <p id="ai-status" class="panel-note" role="status"></p>
+        <div id="ai-results"></div>
+      </details>
       <div class="planner-actions"><button id="undo" type="button" disabled>Undo</button><button id="redo" type="button" disabled>Redo</button><button id="clear" type="button" disabled>Clear</button><button id="new-route" type="button">New route</button></div>
       <section class="panel-section"><h2>Waypoints <span id="point-count">0</span></h2><p class="panel-note">Click the map to add points; drag a point to move it. Select a waypoint below to remove it.</p><ol id="waypoints" class="waypoints"></ol></section>
       <section class="panel-section"><h2>Route details</h2><p id="distance" class="planner-distance">0.0 mi</p><p class="panel-note">Distance and elevation follow the straight lines between your waypoints.</p>
@@ -48,7 +63,8 @@
     <div class="map-area">
       <div id="planner-map" class="public-map" aria-label="Interactive map for planning a route"></div>
       <p id="map-status" class="map-status" role="status">Loading the Outdoors map…</p>
-      <div class="map-tools"><button id="reset-map" type="button" title="Show the United States" aria-label="Show the United States">US</button></div>
+      <p id="planner-location-status" class="map-status planner-location-status" role="status" hidden></p>
+      <div class="map-tools"><button id="locate" class="map-locate" type="button" title="Locate me" aria-label="Locate me" disabled>◎</button><button id="share-map" type="button" title="Copy a link to this map" aria-label="Copy a link to this map" disabled>↗</button></div>
       <div class="map-footer"><span id="map-coordinates">United States</span><span>Ridgeline Outdoors · Manual route</span></div>
     </div>
   </main>

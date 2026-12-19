@@ -1,5 +1,8 @@
-import { US, formatCoordinates, readView, viewUrl } from "./map-data.js";
+import { formatCoordinates, readView, trailStateAt, viewUrl } from "./map-data.js";
 import { addMapLayers } from "./map-layers.js";
+import { AI_ROUTE_SEARCH_ENABLED, setupRouteSearch } from "./planner-ai.js";
+import { requestPlannerLocation } from "./planner-location.js";
+import { wireMapShare } from "./map-controls.js";
 import { DRAFT_KEY, MAX_POINTS, accountUid, distance, draft, encodeLine, exportGpx, importGpx, point, routeBounds, routeGeojson } from "./planner-data.js";
 import { ElevationSampler, browserTerrain, elevationChart } from "./planner-elevation.js";
 import { PACE_KEY, formatMovingTime, hikingPace, movingTime } from "./planner-time.js";
@@ -20,6 +23,7 @@ let syncing = false;
 const elevations = new ElevationSampler(browserTerrain);
 let elevationKey = null, elevationController = null, elevationPending = null, elevationProfile = null, elevationIndex = 0;
 let pace = "average", elevationState = "none";
+let locating = false;
 try { pace = hikingPace(localStorage.getItem(PACE_KEY)); } catch { /* browser storage can be disabled */ }
 $("pace").value = pace;
 $("pace").addEventListener("change", () => {
@@ -278,6 +282,41 @@ function add(lngLat) {
   if (p) updatePoints([...route.points, p]);
 }
 
+const locationStatus = (message) => {
+  $("planner-location-status").textContent = message;
+  $("planner-location-status").hidden = !message;
+};
+wireMapShare($("share-map"), () => map, locationStatus);
+
+$("locate").addEventListener("click", () => {
+  if (!map || locating) return;
+  locating = true;
+  $("locate").disabled = true;
+  const previousState = $("ai-state").value;
+  const finish = () => { locating = false; $("locate").disabled = false; };
+  requestPlannerLocation(navigator.geolocation, async (position) => {
+    map.flyTo({ center: [position.lon, position.lat], zoom: position.zoom, duration: 0 });
+    const next = viewUrl(location.href, position);
+    history.replaceState(null, "", `${next.pathname}${next.search}${next.hash}`);
+    if (!AI_ROUTE_SEARCH_ENABLED) {
+      locationStatus("Location centered.");
+      finish();
+      return;
+    }
+    locationStatus("Location centered. Checking the state for AI search…");
+    try {
+      const response = await fetch("/api/trails", { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw Error("Trail states unavailable");
+      const data = await response.json();
+      const state = Array.isArray(data.states) ? trailStateAt(data.states, position.lat, position.lon) : "";
+      if (state && $("ai-state").value === previousState) $("ai-state").value = state;
+      locationStatus(state ? `Location centered. State: ${state}.` : "Location centered. Choose a state for AI search.");
+    } catch {
+      locationStatus("Location centered. Choose a state for AI search if it is not filled in.");
+    } finally { finish(); }
+  }, (message) => { locationStatus(message); finish(); });
+});
+
 async function start() {
   try {
     const [maplibre, { outdoorsStyle }, response] = await Promise.all([import("/static/maplibre-gl/maplibre-gl.mjs"), import("/static/map-style.js"), fetch("/api/map")]);
@@ -285,6 +324,8 @@ async function start() {
     const style = addMapLayers(outdoorsStyle(await response.json()), true);
     const view = readView(location.search);
     map = new maplibre.Map({ container: $("planner-map"), style, center: [view.lon, view.lat], zoom: view.zoom, minZoom: 2, maxZoom: 18, renderWorldCopies: false, attributionControl: { compact: true }, cooperativeGestures: matchMedia("(pointer: coarse)").matches });
+    $("locate").disabled = false;
+    $("share-map").disabled = false;
     map.addControl(new maplibre.NavigationControl({ showCompass: true }), "top-right");
     map.addControl(new maplibre.ScaleControl({ unit: "imperial" }), "bottom-right");
     const draw = () => {
@@ -343,7 +384,6 @@ async function start() {
         mapFailed = true; $("map-status").hidden = false; $("map-status").textContent = "The map is unavailable. Your draft can still be edited and exported.";
       }
     });
-    $("reset-map").addEventListener("click", () => map.flyTo({ center: [US.lon, US.lat], zoom: US.zoom }));
   } catch {
     $("map-status").textContent = "The map could not load. You can still import and export GPX.";
   }
@@ -359,3 +399,16 @@ else if (accountUid(requested)) {
   $("planner-account").href = $("account-signin").href;
   accountStatus("Sign in to open this route from your account.");
 }
+
+
+setupRouteSearch(session, () => {
+  if (!ready || !map) return null;
+  const center = map.getCenter();
+  return [center.lat, center.lng];
+}, next => {
+  if ((route.points.length || route.name) && !confirm("Replace the local draft with this trail? Your saved routes stay unchanged.")) return;
+  clearTimeout(renameTimer);
+  change(next);
+  fit();
+  status("Opened as a local draft. Review the route before saving.");
+});

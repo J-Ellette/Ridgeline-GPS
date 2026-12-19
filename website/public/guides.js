@@ -1,10 +1,15 @@
 import { Session, SignedOut } from "./account-js/session.js";
 import { addMapLayers } from "./map-layers.js";
+import { sharedMapView, wireMapLocation, wireMapShare } from "./map-controls.js";
 
 const $ = (id) => document.getElementById(id);
 const data = JSON.parse($("guide-data").textContent);
 const status = (message) => { if ($("guide-status")) $("guide-status").textContent = message; };
 let map, ready = false, current = data;
+const sharedView = sharedMapView(location.search);
+const mapStatus = (message) => { if ($("guide-location-status")) $("guide-location-status").textContent = message; };
+wireMapLocation($("locate"), () => map, mapStatus);
+wireMapShare($("share-map"), () => map, mapStatus);
 
 if (data.directory) {
   const cards = [...document.querySelectorAll(".guide-card")];
@@ -93,7 +98,8 @@ function draw() {
   if (!map || !ready) return;
   const lines = linesFor(current), stops = current.kind === "historical" ? current.stops ?? [] : [];
   const tiers = current.kind === "historical" ? (current.segments ?? []).map((s) => s.tier) : [];
-  map.getSource("guide").setData(geo(lines, stops, tiers)); fit([...lines, stops.filter((s) => Array.isArray(s.at) && s.at.length === 2).map((s) => [s.at[1], s.at[0]])]);
+  map.getSource("guide").setData(geo(lines, stops, tiers));
+  if (!sharedView) fit([...lines, stops.filter((s) => Array.isArray(s.at) && s.at.length === 2).map((s) => [s.at[1], s.at[0]])]);
   if ($("guide-legend")) $("guide-legend").hidden = current.kind !== "historical" || !lines.length;
   if (!lines.some((line) => line.length >= 2) && !stops.some((s) => Array.isArray(s.at) && s.at.length === 2)) {
     $("guide-map-status").hidden = false; $("guide-map-status").textContent = current.pro ? "Sign in with Pro to show the full historical map." : "No map geometry is available for this guide.";
@@ -105,8 +111,10 @@ async function startMap() {
   try {
     const [maplibre, { outdoorsStyle }, response] = await Promise.all([import("/static/maplibre-gl/maplibre-gl.mjs"), import("/static/map-style.js"), fetch("/api/map")]);
     if (!response.ok) throw new Error("Map archive unavailable");
-    const center = current.kind === "long" && current.start ? [current.start[1], current.start[0]] : [-98, 39];
-    map = new maplibre.Map({ container: $("guide-map"), style: addMapLayers(outdoorsStyle(await response.json()), true), center, zoom: 4, minZoom: 2, maxZoom: 18, renderWorldCopies: false, attributionControl: { compact: true }, cooperativeGestures: matchMedia("(pointer: coarse)").matches });
+    const center = sharedView ? [sharedView.lon, sharedView.lat] : current.kind === "long" && current.start ? [current.start[1], current.start[0]] : [-98, 39];
+    map = new maplibre.Map({ container: $("guide-map"), style: addMapLayers(outdoorsStyle(await response.json()), true), center, zoom: sharedView?.zoom ?? 4, minZoom: 2, maxZoom: 18, renderWorldCopies: false, attributionControl: { compact: true }, cooperativeGestures: matchMedia("(pointer: coarse)").matches });
+    $("locate").disabled = false;
+    $("share-map").disabled = false;
     map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
     map.addControl(new maplibre.ScaleControl({ unit: "imperial" }), "bottom-right");
     const setup = () => {

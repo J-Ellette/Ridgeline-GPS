@@ -30,7 +30,6 @@
         <div><input id="search" name="q" type="search" placeholder="Try Royal Arch, Yosemite or coordinates" maxlength="120" autocomplete="off"><button type="submit" aria-label="Search trails or go to place">→</button></div>
         <p id="search-message" class="panel-note" role="status"></p>
       </form>
-      <button id="locate" class="locate" type="button">◎ <span>Use my location</span></button>
       <section class="panel-section"><h2>Trail discovery</h2>
         <label class="state-label" for="trail-state">State</label>
         <select id="trail-state"><option value="">Choose a state</option></select>
@@ -71,7 +70,8 @@
     <div class="map-area">
       <div id="public-map" class="public-map" aria-label="Interactive Ridgeline Outdoors map"></div>
       <p id="map-status" class="map-status" role="status">Loading the Outdoors map…</p>
-      <div class="map-tools"><button id="reset-map" type="button" title="Show the United States" aria-label="Show the United States">US</button><button id="share-map" type="button" title="Copy a link to this map" aria-label="Copy a link to this map">↗</button></div>
+      <p id="map-location-status" class="map-status map-location-status" role="status" hidden></p>
+      <div class="map-tools"><button id="locate" class="map-locate" type="button" title="Locate me" aria-label="Locate me">◎</button><button id="share-map" type="button" title="Copy a link to this map" aria-label="Copy a link to this map" disabled>↗</button></div>
       <div class="map-footer"><span id="map-coordinates">United States</span><span id="map-zoom"></span><span>Ridgeline Outdoors</span></div>
     </div>
   </main>

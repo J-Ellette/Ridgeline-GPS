@@ -24,6 +24,9 @@ test("public Guardian page is separate from staff review and permits optional lo
   assert.equal(admin.status, 401);
   const html = await readFile(new URL("../public/guardian.html", import.meta.url), "utf8");
   assert.match(html, /route-check/); assert.match(html, /not an emergency service/);
+  assert.match(html, /id="locate" class="map-locate" type="button" title="Locate me" aria-label="Locate me">◎<\/button>/);
+  assert.match(html, /id="share-map" type="button" title="Copy a link to this map"/);
+  assert.doesNotMatch(html, /id="reset-map"|Show the United States/);
   assert.doesNotMatch(html, /Open route planner →/);
   const syntax = spawnSync(process.execPath, ["--check", fileURLToPath(new URL("../public/guardian.js", import.meta.url))], { encoding: "utf8" });
   assert.equal(syntax.status, 0, syntax.stderr);

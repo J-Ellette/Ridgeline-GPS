@@ -48,6 +48,9 @@ test("long-trail guides have canonical URLs, sections, towns, map data and GPX",
   assert.equal(redirect.status, 301); assert.equal(redirect.headers.get("location"), "/guides/long-trails/at-appalachian-trail");
   const page = await request("/guides/long-trails/at-appalachian-trail");
   const html = await page.text(); assert.match(html, /Georgia/); assert.match(html, /Trail Town/); assert.match(html, /1.0 mi/); assert.doesNotMatch(html, /undefined/);
+  assert.match(html, /id="locate" class="embedded-locate"/);
+  assert.match(html, /id="share-map" class="embedded-share"/);
+  assert.match(page.headers.get("permissions-policy"), /geolocation=\(self\)/);
   const data = await (await request("/api/guides/long-trails/at")).json();
   assert.equal(data.sections[0].name, "Georgia"); assert.deepEqual(data.lines[0][0], [-105, 40]);
   const gpx = await request("/api/guides/long-trails/at/gpx");

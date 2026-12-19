@@ -290,6 +290,8 @@ fun TrailMasterApp(
                         onOpenRecording = { navController.navigate(LibraryItemRoute("RECORDING", it)) },
                         onSwitchingGuide = { navController.navigate(SwitchingGuideRoute) },
                         onNewRoute = { navController.navigate(RouteEditorRoute()) },
+                        onAiAccount = { navController.navigate(AccountRoute) },
+                        onAiDraft = { name, line -> navController.navigate(RouteEditorRoute(aiName = name, aiLine = line)) },
                         onGenerateHike = { navController.navigate(GenerateHikeRoute()) },
                         onOpenTrail = { navController.navigate(TrailRoute(it)) },
                         onOpenCollection = { navController.navigate(CollectionRoute(it)) },

@@ -2,9 +2,16 @@
 .planner-label { display: block; color: #d9e3dc; font-size: 13px; margin-bottom: 5px; }
 .planner-input { width: 100%; color: var(--snow); background: #10211c; border: 1px solid #537264; border-radius: 7px; padding: 9px; font: inherit; font-size: 14px; }
 .planner-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
-.planner-actions button, .waypoints button { background: #274238; color: var(--snow); border: 1px solid #537264; border-radius: 6px; padding: 6px 9px; font: inherit; font-size: 13px; cursor: pointer; }
-.planner-actions button:hover, .waypoints button:hover { border-color: var(--expedition); }
-.planner-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.planner-actions button, .waypoints button, .planner-action { background: #274238; color: var(--snow); border: 1px solid #537264; border-radius: 6px; padding: 6px 9px; font: inherit; font-size: 13px; cursor: pointer; }
+.planner-actions button:hover, .waypoints button:hover, .planner-action:hover { border-color: var(--expedition); }
+.planner-actions button:disabled, .planner-action:disabled { opacity: .45; cursor: not-allowed; }
+#ai-submit { margin-top: 8px; }
+#ai-results button { margin-top: 4px; }
+.planner-page .map-tools { z-index: 4; }
+.map-area > .planner-location-status { top: 65px; z-index: 4; }
+@media (max-width: 760px) {
+  .map-area > .planner-location-status { top: 100px; }
+}
 .waypoints { padding-left: 23px; margin: 9px 0 0; }
 .waypoints li { color: #f3ad68; padding: 3px 0; }
 .waypoints li > div { display: flex; gap: 5px; }

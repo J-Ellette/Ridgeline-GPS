@@ -1,6 +1,5 @@
 // Guardian monitoring is independent of Android notification delivery.
-const auth = "https://qnvpwiercwyguxycrchz.supabase.co/auth/v1/user";
-const publishable = "sb_publishable_XqIfg-ycM0HiqsezD2WU2g_2v0WbJp2";
+import { auth, publishable } from "./supabase.js";
 const hour = 3600000;
 const lastGood = "SELECT max(at) AS at FROM polls WHERE success=1";
 const string = x => typeof x === "string" ? x.trim() : "";
