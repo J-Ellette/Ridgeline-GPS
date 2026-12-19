@@ -1,10 +1,11 @@
-import { pendingWarnings, purgeWarningPreviews, queueWarning, reviewWarning } from "./guardian-matcher.mjs";
+import { pendingWarnings, purgeWarningPreviews, queueWarning, recheckPlace, reviewWarning } from "./guardian-matcher.mjs";
 import { createZoneResolver } from "./guardian-zones.mjs";
+import { dispatchWarnings, purgeDeliveries } from "./guardian-delivery.mjs";
 
 // Private staging only. Supply a PostgreSQL query client and the D1 archive.
 // A new sweep revisits the entire eligibility window, including late arrivals.
 // Never export candidates, identifiers or database errors in the counters.
-export function createPreviewWorker(db, archive, {get = fetch, clock = Date.now} = {}) {
+export function createPreviewWorker(db, archive, {get = fetch, clock = Date.now, delivery = null} = {}) {
   const zones = createZoneResolver(get, clock);
   return async function sweep() {
     const now = clock();
@@ -39,13 +40,20 @@ export function createPreviewWorker(db, archive, {get = fetch, clock = Date.now}
       for (const {owner, report} of page) {
         counts.checked++;
         try {
-          if (await reviewWarning(db, archive, owner, report, zones, clock)) counts.reviewed++;
+          if (await reviewWarning(db, archive, owner, report, zones, clock, Boolean(delivery))) counts.reviewed++;
         } catch {
           counts.failed++;
         }
       }
       if (page.length < 100) break;
       after = page.at(-1);
+    }
+    if (delivery) {
+      if (typeof delivery.send !== "function") throw Error("Delivery requires an explicit provider");
+      await purgeDeliveries(db);
+      const result = await dispatchWarnings(db,{...delivery,recheck:candidate=>recheckPlace(db,archive,candidate,zones,clock),clock});
+      Object.assign(counts,{dispatchExpired:result.expired,attempted:result.attempted,accepted:result.accepted,
+        retried:result.retried,deliveryFailed:result.failed,deliveryCancelled:result.cancelled});
     }
     return counts;
   };

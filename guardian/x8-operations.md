@@ -225,13 +225,31 @@ Run the tests listed in [the testing guide](../docs/testing.md). Sign off live a
 
 Run `npm ci --prefix supabase/tests` and `node --test supabase/tests/guardian_staging.test.mjs` for a disposable Miniflare D1 and PGlite rehearsal. The test seeds synthetic data and checks role and database mismatches before cleanup.
 
-For hosted staging, use isolated databases with synthetic data only. The scripts under `supabase/staging` are excluded from production migrations. After applying the Guardian places and preview schemas to staging PostgreSQL and `website/guardian.sql` to staging D1, apply `postgres.sql` and `archive.sql` respectively. As the staging owner, insert one row in each marker table with the same new lowercase UUID. Use `(true, pair_id)` in `guardian_private.preview_stage` and `(1, pair_id)` in D1's `preview_stage`. This identifier detects wiring mistakes and provides no authentication.
+Hosted staging uses the isolated D1 archive `ridgeline-guardian-stage`. Its reports and supersedes tables, indexes and singleton marker already exist. The synthetic cancellation check left zero reports. No production bindings were changed. Do not recreate the marker or use the production archive.
+
+For a new isolated staging PostgreSQL project, apply only the Guardian places and preview migrations followed by `supabase/staging/postgres.sql`. Read the existing staging UUID with `SELECT pair_id FROM preview_stage WHERE singleton=1` on staging D1. Insert that UUID as the single row `(true, pair_id)` in PostgreSQL's `guardian_private.preview_stage`. This identifier detects wiring mistakes and provides no authentication. Use synthetic data only.
 
 Use a dedicated PostgreSQL client permitted to assume `guardian_preview_stage`. Set that role on the pinned session before calling `createStagingSweep({postgres, archive, pairId})` from `supabase/staging/sweep.mjs`. Supply the isolated D1 binding and the expected UUID from staging configuration. Await each call to the returned function. Close the session after use. Review consumes pending previews and cleanup deletes expired entries. No hosted bindings or scheduler have been installed.
+
+The hosted Supabase project `ridgeline-guardian-stage` (`keyhxfiaaismncmfcvku`) is separate from production. Its direct `db.<ref>.supabase.co` hostname did not resolve on this checkout; the shared session pooler `aws-0-us-west-2.pooler.supabase.com:5432` worked. Use `postgres.keyhxfiaaismncmfcvku` as the username and TLS verification with the public [Supabase CA certificate](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt). The project’s PostgreSQL and D1 pairing markers match.
+
+To rerun the hosted rehearsal, install `npm ci --prefix supabase/tests`, set `PGPASSWORD` from your credential store and `PGSSLROOTCERT` to the downloaded public CA file, then run `node supabase/staging/hosted-rehearsal.mjs --confirm-staging`. It refuses an archive that already contains reports or a nonempty preview queue. It creates one synthetic user and place, runs two separate PostgreSQL sessions against staging D1, and removes its own synthetic data in `finally`. It prints aggregate counts only and sends no notifications. Keep the password out of command history and source control.
 
 The sweep returns counts only. A per-item exception increments `failed`. Missing boundaries increment `incomplete` during scanning. A failed page read or cleanup rejects the sweep. Retry within the 15-minute eligibility window. The next sweep starts from the beginning and rechecks pending rows. Reviewed counts indicate local matches only and give no evidence of device receipt.
 
 Run `node --test supabase/tests/guardian_matcher.test.mjs` for the local rehearsal with synthetic feeds and databases.
+
+For the optional live boundary check, run `node supabase/staging/check-boundary.mjs`. The only remote request is for the NWS ORC001 boundary. A synthetic warning exercises both geometry paths. This does not test an actual issued warning or send notifications.
+
+The local staging test interrupts a sweep after enqueue and restarts two overlapping sweeps. Repeat with two separate PostgreSQL sessions on hosted staging because PGlite serializes database calls. Expect one new insert, two completed reviews including the pending match, no retained place IDs on reviewed rows and no new work on replay.
+
+## X8G provider acknowledgement and retry rehearsal
+
+The [private delivery ledger](../supabase/staging/delivery.sql) is staging-only. Apply it to `ridgeline-guardian-stage` only, then use `--delivery` with the hosted rehearsal above. The flag invokes a synthetic in-process provider, not Firebase, and prints acceptance counts only. No device tokens, credentials or locations are sent to that provider.
+
+The [delivery logic](../supabase/guardian-delivery.mjs) is opt-in: without an explicit provider and archive/subscription recheck, it never sends. Completing a preview and creating its delivery row happen in one PostgreSQL statement. The row keeps the matched place IDs privately until terminal completion; they are cleared on acceptance, failure, cancellation or expiry. Before sending, the worker repeats the archive, cancellation, eligibility and matched-place checks. A superseded report or lost subscription prevents dispatch; a failed recheck releases the lease for retry without consuming a provider attempt.
+
+The ledger stores state, attempts, retry time, short lease, last HTTP status and optional provider message ID. A stable hashed key identifies retries for the same owner/report without sending the owner ID. The limit is three provider attempts; 429, 408 and 5xx retry, permanent 4xx fail, and a network failure or malformed 2xx response is ambiguous and retries with the same key. An expired lease can be recovered by another worker. Provider acceptance is not handset receipt. Accepted, failed and expired rows may be kept for 24 hours after the warning deadline; the sweep then purges them. No live sender, credentials, scheduler or acknowledgement endpoint is installed.
 
 ## Regional source backlog
 

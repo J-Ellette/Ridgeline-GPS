@@ -143,7 +143,7 @@ export async function queueWarning(db, archive, id, zones, clock = Date.now) {
 
 // Read without holding a transaction across the archive call. Only one reviewer can
 // transition a pending row and receive the result. Exceptions leave the row retryable.
-export async function reviewWarning(db, archive, owner, id, zones, clock = Date.now) {
+export async function reviewWarning(db, archive, owner, id, zones, clock = Date.now, delivery = false) {
   const {rows} = await db.query(`
     SELECT place_ids, deadline, clock_timestamp()::text AS started FROM guardian_private.warning_previews
     WHERE user_id=$1 AND report_id=$2 AND reviewed_at IS NULL
@@ -156,7 +156,23 @@ export async function reviewWarning(db, archive, owner, id, zones, clock = Date.
 
   // Recheck the private view in the same statement as the transition. If any selected
   // subscription changed during archive I/O, retry the match on the next pass.
-  const changed = await db.query(`
+  const changed = await db.query(delivery ? `
+    WITH completed AS (
+      UPDATE guardian_private.warning_previews q
+      SET reviewed_at=clock_timestamp(), place_ids='{}'
+      WHERE q.user_id=$1 AND q.report_id=$2 AND q.reviewed_at IS NULL
+        AND least(q.deadline,$3::timestamptz) > clock_timestamp()
+        AND cardinality($4::uuid[]) = (
+          SELECT count(*) FROM guardian_private.active_watches w
+          WHERE w.user_id=q.user_id AND w.kind='WARNINGS' AND w.place_id=ANY($4::uuid[])
+            AND w.consent_at <= $5::timestamptz)
+      RETURNING q.user_id,q.report_id,q.deadline
+    ), recorded AS (
+      INSERT INTO guardian_private.warning_deliveries(user_id,report_id,deadline,state,place_ids)
+      SELECT user_id,report_id,least(deadline,$3::timestamptz),'pending',$4::uuid[] FROM completed
+      ON CONFLICT(user_id,report_id) DO UPDATE SET user_id=excluded.user_id
+      RETURNING 1
+    ) SELECT 1 FROM completed WHERE EXISTS (SELECT 1 FROM recorded)` : `
     UPDATE guardian_private.warning_previews q
     SET reviewed_at=clock_timestamp(), place_ids='{}'
     WHERE q.user_id=$1 AND q.report_id=$2 AND q.reviewed_at IS NULL
