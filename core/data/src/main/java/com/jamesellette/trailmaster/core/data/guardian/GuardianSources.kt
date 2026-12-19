@@ -96,6 +96,7 @@ class GuardianSources(
         val quakes: String = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson",
         val levels: String = "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/API_SIT209_gacc_plevel/FeatureServer/0/query",
         val regions: String = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_GACC_Boundaries_Preparedness_Levels_view/FeatureServer/0/query",
+        val jeffersonWa: String = "https://services3.arcgis.com/RPU019D0wA2T8GMO/arcgis/rest/services/NoticesAndEvacuations_public_b2ad031dbe524e2b81f263cbc0e1c443/FeatureServer/0/query",
         val oregon: String = "https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Fire_Evacuation_Areas_Public/FeatureServer/0/query",
         val california: String = "https://services.arcgis.com/BLN4oKB0N1YSgvY8/arcgis/rest/services/CA_EVACUATIONS_CalOESHosted_view/FeatureServer/0/query",
     )
@@ -295,13 +296,24 @@ class GuardianSources(
         val incomplete: Boolean,
         val cancellations: List<GuardianWarning> = emptyList(),
         val zones: Set<String> = emptySet(),
+        val queried: Boolean = true,
     )
+
+    // Only Jefferson County's public incident view. The static Know Your Zone layer has no order status.
+    suspend fun jeffersonWa(area: GuardianArea) = withContext(Dispatchers.IO) {
+        val b = area.bounds
+        if (b.east < -124.9 || b.west > -122.4 || b.north < 47.45 || b.south > 48.35)
+            return@withContext WarningResult(emptyList(), false, queried = false)
+        val json = nearby(urls.jeffersonWa, area, "activeincid='Yes' AND publicview='Yes'",
+            "GlobalID,evactype,dateissued,startdate,enddate,incidentnm,agency,activeincid,publicview,EditDate,zonename")
+        GuardianParsing.jeffersonWa(json, area, clock.instant())
+    }
 
     // Oregon OEM public operational layer. Request only public incident fields.
     suspend fun oregon(area: GuardianArea) = withContext(Dispatchers.IO) {
         val b = area.bounds
         if (b.east < -124.8 || b.west > -116.4 || b.north < 41.98 || b.south > 46.4)
-            return@withContext WarningResult(emptyList(), false)
+            return@withContext WarningResult(emptyList(), false, queried = false)
         val json = nearby(urls.oregon, area, "1=1",
             "GlobalID,County,Evac_Area_Name,Fire_Name,Fire_Evacuation_Level,HazardType,last_edited_date")
         GuardianParsing.oregon(json, area, clock.instant())
@@ -309,7 +321,7 @@ class GuardianSources(
 
     suspend fun california(area: GuardianArea) = withContext(Dispatchers.IO) {
         val b = area.bounds
-        if (b.east < -124.5 || b.west > -114.1 || b.south > 42.01 || b.north < 32.5) return@withContext WarningResult(emptyList(), false)
+        if (b.east < -124.5 || b.west > -114.1 || b.south > 42.01 || b.north < 32.5) return@withContext WarningResult(emptyList(), false, queried = false)
         val json = nearby(urls.california, area, "1=1",
             "COUNTY,ZONE_ID,ZONE_NAME,STATUS,CRITICAL_INFO,PUBLIC_INFO,EDIT_DATE")
         GuardianParsing.evacuations(json, area, clock.instant())
@@ -544,6 +556,57 @@ internal object GuardianParsing {
                 (p.num("IncidentSize") ?: p.num("DiscoveryAcres"))?.takeIf { it >= 0 },
                 p.num("PercentContained")?.takeIf { it in 0.0..100.0 }, null, emptyList(), "WF"), time, point)
         }.distinctBy { it.key }
+
+    fun jeffersonWa(root: JsonObject, area: GuardianArea, now: Instant): GuardianSources.WarningResult {
+        var partial = false
+        val reports = mutableMapOf<String, GuardianWarning>()
+        for (raw in root["features"] as JsonArray) {
+            val f = raw as JsonObject
+            val p = f.obj("properties") ?: throw IOException("Missing Jefferson County properties")
+            if (p.str("activeincid") == "No" || p.str("publicview") == "No") continue
+            if (p.str("activeincid") != "Yes" || p.str("publicview") != "Yes") {
+                partial = true
+                continue
+            }
+            val (event, severity) = when (p.str("evactype")) {
+                "Level 1" -> "Level 1: GET READY" to "Moderate"
+                "Level 2" -> "Level 2: GET SET" to "Severe"
+                "Level 3" -> "Level 3: GO NOW!" to "Extreme"
+                "Shelter in Place" -> "Shelter In Place" to "Extreme"
+                // A lifted order is never a new warning. No inferred cancellation from disappearance.
+                "Clear", "Notice" -> continue
+                else -> { partial = true; continue }
+            }
+            val distance = boundaryDistance(f["geometry"], area)
+            if (distance > area.radiusMeters) continue
+            fun date(field: String): Instant? {
+                val value = p[field] ?: return null
+                if (value is JsonNull) return null
+                return Instant.ofEpochMilli(value.toString().toLongOrNull() ?: throw IOException("Invalid $field"))
+            }
+            val start = date("startdate")
+            val end = date("enddate")
+            if (start?.isAfter(now) == true || end?.isAfter(now) == false) continue
+            val issued = date("dateissued")
+            val edit = date("EditDate")
+            val id = p.str("GlobalID")?.trim()?.removeSurrounding("{", "}")?.lowercase()
+            if (id.isNullOrBlank() || issued == null || issued > now || edit == null ||
+                edit < issued || edit > now || edit < now.minus(Duration.ofHours(24))) {
+                partial = true
+                continue
+            }
+            val key = "jefferson-wa:$id"
+            val zone = p.str("zonename")?.takeIf { it.isNotBlank() } ?: "Jefferson County, WA"
+            val issuer = listOfNotNull("Jefferson County, WA", p.str("agency")?.takeIf { it.isNotBlank() }).joinToString(" · ")
+            val warning = GuardianWarning(key, event, null, zone, end, issuer = issuer,
+                message = listOfNotNull(event, zone, p.str("incidentnm")).joinToString("\n"),
+                expires = end, issued = issued, proximity = distance, severity = severity,
+                sourceUrl = "https://www.arcgis.com/home/item.html?id=189ca81404e9401280e5913faca2b07b")
+            if (reports.put(key, warning)?.let { it != warning } == true)
+                throw IOException("Conflicting Jefferson County records")
+        }
+        return GuardianSources.WarningResult(reports.values.toList(), partial)
+    }
 
     fun oregon(root: JsonObject, area: GuardianArea, now: Instant): GuardianSources.WarningResult {
         var partial = false

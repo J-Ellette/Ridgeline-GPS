@@ -332,6 +332,19 @@ private fun NearYou(status: GuardianStatus, checking: Boolean, units: UnitSystem
             }
             if (checking) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         }
+        if (status.regionalChecks.isNotEmpty()) {
+            var expanded by rememberSaveable { mutableStateOf(false) }
+            TextButton(onClick = { expanded = !expanded }) {
+                Text(stringResource(if (expanded) R.string.guardian_compare_hide else R.string.guardian_compare_show))
+            }
+            if (expanded) {
+                Text(stringResource(R.string.guardian_compare_help), style = MaterialTheme.typography.bodySmall)
+                for ((source, checks) in status.regionalChecks) {
+                    Text(stringResource(R.string.guardian_compare_counts, source, checks.regionalOnly,
+                        checks.nwsOnly, checks.both, checks.neither), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
         if (status.day == LocalDate.now().toString() && status.checksToday > 0) {
             Text(
                 context.resources.getQuantityString(R.plurals.guardian_today, status.checksToday, status.checksToday, Formatter.formatShortFileSize(context, status.bytesToday)),

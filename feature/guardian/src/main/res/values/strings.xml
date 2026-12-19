@@ -1,5 +1,5 @@
 <resources>
-    <string name="guardian_about">Guardian checks the area around you about once an hour, and notifies you once for each official warning, new or growing fire, new fire hotspots, earthquakes, unhealthy air or river above flood stage. It uses public feeds from the NWS, USGS, NIFC, Cal OES, Oregon OEM, NASA FIRMS, AirNow and NOAA.</string>
+    <string name="guardian_about">Guardian checks the area around you about once an hour, and notifies you once for each official warning, new or growing fire, new fire hotspots, earthquakes, unhealthy air or river above flood stage. It uses public feeds from the NWS, USGS, NIFC, Cal OES, Oregon OEM, Jefferson County (WA), NASA FIRMS, AirNow and NOAA.</string>
     <string name="guardian_not_official_screen">Guardian isn\'t an official evacuation warning. Follow local authorities and emergency alerts, and keep your phone\'s emergency alerts on.</string>
     <string name="guardian_lite">Guardian</string>
     <string name="guardian_lite_summary">Notify me about what\'s new near where I am</string>
@@ -9,7 +9,7 @@
     <string name="guardian_location_allow">Allow location</string>
     <string name="guardian_location_allow_always">Allow all the time</string>
     <string name="guardian_background_title">Location all the time</string>
-    <string name="guardian_background_text">Ridgeline GPS collects location data to enable Guardian\'s alerts for where you are, even when the app is closed or not in use. Guardian looks about once an hour, using the phone\'s lowest-power location, and asks the public feeds (NWS, NIFC, Cal OES, NASA, AirNow and NOAA) only about the area around you, to about 1 km. Your location isn\'t saved on our servers or shared with anyone else. On the next screen, choose \"Allow all the time\".</string>
+    <string name="guardian_background_text">Ridgeline GPS collects location data to enable Guardian\'s alerts for where you are, even when the app is closed or not in use. Guardian looks about once an hour, using the phone\'s lowest-power location, and asks the public feeds (NWS, NIFC, Cal OES, Oregon OEM, Jefferson County (WA), NASA, AirNow and NOAA) only about the area around you, to about 1 km. Your location isn\'t saved on our servers or shared with anyone else. On the next screen, choose \"Allow all the time\".</string>
     <string name="guardian_background_continue">Continue</string>
     <string name="guardian_background_not_now">Not now</string>
     <string name="guardian_area">Area around you</string>
@@ -17,7 +17,7 @@
     <string name="guardian_radius_km">%1$d km</string>
     <string name="guardian_kinds">Tell me about</string>
     <string name="guardian_kind_warnings">Weather and local emergency warnings</string>
-    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus California evacuation zones from Cal OES. Coverage varies and alerts can arrive late.</string>
+    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus regional reports from California, Oregon and Jefferson County (Washington). Coverage varies and alerts can arrive late.</string>
     <string name="guardian_kind_fires">New or growing fires</string>
     <string name="guardian_kind_fires_summary">NIFC wildfire discovery points and mapped perimeters</string>
     <string name="guardian_kind_hotspots">New fire hotspots</string>
@@ -64,4 +64,8 @@
     <string name="inbox_success">Last complete alert check %1$s</string>
     <string name="inbox_inside">Watch position in affected area</string>
     <string name="guardian_pilot">Test Firebase refreshes. Shares a device token and approximate NWS zones with Google. Live server sending is off.</string>
+    <string name="guardian_compare_show">Compare regional checks with NWS</string>
+    <string name="guardian_compare_hide">Hide regional checks</string>
+    <string name="guardian_compare_help">Complete checks on this device since Guardian was enabled. Counts compare regional reports with NWS evacuation and shelter warnings in the same watch area. Both can cover different incidents. Neither does not mean the area is safe.</string>
+    <string name="guardian_compare_counts">%1$s only %2$d · NWS only %3$d · Both %4$d · Neither %5$d</string>
 </resources>

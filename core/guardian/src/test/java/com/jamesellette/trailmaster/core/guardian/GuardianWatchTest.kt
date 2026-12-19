@@ -66,6 +66,7 @@ class GuardianWatchTest {
     private var civil = ""
     private var cancellations = ""
     private var stateDown = false
+    private var jefferson = ""
     private var oregon = ""
     private var zoneDown = false
     private var stateFeatures = ""
@@ -104,6 +105,8 @@ class GuardianWatchTest {
                     path.startsWith("/levels") -> """{"features":[{"attributes":{"GACC_ABBR":"ONCC","GACC_NAME_ALT":"Northern California","GACC_LEVEL":4}},{"attributes":{"GACC_ABBR":"NICC","GACC_LEVEL":2}}]}"""
                     path.startsWith("/regions") -> """{"features":[{"attributes":{"GACCAbbrev":"ONCC"}}]}"""
                     path.startsWith("/points") -> """{"features":[$pointFeatures]}"""
+                    path.startsWith("/jefferson") -> if (stateDown) return MockResponse().setResponseCode(503)
+                        else """{"features":[$jefferson]}"""
                     path.startsWith("/oregon") -> if (stateDown) return MockResponse().setResponseCode(503)
                         else """{"features":[$oregon]}"""
                     path.startsWith("/state") -> if (stateDown) return MockResponse().setResponseCode(503)
@@ -126,7 +129,7 @@ class GuardianWatchTest {
             OkHttpClient(),
             Files.createTempDirectory("guardian-sources").toFile(),
             clock,
-            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", oregon = "$base/oregon", quakes = "$base/quakes", levels = "$base/levels", regions = "$base/regions"),
+            GuardianSources.Urls(nws = "$base/nws", fires = "$base/fires", air = "$base/air", nwps = "$base/nwps", points = "$base/points", california = "$base/state", oregon = "$base/oregon", jeffersonWa = "$base/jefferson", quakes = "$base/quakes", levels = "$base/levels", regions = "$base/regions"),
             { emptyList() },
         )
         watch = GuardianWatch(
@@ -155,6 +158,57 @@ class GuardianWatchTest {
         val expected = requireNotNull(javaClass.getResourceAsStream("/guardian-exercise.txt"))
             .bufferedReader().use { it.readLines().joinToString("\n") }
         assertEquals(expected, line.title + "\n" + line.text + "\n\n" + context.getString(R.string.guardian_not_official))
+    }
+
+    @Test
+    fun jeffersonPublicOrdersRespectScopeFreshnessAndOutages() = runTest {
+        here = GeoPoint(47.9, -123.0)
+        watch.setOn(true)
+        watch.check()
+        val time = now.toEpochMilli()
+        val order = """{"geometry":{"type":"Polygon","coordinates":[[[-123.1,47.8],[-122.9,47.8],[-122.9,48.0],[-123.1,48.0],[-123.1,47.8]]]},"properties":{"GlobalID":"{ABC}","evactype":"Level 2","dateissued":$time,"EditDate":$time,"activeincid":"Yes","publicview":"Yes"}}"""
+        for (ignored in listOf(order.replace("Level 2", "Clear"), order.replace("Level 2", "Notice"),
+            order.replace("publicview\":\"Yes", "publicview\":\"No"), order.replace("activeincid\":\"Yes", "activeincid\":\"No"),
+            order.replace("-123.", "-120.").replace("-122.", "-119."),
+            order.replace("\"EditDate\"", "\"enddate\":$time,\"EditDate\""))) {
+            jefferson = ignored
+            assertEquals(0, watch.check())
+            assertTrue(watch.status.value.items.isEmpty())
+            assertTrue(watch.status.value.missedSources.isEmpty())
+        }
+        jefferson = "$order,$order"
+        assertEquals(1, watch.check())
+        assertEquals("Jefferson County, WA", watch.status.value.items.single().source)
+        assertEquals(0, watch.check())
+        fun counts() = watch.status.value.regionalChecks.getValue("Jefferson County, WA")
+        assertEquals(2, counts().regionalOnly)
+        assertEquals(setOf("Jefferson County, WA"), watch.status.value.regionalChecks.keys)
+        civil = """{"geometry":null,"properties":{"status":"Actual","messageType":"Alert","event":"Evacuation Immediate","id":"nws-1","senderName":"County Sheriff","expires":"${now.plusSeconds(900)}","affectedZones":["ORZ999"]}}"""
+        assertEquals(1, watch.check())
+        assertEquals(1, counts().both)
+        assertEquals(2, watch.status.value.items.size)
+        jefferson = ""
+        assertEquals(0, watch.check())
+        assertEquals(1, counts().nwsOnly)
+        stateDown = true
+        assertEquals(0, watch.check())
+        assertEquals(1, counts().nwsOnly)
+        stateDown = false
+        civil = ""
+        jefferson = order.replace("Level 2", "Level 3")
+        assertEquals(1, watch.check())
+        stateDown = true
+        assertEquals(0, watch.check())
+        assertTrue("Jefferson County, WA" in watch.status.value.missedSources)
+        stateDown = false
+        assertEquals(0, watch.check())
+        val before = counts()
+        for (bad in listOf(order.replace("Level 2", "Unknown"), order.replace("$time", "${time - 90000000}"))) {
+            jefferson = bad
+            assertEquals(0, watch.check())
+            assertTrue("Jefferson County, WA" in watch.status.value.missedSources)
+        }
+        assertEquals(before, counts())
     }
 
     @Test

@@ -54,6 +54,23 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+// Counts of complete paired polls on this device. Two warnings in one watch area may
+// concern different incidents. Never suppress an alert based on this comparison.
+@Serializable
+data class RegionalChecks(
+    val both: Int = 0,
+    val regionalOnly: Int = 0,
+    val nwsOnly: Int = 0,
+    val neither: Int = 0,
+) {
+    fun record(regional: Boolean, nws: Boolean) = when {
+        regional && nws -> copy(both = both + 1)
+        regional -> copy(regionalOnly = regionalOnly + 1)
+        nws -> copy(nwsOnly = nwsOnly + 1)
+        else -> copy(neither = neither + 1)
+    }
+}
+
 /**
  * The last check: when, for where (and how old that position was), what was active, which feeds couldn't be
  * reached, and today's checks and data, for measuring what Guardian costs on a phone.
@@ -76,6 +93,7 @@ data class GuardianStatus(
     val nationalLevel: Int? = null,
     val region: String? = null,
     val regionalLevel: Int? = null,
+    val regionalChecks: Map<String, RegionalChecks> = emptyMap(),
 ) {
     val place: GeoPoint? get() = if (latitude != null && longitude != null) GeoPoint(latitude, longitude) else null
 }
@@ -173,7 +191,7 @@ class GuardianWatch internal constructor(
         File(dir, MEMORY).delete()
         if (!on) persistStatus(_status.value.copy(
             checkedAt = null, lastComplete = null, items = emptyList(), history = emptyList(), missed = emptyList(), missedSources = emptyList(),
-            nationalLevel = null, regionalLevel = null, region = null,
+            nationalLevel = null, regionalChecks = emptyMap(), regionalLevel = null, region = null,
         ))
         GuardianWorker.schedule(context, on)
     }
@@ -247,6 +265,7 @@ class GuardianWatch internal constructor(
                 if (source == null) missed += kind else missedSources += source
             }
         }
+        var nwsProtectiveAction: Boolean? = null
         var perimeters = emptyList<com.jamesellette.trailmaster.core.model.FirePerimeter>()
         feed(GuardianKind.WARNINGS) {
             val known = old.items + old.history
@@ -257,6 +276,9 @@ class GuardianWatch internal constructor(
             val weather = sources.warnings(area, GuardianSettings.NWS_EVENTS, prior)
             if (pushEnabled.value && settings == _settings.value && where != null && !where.time.isBefore(now.minus(FRESH))) {
                 updateTopics(weather.zones)
+            }
+            if (!weather.incomplete) nwsProtectiveAction = weather.alerts.any {
+                it.event == "Evacuation Immediate" || it.event == "Shelter In Place Warning"
             }
             cancellations += weather.cancellations
             reports += weather.alerts
@@ -276,16 +298,21 @@ class GuardianWatch internal constructor(
             perimeters = all
         }
         // Supplemental feeds fail independently. A state outage must not prevent the first baseline.
-        feed(GuardianKind.WARNINGS, "Cal OES") {
-            val state = sources.california(area)
-            reports += state.alerts
-            if (state.incomplete) missedSources += "Cal OES"
+        val comparisons = old.regionalChecks.toMutableMap()
+        suspend fun regional(name: String, load: suspend () -> GuardianSources.WarningResult) {
+            feed(GuardianKind.WARNINGS, name) {
+                val result = load()
+                reports += result.alerts
+                if (result.incomplete) missedSources += name
+                if (result.queried && !result.incomplete && nwsProtectiveAction != null && refresh == null) {
+                    comparisons[name] = (comparisons[name] ?: RegionalChecks())
+                        .record(result.alerts.isNotEmpty(), nwsProtectiveAction == true)
+                }
+            }
         }
-        feed(GuardianKind.WARNINGS, "Oregon OEM") {
-            val state = sources.oregon(area)
-            reports += state.alerts
-            if (state.incomplete) missedSources += "Oregon OEM"
-        }
+        regional("Cal OES") { sources.california(area) }
+        regional("Oregon OEM") { sources.oregon(area) }
+        regional("Jefferson County, WA") { sources.jeffersonWa(area) }
         feed(GuardianKind.FIRES, "NIFC WFIGS") {
             for (point in sources.points(area)) {
                 val index = reports.indexOfFirst { it.key == point.key }
@@ -350,6 +377,7 @@ class GuardianWatch internal constructor(
                     noPlace = false,
                     missed = missed,
                     missedSources = missedSources,
+                    regionalChecks = comparisons,
                     nationalLevel = readiness?.national,
                     region = readiness?.region,
                     regionalLevel = readiness?.regional,

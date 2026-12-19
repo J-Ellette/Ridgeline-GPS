@@ -45,6 +45,7 @@ internal fun GuardianItem.describe(report: GuardianReport, center: GeoPoint): Gu
     is GuardianWarning -> copy(
         source = when {
             report.id.startsWith("caloes:") -> "Cal OES"
+            report.id.startsWith("jefferson-wa:") -> "Jefferson County, WA"
             report.id.startsWith("oregon:") -> "Oregon OEM"
             else -> "NWS"
         },
