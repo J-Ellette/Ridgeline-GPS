@@ -212,11 +212,27 @@ class GuardianWatchTest {
         watch.check()
         assertTrue(city in watch.status.value.missedSources)
         assertEquals(setOf(state), watch.status.value.regionalChecks.keys)
+        val first = watch.status.value.warningChecks
+        assertEquals(setOf("NWS", state, city), first.keys)
+        assertEquals(null, first.getValue(city).matches)
+        assertEquals(null, first.getValue(city).lastComplete)
+        assertEquals(0, first.getValue(state).matches)
         stateDown = false
         watch.check()
         assertTrue(city !in watch.status.value.missedSources)
         assertEquals(2, watch.status.value.regionalChecks.getValue(state).neither)
         assertEquals(1, watch.status.value.regionalChecks.getValue(city).neither)
+        val recovered = watch.status.value.warningChecks.getValue(city)
+        assertEquals(now.toEpochMilli(), recovered.lastComplete)
+        assertEquals(0, recovered.matches)
+        now = now.plusSeconds(300)
+        stateDown = true
+        watch.check()
+        val failed = watch.status.value.warningChecks.getValue(city)
+        assertEquals(recovered.lastComplete, failed.lastComplete)
+        assertEquals(null, failed.matches)
+        watch.setOn(false)
+        assertTrue(watch.status.value.warningChecks.isEmpty())
     }
 
     @Test
@@ -271,6 +287,7 @@ class GuardianWatchTest {
             assertTrue("Jefferson County, WA" in watch.status.value.missedSources)
         }
         assertEquals(before, counts())
+        assertTrue(watch.status.value.warningChecks.getValue("Jefferson County, WA").incomplete)
     }
 
     @Test

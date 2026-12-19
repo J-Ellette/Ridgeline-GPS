@@ -97,6 +97,13 @@ data class RegionalChecks(
  * reached, and today's checks and data, for measuring what Guardian costs on a phone.
  */
 @Serializable
+data class WarningCheck(
+    val matches: Int? = null, // null means no usable response, zero means an empty result
+    val incomplete: Boolean = false,
+    val lastComplete: Long? = null,
+)
+
+@Serializable
 data class GuardianStatus(
     val checkedAt: Long? = null,
     val lastComplete: Long? = null,
@@ -114,6 +121,7 @@ data class GuardianStatus(
     val nationalLevel: Int? = null,
     val region: String? = null,
     val regionalLevel: Int? = null,
+    val warningChecks: Map<String, WarningCheck> = emptyMap(),
     val regionalChecks: Map<String, RegionalChecks> = emptyMap(),
 ) {
     val place: GeoPoint? get() = if (latitude != null && longitude != null) GeoPoint(latitude, longitude) else null
@@ -238,7 +246,7 @@ class GuardianWatch internal constructor(
         File(dir, MEMORY).delete()
         if (!on) persistStatus(_status.value.copy(
             checkedAt = null, lastComplete = null, items = emptyList(), history = emptyList(), missed = emptyList(), missedSources = emptyList(),
-            nationalLevel = null, regionalChecks = emptyMap(), regionalLevel = null, region = null,
+            nationalLevel = null, warningChecks = emptyMap(), regionalChecks = emptyMap(), regionalLevel = null, region = null,
         ))
         GuardianWorker.schedule(context, on)
     }
@@ -312,9 +320,23 @@ class GuardianWatch internal constructor(
                 if (source == null) missed += kind else missedSources += source
             }
         }
+        // Only show sources attempted for this check. Never present previous matches as current.
+        val checks = linkedMapOf<String, WarningCheck>()
+        fun begin(name: String) {
+            checks[name] = WarningCheck(lastComplete = old.warningChecks[name]?.lastComplete)
+        }
+        fun received(name: String, result: GuardianSources.WarningResult) {
+            if (!result.queried) {
+                checks.remove(name)
+                return
+            }
+            val last = if (result.incomplete) checks[name]?.lastComplete else clock.millis()
+            checks[name] = WarningCheck(result.alerts.size, result.incomplete, last)
+        }
         var nwsProtectiveAction: List<GuardianWarning>? = null
         var perimeters = emptyList<com.jamesellette.trailmaster.core.model.FirePerimeter>()
         feed(GuardianKind.WARNINGS) {
+            begin("NWS")
             val known = old.items + old.history
             val superseded = known.flatMap { it.references }.toSet()
             val prior = known.filter { it.source == "NWS" && !it.cancelled && it.key !in superseded &&
@@ -324,6 +346,7 @@ class GuardianWatch internal constructor(
             if (pushEnabled.value && settings == _settings.value && where != null && !where.time.isBefore(now.minus(FRESH))) {
                 updateTopics(weather.zones)
             }
+            received("NWS", weather)
             if (!weather.incomplete) nwsProtectiveAction = weather.alerts.filter {
                 it.event == "Evacuation Immediate" || it.event == "Shelter In Place Warning"
             }
@@ -348,7 +371,9 @@ class GuardianWatch internal constructor(
         val comparisons = old.regionalChecks.toMutableMap()
         suspend fun regional(name: String, load: suspend () -> GuardianSources.WarningResult) {
             feed(GuardianKind.WARNINGS, name) {
+                begin(name)
                 val result = load()
+                received(name, result)
                 reports += result.alerts
                 if (result.incomplete) missedSources += name
                 val national = nwsProtectiveAction
@@ -427,6 +452,7 @@ class GuardianWatch internal constructor(
                     noPlace = false,
                     missed = missed,
                     missedSources = missedSources,
+                    warningChecks = checks,
                     regionalChecks = comparisons,
                     nationalLevel = readiness?.national,
                     region = readiness?.region,

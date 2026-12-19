@@ -348,6 +348,26 @@ private fun NearYou(status: GuardianStatus, radiusMeters: Double, checking: Bool
             }
             if (checking) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         }
+        if (!status.noPlace && status.warningChecks.isNotEmpty()) {
+            var showChecks by rememberSaveable { mutableStateOf(false) }
+            TextButton(onClick = { showChecks = !showChecks }) {
+                Text(stringResource(if (showChecks) R.string.guardian_sources_hide else R.string.guardian_sources_show))
+            }
+            if (showChecks) {
+                for ((name, check) in status.warningChecks) {
+                    val matches = check.matches
+                    val outcome = when {
+                        matches == null -> stringResource(R.string.guardian_source_failed)
+                        check.incomplete -> stringResource(R.string.guardian_source_partial, matches)
+                        matches == 0 -> stringResource(R.string.guardian_source_empty)
+                        else -> stringResource(R.string.guardian_source_matched, matches)
+                    }
+                    val last = check.lastComplete?.let(::when_) ?: stringResource(R.string.guardian_source_unknown)
+                    Text(stringResource(R.string.guardian_source_result, name, outcome, last),
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
         if (status.regionalChecks.isNotEmpty()) {
             var expanded by rememberSaveable { mutableStateOf(false) }
             TextButton(onClick = { expanded = !expanded }) {

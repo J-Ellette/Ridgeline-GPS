@@ -20,6 +20,25 @@ No Firebase configuration is needed for ordinary Outdoors builds, hourly Guardia
 
 The test switch is separate from the free local watch. No production service credentials or live sends are configured by this change. Validate Firebase registration, topic removal, delivery latency and battery use on devices before enabling sends. Never interpret validation-only success as delivery.
 
+## X8E · Source status and repeatable checks · Dec 19, 2026
+
+In Profile → Settings → Guardian, enable warnings and run a check. **Show warning source status** lists NWS and the regional sources attempted for the last watch area. A complete check shows a match count or no matching warnings. Incomplete data can still contain valid matches. An unavailable source has no usable response. The last complete time is the phone’s check time, independent of when the agency updated a report. It stays unknown until a complete response. A source drops off the list when outside the query area. Disabling Guardian clears the status.
+
+### Release check
+
+From the repository root with Python 3.11 or later, run the offline tests and the read-only public feed audit.
+
+```sh
+python -B -m unittest discover -s tools/guardian
+python -B tools/guardian/audit.py
+```
+
+The audit reads the Android provider registry, public query fields and status filters. It queries the provider envelopes without device locations or account credentials. The JSON report lists raw row counts, records older than 24 hours and invalid timestamps. It does not send alerts or write incident data. A failed request, incomplete response, changed field or status mapping, or invalid timestamp produces a nonzero exit. Old records are reported separately. These counts do not measure current orders, coverage or user delivery.
+
+Review [status-codes.json](../tools/guardian/status-codes.json) against the agency definitions if a code changes. Check how Android interprets the code and update the tests before changing the reference file. Oakland has a separate label for Clear. California and Oregon publish no coded domain on the checked status fields, so their code meanings require manual review.
+
+**First run.** All 46 services responded. Harvey County returned one row, Webster two, Virginia Beach one and Cal OES nine. All 13 were over 24 hours old. The other 42 responses were empty. No fresh order was verified. The Ely and Arkansas map reviews did not confirm operational links to their candidate services, so the pilot remains at 46 supplemental providers in parts of 21 states.
+
 ## X8E · Fifth regional expansion · Dec 19, 2026
 
 **Current pilot.** 43 local views plus three state sources cover parts of 21 states. All four additions below are in states already represented. The app queries incident polygons near the watch area during ordinary Guardian checks, about hourly. None of the four publishers guarantees a refresh interval in the reviewed metadata.

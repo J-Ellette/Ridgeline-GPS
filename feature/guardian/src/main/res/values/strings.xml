@@ -70,4 +70,12 @@
     <string name="guardian_compare_counts">%1$s only %2$d · NWS only %3$d · Both %4$d · Neither %5$d · Possible overlap %6$d</string>
     <string name="guardian_manual_help">Local resources near your last check open online. Guardian does not monitor these pages. Maps can be outdated. Confirm current instructions with local authorities.</string>
     <string name="guardian_manual_error">Unable to open this page. Check that a browser is installed.</string>
+    <string name="guardian_sources_show">Show warning source status</string>
+    <string name="guardian_sources_hide">Hide warning source status</string>
+    <string name="guardian_source_failed">Unavailable</string>
+    <string name="guardian_source_partial">Incomplete · Matches %1$d</string>
+    <string name="guardian_source_empty">No matching warnings</string>
+    <string name="guardian_source_matched">Matching warnings %1$d</string>
+    <string name="guardian_source_unknown">Unknown</string>
+    <string name="guardian_source_result">%1$s · %2$s\nLast complete check · %3$s</string>
 </resources>

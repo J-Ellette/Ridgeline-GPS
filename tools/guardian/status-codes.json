@@ -1,0 +1,139 @@
+{
+  "DOUGLAS": {
+    "Evacuation Order": "Evacuation Order",
+    "Evacuation Warning": "Evacuation Warning",
+    "Advisory Notice": "Advisory Notice",
+    "Shelter in Place": "Shelter in Place",
+    "Normal": "Normal",
+    "Training": "Training",
+    "Evacuation Order Lifted": "Evacuation Order Lifted"
+  },
+  "KING": {
+    "Level 3": "Level 3 - GO NOW",
+    "Level 2": "Level 2 - Get Set",
+    "Level 1": "Level 1 - Get Ready",
+    "Clear": "Evacuation Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "No Evacuation Level Set",
+    "Voluntary Evacuation": "Voluntary Evacuation",
+    "Boil": "Boil Water",
+    "Emergency Notice": "Notice"
+  },
+  "STANDARD": {
+    "Level 3": "Mandatory Evacuation Order",
+    "Level 2": "Evacuation Warning",
+    "Level 1": "Advisory Notice",
+    "Clear": "Evacuation Order Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "No Evacuation Order",
+    "Voluntary Evacuation": "Voluntary Evacuation"
+  },
+  "RUIDOSO": {
+    "Level 3": "GO STATUS",
+    "Level 2": "SET STATUS",
+    "Level 1": "READY STATUS",
+    "Clear": "Evacuation Order Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "No Evacuation Order",
+    "Voluntary Evacuation": "Voluntary Evacuation"
+  },
+  "ARVADA": {
+    "Evacuation Order": "Evacuation Order",
+    "Evacuation Warning": "Evacuation Warning",
+    "Shelter in Place": "Shelter in Place"
+  },
+  "EAU_CLAIRE": {
+    "Level 3": "Evacuation Order",
+    "Level 2": "Evacuation Warning",
+    "Level 1": "Advisory Notice",
+    "Clear": "Evacuation\\Shelter in Place Order Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "No Evacuation Order",
+    "Voluntary Evacuation": "Voluntary Evacuation"
+  },
+  "CROOK": {
+    "Evacuate Now": "GO!",
+    "Be Alert": "Set",
+    "Be Prepared": "Ready",
+    "Shelter in Place": "Shelter in Place"
+  },
+  "ALBANY": {
+    "Level 3": "Mandatory Evacuation Order",
+    "Level 2": "Pre-Evacuation Warning",
+    "Level 1": "Advisory Notice",
+    "Clear": "Evacuation Order Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "No Evacuation Order",
+    "Voluntary Evacuation": "Voluntary Evacuation"
+  },
+  "FRANKLIN": {
+    "Shelter in Place": "Shelter in Place",
+    "Level 2": "Mandatory Evacuation Order",
+    "Level 1": "Evacuation Warning",
+    "Voluntary Evacuation": "Voluntary Evacuation",
+    "Clear": "Evacuation Order Lifted",
+    "Boil Advisory": "Boil Advisory",
+    "Boil Order": "Boil Order"
+  },
+  "TETON": {
+    "Level 3": "GO! (Evacuation Order)",
+    "Level 2": "Set (Prepare Now)",
+    "Level 1": "AVOID! (Avoid Area)",
+    "Clear": "Return (GO! or AVOID! Order Lifted)",
+    "Shelter in Place": "STAY! (Shelter in Place)",
+    "No Evacuation Order": "No Evacuation Order",
+    "Voluntary Evacuation": "Information Only"
+  },
+  "OSWEGO": {
+    "Level 3": "Evacuation Order",
+    "Clear": "Evacuation/Shelter in Place Order Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "No Evacuation Order",
+    "Waterway Closed": "Waterway Closed"
+  },
+  "oakland-mi": {
+    "Level 3": "Mandatory Evacuation Order",
+    "Level 2": "Evacuation Warning",
+    "Level 1": "Advisory Notice",
+    "Clear": "Shelter/Evacuation Order Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "No Evacuation Order",
+    "Voluntary Evacuation": "Voluntary Evacuation"
+  },
+  "COCONINO": {
+    "Advisory Notice": "Advisory Notice",
+    "Clear": "Evacuation Order Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "No Evacuation Order",
+    "Voluntary Evacuation": "Voluntary Evacuation",
+    "Ready": "Ready",
+    "Set": "Set",
+    "Go": "Go",
+    "Planning": "Planning",
+    "Advisory": "Advisory"
+  },
+  "JEFFERSON": {
+    "Level 3": "Level 3: GO NOW!",
+    "Level 2": "Level 2: GET SET",
+    "Level 1": "Level 1: GET READY",
+    "Clear": "Evacuation Order Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "Notice": "Notice"
+  },
+  "LEVY": {
+    "Evacuation Order": "Evacuation Order",
+    "Clear": "Evacuation Order Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "No Evacuation Order"
+  },
+  "SANTA_FE": {
+    "publicsafetynotice": "Public Safety Notice",
+    "Level 1": "Ready",
+    "Level 2": "Set",
+    "Level 3": "Go",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "None"
+  },
+  "oregon": {},
+  "california": {}
+}
