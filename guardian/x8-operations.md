@@ -30,9 +30,11 @@ Dec 19, 2026: The isolated `ridgeline-guardian-staging` project accepted a valid
 
 ## X8D · Separate dispatch process
 
-The private [dispatch Worker](../tools/guardian-dispatch/README.md) runs every minute, separately from the five-minute archive poll. It reads eligible previews from the archive, rechecks supersession, expiry and target zones, and records per-report/per-zone decisions in `push_deliveries`. It never reads review decisions. The deployed mode is `dry-run`: it records candidates but does not request a Firebase token or send a message. The hosted archive check found 61 recent previews, all outside the Android watch list, so the dispatch ledger was empty at verification; no live send occurred.
+The private [dispatch Worker](../tools/guardian-dispatch/README.md) runs every minute, separately from the five-minute archive poll. It reads eligible previews from the archive, rechecks supersession, expiry and target zones, and records per-report/per-zone decisions in `push_deliveries`. It never reads review decisions. It was first deployed as `dry-run`, which records candidates but does not request a Firebase token or send a message. The hosted archive check found 61 recent previews, all outside the Android watch list, so the dispatch ledger was empty at verification; no live send occurred.
 
-Live mode is explicit and currently off. It requires the private token binding and staging Firebase project, uses a stable per-report/per-zone key, a 30-second lease and at most three attempts, and retries 429/408/5xx or ambiguous responses. A cancellation during an in-flight provider call preserves any later provider acceptance without resending. Provider acceptance and handset receipt are separate; the topic dispatch does not claim a device receipt. The admin panel reports it as unknown.
+**Live pilot · Dec 20, 2026.** The owner turned on live mode for `ridgeline-guardian-staging` only. Real NWS warnings are pushed to topics that only the configured debug build joins; the release app has no receiver. To stop it, set `GUARDIAN_DISPATCH_MODE` to `dry-run` in `tools/guardian-dispatch/wrangler.toml` and deploy again.
+
+Live mode requires the private token binding and staging Firebase project, uses a stable per-report/per-zone key, a 30-second lease and at most three attempts, and retries 429/408/5xx or ambiguous responses. A cancellation during an in-flight provider call preserves any later provider acceptance without resending. Provider acceptance and handset receipt are separate; the topic dispatch does not claim a device receipt. The admin panel reports it as unknown.
 
 ## X8E · Source status and repeatable checks · Dec 19, 2026
 

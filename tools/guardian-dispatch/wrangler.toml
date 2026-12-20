@@ -17,5 +17,5 @@ binding = "GUARDIAN_FCM_AUTH"
 service = "ridgeline-guardian-fcm-auth"
 
 [vars]
-GUARDIAN_DISPATCH_MODE = "dry-run"
+GUARDIAN_DISPATCH_MODE = "live"
 GUARDIAN_FCM_PROJECT = "ridgeline-guardian-staging"

@@ -760,8 +760,9 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 - [x] Synthetic website tests cover duplicate NWS zones, overlapping checks, expiry, updates, cancellation before validation, missing configuration and simulated Firebase errors. Ensure every mock provider request sets validate_only.
 - [x] GuardianWatchTest checks that off, expired, malformed and unconfirmed hints post nothing. For a locally confirmed NWS warning, check that push followed by hourly polling and the reverse order both notify once.
 - [ ] After binding the pilot database, compare Push checks with original NWS messages, including updates, outage recovery and multiple zones. Check the dashboard shows no device receipt counts.
-- [ ] After connecting Firebase on a dedicated test device, check topic changes when moving between zones, opting out, reconnecting after expiry and Android background limits. Keep the production sender disabled during testing.
-- [ ] **Owner:** the debug `google-services.json` has been added. Confirm actual device registration on the dedicated pilot phone, separate opt-in, topic subscription/removal, reconnect after expiry, and sender retry rules. Keep live sending disabled; distinguish Firebase acceptance from actual device receipt.
+- [ ] After connecting Firebase on a dedicated test device, check topic changes when moving between zones, opting out, reconnecting after expiry and Android background limits.
+- [ ] **Live pilot (on since Dec 20, staging only).** Install a debug APK from this PC, turn on Guardian, warnings and the Firebase test switch, then run Check now. Over 1–2 weeks, for each real warning note when NWS issued it, when the phone alerted, and whether the push or the hourly check came first. Expect one alert each, including after an update or a cancellation. Compare battery use with the switch off.
+- [ ] **Owner:** the debug `google-services.json` has been added. Confirm actual device registration on the dedicated pilot phone, separate opt-in, topic subscription/removal, reconnect after expiry, and sender retry rules. Live sending goes to the staging project only; distinguish Firebase acceptance from actual device receipt.
 
 ### Session X8 — Guardian Lite inbox
 
