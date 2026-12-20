@@ -3,6 +3,7 @@
     <string name="trail_back">Back</string>
     <string name="trail_missing">This trail isn\'t on the phone. Download its state in the Offline tab to view trail details and maps without a connection.</string>
     <string name="trail_open_offline">Open Offline</string>
+    <string name="trail_group_hike">Start a group hike</string>
     <string name="trail_save_wishlist">Wishlist</string>
     <string name="trail_saved_wishlist">On wishlist</string>
     <string name="trail_save_done">Done it</string>

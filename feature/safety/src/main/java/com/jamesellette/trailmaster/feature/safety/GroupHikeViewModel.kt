@@ -34,7 +34,9 @@ import com.jamesellette.trailmaster.core.model.GroupHikes
 import com.jamesellette.trailmaster.core.model.GroupStanding
 import com.jamesellette.trailmaster.core.model.GroupStandings
 import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.Route
 import com.jamesellette.trailmaster.core.model.SavedList
+import com.jamesellette.trailmaster.core.model.Trail
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -44,6 +46,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -51,7 +55,18 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /** A line a group hike can follow: a saved route or a Wishlist trail. */
-data class GroupLine(val key: String, val name: String, val line: List<GeoPoint>, val trailId: String?)
+data class GroupLine(val key: String, val name: String, val line: List<GeoPoint>, val trailId: String?) {
+    companion object {
+        fun of(route: Route) = GroupLine("r${route.id}", route.name, route.geometry, null)
+        fun of(trail: Trail) = GroupLine("t${trail.id}", trail.name, trail.geometry, trail.id)
+    }
+}
+
+/** What can be picked: the trail the screen was opened from first (so it's the one filled in), then saved routes and the Wishlist. */
+internal fun groupLines(opened: Trail?, routes: List<Route>, wished: List<Trail>): List<GroupLine> =
+    (listOfNotNull(opened).map(GroupLine::of) + routes.map(GroupLine::of) + wished.map(GroupLine::of))
+        .filter { it.line.size >= 2 }
+        .distinctBy { it.key }
 
 /** What the hiker typed and picked before starting or joining. */
 data class GroupForm(
@@ -79,6 +94,8 @@ data class GroupHikeUiState(
     val problem: GroupProblem? = null,
     val confirm: GroupConfirm? = null,
     val pretending: Boolean = false,
+    /** Opened from a trail's page: starting comes before joining. */
+    val fromTrail: Boolean = false,
 ) {
     val chosen: GroupLine? get() = lines.firstOrNull { it.key == form.lineKey }
     val codeValid: Boolean get() = GroupHikes.code(form.code) != null
@@ -111,10 +128,15 @@ class GroupHikeViewModel @Inject constructor(
 
     private data class Transient(val busy: Boolean = false, val problem: GroupProblem? = null, val confirm: GroupConfirm? = null)
 
-    private val lines = combine(routes.observeRoutes(), trails.observeSavedTrails(SavedList.WISHLIST)) { saved, wished ->
-        saved.filter { it.geometry.size >= 2 }.map { GroupLine("r${it.id}", it.name, it.geometry, null) } +
-            wished.filter { it.geometry.size >= 2 }.map { GroupLine("t${it.id}", it.name, it.geometry, it.id) }
-    }
+    private val openedFrom: String? = savedState[TRAIL_KEY]
+
+    // The opened trail is read once, before any line shows, so another one is never filled in first.
+    private val lines = combine(
+        flow { emit(openedFrom?.let { trails.observeTrail(it).first() }) },
+        routes.observeRoutes(),
+        trails.observeSavedTrails(SavedList.WISHLIST),
+        ::groupLines,
+    )
 
     private val layers = combine(preferences.preferences, entitlements.tier) { p, tier -> p.mapLayers.allowedFor(tier) }
 
@@ -139,6 +161,7 @@ class GroupHikeViewModel @Inject constructor(
             problem = t.problem,
             confirm = t.confirm,
             pretending = groups.pretending,
+            fromTrail = openedFrom != null,
         )
     }.stateIn(
         viewModelScope,
@@ -241,6 +264,7 @@ class GroupHikeViewModel @Inject constructor(
 
     companion object {
         const val CODE_KEY = "code"
+        const val TRAIL_KEY = "trailId"
         private const val REFRESH_MILLIS = 60_000L
     }
 }

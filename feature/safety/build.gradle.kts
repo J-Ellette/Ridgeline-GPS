@@ -50,4 +50,5 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(project(":feature:account"))
     implementation(project(":feature:map"))
+    testImplementation(libs.junit)
 }

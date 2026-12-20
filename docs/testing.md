@@ -683,6 +683,9 @@ On the emulator or a phone, including debug builds
 - [ ] Open Group hike from Profile and Settings, both signed out and signed in. Verify there are no pretend-group or debug route buttons. Use the repository fixtures for synthetic group checks.
 - [ ] `https://share.ridgelinegps.com/g/abcd-efgh` opened on the phone goes to the Group hike screen with ABCD-EFGH in the code box.
 
+- [ ] From a trail's page (Dec 20): tap "Start a group hike" under Start hike, with a trail that isn't on your Wishlist. Signed in with Pro, the start card comes first, "Route or trail" and the hike's name are that trail, saved routes and Wishlist trails can still be picked, and nothing is added to the Wishlist. Without Pro, the card says starting is part of Pro and joining still works; signed out, signing in comes back to the same trail. Already in a group: the group shows. Back returns to the trail.
+- [ ] Profile and Settings → Group hike still opens with joining first.
+
 With real accounts:
 
 - [ ] Leader (Pro): pick a saved route or Wishlist trail, a name and a length; "Start the group hike" asks first, saying what's shared and with whom. Without Pro, the start card says starting is part of Pro, and joining still works.

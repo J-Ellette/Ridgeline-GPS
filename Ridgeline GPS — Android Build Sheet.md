@@ -3625,6 +3625,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [x] Privacy policy, Play data safety and delete-account cover it
 - [x] **Groups on the website** (owner, Dec 10: a calendar for group hikes and messages from the group's admin) can use the same group table; whether they come in v1 is the owner's call. **Owner, Dec 16: later, not in v1.** The tables have room for it
 - [x] **Pro or Free (owner, Dec 16):** joining is free; starting a group hike is Pro
+- [x] **From a trail's page (owner, Dec 20):** "Start a group hike" under Start hike opens the Group hike screen with that trail filled in, without saving it to the Wishlist first. Profile and Settings still open it too, and starting is still Pro
 
 **Done when:** three phones (or two emulators and a phone) on one group hike see each other move, the "fallen behind" notice comes, and sharing stops when the hike ends.
 

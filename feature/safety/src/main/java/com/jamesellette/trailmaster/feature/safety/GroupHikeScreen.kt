@@ -192,7 +192,6 @@ private fun ProblemCard(problem: GroupProblem, onDismiss: () -> Unit) {
 
 // --- Not in a group: join or start ----------------------------------------------------------------------
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun NoGroup(state: GroupHikeUiState, viewModel: GroupHikeViewModel) {
     val f = state.form
@@ -206,6 +205,18 @@ private fun NoGroup(state: GroupHikeUiState, viewModel: GroupHikeViewModel) {
         modifier = Modifier.fillMaxWidth(),
     )
 
+    if (state.fromTrail) {
+        StartCard(state, viewModel)
+        JoinCard(state, viewModel)
+    } else {
+        JoinCard(state, viewModel)
+        StartCard(state, viewModel)
+    }
+}
+
+@Composable
+private fun JoinCard(state: GroupHikeUiState, viewModel: GroupHikeViewModel) {
+    val f = state.form
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(stringResource(R.string.group_join_heading), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
@@ -226,7 +237,12 @@ private fun NoGroup(state: GroupHikeUiState, viewModel: GroupHikeViewModel) {
             ) { Text(stringResource(R.string.group_join)) }
         }
     }
+}
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun StartCard(state: GroupHikeUiState, viewModel: GroupHikeViewModel) {
+    val f = state.form
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(stringResource(R.string.group_start_heading), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })

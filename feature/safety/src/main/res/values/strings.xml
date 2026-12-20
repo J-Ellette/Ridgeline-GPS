@@ -84,7 +84,7 @@
     <string name="group_join">Join</string>
     <string name="group_start_heading">Start a group hike</string>
     <string name="group_start_pro">Starting a group hike is part of Pro. Anyone signed in can join one for free.</string>
-    <string name="group_start_no_lines">Save a route, or a trail to your Wishlist, to start a group hike on it.</string>
+    <string name="group_start_no_lines">Open a trail and tap Start a group hike, or save a route or a Wishlist trail, to start one here.</string>
     <string name="group_line">Route or trail</string>
     <string name="group_line_trail">%1$s (trail)</string>
     <string name="group_hike_title">Name of the hike</string>

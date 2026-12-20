@@ -86,6 +86,7 @@ import java.time.format.FormatStyle
 import com.jamesellette.trailmaster.feature.map.R as MapR
 
 const val TRAIL_SCREEN_TAG = "screen:trail"
+const val TRAIL_GROUP_HIKE_TAG = "trail:groupHike"
 const val TRAIL_WISHLIST_TAG = "trail:wishlist"
 const val TRAIL_COLLECT_TAG = "trail:collect"
 const val TRAIL_SHARE_TAG = "trail:share"
@@ -117,6 +118,8 @@ fun TrailScreen(
     onGenerateHike: (com.jamesellette.trailmaster.core.model.GeoPoint) -> Unit = {},
     /** Start hike (Session 20A): the trail is being followed; open the Record tab to start recording. */
     onStartHike: () -> Unit = {},
+    /** Start a group hike (Session X4) with this trail (by id) filled in. Pro is checked on that screen. */
+    onGroupHike: (String) -> Unit = {},
     /** Opens the hike that finished this trail (Session 23G). */
     onOpenRecording: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -149,7 +152,7 @@ fun TrailScreen(
                     Text(stringResource(R.string.trail_missing), style = MaterialTheme.typography.bodyLarge)
                     FilledTonalButton(onClick = onOpenOffline) { Text(stringResource(R.string.trail_open_offline)) }
                 }
-                is TrailState.Loaded -> TrailPage(s.trail, viewModel, nameViewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute, onGenerateHike, onStartHike, onOpenRecording)
+                is TrailState.Loaded -> TrailPage(s.trail, viewModel, nameViewModel, onDownload, onOpenOffline, onFlyover, onOpenRoute, onGenerateHike, onStartHike, onGroupHike, onOpenRecording)
             }
         }
     }
@@ -166,6 +169,7 @@ private fun TrailPage(
     onOpenRoute: (String) -> Unit,
     onGenerateHike: (com.jamesellette.trailmaster.core.model.GeoPoint) -> Unit,
     onStartHike: () -> Unit,
+    onGroupHike: (String) -> Unit,
     onOpenRecording: (Long) -> Unit,
 ) {
     val layers by viewModel.layers.collectAsStateWithLifecycle()
@@ -226,6 +230,12 @@ private fun TrailPage(
                 onStarted = onStartHike,
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             )
+            // In the same item, so the weather and conditions cards keep their places for the summary's links.
+            OutlinedButton(
+                onClick = { onGroupHike(trail.id) },
+                enabled = trail.geometry.size >= 2,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs).fillMaxWidth().testTag(TRAIL_GROUP_HIKE_TAG),
+            ) { Text(stringResource(R.string.trail_group_hike)) }
         }
         item {
             // Session 23F: everything the app knows about conditions, in one card; lines open their details.

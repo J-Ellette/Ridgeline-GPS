@@ -248,6 +248,7 @@ fun TrailMasterApp(
                     },
                     onOpenRoute = { navController.navigate(RoutePageRoute(it)) },
                     onStartHike = onStartHike,
+                    onGroupHike = { navController.navigate(GroupHikeRoute(trailId = it)) },
                 )
             }
             composable<RoutePageRoute> {
