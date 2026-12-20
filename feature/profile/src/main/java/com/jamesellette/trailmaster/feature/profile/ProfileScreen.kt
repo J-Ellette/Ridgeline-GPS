@@ -119,7 +119,6 @@ fun ProfileScreen(
         LinkRow(R.drawable.ic_navigation, stringResource(R.string.profile_your_map), stringResource(R.string.profile_your_map_summary), onYourMap, tag = YOUR_MAP_ROW_TAG)
             LinkRow(R.drawable.ic_book, stringResource(R.string.profile_historic), stringResource(R.string.profile_historic_summary), onHistoric)
             LinkRow(R.drawable.ic_trip, stringResource(R.string.trip_plan_row_title), stringResource(R.string.trip_plan_row_summary), onTripPlan, tag = TRIP_PLAN_ROW_TAG)
-            com.jamesellette.trailmaster.core.ui.SosContacts()
             LinkRow(R.drawable.ic_group, stringResource(R.string.group_row_title), stringResource(R.string.group_row_summary), onGroupHike, tag = GROUP_HIKE_ROW_TAG)
         }
     }

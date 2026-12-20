@@ -12,7 +12,6 @@ import android.util.AtomicFile
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -74,7 +73,7 @@ fun SosContacts() {
         runCatching { file.loadNumbers() }.onSuccess { editing = it }.onFailure {
             Toast.makeText(context, R.string.sos_save_failed, Toast.LENGTH_LONG).show()
         }
-    }, modifier = Modifier.padding(horizontal = Spacing.m)) { Text(stringResource(R.string.sos_contacts)) }
+    }) { Text(stringResource(R.string.sos_contacts)) }
     val text = editing ?: return
     val numbers = recipients(text)
     AlertDialog(
