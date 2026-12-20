@@ -26,8 +26,10 @@ Deno.serve(async (request) => {
     return none(502);
   }
   const path = await found.json() as string | null;
-  if (!path) return none(404);
-  const file = await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${path.split("/").map(encodeURIComponent).join("/")}?t=${Date.now()}`, { headers: ADMIN });
+  // Only ever "<account id>/avatar.jpg" (migrations/20261220000100_security_fixes.sql): never follow anything else
+  // with the service key.
+  if (!path || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/avatar\.jpg$/.test(path)) return none(404);
+  const file = await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${path}?t=${Date.now()}`, { headers: ADMIN });
   if (!file.ok) {
     await file.body?.cancel();
     return none(404);

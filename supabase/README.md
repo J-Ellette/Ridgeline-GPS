@@ -21,6 +21,7 @@ What's here:
 | `migrations/20261210000200_web_account.sql` | Session W4: what the website's account page reads (`web_account`, and a short `summary` of each hike and route), the Free sync limit (the first 100 hikes and 100 routes saved; `sync_allowance` tells the app), and a daily purge of what's past it a year after Pro ends |
 | `migrations/20261210000300_community.sql` | Session W5A: public profiles (opt-in, chosen totals) and the community board: posts, replies, votes, photos, reports (3 hide one), blocks, the owner's tools, daily limits and the board's emails. All through functions, which never return an account's id or email |
 | `migrations/20261211000100_messages.sql` | Session W5B: messages between members: 18 and over (the birth date isn't stored), off until turned on, requests, reading, deleting, reports with a copy of the latest messages, and emails sharing the board's daily room |
+| `migrations/20261220000100_security_fixes.sql` | Dec 20 security fixes: a profile picture path must be exactly `<owner id>/avatar.jpg`; trip plans must return in the future, 10 a day and 3 waiting at once per account |
 | `tests/` | The W3, W4, W5A and W5B rules run against a real Postgres in memory: `npm install` once, then `npm test` |
 | `functions/delete-account` | Deletes the signed-in user's pictures, then the user and everything of theirs; also called by the web page at `share.ridgelinegps.com/delete-account` |
 | `functions/member-picture` | Session W5A: a public profile's picture, read from the private `avatars` bucket; asked by the share Worker |

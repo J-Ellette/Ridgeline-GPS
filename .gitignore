@@ -39,3 +39,9 @@ name-suggestions*.csv
 
 # Local Android Firebase project registration
 google-services.json
+
+# Wrangler's local cache (holds account details; never commit)
+.wrangler/
+
+# Owner's third-party audit reports (not for the repo)
+/audits/

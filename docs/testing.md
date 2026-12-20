@@ -300,6 +300,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 - [ ] The page through signal loss (positions arrive late but with the right times), reconnection, and a cancelled or expired link (its own message).
 - [ ] "I'm back" ends the plan; "Extend" moves the time; a missed return time emails the contact.
 - [ ] Stopping the recording stops the live track.
+- [ ] Security fixes (Dec 20): a fourth plan while three are still waiting, or an eleventh in a day, shows "Too many tries"; checking in or cancelling one lets the next through. `npm test` in `supabase/tests` covers these and a plan whose return time has passed.
 
 ### Session 22B: Profile and first-launch sign-in
 
@@ -494,6 +495,7 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 - [ ] /community: post with photos, vote, reply; the owner's tools under Manage.
 - [ ] Turn on a public profile with chosen totals; it shows at /u/….
+- [ ] Security fixes (Dec 20): the public profile's picture still shows at /u/… after the fix is deployed; removing and re-adding the picture in the app still works.
 - [ ] The app's Settings → Help → Send feedback opens the board with the app version.
 - [ ] Verify public-profile totals are opt-in, blocked members and moderation work, and a report hides a post after three reports. Staff controls can hide, lock, merge or ban; ordinary members cannot.
 
