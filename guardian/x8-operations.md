@@ -6,6 +6,8 @@ The [owner panel](https://ridgelinegps.com/admin/guardian) is live. The owner co
 
 To finish verification, use an ordinary signed-in account to check denial and an authorized account to save a real quality review and reopen it after the next successful poll. Practice notes disappear on reload by design. Do not flag a real emergency solely to test the UI. The Android and website tests share [an English exercise fixture](../core/guardian/src/test/resources/guardian-exercise.txt). That checks rendering, not handset delivery.
 
+Dec 19, 2026: The owner saved a `Reviewed` note on an expired, minor marine statement that is outside the Android NWS watch list. The same note was still present after a later successful scheduled archive poll. No alert was flagged or sent. Ordinary-account denial remains to be checked with a temporary account.
+
 ## X8D · Android Firebase pilot
 
 No Firebase configuration is needed for ordinary Outdoors builds, hourly Guardian notifications or the website archive. Use an existing Google account for the [Firebase console](https://console.firebase.google.com/). The pilot is for a dedicated testing project with no production recipients.
