@@ -12,6 +12,48 @@ import pct_miles as P  # noqa: E402
 L.T.log = lambda _m: None
 
 
+class ElevationTest(unittest.TestCase):
+    def test_corrupt_pixels_are_missing_before_interpolation(self):
+        import tempfile
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as folder:
+            dem = L.T.Dem()
+            dem.dir = Path(folder)
+            path = dem.path(1, 2)
+            path.parent.mkdir()
+            image = Image.new("RGB", (256, 256), (128, 225, 0))
+            image.putpixel((1, 0), (0, 0, 0))
+            image.putpixel((2, 0), (255, 255, 255))
+            image.putpixel((3, 0), (127, 170, 0))
+            image.save(path)
+            tile = dem.tile(1, 2)
+            self.assertEqual(225, tile[0, 0])
+            self.assertTrue(np.isnan(tile[0, 1:3]).all())
+            self.assertEqual(-86, tile[0, 3])
+
+    def test_only_known_damaged_michigan_tile_loses_the_false_zero_strip(self):
+        import tempfile
+        from unittest.mock import patch
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as folder:
+            dem = L.T.Dem()
+            dem.dir = Path(folder)
+            path = dem.path(2138, 2975)
+            path.parent.mkdir()
+            Image.new("RGB", (256, 256), (128, 0, 0)).save(path)
+            self.assertEqual(0, dem.tile(2138, 2975)[120, 50])
+            dem.cache.clear()
+            with patch.object(L.T.hashlib, "sha256") as digest:
+                digest.return_value.hexdigest.return_value = (
+                    "35e3acf73c13e75011034f1191ad769ebb491ff02f0a843dee9ec38d668156d5"
+                )
+                tile = dem.tile(2138, 2975)
+            self.assertTrue(np.isnan(tile[120, 50]))
+            self.assertEqual(0, tile[120, 200])
+
+
 class MileAnchorsTest(unittest.TestCase):
     def test_landmarks_that_land_on_the_wrong_part_of_the_line_are_dropped(self):
         # Mile 3 landed back near the start (where a line passes close to itself).

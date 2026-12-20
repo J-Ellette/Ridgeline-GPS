@@ -77,6 +77,10 @@
     <string name="route_missing">Download the long-distance routes in the Offline tab (Trails) to see this route.</string>
     <string name="route_summary">%1$s · climbs %2$s</string>
     <string name="route_agency">%1$d%% of it matches the agency\'s mapped trail (USGS National Digital Trails).</string>
+    <string name="route_eastbound">Eastbound</string>
+    <string name="route_westbound">Westbound</string>
+    <string name="route_original_order">Original direction</string>
+    <string name="route_reversed_order">Reversed direction</string>
     <string name="route_northbound">Northbound</string>
     <string name="route_southbound">Southbound</string>
     <string name="route_reverse">Reverse</string>

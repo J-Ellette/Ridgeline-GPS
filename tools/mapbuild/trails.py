@@ -657,6 +657,15 @@ class Dem:
             if p.exists() and p.stat().st_size:
                 rgb = np.asarray(Image.open(p).convert("RGB"), dtype=np.float32)
                 arr = rgb[:, :, 0] * 256.0 + rgb[:, :, 1] + rgb[:, :, 2] / 256.0 - 32768.0
+                # US land routes only. Mask voids and corrupt pixels before bilinear
+                # interpolation can spread them into profiles and ascent totals.
+                arr[(arr < -100) | (arr > 6300)] = np.nan
+                # This Michigan tile also contains a strip of plausible-looking zeros
+                # beside the void. Only mask the damaged block on the known bad file.
+                if (DEM_ZOOM, x, y) == (13, 2138, 2975) and hashlib.sha256(p.read_bytes()).hexdigest() == (
+                    "35e3acf73c13e75011034f1191ad769ebb491ff02f0a843dee9ec38d668156d5"
+                ):
+                    arr[108:158, 24:136] = np.nan
             self.cache[key] = arr
         return self.cache[key]
 

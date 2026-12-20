@@ -156,7 +156,6 @@ private fun RoutePage(
     val stageLine = remember(plan, stage) { stage?.let { viewModel.stageLine(plan, it) } }
     val focus = stageLine?.let { BoundingBox.of(it) } ?: route.bounds
     val walkLine = if (plan.plan.reversed) line.asReversed() else line
-    val northbound = (walkLine.lastOrNull()?.latitude ?: 0.0) >= (walkLine.firstOrNull()?.latitude ?: 0.0)
     // Trail miles show only once calibrated to landmark miles: evenly stretched ones can be ~30 mi off
     // guidebook miles (Session 17C), so until then stages show distance walked.
     val miles = route.miles?.takeIf { !it.approximate }
@@ -210,7 +209,7 @@ private fun RoutePage(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     Text(
-                        stringResource(if (northbound) R.string.route_northbound else R.string.route_southbound),
+                        stringResource(routeDirectionLabel(walkLine, plan.plan.reversed)),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     FilledTonalButton(onClick = viewModel::reverse, modifier = Modifier.testTag(ROUTE_REVERSE_TAG)) {
