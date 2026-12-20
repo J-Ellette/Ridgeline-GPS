@@ -13,6 +13,8 @@
 
 update public.profiles set avatar_path = null
 where avatar_path is not null and avatar_path <> user_id::text || '/avatar.jpg';
+-- The old rule uses two columns, so Postgres named it profiles_check.
+alter table public.profiles drop constraint if exists profiles_check;
 alter table public.profiles drop constraint if exists profiles_avatar_path_check;
 alter table public.profiles add constraint profiles_avatar_path_check
   check (avatar_path is null or avatar_path = user_id::text || '/avatar.jpg');
