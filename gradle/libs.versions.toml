@@ -24,7 +24,7 @@ robolectric = "4.18.1"
 androidx-test-core = "1.7.0"
 androidx-test-runner = "1.7.0"
 androidx-test-ext-junit = "1.3.0"
-sentry = "8.66.0"
+sentry = "8.69.0"
 sentry-gradle = "6.28.0"
 # Session 22: Google sign-in through Android's Credential Manager.
 credentials = "1.6.0"
