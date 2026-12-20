@@ -88,6 +88,8 @@ class TrailViewModel @Inject constructor(
     progressRepository: com.jamesellette.trailmaster.core.data.story.TrailProgressRepository,
     private val recordings: com.jamesellette.trailmaster.core.data.repository.RecordingRepository,
     private val recFacilities: com.jamesellette.trailmaster.core.data.hazards.RecreationCatalog,
+    /** The state's park agency on state park land (Session SP1). */
+    private val stateParkLookup: com.jamesellette.trailmaster.core.data.trails.StateParkLookup,
 ) : ViewModel() {
     val trailId: String = checkNotNull(savedState.get<String>(TRAIL_ID_KEY)) { "TrailViewModel needs a trailId" }
 
@@ -97,6 +99,12 @@ class TrailViewModel @Inject constructor(
         .distinctUntilChanged()
         .flatMapLatest { start -> if (start == null) flowOf(emptyList()) else recFacilities.nearby(start) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** The state park agency, on state park land only (Session SP1); works offline. */
+    val statePark: StateFlow<com.jamesellette.trailmaster.core.model.StateParkAgency?> = trails.observeTrail(trailId)
+        .map { trail -> trail?.let { stateParkLookup.forTrail(it) } }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** How much of this trail this phone's hikes have walked (Session 23G); null if none of it. */
     val progress: StateFlow<com.jamesellette.trailmaster.core.model.TrailProgress?> = progressRepository.observe(trailId)

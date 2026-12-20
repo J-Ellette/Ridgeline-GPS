@@ -1,0 +1,55 @@
+# State park agencies (Session SP1): each state's own site, campsite booking and fees or passes page.
+# Found through the America's State Parks directory, then confirmed on the state's own site; nothing copied from that directory.
+# Empty booking or fees: the state's site has none we could find. Empty checked: not yet confirmed on the state's site.
+# No prices here: they change every season. tools/stateparks/check_links.py checks every link once a year.
+code	agency	site	booking	fees	checked
+AL	Alabama State Parks	https://www.alapark.com	https://reserve.alapark.com		2026-12-20
+AK	Alaska State Parks	https://dnr.alaska.gov/parks/	https://reservealaskastateparks.com	https://dnr.alaska.gov/parks/asp/unitfees.htm	2026-12-20
+AZ	Arizona State Parks & Trails	https://azstateparks.com	https://azstateparks.com/reserve	https://azstateparks.com/fee-schedule	2026-12-20
+AR	Arkansas State Parks	https://www.arkansas.com/state-parks/	https://reserve.arkansasstateparks.com		2026-12-20
+CA	California State Parks	https://www.parks.ca.gov	https://www.reservecalifornia.com	https://www.parks.ca.gov/?page_id=737	2026-12-20
+CO	Colorado Parks and Wildlife	https://cpw.state.co.us	https://www.cpwshop.com/campinghome.page	https://cpw.state.co.us/parks-passes	2026-12-20
+CT	Connecticut State Parks (DEEP)	https://portal.ct.gov/DEEP/State-Parks	https://connecticutstateparks.reserveamerica.com	https://portal.ct.gov/deep/state-parks/parking-and-camping-fees---ct-state-parks-and-forests	2026-12-20
+DE	Delaware State Parks	https://www.destateparks.com	https://delawarestateparks.reserveamerica.com	https://www.destateparks.com/passes-permits-and-fees/	2026-12-20
+FL	Florida State Parks	https://www.floridastateparks.org	https://reserve.floridastateparks.org		2026-12-20
+GA	Georgia State Parks	https://gastateparks.org	https://gastateparks.reserveamerica.com	https://gastateparks.org/ParkPass	2026-12-20
+HI	Hawaiʻi State Parks	https://dlnr.hawaii.gov/dsp/	https://camping.ehawaii.gov/camping/welcome.html	https://dlnr.hawaii.gov/dsp/permits-fees/	2026-12-20
+ID	Idaho State Parks	https://parksandrecreation.idaho.gov/	https://getoutside.idaho.gov	https://parksandrecreation.idaho.gov/idaho-state-parks-passport/	2026-12-20
+IL	Illinois State Parks (IDNR)	https://dnr.illinois.gov/parks.html	https://recreation.exploremoreil.com	https://dnr.illinois.gov/parks/camp/camping-fee-schedule.html	2026-12-20
+IN	Indiana State Parks	https://www.in.gov/dnr/state-parks/	https://indianastateparks.reserveamerica.com	https://www.in.gov/dnr/state-parks/rates-and-fees/entrance-fees	2026-12-20
+IA	Iowa State Parks	https://www.iowadnr.gov/places-go/state-parks	https://iowastateparks.reserveamerica.com		2026-12-20
+KS	Kansas State Parks	https://www.ksoutdoors.gov/State-Parks	https://www.campitks.gov/		2026-12-20
+KY	Kentucky State Parks	https://parks.ky.gov	https://kentuckystateparks.reserveamerica.com		2026-12-20
+LA	Louisiana State Parks	https://www.lastateparks.com	https://reservations.gooutdoorslouisiana.com		2026-12-20
+ME	Maine State Parks	https://www.maine.gov/dacf/parks/	https://www.campwithme.com		2026-12-20
+MD	Maryland State Parks	https://dnr.maryland.gov/publiclands	https://parkreservations.maryland.gov	https://dnr.maryland.gov/publiclands/Pages/parkpass.aspx	2026-12-20
+MA	Massachusetts State Parks (DCR)	https://www.mass.gov/orgs/department-of-conservation-recreation	https://massdcrcamping.reserveamerica.com		2026-12-20
+MI	Michigan State Parks (DNR)	https://www.michigan.gov/dnr	https://midnrreservations.com	https://www.michigan.gov/dnr/buy-and-apply/rec-pp	2026-12-20
+MN	Minnesota State Parks	https://www.dnr.state.mn.us/state-parks/index.html	https://reservemn.usedirect.com/MinnesotaWeb/	https://www.dnr.state.mn.us/state-parks/fees.html	2026-12-20
+MS	Mississippi State Parks	https://www.mdwfp.com/parks-destinations	https://reserve.mdwfp.com	https://www.mdwfp.com/parks-destinations/state-park-fees	2026-12-20
+MO	Missouri State Parks	https://mostateparks.com	https://icampmo.usedirect.com/MSPWeb/	https://mostateparks.com/activity/camping/camping-fees	2026-12-20
+MT	Montana State Parks	https://fwp.mt.gov/stateparks	https://montanastateparks.reserveamerica.com	https://fwp.mt.gov/stateparks/fees-and-general-information	2026-12-20
+NE	Nebraska State Parks	https://outdoornebraska.gov	https://nebraskastateparks.reserveamerica.com		2026-12-20
+NV	Nevada State Parks	https://parks.nv.gov	https://www.reservenevada.com	https://parks.nv.gov/fees	2026-12-20
+NH	New Hampshire State Parks	https://www.nhstateparks.org	https://newhampshirestateparks.reserveamerica.com	https://www.nhstateparks.org/fees-reservations	2026-12-20
+NJ	New Jersey State Parks	https://dep.nj.gov/parksandforests/	https://www.njportal.com/DEP/NJOutdoors		2026-12-20
+NM	New Mexico State Parks	https://www.emnrd.nm.gov/spd/	https://newmexicostateparks.reserveamerica.com	https://www.emnrd.nm.gov/spd/fees-permits/	2026-12-20
+NY	New York State Parks	https://parks.ny.gov/	https://parks.ny.gov/camping	https://parks.ny.gov/visit/passes	2026-12-20
+NC	North Carolina State Parks	https://www.ncparks.gov	https://northcarolinastateparks.reserveamerica.com	https://www.ncparks.gov/about-us/state-parks-reservation-rates-and-activity-fees	2026-12-20
+ND	North Dakota State Parks	https://www.parkrec.nd.gov	https://www.reservendparks.com	https://www.parkrec.nd.gov/stay/permits-gift-cards	2026-12-20
+OH	Ohio State Parks (ODNR)	https://ohiodnr.gov/go-and-do/plan-a-visit/find-a-property	https://reserveohio.com		2026-12-20
+OK	Oklahoma State Parks	https://www.travelok.com/state-parks	https://www.travelok.com/state-parks/bookings	https://okstateparks.reserveamerica.com/posProducts.do?contractCode=OK&tti=Annual%20Passes	2026-12-20
+OR	Oregon State Parks	https://stateparks.oregon.gov	https://oregonstateparks.reserveamerica.com	https://stateparks.oregon.gov/index.cfm?do=reserve.rates	2026-12-20
+PA	Pennsylvania State Parks (DCNR)	https://www.pa.gov/agencies/dcnr/recreation/where-to-go/state-parks	https://pennsylvaniastateparks.reserveamerica.com		2026-12-20
+RI	Rhode Island State Parks	https://riparks.ri.gov/	https://rhodeislandstateparks.reserveamerica.com		2026-12-20
+SC	South Carolina State Parks	https://southcarolinaparks.com	https://reserve.southcarolinaparks.com	https://southcarolinaparks.com/park-passports	2026-12-20
+SD	South Dakota State Parks	https://gfp.sd.gov/parks/	https://reservations.gooutdoorssouthdakota.com	https://gfp.sd.gov/pel-fees	2026-12-20
+TN	Tennessee State Parks	https://tnstateparks.com	https://reserve.tnstateparks.com		2026-12-20
+TX	Texas State Parks	https://tpwd.texas.gov/state-parks/	https://texasstateparks.reserveamerica.com	https://tpwd.texas.gov/state-parks/park-information/passes/park-passes	2026-12-20
+UT	Utah State Parks	https://stateparks.utah.gov	https://utahstateparks.reserveamerica.com	https://stateparks.utah.gov/park-passes/	2026-12-20
+VT	Vermont State Parks	https://www.vtstateparks.com/	https://vtstateparks-visit.com	https://www.vtstateparks.com/fees	2026-12-20
+VA	Virginia State Parks	https://www.dcr.virginia.gov/state-parks	https://www.reservevaparks.com	https://www.dcr.virginia.gov/state-parks/parkfees	2026-12-20
+WA	Washington State Parks	https://parks.wa.gov	https://washington.goingtocamp.com	https://parks.wa.gov/passes-permits	2026-12-20
+WV	West Virginia State Parks	https://wvstateparks.com	https://reservations.wvstateparks.com		2026-12-20
+WI	Wisconsin State Parks (DNR)	https://dnr.wisconsin.gov/topic/parks	https://wisconsin.goingtocamp.com	https://dnr.wisconsin.gov/topic/parks/admission	2026-12-20
+WY	Wyoming State Parks	https://wyoparks.wyo.gov	https://reserve.wyoming.gov	https://wyoparks.wyo.gov/index.php/permits-reservations/permits-fees	2026-12-20

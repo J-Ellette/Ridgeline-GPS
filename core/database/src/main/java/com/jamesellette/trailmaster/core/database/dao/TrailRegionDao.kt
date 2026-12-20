@@ -40,6 +40,10 @@ abstract class TrailRegionDao {
     @Query("SELECT trail_id FROM trail_region_members WHERE region_code = :code")
     abstract suspend fun memberIds(code: String): List<String>
 
+    /** The state files a trail came from: one, or two or more for a trail across a state line (Session SP1). */
+    @Query("SELECT region_code FROM trail_region_members WHERE trail_id = :trailId ORDER BY region_code")
+    abstract suspend fun regionsOf(trailId: String): List<String>
+
     /** Replaces the region's trails with [trails], their species with [trailSpecies], and its POIs with [pois]. */
     @Transaction
     open suspend fun install(

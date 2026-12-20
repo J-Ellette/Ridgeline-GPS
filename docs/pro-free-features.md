@@ -52,6 +52,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | "Haven't been": nearby trails you haven't hiked | 23G | 🔶 | Free | Owner, Dec 12: completion is already tracked on the phone; using that history to find the next trail is a reason to keep recording in the app |
 | Suggest a trail name | 22C | ✅ | Free | Community improves our data |
 | Permit links (Recreation.gov) | 23F | ✅ | Free | A link |
+| State park links: agency, booking, fees | SP1 | ✅ | Free | Links, shipped in the app; no server |
 
 ## Planning
 

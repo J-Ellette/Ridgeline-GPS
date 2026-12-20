@@ -91,6 +91,7 @@ const val TRAIL_WISHLIST_TAG = "trail:wishlist"
 const val TRAIL_COLLECT_TAG = "trail:collect"
 const val TRAIL_SHARE_TAG = "trail:share"
 const val TRAIL_PERMITS_TAG = "trail:permits"
+const val TRAIL_STATE_PARKS_TAG = "trail:state-parks"
 const val TRAIL_DONE_TAG = "trail:done"
 const val TRAIL_DOWNLOAD_TAG = "trail:download"
 const val TRAIL_DIRECTIONS_TAG = "trail:directions"
@@ -183,6 +184,7 @@ private fun TrailPage(
     val hazardsAlong by viewModel.hazardsAlong.collectAsStateWithLifecycle()
     val waterAlong by viewModel.waterAlong.collectAsStateWithLifecycle()
     val facilities by viewModel.facilities.collectAsStateWithLifecycle()
+    val statePark by viewModel.statePark.collectAsStateWithLifecycle()
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var openHazard by remember { mutableStateOf<String?>(null) }
@@ -365,7 +367,7 @@ private fun TrailPage(
         if (along.isNotEmpty()) {
             item { Section(stringResource(R.string.trail_along)) { AlongTrail(along, waterAlong.associate { it.poi.id to it.report }) } }
         }
-        item { Section(stringResource(R.string.trail_about)) { About(trail, facilities) } }
+        item { Section(stringResource(R.string.trail_about)) { About(trail, facilities, statePark) } }
         item { Section(stringResource(R.string.trail_wildlife)) { WildlifeSection(species) } }
         item { Spacer(Spacing.xxl) }
     }
@@ -498,7 +500,11 @@ private fun HikeStats(trail: Trail, highPoint: Double?) {
 private fun durationMeasurement(text: String) = com.jamesellette.trailmaster.core.model.Measurement(text, "")
 
 @Composable
-private fun About(trail: Trail, facilities: List<com.jamesellette.trailmaster.core.model.RecFacility>) {
+private fun About(
+    trail: Trail,
+    facilities: List<com.jamesellette.trailmaster.core.model.RecFacility>,
+    statePark: com.jamesellette.trailmaster.core.model.StateParkAgency? = null,
+) {
     val uriHandler = LocalUriHandler.current
     val unknown = stringResource(R.string.trail_unknown)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -513,6 +519,8 @@ private fun About(trail: Trail, facilities: List<com.jamesellette.trailmaster.co
         // Session D06: the opening of the trail's Wikipedia article, with the article and licence.
         trail.wikipedia?.let { com.jamesellette.trailmaster.core.ui.component.WikiSummaryBlock(it) }
         Fact(stringResource(R.string.trail_fact_land), stringResource(trail.landManager.labelRes))
+        // Session SP1: the state's park agency on state park land. The name ships in the app; the links need signal.
+        statePark?.let { agency -> StateParkLinks(agency) }
         Fact(
             stringResource(R.string.trail_fact_verified),
             stringResource(if (trail.verificationStatus == VerificationStatus.VERIFIED) R.string.trail_verified_yes else R.string.trail_verified_no),
@@ -571,6 +579,29 @@ private fun About(trail: Trail, facilities: List<com.jamesellette.trailmaster.co
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** The state's park agency and its own pages: site, campsite booking, fees or passes (Session SP1). No prices. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun StateParkLinks(agency: com.jamesellette.trailmaster.core.model.StateParkAgency) {
+    val uriHandler = LocalUriHandler.current
+    Column(Modifier.testTag(TRAIL_STATE_PARKS_TAG)) {
+        Fact(stringResource(R.string.trail_fact_state_parks), agency.name)
+        androidx.compose.foundation.layout.FlowRow {
+            listOfNotNull(
+                R.string.trail_state_park_site to agency.site,
+                agency.booking?.let { R.string.trail_state_park_booking to it },
+                agency.fees?.let { R.string.trail_state_park_fees to it },
+            ).forEach { (label, url) ->
+                TextButton(onClick = { uriHandler.openUri(url) }, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
+                    Text(stringResource(label))
+                    Spacer(Spacing.s)
+                    Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                }
+            }
+        }
     }
 }
 

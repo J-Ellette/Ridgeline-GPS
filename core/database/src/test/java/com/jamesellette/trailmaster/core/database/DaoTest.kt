@@ -147,6 +147,10 @@ class DaoTest {
         // "border" crosses into Utah; "used" has an offline map download.
         dao.install(region("CO", "v1"), listOf(trail("border", "Border"), trail("used", "Used"), trail("gone", "Gone")).map { it.asEntity() })
         dao.install(region("UT", "v1"), listOf(trail("border", "Border")).map { it.asEntity() })
+        // Session SP1: which state files each trail came from.
+        assertEquals(listOf("CO", "UT"), dao.regionsOf("border"))
+        assertEquals(listOf("CO"), dao.regionsOf("gone"))
+        assertEquals(emptyList<String>(), dao.regionsOf("nowhere"))
         db.offlineRegionDao().insert(
             OfflineRegion(
                 name = "Used corridor", bounds = BoundingBox(35.0, -83.0, 35.1, -82.9), minZoom = 10, maxZoom = 14,

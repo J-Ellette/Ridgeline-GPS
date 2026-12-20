@@ -35,6 +35,10 @@
     <string name="trail_along_more">And %1$d more on the map.</string>
     <string name="trail_about">About this trail</string>
     <string name="trail_fact_land">Land</string>
+    <string name="trail_fact_state_parks">State parks</string>
+    <string name="trail_state_park_site">Website</string>
+    <string name="trail_state_park_booking">Book a campsite</string>
+    <string name="trail_state_park_fees">Fees and passes</string>
     <string name="trail_fact_verified">Checked</string>
     <string name="trail_verified_yes">Matches agency trail data (USGS National Digital Trails)</string>
     <string name="trail_verified_no">Not yet matched with agency trail data</string>

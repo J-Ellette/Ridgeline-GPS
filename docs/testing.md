@@ -792,6 +792,16 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 <a id="release-checks"></a>
 ## Still to do before release (Sessions 25–27)
 
+### Session SP1: State park links
+
+- [x] ✈ A trail in a state park (Cedar Bluff Trail, Beavers Bend, OK) shows "State parks: Oklahoma State Parks" under Land in flight mode, with Website and Book a campsite (emulator, Dec 20).
+- [x] A city park trail (Bluff Creek Trail, OK) and a national forest trail (Cedar Lake Loop, Ouachita) show no State parks line (emulator, Dec 20).
+- [x] With a signal, Book a campsite opens the state's booking site (emulator, Dec 20).
+- [x] Owner, in a browser: the links for Florida, Kansas, Maine, Massachusetts, Nebraska, New Jersey and Ohio confirmed on each state's own site and dated (Dec 20).
+- [ ] On a phone, Fees and passes on Cedar Bluff Trail opens Oklahoma's annual passes page (link added Dec 20, after the emulator run).
+- [ ] On a real phone, open a state park trail in another state (for example Colorado) and tap each button: Website, Book a campsite, Fees and passes.
+- [ ] Once a year: run `python tools/stateparks/check_links.py` and review what it lists.
+
 ### Session 25: Performance, battery and accessibility
 
 - [ ] Measure cold start on a mid-range phone (aim under ~2 s), 60 fps panning and a long recording's battery; compare a minified release build with debug, and check tab-switch lag on the S26 Ultra.

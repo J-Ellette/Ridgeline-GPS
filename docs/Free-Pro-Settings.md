@@ -33,6 +33,7 @@ Gauges and current flow information
 “Haven’t been” trail discovery
 Trail name suggestions
 Permit and Recreation.gov links
+State park agency, booking and fees links on trails in state parks
 Basic nearby place search
 Collections and local organization
 Public-domain collections and local map layers

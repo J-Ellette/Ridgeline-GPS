@@ -1,11 +1,16 @@
 name: Android CI
 
 # Every push to main: lint, unit tests, and a signed release APK + AAB.
+# Skipped when a commit only changes Markdown or docs/ (build sheet, testing.md and the like): nothing in the
+# Android build or its tests reads them, and the repo is private, so every run uses the monthly Actions minutes.
+# A commit that also changes anything else still runs; "Run workflow" (workflow_dispatch) runs it by hand.
 on:
   pull_request:
     branches: [main]
+    paths-ignore: ["**/*.md", "docs/**"]
   push:
     branches: [main]
+    paths-ignore: ["**/*.md", "docs/**"]
   workflow_dispatch:
 
 concurrency:

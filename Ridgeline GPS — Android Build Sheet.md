@@ -114,7 +114,7 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | X2. GeoPDF map import | 🟡 Built (Dec 16, 2026), checked on the emulator with a US Topo, an FSTopo quad and the Pike and San Isabel forest map; a check on a real phone is on the owner's list | US Topo, FSTopo and forest or park map PDFs (ISO 32000 or OGC GeoPDF) drawn on the phone into a map layer with the margins cropped, shown in Your maps and offline. APK: `dist\session-x2-debug.apk`. |
 | X4. Group hiking and location sharing | 🟡 Built (Dec 16, 2026), checked on the emulator with a pretend group; migration pushed (Dec 17); the owner deploys the share Worker and tries it with three phones | A group on the same hike sees each other on the map and in a list, with "fallen behind" and regroup notices; joining free, starting Pro; positions only to the group, deleted when the hike ends. APK: `dist\session-x4-debug.apk`. |
 | X9. AI route generation | 🟡 Paused on Android and the website (Dec 18, 2026) | Implementation retained for a future pilot. The public endpoint is disabled; no paid requests can start. The private parser and quota database remain configured. |
-| SP1. State park links | ⏳ To do (added Dec 20, 2026), before Session 25 | Each state's park agency, official site, campsite booking and fees page on trail pages and campgrounds in state parks, from our own checked list of 50. |
+| SP1. State park links | ✅ Done (Dec 20, 2026), emulator-verified for Oklahoma; all 50 states checked | Trail pages in state parks show the state's agency, site, booking and fees links, offline. 43 states checked by script and 7 by the owner in a browser. Campgrounds left out: the app can't tell which are in state parks. |
 | SP2. National park visitor centers and campgrounds | ⏳ To do (added Dec 20, 2026), after SP1 | Hours, first-come sites, water and other details from the NPS API, offline, matched with Recreation.gov and OSM so nothing shows twice. |
 | SP3. Opening hours and missing shops in resupply towns | ⏳ To do (added Dec 20, 2026), after SP2 | Post office and shop hours, and shops D04 misses, from All the Places (CC0), in the existing monthly build. |
 
@@ -3978,16 +3978,26 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Goal:** a trail or campground in a state park names the state's park agency and links to its official site, its campsite booking and its fees. Added Dec 20, 2026 (owner). Trails on federal land already link to Recreation.gov (23F, R1); trails in state parks have no link.
 
-- [ ] **The list:** 50 rows, one per state: agency name, official site, campsite booking site, fees or passes page, and the date each link was checked. Use the [America's State Parks directory](https://www.americasstateparks.org/state-park-agencies/) only to find them, then open and confirm every link on the state's own site. Leave a link out when the state has none (some parks are first-come or book by phone)
-- [ ] **Don't copy from that site.** It's a private guide ("All rights reserved", no reuse terms or download found, Dec 20), not a government source. No park profiles, descriptions, prices or photos. Record this in `docs/permissions.md`
-- [ ] **No prices in the app:** they change every season, so link to the state's fees page
-- [ ] **Trail pages:** a "State parks" line in About, only when the trail's land manager is a state park. City, county and regional parks get nothing, as they usually book elsewhere. For a trail that crosses a state line, go by the state its start is in
-- [ ] **Campgrounds:** the same line on a campground's sheet, only when it lies in a state park (check first that the app can tell; if it can't, leave this out rather than guess)
-- [ ] **Offline:** the list ships in the app, so the agency's name shows with no signal; opening a link needs one
-- [ ] **Yearly check:** a script opens every link and lists the ones that fail or redirect to another site, for a person to review. States change booking systems
-- [ ] Free, with no server. Record it in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md`, and its checks in `docs/testing.md`
+**Status: ✅ Done (Dec 20, 2026), emulator-verified for Oklahoma; all 50 states checked.** APK: `dist\session-SP1-debug.apk`.
+
+- [x] **The list:** 50 rows, one per state: agency name, official site, campsite booking site, fees or passes page, and the date each link was checked. Use the [America's State Parks directory](https://www.americasstateparks.org/state-park-agencies/) only to find them, then open and confirm every link on the state's own site. Leave a link out when the state has none (some parks are first-come or book by phone)
+  - [x] **Dec 20:** [state_parks.tsv](core/model/src/main/resources/state_parks.tsv). 43 states confirmed on their own sites (the site links the booking page, or a helper read it). 50 sites, 50 booking links and 34 fees or passes pages; no fees link where the state's site has no statewide page
+  - [x] **Owner, by hand in a browser (Dec 20):** Florida, Kansas, Maine, Massachusetts, Nebraska, New Jersey and Ohio, which refuse scripted visits, confirmed and dated. Oklahoma's booking link changed to TravelOK's state park bookings page
+  - [x] **Oklahoma fees (owner, Dec 20):** the annual passes page on Oklahoma's booking site. How to pay at the park (text to pay, the parking app, machines) stays off the trail page: it changes, and the link covers it
+- [x] **Don't copy from that site.** It's a private guide ("All rights reserved", no reuse terms or download found, Dec 20), not a government source. No park profiles, descriptions, prices or photos. Record this in `docs/permissions.md`
+- [x] **No prices in the app:** they change every season, so link to the state's fees page
+- [x] **Trail pages:** a "State parks" line in About, only when the trail's land manager is a state park. City, county and regional parks get nothing, as they usually book elsewhere. For a trail that crosses a state line, go by the state its start is in
+  - [x] **Dec 20:** under Land in About: the agency's name, then Website, Book a campsite and Fees and passes buttons, each where the state has one. The state is the trail file the trail came from; a trail in two files goes by the one whose area holds its start ([StateParks.kt](core/model/src/main/java/com/jamesellette/trailmaster/core/model/StateParks.kt), [StateParkLookup.kt](core/data/src/main/java/com/jamesellette/trailmaster/core/data/trails/StateParkLookup.kt))
+- [x] **Campgrounds:** the same line on a campground's sheet, only when it lies in a state park (check first that the app can tell; if it can't, leave this out rather than guess)
+  - [x] **Dec 20: left out.** Campground places carry no land manager; only trails get one from PAD-US. Later, if wanted: tag campgrounds in `tools/mapbuild/pois.py` from the same cached PAD-US parcels, then show the line once a map rebuild ships it
+- [x] **Offline:** the list ships in the app, so the agency's name shows with no signal; opening a link needs one
+- [x] **Yearly check:** a script opens every link and lists the ones that fail or redirect to another site, for a person to review. States change booking systems
+  - [x] **Dec 20:** `python tools/stateparks/check_links.py` lists failures, redirects to another site and unconfirmed rows. Many state sites refuse scripts; those are listed for a person to open. First run: 133 links, 15 to look at, nearly all refusals
+- [x] Free, with no server. Record it in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md`, and its checks in `docs/testing.md`
 
 **Done when:** a trail in an Oklahoma state park shows the state's agency with working links to its site, booking and fees; a trail in a city park and one on national forest land don't; the agency's name shows in flight mode; and all 50 rows have been checked on the states' own sites.
+
+**Checked on the emulator (Dec 20):** Cedar Bluff Trail (Beavers Bend State Park, OK) shows "State parks: Oklahoma State Parks" in flight mode, with Website and Book a campsite; Book a campsite opened Oklahoma State Parks' booking site. Bluff Creek Trail (local park) and Cedar Lake Loop (Ouachita National Forest) show no State parks line. Oklahoma's fees link was added afterwards (the owner's annual passes page); its button is the same code as the other two. Unit tests: the list's 50 rows, parsing, which trails get the line, the state for a trail across a state line, and the database's trail-to-state query.
 
 ### Session SP2: National park visitor centers and campgrounds
 
