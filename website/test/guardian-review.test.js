@@ -43,3 +43,12 @@ test("panel preview matches the Android exercise fixture",()=>{
   const text = notification(item,{headline:"Exercise only",description:"Practice message",instruction:"Training instruction"});
   assert.equal(text,expected);
 });
+test("the handset exercise uses the shared fixture and a minute-aligned expiry",()=>{
+  const expected = readFileSync(new URL("../../core/guardian/src/test/resources/guardian-exercise.txt", import.meta.url),"utf8")
+    .trimEnd().replaceAll("\r\n","\n");
+  const {item}=examples(100001).get("exercise");
+  assert.equal(item.expires%60000,0);
+  assert.ok(item.expires>100001);
+  assert.equal(notification({...item,expires:null},JSON.parse(item.raw).properties),expected);
+  assert.match(notification(item,JSON.parse(item.raw).properties),/\nExpires /);
+});

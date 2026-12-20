@@ -49,7 +49,7 @@ export function examples(now) {
   const box = (x,y,w) => ({type:"Polygon",coordinates:[[[x,y],[x+w,y],[x+w,y+w],[x,y+w],[x,y]]]});
   const samples = new Map();
   for (const [id,event,kind] of [["duplicate","Flash Flood Warning","Alert"],
-      ["order","Evacuation Immediate","Alert"],["cancel","Evacuation Immediate","Cancel"],
+      ["order","Evacuation Immediate","Alert"],["exercise","Evacuation Immediate","Alert"],["cancel","Evacuation Immediate","Cancel"],
       ["offline","Red Flag Warning","Alert"]]) {
     const p={event,headline:"EXERCISE ONLY · "+id,description:"Simulated report for training.",
       messageType:kind,affectedZones:["https://api.weather.gov/zones/forecast/XXZ001"]};
@@ -60,6 +60,11 @@ export function examples(now) {
       duplicate:id==="duplicate"?{repeats:2,last_seen:now}:null,
       checks:[{mode:"preview",zone:"XXZ001",outcome:kind==="Cancel"?"cancel-or-test":"eligible",checked:now}]});
   }
+  const exercise=samples.get("exercise");
+  const p=JSON.parse(exercise.item.raw).properties;
+  Object.assign(p,{headline:"Exercise only",description:"Practice message",instruction:"Training instruction"});
+  Object.assign(exercise.item,{agency:"Exercise agency",area:"Practice area",expires:Math.ceil((now+600000)/60000)*60000,
+    raw:JSON.stringify({...JSON.parse(exercise.item.raw),properties:p})});
   samples.get("order").related.push(samples.get("cancel").item);
   samples.get("cancel").related.push(samples.get("order").item);
   return samples;

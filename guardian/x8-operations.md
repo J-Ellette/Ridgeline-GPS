@@ -4,9 +4,13 @@
 
 The [owner panel](https://ridgelinegps.com/admin/guardian) is live. The owner confirmed access on December 18. A signed-out browser can load the shell and receives HTTP 401 for archive data. Authorization uses the server-side Supabase user ID allowlist independently of Pro.
 
-To finish verification, use an ordinary signed-in account to check denial and an authorized account to save a real quality review and reopen it after the next successful poll. Practice notes disappear on reload by design. Do not flag a real emergency solely to test the UI. The Android and website tests share [an English exercise fixture](../core/guardian/src/test/resources/guardian-exercise.txt). That checks rendering, not handset delivery.
+Live verification now covers ordinary-account denial and review retention after a scheduled poll. Practice notes disappear on reload by design. Do not flag a real emergency solely to test the UI. The Android and website tests share [an English exercise fixture](../core/guardian/src/test/resources/guardian-exercise.txt). That checks rendering, not real agency handset delivery.
 
 Dec 19, 2026: The owner saved a `Reviewed` note on an expired, minor marine statement that is outside the Android NWS watch list. The same note was still present after a later successful scheduled archive poll. No alert was flagged or sent. A temporary ordinary account signed in successfully, then received HTTP 403 for both archive GET and review POST. The temporary account was removed afterward.
+
+To compare a controlled handset notification with the website preview, open Guardian administration → Practice reviews → Handset exercise. It uses the shared Android/website fixture and a future expiry rounded to the minute. The debug-only Android instrumentation is opt-in: `.\gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.jamesellette.trailmaster.GuardianExerciseTest -Pandroid.testInstrumentationRunnerArguments.guardianExercise=true -Pandroid.testInstrumentationRunnerArguments.expiryMillis=<epoch-ms>`. Use the same expiry shown by the website. It posts a local synthetic notification, not an NWS report or Firebase send, and leaves it visible for comparison. Ordinary builds have no exercise UI; release builds have no exercise action.
+
+Dec 19, 2026: The phone and website both used `en-US` and `America/Chicago`. The phone’s actual notification and the website preview matched exactly, including title, agency, exercise lines, disclaimer and the same `Expires Dec 19, 2026 19:49 CST`. No live alert was sent.
 
 ## X8D · Android Firebase pilot
 

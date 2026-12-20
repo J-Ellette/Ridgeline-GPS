@@ -77,7 +77,7 @@ async function refresh() {
     $("#next").disabled = !data.more;
   } catch(e) { if (n === requestNumber) failure(e); }
 }
-for (const [id,title] of [["duplicate","Repeated alert"],["cancel","Cancelled order"],["offline","Offline phone"]]) {
+for (const [id,title] of [["duplicate","Repeated alert"],["cancel","Cancelled order"],["offline","Offline phone"],["exercise","Handset exercise"]]) {
   const button=node("button",title);
   button.onclick=()=>show(id,true);
   $("#examples").append(button);

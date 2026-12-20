@@ -157,7 +157,7 @@ The [panel](../website/public/guardian-admin.html) and [client](../website/publi
 - Filter by event, area, agency, source ID, lifecycle and review state. Inspect original text and JSON, linked versions, feed health, expiry, duplicate receipts and per-zone push checks. “Current” means the archive has no recorded replacement or cancellation and the expiry has not passed.
 - Append Reviewed, Flagged or Resolved decisions with a timestamp and reviewer identity. Flags require a note. These actions leave official content unchanged. Resolving a review cannot cancel an agency order.
 - The [area comparison](../website/public/guardian-boundary.js) shows the archived polygon in orange and a selected **current** NWS zone in blue. An authorized request can resolve only a listed NWS zone. The boundary may have changed since issue. A matching coarse zone cannot establish the location of a device.
-- The [review tools](../website/public/guardian-review.js) reconstruct English Android text in the browser’s time zone. Actual displayed text, provider acceptance and device receipt stay unknown without evidence. Practice examples cover a repeated alert, a cancelled order and an offline phone. Practice notes live only in tab memory and disappear on reload.
+- The [review tools](../website/public/guardian-review.js) reconstruct English Android text in the browser’s time zone. The controlled handset exercise matched the preview exactly in `en-US` and `America/Chicago`; real agency displayed text, provider acceptance and device receipt still require separate evidence. Practice examples cover a repeated alert, a cancelled order, an offline phone and the handset exercise. Practice notes live only in tab memory and disappear on reload.
 
 ### X8D delivery design
 
@@ -224,7 +224,7 @@ The [build sheet](../Ridgeline%20GPS%20%E2%80%94%20Android%20Build%20Sheet.md) r
 | X7C | Deferred | FEMA distributor agreement and approved feed integration |
 | X8A | Permanent Alert inbox implemented | Verify foreground, background and cold-start routing, large text, filters and read state |
 | X8B | Five-minute NWS monitoring deployed | Monitor latency, rejected reports, storage growth, retention and outage recovery. Evaluate faster polling where supported |
-| X8C | Owner confirmed archive access | Verify ordinary account denial, review persistence and handset comparison |
+| X8C | Owner access, ordinary-account denial, review persistence and controlled handset comparison verified | Real agency device delivery remains separate |
 | X8D | Optional debug receiver and validation path | Configure a test project and measure delivery before enabling sends |
 | X8E | Oregon OEM adapter tested with simulated incidents | Confirm reuse terms, real incidents and other agencies |
 | X8F | Offline radio and declaration snapshot implemented | Verify scheduled publication, refresh and field coverage |
