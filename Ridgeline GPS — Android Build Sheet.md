@@ -3860,7 +3860,8 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
   - [x] **Handset opt-out · Dec 19.** On the same staging phone, disabling the Firebase test switch cleared all 14 topic leases and completed all 14 Firebase unsubscriptions. Guardian and warnings stayed enabled.
   - [x] **Handset reconnect · Dec 19.** Re-enabling the Firebase test switch restored all 14 local topics. A second isolated hint reached the same phone and completed refresh work.
   - [x] **Handset Doze · Dec 19.** After seven minutes unplugged and locked, a third normal-priority staging hint was queued by the phone while still unplugged; WorkManager recorded `SUCCEEDED`. No visible alert was sent.
-  - [ ] **Remaining field checks.** Verify delivery on a second device with the isolated pilot, including travel and airplane-mode reconnect. Complete real account isolation and review retention checks in X8C.
+  - [x] **Handset airplane-mode recovery · Dec 19.** With no active network and Wi-Fi disabled, the exact staging hint was absent from phone work. After airplane mode was turned off, the same ID appeared and WorkManager recorded `SUCCEEDED`. No visible alert was sent.
+  - [ ] **Remaining field checks.** Verify delivery on a second device with the isolated pilot, including travel between zones. Complete real account isolation and review retention checks in X8C.
 
   - [x] **Local checks · Dec 18.** Across model, data, Guardian, UI and map, 532 tests passed and one GeoPDF test was skipped. Website tests passed (74), as did both FEMA builder tests. The Firebase pilot assembled with placeholder configuration and the final receiver recompiled. The ordinary debug APK at `dist/session-x8h-debug.apk` contains the three verified county assets and excludes the pilot messaging service. No test messages were sent. Device and production rollout checks remain open.
 
