@@ -141,6 +141,12 @@ enum class LocalResource(
     MISSOULA("Missoula County, MT · Evacuation guidance",
         "https://www.missoulacounty.gov/departments/office-of-emergency-management/evacuation-process",
         -114.85, -113.25, 46.3, 47.65),
+    WASHINGTON_UT("Washington County, UT · Evacuation zones",
+        "https://www.washco.utah.gov/departments/emergency-management/evacuation-zones",
+        -114.06, -112.89, 36.99, 37.61),
+    DOUGLAS_NV("Douglas County, NV · Evacuation information",
+        "https://www.douglascountynv.gov/GOVERNMENT/departments/emergency-management/evacaution_terminolgy_and_proceedures",
+        -120.0, -119.31, 38.6, 39.12),
     WASHOE("Washoe County, NV · Perimeter map",
         "https://perimetermap.com/", -120.02, -119.15, 39.15, 42.02),
 }

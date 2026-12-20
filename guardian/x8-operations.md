@@ -53,6 +53,47 @@ Review [status-codes.json](../tools/guardian/status-codes.json) against the agen
 
 **First run.** All 46 services responded. Harvey County returned one row, Webster two, Virginia Beach one and Cal OES nine. All 13 were over 24 hours old. The other 42 responses were empty. No fresh order was verified. The Ely and Arkansas map reviews did not confirm operational links to their candidate services, so the pilot remains at 46 supplemental providers in parts of 21 states.
 
+## X8E · Sixth regional expansion · Dec 20, 2026
+
+**Current pilot.** 49 local views plus three state sources cover parts of 24 states. Montana, Idaho and Utah are new.
+
+| Public layer | Agency's public map | Resting state | Alerts on |
+| --- | --- | --- | --- |
+| [Missoula County, MT](https://www.arcgis.com/home/item.html?id=e44e8d1077a94e20be6165cae1b9d9ba) | [Evacuation Zone Viewer](https://www.arcgis.com/home/item.html?id=2dced151479a4a5f8f9b695b0929d72e) | active 0 (2 is preliminary) | Warning, Order |
+| [Blaine County, ID](https://www.arcgis.com/home/item.html?id=dd2fd2328deb48bbb8eba25ea4c7d86d) | [Wildfire Information Map](https://www.arcgis.com/home/item.html?id=30ee52e096a64f4398853974549291b7) | Ready | Set, Go |
+| [Gem County, ID](https://www.arcgis.com/home/item.html?id=5de6f0e90d3643f794a555b8f40d51d0) | [Public Emergency Dashboard](https://www.arcgis.com/home/item.html?id=016c2e069d2145a799591dfb3f783f9d), linked from [the county](https://gemcounty.org/departments_offices/dashboard_alerts2.php) | None | Ready, Set, Go |
+| [Wasatch County, UT](https://www.arcgis.com/home/item.html?id=841788882d804fbba4023f5291d5d446) | [Notices and Evacuations](https://www.arcgis.com/home/item.html?id=c963dc60e74a47deb23ad77c1c1a430d) | No Evacuation Order | Be Ready, Be Set, Go Now, Shelter in Place |
+| [Colusa County, CA](https://www.arcgis.com/home/item.html?id=d91ba1bbd62345a9b9f910135e502724) | [Know Your Zone](https://www.arcgis.com/home/item.html?id=0063155cfd564a00a2d8d147f322f0dc), linked from [the county](https://www.countyofcolusaca.gov/1121) | Normal | Advisory, Evacuation Warning, Evacuation Order, Shelter in Place |
+| [Yosemite National Park](https://www.arcgis.com/home/item.html?id=1385547fb44047868f428a580034b7f4) | [Public Information Map](https://www.arcgis.com/home/item.html?id=17a559c2f1ff43269c76e49ca55aca60) | no row | Evacuation Warning, Evacuation Order |
+
+**Own columns.** `LocalFeed.Fields` maps each agency's columns. The filters match what each public map shows. Missing issue times use the zone's edit time, as for Oregon and Cal OES. Orders over 24 hours old, or without an edit time, still count as an incomplete check. Anonymous access to all six is query-only.
+
+- **Blaine County** rests every zone at Ready, so a real Ready notice can't be told apart and is not announced. Its change time looks entered by hand and the zone name is the only stable identifier.
+- **Missoula County** also draws search areas in this layer, two of them active on Dec 20 and named SAR. They are left out. Any other active zone without a type counts as an incomplete check.
+
+**Past incidents against NWS**, from the [Iowa State NWS text archive](https://mesonet.agron.iastate.edu/wx/afos/):
+
+| Incident | County layer, read Dec 20 | NWS |
+| --- | --- | --- |
+| Ohio Fire, Blaine County | Heather_Ohio_Valley and IndianCreek changed Jul 24, now Ready | Evacuation Immediate Jul 18 at 20:31 and 22:22 UTC |
+| Wildhorse Fire, Blaine County | SouthCarey changed Aug 28 at 01:00 UTC, now Ready | Evacuation Immediate Aug 27 at 00:25 UTC |
+| Elder 1 Fire, Missoula County | Four zones created Jul 27, last edited Jul 28, now inactive | No evacuation message from the Missoula office Jul 27 or 28 |
+
+The layers keep only the latest state, so the level at each moment can't be recovered. NWS and county alerts for the same Blaine order will both arrive. Nothing is suppressed.
+
+**Trial orders.** Cal OES carried a Los Angeles order dated Nov 9 marked `This is a test` in NOTES only. The eight others are Tulare County flood orders last edited in September 2023. The app now reads NOTES and leaves out trial orders.
+
+**Reuse.** Missoula, Blaine and Gem state no terms. Wasatch states none on this layer. Colusa shows Esri's Apache 2.0 template text. The park's item carries the NPS no-liability notice. Direct phone checks only; ask the agencies before any server copy or paid use.
+
+**Not added.**
+
+- **Merced County, CA.** Two active rows since Nov 10, including a mandatory order with incident ID 1234 and `www` as its link. No matching row in Cal OES. Confirm with the county that the layer is operational.
+- **Kittitas County, WA.** The public view rejects every query. A second view answers but has no public filter and no public map.
+- **Spokane County, WA.** Levels but no times. Same for Davis and Washington counties, UT.
+- **Boise County, ID.** Zones only, no status. Valley County's layer is from the 2024 fires. Pocatello still shows practice-like Set and Go rows, edited Dec 17.
+- **Washington EOC.** The TLS failure is the server's: it sends its own certificate without the DigiCert G5 TLS RSA4096 SHA384 2021 CA1 intermediate. The state has to fix this. Its terms and daily update schedule also need review.
+- **Nevada.** No public incident layer found. [Douglas County](https://www.douglascountynv.gov/GOVERNMENT/departments/emergency-management/evacaution_terminolgy_and_proceedures) uses Perimeter, as Washoe does. Both are linked in the app, along with [Washington County, UT](https://www.washco.utah.gov/departments/emergency-management/evacuation-zones).
+
 ## X8E · Fifth regional expansion · Dec 19, 2026
 
 **Current pilot.** 43 local views plus three state sources cover parts of 21 states. All four additions below are in states already represented. The app queries incident polygons near the watch area during ordinary Guardian checks, about hourly. None of the four publishers guarantees a refresh interval in the reviewed metadata.
@@ -271,4 +312,4 @@ The [private token Worker](../tools/guardian-fcm-auth/README.md) is separate fro
 
 ## Regional source backlog
 
-[Washington EOC](https://www.arcgis.com/home/item.html?id=cee84395f08a4d32b2ae128e8f149cd3) describes county update delays and indemnity terms. TLS verification also failed during the endpoint check. Resolve both issues before integration. [Arizona](https://www.arcgis.com/home/item.html?id=282118c1fe054a749fa91dcb2079bed9) and [Davis County, Utah](https://www.arcgis.com/home/item.html?id=991e428ae5f944518c14c2064ba5e0ec) need confirmed live order status. Static zone boundaries alone cannot trigger warnings. Colorado, New Mexico, Montana, Idaho and Nevada still need qualified feeds. Oregon and NWS retain separate identifiers and can overlap.
+[Washington EOC](https://www.arcgis.com/home/item.html?id=cee84395f08a4d32b2ae128e8f149cd3) describes county update delays and indemnity terms. TLS verification also failed during the endpoint check. Resolve both issues before integration. [Arizona](https://www.arcgis.com/home/item.html?id=282118c1fe054a749fa91dcb2079bed9) and [Davis County, Utah](https://www.arcgis.com/home/item.html?id=991e428ae5f944518c14c2064ba5e0ec) need confirmed live order status. Static zone boundaries alone cannot trigger warnings. Nevada still needs a qualified feed; see the sixth expansion for Montana, Idaho and Utah. Coverage elsewhere is by county or city. Oregon and NWS retain separate identifiers and can overlap.

@@ -170,6 +170,8 @@ class GuardianWatchTest {
         val sites = mapOf(
             LocalResource.MISSOULA to GeoPoint(46.87, -114.0),
             LocalResource.WASHOE to GeoPoint(39.53, -119.81),
+            LocalResource.WASHINGTON_UT to GeoPoint(37.1, -113.58),
+            LocalResource.DOUGLAS_NV to GeoPoint(38.85, -119.65),
             LocalResource.POCATELLO to GeoPoint(42.87, -112.45),
             LocalResource.DAVIS to GeoPoint(41.06, -111.97),
         )
@@ -516,6 +518,12 @@ class GuardianWatchTest {
         stateFeatures = zone("old", -121.48, 90000)
         assertEquals(0, watch.check())
         assertEquals(listOf("Cal OES"), watch.status.value.missedSources)
+        // A county's trial order in the live layer is not an order, nor a gap in the feed.
+        stateFeatures = zone("trial", -121.48, 20).replace("\"STATUS\"", "\"NOTES\":\"This is a test\",\"STATUS\"")
+        assertEquals(0, watch.check())
+        assertTrue(watch.status.value.missedSources.isEmpty())
+        stateFeatures = zone("flood", -121.48, 20).replace("\"STATUS\"", "\"NOTES\":\"Flooding\",\"STATUS\"")
+        assertEquals(1, watch.check())
     }
 
     @Test

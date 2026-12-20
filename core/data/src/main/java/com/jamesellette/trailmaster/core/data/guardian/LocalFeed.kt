@@ -15,22 +15,57 @@ import com.jamesellette.trailmaster.core.model.GuardianArea
 class LocalFeed private constructor(
     val key: String, val label: String, private val codes: Codes,
     private val west: Double, private val east: Double, private val south: Double, private val north: Double,
-    item: String, host: String, org: String, view: String,
+    val source: String, val query: String, internal val fields: Fields,
 ) {
-    val source = "https://www.arcgis.com/home/item.html?id=$item"
-    val query = "https://services$host.arcgis.com/$org/arcgis/rest/services/" +
-        "NoticesAndEvacuations_public_$view/FeatureServer/0/query"
+    /** The ArcGIS Notices and Evacuations template, which most agencies here publish unchanged. */
+    private constructor(
+        key: String, label: String, codes: Codes, west: Double, east: Double, south: Double, north: Double,
+        item: String, host: String, org: String, view: String,
+    ) : this(key, label, codes, west, east, south, north, "https://www.arcgis.com/home/item.html?id=$item",
+        "https://services$host.arcgis.com/$org/arcgis/rest/services/" +
+            "NoticesAndEvacuations_public_$view/FeatureServer/0/query", Fields.TEMPLATE)
+
+    /**
+     * Where an agency's layer keeps what the parser needs; null when it has no such column. Without an
+     * issue time, its edit time stands in. [flags]: rows carry the template's active and public flags.
+     */
+    internal class Fields(
+        val where: String, val id: String, val status: String, val edited: String,
+        val issued: String? = null, val editIsIssue: Boolean = true,
+        val start: String? = null, val end: String? = null,
+        val incident: String? = null, val agency: String? = null, val zone: String? = null, val details: String? = null,
+        val flags: Boolean = false,
+    ) {
+        val columns = (listOfNotNull(id, status, issued, start, end, incident, agency, edited, zone, details) +
+            (if (flags) listOf("activeincid", "publicview") else emptyList())).distinct().joinToString(",")
+
+        companion object {
+            val TEMPLATE = Fields(
+                where = "activeincid='Yes' AND publicview='Yes' AND evactype <> 'No Evacuation Order'",
+                id = "GlobalID", status = "evactype", edited = "EditDate", issued = "dateissued", editIsIssue = false,
+                start = "startdate", end = "enddate", incident = "incidentnm", agency = "agency", zone = "zonename",
+                details = "description", flags = true,
+            )
+        }
+    }
 
     fun nearby(area: GuardianArea) = with(area.bounds) {
         east >= this@LocalFeed.west && west <= this@LocalFeed.east &&
             north >= this@LocalFeed.south && south <= this@LocalFeed.north
     }
 
-    private enum class Codes { STANDARD, JEFFERSON, LEVY, SANTA_FE, OSWEGO, COCONINO, TETON, FRANKLIN, ARVADA, CROOK, EAU_CLAIRE, ALBANY, DOUGLAS, KING, RUIDOSO }
+    private enum class Codes { STANDARD, JEFFERSON, LEVY, SANTA_FE, OSWEGO, COCONINO, TETON, FRANKLIN, ARVADA, CROOK, EAU_CLAIRE, ALBANY, DOUGLAS, KING, RUIDOSO,
+        WASATCH, MISSOULA, BLAINE, GEM, COLUSA, YOSEMITE }
 
     // Identical ArcGIS field names do not imply identical agency instructions.
     internal fun outsideEvacuationScope(code: String?) =
-        (codes == Codes.DOUGLAS && code in setOf("Training", "Normal", "Evacuation Order Lifted")) ||
+        (codes == Codes.MISSOULA && code == "No Status") ||
+            // Every Blaine County zone rests at Ready, so it can't announce anything there.
+            (codes == Codes.BLAINE && code == "Ready") ||
+            (codes == Codes.GEM && code == "None") ||
+            (codes == Codes.COLUSA && code in setOf("Normal", "Clear to Repopulate")) ||
+            (codes == Codes.YOSEMITE && code in setOf("Evacuation Order(s) Lifted", "Future Possible Evacuation", "Inactive")) ||
+            (codes == Codes.DOUGLAS && code in setOf("Training", "Normal", "Evacuation Order Lifted")) ||
             (codes == Codes.KING && code in setOf("Boil", "Emergency Notice")) ||
             (codes == Codes.TETON && code == "Voluntary Evacuation") ||
             (codes == Codes.FRANKLIN && (code == "Boil Advisory" || code == "Boil Order"))
@@ -38,6 +73,35 @@ class LocalFeed private constructor(
     internal fun action(code: String?): Pair<String, String>? {
         if (code == "Shelter in Place") return "Shelter In Place" to "Extreme"
         return when (codes) {
+            Codes.WASATCH -> when (code) {
+                "Level 1" -> "BE READY (Advisory Notice)" to "Moderate"
+                "Level 2" -> "BE SET (Evacuation Warning)" to "Severe"
+                "Level 3" -> "GO NOW (Mandatory Evacuation Order)" to "Extreme"
+                else -> null
+            }
+            Codes.MISSOULA -> when (code) {
+                "Warning" -> "Evacuation Warning" to "Severe"
+                "Order" -> "Evacuation Order" to "Extreme"
+                else -> null
+            }
+            Codes.BLAINE, Codes.GEM -> when (code) {
+                "Ready" -> if (codes == Codes.GEM) "Ready" to "Moderate" else null
+                "Set" -> "Set" to "Severe"
+                "Go" -> "Go" to "Extreme"
+                else -> null
+            }
+            Codes.COLUSA -> when (code) {
+                "Advisory" -> code to "Moderate"
+                "Evacuation Warning" -> code to "Severe"
+                "Evacuation Order" -> code to "Extreme"
+                else -> null
+            }
+            // The park's code says Advisement where its published meaning is Evacuation Warning.
+            Codes.YOSEMITE -> when (code) {
+                "Evacuation Advisement" -> "Evacuation Warning" to "Severe"
+                "Evacuation Order" -> code to "Extreme"
+                else -> null
+            }
             Codes.LEVY -> if (code == "Evacuation Order") "Evacuation Order" to "Extreme" else null
             Codes.OSWEGO -> if (code == "Level 3") "Evacuation Order" to "Extreme" else null
             Codes.COCONINO -> when (code) {
@@ -193,6 +257,41 @@ class LocalFeed private constructor(
                 "ffcc16c26a2740aa8522f9310c357b6a", "1", "X3dmaNvzWUnemDAc", "2b886d419e4941aaab84061f20b9800f"),
             LocalFeed("miami-oh", "Miami County, OH", Codes.STANDARD, -84.55, -83.95, 39.88, 40.25,
                 "c16a3fa1e0374be08ef25846f430bf32", "3", "wCWf4EGMg4PzHwzA", "fcfaf71f77c8484bb51953665b6f52af"),
+            // Agencies with columns of their own. Each filter matches what the agency's public map shows.
+            agency("wasatch-ut", "Wasatch County, UT", Codes.WASATCH, -111.63, -110.88, 39.89, 40.7,
+                "841788882d804fbba4023f5291d5d446",
+                "https://services1.arcgis.com/EQOIfJIstOsYk5kO/arcgis/rest/services/NoticesAndEvacuations_public_d900c4fd38d94145bcc42ba37aea8573/FeatureServer/0",
+                Fields(where = "evactype <> 'No Evacuation Order'", id = "GlobalID", status = "evactype", edited = "EditDate",
+                    issued = "dateissued", start = "startdate", end = "enddate", incident = "incidentnm", zone = "zoneid", details = "description")),
+            agency("missoula-mt", "Missoula County, MT", Codes.MISSOULA, -114.85, -113.25, 46.3, 47.65,
+                "e44e8d1077a94e20be6165cae1b9d9ba",
+                "https://services1.arcgis.com/NQWYt9dWr9BlL9QE/arcgis/rest/services/Evacution_Zones_Public/FeatureServer/0",
+                // 0 is not active and 2 is preliminary. The county also draws search areas (SAR) here, which aren't evacuations.
+                Fields(where = "active = 1 AND (zonename IS NULL OR zonename NOT LIKE '% SAR')", id = "globalid", status = "zonetype",
+                    edited = "last_edited_date", incident = "incidentname", agency = "agency", zone = "zonename")),
+            agency("blaine-id", "Blaine County, ID", Codes.BLAINE, -114.9, -113.3, 42.7, 44.0,
+                "dd2fd2328deb48bbb8eba25ea4c7d86d",
+                "https://services1.arcgis.com/EWPjbjwRyjrxG3WF/arcgis/rest/services/Blaine_County_Evacuation_Zones_Public/FeatureServer/0",
+                Fields(where = "Status <> 'Ready'", id = "Name", status = "Status", edited = "DateChange", zone = "Name")),
+            agency("gem-id", "Gem County, ID", Codes.GEM, -116.75, -116.12, 43.79, 44.52,
+                "5de6f0e90d3643f794a555b8f40d51d0",
+                "https://services7.arcgis.com/IG8lUXQpcTiHlZLc/arcgis/rest/services/Evacuation_Zone/FeatureServer/0",
+                Fields(where = "Status <> 'None'", id = "ID", status = "Status", edited = "EditDate", zone = "Name")),
+            agency("colusa-ca", "Colusa County, CA", Codes.COLUSA, -122.79, -121.79, 38.92, 39.42,
+                "d91ba1bbd62345a9b9f910135e502724",
+                "https://services5.arcgis.com/RHVBVx0fVmUtvfJV/arcgis/rest/services/NoticesAndEvacuations_public/FeatureServer/0",
+                Fields(where = "evactype NOT IN ('Normal','Clear to Repopulate')", id = "GlobalID", status = "evactype", edited = "EditDate",
+                    issued = "dateissued", start = "startdate", end = "enddate", zone = "zonename", details = "description")),
+            agency("yosemite-nps", "Yosemite National Park", Codes.YOSEMITE, -119.9, -119.19, 37.49, 38.19,
+                "1385547fb44047868f428a580034b7f4",
+                "https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/YOSE_Evacuations_public/FeatureServer/1",
+                Fields(where = "evactype IN ('Evacuation Advisement','Evacuation Order')", id = "GlobalID", status = "evactype", edited = "EditDate",
+                    start = "startdate", incident = "incidentnm", zone = "evaczone", details = "descrip")),
         )
+
+        private fun agency(
+            key: String, label: String, codes: Codes, west: Double, east: Double, south: Double, north: Double,
+            item: String, layer: String, fields: Fields,
+        ) = LocalFeed(key, label, codes, west, east, south, north, "https://www.arcgis.com/home/item.html?id=$item", "$layer/query", fields)
     }
 }

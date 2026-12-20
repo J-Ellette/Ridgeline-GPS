@@ -892,6 +892,9 @@ Follow the [pilot runbook](../guardian/x8-operations.md) for setup and release c
 #### X8E: Oregon and regional feeds
 
 - [ ] Verify the Oregon source with a real incident and check links and escalation.
+- [ ] Dec 20 sources: with Guardian's last position in Missoula, Hailey (ID), Emmett (ID), Heber City (UT), Colusa or Yosemite, "Show warning source status" lists that source with a complete check. During a real fire, compare the level and zone with the agency's own map, then check a change of level alerts again and a lifted zone stops showing.
+- [ ] Near Blaine County, an order can arrive from both NWS and the county: check both name their source.
+- [ ] The manual links for Washington County (UT) and Douglas County (NV) open near those places.
 - [ ] For Oregon, check reuse terms and overlap with NWS before rollout; a local edit more than 24 hours old needs confirmation, levels 1–3 stay distinct, and a missing edit is not an inferred cancellation.
 
 #### X8G: Guardian Pro saved places

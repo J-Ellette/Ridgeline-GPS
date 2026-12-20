@@ -63,6 +63,77 @@ class LocalFeedTest {
         "miami-oh" to GeoPoint(40.04, -84.2),
     )
 
+    private val ownSchema = mapOf(
+        "wasatch-ut" to GeoPoint(40.51, -111.41),
+        "missoula-mt" to GeoPoint(46.87, -114.0),
+        "blaine-id" to GeoPoint(43.52, -114.31),
+        "gem-id" to GeoPoint(43.87, -116.5),
+        "colusa-ca" to GeoPoint(39.21, -122.01),
+        "yosemite-nps" to GeoPoint(37.74, -119.58),
+    )
+
+    /** The columns each agency's layer really has, with an order in force. */
+    private val orders = mapOf(
+        "wasatch-ut" to """"GlobalID":"A1","evactype":"Level 3","zoneid":"236","dateissued":null,"startdate":null,"enddate":null,"incidentnm":null,"description":null,"EditDate":2000""",
+        "missoula-mt" to """"globalid":"A1","zonetype":"Order","zonename":"Deep Creek","incidentname":"Elder 1 Fire","agency":"OEM","last_edited_date":2000""",
+        "blaine-id" to """"Name":"SouthCarey","Status":"Go","DateChange":2000""",
+        "gem-id" to """"ID":"EMM-1","Name":"EMMETT-1","Status":"Go","EditDate":2000""",
+        "colusa-ca" to """"GlobalID":"A1","evactype":"Evacuation Order","zonename":"COL-STO-001","dateissued":null,"startdate":null,"enddate":null,"description":null,"EditDate":2000""",
+        "yosemite-nps" to """"GlobalID":"A1","evactype":"Evacuation Order","evaczone":"Wawona","incidentnm":"Hill Fire","startdate":1000,"descrip":null,"EditDate":2000""",
+    )
+
+    private fun read(key: String, properties: String, now: Long = 3000L): GuardianSources.WarningResult {
+        val p = ownSchema.getValue(key)
+        val (x, y) = p.longitude to p.latitude
+        return GuardianParsing.localWarnings(LocalFeed.all.single { it.key == key }, Json.parseToJsonElement(
+            """{"features":[{"properties":{$properties},"geometry":{"type":"Polygon","coordinates":[[[$x,$y],[${x + 0.1},$y],[$x,${y + 0.1}],[$x,$y]]]}}]}""",
+        ).jsonObject, GuardianArea(p, 1000.0), Instant.ofEpochMilli(now))
+    }
+
+    @Test fun agenciesWithTheirOwnColumnsKeepTheirMeanings() {
+        assertEquals(LocalFeed.all.map { it.key }.toSet(), sites.keys + ownSchema.keys)
+        val events = mapOf("wasatch-ut" to "GO NOW (Mandatory Evacuation Order)", "missoula-mt" to "Evacuation Order", "blaine-id" to "Go",
+            "gem-id" to "Go", "colusa-ca" to "Evacuation Order", "yosemite-nps" to "Evacuation Order")
+        for ((key, row) in orders) {
+            val feed = LocalFeed.all.single { it.key == key }
+            assertTrue(feed.nearby(GuardianArea(ownSchema.getValue(key), 1000.0)))
+            // Every column in the sample row is one the app asks for, so none can be silently missing.
+            val asked = feed.fields.columns.split(",").toSet()
+            assertEquals(asked, Regex("\"(\\w+)\":").findAll(row).map { it.groupValues[1] }.toSet())
+            val result = read(key, row)
+            assertTrue(!result.incomplete)
+            val warning = result.alerts.single()
+            assertEquals(events[key], warning.event)
+            assertEquals("Extreme", warning.severity)
+            assertEquals(2000L, warning.issued!!.toEpochMilli())
+            assertTrue(warning.id.startsWith("$key:"))
+            assertEquals(feed.source, warning.sourceUrl)
+            // A day-old order, or one without an edit time, is a gap in the check and never an all-clear.
+            for (gap in listOf(read(key, row, now = 86_402_001L), read(key, row.replace("2000", "null"))))
+                assertTrue(gap.incomplete && gap.alerts.isEmpty())
+        }
+    }
+
+    @Test fun restingAndLiftedZonesSayNothing() {
+        val resting = mapOf(
+            "wasatch-ut" to listOf("Level 3" to "No Evacuation Order", "Level 3" to "Clear"),
+            "missoula-mt" to listOf("Order" to "No Status"),
+            "blaine-id" to listOf("Go" to "Ready"),
+            "gem-id" to listOf("Go" to "None"),
+            "colusa-ca" to listOf("Evacuation Order" to "Normal", "Evacuation Order" to "Clear to Repopulate"),
+            "yosemite-nps" to listOf("Evacuation Order" to "Evacuation Order(s) Lifted", "Evacuation Order" to "Future Possible Evacuation"),
+        )
+        for ((key, changes) in resting) for ((from, to) in changes) {
+            val result = read(key, orders.getValue(key).replace("\"$from\"", "\"$to\""))
+            assertTrue("$key $to", result.alerts.isEmpty() && !result.incomplete)
+        }
+        // Gem County rests at None, so its Ready is a real notice; an active Missoula zone with no type is unknown.
+        assertEquals("Moderate", read("gem-id", orders.getValue("gem-id").replace("\"Go\"", "\"Ready\"")).alerts.single().severity)
+        assertTrue(read("missoula-mt", orders.getValue("missoula-mt").replace("\"Order\"", "null")).incomplete)
+        // Wasatch County keeps a zone whose incident is named Test.
+        assertTrue(read("wasatch-ut", orders.getValue("wasatch-ut").replace("\"incidentnm\":null", "\"incidentnm\":\"Test\"")).alerts.isEmpty())
+    }
+
     @Test fun overlappingColoradoEnvelopesSelectBothAgencies() {
         val area = GuardianArea(GeoPoint(39.90, -105.1), 1000.0)
         val agencies = LocalFeed.all.filter { it.nearby(area) }
@@ -71,8 +142,8 @@ class LocalFeedTest {
     }
 
     @Test fun localOrdersKeepDistinctIdsAndPublisherMeanings() {
-        assertEquals(sites.size, LocalFeed.all.map { it.query }.distinct().size)
-        for (feed in LocalFeed.all) {
+        assertEquals(LocalFeed.all.size, LocalFeed.all.map { it.query }.distinct().size)
+        for (feed in LocalFeed.all.filter { it.key in sites }) {
             val point = sites.getValue(feed.key)
             val area = GuardianArea(point, 1000.0)
             // Florida state and municipal views are independent, even for an identical GlobalID.

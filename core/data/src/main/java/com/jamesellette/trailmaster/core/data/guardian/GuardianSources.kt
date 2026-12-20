@@ -301,9 +301,7 @@ class GuardianSources(
 
     suspend fun localWarnings(feed: LocalFeed, area: GuardianArea) = withContext(Dispatchers.IO) {
         if (!feed.nearby(area)) return@withContext WarningResult(emptyList(), false, queried = false)
-        val json = nearby(urls.localOverrides[feed.key] ?: feed.query, area,
-            "activeincid='Yes' AND publicview='Yes' AND evactype <> 'No Evacuation Order'",
-            "GlobalID,evactype,dateissued,startdate,enddate,incidentnm,agency,activeincid,publicview,EditDate,zonename,description")
+        val json = nearby(urls.localOverrides[feed.key] ?: feed.query, area, feed.fields.where, feed.fields.columns)
         GuardianParsing.localWarnings(feed, json, area, clock.instant())
     }
 
@@ -321,7 +319,7 @@ class GuardianSources(
         val b = area.bounds
         if (b.east < -124.5 || b.west > -114.1 || b.south > 42.01 || b.north < 32.5) return@withContext WarningResult(emptyList(), false, queried = false)
         val json = nearby(urls.california, area, "1=1",
-            "COUNTY,ZONE_ID,ZONE_NAME,STATUS,CRITICAL_INFO,PUBLIC_INFO,EDIT_DATE")
+            "COUNTY,ZONE_ID,ZONE_NAME,STATUS,CRITICAL_INFO,PUBLIC_INFO,NOTES,EDIT_DATE")
         GuardianParsing.evacuations(json, area, clock.instant())
     }
 
@@ -560,16 +558,18 @@ internal object GuardianParsing {
 
     fun localWarnings(feed: LocalFeed, root: JsonObject, area: GuardianArea, now: Instant): GuardianSources.WarningResult {
         var partial = false
+        val names = feed.fields
         val reports = mutableMapOf<String, GuardianWarning>()
         for (raw in root["features"] as JsonArray) {
             val f = raw as JsonObject
             val p = f.obj("properties") ?: throw IOException("Missing local warning properties")
-            if (p.str("activeincid") == "No" || p.str("publicview") == "No") continue
-            if (p.str("activeincid") != "Yes" || p.str("publicview") != "Yes") {
+            fun text(field: String?) = field?.let { p.str(it) }
+            if (names.flags && (p.str("activeincid") == "No" || p.str("publicview") == "No")) continue
+            if (names.flags && (p.str("activeincid") != "Yes" || p.str("publicview") != "Yes")) {
                 partial = true
                 continue
             }
-            val code = p.str("evactype")
+            val code = text(names.status)
             if (feed.outsideEvacuationScope(code) || code in setOf("Clear", "Notice", "No Evacuation Order", "publicsafetynotice")) continue
             val action = feed.action(code)
             if (action == null) {
@@ -578,34 +578,34 @@ internal object GuardianParsing {
             }
             val (event, severity) = action
             // Some agencies publish exercises with active and public flags set.
-            if (listOf("incidentnm", "zonename", "agency").any {
-                    exercise.containsMatchIn(p.str(it).orEmpty())
-                } || practiceText.containsMatchIn(p.str("description").orEmpty())) continue
+            if (listOf(names.incident, names.zone, names.agency).any {
+                    exercise.containsMatchIn(text(it).orEmpty())
+                } || practiceText.containsMatchIn(text(names.details).orEmpty())) continue
             val distance = boundaryDistance(f["geometry"], area)
             if (distance > area.radiusMeters) continue
-            fun date(field: String): Instant? {
-                val value = p[field] ?: return null
+            fun date(field: String?): Instant? {
+                val value = field?.let { p[it] } ?: return null
                 if (value is JsonNull) return null
                 return Instant.ofEpochMilli(value.toString().toLongOrNull() ?: throw IOException("Invalid $field"))
             }
-            val start = date("startdate")
-            val end = date("enddate")
+            val start = date(names.start)
+            val end = date(names.end)
             if (start?.isAfter(now) == true || end?.isAfter(now) == false) continue
-            val issued = date("dateissued")
-            val edit = date("EditDate")
-            val id = p.str("GlobalID")?.trim()?.removeSurrounding("{", "}")?.lowercase()
+            val edit = date(names.edited)
+            val issued = date(names.issued) ?: edit.takeIf { names.editIsIssue }
+            val id = text(names.id)?.trim()?.removeSurrounding("{", "}")?.lowercase()
             if (id.isNullOrBlank() || issued == null || issued > now || edit == null ||
                 edit < issued || edit > now || edit < now.minus(Duration.ofHours(24))) {
                 partial = true
                 continue
             }
             val key = "${feed.key}:$id"
-            val zone = p.str("zonename")?.takeIf { it.isNotBlank() } ?: feed.label
-            val issuer = listOfNotNull(feed.label, p.str("agency")?.takeIf { it.isNotBlank() }).joinToString(" · ")
+            val zone = text(names.zone)?.takeIf { it.isNotBlank() } ?: feed.label
+            val issuer = listOfNotNull(feed.label, text(names.agency)?.takeIf { it.isNotBlank() }).joinToString(" · ")
             val warning = GuardianWarning(key, event, null, zone, end, issuer = issuer,
-                message = listOfNotNull(event, zone, p.str("incidentnm")).joinToString("\n"),
+                message = listOfNotNull(event, zone, text(names.incident)).joinToString("\n"),
                 expires = end, issued = issued, proximity = distance, severity = severity,
-                sourceUrl = feed.source, fullText = p.str("description"))
+                sourceUrl = feed.source, fullText = text(names.details))
             if (reports.put(key, warning)?.let { it != warning } == true)
                 throw IOException("Conflicting local warning records")
         }
@@ -651,6 +651,8 @@ internal object GuardianParsing {
             val p = f.obj("properties") ?: throw IOException("Missing evacuation properties")
             val status = p.str("STATUS") ?: throw IOException("Missing evacuation status")
             if (status.uppercase() !in setOf("EVACUATION ORDER", "EVACUATION WARNING", "SHELTER IN PLACE", "SHELTER IN PLACE WARNING")) return@mapNotNull null
+            // Counties try out orders in the live layer and say so only in these fields (seen Dec 20, 2026).
+            if (listOf("NOTES", "CRITICAL_INFO", "PUBLIC_INFO").any { practiceText.containsMatchIn(p.str(it).orEmpty()) }) return@mapNotNull null
             val proximity = boundaryDistance(f["geometry"], area)
             if (proximity > area.radiusMeters) return@mapNotNull null
             val edited = p.num("EDIT_DATE")?.let { Instant.ofEpochMilli(it.toLong()) }
@@ -660,7 +662,7 @@ internal object GuardianParsing {
             }
             val zone = p.str("ZONE_ID") ?: throw IOException("Missing zone")
             val county = p.str("COUNTY") ?: throw IOException("Missing county")
-            val text = listOfNotNull(p.str("ZONE_NAME"), zone, p.str("CRITICAL_INFO"), p.str("PUBLIC_INFO"))
+            val text = listOfNotNull(p.str("ZONE_NAME"), zone, p.str("CRITICAL_INFO"), p.str("PUBLIC_INFO"), p.str("NOTES"))
                 .distinct().joinToString("\n")
             GuardianWarning("caloes:$county:$zone", status, null, zone, null,
                 issuer = "Cal OES · $county", message = text, issued = edited, proximity = proximity)

@@ -134,6 +134,44 @@
     "Shelter in Place": "Shelter in Place",
     "No Evacuation Order": "None"
   },
+  "WASATCH": {
+    "Level 3": "GO NOW (Mandatory Evacuation Order)",
+    "Level 2": "BE SET (Evacuation Warning)",
+    "Level 1": "BE READY (Advisory Notice)",
+    "Clear": "Evacuation Order Lifted",
+    "Shelter in Place": "Shelter in Place",
+    "No Evacuation Order": "No Evacuation Order"
+  },
+  "MISSOULA": {
+    "Order": "Order",
+    "Warning": "Warning"
+  },
+  "BLAINE": {
+    "Ready": "Ready",
+    "Set": "Set",
+    "Go": "Go"
+  },
+  "GEM": {
+    "Ready": "Ready",
+    "Set": "Set",
+    "Go": "Go",
+    "None": "None"
+  },
+  "COLUSA": {
+    "Normal": "Normal",
+    "Evacuation Warning": "Evacuation Warning",
+    "Evacuation Order": "Evacuation Order",
+    "Shelter in Place": "Shelter in Place",
+    "Clear to Repopulate": "Clear to Repopulate",
+    "Advisory": "Advisory"
+  },
+  "YOSEMITE": {
+    "Evacuation Advisement": "Evacuation Warning",
+    "Evacuation Order": "Evacuation Order",
+    "Evacuation Order(s) Lifted": "Evacuation Order(s) Lifted",
+    "Future Possible Evacuation": "Future Possible Evacuation",
+    "Inactive": "Inactive"
+  },
   "oregon": {},
   "california": {}
 }
