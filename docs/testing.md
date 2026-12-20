@@ -773,6 +773,7 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 
 - [ ] Use simulated warnings only. Tap one notification with the app open, in the background and after process death. Verify the selected report opens each time. Tap a grouped summary and verify it opens Alert inbox with no detail selected.
 - [ ] Combine source, type and unread filters in Current and History. Open one version, reopen Guardian and check that only that version remains read. Check text wrapping at large font sizes, source links, area labels, miles and kilometres.
+- [ ] In the inbox, switch between newest and nearest: the most severe stay first either way. Each alert shows its agency, age and whether the watch position is inside the area, and alerts with unknown distance stay listed.
 - [ ] Interrupt the NWS feed after a successful check. Verify the last complete time stays visible, earlier warnings remain accessible and no cancellation appears. Restore the feed and verify an update can still notify.
 
 #### X8B: Central monitoring
@@ -781,9 +782,9 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 
 ### Session X8F: County context and weather radio
 
-- [ ] **Owner:** run the `guardian-context.yml` workflow on the default branch if its first successful run is still outstanding. After publication, refresh a phone, then repeat in flight mode and with a failed download; confirm the last usable data remains.
+- [ ] The daily FEMA job is publishing (checked Dec 20). Refresh a phone, then repeat in flight mode and with a failed download; confirm the last usable data remains.
 - [ ] Compare a Colorado trail page, a campsite and a shelter: the weather-radio card uses the selected point, shows call sign, frequency, approximate miles, SAME code and directory date when suitable. Compare it with the NOAA station listing; no unsupported details should be invented.
-- [ ] Check a county with a current FEMA declaration and a county without one. The card says when declared and that closures/damaged roads are likely; it is dated context, not an alert or a guarantee. Rebuild radio assets annually.
+- [ ] Check a county with a current FEMA declaration and a county without one. The card says when it was declared and to check local closures and road damage; it is dated context, not an alert or a guarantee. Rebuild radio assets annually.
 
 <a id="release-checks"></a>
 ## Still to do before release (Sessions 25–27)
@@ -791,6 +792,7 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 ### Session 25: Performance, battery and accessibility
 
 - [ ] Measure cold start on a mid-range phone (aim under ~2 s), 60 fps panning and a long recording's battery; compare a minified release build with debug, and check tab-switch lag on the S26 Ultra.
+- [ ] Record for at least 3 hours with the screen off and note the battery used. If it's too high, the GPS intervals need tuning: add that to the build sheet.
 - [ ] Reproduce the blank-screen-after-fast-scroll bug on real phones (seen in Sessions 15/17C); test MapLibre's OpenGL alternative if needed. Record device, build and steps if it still stops drawing.
 - [ ] Test large-screen, foldable and landscape layouts, TalkBack labels and font scaling; verify difficulty and steepness colours work for colour-blind users. Run the accessibility scanner and resolve critical findings.
 - [ ] Check offline storage overview and delete-all; verify Wi-Fi/charging auto-updates for downloaded areas, trail catalogs and routing data if enabled. Recheck POI icons, the shared card/section style and red-light night mode.
@@ -807,7 +809,8 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 
 - [ ] Check the Play Console listing (screenshots, description, content rating, US availability), English strings and the closed-testing release AAB; retain a signed APK for direct installs.
 - [ ] Verify foreground service type, background-location declaration and demo video, and Health Connect/data-safety declarations. Confirm Strava's API app review before offering sync to everyone.
-- [ ] Check all map/data attribution and links, release map requests to `maps.ridgelinegps.com` (not `r2.dev`) with TLS 1.2+, and that account/data deletion is linked from the listing.
+- [ ] Check all map/data attribution and links, and that account/data deletion is linked from the listing.
+- [x] The release APK reads maps from `maps.ridgelinegps.com` only, with TLS 1.2 or newer (checked Dec 20 on the CI build).
 - [ ] Test Pro purchase, restore and the Pro/Free comparison screen: $5.99/month, $29.99/year, 7-day trial. Check Pro across Android and web; a signed-in Free account sees the paid-feature upgrade message. Existing Free exceptions stay Free.
 - [ ] Verify first-run onboarding: location explanation, trail and map download, Explore/Plan/Record tour and safety disclaimer. Confirm privacy and terms links; retain the EMT sign-off already recorded for first aid.
 - [ ] Install from Play closed testing and complete the release-review checks; do not treat a local APK or emulator run as the store-release test.
@@ -890,6 +893,7 @@ Follow the [pilot runbook](../guardian/x8-operations.md) for setup and release c
 - [x] Owner confirmed archive access. Compare Android and website exercise wording using the shared fixture.
 - [ ] Save a legitimate review and reload after a poll. Confirm a signed-in ordinary account cannot read or write reviews.
 - [ ] Compare a controlled notification on a physical handset with the website preview, including locale and time zone; distinguish provider acceptance from actual device receipt.
+- [ ] **Owner:** in the live staff console, open an alert and compare its official boundary with the area Guardian matched. Check it shows the source ID, revisions, duplicate decisions, expiry and last successful check, and says unknown where evidence is missing. Use synthetic data in staging for a duplicate, a cancelled order and an offline device.
 
 #### X8E: Oregon and regional feeds
 
@@ -906,6 +910,9 @@ Follow the [pilot runbook](../guardian/x8-operations.md) for setup and release c
 #### X8H: End-to-end and outage checks
 
 - [ ] On two test devices check zone changes, stale hints, opt-out and Doze. Compare polling with push using isolated synthetic alerts.
+- [ ] With isolated test alerts, check one order inside the area, an update, a cancellation, an order outside the area and a state feed outage. One first notification in total across push and the hourly check. Repeat with Doze, lost signal, an expired message, a changed location and alerts turned off.
+- [ ] On a physical phone, measure the delay from issue to alert, and Guardian's battery and data use over a full day.
+- [ ] With nobody in the staff console, confirm monitoring carries on, and that an ordinary account can't open it.
 - [x] Confirm scheduled polls in production independently of the console. Compare issuance and archive poll times, separating first import from ongoing checks. See the X8H build sheet notes.
 - [x] Simulate repeated pages and verify a subsequent poll restores missed cancellations without duplicates. Reject a push for a missing or different zone and disable push during a check. The local watch should still announce the warning once.
 - [ ] Replay a delayed update and stale data through the isolated delivery environment. Compare device receipt with the archive time.
@@ -929,6 +936,7 @@ Follow the [pilot runbook](../guardian/x8-operations.md) for setup and release c
 - [x] From website run `node --test test/route-parser.test.js test/route-generation.test.js`. Use stubbed Google responses and in-memory SQLite. Check fail-closed setup, cost cap, unsupported constraints and disconnected geometry.
 - [x] Apply only the Outdoors quota migration, then configure the dedicated private parser D1 binding BUDGET with `tools/route-parser/budget.sql`. The production parser is private: DAILY_ATTEMPTS is 10 and GEMINI_MODEL is `gemini-3.1-flash-lite`. Confirmed GEMINI_KEY only on the parser, and OUTDOORS_SERVER_KEY on the site Worker. Never expose secrets in browser code.
 - [ ] Confirm missing bindings hide the panel. Verify signed-out, Free, Guardian-only and Outdoors Pro behavior. Inspect outgoing requests for prompt-only inference, check the fifth and sixth uses, try an invalid state, sign out mid-search and test an unavailable provider. Check timeout resolution before rollout.
+- [ ] **When the AI pilot is turned back on:** check the spending cap and privacy wording, sign-out and timeouts on staging, run the Android flow with test accounts, and compare what the parser understood with more real requests.
 - [ ] Confirm a candidate can be opened, cancelled, undone, edited, exported and saved explicitly. Test keyboard navigation, mobile layouts and offline manual planning.
 
 ### X9C · Production readiness
