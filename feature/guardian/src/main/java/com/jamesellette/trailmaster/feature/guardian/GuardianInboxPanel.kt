@@ -71,7 +71,7 @@ internal fun GuardianInboxPanel(status: GuardianStatus, units: UnitSystem, onRea
     TextButton(onClick = { nearest = !nearest }) {
         Text(stringResource(if (nearest) R.string.inbox_nearest else R.string.inbox_newest))
     }
-    fun summary(item: GuardianItem): String {
+    @Composable fun summary(item: GuardianItem): String {
         val state = when {
             item.cancelled -> R.string.inbox_cancel
             item.expired(now) -> R.string.inbox_expired
@@ -80,11 +80,11 @@ internal fun GuardianInboxPanel(status: GuardianStatus, units: UnitSystem, onRea
         }
         val distance = item.distanceMeters?.let {
             if (it == 0.0 && item.kind == com.jamesellette.trailmaster.core.model.GuardianKind.WARNINGS)
-                context.getString(R.string.inbox_inside)
-            else if (units == UnitSystem.METRIC) context.getString(R.string.inbox_km, it / 1000)
-            else context.getString(R.string.inbox_miles, it / 1609.344)
+                stringResource(R.string.inbox_inside)
+            else if (units == UnitSystem.METRIC) stringResource(R.string.inbox_km, it / 1000)
+            else stringResource(R.string.inbox_miles, it / 1609.344)
         }
-        return listOfNotNull(context.getString(state), item.source.takeIf { it.isNotEmpty() }, item.severity,
+        return listOfNotNull(stringResource(state), item.source.takeIf { it.isNotEmpty() }, item.severity,
             (item.issued ?: item.firstSeen).takeIf { it > 0 }?.let {
                 val age = android.text.format.DateUtils.getRelativeTimeSpanString(it, now, 60000L)
                 when_(it) + " (" + age + ")"

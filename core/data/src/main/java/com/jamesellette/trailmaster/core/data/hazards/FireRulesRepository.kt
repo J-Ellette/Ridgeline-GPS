@@ -106,7 +106,7 @@ class FireRulesFiles(dir: File, baseUrl: String, http: OkHttpClient, now: () -> 
         val KIND = GridKind(
             FireRulesFile.FORMAT, "firerules/v1/manifest.json", "firerules.json.gz", CHECK_EVERY, FireRulesFile::read,
             version = { STAMP.format(it.version) },
-        ) { LocalDate.ofInstant(it.version, ZoneOffset.UTC) }
+        ) { it.version.atZone(ZoneOffset.UTC).toLocalDate() }
     }
 }
 
