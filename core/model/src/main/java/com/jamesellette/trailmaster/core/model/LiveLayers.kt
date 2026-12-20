@@ -30,11 +30,10 @@ object LiveLayers {
      * VIIRS on NOAA-21 (checked Dec 5, 2026): MODIS Terra and VIIRS on Suomi NPP have stopped, and GIBS
      * answers their recent dates with blank tiles or 404s.
      */
-    const val TRUE_COLOR_LAYER = "VIIRS_NOAA21_CorrectedReflectance_TrueColor"
     const val SNOW_COVER_LAYER = "VIIRS_NOAA21_NDSI_Snow_Cover"
 
     /**
-     * The day of satellite pictures shown: yesterday (UTC), once its last passes have had 6 hours to be
+     * The day of snow cover shown: yesterday (UTC), once its last passes have had 6 hours to be
      * processed. GIBS's "default" is today, still blank where the satellite hasn't passed yet.
      */
     fun imageryDate(now: Instant): LocalDate =
@@ -42,11 +41,10 @@ object LiveLayers {
 
     /** A GIBS tile on [date] (`YYYY-MM-DD`). Missing dates answer 404. */
     fun gibsUrl(layer: String, date: String, z: Int, x: Int, y: Int): String {
-        val (matrix, ext) = if (layer == SNOW_COVER_LAYER) "GoogleMapsCompatible_Level8" to "png" else "GoogleMapsCompatible_Level9" to "jpg"
-        return "$GIBS/$layer/default/$date/$matrix/$z/$y/$x.$ext"
+        return "$GIBS/$layer/default/$date/GoogleMapsCompatible_Level8/$z/$y/$x.png"
     }
 
-    /** The real source for a path on the live host (`truecolor/z/x/y.jpg`, `radar/frame/z/x/y.png`, …), or null. */
+    /** The real source for a path on the live host (`snowcover/z/x/y.png`, `radar/frame/z/x/y.png`, …), or null. */
     fun source(segments: List<String>, now: Instant): Source? {
         val kind = segments.firstOrNull() ?: return null
         val frame = if (kind == "radar") segments.getOrNull(1)?.toIntOrNull() ?: return null else null
@@ -57,7 +55,6 @@ object LiveLayers {
         val y = rest[2].substringBefore('.').toIntOrNull() ?: return null
         if (z !in 0..22 || x !in 0 until (1 shl z) || y !in 0 until (1 shl z)) return null
         return when (kind) {
-            "truecolor" -> Source(gibsUrl(TRUE_COLOR_LAYER, imageryDate(now).toString(), z, x, y), IMAGERY_CACHE)
             "snowcover" -> Source(gibsUrl(SNOW_COVER_LAYER, imageryDate(now).toString(), z, x, y), IMAGERY_CACHE)
             "snowdepth" -> Source("$NOHRSC?bbox=${bbox(z, x, y)}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:3&f=image", SNOW_CACHE)
             "radar" -> {

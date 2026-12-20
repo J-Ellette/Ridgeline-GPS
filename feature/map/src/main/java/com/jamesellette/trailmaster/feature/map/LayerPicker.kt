@@ -141,11 +141,6 @@ internal val MapLayer.ui: LayerUi
             R.string.attribution_black_marble_title, R.string.attribution_black_marble_body,
             "https://blackmarble.gsfc.nasa.gov/" to R.string.attribution_open_source,
         )
-        MapLayers.TRUE_COLOR.id -> LayerUi(
-            R.string.layer_true_color_name, R.string.layer_true_color_description, R.drawable.map_layer_preview_true_color,
-            R.string.attribution_gibs_title, R.string.attribution_gibs_body,
-            "https://earthdata.nasa.gov/gibs" to R.string.attribution_open_source,
-        )
         MapLayers.SNOW_COVER.id -> LayerUi(
             R.string.layer_snow_cover_name, R.string.layer_snow_cover_description, R.drawable.map_layer_preview_snow_cover,
             R.string.attribution_gibs_title, R.string.attribution_gibs_body,

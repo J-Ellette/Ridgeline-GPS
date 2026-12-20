@@ -73,20 +73,24 @@ class LiveLayersTest {
     @Test
     fun liveHostPathsBecomeRealSources() {
         val now = java.time.Instant.parse("2026-12-05T14:31:21Z")
-        val gibs = LiveLayers.source(listOf("truecolor", "5", "6", "12.jpg"), now)!!
+        val gibs = LiveLayers.source(listOf("snowcover", "5", "6", "12.png"), now)!!
         assertEquals(
-            "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_CorrectedReflectance_TrueColor/default/2026-12-04/GoogleMapsCompatible_Level9/5/12/6.jpg",
+            "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_NDSI_Snow_Cover/default/2026-12-04/GoogleMapsCompatible_Level8/5/12/6.png",
             gibs.url,
         )
         val radar = LiveLayers.source(listOf("radar", "5", "0", "0", "0.png"), now)!!
         assertTrue(radar.url, radar.url.contains("time=${java.time.Instant.parse("2026-12-05T14:20:00Z").toEpochMilli()}"))
         assertTrue(radar.url, radar.url.contains("bbox=-20037508.34,-20037508.34,20037508.34,20037508.34"))
         assertEquals(null, LiveLayers.source(listOf("radar", "9", "0", "0", "0.png"), now))
-        assertEquals(null, LiveLayers.source(listOf("truecolor", "1", "2", "0.jpg"), now))
+        assertEquals(null, LiveLayers.source(listOf("snowcover", "1", "2", "0.png"), now))
+        // The Satellite layer was removed Dec 20, 2026; a saved selection that had it on just loses it.
+        assertEquals(null, LiveLayers.source(listOf("truecolor", "5", "6", "12.jpg"), now))
+        val saved = LayerSelection(MapLayers.DEFAULT_SELECTION.baseId, setOf("satellite-true-color", MapLayers.SNOW_COVER.id))
+        assertEquals(setOf(MapLayers.SNOW_COVER.id), saved.sanitized().overlayIds)
     }
 
     @Test
-    fun satelliteDayIsYesterdayOnceProcessed() {
+    fun snowCoverDayIsYesterdayOnceProcessed() {
         assertEquals(java.time.LocalDate.of(2026, 12, 4), LiveLayers.imageryDate(java.time.Instant.parse("2026-12-05T06:00:00Z")))
         assertEquals(java.time.LocalDate.of(2026, 12, 3), LiveLayers.imageryDate(java.time.Instant.parse("2026-12-05T05:59:00Z")))
     }

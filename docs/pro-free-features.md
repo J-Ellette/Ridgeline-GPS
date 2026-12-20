@@ -103,7 +103,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | --- | --- | --- | --- | --- |
 | Weather, NWS alerts, sunrise and sunset, UV | 21A | ✅ | Free | Safety; free government data |
 | Wildfires, avalanche danger, snow, river flow | 21B | ✅ | Free | Safety |
-| Satellite, snow and radar map layers | 21B | ✅ | Free | Free government data |
+| Snow and radar map layers | 21B | ✅ | Free | Free government data |
 | Air quality and fire hotspots | 21D | ✅ | Free | Safety |
 | Conditions summary card, NPS park alerts | 23F | ✅ | Free | Safety |
 | Hazard reports and water reports (see and send) | 23, 23F | ✅ | Free | Only works if everyone takes part |

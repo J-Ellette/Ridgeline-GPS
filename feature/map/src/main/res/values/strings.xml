@@ -395,8 +395,6 @@
     <string name="basemap_path_body">This path is on the map (OpenStreetMap) but has no name there, or is too short to list as a trail. Unnamed trails over 1 km on public land join the trail list with the next trail update. You can hike it now: plan a hike from here and the route follows the path.</string>
     <string name="basemap_path_hike">Plan a hike from here</string>
     <!-- Session 21B: live conditions layers -->
-    <string name="layer_true_color_name">Satellite</string>
-    <string name="layer_true_color_description">Yesterday\'s satellite picture (VIIRS on NOAA-21, from NASA): smoke plumes, fresh snow and cloud. Regional, not trail detail.</string>
     <string name="layer_snow_cover_name">Snow cover</string>
     <string name="layer_snow_cover_description">Where the ground was snow-covered yesterday (VIIRS on NOAA-21, from NASA). Cloud hides it.</string>
     <string name="layer_snow_depth_name">Snow depth</string>
@@ -479,7 +477,7 @@
 
     <string name="attribution_open_source">Open the source</string>
     <string name="live_radar_time">Radar %1$s</string>
-    <string name="live_imagery_date">Satellite picture: %1$s</string>
+    <string name="live_snow_cover_date">Snow cover: %1$s</string>
     <string name="live_snow_depth_time">Snow depth: %1$s</string>
     <string name="live_fires_age">Fire perimeters: updated %1$s</string>
     <string name="live_avalanche_age">Avalanche ratings: updated %1$s</string>

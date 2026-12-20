@@ -139,7 +139,7 @@ enum class Feed(
     /** Radar is only useful live. */
     RADAR(Duration.ofMinutes(15), Duration.ofHours(1)),
 
-    /** Daily satellite imagery and snow cover, by the date they show (a few days behind). */
+    /** Daily satellite snow cover, by the date it shows (a few days behind). */
     IMAGERY(Duration.ofDays(4), Duration.ofDays(8)),
 
     /** Session 21D: satellite fire hotspots arrive within hours of each pass; a fire can start any time. */

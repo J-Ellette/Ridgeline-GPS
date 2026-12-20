@@ -1000,7 +1000,7 @@ private fun AttributionSheet(onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     TrailMasterBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         BottomSheetBody(title = stringResource(R.string.map_attribution_title), modifier = Modifier.verticalScroll(rememberScrollState())) {
-            // Layers that share a source (Outdoors and Winter, the two NASA GIBS layers) are credited once.
+            // Layers that share a source (Outdoors and Winter) are credited once.
             MapLayers.all.distinctBy { if (it.isUserMap) it.id else it.ui.creditTitle to it.ui.creditBody }.forEach { layer ->
                 if (layer.isUserMap) {
                     AttributionEntry(layer.userName.orEmpty(), stringResource(R.string.attribution_user_map_body, layer.attribution))

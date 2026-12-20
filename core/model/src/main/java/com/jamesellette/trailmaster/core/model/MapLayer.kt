@@ -391,28 +391,12 @@ object MapLayers {
 
     /**
      * Our map client answers this reserved host on the device (Session 21B) by fetching the live layers
-     * (satellite, snow, radar) from NASA and NOAA with a cache time that suits each, and the right radar time.
+     * (snow, radar) from NASA and NOAA with a cache time that suits each, and the right radar time.
      */
     const val LIVE_HOST = "live.ridgeline.invalid"
 
-    /** NASA GIBS imagery stops at these zooms (about 250 m and 500 m pixels): regional, not trail scale. */
-    const val TRUE_COLOR_MAX_ZOOM = 9
+    /** NASA GIBS snow cover stops at this zoom (about 500 m pixels): regional, not trail scale. */
     const val SNOW_COVER_MAX_ZOOM = 8
-
-    /**
-     * Yesterday's satellite picture (Session 21B): VIIRS true colour from NOAA-21, served by NASA GIBS,
-     * for smoke plumes, fresh snow and cloud. Public domain.
-     */
-    val TRUE_COLOR = MapLayer(
-        id = "satellite-true-color",
-        kind = LayerKind.OVERLAY,
-        bands = listOf(TileBand("https://$LIVE_HOST/truecolor/{z}/{x}/{y}.jpg", maxZoom = TRUE_COLOR_MAX_ZOOM, typicalTileBytes = 20_000)),
-        attribution = "NASA GIBS (VIIRS)",
-        license = LayerLicense.PUBLIC_DOMAIN,
-        offlineAllowed = false,
-        opacity = 0.85f,
-        feed = Feed.IMAGERY,
-    )
 
     /** Where the ground was snow-covered yesterday, from VIIRS on NOAA-21 (NASA GIBS). Public domain. */
     val SNOW_COVER = MapLayer(
@@ -548,7 +532,7 @@ object MapLayers {
     val WINTER_OVERLAYS: Set<String> get() = setOf(SLOPE.id, AVALANCHE.id)
 
     /** The live conditions layers (Sessions 21B and 21D), in drawing order. */
-    val conditions: List<MapLayer> = listOf(TRUE_COLOR, SNOW_COVER, SNOW_DEPTH, AIR_QUALITY, RADAR, AVALANCHE, FIRE_RULES, FIRES, HOTSPOTS, EARTHQUAKES)
+    val conditions: List<MapLayer> = listOf(SNOW_COVER, SNOW_DEPTH, AIR_QUALITY, RADAR, AVALANCHE, FIRE_RULES, FIRES, HOTSPOTS, EARTHQUAKES)
 
     /** Layers the phone draws itself (slope from elevation, the grid): nothing of theirs to download. */
     fun drawnOnPhone(layer: MapLayer): Boolean = layer.id == SLOPE.id || layer.id == GRID.id || layer.id == NIGHT_SKY.id

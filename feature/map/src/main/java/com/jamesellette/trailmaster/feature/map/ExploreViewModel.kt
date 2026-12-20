@@ -121,7 +121,7 @@ class ExploreViewModel @Inject constructor(
         viewModelScope.launch { hazards.refreshNational(which) }
     }
 
-    /** The time of the snow depth analysis, as its layer shows it. (The satellite day follows a fixed rule.) */
+    /** The time of the snow depth analysis, as its layer shows it. (The snow cover day follows a fixed rule.) */
     data class LiveTimes(val snowDepth: Instant? = null)
 
     private val _liveTimes = MutableStateFlow(LiveTimes())

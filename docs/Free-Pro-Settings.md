@@ -102,7 +102,7 @@ NWS and park alerts
 Wildfire, snow and avalanche information
 River gauges
 Air quality and satellite fire hotspots
-Radar, satellite and snow map layers
+Radar and snow map layers
 Hazard and water reports
 Hazard notices on saved and nearby trails
 First-aid guides

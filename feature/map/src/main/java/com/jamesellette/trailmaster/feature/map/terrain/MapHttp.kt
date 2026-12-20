@@ -56,7 +56,7 @@ internal object MapHttp {
             .addInterceptor(GridTileInterceptor())
             // Night sky bands (Session M3), drawn on the phone from the year's grid.
             .addInterceptor(NightSkyTileInterceptor { nightSky.grid().also { if (it == null) nightSky.refreshInBackground() } })
-            // Satellite, snow and radar (Session 21B), fetched live with cache times that suit each; snow depth
+            // Snow and radar (Session 21B), fetched live with cache times that suit each; snow depth
             // drawn on the phone from the day's grid when it has one (Session M1).
             .addInterceptor(
                 LiveTileInterceptor(

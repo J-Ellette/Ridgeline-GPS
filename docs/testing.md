@@ -276,7 +276,8 @@ Every check made on each session's APK, from Session 1 to now, as a list to work
 
 ### Session 21B: Fire, snow, water and radar
 
-- [ ] Map layers: radar (the loop plays, with times), satellite (with its date), snow cover, snow depth, wildfires and avalanche zones, each with its credit.
+- [ ] Map layers: radar (the loop plays, with times), snow cover (with its date), snow depth, wildfires and avalanche zones, each with its credit.
+- [ ] Satellite layer removed (Dec 20): it's gone from Map layers and the map credits, a map that had it on opens normally without it, and Aerial still works.
 - [ ] Tapping an avalanche zone shows its danger, times, advice and a link to the forecast.
 - [ ] A trail page's Fire, snow and water card: nearest wildfire, avalanche danger, SNOTEL stations with snow and water, gauges on the route, each with its age.
 - [ ] ✈ The card keeps what was fetched, with its age.

@@ -95,7 +95,7 @@ private fun ageColor(feed: Feed, at: Instant?, now: Instant): Color = when (Fres
 
 /**
  * The time of each live layer that's on (Session 21B), over the map: the radar frame playing, the date of
- * the satellite picture, and when the fire and avalanche data were fetched.
+ * the snow cover, and when the fire and avalanche data were fetched.
  */
 @Composable
 internal fun LiveLayerLabels(
@@ -111,8 +111,8 @@ internal fun LiveLayerLabels(
     val rows = buildList<Pair<String, Color>> {
         val plain = MaterialTheme.colorScheme.onSurface
         if (MapLayers.RADAR.id in on) add(stringResource(R.string.live_radar_time, timeText(LiveLayers.radarFrameTime(radarFrame(), now))) to plain)
-        if (MapLayers.TRUE_COLOR.id in on || MapLayers.SNOW_COVER.id in on) {
-            add(stringResource(R.string.live_imagery_date, dateText(LiveLayers.imageryDate(now))) to plain)
+        if (MapLayers.SNOW_COVER.id in on) {
+            add(stringResource(R.string.live_snow_cover_date, dateText(LiveLayers.imageryDate(now))) to plain)
         }
         if (MapLayers.SNOW_DEPTH.id in on) times.snowDepth?.let { add(stringResource(R.string.live_snow_depth_time, dateTimeText(it)) to plain) }
         if (MapLayers.FIRES.id in on) add(
