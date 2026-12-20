@@ -9,6 +9,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ADMIN = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
 
+/** Returns an empty HTTP response without exposing the private avatar path or upstream error details. */
 const none = (status: number) => new Response(null, { status });
 
 Deno.serve(async (request) => {

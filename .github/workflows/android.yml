@@ -2,6 +2,8 @@ name: Android CI
 
 # Every push to main: lint, unit tests, and a signed release APK + AAB.
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -14,7 +16,30 @@ permissions:
   contents: read
 
 jobs:
+  pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Verify ordinary runtime dependencies
+        run: ./gradlew --no-configuration-cache -I gradle/check-runtime.gradle :app:checkRuntimeVersions
+      - name: Lint and unit tests without release credentials
+        run: ./gradlew lint test --continue
+      - name: Compile the optional Guardian messaging pilot
+        run: ./gradlew --no-configuration-cache -I gradle/check-runtime.gradle -PguardianFcmCompileTest=true :app:checkRuntimeVersions :core:guardian:compileDebugKotlin
+
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

@@ -66,7 +66,10 @@ kotlin {
 }
 
 dependencies {
-    if (pilot) debugImplementation("com.google.firebase:firebase-messaging:24.1.2")
+    if (pilot) {
+        debugImplementation(platform(libs.firebase.bom))
+        debugImplementation(libs.firebase.messaging)
+    }
     api(project(":core:data"))
     api(project(":core:model"))
     implementation(libs.hilt.android)

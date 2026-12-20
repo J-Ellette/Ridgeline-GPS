@@ -52,6 +52,7 @@ const CORS = {
   "Access-Control-Max-Age": "600",
 };
 
+/** Returns the account deletion response with shared CORS headers. Pass null for a bodyless 204 response. */
 const reply = (body: string | null, status: number) => new Response(body, { status, headers: CORS });
 
 Deno.serve(async (request) => {

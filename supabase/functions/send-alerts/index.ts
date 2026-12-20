@@ -18,6 +18,7 @@ const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const FROM = Deno.env.get("ALERT_FROM") ?? "Ridgeline GPS <alerts@ridgelinegps.com>";
 const SUPPORT = Deno.env.get("SUPPORT_EMAIL") ?? "support@ridgelinegps.com";
 
+/** Calls a Supabase function with service credentials. Returns parsed JSON or null for an empty body and throws on HTTP errors. */
 async function rpc(name: string, args: Record<string, unknown>): Promise<unknown> {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
@@ -33,6 +34,7 @@ async function rpc(name: string, args: Record<string, unknown>): Promise<unknown
   return text ? JSON.parse(text) : null;
 }
 
+/** Submits one trusted-contact alert to Resend using the job ID as the retry key. Throws on rejection. Acceptance does not confirm inbox delivery. */
 async function send(job: Record<string, unknown>): Promise<void> {
   const { subject, text, html } = alertEmail(job);
   const response = await fetch("https://api.resend.com/emails", {

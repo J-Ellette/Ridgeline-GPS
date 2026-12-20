@@ -1,0 +1,34 @@
+// CI-only check. Compare Gradle's selected modules with the catalog without
+// forcing older versions or rejecting ordinary transitive version requests.
+gradle.afterProject { project ->
+    if (project.path != ':app') return
+    project.tasks.register('checkRuntimeVersions') {
+        doLast {
+            def catalog = project.extensions.getByType(VersionCatalogsExtension).named('libs')
+            def pilot = project.rootProject.file('app/src/debug/google-services.json').isFile() ||
+                project.findProperty('guardianFcmCompileTest') == 'true'
+            ['debug', 'release'].each { variant ->
+                def graph = project.configurations.getByName(variant + 'RuntimeClasspath').incoming.resolutionResult
+                def selected = graph.allComponents.collectEntries { component ->
+                    def id = component.moduleVersion
+                    id ? [("${id.group}:${id.name}".toString()): id.version] : [:]
+                }
+                def expected = ['androidx-room-runtime', 'androidx-lifecycle-viewmodel-compose',
+                                'kotlinx-coroutines-core', 'kotlinx-coroutines-android']
+                if (variant == 'debug' && pilot) expected.add('firebase-bom')
+                expected.each { alias ->
+                    def lib = catalog.findLibrary(alias).get().get()
+                    def key = lib.module.toString()
+                    if (selected[key] != lib.version) {
+                        throw new GradleException("$variant $key expected ${lib.version}, resolved ${selected[key]}")
+                    }
+                }
+                def messaging = selected['com.google.firebase:firebase-messaging']
+                if ((messaging != null) != (variant == 'debug' && pilot)) {
+                    throw new GradleException("Unexpected Firebase Messaging configuration for $variant")
+                }
+                logger.lifecycle("$variant catalog checks passed, Firebase Messaging: ${messaging ?: 'absent'}")
+            }
+        }
+    }
+}

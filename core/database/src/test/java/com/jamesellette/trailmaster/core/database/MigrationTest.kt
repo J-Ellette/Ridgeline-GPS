@@ -390,4 +390,67 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun version24To25_addsOptionalWikiFields() = checkTrailUpgrade(24, 25)
+
+    @Test
+    fun version25To26_keepsWikiAndAddsOptionalTransit() = checkTrailUpgrade(25, 26)
+
+    @Test
+    fun version22To26_keepsTrailHikeAndOfflineRegion() = checkTrailUpgrade(22, 26)
+
+    private fun checkTrailUpgrade(from: Int, to: Int) {
+        helper.createDatabase(from).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO trails (id, name, description, length_m, ascent_m, descent_m, shape, difficulty, land_manager,
+                    verification_status, start_lat, start_lon, south, west, north, east, geometry_polyline,
+                    is_long_distance, updated_at)
+                VALUES ('r1', 'Royal Arch', '', 1272, 261, 34, 'POINT_TO_POINT', 'MODERATE', 'LOCAL_PARK',
+                    'VERIFIED', 39.99, -105.29, 39.98, -105.3, 39.99, -105.28, 'path', 0, 0)
+                """.trimIndent(),
+            )
+            if (from == 25) db.execSQL("UPDATE trails SET wiki_title='Arch', wiki_summary='Sandstone'")
+            db.execSQL(
+                """
+                INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m)
+                VALUES (1, 'Hike', 'FINISHED', 0, 1000, 123, 900, 5, 4)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO offline_regions (id, name, south, west, north, east, min_zoom, max_zoom, layer_ids,
+                    status, size_bytes, downloaded_bytes, created_at, updated_at)
+                VALUES (7, 'Boulder', 39, -106, 40, -105, 8, 15, 'usgs-topo', 'COMPLETE', 1000, 1000, 0, 0)
+                """.trimIndent(),
+            )
+        }
+        helper.runMigrationsAndValidate(to).use { db ->
+            db.prepare("SELECT geometry_polyline, wiki_title, wiki_summary FROM trails WHERE id='r1'").use { row ->
+                assertEquals(true, row.step())
+                assertEquals("path", row.getText(0))
+                if (from == 25) {
+                    assertEquals("Arch", row.getText(1))
+                    assertEquals("Sandstone", row.getText(2))
+                } else {
+                    assertEquals(true, row.isNull(1) && row.isNull(2))
+                }
+            }
+            if (to == 26) {
+                db.prepare("SELECT transit_routes, transit_meters FROM trails WHERE id='r1'").use { row ->
+                    assertEquals(true, row.step())
+                    assertEquals(true, row.isNull(0) && row.isNull(1))
+                }
+            }
+            db.prepare("SELECT distance_m FROM recordings WHERE id=1 AND status='FINISHED'").use { row ->
+                assertEquals(true, row.step())
+                assertEquals(123.0, row.getDouble(0), 0.0)
+            }
+            db.prepare("SELECT downloaded_bytes FROM offline_regions WHERE id=7 AND status='COMPLETE'").use { row ->
+                assertEquals(true, row.step())
+                assertEquals(1000L, row.getLong(0))
+            }
+        }
+    }
 }

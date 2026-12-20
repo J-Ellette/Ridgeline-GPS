@@ -3,6 +3,7 @@
 import * as maplibregl from '../maplibre-gl/maplibre-gl.mjs';
 
 const bridge = window.RidgelineBridge;
+/** Calls the named Android bridge method, ignoring failures if the app has detached. */
 const send = (name, ...args) => { try { bridge?.[name]?.(...args); } catch (e) { /* the app has gone */ } };
 
 const FLY_PITCH = 62;
@@ -31,6 +32,7 @@ const clampFlyZoom = z => Math.max(FLY_MIN_ZOOM, Math.min(FLY_MAX_ZOOM, z));
 const toRad = d => d * Math.PI / 180;
 const toDeg = r => r * 180 / Math.PI;
 
+/** Returns the great-circle distance in metres between two [longitude, latitude] pairs in degrees. */
 function distance([lon1, lat1], [lon2, lat2]) {
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
@@ -38,6 +40,7 @@ function distance([lon1, lat1], [lon2, lat2]) {
   return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+/** Returns the initial heading between two [longitude, latitude] points in degrees clockwise from north. */
 function bearing([lon1, lat1], [lon2, lat2]) {
   const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
   const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
@@ -45,6 +48,7 @@ function bearing([lon1, lat1], [lon2, lat2]) {
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
+/** Pairs the original vertices with cumulative distances and total route length in metres. */
 function prepareRoute(coords) {
   const cumulative = [0];
   for (let i = 1; i < coords.length; i++) cumulative.push(cumulative[i - 1] + distance(coords[i - 1], coords[i]));
@@ -79,10 +83,12 @@ function showDot(distanceM) {
   dot.setLngLat(pointAt(distanceM)).addTo(map);
 }
 
+/** Removes the flyover marker from the map and keeps it available for reuse. */
 function hideDot() { dot?.remove(); }
 
 // --- Flyover --------------------------------------------------------------------------------
 
+/** Returns the centre and look-ahead heading at a route distance in metres, retaining the last heading near the end. */
 function cameraAt(distanceM) {
   const center = pointAt(distanceM);
   const ahead = pointAt(Math.min(route.total, distanceM + LOOK_AHEAD_M));
@@ -91,6 +97,7 @@ function cameraAt(distanceM) {
   return { center, heading };
 }
 
+/** Uses the animation timestamp in milliseconds to advance the camera and marker and report progress or completion to Android. */
 function frame(now) {
   if (!fly || !fly.playing) return;
   const dt = fly.lastFrame == null ? 0 : now - fly.lastFrame;
@@ -115,6 +122,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+/** Starts or resumes playback, resetting the frame clock so paused time does not advance the flyover. */
 function startFrames() {
   fly.playing = true;
   fly.lastFrame = null;
@@ -162,6 +170,7 @@ window.ridgeline = {
     route = prepareRoute(JSON.parse(coordsJson));
     fly = null;
     routeData = { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: route.coords } };
+    /** Writes the latest route data to the map source, even if the route changed while the style loaded. */
     const apply = () => map.getSource('route')?.setData(routeData);
     if (map.isStyleLoaded()) apply(); else map.once('load', apply);
     const bounds = route.coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(route.coords[0], route.coords[0]));
