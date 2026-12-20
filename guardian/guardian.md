@@ -163,7 +163,7 @@ The [panel](../website/public/guardian-admin.html) and [client](../website/publi
 
 [guardian-push.js](../website/src/guardian-push.js) evaluates candidates after a successful poll with zero rejected messages. It considers up to 100 unchecked reports from the most recent hour, prioritizing supported event names. It checks status, issuer, timing, supersession and NWS county/zone codes. The pilot deadline is the earliest of 15 minutes after issue, event end or expiry. New eligible records get a per-ID, per-zone preview. Review decisions never gate this process.
 
-The optional staging path requires `GUARDIAN_FCM_PROJECT` and a private `GUARDIAN_FCM_AUTH` service for short-lived credentials. It sends **validation-only** requests for up to ten eligible pairs per run. The proposed Firebase Cloud Messaging (FCM) payload is a data hint with type `guardian_nws_refresh`, source ID and deadline on `guardian_nws_<UGC>`. There is no live sending mode. A validation response is not delivery confirmation.
+The optional staging path requires `GUARDIAN_FCM_PROJECT` and a private `GUARDIAN_FCM_AUTH` service for short-lived credentials. The archive Worker sends **validation-only** requests for up to ten eligible pairs per run. The separate private [dispatch Worker](../tools/guardian-dispatch/README.md) runs every minute in dry-run mode, records eligible report/zone decisions and never contacts Firebase. Explicit live mode is implemented but off. The Firebase Cloud Messaging (FCM) payload is a data hint with type `guardian_nws_refresh`, source ID, deadline and stable per-report/per-zone key on `guardian_nws_<UGC>`. Provider acceptance is distinct from handset receipt, which remains unknown for topic dispatch.
 
 Android’s `GuardianWatch.checkPush` checks type, deadline, settings, source ID and a recent position. It requires a local active NWS match and shares the normal check lock and notification memory. The [debug pilot](x8-operations.md) adds an opt-in receiver, coarse topic subscriptions, local expiry and queued background checks. Registration, retries and delivery still need device verification. Keep hourly polling as a fallback. Test credentials and synthetic messages must stay isolated from real recipients.
 
@@ -225,7 +225,7 @@ The [build sheet](../Ridgeline%20GPS%20%E2%80%94%20Android%20Build%20Sheet.md) r
 | X8A | Permanent Alert inbox implemented | Verify foreground, background and cold-start routing, large text, filters and read state |
 | X8B | Five-minute NWS monitoring deployed | Monitor latency, rejected reports, storage growth, retention and outage recovery. Evaluate faster polling where supported |
 | X8C | Owner access, ordinary-account denial, review persistence and controlled handset comparison verified | Real agency device delivery remains separate |
-| X8D | Optional debug receiver and validation path | Configure a test project and measure delivery before enabling sends |
+| X8D | Separate dry-run dispatch deployed; retries, expiry, cancellation and review independence tested | Keep live sending off; real agency delivery and battery checks remain separate |
 | X8E | Oregon OEM adapter tested with simulated incidents | Confirm reuse terms, real incidents and other agencies |
 | X8F | Offline radio and declaration snapshot implemented | Verify scheduled publication, refresh and field coverage |
 | X8G | Local rules, database and Android client in testing | Connect standalone consent, billing, geographic matching and delivery. Expiry pauses watches and renewal resumes retained places |

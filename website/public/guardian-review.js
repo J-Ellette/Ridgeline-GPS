@@ -16,6 +16,13 @@ export function notification(item, p) {
   return text.join("\n")+"\n\nGuardian isn't an official evacuation warning. Follow local authorities and emergency alerts.";
 }
 
+export function deliveryEvidence(deliveries=[]) {
+  if (deliveries.some(d=>d.state==="accepted" || d.provider_id)) return "Provider accepted · Device receipt unknown";
+  if (deliveries.some(d=>d.last_outcome==="rejected")) return "Provider rejected · Device receipt unknown";
+  if (deliveries.length && deliveries.every(d=>d.state==="dry-run")) return "Dry-run only · Provider not contacted · Device receipt unknown";
+  return "Provider acceptance unknown · Device receipt unknown";
+}
+
 export function zoneOptions(p, checks) {
   const matched = new Set(checks.filter(c=>c.mode==="preview" && c.outcome==="eligible").map(c=>c.zone));
   const zones = Array.isArray(p.affectedZones) ? p.affectedZones : [];

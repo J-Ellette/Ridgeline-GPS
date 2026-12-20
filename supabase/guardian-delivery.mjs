@@ -1,4 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
+import { providerOutcome } from "../guardian/provider.mjs";
+export { providerOutcome };
 
 const MAX_ATTEMPTS = 3;
 const LEASE_MS = 30000;
@@ -7,25 +9,6 @@ const states = new Set(["accepted","retry","rejected","ambiguous","cancelled"]);
 
 export function deliveryKey(owner, report) {
   return createHash("sha256").update(JSON.stringify([owner,report])).digest("hex");
-}
-
-export function providerOutcome(status, body, retryAfter) {
-  if (status >= 200 && status < 300) {
-    const id = typeof body?.name === "string" ? body.name : typeof body?.id === "string" ? body.id : null;
-    return id && id.length <= 256 ? {outcome:"accepted",providerId:id} : {outcome:"ambiguous"};
-  }
-  if (status === 429 || status === 408 || status >= 500 && status < 600)
-    return {outcome:"retry",retryAfterMs:retryDelay(retryAfter)};
-  if (status >= 400 && status < 500) return {outcome:"rejected"};
-  return {outcome:"ambiguous"};
-}
-
-function retryDelay(value) {
-  if (typeof value === "number" && Number.isFinite(value)) return Math.max(0,Math.min(MAX_RETRY_MS,value*1000));
-  if (typeof value !== "string") return undefined;
-  if (/^\d+(\.\d+)?$/.test(value)) return Math.min(MAX_RETRY_MS,Number(value)*1000);
-  const date = Date.parse(value);
-  return Number.isFinite(date) ? Math.max(0,Math.min(MAX_RETRY_MS,date-Date.now())) : undefined;
 }
 
 function normalized(result) {

@@ -1,0 +1,21 @@
+name = "ridgeline-guardian-dispatch"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "GUARDIAN_DB"
+database_name = "ridgeline-guardian"
+database_id = "bd46a043-7378-49c1-abc3-348a7ff5d1fe"
+
+[[services]]
+binding = "GUARDIAN_FCM_AUTH"
+service = "ridgeline-guardian-fcm-auth"
+
+[vars]
+GUARDIAN_DISPATCH_MODE = "dry-run"
+GUARDIAN_FCM_PROJECT = "ridgeline-guardian-staging"

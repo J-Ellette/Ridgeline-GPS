@@ -1,5 +1,5 @@
 import { Session, SignedOut } from "/account-js/session.js";
-import { examples, notification } from "./guardian-review.js";
+import { deliveryEvidence, examples, notification } from "./guardian-review.js";
 import { boundary } from "./guardian-boundary.js";
 const session = new Session({ url: "https://qnvpwiercwyguxycrchz.supabase.co",
   key: "sb_publishable_XqIfg-ycM0HiqsezD2WU2g_2v0WbJp2" });
@@ -61,8 +61,9 @@ async function refresh() {
     const { archived, recent, pending, flagged } = data.totals;
     $("#totals").textContent = [archived+" archived", recent+" issued in 24h",pending+" unreviewed",flagged+" flagged"].join(" · ");
     $("#push").replaceChildren(...data.push.map(c => node("p",
-      [c.mode, c.outcome, c.reports+" reports", c.n+" checks"].join(" · "))));
-    if (!data.push.length) $("#push").textContent = "No checks recorded in this period.";
+      [c.mode, c.outcome, c.reports+" reports", c.n+" checks"].join(" · "))),
+      ...(data.dispatch||[]).map(c=>node("p",["dispatch",c.outcome,c.reports+" reports",c.n+" zones"].join(" · "))));
+    if (!data.push.length && !(data.dispatch||[]).length) $("#push").textContent = "No checks recorded in this period.";
     const stale = !data.lastGood || Date.now() - data.lastGood > 900000 || data.polls[0]?.problem;
     $("#status").textContent = (stale ? "Feed unavailable or delayed · " : "NWS · ") + "Last successful check " + time(data.lastGood);
     $("#health").replaceChildren(...data.polls.map(p => node("p",
@@ -96,7 +97,7 @@ async function show(id, simulated=false) {
   try {
     const record = simulated ? samples.get(id) : await api(new URLSearchParams({id}));
     if (request !== detailRequest) return;
-    const {item,history,related,checks,duplicate,lastGoodAt}=record;
+    const {item,history,related,checks,deliveries=[],duplicate,lastGoodAt}=record;
     const p = JSON.parse(item.raw).properties;
     const area = node("section","");
     const comparison = node("p",notification(item,p));
@@ -108,7 +109,7 @@ async function show(id, simulated=false) {
       node("p","Last successful feed check · "+time(lastGoodAt)),
       node("p",duplicate ? duplicate.repeats+" duplicate records ignored · last seen "+time(duplicate.last_seen) : "No duplicate recorded since tracking began."),
       node("p",simulated && id==="offline" ? "Simulation · Provider accepted. Phone offline. Receipt unknown." :
-        "Provider acceptance unknown · Device receipt unknown"),
+        deliveryEvidence(deliveries)),
       node("p",[item.kind,item.agency,item.severity,item.area].join(" · ")),
       node("p","Issued " + time(item.issued) + " · Recorded " + time(item.received) + " · Expires " + time(item.expires)),
       node("p",p.description || ""),node("p",p.instruction || ""),raw,
@@ -120,6 +121,8 @@ async function show(id, simulated=false) {
       node("h3","Push checks · no live sends"),
       ...checks.map(c => node("p",[time(c.checked),c.mode,c.zone || "Report",c.outcome,
         c.deadline ? "Deadline "+time(c.deadline) : ""].filter(Boolean).join(" · "))),
+      ...deliveries.map(c=>node("p",["dispatch",c.zone,c.state,c.attempts+" attempts",
+        c.last_status ? "HTTP "+c.last_status : "",c.provider_id ? "Provider ID "+c.provider_id : ""].filter(Boolean).join(" · "))),
       node("h3","Review log"),
       ...history.map(r => node("p",[time(r.at),r.verdict,r.actor,r.note].join(" · "))));
     releaseMap=boundary(area,record,async zone=>(await api(new URLSearchParams({id,zone}))).geometry);

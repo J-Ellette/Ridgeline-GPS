@@ -162,6 +162,18 @@ test("preview is idempotent across overlapping polls, uses coarse zones, and req
   const checked = await (await api(db,"id=nws-id")).json();
   assert.equal(checked.checks.filter(c=>c.outcome==="validated").length,2);
 });
+test("admin dispatch evidence separates provider acceptance from unknown handset receipt",async()=>{
+  const db=database();
+  await poll(db,now,feed(warning("dispatch")));
+  await db.prepare(`INSERT INTO push_deliveries(report,zone,state,next_attempt,checked,deadline,provider_id)
+    VALUES(?,?,?,?,?,?,?)`).bind("dispatch","CAZ264","accepted",now,now,now+900000,"provider").run();
+  const detail=await (await api(db,"id=dispatch")).json();
+  assert.equal(detail.deliveries[0].state,"accepted");
+  assert.equal(detail.deliveries[0].provider_id,"provider");
+  assert.equal(Object.hasOwn(detail.deliveries[0],"receipt_at"),false);
+  const summary=await (await api(db,"")).json();
+  assert.deepEqual(summary.dispatch,[{outcome:"accepted",n:1,reports:1}]);
+});
 test("expired, stale, unsupported and superseded warnings are never validated",async () => {
   const db = database();
   await poll(db,now,feed(

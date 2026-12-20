@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {notification,polygonBounds,zoneOptions,examples} from "../public/guardian-review.js";
+import {deliveryEvidence,notification,polygonBounds,zoneOptions,examples} from "../public/guardian-review.js";
 
 test("simulated orders link to their cancellation and reviews reset between sessions",()=>{
   const records=examples(Date.now());
@@ -51,4 +51,12 @@ test("the handset exercise uses the shared fixture and a minute-aligned expiry",
   assert.ok(item.expires>100001);
   assert.equal(notification({...item,expires:null},JSON.parse(item.raw).properties),expected);
   assert.match(notification(item,JSON.parse(item.raw).properties),/\nExpires /);
+});
+test("dispatch evidence separates dry-run, provider acceptance and handset receipt",()=>{
+  assert.equal(deliveryEvidence(), "Provider acceptance unknown · Device receipt unknown");
+  assert.equal(deliveryEvidence([{state:"dry-run"}]), "Dry-run only · Provider not contacted · Device receipt unknown");
+  assert.equal(deliveryEvidence([{state:"accepted"}]), "Provider accepted · Device receipt unknown");
+  assert.equal(deliveryEvidence([{state:"cancelled",provider_id:"provider"}]), "Provider accepted · Device receipt unknown");
+  assert.equal(deliveryEvidence([{state:"failed",last_outcome:"rejected"}]), "Provider rejected · Device receipt unknown");
+  assert.equal(deliveryEvidence([{state:"cancelled",last_outcome:"rejected"}]), "Provider rejected · Device receipt unknown");
 });

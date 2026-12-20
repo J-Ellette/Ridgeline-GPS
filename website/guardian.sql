@@ -27,6 +27,18 @@ CREATE TABLE IF NOT EXISTS push_checks (
 );
 CREATE INDEX IF NOT EXISTS push_recent ON push_checks(checked DESC);
 
+-- Separate dispatch process; provider acceptance never implies handset receipt.
+CREATE TABLE IF NOT EXISTS push_deliveries (
+  report TEXT NOT NULL REFERENCES reports(id), zone TEXT NOT NULL,
+  state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+  next_attempt INTEGER NOT NULL, lease_until INTEGER, attempt_id TEXT,
+  provider_id TEXT, last_status INTEGER, last_outcome TEXT,
+  checked INTEGER NOT NULL, deadline INTEGER NOT NULL,
+  PRIMARY KEY(report,zone)
+);
+CREATE INDEX IF NOT EXISTS push_dispatch_due ON push_deliveries(state,next_attempt);
+CREATE INDEX IF NOT EXISTS push_dispatch_expiry ON push_deliveries(deadline);
+
 -- Count repeated source IDs without rewriting the official record or its first receipt.
 CREATE TABLE IF NOT EXISTS duplicate_reports (
   report TEXT PRIMARY KEY REFERENCES reports(id), repeats INTEGER NOT NULL, last_seen INTEGER NOT NULL

@@ -137,9 +137,11 @@ export async function guardianApi(request, env, get = fetch) {
         SELECT previous FROM supersedes WHERE successor=? UNION SELECT successor FROM supersedes WHERE previous=?)
         ORDER BY issued DESC`,report,report);
       const checks = await rows("SELECT * FROM push_checks WHERE report=? ORDER BY checked DESC,zone",report);
+      const deliveries = await rows(`SELECT zone,state,attempts,last_status,last_outcome,checked,deadline,provider_id
+        FROM push_deliveries WHERE report=? ORDER BY zone`,report);
       const duplicate = await db.prepare("SELECT repeats,last_seen FROM duplicate_reports WHERE report=?").bind(report).first();
       const lastGoodAt = (await db.prepare(lastGood).first()).at;
-      return reply({ item, history, related, checks, duplicate, lastGoodAt });
+      return reply({ item, history, related, checks, deliveries, duplicate, lastGoodAt });
     }
     const term = string(q.get("q")).slice(0,120);
     const offset = Math.max(0, parseInt(q.get("offset"),10) || 0);
@@ -162,7 +164,10 @@ export async function guardianApi(request, env, get = fetch) {
         SELECT max(seq) FROM reviews WHERE report=r.id)`).bind(Date.now()-24*hour).first();
     const push = await rows(`SELECT mode,outcome,count(*) n,count(DISTINCT report) reports
       FROM push_checks WHERE checked>=? GROUP BY mode,outcome ORDER BY mode,outcome`,Date.now()-24*hour);
+    const dispatch = await rows(`SELECT state outcome,count(*) n,count(DISTINCT report) reports
+      FROM push_deliveries WHERE checked>=? GROUP BY state ORDER BY state`,Date.now()-24*hour);
     return reply({ items: items.slice(0,50), more: items.length > 50, totals, push,
+      dispatch,
       lastGood: (await db.prepare(lastGood).first()).at,
       polls: (await db.prepare("SELECT * FROM polls ORDER BY at DESC LIMIT 10").all()).results });
   } catch {

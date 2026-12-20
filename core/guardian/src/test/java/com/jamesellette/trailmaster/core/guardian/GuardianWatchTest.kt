@@ -461,6 +461,18 @@ class GuardianWatchTest {
     }
 
     @Test
+    fun queuedRefreshCannotNotifyACancelledReport() = runTest {
+        watch.setOn(true)
+        watch.setPush(true)
+        watch.check()
+        cancellations = """{"geometry":null,"properties":{"status":"Actual","messageType":"Cancel","senderName":"County Sheriff","event":"Evacuation Immediate","id":"cancel","references":[{"identifier":"queued"}],"expires":"${now.plusSeconds(900)}","affectedZones":["CAZ264"]}}"""
+        val data = mapOf("type" to "guardian_nws_refresh", "id" to "queued", "zone" to "CAZ264",
+            "deadline" to now.plusSeconds(300).toEpochMilli().toString())
+        assertEquals(0, watch.checkPush(data))
+        assertTrue(posted.isEmpty())
+    }
+
+    @Test
     fun aMissingZoneDoesNotDropOtherWarnings() = runTest {
         zoneDown = true
         watch.setOn(true)
