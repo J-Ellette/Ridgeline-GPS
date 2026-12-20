@@ -20,6 +20,8 @@ No Firebase configuration is needed for ordinary Outdoors builds, hourly Guardia
 
 The test switch is separate from the free local watch. No production service credentials or live sends are configured by this change. Validate Firebase registration, topic removal, delivery latency and battery use on devices before enabling sends. Never interpret validation-only success as delivery.
 
+Dec 19, 2026: The isolated `ridgeline-guardian-staging` project accepted a validation-only request and a separate data-only delivery request to a topic registered by the staging phone. The phone's private WorkManager database recorded the exact synthetic ID and state `SUCCEEDED`. The hint carried no notification text or real NWS report; this confirms handset receipt and refresh work, not a visible alert. The second device, Doze, opt-out and travel checks remain open. Production live sending remains disabled.
+
 ## X8E · Source status and repeatable checks · Dec 19, 2026
 
 In Profile → Settings → Guardian, enable warnings and run a check. **Show warning source status** lists NWS and the regional sources attempted for the last watch area. A complete check shows a match count or no matching warnings. Incomplete data can still contain valid matches. An unavailable source has no usable response. The last complete time is the phone’s check time, independent of when the agency updated a report. It stays unknown until a complete response. A source drops off the list when outside the query area. Disabling Guardian clears the status.
