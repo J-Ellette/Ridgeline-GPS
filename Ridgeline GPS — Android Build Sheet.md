@@ -114,6 +114,9 @@ We will build Ridgeline GPS (formerly the working name "Trail Master"), an offli
 | X2. GeoPDF map import | 🟡 Built (Dec 16, 2026), checked on the emulator with a US Topo, an FSTopo quad and the Pike and San Isabel forest map; a check on a real phone is on the owner's list | US Topo, FSTopo and forest or park map PDFs (ISO 32000 or OGC GeoPDF) drawn on the phone into a map layer with the margins cropped, shown in Your maps and offline. APK: `dist\session-x2-debug.apk`. |
 | X4. Group hiking and location sharing | 🟡 Built (Dec 16, 2026), checked on the emulator with a pretend group; migration pushed (Dec 17); the owner deploys the share Worker and tries it with three phones | A group on the same hike sees each other on the map and in a list, with "fallen behind" and regroup notices; joining free, starting Pro; positions only to the group, deleted when the hike ends. APK: `dist\session-x4-debug.apk`. |
 | X9. AI route generation | 🟡 Paused on Android and the website (Dec 18, 2026) | Implementation retained for a future pilot. The public endpoint is disabled; no paid requests can start. The private parser and quota database remain configured. |
+| SP1. State park links | ⏳ To do (added Dec 20, 2026), before Session 25 | Each state's park agency, official site, campsite booking and fees page on trail pages and campgrounds in state parks, from our own checked list of 50. |
+| SP2. National park visitor centers and campgrounds | ⏳ To do (added Dec 20, 2026), after SP1 | Hours, first-come sites, water and other details from the NPS API, offline, matched with Recreation.gov and OSM so nothing shows twice. |
+| SP3. Opening hours and missing shops in resupply towns | ⏳ To do (added Dec 20, 2026), after SP2 | Post office and shop hours, and shops D04 misses, from All the Places (CC0), in the existing monthly build. |
 
 **How to use this sheet:** work through one session at a time, in order, directly on `main`—no feature branches, merges or pull requests. At the end of each session, run `.\gradlew.bat assembleDebug` and provide `app\build\outputs\apk\debug\app-debug.apk` so I can install and try it before moving to the next session. Update a session's status when its "Done when" checks pass.
 
@@ -3970,6 +3973,55 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - EAS-Encoder: for making alert tones, not receiving them
 
 **Done when:** the delivery checks above pass, a verified regional feed reports an in-area test order and a missed check correctly, and the existing safety checks pass. A test M5 quake 50 mi away sends one Guardian Lite notification and a test M3 doesn't; a flagged quake says to check tsunami.gov; a trail in a county with a current declaration shows it, offline too; the SOS button opens a written text with your position with mobile data off; and a Colorado trail page shows its weather radio transmitter and frequency offline.
+
+### Session SP1: State park links
+
+**Goal:** a trail or campground in a state park names the state's park agency and links to its official site, its campsite booking and its fees. Added Dec 20, 2026 (owner). Trails on federal land already link to Recreation.gov (23F, R1); trails in state parks have no link.
+
+- [ ] **The list:** 50 rows, one per state: agency name, official site, campsite booking site, fees or passes page, and the date each link was checked. Use the [America's State Parks directory](https://www.americasstateparks.org/state-park-agencies/) only to find them, then open and confirm every link on the state's own site. Leave a link out when the state has none (some parks are first-come or book by phone)
+- [ ] **Don't copy from that site.** It's a private guide ("All rights reserved", no reuse terms or download found, Dec 20), not a government source. No park profiles, descriptions, prices or photos. Record this in `docs/permissions.md`
+- [ ] **No prices in the app:** they change every season, so link to the state's fees page
+- [ ] **Trail pages:** a "State parks" line in About, only when the trail's land manager is a state park. City, county and regional parks get nothing, as they usually book elsewhere. For a trail that crosses a state line, go by the state its start is in
+- [ ] **Campgrounds:** the same line on a campground's sheet, only when it lies in a state park (check first that the app can tell; if it can't, leave this out rather than guess)
+- [ ] **Offline:** the list ships in the app, so the agency's name shows with no signal; opening a link needs one
+- [ ] **Yearly check:** a script opens every link and lists the ones that fail or redirect to another site, for a person to review. States change booking systems
+- [ ] Free, with no server. Record it in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md`, and its checks in `docs/testing.md`
+
+**Done when:** a trail in an Oklahoma state park shows the state's agency with working links to its site, booking and fees; a trail in a city park and one on national forest land don't; the agency's name shows in flight mode; and all 50 rows have been checked on the states' own sites.
+
+### Session SP2: National park visitor centers and campgrounds
+
+**Goal:** visitor centers and campgrounds in national parks on the map, offline, with hours, water and first-come sites. Added Dec 20, 2026 (owner). The source is the [NPS API](https://www.nps.gov/subjects/developer/), which already supplies park alerts (23F). On Dec 20 it listed 715 visitor centers and 665 campgrounds.
+
+- [ ] **Check first:** the API's terms and credit line for data shipped in an app, how many records lack coordinates, and how often hours change. Record the result in `docs/permissions.md`
+- [ ] **Monthly job:** fetch `/visitorcenters` and `/campgrounds` into one small file on R2 with a manifest, like the RIDB job. The key goes in GitHub secrets, never in the app or the repository. If a run fails or comes back much smaller, keep the last good file
+- [ ] **Visitor centers:** name, park, opening hours with holiday closures, phone, and a link to the park's page
+- [ ] **Campgrounds:** reservable and first-come site counts, fees, season, drinking water, toilets, showers, food lockers and cell signal, and the booking link where there is one. Unknown stays unknown, never "no"
+- [ ] **No doubles:** match against Recreation.gov (R1) and OpenStreetMap by distance and name. Show one marker, with each detail credited to its source
+- [ ] **No photos:** each may have its own copyright
+- [ ] **App:** map points in the existing place chips and their sheets, on trail pages when nearby, in flight mode, with the date the details were collected and "check with the park"
+- [ ] Record it as Free in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md`, and its checks in `docs/testing.md`
+
+**Later, not in this session:** the API's 17,631 places need sorting first. The NPS's national Points of Interest map layer returned no records on Dec 20; check it again.
+
+**Done when:** in flight mode, a national park's visitor center shows its hours, a first-come campground shows its site count and whether it has water, and a campground that is also on Recreation.gov appears once.
+
+### Session SP3: Opening hours and missing shops in resupply towns
+
+**Goal:** tell long-distance hikers when the post office and shops are open, and fill in shops D04 misses. Added Dec 20, 2026 (owner). The source is [All the Places](https://alltheplaces.xyz/): store details collected from companies' own websites, about weekly, public domain (CC0). Some of it already reaches us through Overture (32,251 of our 374,412 Overture places).
+
+**Measured Dec 20**, against our Overture places only, any kind within 200 m: 84% of 31,592 post offices already have one nearby (96% list hours), 45% of 20,534 Dollar Generals, 41% of 4,036 Walmarts and 99% of 1,947 Safeways (all with hours). REI, Kroger and Ace Hardware had no usable data in that run.
+
+- [ ] **Check first:** which of these OpenStreetMap already has, and what share already has OSM hours
+- [ ] **Pick the chains:** a short list that helps hikers, starting with USPS, Dollar General, Walmart, the larger grocery chains, and truck stops with showers or laundry (Love's)
+- [ ] **Monthly job:** read only those chains' files in the existing map build. If a chain is missing or much smaller than last time, keep its last good copy
+- [ ] **Hours:** add them to a place we already have when the kind and location match. OSM's own hours come first
+- [ ] **Missing shops:** add one only near a trail or long-distance route, under D04's distance and duplicate rules
+- [ ] **Showers and laundry** shown on a place's sheet where listed
+- [ ] **App:** hours in resupply towns and on place sheets, with the date collected and "call ahead: holiday hours may differ". Credit All the Places with the other sources
+- [ ] Record the licence in `docs/permissions.md`, the tier (Free) in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md`, and the checks in `docs/testing.md`
+
+**Done when:** in flight mode, a Colorado Trail town's post office shows its hours and the date they were collected; a Dollar General that OSM and Overture both lack appears once; and a build with a chain missing keeps that chain's last good data.
 
 ### Session 25: Performance, battery and accessibility
 
