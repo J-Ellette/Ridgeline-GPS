@@ -7,7 +7,7 @@
     "test": "node --test"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.3.0",
+    "@electric-sql/pglite": "^0.6.3",
     "miniflare": "5.20261216.0",
     "pg": "8.23.1"
   }
