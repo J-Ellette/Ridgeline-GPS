@@ -37,7 +37,7 @@ jobs:
       SERVER: ridgeline-maps-${{ github.run_id }}
       SSH: ssh -i ~/.ssh/build -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ConnectTimeout=10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check settings
         env:
