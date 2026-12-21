@@ -53,6 +53,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Suggest a trail name | 22C | ✅ | Free | Community improves our data |
 | Permit links (Recreation.gov) | 23F | ✅ | Free | A link |
 | State park links: agency, booking, fees | SP1 | ✅ | Free | Links, shipped in the app; no server |
+| National park visitor centers and campgrounds: hours, closures, sites, water | SP2 | ✅ | Free | Public-domain NPS data on the phone; a small monthly file |
 
 ## Planning
 

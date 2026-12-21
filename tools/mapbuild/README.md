@@ -404,3 +404,19 @@ The monthly workflow uses `--publish` with the existing R2 credentials to replac
 The object is a gzip file, served without Content-Encoding. Phones revalidate it
 with ETag. Keep the v1 schema stable for installed clients. No RIDB credential is
 needed and no reservations, photos or visitor records are imported.
+
+
+## National park visitor centers and campgrounds (SP2)
+
+Run `python test_nps.py` and `python nps.py` from `tools/mapbuild` with Python 3.12. The latter
+reads `/visitorcenters`, `/campgrounds` and `/parks` from the NPS API with the `NPS_API_KEY`
+environment variable (or `DEMO_KEY`, a few requests an hour, when not publishing), saves the JSON
+in `work/nps/` and writes `work/nps/places-v1.db.gz`. Use `--reuse` to rebuild from that JSON.
+Campgrounds are matched to the Recreation.gov catalog (the bundled `ridb-v1.bin`, or R2's copy
+when publishing) by booking link, else by the same name within 800 m. To refresh the bundled
+starter, copy the output to `core/data/src/main/assets/nps-v1.bin` and rerun ParkPlaceCatalogTest.
+
+The monthly workflow (`nps-monthly.yml`, the day after the RIDB job) uses `--publish`: it refuses
+fewer than 400 of either kind, or a drop of more than 10% against the published copy, so phones
+keep the last good file. Phones revalidate `nps/places-v1.db.gz` with ETag. Keep the v1 schema
+stable. No photos are imported.

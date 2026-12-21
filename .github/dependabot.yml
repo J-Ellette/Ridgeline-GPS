@@ -5,3 +5,16 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+  # Monthly, so update pull requests don't use up the private repo's Actions minutes.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+  - package-ecosystem: npm
+    directories:
+      - "/supabase/tests"
+      - "/website"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2

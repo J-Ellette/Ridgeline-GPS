@@ -98,6 +98,8 @@ val PoiCategory.label: Int
         PoiCategory.MOUNTAIN_PASS -> R.string.poi_mountain_pass
         PoiCategory.OUTFITTER -> R.string.poi_outfitter
         PoiCategory.GAS_STATION -> R.string.poi_gas_station
+        PoiCategory.NPS_VISITOR_CENTER -> R.string.poi_nps_visitor_center
+        PoiCategory.NPS_CAMPGROUND -> R.string.poi_nps_campground
     }
 
 /** One chip per POI group, with its symbol, to show or hide that kind of POI on the map. */
@@ -169,6 +171,8 @@ internal fun PoiSheet(
                         poi.details[key]?.takeIf { it.isNotBlank() }?.let { Text(stringResource(label, it)) }
                     }
                 }
+                // Session SP2: a national park visitor center or campground.
+                if (com.jamesellette.trailmaster.core.model.ParkPlaces.isParkPlace(poi)) ParkPlaceDetails(poi)
                 if (poi.altNames.isNotEmpty()) {
                     Text(stringResource(R.string.poi_also_called, poi.altNames.joinToString(", ")), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -183,7 +187,8 @@ internal fun PoiSheet(
                 // Session M3: how dark the sky is at a campsite or shelter, and the moon tonight.
                 if (poi.category == PoiCategory.BACKCOUNTRY_CAMPSITE || poi.category == PoiCategory.SHELTER) NightSkyRow(poi.point, Instant.now())
                 // Session X6: fire restrictions where you'd camp, from the agencies' own orders.
-                if (poi.category == PoiCategory.BACKCOUNTRY_CAMPSITE || poi.category == PoiCategory.SHELTER || poi.category == PoiCategory.RIDB_CAMPGROUND) {
+                if (poi.category == PoiCategory.BACKCOUNTRY_CAMPSITE || poi.category == PoiCategory.SHELTER || poi.category == PoiCategory.RIDB_CAMPGROUND ||
+                    poi.category == PoiCategory.NPS_CAMPGROUND) {
                     FireRulesAt(poi.point)
                     CountySafety(poi.point)
                 }
@@ -194,6 +199,7 @@ internal fun PoiSheet(
                     when {
                         // Session D04: Overture's places name the datasets they came from (Foursquare, Meta, ...).
                         poi.id.startsWith("ridb:") -> stringResource(R.string.ridb_credit)
+                        com.jamesellette.trailmaster.core.model.ParkPlaces.isParkPlace(poi) -> parkCredit(poi)
                         poi.fromOverture && poi.overtureSources.isNotEmpty() -> stringResource(R.string.poi_credit_overture_sources, poi.overtureSources)
                         poi.fromOverture -> stringResource(R.string.poi_credit_overture)
                         poi.fromGnis -> stringResource(R.string.poi_credit_gnis)

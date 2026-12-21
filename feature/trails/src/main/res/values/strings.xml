@@ -205,5 +205,13 @@
     <string name="trail_transit">%1$s · Stop %2$s from the trailhead</string>
     <string name="trail_transit_note">Straight-line distance. Check the walking route and return schedule with the operator.</string>
     <string name="trail_ridb_nearest">Nearby permit · %1$s (%2$.2f km)</string>
+    <!-- Session SP2: national park visitor centers and campgrounds near the start. -->
+    <string name="trail_park_nearby">National park places nearby</string>
+    <string name="trail_park_visitor_center">visitor center</string>
+    <string name="trail_park_campground">campground</string>
+    <string name="trail_park_today">Today · %1$s</string>
+    <string name="trail_park_first_come">First-come sites · %1$s</string>
+    <string name="trail_park_water">Water · %1$s</string>
+    <string name="trail_park_credit">From the National Park Service, collected %1$s. Check with the park before you go.</string>
     <string name="trail_ridb_credit">Data Source: Recreation.gov. Confirm which permit applies to your route.</string>
 </resources>

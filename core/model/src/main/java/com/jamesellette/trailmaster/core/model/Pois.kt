@@ -12,12 +12,12 @@ import java.time.Instant
 /** The POI filter chips on the map: each covers one or more categories. */
 enum class PoiGroup(val categories: Set<PoiCategory>) {
     WATER(setOf(PoiCategory.DRINKING_WATER, PoiCategory.SPRING)),
-    CAMPING(setOf(PoiCategory.BACKCOUNTRY_CAMPSITE)),
+    CAMPING(setOf(PoiCategory.BACKCOUNTRY_CAMPSITE, PoiCategory.NPS_CAMPGROUND)),
     SHELTERS(setOf(PoiCategory.SHELTER)),
     CROSSINGS(setOf(PoiCategory.STREAM_CROSSING)),
     TRAILHEADS(setOf(PoiCategory.TRAILHEAD_PARKING)),
     VIEWS(setOf(PoiCategory.VIEWPOINT, PoiCategory.PEAK, PoiCategory.FIRE_LOOKOUT, PoiCategory.WATERFALL, PoiCategory.MOUNTAIN_PASS)),
-    SERVICES(setOf(PoiCategory.RANGER_STATION, PoiCategory.TOILET)),
+    SERVICES(setOf(PoiCategory.RANGER_STATION, PoiCategory.TOILET, PoiCategory.NPS_VISITOR_CENTER)),
     TOWNS(setOf(PoiCategory.RESUPPLY_TOWN, PoiCategory.LODGING, PoiCategory.POST_OFFICE)),
 
     /** Everyday places for town walks and generated loops (Session 17D); shops added in Session D04. */

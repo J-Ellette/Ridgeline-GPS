@@ -92,6 +92,7 @@ const val TRAIL_COLLECT_TAG = "trail:collect"
 const val TRAIL_SHARE_TAG = "trail:share"
 const val TRAIL_PERMITS_TAG = "trail:permits"
 const val TRAIL_STATE_PARKS_TAG = "trail:state-parks"
+const val TRAIL_PARK_PLACES_TAG = "trail:park-places"
 const val TRAIL_DONE_TAG = "trail:done"
 const val TRAIL_DOWNLOAD_TAG = "trail:download"
 const val TRAIL_DIRECTIONS_TAG = "trail:directions"
@@ -185,6 +186,7 @@ private fun TrailPage(
     val waterAlong by viewModel.waterAlong.collectAsStateWithLifecycle()
     val facilities by viewModel.facilities.collectAsStateWithLifecycle()
     val statePark by viewModel.statePark.collectAsStateWithLifecycle()
+    val parkPlaces by viewModel.parkPlaces.collectAsStateWithLifecycle()
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var openHazard by remember { mutableStateOf<String?>(null) }
@@ -367,7 +369,7 @@ private fun TrailPage(
         if (along.isNotEmpty()) {
             item { Section(stringResource(R.string.trail_along)) { AlongTrail(along, waterAlong.associate { it.poi.id to it.report }) } }
         }
-        item { Section(stringResource(R.string.trail_about)) { About(trail, facilities, statePark) } }
+        item { Section(stringResource(R.string.trail_about)) { About(trail, facilities, statePark, parkPlaces) } }
         item { Section(stringResource(R.string.trail_wildlife)) { WildlifeSection(species) } }
         item { Spacer(Spacing.xxl) }
     }
@@ -504,6 +506,7 @@ private fun About(
     trail: Trail,
     facilities: List<com.jamesellette.trailmaster.core.model.RecFacility>,
     statePark: com.jamesellette.trailmaster.core.model.StateParkAgency? = null,
+    parkPlaces: List<com.jamesellette.trailmaster.core.model.NearbyParkPlace> = emptyList(),
 ) {
     val uriHandler = LocalUriHandler.current
     val unknown = stringResource(R.string.trail_unknown)
@@ -541,7 +544,10 @@ private fun About(
                 null -> unknown
             },
         )
-        val entrance = facilities.firstOrNull { it.isPermit }
+        // Session SP2: a campground the park lists and Recreation.gov sells is shown once, with the park's details.
+        val matched = parkPlaces.mapNotNull { p -> com.jamesellette.trailmaster.core.model.ParkPlaces.recreationGovId(p.poi)?.let { "ridb:c$it" } }.toSet()
+        val federal = facilities.filterNot { it.id in matched }
+        val entrance = federal.firstOrNull { it.isPermit }
         val permitUrl = entrance?.url ?: com.jamesellette.trailmaster.core.model.Permits.recreationGovUrl(trail)
         permitUrl?.let { url ->
             TextButton(onClick = { uriHandler.openUri(url) }, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding, modifier = Modifier.testTag(TRAIL_PERMITS_TAG)) {
@@ -551,10 +557,10 @@ private fun About(
                 Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             }
         }
-        if (facilities.isNotEmpty()) {
+        if (federal.isNotEmpty()) {
             Text(stringResource(R.string.trail_rec_nearby), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(R.string.trail_ridb_credit), style = MaterialTheme.typography.bodySmall)
-            facilities.filterNot { it == entrance }.take(5).forEach { f ->
+            federal.filterNot { it == entrance }.take(5).forEach { f ->
                 val kind = stringResource(if (f.isPermit) R.string.trail_rec_permit else R.string.trail_rec_campground)
                 TextButton(onClick = { uriHandler.openUri(f.url) }, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
                     Text(stringResource(R.string.trail_rec_line, f.name, kind, f.distanceKm), modifier = Modifier.weight(1f, fill = false))
@@ -563,6 +569,7 @@ private fun About(
                 }
             }
         }
+        if (parkPlaces.isNotEmpty()) ParkPlacesNearby(parkPlaces)
         val updated = remember(trail.updatedAt) {
             DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(trail.updatedAt.atZone(ZoneId.systemDefault()))
         }
@@ -602,6 +609,44 @@ private fun StateParkLinks(agency: com.jamesellette.trailmaster.core.model.State
                 }
             }
         }
+    }
+}
+
+/**
+ * Session SP2: national park visitor centers and campgrounds near the start, from the copy on the phone:
+ * today's hours, or first-come sites and water. A tap opens the park's page (needs signal).
+ */
+@Composable
+private fun ParkPlacesNearby(places: List<com.jamesellette.trailmaster.core.model.NearbyParkPlace>) {
+    val uriHandler = LocalUriHandler.current
+    val today = remember { java.time.LocalDate.now() }
+    Column(Modifier.testTag(TRAIL_PARK_PLACES_TAG)) {
+        Text(stringResource(R.string.trail_park_nearby), style = MaterialTheme.typography.titleSmall)
+        places.take(5).forEach { (poi, km) ->
+            val visitorCenter = poi.category == com.jamesellette.trailmaster.core.model.PoiCategory.NPS_VISITOR_CENTER
+            val kind = stringResource(if (visitorCenter) R.string.trail_park_visitor_center else R.string.trail_park_campground)
+            val summary = if (visitorCenter) {
+                com.jamesellette.trailmaster.core.model.ParkPlaces.hoursOn(poi, today)?.let { stringResource(R.string.trail_park_today, it) }
+            } else {
+                listOfNotNull(
+                    poi.details["first_come"]?.let { stringResource(R.string.trail_park_first_come, it) },
+                    poi.details["water"]?.let { stringResource(R.string.trail_park_water, it) },
+                ).joinToString(" · ").ifBlank { null }
+            }
+            val url = com.jamesellette.trailmaster.core.model.ParkPlaces.pageUrl(poi)
+            TextButton(onClick = { url?.let(uriHandler::openUri) }, enabled = url != null, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
+                Column(Modifier.weight(1f, fill = false)) {
+                    Text(stringResource(R.string.trail_rec_line, poi.name, kind, km))
+                    summary?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                }
+                Spacer(Spacing.s)
+                Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            }
+        }
+        val collected = places.firstNotNullOfOrNull { it.poi.details["collected"] }?.let {
+            runCatching { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(java.time.LocalDate.parse(it)) }.getOrNull()
+        }
+        collected?.let { Text(stringResource(R.string.trail_park_credit, it), style = MaterialTheme.typography.bodySmall) }
     }
 }
 

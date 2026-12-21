@@ -24,6 +24,7 @@ import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.PoiRepository
 import com.jamesellette.trailmaster.core.model.GaugeReading
 import com.jamesellette.trailmaster.core.model.Poi
+import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.PoiGroup
 import com.jamesellette.trailmaster.core.data.repository.LongDistanceRepository
 import com.jamesellette.trailmaster.core.model.LongDistanceSummary
@@ -49,6 +50,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -77,6 +79,8 @@ class ExploreViewModel @Inject constructor(
     private val places: PlaceSearch,
     private val poiRepository: PoiRepository,
     private val recreation: com.jamesellette.trailmaster.core.data.hazards.RecreationCatalog,
+    /** National park visitor centers and campgrounds (Session SP2). */
+    private val parkPlaces: com.jamesellette.trailmaster.core.data.hazards.ParkPlaceCatalog,
     longDistance: LongDistanceRepository,
     private val preferences: UserPreferencesRepository,
     private val offline: OfflineRegionRepository,
@@ -277,12 +281,21 @@ class ExploreViewModel @Inject constructor(
         .flatMapLatest { (bounds, z, groups) ->
             if (z < POI_MIN_ZOOM || groups.isEmpty()) return@flatMapLatest flowOf(emptyList())
             val area = bounds.grown(0.25)
-            val categories = PoiGroup.categories(groups - PoiGroup.RECREATION)
+            val categories = PoiGroup.categories(groups - PoiGroup.RECREATION) - PARK_CATEGORIES
             val local = if (categories.isEmpty()) flowOf(emptyList<Poi>()) else poiRepository.poisInArea(area, categories)
-            if (PoiGroup.RECREATION !in groups) local else {
+            val withFederal = if (PoiGroup.RECREATION !in groups) local else {
                 combine(local, recreation.inArea(area, sites = z >= 14.0)) { other, federal -> other + federal }
             }
+            // Session SP2: one marker for a park place also on Recreation.gov or OpenStreetMap.
+            val parkKinds = PoiGroup.categories(groups).intersect(PARK_CATEGORIES)
+            if (parkKinds.isEmpty()) withFederal else {
+                combine(withFederal, parkPlaces.inArea(area, parkKinds)) { other, park ->
+                    com.jamesellette.trailmaster.core.model.ParkPlaces.merge(park, other)
+                }
+            }
         }
+        // Matching park places with thousands of others is too much for the main thread.
+        .flowOn(kotlinx.coroutines.Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val selectedPoiId = MutableStateFlow<String?>(savedState[KEY_SELECTED_POI])
@@ -293,6 +306,11 @@ class ExploreViewModel @Inject constructor(
             when {
                 id == null -> flowOf(null)
                 id.startsWith("ridb:") -> recreation.place(id)
+                // The OpenStreetMap match is found on the map, so its credit comes from there.
+                id.startsWith(com.jamesellette.trailmaster.core.model.ParkPlaces.PREFIX) -> combine(parkPlaces.place(id), pois) { place, shown ->
+                    val osm = shown.firstOrNull { it.id == id }?.details?.get("osm")
+                    if (place != null && osm != null) place.copy(details = place.details + ("osm" to osm)) else place
+                }
                 else -> poiRepository.observePoi(id)
             }
         }
@@ -501,6 +519,7 @@ class ExploreViewModel @Inject constructor(
         const val KEY_SELECTED_POI = "explore.selectedPoi"
         /** POIs show from here in (a valley's worth of map); zoomed out, there are too many to be useful. */
         const val POI_MIN_ZOOM = 10.0
+        private val PARK_CATEGORIES = setOf(PoiCategory.NPS_VISITOR_CENTER, PoiCategory.NPS_CAMPGROUND)
         const val SEARCH_LIMIT = 50
         const val PLACE_DEBOUNCE_MS = 500L
         const val MIN_PLACE_QUERY = 3

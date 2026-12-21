@@ -76,7 +76,7 @@ object PoiIcons {
             }
             PoiCategory.RIDB_ENTRANCE -> letters(c, "Pmt", 7f)
             PoiCategory.RIDB_SITE -> letters(c, "S", 11f)
-            PoiCategory.RIDB_CAMPGROUND, PoiCategory.BACKCOUNTRY_CAMPSITE -> {
+            PoiCategory.RIDB_CAMPGROUND, PoiCategory.BACKCOUNTRY_CAMPSITE, PoiCategory.NPS_CAMPGROUND -> {
                 c.drawPath(Path().apply { moveTo(12f, 6f); lineTo(18.5f, 17f); lineTo(5.5f, 17f); close() }, white)
                 c.drawPath(Path().apply { moveTo(12f, 11f); lineTo(14.5f, 17f); lineTo(9.5f, 17f); close() },
                     Paint(Paint.ANTI_ALIAS_FLAG).apply { color = color(PoiGroup.CAMPING) })
@@ -132,6 +132,8 @@ object PoiIcons {
                 )
             }
             PoiCategory.GAS_STATION -> letters(c, "F", 11f)
+            // Session SP2: a park visitor center, the information "i".
+            PoiCategory.NPS_VISITOR_CENTER -> letters(c, "i", 13f)
             // Winter places (Session 21C): a hut with a stove pipe, a domed yurt, and parking with a snowflake bar.
             PoiCategory.WARMING_HUT -> {
                 c.drawPath(Path().apply { moveTo(12f, 5.5f); lineTo(18.5f, 11f); lineTo(5.5f, 11f); close() }, white)

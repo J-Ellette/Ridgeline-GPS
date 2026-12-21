@@ -3,7 +3,6 @@ package com.jamesellette.trailmaster.core.data.hazards
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
-import com.jamesellette.trailmaster.core.data.BuildConfig
 import com.jamesellette.trailmaster.core.data.offline.TileNetwork
 import com.jamesellette.trailmaster.core.model.BoundingBox
 import com.jamesellette.trailmaster.core.model.GeoPoint
@@ -12,22 +11,12 @@ import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.RecFacility
 import com.jamesellette.trailmaster.core.model.distanceMeters
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.File
-import java.io.InputStream
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.time.Instant
-import java.util.zip.GZIPInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import okhttp3.Request
 
 /** R1. One read-only catalog for the whole country. No location or trail name leaves the device. */
 @Singleton
@@ -35,80 +24,14 @@ class RecreationCatalog @Inject constructor(
     @ApplicationContext private val context: Context,
     private val network: TileNetwork,
 ) {
-    private val file = File(context.noBackupFilesDir, "ridb-v1.db")
-    private val revision = MutableStateFlow(0)
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var database: SQLiteDatabase? = null
-    private var nextCheck = 0L
-
-    private fun open(path: File) = SQLiteDatabase.openDatabase(path.path, null, SQLiteDatabase.OPEN_READONLY)
-
-    // Readers finish before the swap. A failed update never replaces the previous good snapshot.
-    private fun install(stream: InputStream) {
-        val tmp = File(file.parentFile, "ridb-v1.tmp")
-        try {
-            GZIPInputStream(stream).use { input ->
-                tmp.outputStream().buffered().use { out ->
-                    val buffer = ByteArray(65536)
-                    var total = 0L
-                    while (true) {
-                        val size = input.read(buffer)
-                        if (size < 0) break
-                        total += size
-                        require(total <= 96L * 1024 * 1024)
-                        out.write(buffer, 0, size)
-                    }
-                }
-            }
-            open(tmp).use { db ->
-                require(db.version == 1)
-                db.rawQuery("PRAGMA quick_check", null).use { require(it.moveToFirst() && it.getString(0) == "ok") }
-                require(query(db, "1 LIMIT 1", emptyArray(), true).isNotEmpty())
-            }
-            synchronized(this) {
-                database?.close()
-                database = null
-                Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            }
-        } finally {
-            tmp.delete()
-        }
+    private val catalog = CatalogFile(context, network, "ridb-v1", "ridb-v1.bin", "ridb/places-v1.db.gz") { db ->
+        query(db, "1 LIMIT 1", emptyArray(), true).isNotEmpty()
     }
+    private val revision = catalog.revision
 
     // Low storage must not prevent a trail page opening or hide the other place layers.
     private fun read(where: String, args: Array<String>, details: Boolean = false): List<Poi> =
-        try {
-            readCatalog(where, args, details)
-        } catch (_: java.io.IOException) {
-            emptyList()
-        } catch (_: android.database.sqlite.SQLiteException) {
-            emptyList()
-        }
-
-    @Synchronized
-    private fun readCatalog(where: String, args: Array<String>, details: Boolean): List<Poi> {
-        if (!file.exists()) context.assets.open("ridb-v1.bin").use { install(it) }
-        val now = System.currentTimeMillis()
-        if (now >= nextCheck && BuildConfig.MAP_BASE_URL.isNotBlank()) {
-            nextCheck = now + 6 * 3600_000L
-            scope.launch {
-                runCatching {
-                    val prefs = context.getSharedPreferences("ridb", Context.MODE_PRIVATE)
-                    val request = Request.Builder().url(BuildConfig.MAP_BASE_URL.trimEnd('/') + "/ridb/places-v1.db.gz")
-                    prefs.getString("etag", null)?.let { request.header("If-None-Match", it) }
-                    network.downloadClient.newCall(request.build()).execute().use { response ->
-                        if (response.code == 200) {
-                            install(requireNotNull(response.body).byteStream())
-                            prefs.edit().putString("etag", response.header("ETag")).apply()
-                            revision.value++
-                        }
-                    }
-                }
-            }
-        }
-        val db = database ?: open(file).also { database = it }
-        return query(db, where, args, details)
-    }
+        catalog.read(emptyList()) { db -> query(db, where, args, details) }
 
     fun inArea(box: BoundingBox, sites: Boolean) = revision.map {
         val filter = if (sites) "" else " AND p.id NOT LIKE 's%'"

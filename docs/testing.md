@@ -802,6 +802,16 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 - [ ] On a real phone, open a state park trail in another state (for example Colorado) and tap each button: Website, Book a campsite, Fees and passes.
 - [ ] Once a year: run `python tools/stateparks/check_links.py` and review what it lists.
 
+### Session SP2: National park visitor centers and campgrounds
+
+- [x] ✈ In flight mode, with the Services chip ("Rangers, visitor centers and toilets") on, a national park visitor center shows today's hours, the week and coming holiday closures, with the date collected and "check with the park" (Malaquite Visitor Center, Padre Island; emulator, Dec 20).
+- [x] ✈ In flight mode, with the Camping chip on, a first-come campground shows its first-come site count and drinking water (Bird Island Basin: 34 sites, "No water"; emulator, Dec 20).
+- [x] ✈ With the Recreation.gov chip on too, a campground on both shows one marker, credited "National Park Service · Recreation.gov" with Check availability (Bird Island Basin and Malaquite; emulator, Dec 20).
+- [ ] On a phone, a campground with a booking link (for example Moraine Park, Rocky Mountain) shows Book a site, and Park page opens the park's page.
+- [ ] A trail starting near a park visitor center lists "National park places nearby", and a campground matched to Recreation.gov isn't listed twice.
+- [ ] Fields the park left blank say "not listed", never "no".
+- [ ] After the first monthly run (`nps-monthly.yml`, or start it by hand), the job's log shows the counts and "Published nps/places-v1.db.gz"; a phone with a signal picks it up within six hours of use.
+
 ### Session 25: Performance, battery and accessibility
 
 - [ ] Measure cold start on a mid-range phone (aim under ~2 s), 60 fps panning and a long recording's battery; compare a minified release build with debug, and check tab-switch lag on the S26 Ultra.

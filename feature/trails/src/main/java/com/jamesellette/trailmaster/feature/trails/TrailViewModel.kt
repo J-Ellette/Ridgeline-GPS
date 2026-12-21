@@ -90,6 +90,8 @@ class TrailViewModel @Inject constructor(
     private val recFacilities: com.jamesellette.trailmaster.core.data.hazards.RecreationCatalog,
     /** The state's park agency on state park land (Session SP1). */
     private val stateParkLookup: com.jamesellette.trailmaster.core.data.trails.StateParkLookup,
+    /** National park visitor centers and campgrounds (Session SP2). */
+    private val parkCatalog: com.jamesellette.trailmaster.core.data.hazards.ParkPlaceCatalog,
 ) : ViewModel() {
     val trailId: String = checkNotNull(savedState.get<String>(TRAIL_ID_KEY)) { "TrailViewModel needs a trailId" }
 
@@ -98,6 +100,13 @@ class TrailViewModel @Inject constructor(
         .map { it?.start }
         .distinctUntilChanged()
         .flatMapLatest { start -> if (start == null) flowOf(emptyList()) else recFacilities.nearby(start) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** National park visitor centers and campgrounds near the start (Session SP2); works offline. */
+    val parkPlaces: StateFlow<List<com.jamesellette.trailmaster.core.model.NearbyParkPlace>> = trails.observeTrail(trailId)
+        .map { it?.start }
+        .distinctUntilChanged()
+        .flatMapLatest { start -> if (start == null) flowOf(emptyList()) else parkCatalog.nearby(start) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** The state park agency, on state park land only (Session SP1); works offline. */

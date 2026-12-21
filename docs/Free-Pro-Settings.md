@@ -34,6 +34,7 @@ Gauges and current flow information
 Trail name suggestions
 Permit and Recreation.gov links
 State park agency, booking and fees links on trails in state parks
+National park visitor centers and campgrounds: hours, closures, first-come sites and water, offline
 Basic nearby place search
 Collections and local organization
 Public-domain collections and local map layers

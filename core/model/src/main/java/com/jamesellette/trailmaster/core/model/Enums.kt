@@ -69,6 +69,10 @@ enum class PoiCategory {
     RIDB_CAMPGROUND,
     RIDB_SITE,
     RIDB_ENTRANCE,
+
+    // National park visitor centers and campgrounds (Session SP2), from the National Park Service.
+    NPS_VISITOR_CENTER,
+    NPS_CAMPGROUND,
 }
 
 enum class RoutingMode { SNAP_TO_TRAILS, SNAP_TO_ROADS, STRAIGHT_LINE }

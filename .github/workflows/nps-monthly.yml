@@ -1,0 +1,35 @@
+name: Monthly national park places
+on:
+  schedule:
+    # The day after the Recreation.gov catalog (ridb-monthly.yml), which campgrounds are matched against.
+    - cron: "0 10 5 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nps-monthly
+  cancel-in-progress: false
+
+jobs:
+  places:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install boto3
+      - run: python test_nps.py
+        working-directory: tools/mapbuild
+      # Session SP2. A failed or shrunken run publishes nothing, so phones keep the last good file.
+      - name: Build and publish validated places
+        working-directory: tools/mapbuild
+        env:
+          NPS_API_KEY: ${{ secrets.NPS_API_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python nps.py --publish

@@ -30,3 +30,11 @@ The debug APK is written to `app\build\outputs\apk\debug\app-debug.apk`.
 - `:wear` — the Wear OS app: the phone's display and remote, and heart rate. The debug APK is written to `wear\build\outputs\apk\debug\wear-debug.apk`; it works only with a phone app signed with the same key (debug with debug)
 - `tools/watch/bridge.py` — carries messages between a phone emulator and a watch emulator, debug builds only
 - `tools/historic/` — builds the Historical Hikes journeys file (`python tools/historic/build.py`); every passage is checked against its public-domain book. Publish it to phones with `python tools/mapbuild/publish.py journeys --product journeys`
+
+## Security
+
+Report security problems privately: see [SECURITY.md](SECURITY.md).
+
+## License
+
+Proprietary: all rights reserved (see [LICENSE](LICENSE)). SPDX-License-Identifier: LicenseRef-Proprietary
