@@ -284,8 +284,13 @@ def main() -> None:
         config = settings()
         client = r2_client(config)
         if not args.ridb:
-            ridb_path = WORK / "ridb.db.gz"
-            client.download_file(config["R2_BUCKET"], RIDB_KEY, str(ridb_path))
+            from botocore.exceptions import ClientError
+            try:
+                client.download_file(config["R2_BUCKET"], RIDB_KEY, str(WORK / "ridb.db.gz"))
+                ridb_path = WORK / "ridb.db.gz"
+            except ClientError as error:
+                # Before the first Recreation.gov run, match against the copy the app ships.
+                print("Recreation.gov catalog not on R2 yet, using the bundled copy:", error)
     target = WORK / "places-v1.db.gz"
     today = datetime.date.today().isoformat()
     counts = build(loaded["visitorcenters"], loaded["campgrounds"], loaded["parks"], ridb_campgrounds(ridb_path), target, today)
