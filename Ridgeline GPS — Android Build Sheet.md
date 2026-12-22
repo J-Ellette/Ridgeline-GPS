@@ -12,6 +12,8 @@ Nov 27, 2026 · @James
 
 [Trail Companion (TC01–TC07)](#trail-companion) · Proposed Android sessions for a dedicated on-trail screen, tracked separately from release totals.
 
+[3D terrain, slope and flyover improvements (3D01–3D08)](#3d-terrain-slope-and-flyover-improvements) · Proposed Android sessions extending Session 7, tracked separately from release totals.
+
 [Shared Android architecture](docs/app-family.md) · [Guardian build sheet](guardian/build-sheet.md) · [MTB build sheet](mtb/build-sheet.md) · [Offroad build sheet](offroad/build-sheet.md)
 
 We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 61 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own, with X1–X7 moved into v1 on Dec 15 and X8 added on Dec 16). After v1, Phase 7 adds 3 more (plus Session 31, Canada, only if the app expands there), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 86 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS launches in the United States only, on free data sources, and stays US only (owner, Dec 15): every source works across the whole app, without splitting sources by country. Canada is a possible later expansion. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform).
@@ -4824,3 +4826,90 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 - [ ] Coordinate with TS12 and OM10. Compare battery use and location subscriptions on the same physical phone in manual, live and recording modes. Check locked-screen alerts, repeated screen entry and exit, and recovery after process death.
 
 **Done when** a field report documents route accuracy, stop ordering, arrival estimate error and battery use. Verify that Companion leaves no unused location listeners and that recording, off-route alerts and sharing retain their prior settings.
+
+## 3D terrain, slope and flyover improvements
+
+**Scope.** Adapt the linked filters, 3D trail selection, descriptions and elevation profiles in [Esri’s hiking trails app](https://github.com/Esri/hiking-trails-app). The slope and flyover work below extends Ridgeline’s own Session 7 implementation. Retain native MapLibre for 2D, bundled MapLibre GL JS in the 3D WebView, the existing tile proxy and offline elevation downloads. Preserve existing Free features and playback speeds. No ArcGIS account, hosted elevation service or new subscription is needed.
+
+**Reuse.** Implement the interactions with Ridgeline’s own styles, US trail data and controls. Before copying any sample code, pin the revision, check [Esri’s sample license](https://github.com/Esri/hiking-trails-app/blob/main/license.txt) and record required notices and modifications in TS01. Exclude material without verified commercial reuse rights. Leave the SDK, Swiss park dataset, imagery, service credentials and sample artwork out of the app.
+
+### Session 3D01 · Terrain rendering and camera state
+
+**Goal.** Make switching between Explore and 3D preserve the place and route the hiker was inspecting.
+
+- [ ] Trace camera, route and layer state through `Terrain3DViewModel`, `Terrain3DMap` and `terrain3d.js`. Record baseline load time, frame times and memory on a saved route, a tight ridge and a long GPX track.
+- [ ] Preserve center, scale, bearing, selected route and slope visibility across 2D/3D transitions. Remember 3D pitch separately. Add fit-route, north-up and reset-view actions with padding for controls and the profile panel.
+- [ ] Distinguish loading, missing elevation and renderer failure. Restore the last usable view after WebView recreation. Offer the native 2D map when 3D cannot initialize.
+
+**Done when** a hiker can inspect a bend, switch views twice and rotate the phone without losing the selection. A failed terrain request leaves working map controls and a clear recovery action.
+
+### Session 3D02 · Explore and filter trails in 3D
+
+**Goal.** Let hikers choose a trail directly from the terrain or a matching results list.
+
+- [ ] Follow the [sample’s scene selection pattern](https://github.com/Esri/hiking-trails-app/blob/main/src/ts/scene/SceneElement.ts). Share trail IDs and filter state with Explore. Limit geometry to the visible area and simplify distant lines while retaining full geometry for the selected trail.
+- [ ] Filter available trails by difficulty, route type, estimated walking time and ascent. Handle unknown values explicitly. Keep the visible count, list and map consistent when panning, resetting or returning from details.
+- [ ] Highlight the selected line, reduce surrounding clutter and open a sheet with description, distance, ascent, time, profile and flyover action. Offer a chooser for overlapping routes and a list alternative to tapping thin lines.
+
+**Done when** selecting from either list or terrain opens the same trail. Filtering out a selection clears its details, stale results cannot replace a newer selection and clearing filters restores the previous area offline.
+
+### Session 3D03 · Linked elevation profile and segment inspection
+
+**Goal.** Answer “Where is that climb?” from the profile, terrain or trail details.
+
+- [ ] Extend the Session 12A profile cursor into 3D. Share cumulative distance along the route with the renderer and TC04. Keep segment identity on loops, crossings and out-and-back legs. Resolve ambiguous taps with a leg selector.
+- [ ] Link profile dragging, route taps and playback to one cursor. Show distance, elevation and local route grade. Select a range to highlight the corresponding climb or descent and calculate length, gain and loss using `ElevationProfile.slice`.
+- [ ] Identify GPX, published trail and terrain-derived elevations where values differ. Preserve source statistics, show gaps in missing samples and keep simplified display geometry out of calculations.
+
+**Done when** a cursor on the return leg stays there through a camera change. Selecting the same interval in 2D and 3D yields matching statistics, and missing elevation produces a gap with no invented climb.
+
+### Session 3D04 · Slope accuracy and tile boundaries
+
+**Goal.** Make the terrain angle at a given location consistent across the native map and 3D view.
+
+- [ ] Audit `SlopeShader`, Terrarium decoding, latitude-adjusted ground spacing, resampling and edge handling. Compute angles from source elevations independently of camera pitch and visual terrain exaggeration.
+- [ ] Compare edge pixels with a continuous reference grid. Use neighboring samples where available and define a consistent fallback for missing neighbors or invalid elevations. Prevent false steep bands along download edges.
+- [ ] Extend `SlopeShaderTest` with flat planes, known inclines in several directions, diagonal ridges, high latitudes, tile corners and missing data. Document angular tolerance, source resolution and band thresholds.
+
+**Done when** a continuous synthetic incline crossing four tiles produces the expected angle within the documented tolerance on both sides of each seam. Missing terrain remains distinguishable from flat terrain.
+
+### Session 3D05 · Slope controls and route readability
+
+**Goal.** Let hikers inspect steep ground while keeping the route, labels and waypoints legible.
+
+- [ ] Share the existing slope bands, legend and opacity control across 2D and 3D. Add selectable angle ranges, restore defaults and persist preferences. Keep route outlines and selected stops visible above shading.
+- [ ] On inspection, label terrain slope in degrees and signed route grade in percent separately. Explain the sampling scale and show unavailable values explicitly. Include a switchback example where these measurements differ.
+- [ ] Pair color with numeric labels and accessible descriptions. Keep the legend visible when shading is enabled and explain that the overlay alone cannot determine avalanche conditions or safe passage.
+
+**Done when** the same point reports the same terrain angle in both views. A traverse across a steep hillside shows a gentle route grade and steep terrain angle. Screenshots verify readability in light and dark modes.
+
+### Session 3D06 · Terrain-aware flyover camera
+
+**Goal.** Keep the route visible through switchbacks, steep climbs and descents without abrupt camera swings.
+
+- [ ] Extend `prepareRoute`, `pointAt` and `cameraAt` in `terrain3d.js`. Base playback on traveled distance, skip duplicate points and treat disconnected GPX segments as separate legs. Never animate an invented connection.
+- [ ] Adjust look-ahead, zoom and pitch to upcoming curvature and relief. Smooth bearing across north, bound turn rates and pull back when a ridge obscures the route. Use a predictable overhead view where terrain samples are insufficient.
+- [ ] Provide an overview before playback and a reduced-motion option with static segment previews. Preserve drag-to-pause and the existing 0.25×–4× speed choices. Keep playback speed separate from hiking pace.
+
+**Done when** repeatable camera tests cover a hairpin, a 359° to 1° turn, a summit, a short route and a disconnected track. The camera reaches each leg’s endpoint without spinning, cutting through terrain or jumping across gaps.
+
+### Session 3D07 · Interactive playback and stage previews
+
+**Goal.** Let hikers replay a difficult stretch or preview just the next hiking day.
+
+- [ ] Add seeking to the progress bar and profile. Pause while scrubbing and update the camera, route marker, elapsed preview time and profile together. Resume only on request and allow precise forward and backward steps.
+- [ ] Offer full route, selected interval and existing 17A day stages. Accept HP04 stages and TC03 stops when available. Add previous/next stop and replay selection without requiring a pace plan or changing guidance.
+- [ ] Preserve the paused distance, selected interval and speed across backgrounding and rotation. Cancel stale animation callbacks on route changes. Keep preview positions out of GPS recording, safety and sharing.
+
+**Done when** a hiker can seek to a climb, preview it twice, switch speeds and resume after recreation at the same route distance. The original route, active recording and navigation state remain unchanged.
+
+### Session 3D08 · Offline coverage, performance and regression tests
+
+**Goal.** Verify the complete 3D experience on downloaded routes and constrained phones.
+
+- [ ] Extend Session 8 coverage checks beyond the route line to include terrain visible around the planned camera path. Show missing layers, additional download size and a targeted download action. Keep partial coverage usable with explicit gaps.
+- [ ] Extend `FlyoverTest`, `MapStyleTest` and renderer tests for rapid selection, duplicate layer IDs, repeated 2D/3D switches, missing tiles, rotation and WebView recovery. Verify a cold start in flight mode with no external requests.
+- [ ] Coordinate with OM07 and OM10. Bound tile prefetch and memory use, stop frames when hidden and release inactive resources. Compare first usable frame, 95th-percentile frame time, peak memory and battery use against 3D01 on the same devices and routes.
+- [ ] Set device-specific budgets before tuning. Run the full workflow on a constrained Android configuration and a physical phone, including TalkBack, large text, reduced motion and active background recording. Record measured results and remaining limitations.
+
+**Done when** a downloaded route can be found, inspected, shaded and replayed after an offline restart. Partial coverage and renderer failure recover cleanly, performance meets the recorded budgets and background tracking continues without gaps.
