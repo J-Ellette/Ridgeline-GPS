@@ -10,6 +10,8 @@ Nov 27, 2026 · @James
 
 [Hiking Pace Calculator (HP01–HP06)](#hiking-pace-calculator) · Proposed Android sessions for daily mileage, rest days and route stages, tracked separately from release totals.
 
+[Trail Companion (TC01–TC07)](#trail-companion) · Proposed Android sessions for a dedicated on-trail screen, tracked separately from release totals.
+
 [Shared Android architecture](docs/app-family.md) · [Guardian build sheet](guardian/build-sheet.md) · [MTB build sheet](mtb/build-sheet.md) · [Offroad build sheet](offroad/build-sheet.md)
 
 We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 61 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own, with X1–X7 moved into v1 on Dec 15 and X8 added on Dec 16). After v1, Phase 7 adds 3 more (plus Session 31, Canada, only if the app expands there), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 86 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS launches in the United States only, on free data sources, and stays US only (owner, Dec 15): every source works across the whole app, without splitting sources by country. Canada is a possible later expansion. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform).
@@ -4759,3 +4761,66 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 - [ ] Test a long-distance schedule, a short undated trip and a dated route across a restart in flight mode. Check accessibility, unit changes, missing route data, duplicate recording links and export totals. Verify that plan revisions never update an active safety deadline.
 
 **Done when** a hiker can create, save, follow, revise and export a multi-day plan offline. An exported schedule reproduces the displayed totals and a regression test confirms the original route, recordings and Safety trip plan remain unchanged.
+
+## Trail Companion
+
+**Goal.** Give hikers one screen that answers three questions at a glance. Where am I on this trail? What comes next? How much time and climbing remain today?
+
+**Scope.** Adapt [KT Companion](https://github.com/jamealg/KT-companion)’s location toggle, offline map, interactive elevation profile, manual pace timer, GPX sites and coordinate copying to Ridgeline’s native Android screens. Add route progress, upcoming services and daily stages using existing Ridgeline data. Support a downloaded trail or saved route without requiring E02 Expedition Mode, a pace schedule or an active recording. Preserve existing Free access and leave new pricing decisions open.
+
+### Session TC01 · Dedicated Trail Companion screen
+
+- [ ] Review a pinned KT Companion revision and document the adaptation in TS01. Retain the [MIT notice](https://github.com/jamealg/KT-companion/blob/main/LICENSE.txt) for reused code (2022 Jameal Ghaznawi). Use Ridgeline’s own map stack and approved data. Exclude sample tracks, site files, plugins and assets without verified commercial reuse rights.
+- [ ] Add **Trail Companion** to trail details, saved routes, imported GPX routes and the active Follow panel. Open the selected trail in preview or attach to the current `FollowTarget`. Previewing another route must leave active guidance untouched.
+- [ ] Build a full-screen layout with trail name, direction, location status, progress, next stop and time remaining above a map, elevation profile and expandable **Ahead** list. Keep recording status and a return to active guidance visible.
+- [ ] Remember the selected trail, direction and display preferences locally. If the source was deleted or changed, explain what needs reselecting before restoring progress.
+
+**Done when** a hiker can open a saved trail in flight mode without location permission, switch to an active hike and return after rotation or restart without starting a second recording.
+
+### Session TC02 · Trail miles, direction and location controls
+
+- [ ] Reuse `RouteFollower` and `LineTracker` from 20A. Show progress along the selected route, distance remaining and distance walked today as separate values. Use 17C calibrated trail miles only where supported. Label route-relative distances elsewhere.
+- [ ] Support forward, reverse and mid-trail starts. Preserve the reference mile system when traveling southbound or in reverse. Allow manual selection of a known waypoint or distance for preview when location is unavailable.
+- [ ] Offer manual browsing, a one-time fix and live following. Release Companion’s own location requests when switched off. Explain when recording or Live Locator still uses location. Mark stale fixes and keep manual positions out of recording, navigation alerts and sharing.
+
+**Done when** a replay of an out-and-back route identifies the correct leg. Reversing a preview changes upcoming stops without renumbering calibrated miles. A manual position never appears as a live fix.
+
+### Session TC03 · Upcoming stops and trail services
+
+- [ ] Extend `NavigationAhead` and `DayPlanning` with a distance-ordered list of water, junctions, shelters, camps, road crossings, trailheads, resupply towns and personal waypoints. Reuse 23F water reports and D04 services where available.
+- [ ] Calculate distance along the chosen direction to each access point. Show the additional walk to an off-trail service separately when known. Label straight-line offsets and unknown access explicitly. Preserve repeat visits on loops.
+- [ ] Add category filters and a pinned next stop. Open its details or highlight it on the map and profile. Show source dates, dry reports and missing coverage. A mapped spring or campsite alone establishes neither current water availability nor camping permission.
+
+**Done when** a fixture with a dry spring, side-trail store and twice-passed junction produces correct distances and ordering in both directions. A missing services download is distinguishable from an empty result.
+
+### Session TC04 · Interactive map, elevation and field notes
+
+- [ ] Synchronize the MapLibre route line with `ElevationProfile.slice`. Drag along the profile to inspect distance, altitude, remaining climb and nearby stops. Double-tap to zoom, offer accessible zoom controls and provide a return-to-position action.
+- [ ] Let a hiker select a map point, copy labeled coordinates or save a private waypoint with a note. Keep the inspection cursor visually distinct from GPS and avoid changing the active route.
+- [ ] Reuse GPX import for a separate file of trail sites. Preview matches, duplicates and off-route sites before linking them to the trip. Preserve original files and support removing the imported set.
+
+**Done when** selecting a stop highlights the same route occurrence on the map and profile. Coordinate copying and notes work offline even when elevation samples are missing. Importing the same site file twice creates no unintended duplicates.
+
+### Session TC05 · Manual pace timer and arrival estimates
+
+- [ ] Add start, pause, resume and reset controls for a local timer. Accept a manually measured distance or the difference between two confirmed route positions. Show elapsed moving time, speed and minutes per mile or kilometer. Reject zero duration and invalid distance.
+- [ ] Estimate arrival at the pinned stop, day end and finish using a labeled manual pace or the existing `TimeTable` terrain estimate. Describe excluded breaks and unavailable elevation. Keep this timer independent of recording and HP01 daily mileage targets.
+- [ ] Show sunset and remaining daylight using `SunTimes` where available. Include the date for arrivals after midnight. Restore the timer after process loss and request confirmation if elapsed time is uncertain after reboot.
+
+**Done when** 3 miles in 90 active minutes yields 2 mph and 30 min/mi. At that pace a stop 4 miles ahead takes 2 hours. Pausing excludes rest time and a manual estimate never changes a Safety deadline.
+
+### Session TC06 · Offline preparation and daily stages
+
+- [ ] Offer **Download this view** and **Download trail corridor** through the existing Offline workflow. Show the selected extent, estimated size and readiness of map, elevation, route, stops and routing files. Make gaps beyond a viewport download visible.
+- [ ] Use Session 17A stages or a linked HP schedule when available. Show today’s target, completed distance, remaining ascent and next planned stop. Fall back to the whole route or a manually selected day end.
+- [ ] Save the selected stage, pinned stop and last confirmed progress locally. Restore them across restarts and day changes. Let the hiker review a missed stage or changed itinerary before moving progress. Pass confirmed stage references to E02 when available.
+
+**Done when** a three-day trip works across a cold offline restart, including a rest day. A partial download clearly identifies missing layers while the route summary and saved notes remain usable.
+
+### Session TC07 · Field testing, accessibility and battery use
+
+- [ ] Replay a short local trail, a reverse long-distance section and an imported GPX loop. Exercise weak GPS, loss of signal, manual browsing, off-route recovery, incomplete downloads and a deleted source route.
+- [ ] Test portrait and landscape, large text, TalkBack, sunlight readability and one-handed controls. Keep distance, next stop and location status readable without relying on color or map gestures.
+- [ ] Coordinate with TS12 and OM10. Compare battery use and location subscriptions on the same physical phone in manual, live and recording modes. Check locked-screen alerts, repeated screen entry and exit, and recovery after process death.
+
+**Done when** a field report documents route accuracy, stop ordering, arrival estimate error and battery use. Verify that Companion leaves no unused location listeners and that recording, off-route alerts and sharing retain their prior settings.
