@@ -6,6 +6,8 @@ Nov 27, 2026 · @James
 
 [Trail Sense adaptation plan (TS01–TS12)](#trail-sense-adaptation-plan) · Proposed Android sessions, tracked separately from the release totals. Start with the attribution register.
 
+[Organic Maps improvement plan (OM01–OM10)](#organic-maps-improvement-plan) · Proposed offline map, search and navigation sessions, tracked separately from the release totals.
+
 [Shared Android architecture](docs/app-family.md) · [Guardian build sheet](guardian/build-sheet.md) · [MTB build sheet](mtb/build-sheet.md) · [Offroad build sheet](offroad/build-sheet.md)
 
 We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 61 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own, with X1–X7 moved into v1 on Dec 15 and X8 added on Dec 16). After v1, Phase 7 adds 3 more (plus Session 31, Canada, only if the app expands there), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 86 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS launches in the United States only, on free data sources, and stays US only (owner, Dec 15): every source works across the whole app, without splitting sources by country. Canada is a possible later expansion. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform).
@@ -4577,3 +4579,114 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 - [ ] Walk through packing, daylight planning, recording, guide lookup, instrument use, simulated GPS loss and recovery in flight mode. Verify attribution and restore settings after interruption.
 
 **Done when** repeatable measurements show the savings and tradeoffs, safety and recording regression tests pass and the field report lists remaining device limitations. Leave unverified savings claims out of the UI.
+
+## Organic Maps improvement plan
+
+**Scope.** Study [Organic Maps](https://github.com/organicmaps/organicmaps) for offline behavior and implement improvements in Ridgeline’s existing MapLibre, Planetiler, Room, PMTiles and BRouter stack. Keep US coverage, existing Free access and on-device operation. Start with the data pipeline, then storage and updates so search and navigation can rely on consistent regional data.
+
+**Commercial reuse.** Use independent implementations by default. The [root license](https://github.com/organicmaps/organicmaps/blob/master/LICENSE) points to Apache 2.0. Check the [notices](https://github.com/organicmaps/organicmaps/blob/master/NOTICE), [data terms](https://github.com/organicmaps/organicmaps/blob/master/DATA_LICENSE.txt) and individual file and dependency licenses at the revision reviewed. Exclude noncommercial, unlicensed, unclear or incompatible material. If permission is required and has not been obtained, leave the material out and implement the feature independently.
+
+- [ ] Before importing anything, use TS01 to document the exact source, modification and commercial redistribution rights, applicable attribution, license texts and other obligations. Retain required notices for every accepted component. Record rejected sources and reasons in development notes only.
+- [ ] Build from Ridgeline’s own approved inputs. Leave Organic Maps binary maps, terrain, indexes, branding, UI assets and third-party bundles out of these sessions. Keep [OpenStreetMap attribution and database obligations](https://www.openstreetmap.org/copyright) visible in the release checklist, including for newly distributed search databases.
+
+**Shared verification.** Capture the current build as a baseline. Use one urban area, one rural trail corridor and two adjoining downloads with a route crossing their boundary. Record device, data versions, test inputs, targets and before/after measurements. Run offline checks after a cold start in flight mode with network requests monitored. Preserve saved trips and recordings through every migration.
+
+### Session OM01 · OSM processing and regional indexes
+
+**Goal.** Generate consistent map and search data from the existing `tools/mapbuild` workflow.
+
+- [ ] Compare upstream indexing and feature classification with our Planetiler schema. Define a versioned regional format for names, aliases, categories, addresses, access, surfaces, route relations and coordinates. Preserve OSM object type and ID for deduplication.
+- [ ] Generate regional search files alongside map builds. Retain features on boundaries and handle renamed, moved and removed objects. Keep other providers’ data separate where their terms require it.
+- [ ] Publish a test manifest with coverage geometry, source date, schema version, compatible data versions, sizes and checksums. Measure build time, output size and coverage gaps before expanding nationally.
+
+**Done when** rebuilding a fixed extract reproduces the same logical records. Fixtures cover a boundary trail, duplicate names, a deleted POI and an address without a house number. The build reports unsupported records.
+
+### Session OM02 · Map storage efficiency
+
+**Goal.** Reduce disk use while preserving shared tiles and reliable offline access.
+
+- [ ] Measure actual disk use by map layer, terrain, search index, routing file and temporary download. Audit `OfflineTileDatabase` and its existing shared-tile ownership across native maps, 3D and slope shading.
+- [ ] Compare current URL keys with version-aware content reuse for identical payloads. Prototype compression or compact indexing where measurements show a gain. Keep distinct styles, versions and providers isolated.
+- [ ] Show additional space needed, temporary update space and reclaimable bytes. Clean abandoned staging files safely and migrate existing downloads without forcing a full download.
+
+**Done when** overlapping regions retain shared resources after either is deleted, removing the last owner releases unused data and reported savings agree with measured disk use. Reject optimizations that compromise integrity or exceed the agreed read-time budget.
+
+### Session OM03 · Regional downloads and updates
+
+**Goal.** Let hikers see what is installed, what changed and whether a region is ready for a trip.
+
+- [ ] Extend `OfflineDownloadWorker`, `RoutingDataWorker` and the Offline tab for map areas and route corridors. Show layer coverage, search and routing readiness, dates, update sizes and missing components.
+- [ ] Compare manifests and fetch only changed resources where supported. Resume interrupted work, honor network preferences and offer a full replacement when an incremental update is unavailable.
+- [ ] Stage and verify compatible files before switching versions. Keep the last working set usable during updates. Handle low storage, cancellation, corrupt files and process death without exposing partial indexes.
+
+**Done when** an interrupted update resumes after restart, a bad checksum leaves the old region usable and an unchanged region transfers no map payload. Verify search and routing against the active version after switching.
+
+### Session OM04 · Offline POI and place search
+
+**Goal.** Find places in downloaded areas from Explore and the planner without relying on Android’s online geocoder.
+
+- [ ] Extend `ExploreSearch` and `PlaceSearch` with indexed regional lookup. Search names, aliases and categories such as trailheads, peaks, campsites, water sources, toilets and bike repair. Preserve existing local trail and saved-item results.
+- [ ] Normalize accents and punctuation, support prefixes and rank by match quality and distance from the selected map area or route. Merge overlapping results by stable ID. Keep distinct places with identical names.
+- [ ] Show source, distance and coverage status. Offer map, save and route actions. Distinguish no matches from missing coverage and avoid network requests in offline mode.
+
+**Done when** recorded queries return the expected places in flight mode, including an accented name, a rural category query and a boundary POI. Report cold and warm search latency and index size.
+
+### Session OM05 · Offline address search
+
+**Goal.** Find a mapped US address or the closest supported level of detail.
+
+- [ ] Index house numbers, street names, localities, states and ZIP codes from approved data. Handle directional prefixes, abbreviations, hyphenated numbers and rural roads without collapsing distinct addresses.
+- [ ] Reuse OM04 ranking and map actions. Label exact matches, supported interpolations, street-only results and locality matches distinctly. Never fabricate a house location when data is missing.
+- [ ] Show address coverage and download cost. Keep offline queries local and make any online lookup an explicit user action.
+
+**Done when** tests resolve duplicate street names in different towns, distinguish north and south addresses, preserve leading ZIP zeros and return a clearly labeled fallback for an unmapped rural number.
+
+### Session OM06 · Hiking and cycling map presentation
+
+**Goal.** Make relevant trails, facilities and restrictions readable at walking and cycling speeds.
+
+- [ ] Compare map readability at fixed zooms and design Ridgeline-owned hiking and cycling presets. Reuse existing map layers and coordinate shared style changes with MTB.
+- [ ] Emphasize footpaths, trail markings, contours, water and shelters for hiking. Highlight cycle routes, surface, barriers and bicycle access for cycling. Distinguish unknown access from explicit restrictions.
+- [ ] Tune label priority, line patterns, contrast and selected-route visibility in light and dark modes. Keep routing profile selection independent of map style.
+
+**Done when** screenshot tests cover a crowded junction, shared-use trail, restricted segment and rural route at several zooms. Both presets work from the same offline download without changing the active route.
+
+### Session OM07 · Low-memory rendering
+
+**Goal.** Keep the map responsive on memory-constrained Android phones.
+
+- [ ] Profile native and Java memory, WebView usage, frame times and tile decoding on a repeatable dense-map pan, zoom and 2D/3D switch sequence.
+- [ ] Bound caches and concurrent tile work, cancel obsolete requests and release inactive renderer resources. Respond to Android memory pressure by reducing optional detail before affecting guidance.
+- [ ] Restore camera, route and selected layers after recreation. Keep the recorder independent of renderer lifecycle and preserve offline files when clearing memory caches.
+
+**Done when** repeated runs on a low-memory device or constrained emulator stay within recorded budgets without crashes, unbounded growth, missing guidance or gaps in the recording.
+
+### Session OM08 · Bookmark organization
+
+**Goal.** Extend Session 23D collections so hikers can organize saved places, routes, trails and recordings across trips.
+
+- [ ] Build on `RoomCollectionsRepository` and `CollectionScreen`. Add tags, filters, sorting, bulk membership changes and per-collection map visibility. Keep one underlying item when it belongs to multiple collections.
+- [ ] Add duplicate review for imported bookmarks, undo for bulk changes and clear choices between removing membership and deleting a saved item.
+- [ ] Preserve existing GPX ZIP export and offline download actions. Provide a versioned backup for organization metadata that GPX cannot preserve.
+
+**Done when** an existing library migrates intact, a shared bookmark survives removal from one collection and a backup round trip preserves tags, visibility and membership without duplicate items.
+
+### Session OM09 · Navigation across downloaded regions
+
+**Goal.** Plan, follow and recalculate a route across adjacent offline areas without losing guidance.
+
+- [ ] Compare the planned corridor with installed map, search and BRouter coverage independently. Identify missing or incompatible files before departure and offer a targeted download with size estimates.
+- [ ] Resolve neighboring routing tiles across region boundaries. Keep active files available during updates and deletions. Preserve maneuver progress, route geometry and arrival estimates when crossing a boundary.
+- [ ] Test detours beyond the downloaded corridor. When recalculation is unavailable, retain the original route, show the coverage gap and avoid presenting an invented connecting segment as navigable.
+
+**Done when** a flight-mode replay crosses both ways, reroutes near the boundary and resumes after restart. Repeat with a missing middle tile and mismatched versions to verify explicit recovery options.
+
+### Session OM10 · Battery-efficient navigation
+
+**Goal.** Reduce energy use on long offline trips while preserving guidance, safety and track quality.
+
+- [ ] Coordinate with TS12 and the existing recording service. Measure duplicate location subscriptions, camera updates, redraws, route checks and wake time with screen on and locked.
+- [ ] Share position updates where appropriate, throttle unnecessary map movement and suspend hidden rendering. Restore responsiveness near turns, during detours and after unlocking. Preserve safety checks and active recording settings.
+- [ ] Compare baseline and optimized builds on matched walking and cycling routes, including OM09 boundary crossings. Record battery use per hour, thermal behavior, missed or late prompts, track gaps and deviation from a reference track.
+
+**Done when** repeated physical-device runs demonstrate a measurable improvement within predeclared navigation accuracy and prompt timing limits. Document tradeoffs and retain the previous behavior wherever the optimization fails those checks.
