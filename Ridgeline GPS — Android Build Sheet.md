@@ -4,6 +4,8 @@ Nov 27, 2026 · @James
 
 ## Overview
 
+[Trail Sense adaptation plan (TS01–TS12)](#trail-sense-adaptation-plan) · Proposed Android sessions, tracked separately from the release totals. Start with the attribution register.
+
 [Shared Android architecture](docs/app-family.md) · [Guardian build sheet](guardian/build-sheet.md) · [MTB build sheet](mtb/build-sheet.md) · [Offroad build sheet](offroad/build-sheet.md)
 
 We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 61 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own, with X1–X7 moved into v1 on Dec 15 and X8 added on Dec 16). After v1, Phase 7 adds 3 more (plus Session 31, Canada, only if the app expands there), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 86 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS launches in the United States only, on free data sources, and stays US only (owner, Dec 15): every source works across the whole app, without splitting sources by country. Canada is a possible later expansion. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform).
@@ -4444,3 +4446,134 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 - [ ] Keep observed boundaries separate from interpretation. Do not generate missing historical scenes or infer measured terrain change from a single modern elevation model. Estimate hosting and offline package sizes before expanding coverage.
 
 **Done when** a user can compare two dated views at a pilot location, inspect the source for each feature and see gaps in the record clearly. Downloaded comparisons work in flight mode.
+
+## Trail Sense adaptation plan
+
+**Scope.** Extend Ridgeline’s offline hiking and safety tools using [Trail Sense](https://github.com/kylecorry31/Trail-Sense) as a reference. These sessions are planned separately from E01–E10. Preserve existing Free access. No new subscription decisions are assumed.
+
+**For each session** record the upstream revision and relevant files, compare them with Ridgeline’s implementation and document whether to reuse code, adapt content or implement independently. Update TS01 before shipping imported material. Keep calculations in testable Kotlin and Android sensor access behind interfaces. Link tools from the relevant existing screens. Request permissions only when needed and explain what still works without them.
+
+**Verification** includes unit tests, an airplane-mode walkthrough and accessibility checks with large text and TalkBack. Record device, OS, test inputs, observed error and limitations for hardware tests. Mark untested field behavior explicitly. TS01 comes first. TS03 supports the instrument sessions, TS05 precedes TS06 and TS08 precedes TS09. Run TS12 after the other tools are integrated.
+
+### Session TS01 · Third-party attribution register
+
+**Goal.** Make every shipped third-party component traceable to its source and terms.
+
+- [ ] Create `third_party/register.json` and a short maintenance guide. Record name, type, author, copyright, source URL, version or commit, upstream and local paths, affected builds, license identifier and text, required notices, changes and dates, redistribution obligations, review status and where users see credit.
+- [ ] Inventory existing vendored code, resolved direct and transitive release dependencies, bundled content, artwork and map/data sources. Reconcile existing credits with the Phase 6 attribution task. Track unresolved entries and exclude unverified new imports.
+- [ ] Track [Trail Sense code](https://github.com/kylecorry31/Trail-Sense) and the [survival guide](https://github.com/kylecorry31/Trail-Sense/blob/main/SURVIVAL_GUIDE_LICENSE.md) separately. Preserve MIT notices for copied code. Check libraries, translations and illustrations individually.
+- [ ] Generate offline notices in Profile and link credits at the point of use. Check release inputs against the register and report missing records, license files or required notices.
+
+**Done when** a reviewer can trace one dependency, one vendored file and one content item from the installed app to their sources. A test with a missing notice identifies the affected component.
+
+### Session TS02 · Offline wilderness survival guide
+
+**Goal.** Make reviewed field guidance available from Safety and First Aid on a fresh install without a connection.
+
+- [ ] Inventory chapters and assets at a pinned revision. Map overlapping medical topics to Ridgeline’s First Aid entries. Prioritize shelter, water, weather, navigation and signaling. Track sources, reviewer and review date per topic. Hold safety-critical material for qualified review before publication.
+- [ ] Bundle approved articles and illustrations as a separate versioned content pack with stable IDs, local search, contents, bookmarks and cross-links. Preserve bookmarks across updates and handle retired topics.
+- [ ] Credit Kyle Corry, link the source, identify edits and include [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) terms offline. Distribute guide adaptations under the same license and clearly distinguish them from proprietary app terms. Provide an accessible copy users can reuse.
+
+**Done when** a first-launch flight-mode test finds a topic by keyword, opens its images and credits, follows a First Aid link and restores a bookmark after a pack update. Every published topic has a review record.
+
+### Session TS03 · Sensor diagnostics and calibration
+
+**Goal.** Show which tools the phone supports and whether readings are usable.
+
+- [ ] Inventory pressure, accelerometer, gyroscope, magnetometer, rotation vector, step counter and location capabilities. Distinguish absent hardware, denied access, stale readings and low accuracy.
+- [ ] Reuse compass accuracy warnings and existing orientation handling. Add a level reference check, guided compass checks and resettable tool offsets. Keep camera horizon adjustments separate.
+- [ ] Test with recorded sensor streams and a physical phone. Release foreground tool listeners on exit without interrupting the recorder.
+
+**Done when** rotating the device, denying access or removing a simulated sensor produces the expected state in each affected tool. Reset restores the original readings.
+
+### Session TS04 · Barometric weather outlook
+
+**Goal.** Extend the Record environment panel’s `PressureTrend` with a local, time-stamped outlook.
+
+- [ ] Compare Trail Sense’s forecasting approach with our GPS-altitude correction, history window and falling-pressure warning. Preserve existing units and avoid duplicate alerts.
+- [ ] Show a pressure graph, observation period, trend and cautious interpretation. Suppress predictions when elevation changes, gaps or poor altitude data make the trend unreliable. Keep official alerts and downloaded forecasts clearly labeled.
+- [ ] Replay steady, rising and falling pressure, a climb in stable weather and loss of altitude data. Compare a real afternoon on the S26 Ultra with a nearby station and document discrepancies.
+
+**Done when** a simulated climb alone does not trigger a deteriorating-weather message, stale data is visible and a phone without a barometer retains the existing weather panel.
+
+### Session TS05 · Sun and moon planner
+
+**Goal.** Extend `SunTimes` and `MoonTonight` to answer daylight and moonlight questions for a chosen place and date.
+
+- [ ] Audit existing calculations. Add missing twilight intervals, solar noon, moonrise, moonset, illumination and bearings for the current position, map pin or planned camp.
+- [ ] Use the selected location’s time zone, display the date for overnight events and distinguish an absent event from missing data. Explain that terrain can obscure the horizon.
+- [ ] Check reference tables for Oklahoma, Colorado and Alaska across seasons, daylight-saving transitions and nights crossing midnight. Record reference sources and acceptable time and angle errors in tests.
+
+**Done when** the planner and Record agree for identical inputs, fixtures meet documented tolerances and a day without sunrise or sunset displays correctly offline.
+
+### Session TS06 · Astronomy and celestial navigation
+
+**Goal.** Let hikers compare a visible celestial object’s predicted bearing with a known heading.
+
+- [ ] Reuse TS05 time and location inputs. Start with the Moon and Polaris in a simple offline sky view. Verify coordinates, epoch and redistribution terms for any star data.
+- [ ] Show altitude, true azimuth, observation time and visibility relative to the geometric horizon. Label magnetic headings separately. Provide manual alignment if orientation sensors are unreliable.
+- [ ] Flag stale position or clock inputs and objects below the horizon. Explain the limits of a bearing check and avoid presenting it as a position fix.
+
+**Done when** reference observations match documented angular tolerances, manual mode works without a compass and a field check records heading error.
+
+### Session TS07 · Signal mirror and emergency signaling
+
+**Goal.** Make signaling instructions easy to reach from Safety without initiating an emergency action.
+
+- [ ] Review Trail Sense’s mirror workflow. Provide illustrated instructions for a physical signal mirror and a practice mode. Explain the limits of phone-screen reflection and avoid any workflow requiring direct viewing of the sun.
+- [ ] Add user-started visual SOS with an accessible steady-light option, flashing-light warning, immediate stop and timeout. Check torch availability and provide a screen fallback.
+- [ ] Keep signaling independent of emergency calls, messages and Guardian. Show that no distress message has been sent. Restore brightness and release the torch on exit or interruption.
+
+**Done when** timing tests pass, stopping works during every phase and backgrounding, camera contention or a missing flash leaves the device in a predictable state with no outbound communication.
+
+### Session TS08 · Clinometer and slope measurement
+
+**Goal.** Measure a sighted incline and distinguish it from the terrain map’s slope estimate.
+
+- [ ] Use TS03 orientation and level calibration. Support device-edge measurement, optional camera sighting, reading hold, degrees and percent grade.
+- [ ] Handle portrait and landscape, positive and negative inclines, near-vertical readings and unstable motion. Label local measurements separately from the existing slope overlay.
+- [ ] Check a level surface and known positive and negative angles against a reference inclinometer. Record error before and after calibration.
+
+**Done when** known-angle tests meet the recorded tolerance, vertical grade is handled without overflow and camera denial leaves device-edge mode available.
+
+### Session TS09 · Distance and height estimation
+
+**Goal.** Estimate an inaccessible object’s dimensions from measured angles and a known reference.
+
+- [ ] Reuse TS08 for top and base sightings. Estimate height from horizontal distance and both angles, or horizontal distance from known vertical height and both angles. Allow manual inputs and unit conversion.
+- [ ] Illustrate the required sight lines. Explain assumptions about vertical alignment, distinguish ground distance from horizontal distance and show how angle uncertainty affects the result.
+- [ ] Reject inconsistent inputs and angles too close together for a usable estimate. Compare results with measured objects on level and sloping ground.
+
+**Done when** metric and imperial fixtures agree, measured field errors are documented and poor geometry produces an explanation instead of a misleading number.
+
+### Session TS10 · Backpack inventory and packing lists
+
+**Goal.** Build reusable gear lists and attach a packing checklist to a trip.
+
+- [ ] Store gear locally with category, quantity, unit weight, worn status, consumable status and notes. Support templates, duplicate trips and per-trip packed state.
+- [ ] Show base weight, consumables, worn weight and total carried pack weight with explicit definitions. Flag unknown weights and keep water and food quantities editable.
+- [ ] Link to the existing trip plan, keep private inventory out of shared safety details by default and support export and restore.
+
+**Done when** a mixed-unit fixture totals correctly, editing a copied list leaves the original unchanged and packed state survives restart and export/import offline.
+
+### Session TS11 · Pedometer and dead reckoning
+
+**Goal.** Extend Session 19B’s step counting with an optional estimate during GPS gaps.
+
+- [ ] Reuse `RecordingService` and `Recorder`. Handle counter resets, delayed batches, pauses, reboot and denied activity permission. Calibrate step length over a measured walk.
+- [ ] Start from a confirmed fix and combine step distance with a usable walking heading. Explain phone orientation requirements. Stop extrapolating on unreliable headings or excessive uncertainty.
+- [ ] Draw estimates separately with growing uncertainty and elapsed time since the last fix. Reconcile GPS recovery without double-counting. Keep estimates out of verified track points, emergency coordinates and shared live positions.
+- [ ] Replay straight walks, turns, switchbacks and GPS recovery. Walk a measured loop with simulated fix loss and record drift by distance and carrying position.
+
+**Done when** the estimate is always distinguishable, missing sensors leave normal GPS recording intact and exports and safety messages contain no estimated fixes.
+
+### Session TS12 · Battery conservation and integrated field test
+
+**Goal.** Measure and reduce the power cost of the new tools on a day hike.
+
+- [ ] Audit location requests, sensor frequency, screen wake time, camera, torch and background jobs. Share existing readings where practical and stop unused listeners.
+- [ ] Offer a reversible conservation mode with visible tradeoffs. Reduce optional refresh and display work first. Preserve active recording, safety checks and alerts. Explain Android battery restrictions separately.
+- [ ] Compare baseline, normal and conservation runs on the same phone and route with matched screen time and connectivity. Record battery use per hour, track gaps, sensor availability and alert delivery. Repeat with the screen locked.
+- [ ] Walk through packing, daylight planning, recording, guide lookup, instrument use, simulated GPS loss and recovery in flight mode. Verify attribution and restore settings after interruption.
+
+**Done when** repeatable measurements show the savings and tradeoffs, safety and recording regression tests pass and the field report lists remaining device limitations. Leave unverified savings claims out of the UI.
