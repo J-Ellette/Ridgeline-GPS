@@ -31,7 +31,7 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v6
       - run: bash gradlew :feature:map:testDebugUnitTest --tests '*CountySafetyTest'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: guardian-radio
           if-no-files-found: error
@@ -47,7 +47,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: guardian-radio
           path: feature/map/src/main/assets/guardian
