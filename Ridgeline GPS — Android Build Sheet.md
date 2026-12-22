@@ -4093,91 +4093,9 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 **Delivers:** a tested release candidate.
 **Done when:** all three field tests complete with no lost tracks and no blank map tiles in downloaded areas.
 
-### Session 27: Store release
+## Continuance of V1 plans
 
-**Goal:** ship it.
-
-- [ ] Play Console listing: screenshots, description, content rating, data safety form; availability set to the US; English strings, kept in resource files so Canadian French and Spanish can be added later
-- [ ] Background location declaration and demo video (Google requires this for location in the background)
-- [ ] Foreground service type declaration for location
-- [ ] Health Connect permissions declaration, and a data safety form that covers health and fitness data
-- [ ] Strava API app review approved before Strava sync is offered to everyone
-- [ ] Map and data attribution screen complete for every source
-- [ ] Release AAB to closed testing; keep a signed APK for direct installs
-- [ ] **Play Billing:** the Pro subscription, restore purchases and a Pro/Free comparison screen, behind Session 9B's `EntitlementRepository` *(Owner, Dec 18, `docs/pro-free-features.md` and `docs/Free-Pro-Settings.md`. Outdoors Pro costs $5.99 a month or $29.99 a year with a 7-day annual trial, not shown on the website until launch. Lifetime isn't sold (owner, Dec 12): it's an unlisted private grant for selected testers, set on the account by hand. Every built Pro feature already has its check: Generate a Hike (Free 3 a month), Compare (Free 2), the Good today list (Free the 3 best) and Horizons in the app, the live track on the server. "Haven't been", draw a route with a finger and the trail page's Good today are Free (owner, Dec 12). Free sync stops at 100 hikes and 100 routes, enforced by the server and explained in the app; Pro is unlimited. Pro is recorded on the account by the server, so it unlocks the web and the same app on other phones. Two tiers (owner, Dec 9): Pro covers one app, Pro Plus covers every Ridgeline GPS app; Pro Plus is sold from the second app's launch, so v1 sells only Pro. Entitlements on the server are per app (`outdoors`, `offroad`, `mtb`), with Pro Plus granting all.)*
-- [ ] **Safety disclaimer, terms and privacy policy:** a first-run disclaimer (not a rescue service, check conditions locally), terms of service, and the privacy policy hosted at a public URL on ridgelinegps.com *(Privacy policy live at ridgelinegps.com/privacy.html since Dec 9. Terms drafted in `docs/terms-of-service.md` with the owner's decisions (Dec 9), reviewed by a law student Dec 14, 2026 (standard terms; the owner accepted that review in place of a lawyer's) and published as `terms.html` the same day, effective December 14, 2026, linked from the site's footers; the review notes moved to `docs/terms-review-notes.md`. The first-run disclaimer is a short summary of the terms' section 1 with a link to them, so the two agree (owner, Dec 9).)*
-- [ ] Account and data deletion web page linked from the Play listing (built in Session 23)
-- [x] **Production map domain check:** the release build reads maps from `https://maps.ridgelinegps.com` (not r2.dev), with TLS 1.2+ *(Checked Dec 20 on the CI release APK: it contains only maps.ridgelinegps.com, no r2.dev. The host accepts TLS 1.2 and 1.3 and refuses 1.0 and 1.1.)*
-- [x] **Medical sign-off of the first aid guides** (from Session 23B, a release blocker; approved by an EMT Dec 14, 2026, and the banner removed): a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) reviews every guide in `guides.xml`; record who and when in Session 23B, then remove the "Draft: not medically reviewed" banner from debug builds
-- [ ] **First-run onboarding** (added Dec 2): why location is needed (asked in context), download your state's trails and a map area, a short tour of Explore, Plan and Record, and the safety disclaimer
-
-**Delivers:** the app in closed testing on Google Play.
-**Done when:** testers install from the Play Store and the release passes review.
-
-## Future plans: Phase 7, one codebase (Sessions 28A–28C, and 31 if Canada comes)
-
-After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, later Fishing and Hunting) and the iPhone apps in view. **US only (owner, Dec 15):** the app stays in the United States, so everything built works across the whole app without splitting sources by country. Canada is a possible later expansion (Session 31); Mexico and the rest of the world are not planned. "Global basic" (the old Sessions 29A–29C, worldwide data in every country) and the other country packs were dropped, and so was Pilgrimages (the old Session 30: the US has too few walking pilgrimages for a collection; the Mormon Pioneer Trail stays a deferred Historical Hikes journey in H10, and the plan is in git history, before Dec 15). The order matters:
-
-1. **Multiplatform first (28A–28C):** the code is shared before any copy of it is made for another app or for the iPhone. Copies would each need every fix made twice or more.
-2. **Canada (31), only if the owner decides to expand there.**
-
-### Session 28A: Multiplatform, part 1: shared models and logic
-
-**Goal:** the app's pure logic compiles for Android and iOS, with no visible change on Android.
-
-- [ ] Kotlin Multiplatform Gradle setup: `commonMain`, `androidMain` and `iosMain` source sets; iOS targets build on CI (a macOS runner) so nothing breaks unnoticed
-- [ ] `:core:model` to `commonMain`. It's already pure Kotlin, apart from 13 files using `java.time` (to `kotlinx-datetime`) and `String.format` / `java.util.Locale` (to shared formatting helpers)
-- [ ] Other pure logic to shared code: hike stats and pace, stages, readiness, cues, coordinates and grids (UTM, MGRS), the World Magnetic Model, Hazards, LiveLayers and the GPX/KML/GeoJSON/FIT/TCX readers and writers in `:core:interop`
-- [ ] Unit tests move with the code and run on both platforms
-- [ ] **Seams for the app family:** hiking-only assumptions (walking pace, Naismith, foot-only filters, "hike" wording) behind an `Activity` profile, so Offroad and MTB can supply their own
-
-**Delivers:** shared logic, the Android app unchanged.
-**Done when:** every unit test passes on the JVM and the iOS simulator, and the Android app behaves exactly as before (same APK size within a few percent).
-
-### Session 28B: Multiplatform, part 2: data, storage and network
-
-**Goal:** saved data and downloads work from shared code.
-
-- [ ] Room to Room KMP (same schema and migrations, so nobody's saved hikes are touched); a test upgrades a v1 database
-- [ ] OkHttp to Ktor in shared code (OkHttp stays as Ktor's Android engine); the on-phone map hosts (`live.ridgeline.invalid` and the offline tile hosts) keep working on Android, with an iOS plan for them
-- [ ] Repositories (trails, POIs, weather, hazards, routes, recordings) to shared code; Hilt stays on Android, wiring the shared classes (or a shared DI such as Koin if Hilt gets in the way)
-- [ ] Files and settings through `okio` and a shared settings store
-- [ ] **What stays per platform** (listed with a plan for iOS): the GPS recorder and background location, Bluetooth heart-rate straps, Health Connect (Apple Health on iOS), WorkManager (BGTaskScheduler on iOS), the compass sensors, notifications and widgets, Wear OS (Apple Watch is a separate app)
-- [ ] **Routing:** BRouter is Java and can't run on iOS as it is. Decide: port its core to Kotlin, find a native router that reads the same data, or route on our server when online (offline routing is a v1 feature, so a port is likely)
-
-**Delivers:** shared data and network layers.
-**Done when:** the Android app passes its tests and the Session 26 flight-mode checks, and the shared repositories run in an iOS test.
-
-### Session 28C: Multiplatform, part 3: screens and a first iPhone build
-
-**Goal:** screens shared with Compose Multiplatform, and proof that an iPhone app can be built from it.
-
-- [ ] Screens and the design system (`:core:ui`) to Compose Multiplatform, one feature module at a time; Android-only pieces behind `expect`/`actual`
-- [ ] The map behind one shared interface, using MapLibre Native on Android and MapLibre's iOS SDK on iPhone; the 3D view's MapLibre GL JS page reused in WKWebView
-- [ ] A bare iPhone app on the simulator: Explore with the map, search and a trail page, read from a downloaded state
-- [ ] A written plan and estimate for the full iPhone app (recording in the background, Apple Health, the App Store review), as its own sessions
-- [ ] **Needs from the owner:** a Mac (or a rented one), an Apple Developer account ($99 a year) and an iPhone to test on
-
-**Delivers:** one codebase for both platforms.
-**Done when:** the Android app is unchanged to its users, and the iPhone simulator shows Explore and a trail page from shared code, offline.
-
-### Session 31: Canada (possible, later)
-
-**Only if the owner decides to expand to Canada.** Until then, sessions build on US sources without splitting them by country.
-
-- [ ] **Where each source applies:** cards and layers know which source covers where you are, and say plainly when none does ("No official weather alerts here"), never an empty "no alerts"; US-only layers (USGS Topo, NAIP, PAD-US, historic topos, NWS, NIFC, SNOTEL, USGS gauges, MRMS radar, NOHRSC) are marked as such
-- [ ] **Maps and land:** NRCan topo (CanTopo, CanVec, open), Parks Canada and provincial parks
-- [ ] **Trails and places:** the trail pipeline (Session 10A) and POIs for Canada's provinces and territories; place names from the Canadian Geographical Names Database, as GNIS in D02
-- [ ] **Conditions:** Environment and Climate Change Canada weather and alerts (MSC open data), CWFIS fires, Avalanche Canada (with its display rules), Water Survey of Canada gauges, AQHI air quality, DFO tides
-- [ ] **Guardian (D03) in Canada:** ECCC alerts, CWFIS and provincial fire perimeters, FIRMS (already worldwide), AQHI's own "unhealthy" threshold, gauges with provincial flood warnings, and BC's open evacuation orders; Alert Ready (NAAD) only if its terms allow an app to redistribute it
-- [ ] **Language and legal:** French where required (Quebec), metric units, every source's licence checked (most federal data is under the Open Government Licence – Canada), privacy law (PIPEDA, Quebec's Law 25), and the Play listing and prices for Canada
-
-**Delivers:** the app in Canada with its official sources.
-**Done when:** a hike in Banff shows the Canadian map, official alerts and conditions, and works in flight mode.
-
-## Future plans: not in v1
-
-**Not in v1 (planned later):**
+**Planned:**
 
 - iOS app and Apple Watch: the Kotlin Multiplatform restructure is Sessions 28A–28C; the full iPhone app, Apple Health and the Apple Watch app follow as their own sessions
 - **Moved into v1 (owner, Dec 15):** the web planner, group hiking and location sharing, Bluetooth environmental sensors, GeoPDF import, FSTopo and fire restrictions are Sessions X1–X6, with more Guardian feeds as X7. **Moved back to later (owner, Dec 16):** Bluetooth environmental sensors (Session X3) and the web planner (Session X5, saved for a possible website makeover); both are at the end of this section
@@ -4913,3 +4831,85 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 - [ ] Set device-specific budgets before tuning. Run the full workflow on a constrained Android configuration and a physical phone, including TalkBack, large text, reduced motion and active background recording. Record measured results and remaining limitations.
 
 **Done when** a downloaded route can be found, inspected, shaded and replayed after an offline restart. Partial coverage and renderer failure recover cleanly, performance meets the recorded budgets and background tracking continues without gaps.
+
+### Session 27: Store release
+
+**Goal:** ship it.
+
+- [ ] Play Console listing: screenshots, description, content rating, data safety form; availability set to the US; English strings, kept in resource files so Canadian French and Spanish can be added later
+- [ ] Background location declaration and demo video (Google requires this for location in the background)
+- [ ] Foreground service type declaration for location
+- [ ] Health Connect permissions declaration, and a data safety form that covers health and fitness data
+- [ ] Strava API app review approved before Strava sync is offered to everyone
+- [ ] Map and data attribution screen complete for every source
+- [ ] Release AAB to closed testing; keep a signed APK for direct installs
+- [ ] **Play Billing:** the Pro subscription, restore purchases and a Pro/Free comparison screen, behind Session 9B's `EntitlementRepository` *(Owner, Dec 18, `docs/pro-free-features.md` and `docs/Free-Pro-Settings.md`. Outdoors Pro costs $5.99 a month or $29.99 a year with a 7-day annual trial, not shown on the website until launch. Lifetime isn't sold (owner, Dec 12): it's an unlisted private grant for selected testers, set on the account by hand. Every built Pro feature already has its check: Generate a Hike (Free 3 a month), Compare (Free 2), the Good today list (Free the 3 best) and Horizons in the app, the live track on the server. "Haven't been", draw a route with a finger and the trail page's Good today are Free (owner, Dec 12). Free sync stops at 100 hikes and 100 routes, enforced by the server and explained in the app; Pro is unlimited. Pro is recorded on the account by the server, so it unlocks the web and the same app on other phones. Two tiers (owner, Dec 9): Pro covers one app, Pro Plus covers every Ridgeline GPS app; Pro Plus is sold from the second app's launch, so v1 sells only Pro. Entitlements on the server are per app (`outdoors`, `offroad`, `mtb`), with Pro Plus granting all.)*
+- [ ] **Safety disclaimer, terms and privacy policy:** a first-run disclaimer (not a rescue service, check conditions locally), terms of service, and the privacy policy hosted at a public URL on ridgelinegps.com *(Privacy policy live at ridgelinegps.com/privacy.html since Dec 9. Terms drafted in `docs/terms-of-service.md` with the owner's decisions (Dec 9), reviewed by a law student Dec 14, 2026 (standard terms; the owner accepted that review in place of a lawyer's) and published as `terms.html` the same day, effective December 14, 2026, linked from the site's footers; the review notes moved to `docs/terms-review-notes.md`. The first-run disclaimer is a short summary of the terms' section 1 with a link to them, so the two agree (owner, Dec 9).)*
+- [ ] Account and data deletion web page linked from the Play listing (built in Session 23)
+- [x] **Production map domain check:** the release build reads maps from `https://maps.ridgelinegps.com` (not r2.dev), with TLS 1.2+ *(Checked Dec 20 on the CI release APK: it contains only maps.ridgelinegps.com, no r2.dev. The host accepts TLS 1.2 and 1.3 and refuses 1.0 and 1.1.)*
+- [x] **Medical sign-off of the first aid guides** (from Session 23B, a release blocker; approved by an EMT Dec 14, 2026, and the banner removed): a qualified medical professional (an EMT, a wilderness first responder instructor or a physician) reviews every guide in `guides.xml`; record who and when in Session 23B, then remove the "Draft: not medically reviewed" banner from debug builds
+- [ ] **First-run onboarding** (added Dec 2): why location is needed (asked in context), download your state's trails and a map area, a short tour of Explore, Plan and Record, and the safety disclaimer
+
+**Delivers:** the app in closed testing on Google Play.
+**Done when:** testers install from the Play Store and the release passes review.
+
+## Future plans: Phase 7, one codebase (Sessions 28A–28C, and 31 if Canada comes)
+
+After v1. Planned Dec 5, 2026, with the app family (Outdoors, Offroad, MTB, later Fishing and Hunting) and the iPhone apps in view. **US only (owner, Dec 15):** the app stays in the United States, so everything built works across the whole app without splitting sources by country. Canada is a possible later expansion (Session 31); Mexico and the rest of the world are not planned. "Global basic" (the old Sessions 29A–29C, worldwide data in every country) and the other country packs were dropped, and so was Pilgrimages (the old Session 30: the US has too few walking pilgrimages for a collection; the Mormon Pioneer Trail stays a deferred Historical Hikes journey in H10, and the plan is in git history, before Dec 15). The order matters:
+
+1. **Multiplatform first (28A–28C):** the code is shared before any copy of it is made for another app or for the iPhone. Copies would each need every fix made twice or more.
+2. **Canada (31), only if the owner decides to expand there.**
+
+### Session 28A: Multiplatform, part 1: shared models and logic
+
+**Goal:** the app's pure logic compiles for Android and iOS, with no visible change on Android.
+
+- [ ] Kotlin Multiplatform Gradle setup: `commonMain`, `androidMain` and `iosMain` source sets; iOS targets build on CI (a macOS runner) so nothing breaks unnoticed
+- [ ] `:core:model` to `commonMain`. It's already pure Kotlin, apart from 13 files using `java.time` (to `kotlinx-datetime`) and `String.format` / `java.util.Locale` (to shared formatting helpers)
+- [ ] Other pure logic to shared code: hike stats and pace, stages, readiness, cues, coordinates and grids (UTM, MGRS), the World Magnetic Model, Hazards, LiveLayers and the GPX/KML/GeoJSON/FIT/TCX readers and writers in `:core:interop`
+- [ ] Unit tests move with the code and run on both platforms
+- [ ] **Seams for the app family:** hiking-only assumptions (walking pace, Naismith, foot-only filters, "hike" wording) behind an `Activity` profile, so Offroad and MTB can supply their own
+
+**Delivers:** shared logic, the Android app unchanged.
+**Done when:** every unit test passes on the JVM and the iOS simulator, and the Android app behaves exactly as before (same APK size within a few percent).
+
+### Session 28B: Multiplatform, part 2: data, storage and network
+
+**Goal:** saved data and downloads work from shared code.
+
+- [ ] Room to Room KMP (same schema and migrations, so nobody's saved hikes are touched); a test upgrades a v1 database
+- [ ] OkHttp to Ktor in shared code (OkHttp stays as Ktor's Android engine); the on-phone map hosts (`live.ridgeline.invalid` and the offline tile hosts) keep working on Android, with an iOS plan for them
+- [ ] Repositories (trails, POIs, weather, hazards, routes, recordings) to shared code; Hilt stays on Android, wiring the shared classes (or a shared DI such as Koin if Hilt gets in the way)
+- [ ] Files and settings through `okio` and a shared settings store
+- [ ] **What stays per platform** (listed with a plan for iOS): the GPS recorder and background location, Bluetooth heart-rate straps, Health Connect (Apple Health on iOS), WorkManager (BGTaskScheduler on iOS), the compass sensors, notifications and widgets, Wear OS (Apple Watch is a separate app)
+- [ ] **Routing:** BRouter is Java and can't run on iOS as it is. Decide: port its core to Kotlin, find a native router that reads the same data, or route on our server when online (offline routing is a v1 feature, so a port is likely)
+
+**Delivers:** shared data and network layers.
+**Done when:** the Android app passes its tests and the Session 26 flight-mode checks, and the shared repositories run in an iOS test.
+
+### Session 28C: Multiplatform, part 3: screens and a first iPhone build
+
+**Goal:** screens shared with Compose Multiplatform, and proof that an iPhone app can be built from it.
+
+- [ ] Screens and the design system (`:core:ui`) to Compose Multiplatform, one feature module at a time; Android-only pieces behind `expect`/`actual`
+- [ ] The map behind one shared interface, using MapLibre Native on Android and MapLibre's iOS SDK on iPhone; the 3D view's MapLibre GL JS page reused in WKWebView
+- [ ] A bare iPhone app on the simulator: Explore with the map, search and a trail page, read from a downloaded state
+- [ ] A written plan and estimate for the full iPhone app (recording in the background, Apple Health, the App Store review), as its own sessions
+- [ ] **Needs from the owner:** a Mac (or a rented one), an Apple Developer account ($99 a year) and an iPhone to test on
+
+**Delivers:** one codebase for both platforms.
+**Done when:** the Android app is unchanged to its users, and the iPhone simulator shows Explore and a trail page from shared code, offline.
+
+### Session 31: Canada (possible, later)
+
+**Only if the owner decides to expand to Canada.** Until then, sessions build on US sources without splitting them by country.
+
+- [ ] **Where each source applies:** cards and layers know which source covers where you are, and say plainly when none does ("No official weather alerts here"), never an empty "no alerts"; US-only layers (USGS Topo, NAIP, PAD-US, historic topos, NWS, NIFC, SNOTEL, USGS gauges, MRMS radar, NOHRSC) are marked as such
+- [ ] **Maps and land:** NRCan topo (CanTopo, CanVec, open), Parks Canada and provincial parks
+- [ ] **Trails and places:** the trail pipeline (Session 10A) and POIs for Canada's provinces and territories; place names from the Canadian Geographical Names Database, as GNIS in D02
+- [ ] **Conditions:** Environment and Climate Change Canada weather and alerts (MSC open data), CWFIS fires, Avalanche Canada (with its display rules), Water Survey of Canada gauges, AQHI air quality, DFO tides
+- [ ] **Guardian (D03) in Canada:** ECCC alerts, CWFIS and provincial fire perimeters, FIRMS (already worldwide), AQHI's own "unhealthy" threshold, gauges with provincial flood warnings, and BC's open evacuation orders; Alert Ready (NAAD) only if its terms allow an app to redistribute it
+- [ ] **Language and legal:** French where required (Quebec), metric units, every source's licence checked (most federal data is under the Open Government Licence – Canada), privacy law (PIPEDA, Quebec's Law 25), and the Play listing and prices for Canada
+
+**Delivers:** the app in Canada with its official sources.
+**Done when:** a hike in Banff shows the Canadian map, official alerts and conditions, and works in flight mode.
