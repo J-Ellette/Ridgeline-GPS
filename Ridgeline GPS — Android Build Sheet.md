@@ -8,6 +8,8 @@ Nov 27, 2026 · @James
 
 [Organic Maps improvement plan (OM01–OM10)](#organic-maps-improvement-plan) · Proposed offline map, search and navigation sessions, tracked separately from the release totals.
 
+[Hiking Pace Calculator (HP01–HP06)](#hiking-pace-calculator) · Proposed Android sessions for daily mileage, rest days and route stages, tracked separately from release totals.
+
 [Shared Android architecture](docs/app-family.md) · [Guardian build sheet](guardian/build-sheet.md) · [MTB build sheet](mtb/build-sheet.md) · [Offroad build sheet](offroad/build-sheet.md)
 
 We will build Ridgeline GPS (formerly the working name "Trail Master"), an offline-first Android hiking app. v1 takes 61 sessions across 6 phases (Sessions 1–27, counting lettered parts such as 9A–9C and 23B–23H as sessions of their own, with X1–X7 moved into v1 on Dec 15 and X8 added on Dec 16). After v1, Phase 7 adds 3 more (plus Session 31, Canada, only if the app expands there), Version 2 adds 15 for the full Historical Hikes collection (H01–H15), then 7 for new data and Guardian (D01–D07), for 86 in all. It covers trail discovery, route planning, offline topo maps, GPS tracking and safety tools, all made for travel on foot. Ridgeline GPS launches in the United States only, on free data sources, and stays US only (owner, Dec 15): every source works across the whole app, without splitting sources by country. Canada is a possible later expansion. After v1, Phase 7 shares the code with iPhone (Kotlin Multiplatform).
@@ -4690,3 +4692,70 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 - [ ] Compare baseline and optimized builds on matched walking and cycling routes, including OM09 boundary crossings. Record battery use per hour, thermal behavior, missed or late prompts, track gaps and deviation from a reference track.
 
 **Done when** repeated physical-device runs demonstrate a measurable improvement within predeclared navigation accuracy and prompt timing limits. Document tradeoffs and retain the previous behavior wherever the optimization fails those checks.
+
+## Hiking Pace Calculator
+
+**Scope.** Adapt [Hiking Pace Calculator](https://github.com/new2code/hiking-pace-calculator) for the Android planner. HP01–HP02 deliver a standalone offline calculator. HP03–HP06 add Ridgeline’s dated schedules, route stages and progress tracking. Daily pace here means distance per hiking day. Keep moving speed and estimated walking time separately labeled.
+
+**Integration.** The calculator must work without a route, account, GPS or network. Reuse the resulting schedule in E02 Expedition Mode when available. Keep E02’s existing entitlement separate and leave pricing for new features undecided. A pace schedule is private planning data. Editing it must never change an active Safety trip plan, expected return, overdue alert or shared location.
+
+### Session HP01 · Daily mileage calculation
+
+**Goal.** Implement the [upstream phase calculation](https://github.com/new2code/hiking-pace-calculator/blob/main/app.js) as a pure Kotlin function in `core/model`.
+
+- [ ] Pin the reviewed revision and record the adaptation in TS01. For reused code retain the [MIT license](https://github.com/new2code/hiking-pace-calculator/blob/main/LICENSE) and copyright notice (2025 Student Sam). Exclude any additional material without verified commercial reuse rights.
+- [ ] Accept total distance, total calendar days, zero-mile rest days and optional ordered phases. Each phase specifies a number of hiking days and a daily distance. Subtract rest days once, allocate fixed phases in order and divide the remaining distance evenly among unassigned hiking days.
+- [ ] Return the overall hiking-day average, per-phase totals, required remaining pace and cumulative daily distances. Use canonical distance units internally and reconcile display rounding so daily values add up to the displayed total.
+- [ ] Reject invalid distances, fractional day counts, trips with no hiking days and phases exceeding available days or distance. If all days are assigned, require an exact distance match within input precision. Explain any shortfall or excess without silently truncating phases.
+
+**Done when** the upstream 100-mile, 14-day example with no rest days assigns 5 days at 5 mi, 5 at 8 mi and 4 at 8.75 mi. With two rest days the last two hiking days require 17.5 mi each. Tests also cover no phases, exact allocation, invalid plans, repeating decimals and metric conversion.
+
+### Session HP02 · Standalone planner calculator
+
+**Goal.** Let a hiker answer “How far must I hike each day?” before drawing a route.
+
+- [ ] Add a Hiking Pace entry in Planner. Start with distance, trip length and rest days. Let users add, edit, reorder or remove optional phases such as conditioning and steady pace.
+- [ ] Show hiking days, rest days, daily average and the pace required after fixed phases. Display each hiking day’s target, cumulative distance and distance remaining. Show unplaced rest days separately until HP03.
+- [ ] Label phases with text as well as color. Support miles and kilometers, decimal input, large text and TalkBack. Preserve edits through rotation and state restoration. Clear stale results when inputs become invalid.
+
+**Done when** a user reproduces both HP01 examples in flight mode, changes units without changing the trip distance, fixes an impossible phase and removes all phases to return to an even split.
+
+### Session HP03 · Calendar, rest days and saved schedules
+
+**Goal.** Turn hiking-day targets into a dated itinerary without guessing when the hiker will rest.
+
+- [ ] Accept an optional start date and either total days or an inclusive finish date. Use calendar dates across daylight-saving changes, month boundaries and leap years.
+- [ ] Let users place the budgeted rest days on specific dates. Rest dates advance the calendar without consuming a phase day or increasing mileage. Show unplaced days and require placement before presenting a final dated schedule.
+- [ ] Save named drafts and dated schedules locally in Room. Support reopening, duplicating and deleting a schedule independently of routes, recordings and Safety plans. Preview date conflicts before shortening a trip.
+
+**Done when** a seven-day, 60-mile trip with rest on days 3 and 6 shows 12, 12, 0, 12, 12, 0 and 12 miles. Moving a rest day preserves the finish date and distance. The schedule survives a cold offline restart.
+
+### Session HP04 · Route stages and walking time
+
+**Goal.** Show where each planned day ends on a saved route or imported GPX track.
+
+- [ ] Open the calculator from a route with its measured length and direction. Locate day boundaries by cumulative distance along the route, including repeated segments and switchbacks. Flag disconnected tracks and changes to the linked route before recalculating.
+- [ ] Highlight the selected day on the map and elevation profile. Reuse Ridgeline’s Tobler-based estimates for daily moving time, ascent and descent. Label flat estimates when elevation is unavailable and distinguish walking time from elapsed time including breaks.
+- [ ] Let users move a boundary to a waypoint and preview the effect on adjacent days. Keep rest days stationary. Label computed endpoints as distance targets with no implied camping permission, water availability or physical access.
+
+**Done when** an out-and-back route places boundaries on the correct leg, daily distances sum to the route length and adjusting one stop leaves the original route intact. Verify offline behavior with and without elevation data.
+
+### Session HP05 · Actual progress and revised targets
+
+**Goal.** Answer “What pace do I need now?” after a short day, detour or extra rest day.
+
+- [ ] Record completed days manually or link existing recordings. Keep distance walked separate from confirmed progress along the route. Ask the hiker to resolve ambiguous loops, detours or overlapping recordings before applying progress.
+- [ ] Preserve completed days and the original plan. Preview two scenarios using remaining route distance and future rest days. Hold the finish date and recalculate daily targets, or hold the target pace and project a new finish date.
+- [ ] Show conflicts with future fixed phases and locked stops. Require confirmation before saving a revision and support undo. Keep original recordings and Safety deadlines unchanged.
+
+**Done when** a hiker with 42 miles left and three available hiking days sees 14 mi/day to finish on time or four hiking days at a 12-mile target with a final 6-mile day. Tests cover an extra rest day, early completion and no hiking days left.
+
+### Session HP06 · Expedition integration, export and offline verification
+
+**Goal.** Make a schedule usable on the trail and portable outside Ridgeline.
+
+- [ ] Provide a local daily view with planned and completed distance, next stop and remaining target. Define a shared stage format for E02 with stable day IDs, dates, route references and revision history. Keep standalone planning available when E02 is absent.
+- [ ] Export a user-selected schedule as CSV with dates, units, phase, rest status, daily and cumulative targets and optional progress. Preview included fields and omit private notes, coordinates and safety contact details by default.
+- [ ] Test a long-distance schedule, a short undated trip and a dated route across a restart in flight mode. Check accessibility, unit changes, missing route data, duplicate recording links and export totals. Verify that plan revisions never update an active safety deadline.
+
+**Done when** a hiker can create, save, follow, revise and export a multi-day plan offline. An exported schedule reproduces the displayed totals and a regression test confirms the original route, recordings and Safety trip plan remain unchanged.
