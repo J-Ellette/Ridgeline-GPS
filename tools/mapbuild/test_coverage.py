@@ -153,6 +153,13 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(2, download.call_count)
         self.assertTrue(download.call_args_list[1].args[0].endswith("/123/1"))
 
+    def test_raw_download_tries_documented_fcc_host(self):
+        row_data = row("AT&T", "400", 123)
+        rejected = urllib.error.HTTPError("https://example.test", 403, "Forbidden", {}, None)
+        with patch.object(coverage, "download", side_effect=[rejected, rejected, None]) as download:
+            coverage.download_raw(row_data, {}, Path("file.zip"))
+        self.assertTrue(download.call_args_list[2].args[0].startswith("https://bdc.fcc.gov/"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 WORK = HERE / "work"
 OUT = WORK / "coverage"
 API = "https://broadbandmap.fcc.gov/api/public/map"
+API_ALTERNATE = "https://bdc.fcc.gov/api/public/map"
 STATES_URL = "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_500k.zip"
 CARRIERS = {
     "att": ("AT&T", "AT&T Mobility", "AT&T Wireless", "New Cingular Wireless"),
@@ -130,6 +131,13 @@ def download(url, path, headers=None):
         except urllib.error.HTTPError as e:
             if e.code not in (403, 422, 429) or attempt == 2:
                 raise
+            if attempt == 0:
+                try:
+                    message = json.loads(e.read(1000)).get("message")
+                    if message:
+                        print(f"FCC HTTP {e.code}: {str(message)[:200]}", flush=True)
+                except (ValueError, OSError):
+                    pass
             time.sleep(65 if e.code == 429 else 15 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError):
             if attempt == 2:
@@ -224,41 +232,43 @@ def raw_archive(path, directory):
 
 def download_raw(row, headers, archive, day=None):
     fid = row["file_id"]
-    for format_id in (2, 1):
-        try:
-            download(f"{API}/downloads/downloadFile/availability/{fid}/{format_id}", archive, headers)
-            return
-        except urllib.error.HTTPError as e:
-            if e.code not in (403, 422):
-                raise
-            print(f"FCC file {fid}, format {format_id}: HTTP {e.code}", flush=True)
-            if format_id == 2 and day:
-                try:
-                    rows = request(f"/downloads/listAvailabilityData/{day}", headers, {"category": "Provider", "technology_type": "Mobile Broadband"})["data"]
-                except urllib.error.HTTPError as listing:
-                    if listing.code not in (403, 422, 429):
-                        raise
-                    rows = []
-                matching = [r for r in rows if str(r.get("provider_id")) == str(row.get("provider_id"))
-                            and str(r.get("state_fips")).zfill(2) == str(row.get("state_fips")).zfill(2)
-                            and technology(r.get("technology_code"), r.get("technology_code_desc")) == technology(row.get("technology_code"), row.get("technology_code_desc"))
-                            and r.get("subcategory") == "Raw Coverage"]
-                if row.get("speed_tier"):
-                    same_speed = [r for r in matching if r.get("speed_tier") == row["speed_tier"]]
-                    if same_speed:
-                        matching = same_speed
-                if matching:
-                    fid = max(matching, key=lambda r: int(r["file_id"]))["file_id"]
-                    if str(fid) != str(row["file_id"]):
-                        print(f"FCC replaced file {row['file_id']} with {fid}", flush=True)
-                        try:
-                            download(f"{API}/downloads/downloadFile/availability/{fid}/2", archive, headers)
-                            return
-                        except urllib.error.HTTPError as replacement:
-                            if replacement.code not in (403, 422):
-                                raise
-            if format_id == 1:
-                raise ValueError(f"FCC raw file {row['file_id']} unavailable as GeoPackage or shapefile (HTTP {e.code})") from e
+    for host in (API, API_ALTERNATE):
+        for format_id in (2, 1):
+            try:
+                download(f"{host}/downloads/downloadFile/availability/{fid}/{format_id}", archive, headers)
+                return
+            except urllib.error.HTTPError as e:
+                if e.code not in (403, 422):
+                    raise
+                print(f"FCC file {fid}, format {format_id}, {host}: HTTP {e.code}", flush=True)
+                if host == API and format_id == 2 and day:
+                    try:
+                        rows = request(f"/downloads/listAvailabilityData/{day}", headers, {"category": "Provider", "technology_type": "Mobile Broadband"})["data"]
+                    except urllib.error.HTTPError as listing:
+                        if listing.code not in (403, 422, 429):
+                            raise
+                        rows = []
+                    matching = [r for r in rows if str(r.get("provider_id")) == str(row.get("provider_id"))
+                                and str(r.get("state_fips")).zfill(2) == str(row.get("state_fips")).zfill(2)
+                                and technology(r.get("technology_code"), r.get("technology_code_desc")) == technology(row.get("technology_code"), row.get("technology_code_desc"))
+                                and r.get("subcategory") == "Raw Coverage"]
+                    if row.get("speed_tier"):
+                        same_speed = [r for r in matching if r.get("speed_tier") == row["speed_tier"]]
+                        if same_speed:
+                            matching = same_speed
+                    if matching:
+                        latest = max(matching, key=lambda r: int(r["file_id"]))["file_id"]
+                        if str(latest) != str(fid):
+                            print(f"FCC replaced file {fid} with {latest}", flush=True)
+                            fid = latest
+                            try:
+                                download(f"{API}/downloads/downloadFile/availability/{fid}/2", archive, headers)
+                                return
+                            except urllib.error.HTTPError as replacement:
+                                if replacement.code not in (403, 422):
+                                    raise
+                if host == API_ALTERNATE and format_id == 1:
+                    raise ValueError(f"FCC raw file {row['file_id']} unavailable as GeoPackage or shapefile (HTTP {e.code})") from e
 
 
 def grid_extent(geometry, resolution=RESOLUTION):
