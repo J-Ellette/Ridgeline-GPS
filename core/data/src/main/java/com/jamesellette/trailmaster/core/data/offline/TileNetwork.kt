@@ -62,6 +62,7 @@ class TileNetwork @Inject constructor(
     private val burnsTiles = VectorTileInterceptor(burnsArchives, MapLayers.BURNS_HOST)
     private val easementsTiles = VectorTileInterceptor(VectorMapArchives(context, rangeClient, VectorMapArchives.EASEMENTS), MapLayers.EASEMENTS_HOST)
     private val fsRoadsTiles = VectorTileInterceptor(VectorMapArchives(context, rangeClient, VectorMapArchives.FS_ROADS), MapLayers.FS_ROADS_HOST)
+    private val coverageTiles = VectorTileInterceptor(VectorMapArchives(context, rangeClient, VectorMapArchives.COVERAGE), MapLayers.COVERAGE_HOST)
     private val userMapTiles = UserMapInterceptor(userMaps)
 
     /** The Ridgeline Outdoors map version on our host. Blocking (may read the manifest): call off the main thread. */
@@ -92,6 +93,7 @@ class TileNetwork @Inject constructor(
         .addInterceptor(burnsTiles)
         .addInterceptor(easementsTiles)
         .addInterceptor(fsRoadsTiles)
+        .addInterceptor(coverageTiles)
         .addInterceptor(userAgent)
         .build()
 
@@ -106,6 +108,19 @@ class TileNetwork @Inject constructor(
             mapClient.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { response ->
                 when {
                     response.code == 204 || response.code == 404 -> ByteArray(0)
+                    response.isSuccessful -> response.body?.bytes()
+                    else -> null
+                }
+            }
+        }.getOrNull()
+    }
+
+    fun coverageTile(x: Int, y: Int): ByteArray? {
+        val url = "https://${MapLayers.COVERAGE_HOST}/${MapLayers.COVERAGE_MAX_ZOOM}/$x/$y.mvt"
+        return runCatching {
+            mapClient.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { response ->
+                when {
+                    response.code == 204 -> ByteArray(0)
                     response.isSuccessful -> response.body?.bytes()
                     else -> null
                 }
@@ -128,6 +143,7 @@ class TileNetwork @Inject constructor(
         .addInterceptor(burnsTiles)
         .addInterceptor(easementsTiles)
         .addInterceptor(fsRoadsTiles)
+        .addInterceptor(coverageTiles)
         .addInterceptor(userAgent)
         .build()
 
@@ -151,6 +167,8 @@ interface TileNetworkEntryPoint {
     fun guardianFeeds(): com.jamesellette.trailmaster.core.data.guardian.GuardianSources
     fun tides(): com.jamesellette.trailmaster.core.data.hazards.TideRepository
     fun fireRules(): com.jamesellette.trailmaster.core.data.hazards.FireRulesRepository
+    fun cellCoverage(): com.jamesellette.trailmaster.core.data.hazards.CellCoverageRepository
+    fun preferences(): com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 }
 
 /** Answers from the offline tile store when the tile has been downloaded. */

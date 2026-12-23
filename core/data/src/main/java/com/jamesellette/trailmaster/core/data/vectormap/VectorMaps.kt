@@ -108,6 +108,7 @@ internal class VectorMapArchives(
         const val BURNS = "burns"
         const val EASEMENTS = "easements"
         const val FS_ROADS = "fsroads"
+        const val COVERAGE = "coverage"
         private const val RETRY_AFTER_MS = 30_000L
         private const val RECHECK_AFTER_MS = 6 * 60 * 60 * 1000L
     }

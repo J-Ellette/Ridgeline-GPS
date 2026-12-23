@@ -885,7 +885,10 @@ These entries are for when the owner starts the feature. Keep them separate from
 
 ### Session M6: Cell signal
 
-- [ ] Once scheduled, compare the Colorado carrier overlay with FCC BDC at several places; a route through a coverage gap reports its length. Carrier claims must not become a promise of signal; check download/offline and credits. The tier is still to be decided.
+- [ ] Once published, compare the Colorado carrier overlay with FCC BDC at several places; a route through a coverage gap reports its length. Carrier claims must not become a promise of signal; check download/offline and credits. The feature is Free.
+- [ ] Choose AT&T, T-Mobile and Verizon in turn; only the selected carrier is shown. With no carrier selected the map shows no coverage and route checks ask for a carrier.
+- [ ] A route with missing tiles or outside the published states says data is unavailable, never that a carrier claims no coverage. A route inside a published state with no carrier polygon reports a gap.
+- [ ] Download an area with Cell coverage selected; in flight mode the overlay and gap check still work. About and the map credit FCC BDC.
 
 ## Not yet tested on a real device
 

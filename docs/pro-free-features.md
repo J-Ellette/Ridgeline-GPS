@@ -35,6 +35,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Winter map (ski runs, Nordic, snowshoe, avalanche terrain) | 21C | ✅ | Free | Safety around avalanche terrain |
 | Your own MBTiles maps as layers | 14B | ✅ | Free | Power users; no cost to us |
 | Grid lines (UTM, USNG) | 20B | ✅ | Free | Search and rescue use |
+| Cell coverage: carrier claims, carrier picker, offline downloads and route gaps | M6 | 🔶 | Free | Public-domain FCC data; safety should not depend on a subscription |
 | Wikipedia summaries on places, trails and long-distance routes, offline | D06 | 🔶 | Free | Free, openly licensed text that makes a page feel complete; it costs us nothing |
 | Public access easements overlay (Forest Service and BLM MAPLand) | D05 | 🔶 | Free | Public domain; "can I get to that trailhead?" is a basic question |
 | Licensed maps (e.g. Purple Lizard) | later | ⏳ | **Pro** | We pay per user |

@@ -254,6 +254,22 @@ object MapLayers {
         opacity = 0.4f,
     )
 
+    const val COVERAGE_HOST = "coverage.ridgeline.invalid"
+    const val COVERAGE_SOURCE_LAYER = "coverage"
+    const val COVERAGE_MAX_ZOOM = 11
+    const val COVERAGE_MIN_ZOOM = 4
+
+    /** Carrier-filed mobile broadband coverage (not measured signal). */
+    val COVERAGE = MapLayer(
+        id = "cell-coverage",
+        kind = LayerKind.OVERLAY,
+        bands = listOf(TileBand("https://$COVERAGE_HOST/{z}/{x}/{y}.mvt", minZoom = COVERAGE_MIN_ZOOM, maxZoom = COVERAGE_MAX_ZOOM, typicalTileBytes = 6_000, vector = true)),
+        attribution = "Map layer based on FCC BDC",
+        license = LayerLicense.PUBLIC_DOMAIN,
+        offlineAllowed = true,
+        opacity = 0.28f,
+    )
+
     /** Our map host answers this reserved host on the device, from the public access easements archive. */
     const val EASEMENTS_HOST = "easements.ridgeline.invalid"
 
@@ -538,7 +554,7 @@ object MapLayers {
     fun drawnOnPhone(layer: MapLayer): Boolean = layer.id == SLOPE.id || layer.id == GRID.id || layer.id == NIGHT_SKY.id
 
     /** The layers the app ships with, in drawing order. */
-    val builtIn: List<MapLayer> = listOf(OUTDOORS, WINTER, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, FS_ROADS, EASEMENTS, BURNS, NIGHT_SKY) + conditions + listOf(TRAILS, GRID)
+    val builtIn: List<MapLayer> = listOf(OUTDOORS, WINTER, TOPO, AERIAL, HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, FS_ROADS, EASEMENTS, BURNS, COVERAGE, NIGHT_SKY) + conditions + listOf(TRAILS, GRID)
 
     /** Our host answers this reserved host on the device, from the user's MBTiles files. */
     const val USER_MAPS_HOST = "mbtiles.ridgeline.invalid"
@@ -564,7 +580,7 @@ object MapLayers {
         get() {
             val user = _userMaps.value
             return listOf(OUTDOORS, WINTER, TOPO, AERIAL) + user.filter { it.kind == LayerKind.BASE } +
-                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, FS_ROADS, EASEMENTS, BURNS, NIGHT_SKY) + conditions + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
+                listOf(HISTORIC, HILLSHADE, SLOPE, PUBLIC_LANDS, FS_ROADS, EASEMENTS, BURNS, COVERAGE, NIGHT_SKY) + conditions + user.filter { it.kind == LayerKind.OVERLAY } + TRAILS + GRID
         }
     val bases: List<MapLayer> get() = all.filter { it.kind == LayerKind.BASE }
     val overlays: List<MapLayer> get() = all.filter { it.kind == LayerKind.OVERLAY }
@@ -575,11 +591,12 @@ object MapLayers {
 }
 
 /** Which base map is shown and which overlays are on. */
-data class LayerSelection(val baseId: String, val overlayIds: Set<String>) {
+data class LayerSelection(val baseId: String, val overlayIds: Set<String>, val carrier: String? = null) {
     /** The selection with unknown ids (e.g. a layer removed in an update) dropped or defaulted. */
     fun sanitized(): LayerSelection = LayerSelection(
         baseId = MapLayers.byId(baseId)?.takeIf { it.kind == LayerKind.BASE }?.id ?: MapLayers.DEFAULT_SELECTION.baseId,
         overlayIds = overlayIds.filterTo(mutableSetOf()) { MapLayers.byId(it)?.kind == LayerKind.OVERLAY },
+        carrier = carrier?.takeIf { it in CellCarriers.ids },
     )
 
     /**
@@ -591,6 +608,7 @@ data class LayerSelection(val baseId: String, val overlayIds: Set<String>) {
         return LayerSelection(
             baseId = baseId.takeIf { allowed(it) } ?: MapLayers.DEFAULT_SELECTION.baseId,
             overlayIds = overlayIds.filterTo(mutableSetOf()) { allowed(it) },
+            carrier = carrier,
         )
     }
 

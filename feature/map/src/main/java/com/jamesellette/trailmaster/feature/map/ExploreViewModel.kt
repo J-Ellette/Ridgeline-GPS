@@ -430,6 +430,7 @@ class ExploreViewModel @Inject constructor(
                 LayerSelection(
                     baseId = if (it.baseId == map.id) MapLayers.DEFAULT_SELECTION.baseId else it.baseId,
                     overlayIds = it.overlayIds - map.id,
+                    carrier = it.carrier,
                 )
             }
             userMapStore.remove(map.id)
@@ -444,6 +445,7 @@ class ExploreViewModel @Inject constructor(
                 val cleared = LayerSelection(
                     baseId = if (it.baseId == map.id) MapLayers.DEFAULT_SELECTION.baseId else it.baseId,
                     overlayIds = it.overlayIds - map.id,
+                    carrier = it.carrier,
                 )
                 when {
                     !shown -> cleared
@@ -458,6 +460,8 @@ class ExploreViewModel @Inject constructor(
     fun selectBase(id: String) = updateLayers { it.withBase(id) }
 
     fun toggleOverlay(id: String) = updateLayers { it.toggle(id) }
+
+    fun selectCarrier(carrier: String?) = updateLayers { it.copy(carrier = carrier) }
 
     // Applied to the stored selection, not the one on screen, so taps made before the last one
     // is saved aren't lost.

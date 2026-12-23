@@ -175,6 +175,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
             val selection = transform(it.mapLayers())
             it[MAP_BASE_LAYER] = selection.baseId
             it[MAP_OVERLAYS] = selection.overlayIds
+            val carrier = selection.carrier
+            if (carrier == null) it.remove(MAP_CARRIER) else it[MAP_CARRIER] = carrier
         }
     }
 
@@ -378,6 +380,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")
         val MAP_BASE_LAYER = stringPreferencesKey("map_base_layer")
         val MAP_OVERLAYS = stringSetPreferencesKey("map_overlays")
+        val MAP_CARRIER = stringPreferencesKey("map_cell_carrier")
         val POI_GROUPS = stringSetPreferencesKey("poi_groups")
 
         /** Unknown names (from a future version) are dropped; never set means the defaults. */
@@ -389,6 +392,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         fun Preferences.mapLayers() = LayerSelection(
             baseId = this[MAP_BASE_LAYER] ?: DEFAULT_LAYERS.baseId,
             overlayIds = this[MAP_OVERLAYS] ?: DEFAULT_LAYERS.overlayIds,
+            carrier = this[MAP_CARRIER],
         ).sanitized()
 
         /** Unknown or missing values (e.g. from a future version) fall back to the default. */

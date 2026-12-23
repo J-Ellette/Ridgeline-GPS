@@ -363,7 +363,7 @@ def sync_cache(push: bool, only: str | None = None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("region")
-    parser.add_argument("--product", default="outdoors", choices=["outdoors", "historic", "burns", "easements", "fsroads", "trails", "routing", "journeys"])
+    parser.add_argument("--product", default="outdoors", choices=["outdoors", "historic", "burns", "easements", "fsroads", "coverage", "trails", "routing", "journeys"])
     parser.add_argument("--version", default=datetime.date.today().strftime("%Y-%m"))
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--prune", action="store_true", help="then delete superseded versions, keeping one")
@@ -399,7 +399,7 @@ def main() -> None:
 
     archive = HERE / "work" / f"{args.product}-{args.region}.pmtiles"
     if not archive.exists():
-        sys.exit(f"{archive} not found; run build.py (or historic.py, burns.py, easements.py, fsroads.py) first")
+        sys.exit(f"{archive} not found; run build.py (or historic.py, burns.py, easements.py, fsroads.py, coverage.py) first")
     key = f"{args.product}/{args.region}-{args.version}.pmtiles"
     manifest = {"version": args.version, "region": args.region, "archive": key}
     print(f"Upload {archive.name} ({archive.stat().st_size / 1e6:.0f} MB) as {key}")

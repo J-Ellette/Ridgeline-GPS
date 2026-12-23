@@ -52,6 +52,18 @@
     <string name="layer_trails_description">Trails from our database, coloured by difficulty.</string>
     <string name="layer_grid_name">UTM / USNG grid</string>
     <string name="layer_grid_description">Grid lines in kilometres, as search and rescue use</string>
+    <string name="layer_coverage_name">Cell coverage</string>
+    <string name="layer_coverage_description">Outdoor mobile coverage claimed by carriers (4G LTE and 5G-NR), not measured signal. Choose a carrier; download an area to keep it offline.</string>
+    <string name="layer_coverage_carrier">Carrier</string>
+    <string name="layer_coverage_claim">The carrier claims coverage here; this is not a promise of signal, especially in mountains and canyons.</string>
+    <string name="attribution_coverage_title">Cell coverage: FCC Broadband Data Collection</string>
+    <string name="attribution_coverage_body">Source data: FCC Broadband Data Collection. Carriers report their own outdoor mobile coverage; this is not measured signal and may overstate coverage in mountains and canyons. Public domain.</string>
+    <string name="cell_coverage_gap">%1$s claims no coverage along this route for %2$s.</string>
+    <string name="cell_coverage_unknown">Carrier coverage is not available for %1$s of this route; it is not a claim of no signal.</string>
+    <string name="cell_coverage_select">Choose a carrier in Map layers to check its coverage claims.</string>
+    <string name="cell_coverage_no_gap">%1$s claims coverage along the known parts of this route. This is not a promise of signal.</string>
+    <string name="cell_coverage_disclaimer">Carriers report their own claims, not measured signal. Coverage can be worse in mountains and canyons.</string>
+    <string name="cell_coverage_loading">Checking the carrier’s coverage claims…</string>
     <string name="attribution_grid_title">UTM and USNG grid</string>
     <string name="attribution_grid_body">Drawn on your phone from the UTM projection on WGS84, which US topo maps and search-and-rescue teams\' USNG (MGRS) references use. Lines every 100 km, 10 km or 1 km as you zoom in, numbered in kilometres; zone edges in red.</string>
 

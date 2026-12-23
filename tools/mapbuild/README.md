@@ -365,6 +365,29 @@ darkest, Denver and Manhattan city). [.github/workflows/nightsky-yearly.yml](../
 runs it on GitHub's own runner on the 15th of January, April, July and October (a new year's composite comes
 out in the spring), with `EARTHDATA_TOKEN` and the R2 secrets.
 
+## Cell coverage
+
+`coverage.py` (Session M6) builds carrier-claimed outdoor mobile coverage from FCC BDC raw GeoPackages
+(not H3 hexagons or measured signal). The initial run is Colorado; use `--states all` for a nationwide
+archive when its size and run time are acceptable. AT&T, T-Mobile and Verizon are grouped by brand;
+4G LTE and 5G-NR are kept, and 5G at 7/1 is preferred over 35/3 (the wider claim). The archive includes
+state boundaries to distinguish a published area with no claim from a missing area or carrier. The
+workflow checks quarterly for a new FCC filing and keeps the built archive as an artifact; choose
+`publish` when running it by hand to publish to R2 after review.
+
+```sh
+python tools/mapbuild/coverage.py --states 08 --list
+python tools/mapbuild/coverage.py --states 08
+python tools/mapbuild/publish.py us --product coverage --version 2026-06-30 --prune
+python -m unittest discover -s tools/mapbuild -p test_coverage.py
+```
+
+Set `FCC_API_USERNAME` and `FCC_API_HASH` (the FCC username and public-data API token) as GitHub secrets
+or local environment variables; never put them in the repository or app. The FCC API requires an account
+and allows 10 calls per minute; the build retries a throttled download. Publishing also uses the standard
+R2 secrets. The FCC data is public domain; credit "Map layer based on FCC BDC" and "Source data: FCC
+Broadband Data Collection". The feature is Free, and a carrier claim is not a signal guarantee.
+
 ## Try a build on the emulator without uploading
 
 Debug builds read `files/dev-outdoors.pmtiles` (and `files/dev-historic.pmtiles`) in the app's data,

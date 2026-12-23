@@ -97,6 +97,7 @@ fun ReadinessCard(
                 }
             } else {
                 ReadinessRows(r)
+                CellCoverageNote(line)
                 ReadinessActions(name, line, r, readiness)
             }
         }

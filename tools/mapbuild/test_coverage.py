@@ -1,0 +1,60 @@
+import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+import coverage
+
+
+def row(provider, tech, fid, speed=None, state="08", sub="Raw Coverage", name="mobile_broadband_raw"):
+    return {"provider_name": provider, "provider_id": provider, "technology_code": tech,
+            "speed_tier": speed, "state_fips": state, "subcategory": sub, "category": "Provider",
+            "technology_type": "Mobile Broadband", "file_name": name, "file_id": fid}
+
+
+class CoverageTest(unittest.TestCase):
+    def test_carriers_and_technologies(self):
+        self.assertEqual(coverage.carrier("AT&T Inc."), "att")
+        self.assertEqual(coverage.carrier("T-Mobile USA, Inc."), "tmobile")
+        self.assertEqual(coverage.carrier("Cellco Partnership"), "verizon")
+        self.assertIsNone(coverage.carrier("A regional carrier"))
+        self.assertEqual(coverage.technology("400", None), "4g")
+        self.assertEqual(coverage.technology("500", "5G-NR"), "5g")
+        self.assertIsNone(coverage.technology("300", "3G"))
+
+    def test_raw_outdoor_files_and_5g_speed(self):
+        rows = [row("AT&T", "400", 1), row("AT&T", "500", 2, "35/3"), row("AT&T", "500", 3, "7/1"),
+                row("AT&T", "500", 4, "7/1", sub="Hexagon Coverage"),
+                row("AT&T", "400", 5, state="06"), row("AT&T", "400", 6, name="mobile_broadband_vehicle")]
+        chosen = coverage.choose(rows, {"08"})
+        self.assertEqual([r["file_id"] for r in chosen.values()], [1, 3])
+
+    def test_different_provider_ids_are_kept(self):
+        rows = [row("T-Mobile USA", "400", 1), row("T-Mobile Central", "400", 2)]
+        self.assertEqual(len(coverage.choose(rows, {"08"})), 2)
+
+    def test_extent_is_not_a_claim(self):
+        shape = {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}
+        self.assertEqual(coverage.feature(shape, "att", "extent", False, True)["properties"],
+                         {"carrier": "att", "tech": "extent", "display": False, "extent": True})
+        self.assertTrue(coverage.feature(shape, "att", "4g+5g", True)["properties"]["display"])
+
+    def test_download_path_uses_geopackage_and_availability(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def fetched(_url, path, _headers):
+                path.write_bytes(b"archive")
+            with patch.object(coverage, "download", side_effect=fetched) as download, \
+                    patch.object(coverage, "raw_archive", return_value=Path("raw.gpkg")), \
+                    patch.object(coverage, "geometries", return_value=[]):
+                with self.assertRaisesRegex(ValueError, "No outdoor raw polygons"):
+                    coverage.make_features({("08", "att", "4g", "1"): row("AT&T", "400", 123)}, {}, Path(tmp), Path("states.zip"))
+                self.assertTrue(download.call_args.args[0].endswith("/availability/123/2"))
+
+    def test_schema_keeps_carrier_technology_and_extent(self):
+        spec = coverage.schema(Path("coverage.geojson"))
+        for key in ("carrier", "tech", "display", "extent"):
+            self.assertIn(f"key: {key}", spec)
+
+
+if __name__ == "__main__":
+    unittest.main()

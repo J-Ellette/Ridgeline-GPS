@@ -105,6 +105,7 @@ Wildfire, snow and avalanche information
 River gauges
 Air quality and satellite fire hotspots
 Radar and snow map layers
+Cell coverage overlay and route gap claims (AT&T, T-Mobile and Verizon; not measured signal)
 Hazard and water reports
 Hazard notices on saved and nearby trails
 First-aid guides

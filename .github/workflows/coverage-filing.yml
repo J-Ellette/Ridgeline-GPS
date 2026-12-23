@@ -1,0 +1,85 @@
+name: Cell coverage filing
+
+on:
+  workflow_dispatch:
+    inputs:
+      states:
+        description: "FIPS (08 is Colorado), or all"
+        default: "08"
+        required: true
+        type: string
+      date:
+        description: "FCC as-of date; empty uses latest"
+        required: false
+        type: string
+      publish:
+        description: "Publish to R2 after reviewing the build"
+        default: false
+        type: boolean
+  schedule:
+    - cron: "0 10 15 1,4,7,10 *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cell-coverage
+  cancel-in-progress: false
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      FCC_API_USERNAME: ${{ secrets.FCC_API_USERNAME }}
+      FCC_API_HASH: ${{ secrets.FCC_API_HASH }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install shapely pyshp boto3
+      - run: python -m unittest discover -s tools/mapbuild -p test_coverage.py
+      - name: Latest filing
+        id: filing
+        env:
+          INPUT_DATE: ${{ inputs.date }}
+        run: |
+          if [ -n "$INPUT_DATE" ]; then
+            echo "date=$INPUT_DATE" >> "$GITHUB_OUTPUT"
+          else
+            echo "date=$(python -c 'import sys; sys.path.insert(0,"tools/mapbuild"); import coverage; print(coverage.dates(coverage.auth())[-1])')" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check published filing
+        id: published
+        run: |
+          code=$(curl -sS -o manifest.json -w '%{http_code}' https://maps.ridgelinegps.com/coverage/manifest.json)
+          if [ "$code" = 404 ]; then echo 'version=' >> "$GITHUB_OUTPUT";
+          elif [ "$code" = 200 ]; then echo "version=$(python -c 'import json; print(json.load(open("manifest.json"))["version"])')" >> "$GITHUB_OUTPUT";
+          else echo "Manifest returned $code"; exit 1; fi
+      - name: Build
+        if: steps.filing.outputs.date != steps.published.outputs.version || github.event_name == 'workflow_dispatch'
+        env:
+          FILING_DATE: ${{ steps.filing.outputs.date }}
+          STATES: ${{ inputs.states || '08' }}
+        run: python -u tools/mapbuild/coverage.py --date "$FILING_DATE" --states "$STATES"
+      - uses: actions/upload-artifact@v4
+        if: steps.filing.outputs.date != steps.published.outputs.version || github.event_name == 'workflow_dispatch'
+        with:
+          name: cell-coverage
+          path: |
+            tools/mapbuild/work/coverage-us.pmtiles
+            tools/mapbuild/work/coverage/filing.json
+          retention-days: 7
+      - name: Publish
+        if: inputs.publish && (steps.filing.outputs.date != steps.published.outputs.version || github.event_name == 'workflow_dispatch')
+        env:
+          FILING_DATE: ${{ steps.filing.outputs.date }}
+        run: python tools/mapbuild/publish.py us --product coverage --version "$FILING_DATE" --prune

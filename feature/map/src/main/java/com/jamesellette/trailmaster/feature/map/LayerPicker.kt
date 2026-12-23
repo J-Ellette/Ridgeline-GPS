@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jamesellette.trailmaster.core.model.AccessTier
+import com.jamesellette.trailmaster.core.model.CellCarriers
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
@@ -125,6 +126,11 @@ internal val MapLayer.ui: LayerUi
             R.string.layer_burns_name, R.string.layer_burns_description, R.drawable.map_layer_preview_burns,
             R.string.attribution_mtbs_title, R.string.attribution_mtbs_body,
             "https://www.mtbs.gov/" to R.string.attribution_open_source,
+        )
+        MapLayers.COVERAGE.id -> LayerUi(
+            R.string.layer_coverage_name, R.string.layer_coverage_description, R.drawable.map_layer_preview_coverage,
+            R.string.attribution_coverage_title, R.string.attribution_coverage_body,
+            "https://broadbandmap.fcc.gov/" to R.string.attribution_open_source,
         )
         MapLayers.EASEMENTS.id -> LayerUi(
             R.string.layer_easements_name, R.string.layer_easements_description, R.drawable.map_layer_preview_easements,
@@ -223,6 +229,7 @@ internal fun LayerPickerSheet(
     onDismiss: () -> Unit,
     tier: AccessTier = AccessTier.FREE,
     userMaps: UserMapControls? = null,
+    onCarrier: (String?) -> Unit = {},
 ) {
     // Maps added or removed while the sheet is open appear at once.
     val registered by MapLayers.userMaps.collectAsState()
@@ -258,6 +265,20 @@ internal fun LayerPickerSheet(
                         onValueChange = { onToggleOverlay(layer.id) },
                     ),
                 )
+            }
+            if (MapLayers.COVERAGE.id in selection.overlayIds) {
+                SectionTitle(stringResource(R.string.layer_coverage_carrier))
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    CellCarriers.ids.forEach { carrier ->
+                        androidx.compose.material3.FilterChip(
+                            selected = selection.carrier == carrier,
+                            onClick = { onCarrier(carrier) },
+                            label = { Text(CellCarriers.name(carrier).orEmpty()) },
+                            modifier = Modifier.testTag("carrier:$carrier"),
+                        )
+                    }
+                }
+                Text(stringResource(R.string.layer_coverage_claim), style = MaterialTheme.typography.bodySmall)
             }
             // What the selected layers are, in a sentence each.
             selection.layers.forEach { layer ->

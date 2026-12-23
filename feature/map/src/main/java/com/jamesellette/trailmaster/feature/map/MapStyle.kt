@@ -7,6 +7,7 @@
 package com.jamesellette.trailmaster.feature.map
 
 import com.jamesellette.trailmaster.core.model.LayerSelection
+import com.jamesellette.trailmaster.core.model.CellCarriers
 import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.ThenLine
@@ -96,6 +97,7 @@ internal object MapStyle {
         layer.geoJson || layer.id == MapLayers.BURNS.id -> listOf("${layer.id}-fill", "${layer.id}-line")
         layer.id == MapLayers.EASEMENTS.id -> listOf("${layer.id}-fill", "${layer.id}-line", "${layer.id}-label")
         layer.id == MapLayers.FS_ROADS.id -> listOf("${layer.id}-road", "${layer.id}-rough", "${layer.id}-trail", "${layer.id}-label")
+        layer.id == MapLayers.COVERAGE.id -> CellCarriers.ids.map { coverageId(it) }
         layer.bands.isEmpty() -> listOf(TRAILS_CASING_LAYER, TRAILS_LAYER)
         layer.id == MapLayers.WINTER.id -> OutdoorsStyle.layerIds(layer.id) + WinterStyle.layerIds(layer.id)
         layer.bands.first().vector -> OutdoorsStyle.layerIds(layer.id)
@@ -200,6 +202,8 @@ internal object MapStyle {
             layers.forEach { layer ->
                 if (layer.id == MapLayers.BURNS.id) {
                     addAll(burnLayers(layer, visibility(layer)))
+                } else if (layer.id == MapLayers.COVERAGE.id) {
+                    addAll(coverageLayers(layer, selection))
                 } else if (layer.id == MapLayers.EASEMENTS.id) {
                     addAll(easementLayers(layer, visibility(layer)))
                 } else if (layer.id == MapLayers.FS_ROADS.id) {
@@ -335,6 +339,17 @@ internal object MapStyle {
                 """"paint": { "line-color": $color, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.4, 12, 1.2] } }""",
         )
     }
+
+    fun coverageId(carrier: String) = "${MapLayers.COVERAGE.id}-$carrier"
+
+    private fun coverageLayers(layer: MapLayer, selection: LayerSelection?): List<String> =
+        CellCarriers.ids.map { carrier ->
+            val visible = if (selection != null && layer.id in selection.overlayIds && selection.carrier == carrier) "visible" else "none"
+            val filter = """["all", ["==", ["get", "carrier"], "$carrier"], ["==", ["get", "display"], true]]"""
+            """{ "id": "${coverageId(carrier)}", "type": "fill", "source": "${rasterId(layer, 0)}", """ +
+                """"source-layer": "${MapLayers.COVERAGE_SOURCE_LAYER}", "filter": $filter, """ +
+                """"layout": { "visibility": "$visible" }, "paint": { "fill-color": "#00897B", "fill-opacity": ${layer.opacity} } }"""
+        }
 
     /** Public access easements (Session D05): a dashed purple that no base map uses, so it reads as "permission". */
     const val EASEMENT_COLOR = "#8E24AA"

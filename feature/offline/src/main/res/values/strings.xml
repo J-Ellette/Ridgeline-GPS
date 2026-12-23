@@ -35,6 +35,7 @@
     <string name="offline_layer_slope">Slope angle</string>
     <string name="offline_layer_public_lands">Public lands</string>
     <string name="offline_layer_burns">Fire history</string>
+    <string name="offline_layer_coverage">Cell coverage</string>
     <string name="offline_layer_easements">Public access easements</string>
     <string name="offline_layer_fs_roads">Forest roads and trails</string>
     <string name="offline_layer_other">Other layer</string>

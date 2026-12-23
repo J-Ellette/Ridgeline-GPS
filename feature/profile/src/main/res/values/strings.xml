@@ -70,7 +70,7 @@
     <string name="settings_feedback">Send feedback</string>
     <string name="settings_feedback_summary">Ideas, bugs and questions, on our community board at ridgelinegps.com</string>
     <string name="settings_version">Ridgeline GPS: Outdoors %1$s</string>
-    <string name="settings_map_credits">Map data credits are on the Explore map\'s bottom line: tap it for the details.</string>
+    <string name="settings_map_credits">Map data credits are on the Explore map\'s bottom line: tap it for the details. Source data: FCC Broadband Data Collection (carrier-claimed cell coverage, not measured signal).</string>
     <string name="settings_copyright">© 2026 Ridgeline GPS</string>
 
     <string name="settings_units">Units</string>

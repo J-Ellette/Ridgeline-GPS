@@ -875,6 +875,7 @@ fun ExploreScreen(
             onToggleOverlay = viewModel::toggleOverlay,
             onDismiss = { showLayers = false },
             tier = tier,
+            onCarrier = viewModel::selectCarrier,
             userMaps = UserMapControls(
                 maps = userMaps,
                 preview = viewModel::userMapPreview,

@@ -4130,12 +4130,12 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 ### Session M6: Cell signal
 
-- [ ] `tools/mapbuild/coverage.py`: each major carrier's outdoor mobile coverage from the FCC's National Broadband Map (Broadband Data Collection; AT&T, T-Mobile and Verizon, others where present; 4G LTE and 5G-NR), simplified into one vector PMTiles overlay with carrier and technology fields, on R2 with a manifest. Rebuilt twice a year, when the FCC publishes a new filing. Check the download format and sizes first, on Colorado
-- [ ] A "Cell coverage" overlay with a carrier picker, downloadable with an area like the other overlays
-- [ ] The offline readiness check and Live Locator setup say "the carrier claims no coverage along this route for X miles"
-- [ ] Wording: the carriers' own claims, not measured signal ("the carrier claims coverage here", never "you'll have signal"), above all in mountains and canyons
-- [ ] Credit: "Map layer based on FCC BDC" on the map and "Source data: FCC Broadband Data Collection" in About. The data is public domain; the FCC asks for the credit (`docs/permissions.md`, checked by the owner Dec 14)
-- [ ] Pro or Free decided in `docs/Free-Pro-Settings.md`; checks in `docs/testing.md`
+- [ ] `tools/mapbuild/coverage.py`: each major carrier's outdoor mobile coverage from the FCC's National Broadband Map (Broadband Data Collection; AT&T, T-Mobile and Verizon; 4G LTE and 5G-NR), simplified into one vector PMTiles overlay with carrier and technology fields, on R2 with a manifest. Rebuilt twice a year, when the FCC publishes a new filing. Colorado is the initial state; raw GeoPackage downloads use the FCC API's `/availability/{file_id}/2`. The FCC requires a username and token (`FCC_API_USERNAME`, `FCC_API_HASH` as GitHub secrets); publication and size still need to be checked.
+- [x] A "Cell coverage" overlay with a carrier picker, downloadable with an area like the other overlays
+- [x] The offline readiness check and Live Locator setup say "the carrier claims no coverage along this route for X miles" when a carrier is selected and data is known; missing data is not a gap
+- [x] Wording: the carriers' own claims, not measured signal ("the carrier claims coverage here", never "you'll have signal"), above all in mountains and canyons
+- [x] Credit: "Map layer based on FCC BDC" on the map and "Source data: FCC Broadband Data Collection" in About. The data is public domain; the FCC asks for the credit (`docs/permissions.md`, checked by the owner Dec 14)
+- [x] Free in `docs/Free-Pro-Settings.md`; checks in `docs/testing.md`
 
 **Done when:** in Colorado, the overlay matches the FCC's own map for each carrier at a few checked places, and a route through a coverage gap is flagged with its length.
 

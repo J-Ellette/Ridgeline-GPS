@@ -45,6 +45,7 @@ import com.jamesellette.trailmaster.core.model.PoiCategory
 import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.MapLayer
 import com.jamesellette.trailmaster.core.model.MapLayers
+import com.jamesellette.trailmaster.core.model.CellCarriers
 import com.jamesellette.trailmaster.feature.map.terrain.MapHttp
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
@@ -201,7 +202,15 @@ class TrailMapController internal constructor() {
         MapLayers.all.forEach { layer ->
             val visible = layer.id == selection.baseId || layer.id in selection.overlayIds
             val visibility = PropertyFactory.visibility(if (visible) Property.VISIBLE else Property.NONE)
-            MapStyle.styleLayerIds(layer).forEach { style.getLayer(it)?.setProperties(visibility) }
+            if (layer.id == MapLayers.COVERAGE.id) {
+                CellCarriers.ids.forEach { carrier ->
+                    style.getLayer(MapStyle.coverageId(carrier))?.setProperties(
+                        PropertyFactory.visibility(if (visible && selection.carrier == carrier) Property.VISIBLE else Property.NONE),
+                    )
+                }
+            } else {
+                MapStyle.styleLayerIds(layer).forEach { style.getLayer(it)?.setProperties(visibility) }
+            }
         }
     }
 

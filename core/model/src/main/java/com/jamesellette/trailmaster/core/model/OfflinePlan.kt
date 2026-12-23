@@ -169,9 +169,10 @@ object OfflinePlanner {
     /** The source zooms of [band] that a map shown between the spec's zooms would request. */
     internal fun zoomsFor(band: TileBand, spec: OfflineRegionSpec): IntRange? {
         val shownFrom = max(spec.minZoom.toDouble(), band.showFromZoom)
-        val shownUntil = min(spec.maxZoom + 0.5, band.showUntilZoom ?: Double.MAX_VALUE)
+        val coverage = band.url.contains(MapLayers.COVERAGE_HOST)
+        val shownUntil = min((if (coverage) max(spec.maxZoom, MapLayers.COVERAGE_MAX_ZOOM) else spec.maxZoom) + 0.5, band.showUntilZoom ?: Double.MAX_VALUE)
         if (shownFrom >= shownUntil) return null
-        val low = max(floor(shownFrom).toInt(), band.minZoom).coerceAtMost(band.maxZoom)
+        val low = if (coverage) min(max(floor(shownFrom).toInt(), band.minZoom), MapLayers.COVERAGE_MAX_ZOOM) else max(floor(shownFrom).toInt(), band.minZoom).coerceAtMost(band.maxZoom)
         val high = min(ceil(shownUntil).toInt() - 1, band.maxZoom)
         return if (low <= high) low..high else null
     }

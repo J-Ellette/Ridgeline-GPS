@@ -199,6 +199,8 @@ private fun NewPlan(state: TripPlanUiState, viewModel: TripPlanViewModel) {
                         },
                     )
                 }
+                val selected = state.routes.firstOrNull { it.id == f.routeId }
+                if (selected != null) com.jamesellette.trailmaster.feature.map.CellCoverageNote(selected.geometry)
             }
         }
     }
@@ -344,6 +346,7 @@ private fun OpenPlan(plan: TripPlan, canGoLive: Boolean, busy: Boolean, viewMode
     var confirmCancel by remember { mutableStateOf(false) }
     val now = Instant.now()
     val d = plan.draft
+    if (d.route.size >= 2) com.jamesellette.trailmaster.feature.map.CellCoverageNote(d.route)
     val back = plan.status == TripPlanStatus.BACK
     val overdue = !back && now.isAfter(d.returnBy)
     Card(

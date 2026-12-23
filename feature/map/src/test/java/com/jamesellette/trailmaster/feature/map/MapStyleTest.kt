@@ -111,6 +111,20 @@ class MapStyleTest {
     }
 
     @Test
+    fun onlySelectedCarrierShowsItsClaim() {
+        val selection = com.jamesellette.trailmaster.core.model.LayerSelection(
+            MapLayers.TOPO.id, setOf(MapLayers.COVERAGE.id), "att",
+        )
+        val style = MapStyle.json("#EEEEEE", "#FFFFFF", selection = selection)
+        assertTrue(style.contains("\"id\": \"${MapStyle.coverageId("att")}\""))
+        for (carrier in listOf("att", "tmobile", "verizon")) {
+            val layer = style.substringAfter("\"id\": \"${MapStyle.coverageId(carrier)}\"").substringBefore("\"id\":")
+            assertTrue(layer.contains("\"visibility\": \"${if (carrier == "att") "visible" else "none"}\""))
+            assertTrue(layer.contains("\"display\"], true"))
+        }
+    }
+
+    @Test
     fun scaleAwareBandStartsAtItsZoom() {
         val style = MapStyle.json("#EEEEEE", "#FFFFFF")
         val id = MapLayers.PUBLIC_LANDS.id

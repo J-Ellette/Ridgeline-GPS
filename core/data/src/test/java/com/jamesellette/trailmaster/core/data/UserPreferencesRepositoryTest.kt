@@ -94,4 +94,13 @@ class UserPreferencesRepositoryTest {
         repo.updateMapLayers { it.toggle(MapLayers.TRAILS.id) }
         assertEquals(LayerSelection(MapLayers.AERIAL.id, setOf(MapLayers.PUBLIC_LANDS.id)), repo.preferences.first().mapLayers)
     }
+
+    @Test fun cellCarrierPersistsAndCanBeCleared() = runTest {
+        val repo = DataStoreUserPreferencesRepository(newStore())
+        repo.updateMapLayers { it.copy(carrier = "att") }
+        repo.updateMapLayers { it.toggle(MapLayers.COVERAGE.id) }
+        assertEquals("att", repo.preferences.first().mapLayers.carrier)
+        repo.updateMapLayers { it.copy(carrier = null) }
+        assertEquals(null, repo.preferences.first().mapLayers.carrier)
+    }
 }
