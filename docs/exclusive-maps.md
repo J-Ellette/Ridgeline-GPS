@@ -264,6 +264,8 @@ anonymous "signal seen here" reports, with consent; not part of this plan.
 places, and a route through a coverage gap is flagged with its length.
 
 Moved to later by the owner on Dec 13; brought back into the current app, before release, on Dec 14 (Session M6), once the FCC's terms were checked.
+Colorado published Dec 23, 2026 (FCC filing 2026-06-30): 25,596,317 bytes for AT&T, T-Mobile and Verizon.
+The initial archive is Colorado only; the overlay and route gap still need the visual checks in `docs/testing.md`.
 
 ---
 
