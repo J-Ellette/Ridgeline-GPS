@@ -45,10 +45,48 @@ class CoverageTest(unittest.TestCase):
                 path.write_bytes(b"archive")
             with patch.object(coverage, "download", side_effect=fetched) as download, \
                     patch.object(coverage, "raw_archive", return_value=Path("raw.gpkg")), \
-                    patch.object(coverage, "geometries", return_value=[]):
-                with self.assertRaisesRegex(ValueError, "No outdoor raw polygons"):
+                    patch.object(coverage, "boundary", return_value={}), \
+                    patch.object(coverage, "grid_extent", return_value=(0, 0, 1, 1)), \
+                    patch.object(coverage, "rasterize", side_effect=ValueError("No outdoor raw polygon layer")):
+                with self.assertRaisesRegex(ValueError, "No outdoor raw polygon layer"):
                     coverage.make_features({("08", "att", "4g", "1"): row("AT&T", "400", 123)}, {}, Path(tmp), Path("states.zip"))
                 self.assertTrue(download.call_args.args[0].endswith("/availability/123/2"))
+
+    def test_grid_bounds_are_snapped_outward(self):
+        shape = {"type": "Polygon", "coordinates": [[[0.0001, 0.0002], [0.0022, 0.0002], [0.0022, 0.0033], [0.0001, 0.0002]]]}
+        self.assertEqual(coverage.grid_extent(shape), (0, 0, 0.003, 0.004))
+
+    def test_rasterize_uses_native_gdal_and_grid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "grid.tif"
+            def run(cmd, check):
+                self.assertTrue(check)
+                self.assertEqual(cmd[0], "gdal_rasterize")
+                self.assertIn("-init", cmd)
+                self.assertIn("0.001", cmd)
+                target.write_bytes(b"raster")
+            with patch.object(coverage, "geometry_tables", return_value=["coverage"]), patch.object(coverage.subprocess, "run", side_effect=run):
+                coverage.rasterize(Path("input.gpkg"), target, (0, 0, 1, 1))
+
+    def test_raster_union_and_vectorization(self):
+        import numpy as np
+        import rasterio
+        from rasterio.transform import from_origin
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            profile = {"driver": "GTiff", "height": 3, "width": 3, "count": 1, "dtype": "uint8",
+                       "transform": from_origin(0, 3, 1, 1), "crs": "EPSG:4326"}
+            first = root / "first.tif"
+            second = root / "second.tif"
+            a = np.array([[1, 1, 0], [1, 1, 0], [0, 0, 0]], dtype="uint8")
+            b = np.array([[0, 0, 0], [0, 0, 0], [0, 0, 1]], dtype="uint8")
+            for p, data in ((first, a), (second, b)):
+                with rasterio.open(p, "w", **profile) as dst:
+                    dst.write(data, 1)
+            union = coverage.carrier_union([first, second], root / "union.tif")
+            with rasterio.open(union) as src:
+                self.assertEqual(src.read(1).sum(), 5)
+            self.assertEqual(len(list(coverage.polygons(union))), 2)
 
     def test_schema_keeps_carrier_technology_and_extent(self):
         spec = coverage.schema(Path("coverage.geojson"))

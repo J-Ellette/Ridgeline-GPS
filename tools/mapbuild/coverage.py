@@ -6,6 +6,7 @@ requires an FCC account; never put credentials in this repository. Use --states 
 """
 import argparse
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -31,6 +32,7 @@ TECH = {"4g": ("4G LTE", "LTE", "4G"), "5g": ("5G-NR", "5G NR", "5G")}
 MIN_ZOOM = 4
 MAX_ZOOM = 11
 SIMPLIFY = 0.001
+RESOLUTION = 0.001
 
 
 def request(path, headers=None, params=None):
@@ -143,10 +145,9 @@ def boundary(state, cache):
     raise ValueError(f"No Census boundary for state {state}")
 
 
-def geometries(path):
+def geometry_tables(path):
     """A raw FCC GeoPackage: select outdoor stationary/propagation polygons, never in-vehicle or hexagons."""
     import sqlite3
-    from shapely import from_wkb, make_valid
     with sqlite3.connect(path) as db:
         tables = [r[0] for r in db.execute("SELECT table_name FROM gpkg_geometry_columns")]
         for name in tables:
@@ -155,21 +156,7 @@ def geometries(path):
                 continue
             if len(tables) > 1 and not any(x in lower for x in ("outdoor", "stationary", "coverage", "propagation", "raw", "mobile")):
                 continue
-            columns = [r[1] for r in db.execute(f'PRAGMA table_info("{name}")')]
-            geo = db.execute("SELECT column_name FROM gpkg_geometry_columns WHERE table_name=?", (name,)).fetchone()[0]
-            setting = next((c for c in columns if c.lower() in ("setting", "coverage_type", "environment", "environmnt", "type")), None)
-            for row in db.execute(f'SELECT "{geo}"' + (f', "{setting}"' if setting else "") + f' FROM "{name}"'):
-                if not row[0] or (setting and row[1] is not None and
-                                  (str(row[1]).lower() not in ("0", "1", "2") and any(x in str(row[1]).lower() for x in ("vehicle", "indoor")))):
-                    continue
-                blob = row[0]
-                if blob[:2] != b"GP":
-                    continue
-                flags = blob[3]
-                envelope = (0, 32, 48, 48, 64)[(flags >> 1) & 7]
-                geom = make_valid(from_wkb(blob[8 + envelope:]))
-                if geom.geom_type in ("Polygon", "MultiPolygon") and not geom.is_empty:
-                    yield geom
+            yield name
 
 
 def raw_archive(path, directory):
@@ -186,33 +173,89 @@ def raw_archive(path, directory):
         return output
 
 
-def combine_shapes(shapes):
-    from shapely import union_all
-    return union_all(shapes).simplify(SIMPLIFY, preserve_topology=True)
+def grid_extent(geometry):
+    from shapely.geometry import shape
+    west, south, east, north = shape(geometry).bounds
+    return (math.floor(west / RESOLUTION) * RESOLUTION, math.floor(south / RESOLUTION) * RESOLUTION,
+            math.ceil(east / RESOLUTION) * RESOLUTION, math.ceil(north / RESOLUTION) * RESOLUTION)
+
+
+def rasterize(raw, target, extent):
+    """GDAL burns all records in native code. The grid is about 110 m at the equator."""
+    tables = list(geometry_tables(raw))
+    if not tables:
+        raise ValueError(f"No outdoor raw polygon layer in {raw}")
+    for table in tables:
+        cmd = ["gdal_rasterize", "-burn", "1", "-ot", "Byte", "-of", "GTiff", "-co", "COMPRESS=DEFLATE",
+               "-co", "TILED=YES", "-l", table]
+        if not target.exists():
+            cmd += ["-init", "0", "-a_srs", "EPSG:4326", "-tr", str(RESOLUTION), str(RESOLUTION), "-te", *(str(v) for v in extent)]
+        cmd += [str(raw), str(target)]
+        subprocess.run(cmd, check=True)
+    if not target.exists() or target.stat().st_size == 0:
+        raise ValueError(f"No raster created for {raw}")
+
+
+def polygons(path):
+    """Connected grid cells, vectorized once per technology (or per carrier union), not per FCC record."""
+    import rasterio
+    from rasterio.features import shapes
+    from shapely.geometry import mapping, shape
+    with rasterio.open(path) as src:
+        data = src.read(1)
+        if not data.any():
+            raise ValueError(f"No outdoor raw polygons in {path}")
+        for geom, value in shapes(data, mask=data > 0, connectivity=4, transform=src.transform):
+            if value:
+                g = shape(geom).simplify(SIMPLIFY, preserve_topology=True)
+                if not g.is_empty and g.geom_type in ("Polygon", "MultiPolygon"):
+                    yield mapping(g)
+
+
+def carrier_union(rasters, target):
+    import numpy as np
+    import rasterio
+    if len(rasters) == 1:
+        return rasters[0]
+    with rasterio.open(rasters[0]) as first:
+        profile = first.profile
+        data = first.read(1)
+    for raster in rasters[1:]:
+        with rasterio.open(raster) as src:
+            if src.transform != profile["transform"] or src.shape != data.shape:
+                raise ValueError("Coverage rasters don't share a grid")
+            data = np.maximum(data, src.read(1))
+    with rasterio.open(target, "w", **profile) as dst:
+        dst.write(data, 1)
+    return target
 
 
 def make_features(chosen, headers, output, states_cache):
-    import shapely
     features = []
     grouped = {}
+    boundaries = {}
     for (state, carrier_id, tech, _provider), row in sorted(chosen.items()):
         archive = output / f"{row['file_id']}.zip"
         download(f"{API}/downloads/downloadFile/availability/{row['file_id']}/2", archive, headers)
-        print(f"{state}/{carrier_id}/{tech}: {archive.stat().st_size:,} raw bytes")
+        print(f"{state}/{carrier_id}/{tech}: {archive.stat().st_size:,} raw bytes", flush=True)
+        if state not in boundaries:
+            boundaries[state] = boundary(state, states_cache)
         raw = raw_archive(archive, output)
-        shapes = list(geometries(raw))
-        if not shapes:
-            raise ValueError(f"No outdoor raw polygons in {row['file_id']} ({state}, {carrier_id}, {tech})")
-        grouped.setdefault((state, carrier_id), {}).setdefault(tech, []).extend(shapes)
+        raster = output / f"{state}-{carrier_id}-{tech}.tif"
+        rasterize(raw, raster, grid_extent(boundaries[state]))
+        grouped.setdefault((state, carrier_id), {})[tech] = raster
+        print(f"{state}/{carrier_id}/{tech}: rasterized", flush=True)
     for (state, carrier_id), technologies in grouped.items():
         if not technologies:
             raise ValueError(f"Missing carrier technology for {state}/{carrier_id}")
-        features.append(feature(boundary(state, states_cache), carrier_id, "extent", False, True))
-        all_shapes = []
-        for tech, shapes in technologies.items():
-            all_shapes += shapes
-            features.append(feature(shapely.geometry.mapping(combine_shapes(shapes)), carrier_id, tech, False))
-        features.append(feature(shapely.geometry.mapping(combine_shapes(all_shapes)), carrier_id, "4g+5g", True))
+        features.append(feature(boundaries[state], carrier_id, "extent", False, True))
+        for tech, raster in technologies.items():
+            for geom in polygons(raster):
+                features.append(feature(geom, carrier_id, tech, False))
+        union = carrier_union(list(technologies.values()), output / f"{state}-{carrier_id}-union.tif")
+        for geom in polygons(union):
+            features.append(feature(geom, carrier_id, "4g+5g", True))
+        print(f"{state}/{carrier_id}: vectorized {len(features)} features so far", flush=True)
     return features
 
 
