@@ -43,6 +43,10 @@ RATE_SECONDS = 13
 _last_fcc_download = 0.0
 
 
+class FccUnavailable(ValueError):
+    pass
+
+
 def request(path, headers=None, params=None):
     url = API + path
     if params:
@@ -292,7 +296,7 @@ def download_raw(row, headers, archive, day=None):
                         if e.code not in (403, 422):
                             raise
                         last = e
-    raise ValueError(f"FCC raw file {row['file_id']} unavailable as GeoPackage or shapefile (HTTP {last.code if last else 'unknown'})") from last
+    raise FccUnavailable(f"FCC raw file {row['file_id']} unavailable as GeoPackage or shapefile (HTTP {last.code if last else 'unknown'})") from last
 
 
 def grid_extent(geometry, resolution=RESOLUTION):
@@ -361,7 +365,7 @@ def carrier_technologies(rasters, target):
     return target
 
 
-def state_features(state, chosen, headers, output, states_cache, day=None):
+def state_features(state, chosen, headers, output, states_cache, day=None, missing=None):
     """One state's raw files are temporary; only the final vector features escape this function."""
     boundaries = boundary(state, states_cache)
     grouped = {}
@@ -382,6 +386,13 @@ def state_features(state, chosen, headers, output, states_cache, day=None):
                 rasterize(raw, raster, grid_extent(boundaries, resolution_for(state)), resolution_for(state))
                 grouped.setdefault(carrier_id, {})[tech] = raster
                 print(f"{state}/{carrier_id}/{tech}: rasterized", flush=True)
+            except FccUnavailable as e:
+                other = [t for s, c, t, _ in chosen if s == state and c == carrier_id and t != tech]
+                if not other:
+                    raise
+                print(f"{state}/{carrier_id}/{tech}: unavailable; keeping {', '.join(sorted(set(other)))} only ({e})", flush=True)
+                if missing is not None:
+                    missing.append(f"{state}/{carrier_id}/{tech}")
             finally:
                 archive.unlink(missing_ok=True)
                 if archive.suffix == ".zip":
@@ -399,9 +410,9 @@ def state_features(state, chosen, headers, output, states_cache, day=None):
             print(f"{state}/{carrier_id}: vectorized {count:,} features", flush=True)
 
 
-def make_features(chosen, headers, output, states_cache, states=None, day=None):
+def make_features(chosen, headers, output, states_cache, states=None, day=None, missing=None):
     for state in states or sorted({k[0] for k in chosen}):
-        yield from state_features(state, chosen, headers, output, states_cache, day)
+        yield from state_features(state, chosen, headers, output, states_cache, day, missing)
 
 
 def batch_summary(path):
@@ -414,8 +425,9 @@ def write_batch(states, chosen, headers, directory, states_cache, batch_id, day=
     summary = directory / f"coverage-batch-{batch_id}.json"
     count = 0
     fallbacks = set()
+    missing = missing_carriers(states, chosen)
     with gzip.open(data, "wt", encoding="utf-8") as out:
-        for item in make_features(chosen, headers, directory, states_cache, states, day):
+        for item in make_features(chosen, headers, directory, states_cache, states, day, missing):
             out.write(json.dumps(item, separators=(",", ":")) + "\n")
             count += 1
             p = item["properties"]
@@ -425,7 +437,7 @@ def write_batch(states, chosen, headers, directory, states_cache, batch_id, day=
         raise ValueError(f"Empty batch {batch_id}")
     summary.write_text(json.dumps({"id": batch_id, "states": list(states), "features": count,
                                    "files": sum(k[0] in states for k in chosen),
-                                   "missing": missing_carriers(states, chosen), "date": day,
+                                   "missing": sorted(set(missing)), "date": day,
                                    "fallbacks": [list(v) for v in sorted(fallbacks)]}), encoding="utf-8")
     print(f"Batch {batch_id}: {count:,} features, {data.stat().st_size:,} compressed bytes", flush=True)
 
@@ -587,8 +599,8 @@ def main():
     if args.batch_dir:
         write_batch(states, chosen, headers, args.batch_dir, OUT / "states.zip", args.batch_id, day)
         return
-    count = tiles(make_features(chosen, headers, OUT, OUT / "states.zip", states, day), args.output, args.memory)
-    filing(OUT / "filing.json", day, states, len(chosen), count, missing_carriers(states, chosen))
+    count = tiles(make_features(chosen, headers, OUT, OUT / "states.zip", states, day, missing), args.output, args.memory)
+    filing(OUT / "filing.json", day, states, len(chosen), count, sorted(set(missing)))
     print(f"{len(chosen)} files, {count} features: {args.output} ({args.output.stat().st_size:,} bytes)")
 
 

@@ -170,6 +170,26 @@ class CoverageTest(unittest.TestCase):
             self.assertEqual("2025-12-31", coverage.download_raw(current, {}, Path("file.zip"), "2026-06-30"))
         self.assertTrue(download.call_args.args[0].endswith("/100/2"))
 
+    def test_unavailable_technology_keeps_other_carrier_technology(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            chosen = {("48", "verizon", "4g", "1"): row("Verizon", "400", 1, state="48"),
+                      ("48", "verizon", "5g", "1"): row("Verizon", "500", 2, state="48")}
+            def fetched(_url, path, _headers):
+                path.write_bytes(b"archive")
+            def raw(row_data, _headers, archive, _day):
+                if row_data["technology_code"] == "500":
+                    raise coverage.FccUnavailable("unavailable")
+                archive.write_bytes(b"archive")
+            with patch.object(coverage, "boundary", return_value={}), patch.object(coverage, "grid_extent", return_value=(0, 0, 1, 1)), \
+                    patch.object(coverage, "download", side_effect=fetched), patch.object(coverage, "download_raw", side_effect=raw), \
+                    patch.object(coverage, "raw_archive", return_value=Path("raw.gpkg")), patch.object(coverage, "rasterize"), \
+                    patch.object(coverage, "carrier_technologies", return_value=Path("union.tif")), \
+                    patch.object(coverage, "polygons", return_value=iter([])):
+                missing = []
+                list(coverage.state_features("48", chosen, {}, root, root / "states.zip", "2026-06-30", missing))
+                self.assertEqual(["48/verizon/5g"], missing)
+
 
 if __name__ == "__main__":
     unittest.main()

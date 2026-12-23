@@ -389,7 +389,8 @@ successful batches are reused. If a carrier has no matched filing in a state, it
 rather than becoming a claim of no coverage (for example Alaska/T-Mobile in the June 2026 listing).
 If a listed current file is unavailable in both formats and on both FCC hosts, the previous filing
 is tried for that exact provider/state/technology; if found, its date is kept on the vector features
-and in the manifest's `fallbacks` list.
+and in the manifest's `fallbacks` list. If neither filing can be downloaded but the carrier has another
+technology in that state, the build keeps that technology and records the unavailable one in `missing`.
 
 ```sh
 python tools/mapbuild/coverage.py --states 08 --list
