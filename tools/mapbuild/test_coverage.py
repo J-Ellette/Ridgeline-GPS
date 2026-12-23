@@ -160,6 +160,16 @@ class CoverageTest(unittest.TestCase):
             coverage.download_raw(row_data, {}, Path("file.zip"))
         self.assertTrue(download.call_args_list[2].args[0].startswith("https://bdc.fcc.gov/"))
 
+    def test_unavailable_current_file_uses_prior_filing(self):
+        current = row("Verizon", "500", 123, state="48")
+        old = row("Verizon", "500", 100, state="48")
+        rejected = urllib.error.HTTPError("https://example.test", 403, "Forbidden", {}, None)
+        with patch.object(coverage, "download", side_effect=[rejected, rejected, rejected, rejected, None]) as download, \
+                patch.object(coverage, "dates", return_value=["2025-12-31", "2026-06-30"]), \
+                patch.object(coverage, "request", side_effect=[{"data": [current]}, {"data": [old]}]):
+            self.assertEqual("2025-12-31", coverage.download_raw(current, {}, Path("file.zip"), "2026-06-30"))
+        self.assertTrue(download.call_args.args[0].endswith("/100/2"))
+
 
 if __name__ == "__main__":
     unittest.main()

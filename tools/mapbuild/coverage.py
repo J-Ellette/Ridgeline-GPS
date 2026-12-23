@@ -171,9 +171,13 @@ def resolution_for(state):
     return {"02": 0.003, "15": 0.002}.get(state, RESOLUTION)
 
 
-def feature(geometry, carrier_id, tech, display, extent=False):
-    return {"type": "Feature", "geometry": geometry, "properties": {
-        "carrier": carrier_id, "tech": tech, "display": display, "extent": extent}}
+def feature(geometry, carrier_id, tech, display, extent=False, state=None, filing=None):
+    props = {"carrier": carrier_id, "tech": tech, "display": display, "extent": extent}
+    if state:
+        props["state"] = state
+    if filing:
+        props["filing"] = filing
+    return {"type": "Feature", "geometry": geometry, "properties": props}
 
 
 def boundary(state, cache):
@@ -232,14 +236,16 @@ def raw_archive(path, directory):
 
 def download_raw(row, headers, archive, day=None):
     fid = row["file_id"]
+    last = None
     for host in (API, API_ALTERNATE):
         for format_id in (2, 1):
             try:
                 download(f"{host}/downloads/downloadFile/availability/{fid}/{format_id}", archive, headers)
-                return
+                return day
             except urllib.error.HTTPError as e:
                 if e.code not in (403, 422):
                     raise
+                last = e
                 print(f"FCC file {fid}, format {format_id}, {host}: HTTP {e.code}", flush=True)
                 if host == API and format_id == 2 and day:
                     try:
@@ -258,17 +264,35 @@ def download_raw(row, headers, archive, day=None):
                             matching = same_speed
                     if matching:
                         latest = max(matching, key=lambda r: int(r["file_id"]))["file_id"]
-                        if str(latest) != str(fid):
+                        if int(latest) > int(fid):
                             print(f"FCC replaced file {fid} with {latest}", flush=True)
                             fid = latest
                             try:
                                 download(f"{API}/downloads/downloadFile/availability/{fid}/2", archive, headers)
-                                return
+                                return day
                             except urllib.error.HTTPError as replacement:
                                 if replacement.code not in (403, 422):
                                     raise
-                if host == API_ALTERNATE and format_id == 1:
-                    raise ValueError(f"FCC raw file {row['file_id']} unavailable as GeoPackage or shapefile (HTTP {e.code})") from e
+    if day:
+        prior = [d for d in dates(headers) if d < day]
+        if prior:
+            prior_day = prior[-1]
+            rows = request(f"/downloads/listAvailabilityData/{prior_day}", headers, {"category": "Provider", "technology_type": "Mobile Broadband"})["data"]
+            matching = choose(rows, {str(row["state_fips"]).zfill(2)})
+            key = (str(row["state_fips"]).zfill(2), carrier(row.get("provider_name")),
+                   technology(row.get("technology_code"), row.get("technology_code_desc")), str(row.get("provider_id")))
+            old = matching.get(key)
+            if old:
+                for format_id in (2, 1):
+                    try:
+                        download(f"{API}/downloads/downloadFile/availability/{old['file_id']}/{format_id}", archive, headers)
+                        print(f"FCC fallback: {row['state_fips']}/{row['provider_name']}/{row['technology_code']} uses {prior_day} (file {old['file_id']})", flush=True)
+                        return prior_day
+                    except urllib.error.HTTPError as e:
+                        if e.code not in (403, 422):
+                            raise
+                        last = e
+    raise ValueError(f"FCC raw file {row['file_id']} unavailable as GeoPackage or shapefile (HTTP {last.code if last else 'unknown'})") from last
 
 
 def grid_extent(geometry, resolution=RESOLUTION):
@@ -341,6 +365,7 @@ def state_features(state, chosen, headers, output, states_cache, day=None):
     """One state's raw files are temporary; only the final vector features escape this function."""
     boundaries = boundary(state, states_cache)
     grouped = {}
+    source_dates = {}
     with tempfile.TemporaryDirectory(prefix=f"{state}-", dir=output) as temporary:
         root = Path(temporary)
         for (s, carrier_id, tech, _provider), row in sorted(chosen.items()):
@@ -348,7 +373,9 @@ def state_features(state, chosen, headers, output, states_cache, day=None):
                 continue
             archive = root / f"{row['file_id']}.zip"
             try:
-                download_raw(row, headers, archive, day)
+                source_date = download_raw(row, headers, archive, day)
+                if source_date:
+                    source_dates[(carrier_id, tech)] = min(source_dates.get((carrier_id, tech), source_date), source_date)
                 print(f"{state}/{carrier_id}/{tech}: {archive.stat().st_size:,} raw bytes", flush=True)
                 raw = raw_archive(archive, root)
                 raster = root / f"{carrier_id}-{tech}.tif"
@@ -361,12 +388,13 @@ def state_features(state, chosen, headers, output, states_cache, day=None):
                     for gpkg in root.glob("*.gpkg"):
                         gpkg.unlink(missing_ok=True)
         for carrier_id, technologies in grouped.items():
-            yield feature(boundaries, carrier_id, "extent", False, True)
+            yield feature(boundaries, carrier_id, "extent", False, True, state)
             union = carrier_technologies(technologies, root / f"{carrier_id}-union.tif")
             count = 0
             for geom, value in polygons(union, values=True, simplify=resolution_for(state)):
                 tech = {1: "4g", 2: "5g", 3: "4g+5g"}[value]
-                yield feature(geom, carrier_id, tech, True)
+                source = min(source_dates.get((carrier_id, t), day or "9999") for t in (("4g", "5g") if value == 3 else (tech,)))
+                yield feature(geom, carrier_id, tech, True, state=state, filing=source if source != "9999" else None)
                 count += 1
             print(f"{state}/{carrier_id}: vectorized {count:,} features", flush=True)
 
@@ -385,15 +413,20 @@ def write_batch(states, chosen, headers, directory, states_cache, batch_id, day=
     data = directory / f"coverage-batch-{batch_id}.jsonl.gz"
     summary = directory / f"coverage-batch-{batch_id}.json"
     count = 0
+    fallbacks = set()
     with gzip.open(data, "wt", encoding="utf-8") as out:
         for item in make_features(chosen, headers, directory, states_cache, states, day):
             out.write(json.dumps(item, separators=(",", ":")) + "\n")
             count += 1
+            p = item["properties"]
+            if day and p.get("filing") and p["filing"] != day:
+                fallbacks.add((p["state"], p["carrier"], p["tech"], p["filing"]))
     if not count:
         raise ValueError(f"Empty batch {batch_id}")
     summary.write_text(json.dumps({"id": batch_id, "states": list(states), "features": count,
                                    "files": sum(k[0] in states for k in chosen),
-                                   "missing": missing_carriers(states, chosen), "date": day}), encoding="utf-8")
+                                   "missing": missing_carriers(states, chosen), "date": day,
+                                   "fallbacks": [list(v) for v in sorted(fallbacks)]}), encoding="utf-8")
     print(f"Batch {batch_id}: {count:,} features, {data.stat().st_size:,} compressed bytes", flush=True)
 
 
@@ -449,6 +482,8 @@ layers:
     - key: tech
     - key: display
     - key: extent
+    - key: state
+    - key: filing
 """
 
 
@@ -498,10 +533,11 @@ def validate_files(states, chosen):
     return missing
 
 
-def filing(path, day, states, files, features, missing=()):
+def filing(path, day, states, files, features, missing=(), fallbacks=()):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"date": day, "states": list(states), "scope": scope(states),
-                                "files": files, "features": features, "missing": list(missing)}), encoding="utf-8")
+                                "files": files, "features": features, "missing": list(missing),
+                                "fallbacks": list(fallbacks)}), encoding="utf-8")
 
 
 def main():
@@ -528,7 +564,8 @@ def main():
         count = tiles(batch_features(args.assemble, states, args.date), args.output, args.memory)
         summaries = [batch_summary(p) for p in args.assemble.glob("coverage-batch-*.json")]
         filing(OUT / "filing.json", args.date, states, sum(s["files"] for s in summaries), count,
-               [v for s in summaries for v in s.get("missing", [])])
+               [v for s in summaries for v in s.get("missing", [])],
+               [v for s in summaries for v in s.get("fallbacks", [])])
         print(f"{args.output}: {args.output.stat().st_size:,} bytes", flush=True)
         return
     headers = auth()

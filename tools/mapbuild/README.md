@@ -387,6 +387,9 @@ until the nationwide manifest is explicitly published.
 If a batch fails, rerun with `reuse_run` set to the earlier run ID and `date` set to that same filing;
 successful batches are reused. If a carrier has no matched filing in a state, it stays unknown there
 rather than becoming a claim of no coverage (for example Alaska/T-Mobile in the June 2026 listing).
+If a listed current file is unavailable in both formats and on both FCC hosts, the previous filing
+is tried for that exact provider/state/technology; if found, its date is kept on the vector features
+and in the manifest's `fallbacks` list.
 
 ```sh
 python tools/mapbuild/coverage.py --states 08 --list
