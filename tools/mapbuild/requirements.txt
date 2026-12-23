@@ -8,3 +8,4 @@ pyproj
 shapely>=2
 pyshp>=3.1,<4  # Census place boundaries for the D07A city audit
 rasterio  # FCC cell coverage grid and vectorization
+scipy  # joins single-cell FCC coverage seams

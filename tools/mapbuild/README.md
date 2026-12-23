@@ -371,8 +371,10 @@ out in the spring), with `EARTHDATA_TOKEN` and the R2 secrets.
 (not H3 hexagons or measured signal). The initial run is Colorado; use `--states all` for a nationwide
 archive when its size and run time are acceptable. AT&T, T-Mobile and Verizon are grouped by brand;
 4G LTE and 5G-NR are kept, and 5G at 7/1 is preferred over 35/3 (the wider claim). GDAL rasterizes
-raw records at 0.001 degrees (about 110 m at the equator); connected cells are then vectorized, so a
-filing with millions of records does not need a giant in-memory union. The archive includes
+raw records at 0.001 degrees (about 110 m at the equator); single-cell seams are joined and islands
+smaller than four cells are dropped below the grid's reliable scale. Connected cells are then vectorized
+once per carrier with `4g`, `5g` or `4g+5g` fields, so a filing with millions
+of records does not need a giant in-memory union. The archive includes
 state boundaries to distinguish a published area with no claim from a missing area or carrier. The
 workflow checks quarterly for a new FCC filing and keeps the built archive as an artifact; choose
 `publish` when running it by hand to publish to R2 after review.

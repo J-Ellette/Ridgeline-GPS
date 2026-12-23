@@ -83,10 +83,10 @@ class CoverageTest(unittest.TestCase):
             for p, data in ((first, a), (second, b)):
                 with rasterio.open(p, "w", **profile) as dst:
                     dst.write(data, 1)
-            union = coverage.carrier_union([first, second], root / "union.tif")
+            union = coverage.carrier_technologies({"4g": first, "5g": second}, root / "union.tif")
             with rasterio.open(union) as src:
-                self.assertEqual(src.read(1).sum(), 5)
-            self.assertEqual(len(list(coverage.polygons(union))), 2)
+                self.assertEqual(src.read(1).sum(), 4)
+            self.assertEqual({value for _, value in coverage.polygons(union, values=True)}, {1})
 
     def test_schema_keeps_carrier_technology_and_extent(self):
         spec = coverage.schema(Path("coverage.geojson"))

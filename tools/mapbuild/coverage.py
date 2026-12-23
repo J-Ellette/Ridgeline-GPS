@@ -33,6 +33,7 @@ MIN_ZOOM = 4
 MAX_ZOOM = 11
 SIMPLIFY = 0.001
 RESOLUTION = 0.001
+MIN_COMPONENT_CELLS = 4
 
 
 def request(path, headers=None, params=None):
@@ -196,7 +197,7 @@ def rasterize(raw, target, extent):
         raise ValueError(f"No raster created for {raw}")
 
 
-def polygons(path):
+def polygons(path, values=False):
     """Connected grid cells, vectorized once per technology (or per carrier union), not per FCC record."""
     import rasterio
     from rasterio.features import shapes
@@ -209,22 +210,31 @@ def polygons(path):
             if value:
                 g = shape(geom).simplify(SIMPLIFY, preserve_topology=True)
                 if not g.is_empty and g.geom_type in ("Polygon", "MultiPolygon"):
-                    yield mapping(g)
+                    yield (mapping(g), int(value)) if values else mapping(g)
 
 
-def carrier_union(rasters, target):
+def carrier_technologies(rasters, target):
     import numpy as np
     import rasterio
-    if len(rasters) == 1:
-        return rasters[0]
-    with rasterio.open(rasters[0]) as first:
+    from scipy.ndimage import binary_closing, label
+    first_tech = next(iter(rasters))
+    with rasterio.open(rasters[first_tech]) as first:
         profile = first.profile
-        data = first.read(1)
-    for raster in rasters[1:]:
+        data = np.zeros(first.shape, dtype="uint8")
+    for tech, raster in rasters.items():
+        flag = {"4g": 1, "5g": 2}[tech]
         with rasterio.open(raster) as src:
             if src.transform != profile["transform"] or src.shape != data.shape:
                 raise ValueError("Coverage rasters don't share a grid")
-            data = np.maximum(data, src.read(1))
+            raw = src.read(1) > 0
+            # FCC's modelled polygons can leave single-cell seams; join those, not multi-cell gaps.
+            closed = binary_closing(raw, structure=np.ones((3, 3), dtype=bool)) | raw
+            components, count = label(closed, structure=np.ones((3, 3), dtype=bool))
+            sizes = np.bincount(components.ravel(), minlength=count + 1)
+            sizes[0] = 0
+            closed &= sizes[components] >= MIN_COMPONENT_CELLS
+            data[closed] |= flag
+            print(f"{tech}: {np.count_nonzero(raw):,} cells; {np.count_nonzero(closed):,} after joining seams and removing tiny islands", flush=True)
     with rasterio.open(target, "w", **profile) as dst:
         dst.write(data, 1)
     return target
@@ -249,12 +259,10 @@ def make_features(chosen, headers, output, states_cache):
         if not technologies:
             raise ValueError(f"Missing carrier technology for {state}/{carrier_id}")
         features.append(feature(boundaries[state], carrier_id, "extent", False, True))
-        for tech, raster in technologies.items():
-            for geom in polygons(raster):
-                features.append(feature(geom, carrier_id, tech, False))
-        union = carrier_union(list(technologies.values()), output / f"{state}-{carrier_id}-union.tif")
-        for geom in polygons(union):
-            features.append(feature(geom, carrier_id, "4g+5g", True))
+        union = carrier_technologies(technologies, output / f"{state}-{carrier_id}-union.tif")
+        for geom, value in polygons(union, values=True):
+            tech = {1: "4g", 2: "5g", 3: "4g+5g"}[value]
+            features.append(feature(geom, carrier_id, tech, True))
         print(f"{state}/{carrier_id}: vectorized {len(features)} features so far", flush=True)
     return features
 
