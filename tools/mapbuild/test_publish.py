@@ -34,6 +34,26 @@ class JourneysTest(unittest.TestCase):
         self.assertIn("already published", publish.journeys_problem(new, {"revision": 4, "sha256": "y"}))
 
 
+class CoverageTest(unittest.TestCase):
+    def test_nationwide_does_not_replace_colorado_key_for_same_filing(self):
+        filing = {"date": "2026-06-30", "scope": "colorado", "states": ["08"]}
+        colorado = publish.coverage_manifest("us", "2026-06-30", filing)
+        self.assertEqual("coverage/us-2026-06-30.pmtiles", colorado["archive"])
+        nationwide = publish.coverage_manifest("us", "2026-06-30", {**filing, "scope": "nationwide", "states": [f"{i:02d}" for i in range(51)]})
+        self.assertEqual("coverage/us-2026-06-30-nationwide.pmtiles", nationwide["archive"])
+        self.assertIsNone(publish.coverage_replacement(colorado, nationwide))
+        self.assertIn("cannot replace", publish.coverage_replacement(nationwide, colorado))
+
+    def test_pruning_keeps_both_scopes_for_the_current_filing(self):
+        r2 = FakeR2()
+        old = "coverage/us-2025-12-31-nationwide.pmtiles"
+        colorado = "coverage/us-2026-06-30.pmtiles"
+        national = "coverage/us-2026-06-30-nationwide.pmtiles"
+        r2.store = {k: b"x" for k in (old, colorado, national)}
+        publish.prune(r2, "b", "coverage", {national}, "us")
+        self.assertEqual({old, colorado, national}, set(r2.store))
+
+
 class NoSuchKey(Exception):
     pass
 

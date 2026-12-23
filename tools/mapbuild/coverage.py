@@ -5,12 +5,14 @@ requires an FCC account; never put credentials in this repository. Use --states 
 --states all for the US. --list prints file IDs and record counts without downloading them.
 """
 import argparse
+import gzip
 import json
 import math
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -34,6 +36,10 @@ MAX_ZOOM = 11
 SIMPLIFY = 0.001
 RESOLUTION = 0.001
 MIN_COMPONENT_CELLS = 4
+NATIONWIDE_STATES = tuple(f"{n:02d}" for n in range(1, 57)
+                          if n not in (3, 7, 14, 43, 52))
+RATE_SECONDS = 13
+_last_fcc_download = 0.0
 
 
 def request(path, headers=None, params=None):
@@ -110,6 +116,12 @@ def download(url, path, headers=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(path.suffix + ".part")
     req = urllib.request.Request(url, headers={"User-Agent": "RidgelineGPS-mapbuild", **(headers or {})})
+    global _last_fcc_download
+    if url.startswith(API + "/downloads/downloadFile/"):
+        wait = RATE_SECONDS - (time.monotonic() - _last_fcc_download)
+        if _last_fcc_download and wait > 0:
+            time.sleep(wait)
+        _last_fcc_download = time.monotonic()
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=180) as source, part.open("wb") as dest:
@@ -124,6 +136,31 @@ def download(url, path, headers=None):
                 raise
             time.sleep(5 * (attempt + 1))
     part.replace(path)
+
+
+def selected_states(value):
+    if value == "all":
+        return NATIONWIDE_STATES
+    states = tuple(sorted({s.strip().zfill(2) for s in value.split(",") if s.strip()}))
+    if not states or any(s not in NATIONWIDE_STATES for s in states):
+        raise ValueError(f"Invalid state FIPS in {value!r}; use 50 states plus DC, or all")
+    return states
+
+
+def batches(states, size=5):
+    if size < 1:
+        raise ValueError("Batch size must be positive")
+    return [",".join(states[i:i + size]) for i in range(0, len(states), size)]
+
+
+def scope(states):
+    return "nationwide" if set(states) == set(NATIONWIDE_STATES) else "colorado" if set(states) == {"08"} else "partial"
+
+
+def resolution_for(state):
+    # Alaska's bounding box spans the date line; Hawaii's spans distant islands. Keep their rasters
+    # within runner memory without changing Colorado's grid.
+    return {"02": 0.003, "15": 0.002}.get(state, RESOLUTION)
 
 
 def feature(geometry, carrier_id, tech, display, extent=False):
@@ -174,30 +211,30 @@ def raw_archive(path, directory):
         return output
 
 
-def grid_extent(geometry):
+def grid_extent(geometry, resolution=RESOLUTION):
     from shapely.geometry import shape
     west, south, east, north = shape(geometry).bounds
-    return (math.floor(west / RESOLUTION) * RESOLUTION, math.floor(south / RESOLUTION) * RESOLUTION,
-            math.ceil(east / RESOLUTION) * RESOLUTION, math.ceil(north / RESOLUTION) * RESOLUTION)
+    return (math.floor(west / resolution) * resolution, math.floor(south / resolution) * resolution,
+            math.ceil(east / resolution) * resolution, math.ceil(north / resolution) * resolution)
 
 
-def rasterize(raw, target, extent):
+def rasterize(raw, target, extent, resolution=RESOLUTION):
     """GDAL burns all records in native code. The grid is about 110 m at the equator."""
     tables = list(geometry_tables(raw))
     if not tables:
         raise ValueError(f"No outdoor raw polygon layer in {raw}")
     for table in tables:
-        cmd = ["gdal_rasterize", "-burn", "1", "-ot", "Byte", "-of", "GTiff", "-co", "COMPRESS=DEFLATE",
-               "-co", "TILED=YES", "-l", table]
+        cmd = ["gdal_rasterize", "-burn", "1", "-l", table]
         if not target.exists():
-            cmd += ["-init", "0", "-a_srs", "EPSG:4326", "-tr", str(RESOLUTION), str(RESOLUTION), "-te", *(str(v) for v in extent)]
+            cmd += ["-ot", "Byte", "-of", "GTiff", "-co", "COMPRESS=DEFLATE", "-co", "TILED=YES",
+                    "-init", "0", "-a_srs", "EPSG:4326", "-tr", str(resolution), str(resolution), "-te", *(str(v) for v in extent)]
         cmd += [str(raw), str(target)]
         subprocess.run(cmd, check=True)
     if not target.exists() or target.stat().st_size == 0:
         raise ValueError(f"No raster created for {raw}")
 
 
-def polygons(path, values=False):
+def polygons(path, values=False, simplify=SIMPLIFY):
     """Connected grid cells, vectorized once per technology (or per carrier union), not per FCC record."""
     import rasterio
     from rasterio.features import shapes
@@ -208,7 +245,7 @@ def polygons(path, values=False):
             raise ValueError(f"No outdoor raw polygons in {path}")
         for geom, value in shapes(data, mask=data > 0, connectivity=4, transform=src.transform):
             if value:
-                g = shape(geom).simplify(SIMPLIFY, preserve_topology=True)
+                g = shape(geom).simplify(simplify, preserve_topology=True)
                 if not g.is_empty and g.geom_type in ("Polygon", "MultiPolygon"):
                     yield (mapping(g), int(value)) if values else mapping(g)
 
@@ -240,31 +277,94 @@ def carrier_technologies(rasters, target):
     return target
 
 
-def make_features(chosen, headers, output, states_cache):
-    features = []
+def state_features(state, chosen, headers, output, states_cache):
+    """One state's raw files are temporary; only the final vector features escape this function."""
+    boundaries = boundary(state, states_cache)
     grouped = {}
-    boundaries = {}
-    for (state, carrier_id, tech, _provider), row in sorted(chosen.items()):
-        archive = output / f"{row['file_id']}.zip"
-        download(f"{API}/downloads/downloadFile/availability/{row['file_id']}/2", archive, headers)
-        print(f"{state}/{carrier_id}/{tech}: {archive.stat().st_size:,} raw bytes", flush=True)
-        if state not in boundaries:
-            boundaries[state] = boundary(state, states_cache)
-        raw = raw_archive(archive, output)
-        raster = output / f"{state}-{carrier_id}-{tech}.tif"
-        rasterize(raw, raster, grid_extent(boundaries[state]))
-        grouped.setdefault((state, carrier_id), {})[tech] = raster
-        print(f"{state}/{carrier_id}/{tech}: rasterized", flush=True)
-    for (state, carrier_id), technologies in grouped.items():
-        if not technologies:
-            raise ValueError(f"Missing carrier technology for {state}/{carrier_id}")
-        features.append(feature(boundaries[state], carrier_id, "extent", False, True))
-        union = carrier_technologies(technologies, output / f"{state}-{carrier_id}-union.tif")
-        for geom, value in polygons(union, values=True):
-            tech = {1: "4g", 2: "5g", 3: "4g+5g"}[value]
-            features.append(feature(geom, carrier_id, tech, True))
-        print(f"{state}/{carrier_id}: vectorized {len(features)} features so far", flush=True)
-    return features
+    with tempfile.TemporaryDirectory(prefix=f"{state}-", dir=output) as temporary:
+        root = Path(temporary)
+        for (s, carrier_id, tech, _provider), row in sorted(chosen.items()):
+            if s != state:
+                continue
+            archive = root / f"{row['file_id']}.zip"
+            try:
+                download(f"{API}/downloads/downloadFile/availability/{row['file_id']}/2", archive, headers)
+                print(f"{state}/{carrier_id}/{tech}: {archive.stat().st_size:,} raw bytes", flush=True)
+                raw = raw_archive(archive, root)
+                raster = root / f"{carrier_id}-{tech}.tif"
+                rasterize(raw, raster, grid_extent(boundaries, resolution_for(state)), resolution_for(state))
+                grouped.setdefault(carrier_id, {})[tech] = raster
+                print(f"{state}/{carrier_id}/{tech}: rasterized", flush=True)
+            finally:
+                archive.unlink(missing_ok=True)
+                if archive.suffix == ".zip":
+                    for gpkg in root.glob("*.gpkg"):
+                        gpkg.unlink(missing_ok=True)
+        for carrier_id, technologies in grouped.items():
+            yield feature(boundaries, carrier_id, "extent", False, True)
+            union = carrier_technologies(technologies, root / f"{carrier_id}-union.tif")
+            count = 0
+            for geom, value in polygons(union, values=True, simplify=resolution_for(state)):
+                tech = {1: "4g", 2: "5g", 3: "4g+5g"}[value]
+                yield feature(geom, carrier_id, tech, True)
+                count += 1
+            print(f"{state}/{carrier_id}: vectorized {count:,} features", flush=True)
+
+
+def make_features(chosen, headers, output, states_cache, states=None):
+    for state in states or sorted({k[0] for k in chosen}):
+        yield from state_features(state, chosen, headers, output, states_cache)
+
+
+def batch_summary(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_batch(states, chosen, headers, directory, states_cache, batch_id):
+    directory.mkdir(parents=True, exist_ok=True)
+    data = directory / f"coverage-batch-{batch_id}.jsonl.gz"
+    summary = directory / f"coverage-batch-{batch_id}.json"
+    count = 0
+    with gzip.open(data, "wt", encoding="utf-8") as out:
+        for item in make_features(chosen, headers, directory, states_cache, states):
+            out.write(json.dumps(item, separators=(",", ":")) + "\n")
+            count += 1
+    if not count:
+        raise ValueError(f"Empty batch {batch_id}")
+    summary.write_text(json.dumps({"id": batch_id, "states": list(states), "features": count,
+                                   "files": sum(k[0] in states for k in chosen)}), encoding="utf-8")
+    print(f"Batch {batch_id}: {count:,} features, {data.stat().st_size:,} compressed bytes", flush=True)
+
+
+def batch_features(directory, states):
+    expected = set(states)
+    seen = set()
+    files = 0
+    for summary in sorted(directory.glob("coverage-batch-*.json")):
+        info = batch_summary(summary)
+        current = set(info["states"])
+        if not current or info["features"] <= 0 or info["files"] <= 0:
+            raise ValueError(f"Empty batch: {summary.name}")
+        if seen & current:
+            raise ValueError(f"Duplicate states in batches: {sorted(seen & current)}")
+        if current - expected:
+            raise ValueError(f"Unexpected states in {summary.name}: {sorted(current - expected)}")
+        seen |= current
+        files += info["files"]
+        data = summary.with_suffix(".jsonl.gz")
+        if not data.exists():
+            raise ValueError(f"Missing batch data: {data}")
+        count = 0
+        with gzip.open(data, "rt", encoding="utf-8") as stream:
+            for line in stream:
+                yield json.loads(line)
+                count += 1
+        if count != info["features"]:
+            raise ValueError(f"{data}: expected {info['features']} features, got {count}")
+    if seen != expected:
+        raise ValueError(f"Missing states in batches: {sorted(expected - seen)}")
+    if not files:
+        raise ValueError("Batches contain no FCC files")
 
 
 def schema(path):
@@ -291,15 +391,45 @@ layers:
 
 def tiles(features, target, memory):
     from build import ensure_planetiler
-    if not features:
+    geo = target.parent / "coverage" / "coverage.geojson"
+    geo.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with geo.open("w", encoding="utf-8") as stream:
+        stream.write('{"type":"FeatureCollection","features":[')
+        for item in features:
+            if count:
+                stream.write(",")
+            stream.write(json.dumps(item, separators=(",", ":")))
+            count += 1
+        stream.write("]}")
+    if not count:
         raise ValueError("Refusing to publish an empty coverage archive")
-    geo = OUT / "coverage.geojson"
-    geo.write_text(json.dumps({"type": "FeatureCollection", "features": features}, separators=(",", ":")), encoding="utf-8")
-    spec = OUT / "coverage.yml"
+    spec = geo.parent / "coverage.yml"
     spec.write_text(schema(geo), encoding="utf-8")
+    print(f"Tiling {count:,} features from {geo.stat().st_size:,} bytes of GeoJSON", flush=True)
     subprocess.run(["java", f"-Xmx{memory}", "-jar", str(ensure_planetiler()), "generate-custom",
                     f"--schema={spec}", f"--output={target}", "--force", f"--minzoom={MIN_ZOOM}",
                     f"--maxzoom={MAX_ZOOM}"], check=True)
+    return count
+
+
+def validate_files(states, chosen):
+    missing = []
+    for state in states:
+        for carrier_id in CARRIERS:
+            available = {tech for s, c, tech, _ in chosen if s == state and c == carrier_id}
+            if not available:
+                missing.append(f"{state}/{carrier_id}")
+            elif set(TECH) - available:
+                print(f"FCC has no {','.join(sorted(set(TECH) - available))} file for {state}/{carrier_id}; using {','.join(sorted(available))}", flush=True)
+    if missing:
+        raise ValueError(f"Missing carrier data: {', '.join(missing)}")
+
+
+def filing(path, day, states, files, features):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"date": day, "states": list(states), "scope": scope(states),
+                                "files": files, "features": features}), encoding="utf-8")
 
 
 def main():
@@ -309,31 +439,42 @@ def main():
     parser.add_argument("--list", action="store_true", help="list selected file IDs and names without downloading")
     parser.add_argument("--memory", default="6g")
     parser.add_argument("--output", type=Path, default=WORK / "coverage-us.pmtiles")
+    parser.add_argument("--batch-plan", action="store_true", help="print the GitHub matrix without credentials")
+    parser.add_argument("--batch-size", type=int, default=5)
+    parser.add_argument("--batch-dir", type=Path, help="write one compressed JSONL batch, not PMTiles")
+    parser.add_argument("--batch-id", default="0")
+    parser.add_argument("--assemble", type=Path, help="assemble completed JSONL batches into PMTiles")
     args = parser.parse_args()
+    states = selected_states(args.states)
+    if args.batch_plan:
+        print(json.dumps({"include": [{"id": str(i), "states": b} for i, b in enumerate(batches(states, args.batch_size))]}))
+        return
     OUT.mkdir(parents=True, exist_ok=True)
+    if args.assemble:
+        if not args.date:
+            raise ValueError("--assemble needs the FCC filing date")
+        count = tiles(batch_features(args.assemble, states), args.output, args.memory)
+        summaries = [batch_summary(p) for p in args.assemble.glob("coverage-batch-*.json")]
+        filing(OUT / "filing.json", args.date, states, sum(s["files"] for s in summaries), count)
+        print(f"{args.output}: {args.output.stat().st_size:,} bytes", flush=True)
+        return
     headers = auth()
     day = args.date or dates(headers)[-1]
-    states = {s.zfill(2) for s in args.states.split(",")}
     rows = request(f"/downloads/listAvailabilityData/{day}", headers, {"category": "Provider", "technology_type": "Mobile Broadband"})
-    chosen = choose(rows["data"], states)
+    chosen = choose(rows["data"], set(states))
     for key, row in sorted(chosen.items()):
         print(key, row.get("file_id"), row.get("file_name"), row.get("record_count"))
     if not chosen:
         raise ValueError(f"No matching carrier raw outdoor mobile coverage for {day}/{args.states}")
     if args.list:
         return
-    if states != {"all"}:
-        for state in states:
-            if not all(any(s == state and carrier == c and tech == t for s, carrier, tech, _ in chosen) for c in CARRIERS for t in TECH):
-                raise ValueError(f"Missing carrier/technology for state {state}")
-    if states == {"all"}:
-        # Prevent silently losing a state or carrier in a later filing.
-        if len({s for s, _, _, _ in chosen}) < 50:
-            raise ValueError("Nationwide run found fewer than 50 states")
-    features = make_features(chosen, headers, OUT, OUT / "states.zip")
-    tiles(features, args.output, args.memory)
-    (OUT / "filing.json").write_text(json.dumps({"date": day, "states": sorted(states), "files": len(chosen)}), encoding="utf-8")
-    print(f"{len(chosen)} files, {len(features)} features: {args.output} ({args.output.stat().st_size:,} bytes)")
+    validate_files(states, chosen)
+    if args.batch_dir:
+        write_batch(states, chosen, headers, args.batch_dir, OUT / "states.zip", args.batch_id)
+        return
+    count = tiles(make_features(chosen, headers, OUT, OUT / "states.zip", states), args.output, args.memory)
+    filing(OUT / "filing.json", day, states, len(chosen), count)
+    print(f"{len(chosen)} files, {count} features: {args.output} ({args.output.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

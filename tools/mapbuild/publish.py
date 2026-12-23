@@ -216,6 +216,19 @@ def publish_journeys(dry_run: bool) -> None:
 def prune(r2, bucket: str, product: str, current: set[str], region: str = "") -> None:
     """Deletes superseded versions of a product on R2, keeping the current ones and the newest one
     before them (a phone may still be part-way through reading it)."""
+    if product == "coverage":
+        import re
+        keys = [o["Key"] for page in r2.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=f"coverage/{region}-")
+                for o in page.get("Contents", []) if o["Key"].endswith(".pmtiles")]
+        versions = {k: re.search(r"(\d{4}-\d{2}-\d{2})", k).group(1) for k in keys if re.search(r"(\d{4}-\d{2}-\d{2})", k)}
+        live = {versions[k] for k in current if k in versions}
+        older = sorted(d for d in set(versions.values()) - live if not live or d < max(live))
+        keep = live | set(older[-1:])
+        for k in keys:
+            if k not in current and versions.get(k) not in keep:
+                print(f"Delete superseded {k}")
+                r2.delete_object(Bucket=bucket, Key=k)
+        return
     if product in ("trails", "routing"):
         # Versions are folders: trails/<version>/<STATE>.ndjson.gz, routing/<version>/<tile>.rd5
         keys = [o["Key"] for page in r2.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=f"{product}/")
@@ -233,6 +246,28 @@ def prune(r2, bucket: str, product: str, current: set[str], region: str = "") ->
         if version(k) not in keep:
             print(f"Delete superseded {k}")
             r2.delete_object(Bucket=bucket, Key=k)
+
+
+def coverage_manifest(region: str, version: str, filing: dict) -> dict:
+    scope = filing.get("scope")
+    if scope not in ("colorado", "nationwide", "partial"):
+        raise ValueError(f"Invalid cell coverage scope: {scope!r}")
+    if filing.get("date") != version:
+        raise ValueError(f"Cell coverage filing date {filing.get('date')} does not match {version}")
+    states = filing.get("states")
+    if not isinstance(states, list) or not states:
+        raise ValueError("Cell coverage filing has no states")
+    if (scope == "nationwide" and len(states) != 51) or (scope == "colorado" and states != ["08"]):
+        raise ValueError("Cell coverage scope does not match its states")
+    suffix = "-nationwide" if scope == "nationwide" else "-states-" + "-".join(states) if scope == "partial" else ""
+    return {"version": version, "region": region, "archive": f"coverage/{region}-{version}{suffix}.pmtiles",
+            "scope": scope, "states": states}
+
+
+def coverage_replacement(live: dict | None, incoming: dict) -> str | None:
+    if live and live.get("scope") == "nationwide" and incoming["scope"] != "nationwide" and incoming["version"] <= live["version"]:
+        return "A partial archive cannot replace the published nationwide coverage for the same or an older filing"
+    return None
 
 
 # Slow lookups worth keeping between monthly runs (all public data), so a fresh build machine doesn't
@@ -402,6 +437,12 @@ def main() -> None:
         sys.exit(f"{archive} not found; run build.py (or historic.py, burns.py, easements.py, fsroads.py, coverage.py) first")
     key = f"{args.product}/{args.region}-{args.version}.pmtiles"
     manifest = {"version": args.version, "region": args.region, "archive": key}
+    if args.product == "coverage":
+        filing = HERE / "work" / "coverage" / "filing.json"
+        if not filing.exists():
+            sys.exit(f"{filing} not found; run coverage.py first so publication includes its scope")
+        manifest = coverage_manifest(args.region, args.version, json.loads(filing.read_text()))
+        key = manifest["archive"]
     print(f"Upload {archive.name} ({archive.stat().st_size / 1e6:.0f} MB) as {key}")
     print(f"Then manifest: {json.dumps(manifest)}")
     if args.dry_run:
@@ -411,6 +452,13 @@ def main() -> None:
 
     s = settings()
     r2 = client(s)
+    if args.product == "coverage":
+        try:
+            live = json.loads(r2.get_object(Bucket=s["R2_BUCKET"], Key="coverage/manifest.json")["Body"].read())
+        except r2.exceptions.NoSuchKey:
+            live = None
+        if problem := coverage_replacement(live, manifest):
+            sys.exit(f"Not published: {problem}.")
     # A few parts at a time: more parallel uploads just saturate a home connection and get dropped.
     big_parts = TransferConfig(multipart_threshold=64 * 1024 * 1024, multipart_chunksize=64 * 1024 * 1024, max_concurrency=4)
     try:

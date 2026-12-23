@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       states:
-        description: "FIPS (08 is Colorado), or all"
-        default: "08"
+        description: "FIPS (08 is Colorado), or all (50 states plus DC)"
+        default: "all"
         required: true
         type: string
       date:
@@ -27,15 +27,101 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  coverage:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
     env:
       FCC_API_USERNAME: ${{ secrets.FCC_API_USERNAME }}
       FCC_API_HASH: ${{ secrets.FCC_API_HASH }}
+      STATES: ${{ inputs.states || 'all' }}
+      INPUT_DATE: ${{ inputs.date }}
+    outputs:
+      date: ${{ steps.filing.outputs.date }}
+      scope: ${{ steps.plan.outputs.scope }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      run: ${{ steps.needed.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install shapely pyshp rasterio scipy
+      - run: python -m unittest discover -s tools/mapbuild -p test_coverage.py
+      - name: Latest filing
+        id: filing
+        run: |
+          if [ -n "$INPUT_DATE" ]; then
+            echo "date=$INPUT_DATE" >> "$GITHUB_OUTPUT"
+          else
+            echo "date=$(python -c 'import sys; sys.path.insert(0,"tools/mapbuild"); import coverage; print(coverage.dates(coverage.auth())[-1])')" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Plan batches
+        id: plan
+        run: |
+          echo "matrix=$(python tools/mapbuild/coverage.py --batch-plan --states "$STATES" --batch-size 5)" >> "$GITHUB_OUTPUT"
+          echo "scope=$(python -c 'import os,sys; sys.path.insert(0,"tools/mapbuild"); import coverage; print(coverage.scope(coverage.selected_states(os.environ["STATES"])))')" >> "$GITHUB_OUTPUT"
+      - name: Check published filing
+        id: published
+        run: |
+          code=$(curl -sS -o manifest.json -w '%{http_code}' https://maps.ridgelinegps.com/coverage/manifest.json)
+          if [ "$code" = 404 ]; then echo 'version=' >> "$GITHUB_OUTPUT"; echo 'scope=' >> "$GITHUB_OUTPUT";
+          elif [ "$code" = 200 ]; then
+            echo "version=$(python -c 'import json; print(json.load(open("manifest.json"))["version"])')" >> "$GITHUB_OUTPUT"
+            echo "scope=$(python -c 'import json; print(json.load(open("manifest.json")).get("scope","colorado"))')" >> "$GITHUB_OUTPUT"
+          else echo "Manifest returned $code"; exit 1; fi
+      - name: Build needed
+        id: needed
+        env:
+          FILING_DATE: ${{ steps.filing.outputs.date }}
+          PUBLISHED_VERSION: ${{ steps.published.outputs.version }}
+          PUBLISHED_SCOPE: ${{ steps.published.outputs.scope }}
+          SCOPE: ${{ steps.plan.outputs.scope }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ] || [ "$FILING_DATE" != "$PUBLISHED_VERSION" ] || [ "$SCOPE" != "$PUBLISHED_SCOPE" ]; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else echo 'run=false' >> "$GITHUB_OUTPUT"; fi
+
+  batches:
+    needs: prepare
+    if: needs.prepare.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      FCC_API_USERNAME: ${{ secrets.FCC_API_USERNAME }}
+      FCC_API_HASH: ${{ secrets.FCC_API_HASH }}
+      FILING_DATE: ${{ needs.prepare.outputs.date }}
+      STATES: ${{ matrix.states }}
+      BATCH_ID: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y gdal-bin
+      - run: pip install shapely pyshp rasterio scipy
+      - name: Build batch
+        run: python -u tools/mapbuild/coverage.py --date "$FILING_DATE" --states "$STATES" --batch-dir tools/mapbuild/work/batches --batch-id "$BATCH_ID"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-batch-${{ matrix.id }}
+          path: tools/mapbuild/work/batches/coverage-batch-${{ matrix.id }}.*
+          retention-days: 2
+
+  assemble:
+    needs: [prepare, batches]
+    if: needs.prepare.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      FILING_DATE: ${{ needs.prepare.outputs.date }}
+      STATES: ${{ inputs.states || 'all' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -45,34 +131,15 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y gdal-bin
-      - run: pip install shapely pyshp rasterio scipy boto3
-      - run: python -m unittest discover -s tools/mapbuild -p test_coverage.py
-      - name: Latest filing
-        id: filing
-        env:
-          INPUT_DATE: ${{ inputs.date }}
-        run: |
-          if [ -n "$INPUT_DATE" ]; then
-            echo "date=$INPUT_DATE" >> "$GITHUB_OUTPUT"
-          else
-            echo "date=$(python -c 'import sys; sys.path.insert(0,"tools/mapbuild"); import coverage; print(coverage.dates(coverage.auth())[-1])')" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Check published filing
-        id: published
-        run: |
-          code=$(curl -sS -o manifest.json -w '%{http_code}' https://maps.ridgelinegps.com/coverage/manifest.json)
-          if [ "$code" = 404 ]; then echo 'version=' >> "$GITHUB_OUTPUT";
-          elif [ "$code" = 200 ]; then echo "version=$(python -c 'import json; print(json.load(open("manifest.json"))["version"])')" >> "$GITHUB_OUTPUT";
-          else echo "Manifest returned $code"; exit 1; fi
-      - name: Build
-        if: steps.filing.outputs.date != steps.published.outputs.version || github.event_name == 'workflow_dispatch'
-        env:
-          FILING_DATE: ${{ steps.filing.outputs.date }}
-          STATES: ${{ inputs.states || '08' }}
-        run: python -u tools/mapbuild/coverage.py --date "$FILING_DATE" --states "$STATES"
+      - run: pip install boto3
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-batch-*
+          merge-multiple: true
+          path: tools/mapbuild/work/batches
+      - name: Assemble and tile
+        run: python -u tools/mapbuild/coverage.py --assemble tools/mapbuild/work/batches --states "$STATES" --date "$FILING_DATE"
       - uses: actions/upload-artifact@v4
-        if: steps.filing.outputs.date != steps.published.outputs.version || github.event_name == 'workflow_dispatch'
         with:
           name: cell-coverage
           path: |
@@ -80,7 +147,5 @@ jobs:
             tools/mapbuild/work/coverage/filing.json
           retention-days: 7
       - name: Publish
-        if: inputs.publish && (steps.filing.outputs.date != steps.published.outputs.version || github.event_name == 'workflow_dispatch')
-        env:
-          FILING_DATE: ${{ steps.filing.outputs.date }}
+        if: inputs.publish
         run: python tools/mapbuild/publish.py us --product coverage --version "$FILING_DATE" --prune

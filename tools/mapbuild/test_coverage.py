@@ -1,5 +1,7 @@
 import unittest
 import tempfile
+import gzip
+import json
 from pathlib import Path
 from unittest.mock import patch
 
@@ -49,8 +51,9 @@ class CoverageTest(unittest.TestCase):
                     patch.object(coverage, "grid_extent", return_value=(0, 0, 1, 1)), \
                     patch.object(coverage, "rasterize", side_effect=ValueError("No outdoor raw polygon layer")):
                 with self.assertRaisesRegex(ValueError, "No outdoor raw polygon layer"):
-                    coverage.make_features({("08", "att", "4g", "1"): row("AT&T", "400", 123)}, {}, Path(tmp), Path("states.zip"))
+                    list(coverage.make_features({("08", "att", "4g", "1"): row("AT&T", "400", 123)}, {}, Path(tmp), Path("states.zip")))
                 self.assertTrue(download.call_args.args[0].endswith("/availability/123/2"))
+                self.assertEqual(list(Path(tmp).glob("08-*")), [])
 
     def test_grid_bounds_are_snapped_outward(self):
         shape = {"type": "Polygon", "coordinates": [[[0.0001, 0.0002], [0.0022, 0.0002], [0.0022, 0.0033], [0.0001, 0.0002]]]}
@@ -92,6 +95,47 @@ class CoverageTest(unittest.TestCase):
         spec = coverage.schema(Path("coverage.geojson"))
         for key in ("carrier", "tech", "display", "extent"):
             self.assertIn(f"key: {key}", spec)
+
+    def test_nationwide_batches_cover_50_states_and_dc_once(self):
+        states = coverage.selected_states("all")
+        self.assertEqual(51, len(states))
+        self.assertIn("02", states)
+        self.assertIn("11", states)
+        self.assertIn("15", states)
+        groups = coverage.batches(states, 5)
+        self.assertEqual(11, len(groups))
+        self.assertEqual(list(states), [s for group in groups for s in group.split(",")])
+        self.assertEqual("nationwide", coverage.scope(states))
+        self.assertEqual("colorado", coverage.scope(("08",)))
+        self.assertEqual(0.003, coverage.resolution_for("02"))
+        self.assertEqual(0.002, coverage.resolution_for("15"))
+        self.assertEqual(0.001, coverage.resolution_for("08"))
+
+    def test_batches_stream_features_and_reject_missing_states(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            chosen = {("08", "att", "4g", "1"): row("AT&T", "400", 1)}
+            feature = coverage.feature({"type": "Point", "coordinates": [0, 0]}, "att", "4g", True)
+            with patch.object(coverage, "state_features", return_value=iter([feature])):
+                coverage.write_batch(("08",), chosen, {}, root, root / "states.zip", "0")
+            data = root / "coverage-batch-0.jsonl.gz"
+            with gzip.open(data, "rt") as f:
+                self.assertEqual(feature, json.loads(f.readline()))
+            self.assertEqual([feature], list(coverage.batch_features(root, ("08",))))
+            with self.assertRaisesRegex(ValueError, "Missing states"):
+                list(coverage.batch_features(root, ("08", "09")))
+
+    def test_tiles_streams_a_generator(self):
+        import build
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "coverage.pmtiles"
+            feature = coverage.feature({"type": "Point", "coordinates": [0, 0]}, "att", "4g", True)
+            with patch.object(build, "ensure_planetiler", return_value=Path("planetiler.jar")), \
+                    patch.object(coverage.subprocess, "run") as run:
+                self.assertEqual(2, coverage.tiles(iter([feature, feature]), target, "1g"))
+            geo = target.parent / "coverage" / "coverage.geojson"
+            self.assertEqual([feature, feature], json.loads(geo.read_text())["features"])
+            self.assertTrue(run.called)
 
 
 if __name__ == "__main__":
