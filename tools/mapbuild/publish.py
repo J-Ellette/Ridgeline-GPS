@@ -261,7 +261,7 @@ def coverage_manifest(region: str, version: str, filing: dict) -> dict:
         raise ValueError("Cell coverage scope does not match its states")
     suffix = "-nationwide" if scope == "nationwide" else "-states-" + "-".join(states) if scope == "partial" else ""
     return {"version": version, "region": region, "archive": f"coverage/{region}-{version}{suffix}.pmtiles",
-            "scope": scope, "states": states}
+            "scope": scope, "states": states, "missing": filing.get("missing", [])}
 
 
 def coverage_replacement(live: dict | None, incoming: dict) -> str | None:

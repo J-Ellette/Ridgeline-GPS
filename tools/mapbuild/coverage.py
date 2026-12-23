@@ -128,9 +128,9 @@ def download(url, path, headers=None):
                 shutil.copyfileobj(source, dest)
             break
         except urllib.error.HTTPError as e:
-            if e.code != 429 or attempt == 2:
+            if e.code not in (403, 422, 429) or attempt == 2:
                 raise
-            time.sleep(65)
+            time.sleep(65 if e.code == 429 else 15 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError):
             if attempt == 2:
                 raise
@@ -202,13 +202,63 @@ def raw_archive(path, directory):
         return path
     with zipfile.ZipFile(path) as archive:
         members = [n for n in archive.namelist() if n.lower().endswith(".gpkg") and not n.startswith("__MACOSX")]
-        if len(members) != 1:
+        if len(members) == 1:
+            output = directory / Path(members[0]).name
+            if not output.exists():
+                archive.extract(members[0], directory)
+                (directory / members[0]).replace(output)
+            return output
+        if members:
             raise ValueError(f"{path}: expected one GeoPackage, got {len(members)}")
-        output = directory / Path(members[0]).name
-        if not output.exists():
-            archive.extract(members[0], directory)
-            (directory / members[0]).replace(output)
+        shapes = [n for n in archive.namelist() if n.lower().endswith(".shp") and not n.startswith("__MACOSX")]
+        if len(shapes) != 1:
+            raise ValueError(f"{path}: expected one GeoPackage or shapefile, got {len(shapes)} shapefiles")
+        shp = shapes[0]
+        for member in archive.namelist():
+            if member.lower().rsplit(".", 1)[0] == shp.lower().rsplit(".", 1)[0] and member.lower().endswith((".shp", ".shx", ".dbf", ".prj")):
+                archive.extract(member, directory)
+        output = directory / (Path(shp).stem + ".gpkg")
+        subprocess.run(["ogr2ogr", "-f", "GPKG", str(output), str(directory / shp)], check=True)
         return output
+
+
+def download_raw(row, headers, archive, day=None):
+    fid = row["file_id"]
+    for format_id in (2, 1):
+        try:
+            download(f"{API}/downloads/downloadFile/availability/{fid}/{format_id}", archive, headers)
+            return
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 422):
+                raise
+            print(f"FCC file {fid}, format {format_id}: HTTP {e.code}", flush=True)
+            if format_id == 2 and day:
+                try:
+                    rows = request(f"/downloads/listAvailabilityData/{day}", headers, {"category": "Provider", "technology_type": "Mobile Broadband"})["data"]
+                except urllib.error.HTTPError as listing:
+                    if listing.code not in (403, 422, 429):
+                        raise
+                    rows = []
+                matching = [r for r in rows if str(r.get("provider_id")) == str(row.get("provider_id"))
+                            and str(r.get("state_fips")).zfill(2) == str(row.get("state_fips")).zfill(2)
+                            and technology(r.get("technology_code"), r.get("technology_code_desc")) == technology(row.get("technology_code"), row.get("technology_code_desc"))
+                            and r.get("subcategory") == "Raw Coverage"]
+                if row.get("speed_tier"):
+                    same_speed = [r for r in matching if r.get("speed_tier") == row["speed_tier"]]
+                    if same_speed:
+                        matching = same_speed
+                if matching:
+                    fid = max(matching, key=lambda r: int(r["file_id"]))["file_id"]
+                    if str(fid) != str(row["file_id"]):
+                        print(f"FCC replaced file {row['file_id']} with {fid}", flush=True)
+                        try:
+                            download(f"{API}/downloads/downloadFile/availability/{fid}/2", archive, headers)
+                            return
+                        except urllib.error.HTTPError as replacement:
+                            if replacement.code not in (403, 422):
+                                raise
+            if format_id == 1:
+                raise ValueError(f"FCC raw file {row['file_id']} unavailable as GeoPackage or shapefile (HTTP {e.code})") from e
 
 
 def grid_extent(geometry, resolution=RESOLUTION):
@@ -277,7 +327,7 @@ def carrier_technologies(rasters, target):
     return target
 
 
-def state_features(state, chosen, headers, output, states_cache):
+def state_features(state, chosen, headers, output, states_cache, day=None):
     """One state's raw files are temporary; only the final vector features escape this function."""
     boundaries = boundary(state, states_cache)
     grouped = {}
@@ -288,7 +338,7 @@ def state_features(state, chosen, headers, output, states_cache):
                 continue
             archive = root / f"{row['file_id']}.zip"
             try:
-                download(f"{API}/downloads/downloadFile/availability/{row['file_id']}/2", archive, headers)
+                download_raw(row, headers, archive, day)
                 print(f"{state}/{carrier_id}/{tech}: {archive.stat().st_size:,} raw bytes", flush=True)
                 raw = raw_archive(archive, root)
                 raster = root / f"{carrier_id}-{tech}.tif"
@@ -311,37 +361,40 @@ def state_features(state, chosen, headers, output, states_cache):
             print(f"{state}/{carrier_id}: vectorized {count:,} features", flush=True)
 
 
-def make_features(chosen, headers, output, states_cache, states=None):
+def make_features(chosen, headers, output, states_cache, states=None, day=None):
     for state in states or sorted({k[0] for k in chosen}):
-        yield from state_features(state, chosen, headers, output, states_cache)
+        yield from state_features(state, chosen, headers, output, states_cache, day)
 
 
 def batch_summary(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def write_batch(states, chosen, headers, directory, states_cache, batch_id):
+def write_batch(states, chosen, headers, directory, states_cache, batch_id, day=None):
     directory.mkdir(parents=True, exist_ok=True)
     data = directory / f"coverage-batch-{batch_id}.jsonl.gz"
     summary = directory / f"coverage-batch-{batch_id}.json"
     count = 0
     with gzip.open(data, "wt", encoding="utf-8") as out:
-        for item in make_features(chosen, headers, directory, states_cache, states):
+        for item in make_features(chosen, headers, directory, states_cache, states, day):
             out.write(json.dumps(item, separators=(",", ":")) + "\n")
             count += 1
     if not count:
         raise ValueError(f"Empty batch {batch_id}")
     summary.write_text(json.dumps({"id": batch_id, "states": list(states), "features": count,
-                                   "files": sum(k[0] in states for k in chosen)}), encoding="utf-8")
+                                   "files": sum(k[0] in states for k in chosen),
+                                   "missing": missing_carriers(states, chosen), "date": day}), encoding="utf-8")
     print(f"Batch {batch_id}: {count:,} features, {data.stat().st_size:,} compressed bytes", flush=True)
 
 
-def batch_features(directory, states):
+def batch_features(directory, states, day=None):
     expected = set(states)
     seen = set()
     files = 0
     for summary in sorted(directory.glob("coverage-batch-*.json")):
         info = batch_summary(summary)
+        if day and info.get("date") and info["date"] != day:
+            raise ValueError(f"{summary.name}: filing {info['date']} does not match {day}")
         current = set(info["states"])
         if not current or info["features"] <= 0 or info["files"] <= 0:
             raise ValueError(f"Empty batch: {summary.name}")
@@ -413,7 +466,7 @@ def tiles(features, target, memory):
     return count
 
 
-def validate_files(states, chosen):
+def missing_carriers(states, chosen):
     missing = []
     for state in states:
         for carrier_id in CARRIERS:
@@ -422,14 +475,23 @@ def validate_files(states, chosen):
                 missing.append(f"{state}/{carrier_id}")
             elif set(TECH) - available:
                 print(f"FCC has no {','.join(sorted(set(TECH) - available))} file for {state}/{carrier_id}; using {','.join(sorted(available))}", flush=True)
+    return missing
+
+
+def validate_files(states, chosen):
+    missing = missing_carriers(states, chosen)
+    for state in states:
+        if not any(s == state for s, _, _, _ in chosen):
+            raise ValueError(f"No carrier data at all for {state}")
     if missing:
-        raise ValueError(f"Missing carrier data: {', '.join(missing)}")
+        print(f"No matched FCC filing for {', '.join(missing)}; these carriers stay unknown there", flush=True)
+    return missing
 
 
-def filing(path, day, states, files, features):
+def filing(path, day, states, files, features, missing=()):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"date": day, "states": list(states), "scope": scope(states),
-                                "files": files, "features": features}), encoding="utf-8")
+                                "files": files, "features": features, "missing": list(missing)}), encoding="utf-8")
 
 
 def main():
@@ -453,9 +515,10 @@ def main():
     if args.assemble:
         if not args.date:
             raise ValueError("--assemble needs the FCC filing date")
-        count = tiles(batch_features(args.assemble, states), args.output, args.memory)
+        count = tiles(batch_features(args.assemble, states, args.date), args.output, args.memory)
         summaries = [batch_summary(p) for p in args.assemble.glob("coverage-batch-*.json")]
-        filing(OUT / "filing.json", args.date, states, sum(s["files"] for s in summaries), count)
+        filing(OUT / "filing.json", args.date, states, sum(s["files"] for s in summaries), count,
+               [v for s in summaries for v in s.get("missing", [])])
         print(f"{args.output}: {args.output.stat().st_size:,} bytes", flush=True)
         return
     headers = auth()
@@ -468,12 +531,17 @@ def main():
         raise ValueError(f"No matching carrier raw outdoor mobile coverage for {day}/{args.states}")
     if args.list:
         return
-    validate_files(states, chosen)
+    missing = validate_files(states, chosen)
+    for state in sorted({m.split("/")[0] for m in missing}):
+        names = sorted({str(r.get("provider_name")) for r in rows["data"] if str(r.get("state_fips")).zfill(2) == state
+                        and r.get("subcategory") == "Raw Coverage" and r.get("technology_type") == "Mobile Broadband"})
+        if names:
+            print(f"{state}: other FCC raw providers: {', '.join(names)}", flush=True)
     if args.batch_dir:
-        write_batch(states, chosen, headers, args.batch_dir, OUT / "states.zip", args.batch_id)
+        write_batch(states, chosen, headers, args.batch_dir, OUT / "states.zip", args.batch_id, day)
         return
-    count = tiles(make_features(chosen, headers, OUT, OUT / "states.zip", states), args.output, args.memory)
-    filing(OUT / "filing.json", day, states, len(chosen), count)
+    count = tiles(make_features(chosen, headers, OUT, OUT / "states.zip", states, day), args.output, args.memory)
+    filing(OUT / "filing.json", day, states, len(chosen), count, missing_carriers(states, chosen))
     print(f"{len(chosen)} files, {count} features: {args.output} ({args.output.stat().st_size:,} bytes)")
 
 

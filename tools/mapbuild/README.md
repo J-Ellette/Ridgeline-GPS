@@ -384,6 +384,9 @@ each file; state rasters are deleted after vectorization. Alaska uses a 0.003-de
 The assembled archive is kept as an artifact; choose `publish` when running it by hand to publish to R2
 after review. Nationwide archives for the same FCC filing use a distinct key, so Colorado stays available
 until the nationwide manifest is explicitly published.
+If a batch fails, rerun with `reuse_run` set to the earlier run ID and `date` set to that same filing;
+successful batches are reused. If a carrier has no matched filing in a state, it stays unknown there
+rather than becoming a claim of no coverage (for example Alaska/T-Mobile in the June 2026 listing).
 
 ```sh
 python tools/mapbuild/coverage.py --states 08 --list

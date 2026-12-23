@@ -2,6 +2,7 @@ import unittest
 import tempfile
 import gzip
 import json
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -136,6 +137,21 @@ class CoverageTest(unittest.TestCase):
             geo = target.parent / "coverage" / "coverage.geojson"
             self.assertEqual([feature, feature], json.loads(geo.read_text())["features"])
             self.assertTrue(run.called)
+
+    def test_missing_carrier_is_unknown_not_a_failed_state(self):
+        chosen = {("02", "att", "4g", "1"): row("AT&T", "400", 1),
+                  ("02", "verizon", "4g", "2"): row("Verizon", "400", 2)}
+        self.assertEqual(["02/tmobile"], coverage.validate_files(("02",), chosen))
+        with self.assertRaisesRegex(ValueError, "No carrier data"):
+            coverage.validate_files(("01",), chosen)
+
+    def test_raw_download_retries_shapefile_after_geopackage_rejection(self):
+        row_data = row("AT&T", "400", 123)
+        rejected = urllib.error.HTTPError("https://example.test", 403, "Forbidden", {}, None)
+        with patch.object(coverage, "download", side_effect=[rejected, None]) as download:
+            coverage.download_raw(row_data, {}, Path("file.zip"))
+        self.assertEqual(2, download.call_count)
+        self.assertTrue(download.call_args_list[1].args[0].endswith("/123/1"))
 
 
 if __name__ == "__main__":

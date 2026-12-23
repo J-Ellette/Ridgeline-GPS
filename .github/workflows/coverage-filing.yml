@@ -16,11 +16,16 @@ on:
         description: "Publish to R2 after reviewing the build"
         default: false
         type: boolean
+      reuse_run:
+        description: "Previous run ID whose successful batches can be reused"
+        required: false
+        type: string
   schedule:
     - cron: "0 10 15 1,4,7,10 *"
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: cell-coverage
@@ -34,6 +39,7 @@ jobs:
       FCC_API_HASH: ${{ secrets.FCC_API_HASH }}
       STATES: ${{ inputs.states || 'all' }}
       INPUT_DATE: ${{ inputs.date }}
+      REUSE_RUN: ${{ inputs.reuse_run }}
     outputs:
       date: ${{ steps.filing.outputs.date }}
       scope: ${{ steps.plan.outputs.scope }}
@@ -49,6 +55,7 @@ jobs:
       - name: Latest filing
         id: filing
         run: |
+          if [ -n "$REUSE_RUN" ] && [ -z "$INPUT_DATE" ]; then echo 'Set date when reusing a previous run'; exit 1; fi
           if [ -n "$INPUT_DATE" ]; then
             echo "date=$INPUT_DATE" >> "$GITHUB_OUTPUT"
           else
@@ -96,6 +103,8 @@ jobs:
       FILING_DATE: ${{ needs.prepare.outputs.date }}
       STATES: ${{ matrix.states }}
       BATCH_ID: ${{ matrix.id }}
+      REUSE_RUN: ${{ inputs.reuse_run }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -103,7 +112,21 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y gdal-bin
       - run: pip install shapely pyshp rasterio scipy
+      - name: Reuse prior batch
+        id: reuse
+        if: inputs.reuse_run != ''
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REUSE_RUN/artifacts" --paginate --jq ".artifacts[] | select(.name == \"coverage-batch-$BATCH_ID\") | .id")
+          if [ -n "$id" ]; then
+            gh run download "$REUSE_RUN" -n "coverage-batch-$BATCH_ID" -D tools/mapbuild/work/batches
+            test -s "tools/mapbuild/work/batches/coverage-batch-$BATCH_ID.json"
+            test -s "tools/mapbuild/work/batches/coverage-batch-$BATCH_ID.jsonl.gz"
+            date=$(jq -r '.date // empty' "tools/mapbuild/work/batches/coverage-batch-$BATCH_ID.json")
+            if [ -n "$date" ] && [ "$date" != "$FILING_DATE" ]; then echo 'Prior batch filing differs'; exit 1; fi
+            echo 'reused=true' >> "$GITHUB_OUTPUT"
+          else echo 'reused=false' >> "$GITHUB_OUTPUT"; fi
       - name: Build batch
+        if: steps.reuse.outputs.reused != 'true'
         run: python -u tools/mapbuild/coverage.py --date "$FILING_DATE" --states "$STATES" --batch-dir tools/mapbuild/work/batches --batch-id "$BATCH_ID"
       - uses: actions/upload-artifact@v4
         with:
