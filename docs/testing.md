@@ -887,6 +887,7 @@ These entries are for when the owner starts the feature. Keep them separate from
 
 - [ ] Once published, compare the Colorado carrier overlay with FCC BDC at several places; a route through a coverage gap reports its length. Carrier claims must not become a promise of signal; check download/offline and credits. The feature is Free.
 - [x] Dec 23: the Colorado filing (2026-06-30) built and published successfully; the manifest and archive returned HTTP 200 and a range request returned 206 (25,596,317 bytes). Publishing was explicitly enabled; the app still needs the visual/route checks below.
+- [x] Dec 23: the nationwide filing (50 states plus DC) built and published; the manifest and 734,979,166-byte archive returned HTTP 200 and range requests returned 206. The manifest records Alaska T-Mobile as unknown and Texas Verizon 5G as missing; Texas Verizon 4G remains available.
 - [ ] Choose AT&T, T-Mobile and Verizon in turn; only the selected carrier is shown. With no carrier selected the map shows no coverage and route checks ask for a carrier.
 - [ ] A route with missing tiles or outside the published states says data is unavailable, never that a carrier claims no coverage. A route inside a published state with no carrier polygon reports a gap.
 - [ ] Download an area with Cell coverage selected; in flight mode the overlay and gap check still work. About and the map credit FCC BDC.

@@ -4137,6 +4137,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [x] Credit: "Map layer based on FCC BDC" on the map and "Source data: FCC Broadband Data Collection" in About. The data is public domain; the FCC asks for the credit (`docs/permissions.md`, checked by the owner Dec 14)
 - [x] Free in `docs/Free-Pro-Settings.md`; checks in `docs/testing.md`
 - [x] Nationwide build: 50 states plus DC in five-state batches, two batches at a time; raw files and state rasters are deleted as they go. The nationwide archive has its own key for the same FCC filing, so it cannot overwrite Colorado before publication. The workflow defaults to nationwide and publication stays an explicit choice.
+- [x] Nationwide publication (Dec 23, 2026): filing 2026-06-30, 7,024,493 input features, 734,979,166-byte archive; manifest and byte ranges verified. Missing: Alaska T-Mobile (unknown), Texas Verizon 5G (Verizon 4G retained). No older-filing fallback was needed.
 
 **Done when:** in Colorado, the overlay matches the FCC's own map for each carrier at a few checked places, and a route through a coverage gap is flagged with its length.
 
