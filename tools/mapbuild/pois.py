@@ -38,6 +38,8 @@ DETAIL_TAGS = (
     "data_source", "name_source", "gnis_id",
     # Overture Maps Places (Session D04): its upstream sources, for the credit line.
     "overture_sources",
+    # All the Places (Session SP3): hours and amenities on a matched OSM/Overture place.
+    "hours_source", "hours_collected", "amenities_source", "showers", "shower", "laundry",
 )
 
 # How far from a trail each kind is kept, in metres (None: anywhere in the state).
@@ -276,7 +278,7 @@ def extract(pbf: Path) -> Path:
 class Pois:
     """The POI store, queried a state at a time."""
 
-    def __init__(self, store: Path, gnis=None, overture=None, wiki=None):
+    def __init__(self, store: Path, gnis=None, overture=None, wiki=None, alltheplaces=None):
         self.db = sqlite3.connect(store)
         # Wikipedia summaries (wikipedia.Wikipedia, Session D06), or None for none.
         self.wiki = wiki
@@ -284,6 +286,7 @@ class Pois:
         self.gnis = gnis
         # Overture Maps Places (overture.Overture), or None for OSM alone.
         self.overture = overture
+        self.alltheplaces = alltheplaces
         # Wikidata elevation and prominence by Q-id, from peaks_wikidata.py; absent means OSM alone.
         path = T.WORK / "wikidata-peaks.json"
         self.wikidata = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -296,14 +299,13 @@ class Pois:
         w, s, e, n = polygon.bounds
         rows = self.db.execute("SELECT id, category, name, lon, lat, tags FROM pois WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?",
                                (s, n, w, e)).fetchall()
-        if not rows:
-            return []
         inside = prep(polygon)
-        pts = shapely.points(np.array([[r[3], r[4]] for r in rows]))
+        pts = shapely.points(np.array([[r[3], r[4]] for r in rows]).reshape(-1, 2))
         keep_in_state = [inside.contains(p) for p in pts]
         rows = [r for r, k in zip(rows, keep_in_state) if k]
         rows, alt_names = self.with_gnis(rows, inside, code)
         rows = self.with_overture(rows, inside, polygon.bounds, code)
+        rows = self.with_alltheplaces(rows, inside, polygon.bounds)
         if not rows:
             return []
 
@@ -432,6 +434,19 @@ class Pois:
         T.log(f"  Overture {self.overture.release}: {len(places)} places; {len(result['in_osm'])} in OSM, "
               f"{len(result['repeated'])} repeated, {len(added)} added before the near-trail rule")
         return rows + added
+
+    def with_alltheplaces(self, rows: list[tuple], inside, bounds) -> list[tuple]:
+        if self.alltheplaces is None:
+            return rows
+        import alltheplaces as A
+        import shapely
+        w, s, e, n = bounds
+        places = [p for p in self.alltheplaces.near(w, s, e, n) if inside.contains(shapely.Point(p["lon"], p["lat"]))]
+        existing = [A.row(*r) for r in rows]
+        merged, added, matched = A.merge(existing, places)
+        T.log(f"  All the Places: {len(matched)} matched, {len(added)} absent before the near-trail rule")
+        return [(p["id"], p["category"], p["name"], p["lon"], p["lat"], json.dumps(p["tags"], ensure_ascii=False))
+                for p in merged + added]
 
 
 # A winter place mapped twice (a point and its building) within this distance, under one name, is kept once.

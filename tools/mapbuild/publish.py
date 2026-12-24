@@ -287,6 +287,7 @@ CACHE_FILES = {
     # The US iNaturalist observations from GBIF's monthly snapshot (wildlife.observations): about 37 minutes
     # to extract, so a second run in the same month reuses it. Named by snapshot date.
     "inat": ("work/wildlife", "build-cache/inat", "inat-us-*.parquet"),
+    "alltheplaces": ("work/alltheplaces", "build-cache/alltheplaces", "*.json"),
 }
 # Entries where only the newest file (by name, which sorts by date) is kept: older ones on R2 are deleted.
 LATEST_ONLY = {"inat"}

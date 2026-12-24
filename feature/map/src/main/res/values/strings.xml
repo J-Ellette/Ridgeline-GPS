@@ -229,6 +229,16 @@
     <string name="poi_note_food_storage">Food storage: %1$s</string>
     <string name="poi_note_seasonal">Seasonal: %1$s</string>
     <string name="poi_note_hours">Open: %1$s</string>
+    <string name="shop_hours">Hours: %1$s</string>
+    <string name="shop_hours_collected">Hours collected %1$s</string>
+    <string name="shop_holiday_hours">Call ahead: holiday hours may differ.</string>
+    <string name="shop_showers">Showers: %1$s</string>
+    <string name="shop_laundry">Laundry: %1$s</string>
+    <string name="shop_yes">Yes</string>
+    <string name="shop_no">No</string>
+    <string name="poi_credit_alltheplaces">Source: All the Places (CC0 1.0). Hours and amenities can change.</string>
+    <string name="poi_credit_osm_atp">OpenStreetMap contributors (ODbL) · Hours or amenities: All the Places (CC0 1.0).</string>
+    <string name="poi_credit_overture_atp">Overture Maps Foundation (%1$s) · Hours or amenities: All the Places (CC0 1.0).</string>
     <string name="poi_note_fee">A fee may be charged.</string>
     <string name="poi_note_no_fee">No fee.</string>
     <string name="poi_note_reservation">Reservation needed.</string>

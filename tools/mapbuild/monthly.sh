@@ -60,13 +60,15 @@ $PY -u "$MAPBUILD/peaks_wikidata.py" || log "Wikidata peaks failed; continuing w
 # --gnis: USGS GNIS place names (Session D02); a state whose gazetteer can't be fetched goes without them.
 # --overture: groceries, outfitters, gas, post offices and urgent care OSM lacks (Session D04); if Overture's
 # bucket is down, last month's places are used, or none.
-$PY -u "$MAPBUILD/trails.py" --all --gnis --transit --overture --wikipedia --version "$VERSION" || trails_status=$?
+log "Refreshing selected All the Places chains (SP3)"
+$PY -u "$MAPBUILD/alltheplaces.py" --refresh || log "All the Places unavailable; cached chains will be used"
+$PY -u "$MAPBUILD/trails.py" --all --gnis --transit --overture --alltheplaces --wikipedia --version "$VERSION" || trails_status=$?
 # Audit the files actually generated. Keep publishing working states even if a feed is down.
 $PY -u "$MAPBUILD/transit_cities.py" "$MAPBUILD/work/trails/out/$VERSION" "$MAPBUILD/work/transit/cities.csv" \
   || log "Transit city coverage needs review (see transit-coverage artifact)"
 # trails.py exits 1 if some states failed; the others are still in the manifest.
 log "Building the long-distance routes ($VERSION)"
-$PY -u "$MAPBUILD/longdistance.py" --overture --wikipedia --version "$VERSION" || trails_status=$?
+$PY -u "$MAPBUILD/longdistance.py" --overture --alltheplaces --wikipedia --version "$VERSION" || trails_status=$?
 kill "$saver" 2>/dev/null || true
 log "Saving the build caches"
 $PY "$MAPBUILD/publish.py" cache --push || log "Couldn't save the build caches (the next run downloads them again)"

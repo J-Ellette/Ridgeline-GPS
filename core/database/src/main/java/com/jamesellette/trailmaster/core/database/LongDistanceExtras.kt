@@ -61,8 +61,15 @@ object LongDistanceExtras {
                 val services = s.keys().asSequence().mapNotNull { key ->
                     val category = PoiCategory.entries.firstOrNull { it.name == key } ?: return@mapNotNull null
                     val v = s.getJSONObject(key)
-                    TownService(category, v.optString("name"), GeoPoint(v.getDouble("lat"), v.getDouble("lon")), v.getDouble("m"))
+                    service(v, category)
                 }.sortedBy { TownService.rank(it.category) }.toList()
+                val extra = o.optJSONArray("extras")?.let { a ->
+                    (0 until a.length()).mapNotNull { i ->
+                        val v = a.optJSONObject(i) ?: return@mapNotNull null
+                        val category = PoiCategory.entries.firstOrNull { it.name == v.optString("category") } ?: return@mapNotNull null
+                        runCatching { service(v, category) }.getOrNull()
+                    }
+                }.orEmpty()
                 ResupplyTown(
                     id = o.getString("poi"),
                     name = o.getString("name"),
@@ -70,8 +77,16 @@ object LongDistanceExtras {
                     alongMeters = o.getDouble("along_m"),
                     offMeters = o.getDouble("off_m"),
                     services = services,
+                    extraServices = extra,
                 )
             }.getOrNull()
         }
     }.getOrDefault(emptyList())
+
+    private fun service(v: JSONObject, category: PoiCategory): TownService {
+        val details = v.optJSONObject("details")?.let { d ->
+            d.keys().asSequence().mapNotNull { k -> d.optString(k).takeIf { it.isNotBlank() }?.let { k to it } }.toMap()
+        }.orEmpty()
+        return TownService(category, v.optString("name"), GeoPoint(v.getDouble("lat"), v.getDouble("lon")), v.getDouble("m"), details)
+    }
 }

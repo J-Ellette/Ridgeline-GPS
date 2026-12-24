@@ -1222,6 +1222,8 @@ def build_state(code: str, name: str, polygon, store: Path, version: str, dem: D
     if pois is not None and pois.overture is not None:
         header["attribution"] += ("; shops and urgent care: Overture Maps Foundation (CDLA Permissive 2.0; "
                                   "Foursquare data Apache 2.0; AllThePlaces CC0 1.0)")
+    if pois is not None and pois.alltheplaces is not None:
+        header["attribution"] += "; shop hours and amenities: All the Places (CC0 1.0)"
     if wiki is not None:
         # The summaries' text stays CC BY-SA; the app credits each one with its article and the licence.
         header["attribution"] += "; summaries: Wikipedia (CC BY-SA 4.0), each with its article"
@@ -1294,6 +1296,8 @@ def main():
                         help="add USGS GNIS springs, waterfalls, passes and summits OSM lacks (Session D02)")
     parser.add_argument("--overture", action="store_true",
                         help="add Overture Maps groceries, outfitters, gas stations and urgent care OSM lacks (Session D04)")
+    parser.add_argument("--alltheplaces", action="store_true",
+                        help="add selected All the Places shop hours and missing shops (Session SP3)")
     parser.add_argument("--transit", action="store_true",
                         help="Match trail starts to NTD bus and rail stops nationwide")
     parser.add_argument("--wikipedia", action="store_true",
@@ -1340,7 +1344,14 @@ def main():
                 overture_source = overture.Overture()
             except Exception as e:  # noqa: BLE001 - Overture's bucket being down mustn't stop the rebuild
                 log(f"Overture places unavailable ({type(e).__name__}: {e}); building without them")
-        poi_source = pois.Pois(pois.extract(Path(args.pbf)), gnis_source, overture_source, wiki_source)
+        atp_source = None
+        if args.alltheplaces:
+            import alltheplaces
+            try:
+                atp_source = alltheplaces.AllThePlaces()
+            except (OSError, ValueError) as e:
+                log(f"All the Places unavailable ({type(e).__name__}: {e}); using OSM/Overture only")
+        poi_source = pois.Pois(pois.extract(Path(args.pbf)), gnis_source, overture_source, wiki_source, atp_source)
     states = state_names()
     dem = Dem()
     observations = names = snapshot = None

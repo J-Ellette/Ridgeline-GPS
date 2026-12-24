@@ -4043,14 +4043,16 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Measured Dec 20**, against our Overture places only, any kind within 200 m: 84% of 31,592 post offices already have one nearby (96% list hours), 45% of 20,534 Dollar Generals, 41% of 4,036 Walmarts and 99% of 1,947 Safeways (all with hours). REI, Kroger and Ace Hardware had no usable data in that run.
 
-- [ ] **Check first:** which of these OpenStreetMap already has, and what share already has OSM hours
-- [ ] **Pick the chains:** a short list that helps hikers, starting with USPS, Dollar General, Walmart, the larger grocery chains, and truck stops with showers or laundry (Love's)
-- [ ] **Monthly job:** read only those chains' files in the existing map build. If a chain is missing or much smaller than last time, keep its last good copy
-- [ ] **Hours:** add them to a place we already have when the kind and location match. OSM's own hours come first
-- [ ] **Missing shops:** add one only near a trail or long-distance route, under D04's distance and duplicate rules
-- [ ] **Showers and laundry** shown on a place's sheet where listed
-- [ ] **App:** hours in resupply towns and on place sheets, with the date collected and "call ahead: holiday hours may differ". Credit All the Places with the other sources
-- [ ] Record the licence in `docs/permissions.md`, the tier (Free) in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md`, and the checks in `docs/testing.md`
+- [x] **Check first:** Colorado OSM audit (Dec 23): USPS 335/459 matched, 63 with hours; Dollar General 11/80, 2; Walmart 79/80, 79; Safeway 91/91, 41; Kroger 151/155, 84; REI 11/11, 9; Love's 22/23, 6; Pilot 5/5, 2. Some ATP duplicate records are not counted as OSM matches.
+- [x] **Pick the chains:** USPS, Dollar General, Walmart, Safeway, Kroger, Albertsons, Publix, Food Lion, Giant (both regions), Giant Eagle, Trader Joe's, Whole Foods, REI, Love's and Pilot/Flying J.
+- [x] **Monthly job:** `alltheplaces.py` reads selected spider GeoJSON files directly from completed runs; `monthly.sh` refreshes them and passes them to state and long-distance builds. Partial current Walmart (94) and Publix (108) used the Dec 5 complete runs (4,025 and 1,453); Dollar General used 20,534 rather than 15,536. The R2 build cache keeps each chain's last good file.
+- [x] **Hours:** enrich matching OSM/Overture places by D04 kind/name/distance; OSM hours win. Missing current hours can keep the prior feature's hours and date.
+- [x] **Missing shops:** add only near trails in state files, or as distinct extras in resupply towns, under D04's duplicate rules.
+- [x] **Showers and laundry** shown on place sheets and town services when listed; explicit no remains distinct from unknown.
+- [x] **App:** hours and collected dates on town services and place sheets, with "Call ahead: holiday hours may differ". All the Places credited alongside OSM/Overture.
+- [x] Record the licence in `docs/permissions.md`, the tier (Free) in `docs/Free-Pro-Settings.md` and `docs/pro-free-features.md`, and the checks in `docs/testing.md`
+
+**Build verification (Dec 23):** Colorado Trail data rebuilt locally: Breckenridge Post Office shows `Mo-Fr 08:00-17:00; Sa 10:00-13:00` collected Dec 19; Nathrop and Silverton also show collected USPS hours. Colorado state data contains Dollar General `atp:dollar_general:11547` exactly once, 38 m from City Park MUP; it is absent from both OSM and Overture. The app build and focused tests passed. The generated data has not been published; phone flight-mode checks remain.
 
 **Done when:** in flight mode, a Colorado Trail town's post office shows its hours and the date they were collected; a Dollar General that OSM and Overture both lack appears once; and a build with a chain missing keeps that chain's last good data.
 

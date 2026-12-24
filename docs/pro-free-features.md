@@ -55,6 +55,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Permit links (Recreation.gov) | 23F | ✅ | Free | A link |
 | State park links: agency, booking, fees | SP1 | ✅ | Free | Links, shipped in the app; no server |
 | National park visitor centers and campgrounds: hours, closures, sites, water | SP2 | ✅ | Free | Public-domain NPS data on the phone; a small monthly file |
+| Resupply shops and post offices: opening hours, collected dates, showers and laundry | SP3 | 🔶 | Free | CC0 All the Places data in the offline trail files |
 
 ## Planning
 

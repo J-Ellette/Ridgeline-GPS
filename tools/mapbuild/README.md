@@ -137,6 +137,20 @@ in the header's `poi_count`):
   areas as their centre).
 - **Colorado:** 18,368 POIs, adding about 0.2 MB to the state's file.
 
+### Resupply hours and shops (SP3)
+
+`alltheplaces.py` reads selected All the Places CC0 spider GeoJSON files, not the whole release. It keeps
+each chain's last good copy in `work/alltheplaces/` (also in the R2 build cache), falls back to earlier
+completed runs for partial chains, and preserves older hours when a feature's current hours are blank.
+`trails.py --alltheplaces` enriches matched OSM/Overture places and adds missing shops near trails;
+`longdistance.py --alltheplaces` enriches town services and lists distinct additional shops. OSM hours win.
+
+```sh
+python tools/mapbuild/alltheplaces.py --refresh
+python tools/mapbuild/alltheplaces.py --audit tools/mapbuild/work/trails/pois-v6-colorado-latest.sqlite --state CO
+python -m unittest discover -s tools/mapbuild -p 'test_alltheplaces.py'
+```
+
 ### Wildlife and plants near each trail
 
 [wildlife.py](wildlife.py) reads GBIF's monthly occurrence snapshot on AWS
@@ -287,7 +301,7 @@ To fill the cache from a computer that already has them (needs the R2 keys there
 ```sh
 python tools/mapbuild/trails.py --all --usgs-only   # trims the USGS packages already downloaded
 python tools/mapbuild/publish.py cache --push       # uploads whatever R2 doesn't have yet
-python tools/mapbuild/publish.py cache --push --only osm   # or just one: padus, ntd, wildlife, osm, inat, dem
+python tools/mapbuild/publish.py cache --push --only osm   # or just one: padus, ntd, wildlife, osm, inat, dem, alltheplaces
 ```
 
 `--push` sends any file whose size differs from R2's copy, so an older local file replaces a newer one:

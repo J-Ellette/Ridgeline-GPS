@@ -469,6 +469,17 @@ private fun TownRow(town: ResupplyTown, miles: TrailMiles?, walkedMeters: Double
             town.services.mapIndexed { i, s -> labels[i] + " " + units.distance(s.metersFromTown).toString() }.joinToString(" · "),
             style = MaterialTheme.typography.bodySmall,
         )
+        (town.services + town.extraServices).forEach { service ->
+            if (service.details.keys.any { it in setOf("opening_hours", "showers", "shower", "laundry") }) {
+                Text(service.name.ifBlank { serviceLabel(service.category) }, style = MaterialTheme.typography.titleSmall)
+                if (service in town.extraServices) {
+                    Text(units.distance(service.metersFromTown).toString(), style = MaterialTheme.typography.bodySmall)
+                }
+                com.jamesellette.trailmaster.feature.map.ShopDetails(service.details)
+            } else if (service in town.extraServices) {
+                Text(service.name.ifBlank { serviceLabel(service.category) } + " · " + units.distance(service.metersFromTown), style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }
 

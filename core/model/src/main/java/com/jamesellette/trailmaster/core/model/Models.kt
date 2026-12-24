@@ -102,6 +102,10 @@ data class Poi(
     /** A shop or urgent care OSM lacks, from Overture Maps Places (Session D04). */
     val fromOverture: Boolean get() = details["data_source"] == OVERTURE
 
+    val fromAllThePlaces: Boolean get() = details["data_source"] == ALL_THE_PLACES
+
+    val enrichedByAllThePlaces: Boolean get() = details["hours_source"] == ALL_THE_PLACES || details["amenities_source"] == ALL_THE_PLACES
+
     /** The datasets Overture credits for this place, such as "Foursquare, Meta"; empty if none was named. */
     val overtureSources: String get() = details["overture_sources"].orEmpty()
 
@@ -111,6 +115,7 @@ data class Poi(
     private companion object {
         const val GNIS = "USGS GNIS"
         const val OVERTURE = "Overture Maps"
+        const val ALL_THE_PLACES = "All the Places"
     }
 }
 

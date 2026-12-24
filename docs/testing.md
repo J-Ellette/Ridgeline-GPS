@@ -815,6 +815,14 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 - [ ] Fields the park left blank say "not listed", never "no".
 - [ ] After the first monthly run (`nps-monthly.yml`, or start it by hand), the job's log shows the counts and "Published nps/places-v1.db.gz"; a phone with a signal picks it up within six hours of use.
 
+### Session SP3: Opening hours and missing shops
+
+- [ ] In flight mode on the Colorado Trail, a town post office shows hours and their collected date; holiday hours carry "Call ahead: holiday hours may differ."
+- [ ] A Dollar General missing from both OSM and Overture appears once near a trail; a matched OSM place keeps its own hours.
+- [ ] A Love's place shows showers and laundry only when listed; unknown is not shown as no.
+- [ ] Run `python -m unittest discover -s tools/mapbuild -p 'test_alltheplaces.py'` and the long-distance tests. Simulate a missing or partial chain; the last good copy must remain.
+- [x] Dec 23 build verification: Colorado Trail data includes USPS hours and collected dates at Breckenridge, Nathrop and Silverton. Colorado state data includes Dollar General `11547` once, 38 m from City Park MUP and absent from OSM and Overture. Android build and focused tests passed.
+
 ### Session 25: Performance, battery and accessibility
 
 - [ ] Measure cold start on a mid-range phone (aim under ~2 s), 60 fps panning and a long recording's battery; compare a minified release build with debug, and check tab-switch lag on the S26 Ultra.

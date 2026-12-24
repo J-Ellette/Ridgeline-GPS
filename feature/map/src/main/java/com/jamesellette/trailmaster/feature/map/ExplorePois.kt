@@ -179,7 +179,9 @@ internal fun PoiSheet(
                 if (poi.description.isNotBlank() && poi.wikipedia?.repeats(poi.description) != true) {
                     Text(poi.description, style = MaterialTheme.typography.bodyMedium)
                 }
-                PoiNote.of(poi).forEach { note -> Text("• " + noteText(note), style = MaterialTheme.typography.bodyMedium) }
+                PoiNote.of(poi).filterNot { it is PoiNote.OpeningHours }
+                    .forEach { note -> Text("• " + noteText(note), style = MaterialTheme.typography.bodyMedium) }
+                ShopDetails(poi.details)
                 // Session D06: the opening of its Wikipedia article, with the article and licence.
                 poi.wikipedia?.let { com.jamesellette.trailmaster.core.ui.component.WikiSummaryBlock(it) }
                 // Session 23F: what hikers saw at a spring or tap.
@@ -200,6 +202,9 @@ internal fun PoiSheet(
                         // Session D04: Overture's places name the datasets they came from (Foursquare, Meta, ...).
                         poi.id.startsWith("ridb:") -> stringResource(R.string.ridb_credit)
                         com.jamesellette.trailmaster.core.model.ParkPlaces.isParkPlace(poi) -> parkCredit(poi)
+                        poi.fromAllThePlaces -> stringResource(R.string.poi_credit_alltheplaces)
+                        poi.enrichedByAllThePlaces && poi.fromOverture -> stringResource(R.string.poi_credit_overture_atp, poi.overtureSources)
+                        poi.enrichedByAllThePlaces -> stringResource(R.string.poi_credit_osm_atp)
                         poi.fromOverture && poi.overtureSources.isNotEmpty() -> stringResource(R.string.poi_credit_overture_sources, poi.overtureSources)
                         poi.fromOverture -> stringResource(R.string.poi_credit_overture)
                         poi.fromGnis -> stringResource(R.string.poi_credit_gnis)

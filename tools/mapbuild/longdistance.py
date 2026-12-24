@@ -722,6 +722,7 @@ def towns(route: np.ndarray, along: np.ndarray) -> list[dict]:
         return []
     p = sqlite3.connect(store)
     ov = _overture()
+    atp = _alltheplaces()
     pad = 0.2
     w, s = route[:, 0].min() - pad, route[:, 1].min() - pad
     e, n = route[:, 0].max() + pad, route[:, 1].max() + pad
@@ -734,10 +735,11 @@ def towns(route: np.ndarray, along: np.ndarray) -> list[dict]:
             continue
         dlat = SERVICE_RADIUS_M / 111_320.0
         dlon = dlat / max(0.2, np.cos(np.radians(lat)))
-        near = p.execute(f"SELECT category, name, lon, lat FROM pois WHERE category IN ({','.join('?' * len(SERVICES))}) "
+        near = p.execute(f"SELECT id, category, name, lon, lat, tags FROM pois WHERE category IN ({','.join('?' * len(SERVICES))}) "
                          "AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?",
                          (*SERVICES, lat - dlat, lat + dlat, lon - dlon, lon + dlon)).fetchall()
-        near = [(cat, sname, slon, slat, None) for cat, sname, slon, slat in near]
+        import alltheplaces as A
+        existing = [A.row(*r) for r in near]
         if ov is not None:
             import overture as O
             # A margin, so a store just outside the circle that OSM has still rules out Overture's copy.
@@ -746,21 +748,34 @@ def towns(route: np.ndarray, along: np.ndarray) -> list[dict]:
             osm = p.execute(f"SELECT category, name, lon, lat FROM pois WHERE category IN ({','.join('?' * len(SERVICES))}) "
                             "AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?",
                             (*SERVICES, lat - dlat - m, lat + dlat + m, lon - dlon - 2 * m, lon + dlon + 2 * m)).fetchall()
-            near += [(o["category"], o["name"], o["lon"], o["lat"], "overture") for o in O.compare(places, osm)["added"]]
+            existing += [o for o in O.compare(places, osm)["added"]]
+        added = []
+        if atp is not None:
+            existing, added, _ = A.merge(existing, atp.near(lon - dlon, lat - dlat, lon + dlon, lat + dlon))
         services = {}
         # OSM's first; Overture only fills a kind OSM has none of nearby (its nearest "grocery" can be a jerky shop).
-        for cat, sname, slon, slat, src in sorted(near, key=lambda r: r[4] is not None):
-            d = float(T.haversine(lon, lat, slon, slat))
-            if src and cat in services and services[cat].get("src") is None:
+        for place in sorted(existing, key=lambda r: r["id"].startswith(("o", "atp:"))):
+            cat = place["category"]
+            d = float(T.haversine(lon, lat, place["lon"], place["lat"]))
+            if place["id"].startswith("o") and cat in services and services[cat].get("src") is None:
                 continue
             if d <= SERVICE_RADIUS_M and (cat not in services or d < services[cat]["m"]):
-                services[cat] = {"name": sname, "lat": round(slat, 6), "lon": round(slon, 6), "m": round(d)}
-                if src:
-                    services[cat]["src"] = src
+                services[cat] = service_record(place, d)
         if not RESUPPLY & services.keys():
-            continue  # nowhere to buy food or collect a box
+            if not any(p["category"] in RESUPPLY for p in added):
+                continue  # nowhere to buy food or collect a box
+        extras = []
+        for place in added:
+            d = float(T.haversine(lon, lat, place["lon"], place["lat"]))
+            if d <= SERVICE_RADIUS_M:
+                if place["category"] not in services:
+                    services[place["category"]] = service_record(place, d)
+                else:
+                    extras.append({"category": place["category"], **service_record(place, d)})
+        extras.sort(key=lambda s: s["m"])
         out.append({"poi": pid, "name": name, "lat": round(lat, 6), "lon": round(lon, 6),
-                    "along_m": round(at, 1), "off_m": round(off), "services": services})
+                    "along_m": round(at, 1), "off_m": round(off), "services": services,
+                    **({"extras": extras[:8]} if extras else {})})
     out.sort(key=lambda t: t["along_m"])
     # Where towns crowd together (the AT through the east), keep the best of each cluster: the most
     # services, then the nearest the trail.
@@ -775,9 +790,30 @@ def towns(route: np.ndarray, along: np.ndarray) -> list[dict]:
     return thinned
 
 
+def service_record(place, distance):
+    tags = place.get("tags") or {}
+    fields = ("opening_hours", "hours_source", "hours_collected", "amenities_source", "showers", "shower",
+              "laundry", "phone", "website", "data_source", "overture_sources")
+    details = {k: tags[k] for k in fields if tags.get(k)}
+    src = "alltheplaces" if place["id"].startswith("atp:") else "overture" if place["id"].startswith("o") else None
+    return {"name": place["name"], "lat": round(place["lat"], 6), "lon": round(place["lon"], 6),
+            "m": round(distance), **({"src": src} if src else {}), **({"details": details} if details else {})}
+
+
 def _overture():
     """Overture Maps Places for the towns' services (Session D04), or None without --overture or if it's down."""
     if not getattr(ARGS, "overture", False):
+        return None
+
+
+def _alltheplaces():
+    if not getattr(ARGS, "alltheplaces", False):
+        return None
+    import alltheplaces
+    try:
+        return alltheplaces.AllThePlaces()
+    except (OSError, ValueError) as e:
+        T.log(f"All the Places unavailable ({type(e).__name__}: {e}); towns from OSM/Overture only")
         return None
     import overture
     try:
@@ -793,6 +829,8 @@ def main():
     parser.add_argument("--version", default=datetime.date.today().isoformat())
     parser.add_argument("--overture", action="store_true",
                         help="fill in towns' shops from Overture Maps Places (Session D04)")
+    parser.add_argument("--alltheplaces", action="store_true",
+                        help="add selected All the Places hours and missing shops (Session SP3)")
     parser.add_argument("--wikipedia", action="store_true",
                         help="add each route's Wikipedia summary (Session D06)")
     parser.add_argument("routes", nargs="*", help="route IDs (default: all)")
@@ -836,6 +874,7 @@ def main():
         "license": "ODbL-1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
         "attribution": "© OpenStreetMap contributors (ODbL); USGS National Digital Trails (public domain); elevation: USGS 3DEP via AWS Terrain Tiles"
                        + ("; town shops: Overture Maps Foundation (CDLA Permissive 2.0; Foursquare data Apache 2.0)" if args.overture else "")
+                       + ("; shop hours and amenities: All the Places (CC0 1.0)" if args.alltheplaces else "")
                        + ("; summaries: Wikipedia (CC BY-SA 4.0), each with its article" if args.wikipedia else ""),
     }
     with gzip.open(part, "wt", encoding="utf-8", compresslevel=9) as f:

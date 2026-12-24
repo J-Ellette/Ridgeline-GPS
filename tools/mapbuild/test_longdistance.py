@@ -181,5 +181,17 @@ class PctMilesTest(unittest.TestCase):
         self.assertEqual(0.0, lats[0])
 
 
+class TownServicesTest(unittest.TestCase):
+    def test_hours_and_amenities_are_kept_with_the_service(self):
+        place = {"id": "atp:loves:1", "name": "Love's", "lon": -105, "lat": 39,
+                 "tags": {"opening_hours": "Mo-Su 00:00-24:00", "hours_collected": "2026-12-20",
+                          "showers": "yes", "laundry": "no"}}
+        service = L.service_record(place, 250)
+        self.assertEqual("alltheplaces", service["src"])
+        self.assertEqual("Mo-Su 00:00-24:00", service["details"]["opening_hours"])
+        self.assertEqual("yes", service["details"]["showers"])
+        self.assertEqual("no", service["details"]["laundry"])
+
+
 if __name__ == "__main__":
     unittest.main()

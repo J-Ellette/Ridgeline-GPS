@@ -117,7 +117,13 @@ data class RouteAlternate(
 )
 
 /** A service in a resupply town: the nearest of its kind to the town centre. */
-data class TownService(val category: PoiCategory, val name: String, val point: GeoPoint, val metersFromTown: Double) {
+data class TownService(
+    val category: PoiCategory,
+    val name: String,
+    val point: GeoPoint,
+    val metersFromTown: Double,
+    val details: Map<String, String> = emptyMap(),
+) {
     companion object {
         /** How a town's services are listed: a bed, then what a resupply needs, then the rest (Session D04). */
         val ORDER: List<PoiCategory> = listOf(
@@ -138,6 +144,7 @@ data class ResupplyTown(
     val alongMeters: Double,
     val offMeters: Double,
     val services: List<TownService>,
+    val extraServices: List<TownService> = emptyList(),
 )
 
 /** Positions along a simplified line, by the walking distance its section's length gives. */

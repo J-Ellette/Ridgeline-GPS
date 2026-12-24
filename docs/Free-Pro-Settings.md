@@ -28,6 +28,7 @@ Wildlife-by-month information
 Wishlist, Done and saved trail lists
 AT, PCT, CDT, JMT and Long Trail content
 Long-distance stages, alternates and resupply information
+Resupply shop and post-office hours, collection dates, and truck-stop showers/laundry where listed
 Water, camps, shelters, trailheads, peaks, towns and crossings
 Gauges and current flow information
 “Haven’t been” trail discovery
