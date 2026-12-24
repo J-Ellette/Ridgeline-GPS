@@ -1,0 +1,26 @@
+# Third-party attribution (TS01)
+
+`register.json` is the source of truth. It records shipped and reference-only components, their source, revision, local paths, affected builds, licenses, required notices, changes, review dates and where users see credit. The register distinguishes Trail Sense code (MIT) from its survival guide (CC BY-SA 4.0); neither is imported by TS01. Libraries, translations and illustrations remain unverified and excluded until individually reviewed.
+
+## Refresh and verify
+
+```sh
+./gradlew attributionDependencies
+python tools/attribution.py inventory
+python tools/attribution.py generate
+python tools/attribution.py check
+python -m unittest discover -s tools -p 'test_attribution.py'
+```
+
+On Windows use `.\gradlew.bat` and `python`. The Gradle task resolves `:app` and `:wear` release runtime graphs, including transitive components and per-build versions. `inventory` adds new coordinates from that snapshot; review their POM licenses, upstream sources and any embedded NOTICE before accepting them. It preserves manually recorded notices and records existing unresolved entries as warnings. New unregistered coordinates or versions fail the check. A missing required notice or license file always fails and names the component.
+
+`generate` writes the offline index to `feature/profile/src/main/assets/third-party-notices.json` and copies required notices to `feature/profile/src/main/assets/third-party-notices/`. Commit both the register and generated assets. The Profile screen reads them without network access; source links are optional online follow-ups. Point-of-use credits remain on the map, route editor, tide card and content pages.
+
+`fetch-licenses` and `fetch-notices` refresh canonical, redistributable license texts and pinned upstream notices. They are maintenance commands, not build-time network requirements. The Android SDK terms are summarized locally with a link to the full terms; do not replace that summary with an unverified copy.
+
+## Review rules
+
+- Pin the upstream revision and relevant files before copying. Record modifications and dates; retain MIT/BSD copyright and permission notices and Apache NOTICE files.
+- Keep data terms separate from software terms. OSM-derived databases remain ODbL; do not use OSM tile servers for offline bulk downloads.
+- Do not import a new component with an unresolved license, translation or illustration. Existing unresolved components remain visible in the register and as warnings; they are not approval for a new import.
+- The register currently flags Mapterhorn per-source terms, Recreation.gov offline redistribution, avalanche.org terms, Hawaii source terms and the CameraX core dual-license notice for follow-up. The app's existing Material-style icon paths are tracked under Google's Apache 2.0 repository license; the earlier CC0 icon wording was not a verified source.

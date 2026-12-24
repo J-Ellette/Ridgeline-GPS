@@ -38,6 +38,10 @@ jobs:
           cache-read-only: true
       - name: Verify ordinary runtime dependencies
         run: ./gradlew --no-configuration-cache -I gradle/check-runtime.gradle :app:checkRuntimeVersions
+      - name: Verify third-party attribution
+        run: |
+          ./gradlew checkThirdPartyAttribution
+          python3 -m unittest discover -s tools -p 'test_attribution.py'
       - name: Lint and unit tests without release credentials
         run: ./gradlew lint test --continue
       - name: Compile the optional Guardian messaging pilot
@@ -89,6 +93,11 @@ jobs:
 
       - name: Lint and unit tests
         run: ./gradlew lint test --continue
+
+      - name: Verify third-party attribution
+        run: |
+          ./gradlew checkThirdPartyAttribution
+          python3 -m unittest discover -s tools -p 'test_attribution.py'
 
       - name: Release APK and AAB
         run: ./gradlew assembleRelease bundleRelease

@@ -1,0 +1,10 @@
+Android Software Development Kit License
+
+This is a summary of the terms declared by the dependency's POM, not a
+replacement for the legal text. The current terms are at:
+https://developer.android.com/studio/terms.html
+
+Google's Android SDK terms govern use and redistribution of the SDK and
+Google Play services components. Keep applicable notices and follow the
+license and brand restrictions; do not imply Google endorsement. Review the
+current terms and each dependency's POM before a release.

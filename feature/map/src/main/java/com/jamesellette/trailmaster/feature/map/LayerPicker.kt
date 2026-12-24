@@ -83,7 +83,7 @@ internal data class LayerUi(
     val creditLink: Pair<String, Int>? = null,
 )
 
-internal const val TERRAIN_SOURCES_URL = "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+internal const val TERRAIN_SOURCES_URL = "https://mapterhorn.com/attribution"
 
 internal val MapLayer.ui: LayerUi
     get() = when (id) {

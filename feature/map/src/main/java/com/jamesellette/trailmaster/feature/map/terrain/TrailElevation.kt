@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Elevation profiles sampled on the phone from the same elevation tiles as the map's 3D view,
- * slope and contours (AWS Terrain Tiles, from USGS 3DEP in the US). They come through the map's
+ * slope and contours (Mapterhorn, from USGS 3DEP in the US). They come through the map's
  * HTTP client, so a downloaded area's elevation works offline.
  */
 object TrailElevation {

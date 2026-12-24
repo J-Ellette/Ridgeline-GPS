@@ -4391,12 +4391,14 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 **Goal.** Make every shipped third-party component traceable to its source and terms.
 
-- [ ] Create `third_party/register.json` and a short maintenance guide. Record name, type, author, copyright, source URL, version or commit, upstream and local paths, affected builds, license identifier and text, required notices, changes and dates, redistribution obligations, review status and where users see credit.
-- [ ] Inventory existing vendored code, resolved direct and transitive release dependencies, bundled content, artwork and map/data sources. Reconcile existing credits with the Phase 6 attribution task. Track unresolved entries and exclude unverified new imports.
-- [ ] Track [Trail Sense code](https://github.com/kylecorry31/Trail-Sense) and the [survival guide](https://github.com/kylecorry31/Trail-Sense/blob/main/SURVIVAL_GUIDE_LICENSE.md) separately. Preserve MIT notices for copied code. Check libraries, translations and illustrations individually.
-- [ ] Generate offline notices in Profile and link credits at the point of use. Check release inputs against the register and report missing records, license files or required notices.
+- [x] Create `third_party/register.json` and a short maintenance guide. Record name, type, author, copyright, source URL, version or commit, upstream and local paths, affected builds, license identifier and text, required notices, changes and dates, redistribution obligations, review status and where users see credit.
+- [x] Inventory existing vendored code, resolved direct and transitive release dependencies, bundled content, artwork and map/data sources. Reconcile existing credits with the Phase 6 attribution task. Track unresolved entries and exclude unverified new imports.
+- [x] Track [Trail Sense code](https://github.com/kylecorry31/Trail-Sense) and the [survival guide](https://github.com/kylecorry31/Trail-Sense/blob/main/SURVIVAL_GUIDE_LICENSE.md) separately. Preserve MIT notices for copied code. Check libraries, translations and illustrations individually; none were imported in TS01.
+- [x] Generate offline notices in Profile and link credits at the point of use. Check release inputs against the register and report missing records, license files or required notices.
 
 **Done when** a reviewer can trace one dependency, one vendored file and one content item from the installed app to their sources. A test with a missing notice identifies the affected component.
+
+**Verification:** the register inventories 305 components, including 263 resolved release dependencies across phone and watch; generated notices are bundled offline. The checker names missing notices and unregistered or changed dependencies. Existing unresolved terms are warnings, not approval for new imports. Physical flight-mode and TalkBack checks remain in [docs/testing.md](docs/testing.md).
 
 ### Session TS02 · Offline wilderness survival guide
 

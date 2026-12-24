@@ -1,0 +1,8 @@
+U.S. government work: public domain
+
+Under 17 U.S.C. § 105, copyright protection is not available for a work of
+the United States Government. The sources in this register are credited
+where used. Agency-specific terms, disclaimers, API limits and attribution
+requests still apply; see each component's source URL.
+
+https://www.usa.gov/government-copyright

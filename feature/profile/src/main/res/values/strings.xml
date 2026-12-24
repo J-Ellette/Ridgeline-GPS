@@ -72,6 +72,22 @@
     <string name="settings_version">Ridgeline GPS: Outdoors %1$s</string>
     <string name="settings_map_credits">Map data credits are on the Explore map\'s bottom line: tap it for the details. Source data: FCC Broadband Data Collection (carrier-claimed cell coverage, not measured signal).</string>
     <string name="settings_copyright">© 2026 Ridgeline GPS</string>
+    <string name="notices_title">Third-party notices</string>
+    <string name="notices_summary">Sources, licences and required notices, available offline</string>
+    <string name="notices_intro">Search shipped components and data sources. Licence text and required notices are bundled on this phone; source links need a connection.</string>
+    <string name="notices_search">Search components and sources</string>
+    <string name="notices_empty">No matching components.</string>
+    <string name="notices_loading">Loading offline notices…</string>
+    <string name="notices_error">Couldn’t read the offline notices. Reinstall the app or report this issue.</string>
+    <string name="notices_back">Back to all notices</string>
+    <string name="notices_version">Version or revision: %1$s</string>
+    <string name="notices_credit_at">Credit shown: %1$s</string>
+    <string name="notices_upstream">Upstream: %1$s</string>
+    <string name="notices_local">Local: %1$s</string>
+    <string name="notices_source">Open source</string>
+    <string name="notices_terms">Open licence terms</string>
+    <string name="notices_notice">Show required notice</string>
+    <string name="notices_unresolved">This existing component has an open licence review; it is not approval for a new import.</string>
 
     <string name="settings_units">Units</string>
     <string name="settings_units_imperial">Imperial (mi, ft)</string>

@@ -107,6 +107,8 @@ fun SettingsScreen(
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showNotices by rememberSaveable { mutableStateOf(false) }
+    if (showNotices) ThirdPartyNoticesSheet(onDismiss = { showNotices = false })
     Scaffold(
         modifier = modifier.testTag(SETTINGS_SCREEN_TAG),
         topBar = {
@@ -194,6 +196,7 @@ fun SettingsScreen(
                 SettingsGroup.ABOUT -> {
                     Note(stringResource(R.string.settings_version, appVersion()))
                     Note(stringResource(R.string.settings_map_credits))
+                    LinkRow(R.drawable.ic_info, stringResource(R.string.notices_title), stringResource(R.string.notices_summary), onClick = { showNotices = true }, tag = THIRD_PARTY_NOTICES_ROW_TAG)
                     Note(stringResource(R.string.settings_copyright))
                 }
             }

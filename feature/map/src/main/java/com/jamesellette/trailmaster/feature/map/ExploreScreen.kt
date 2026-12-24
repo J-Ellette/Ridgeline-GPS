@@ -1017,7 +1017,11 @@ private fun AttributionSheet(onDismiss: () -> Unit) {
                     AttributionEntry(stringResource(ui.creditTitle), stringResource(ui.creditBody))
                 }
             }
-            AttributionEntry(stringResource(R.string.attribution_maplibre_title), stringResource(R.string.attribution_maplibre_body))
+            AttributionEntry(stringResource(R.string.attribution_maplibre_title), stringResource(R.string.attribution_maplibre_body)) {
+                TextButton(onClick = { uriHandler.openUri("https://github.com/maplibre/maplibre-native") }) { Text(stringResource(R.string.attribution_maplibre_link)) }
+                TextButton(onClick = { uriHandler.openUri("https://github.com/maplibre/maplibre-gl-js") }) { Text(stringResource(R.string.attribution_maplibre_gl_link)) }
+                TextButton(onClick = { uriHandler.openUri("https://github.com/notofonts/latin-greek-cyrillic") }) { Text(stringResource(R.string.attribution_noto_link)) }
+            }
             // Session D04: shops and urgent care OSM lacks come from Overture Maps Places.
             AttributionEntry(stringResource(R.string.attribution_overture_title), stringResource(R.string.attribution_overture_body)) {
                 TextButton(onClick = { uriHandler.openUri("https://docs.overturemaps.org/attribution/") }) { Text(stringResource(R.string.attribution_overture_link)) }

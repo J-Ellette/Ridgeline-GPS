@@ -1,0 +1,5 @@
+Foursquare Labs, Inc.
+
+Foursquare data in Overture Maps Places is credited to Foursquare Labs, Inc.
+and is transformed to the Overture schema. See the Overture attribution page:
+https://docs.overturemaps.org/attribution/

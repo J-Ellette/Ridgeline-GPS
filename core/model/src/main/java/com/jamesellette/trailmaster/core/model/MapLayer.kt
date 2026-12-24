@@ -27,7 +27,7 @@ enum class LayerLicense {
     /** Open Database License (OpenStreetMap): credit required, derived databases stay ODbL. */
     ODBL,
 
-    /** Open data that may be used and stored freely with credit to its sources (AWS Terrain Tiles). */
+    /** Open data that may be used and stored freely with credit to its sources (Mapterhorn). */
     OPEN_WITH_ATTRIBUTION,
 
     /** A map file the user added (MBTiles): theirs to use; we show whatever credit it carries. */

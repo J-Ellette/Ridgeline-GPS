@@ -1,0 +1,89 @@
+import groovy.json.JsonOutput
+import groovy.xml.XmlSlurper
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.maven.MavenModule
+import org.gradle.maven.MavenPomArtifact
+
+gradle.afterProject { target ->
+    if (target.path !in [":app", ":wear"]) return
+    target.tasks.register("attributionSnapshot") {
+        group = "verification"
+        description = "Writes resolved release dependencies and their POM licenses."
+        def output = target.layout.buildDirectory.file("third-party-dependencies.json")
+        outputs.file(output)
+        outputs.upToDateWhen { false }
+        doLast {
+            def configuration = target.configurations.getByName("releaseRuntimeClasspath")
+            def resolved = configuration.incoming.resolutionResult.allComponents
+            def modules = new LinkedHashMap()
+            def entries = []
+            resolved.each { component ->
+                def id = component.id
+                if (!(id instanceof ModuleComponentIdentifier)) return
+                def key = "${id.group}:${id.module}:${id.version}".toString()
+                modules[key] = id
+                entries << [group: id.group, name: id.module, version: id.version]
+            }
+            def query = target.dependencies.createArtifactResolutionQuery()
+                .forComponents(modules.values())
+                .withArtifacts(MavenModule, MavenPomArtifact)
+                .execute()
+            def poms = [:]
+            query.resolvedComponents.each { component ->
+                def id = component.id
+                def key = "${id.group}:${id.module}:${id.version}".toString()
+                def pom = component.getArtifacts(MavenPomArtifact).find { it instanceof ResolvedArtifactResult }
+                if (pom == null) return
+                def xml = new XmlSlurper().parse(pom.file)
+                def licenses = xml.licenses.license.collect { license ->
+                    [name: license.name.text(), url: license.url.text(), distribution: license.distribution.text()]
+                }
+                poms[key] = [file: pom.file.absolutePath, licenses: licenses, organization: xml.organization.name.text(),
+                    parent: [group: xml.parent.groupId.text(), name: xml.parent.artifactId.text(), version: xml.parent.version.text()],
+                    scm: xml.scm.url.text(), developers: xml.developers.developer.collect { it.name.text() }.findAll { it }]
+            }
+            entries.each { entry ->
+                def key = "${entry.group}:${entry.name}:${entry.version}".toString()
+                entry.pom = poms[key] ?: [licenses: []]
+            }
+            output.get().asFile.parentFile.mkdirs()
+            output.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(entries.sort { "${it.group}:${it.name}".toString() }))
+        }
+    }
+}
+
+def attributionTask = tasks.register("attributionDependencies") {
+    group = "verification"
+    description = "Combines resolved phone and watch release dependencies and their POM licenses."
+    dependsOn ":app:attributionSnapshot", ":wear:attributionSnapshot"
+    def output = layout.buildDirectory.file("third-party-dependencies.json")
+    outputs.file(output)
+    outputs.upToDateWhen { false }
+    doLast {
+        def builds = [:]
+        ["app", "wear"].each { name ->
+            def file = project(name == "app" ? ":app" : ":wear").layout.buildDirectory.file("third-party-dependencies.json").get().asFile
+            builds[name] = new groovy.json.JsonSlurper().parse(file)
+        }
+        output.get().asFile.parentFile.mkdirs()
+        output.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([schema: 1, builds: builds]))
+    }
+}
+
+tasks.register("checkThirdPartyAttribution", Exec) {
+    group = "verification"
+    description = "Checks release inputs and bundled notices against the third-party register."
+    dependsOn attributionTask
+    workingDir = projectDir
+    commandLine = [System.getProperty("os.name").toLowerCase().contains("windows") ? "python" : "python3",
+                   "tools/attribution.py", "check", "--dependencies", "build/third-party-dependencies.json"]
+}
+
+gradle.projectsEvaluated {
+    [":app", ":wear"].each { path ->
+        project(path).tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+            dependsOn rootProject.tasks.named("checkThirdPartyAttribution")
+        }
+    }
+}

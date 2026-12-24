@@ -854,6 +854,12 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 
 These entries are for when the owner starts the feature. Keep them separate from v1 acceptance; no paid service is authorized just because a checkbox exists.
 
+### Session TS01: Third-party attribution
+
+- [x] Python: a missing notice names its component; unregistered dependencies and changed phone/watch versions fail; offline notice assets are checked against their source files.
+- [ ] On a phone in flight mode, open Profile → Settings → About → Third-party notices. Search for BRouter, MapLibre and Wikipedia; trace each to its source and open the bundled licence/notice without a connection.
+- [ ] With large text and TalkBack, open a dependency, a vendored file and a content item; verify source links, licence text and back navigation. The map and tide card retain point-of-use credits.
+
 ### Session E01: Water intelligence
 
 - [x] JVM: a downloaded-route fixture with a 9.4-mile gap returns the right endpoints, distance and interpolated climb; start/finish, off-route distance, no mapped sources, stage boundaries, reversal, repeated visits, recent reports and separate gauges are covered.

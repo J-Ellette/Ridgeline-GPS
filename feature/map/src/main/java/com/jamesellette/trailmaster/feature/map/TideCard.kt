@@ -74,6 +74,7 @@ private data class TideDay(
 fun TideCard(line: List<GeoPoint>, modifier: Modifier = Modifier, date: LocalDate? = null, branches: List<List<GeoPoint>> = emptyList()) {
     val start = line.firstOrNull() ?: return
     val context = LocalContext.current
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
     val repo = remember {
         dagger.hilt.android.EntryPointAccessors.fromApplication(
             context.applicationContext, com.jamesellette.trailmaster.core.data.offline.TileNetworkEntryPoint::class.java,
@@ -115,6 +116,7 @@ fun TideCard(line: List<GeoPoint>, modifier: Modifier = Modifier, date: LocalDat
             }
             Text(stringResource(R.string.tides_caution), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.tides_source), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = { uri.openUri("https://github.com/ryan-lang/tides") }) { Text(stringResource(R.string.tides_maths_credit)) }
         }
     }
 }

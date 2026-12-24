@@ -9,3 +9,5 @@ plugins {
     alias(libs.plugins.room) apply false
     alias(libs.plugins.sentry.android) apply false
 }
+
+apply(from = "gradle/attribution.gradle")

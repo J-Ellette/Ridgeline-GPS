@@ -79,9 +79,9 @@
     <string name="attribution_historic_body">Scanned USGS topographic maps, 1882–1960, cropped and joined by Ridgeline GPS. Public domain. Old maps show old trails, roads and names: don\'t navigate by them alone.</string>
     <string name="attribution_hillshade_title">Hillshade: USGS 3D Elevation Program</string>
     <string name="attribution_hillshade_body">Shaded relief from the USGS 3D Elevation Program, served by USGS The National Map. Public domain.</string>
-    <string name="attribution_terrain_title">Slope and 3D terrain: Terrain Tiles</string>
-    <string name="attribution_terrain_body">Elevation from the Terrain Tiles open dataset (Mapzen, hosted by Amazon Web Services), built from USGS 3DEP, NASA SRTM and other sources. Slope is calculated on your phone. It is not a substitute for avalanche training or a forecast.</string>
-    <string name="attribution_terrain_link">Terrain Tiles sources</string>
+    <string name="attribution_terrain_title">Slope and 3D terrain: Mapterhorn</string>
+    <string name="attribution_terrain_body">Elevation from Mapterhorn’s open terrain tiles, built from USGS 3DEP in the US and other open national datasets. Slope is calculated on your phone. It is not a substitute for avalanche training or a forecast.</string>
+    <string name="attribution_terrain_link">Mapterhorn sources</string>
     <string name="attribution_padus_title">Public lands: USGS PAD-US</string>
     <string name="attribution_padus_body">Protected Areas Database of the United States 3.0 (2022), USGS Gap Analysis Project. Boundaries are approximate: check signs and local rules before you rely on them. Public domain.</string>
     <string name="attribution_osm_title">Trail data: © OpenStreetMap contributors</string>
@@ -89,6 +89,9 @@
     <string name="attribution_osm_link">openstreetmap.org/copyright</string>
     <string name="attribution_maplibre_title">Map display: MapLibre Native</string>
     <string name="attribution_maplibre_body">Open-source map rendering, BSD licence.</string>
+    <string name="attribution_maplibre_link">MapLibre Native source and licence</string>
+    <string name="attribution_maplibre_gl_link">MapLibre GL JS source and licence</string>
+    <string name="attribution_noto_link">Noto Sans source and licence</string>
     <string name="attribution_brouter_title">Route planning: BRouter</string>
     <string name="attribution_brouter_body">Routes are planned on your phone by BRouter (© BRouter contributors, MIT licence), from OpenStreetMap data (© OpenStreetMap contributors, ODbL).</string>
     <string name="attribution_brouter_link">BRouter on GitHub</string>
@@ -316,6 +319,7 @@
     <string name="tides_low">Low</string>
     <string name="tides_caution">Predicted tides, in feet above mean lower low water. Wind, swell and storms can push the water higher than predicted; follow the land manager\'s guidance and hike tide zones in daylight.</string>
     <string name="tides_source">Predictions worked out on the phone from NOAA CO-OPS harmonic constants.</string>
+    <string name="tides_maths_credit">Tide maths: Ryan Lang (MIT)</string>
     <string name="warning_crossing">Stream crossing</string>
     <string name="poi_generate_hike">Loop from here</string>
     <string name="explore_route_at_mile">Mile %1$s</string>

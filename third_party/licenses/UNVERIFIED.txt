@@ -1,0 +1,5 @@
+License review pending
+
+This component's reuse or redistribution terms have not been fully verified.
+It is recorded for review and is not a new import approved by this register.
+See the component's source and redistribution notes.
