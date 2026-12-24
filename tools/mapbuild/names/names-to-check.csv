@@ -1,4 +1,14 @@
 ﻿reason,trail_id,name,state,land,source,evidence,osm_way
+"a fence line, not a name",u443376353,Forest Fence,CO,Uncompahgre National Forest,owner,Forest Service trail data: FOREST FENCE; reviewed 2026-12-24,https://www.openstreetmap.org/way/443376353
+"a fence line, not a name",u443376358,Forest Fence,CO,Uncompahgre National Forest,owner,Forest Service trail data: FOREST FENCE; reviewed 2026-12-24,https://www.openstreetmap.org/way/443376358
+"a road note, not a name",u1499999856,sheep creek road closer,ID,Bruneau Field Office,owner,BLM route data: sheep creek road closer; reviewed 2026-12-24,https://www.openstreetmap.org/way/1499999856
+"a road or route number, not a name",u326780062,County Rd 3935,UT,Price Field Office,owner,BLM route data: County Rd 3935; reviewed 2026-12-24,https://www.openstreetmap.org/way/326780062
+"a road or route number, not a name",u1099859461,Primary 156,NH,White Mountain National Forest,owner,Forest Service trail data: PRIMARY 156; reviewed 2026-12-24,https://www.openstreetmap.org/way/1099859461
+"a ski trail section, not a name",u1134373954,Catamount - 30 to 11,VT,Green Mountain National Forest,owner,Forest Service trail data: CATAMOUNT - 30 TO 11; reviewed 2026-12-24,https://www.openstreetmap.org/way/1134373954
+"a snowmobile corridor, not a trail name",u1334605081,Corridor 9,VT,Green Mountain National Forest,owner,Forest Service trail data: CORRIDOR 9; reviewed 2026-12-24,https://www.openstreetmap.org/way/1334605081
+"a snowmobile corridor, not a trail name",u1563121905,Corridor 9,VT,Green Mountain National Forest,owner,Forest Service trail data: CORRIDOR 9; reviewed 2026-12-24,https://www.openstreetmap.org/way/1563121905
+a snowmobile route,u609759448,Caberfae Way Smt Dnr638,MI,Manistee National Forest,owner,Forest Service trail data: CABERFAE WAY SMT DNR638; reviewed 2026-12-24,https://www.openstreetmap.org/way/609759448
+a snowmobile route,u630294364,Newaygo-wellston Smt Dnr3,MI,Manistee National Forest,owner,Forest Service trail data: NEWAYGO-WELLSTON SMT DNR3; reviewed 2026-12-24,https://www.openstreetmap.org/way/630294364
 long-distance trail: check this piece is on it,k658581043,American Discovery Trail,CA,Auburn State Recreation Area,edit comment,relation for American Discovery Trail,https://www.openstreetmap.org/way/658581043
 long-distance trail: check this piece is on it,u322265430,American Discovery Trail,UT,Capitol Reef National Park,edit comment,relation for American Discovery Trail,https://www.openstreetmap.org/way/322265430
 long-distance trail: check this piece is on it,u19837720,Appalachian Trail,VA,George Washington National Forest,edit comment,Adding and updating Appalachian Trail and other nearby Trail,https://www.openstreetmap.org/way/19837720
@@ -49,3 +59,4 @@ long-distance trail: check this piece is on it,u954154668,Superior Hiking Trail,
 long-distance trail: check this piece is on it,u18050076,Superior Hiking Trail,MN,Superior National Forest,edit comment,"USA-MN: Superior Hiking Trail, more connections and waterways near Lutsen Ski Area",https://www.openstreetmap.org/way/18050076
 long-distance trail: check this piece is on it,u18052300,Superior Hiking Trail,MN,Superior National Forest,edit comment,"USA-MN: Superior Hiking Trail, more connections and waterways near Lutsen Ski Area",https://www.openstreetmap.org/way/18052300
 long-distance trail: check this piece is on it,u14386729,Tahoe Rim Trail,NV,Toiyabe National Forest,edit comment,Put the Tahoe Rim Trail relation in order.  Added the few ways that where missing. Used Tahoe Rim Trail map from their website and Esri world Imagery and Strava heatmap.   Lake Tahoe,https://www.openstreetmap.org/way/14386729
+only an abbreviation of the monument,u324607470,Canm,CO,Tres Rios Field Office,owner,BLM route data: CANM; reviewed 2026-12-24,https://www.openstreetmap.org/way/324607470
