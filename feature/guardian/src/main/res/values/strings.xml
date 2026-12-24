@@ -17,7 +17,7 @@
     <string name="guardian_radius_km">%1$d km</string>
     <string name="guardian_kinds">Tell me about</string>
     <string name="guardian_kind_warnings">Weather and local emergency warnings</string>
-    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus Cal OES, Oregon OEM, Florida Emergency Management and selected local agencies in AZ, CA, CO, FL, GA, IA, IL, KS, MI, MS, NC, NJ, NM, NY, OH, TX, VA, WA, WI and WY. Coverage varies and alerts can arrive late.</string>
+    <string name="guardian_kind_warnings_summary">NWS tsunami warnings and advisories, fire weather, flash floods and civil alerts, plus Cal OES, Oregon OEM, Florida Emergency Management and selected local agencies in AZ, CA, CO, FL, GA, IA, ID, IL, KS, MI, MS, MT, NC, NJ, NM, NY, OH, TX, UT, VA, WA, WI and WY. Coverage varies and alerts can arrive late.</string>
     <string name="guardian_kind_fires">New or growing fires</string>
     <string name="guardian_kind_fires_summary">NIFC wildfire discovery points and mapped perimeters</string>
     <string name="guardian_kind_hotspots">New fire hotspots</string>
@@ -64,6 +64,7 @@
     <string name="inbox_success">Last complete alert check %1$s</string>
     <string name="inbox_inside">Watch position in affected area</string>
     <string name="guardian_pilot">Test Firebase refreshes. Shares a device token and approximate NWS zones with Google. Real NWS warnings are sent during this test.</string>
+    <string name="guardian_push">Faster warning refreshes. Shares a device token and approximate NWS zones with Google. Your phone still verifies each warning; hourly checks remain available. Turn off to stop sharing.</string>
     <string name="guardian_compare_show">Compare regional checks with NWS</string>
     <string name="guardian_compare_hide">Hide regional checks</string>
     <string name="guardian_compare_help">Complete checks on this device since Guardian was enabled. Counts compare regional reports with NWS evacuation and shelter warnings in the same watch area. Possible overlap counts checks where both sources report the same evacuation or shelter action with timestamps within 15 minutes. These can be different incidents. Neither does not mean the area is safe.</string>

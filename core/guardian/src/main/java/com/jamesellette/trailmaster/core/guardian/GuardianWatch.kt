@@ -149,6 +149,9 @@ enum class LocalResource(
         -120.0, -119.31, 38.6, 39.12),
     WASHOE("Washoe County, NV · Perimeter map",
         "https://perimetermap.com/", -120.02, -119.15, 39.15, 42.02),
+    WASHINGTON("Washington EOC · Public incident map (manual)",
+        "https://www.arcgis.com/home/item.html?id=cee84395f08a4d32b2ae128e8f149cd3",
+        -124.9, -116.9, 45.5, 49.05),
 }
 
 fun GuardianStatus.localResources(radiusMeters: Double): List<LocalResource> {
@@ -221,6 +224,8 @@ class GuardianWatch internal constructor(
         if (!pushEnabled.value) {
             updateTopics(emptySet())
             androidx.work.WorkManager.getInstance(context).cancelAllWorkByTag("guardian-pilot")
+        } else if (_settings.value.on) {
+            GuardianWorker.refreshNow(context)
         }
     }
 
@@ -264,7 +269,12 @@ class GuardianWatch internal constructor(
     }
 
     fun setRadius(miles: Int) {
-        if (miles in GuardianSettings.RADII_MILES) save(_settings.value.copy(radiusMiles = miles))
+        if (miles !in GuardianSettings.RADII_MILES || miles == _settings.value.radiusMiles) return
+        save(_settings.value.copy(radiusMiles = miles))
+        if (pushEnabled.value) {
+            updateTopics(emptySet())
+            GuardianWorker.refreshNow(context)
+        }
     }
 
     fun setKind(kind: GuardianKind, on: Boolean) {

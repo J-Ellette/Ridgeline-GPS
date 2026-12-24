@@ -67,7 +67,7 @@ Use **Practice reviews** to exercise the three synthetic scenarios. Practice dec
 
 ### Production monitoring
 
-Cloudflare runs the ridgeline-site Worker every five minutes on UTC clock boundaries. The production GUARDIAN_DB binding points to ridgeline-guardian. No local process, open browser, manual import or first-run command is needed. The first successful scheduled run starts the archive. Normal deployments reuse this database. Apply future additive schema changes from the website directory with `npx wrangler d1 execute ridgeline-guardian --remote --file=guardian.sql` before publishing code that requires them.
+Cloudflare runs the ridgeline-site Worker every minute on UTC clock boundaries (the hosted minimum). The production GUARDIAN_DB binding points to ridgeline-guardian. No local process, open browser, manual import or first-run command is needed. The first successful scheduled run starts the archive. Normal deployments reuse this database. Apply future additive schema changes from the website directory with `npx wrangler d1 execute ridgeline-guardian --remote --file=guardian.sql` before publishing code that requires them. The admin panel reports agency-to-archive latency and the latest attempt separately from handset delivery.
 
 **Guardian administration is enabled for the verified owner account.** The production Worker stores the allowlist in GUARDIAN_ADMINS. The page shell is public. Report and review data require server authorization. Monitoring continues while access is disabled. The Android app still checks local sources independently.
 

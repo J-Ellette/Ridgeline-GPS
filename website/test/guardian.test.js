@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { preview, validate, validationBody } from "../src/guardian-push.js";
-import { guardianApi, poll } from "../src/guardian.js";
+import { archiveLatency, guardianApi, poll } from "../src/guardian.js";
 import worker from "../src/worker.js";
 import { safeNext } from "../public/account-js/session.js";
 
@@ -100,6 +100,19 @@ test("failed poll does not erase alerts, advance checkpoint or assume cancellati
   assert.equal(result.lastGood,now);
   assert.equal(result.items[0].state,"Current");
   assert.equal(result.polls[0].success,0);
+});
+
+test("archive latency and last attempt are separate from successful polling",async () => {
+  const db = database();
+  await poll(db,now,feed(feature("a","Alert")));
+  await assert.rejects(poll(db,now+60000,async()=>new Response("",{status:503})),/503/);
+  const result = await (await api(db,"")).json();
+  assert.equal(result.lastGood,now);
+  assert.equal(result.lastAttempt,now+60000);
+  assert.equal(result.cadenceSeconds,60);
+  assert.deepEqual(result.latency,{samples:1,median:0,p95:0,max:0});
+  assert.deepEqual(archiveLatency([{delay:100},{delay:200},{delay:300},{delay:-1}]),{samples:3,median:200,p95:300,max:300});
+  assert.equal(archiveLatency([]),null);
 });
 
 test("follow NWS cursors and page the archive without dropping a row",async () => {

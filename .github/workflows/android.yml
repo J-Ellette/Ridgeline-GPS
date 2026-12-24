@@ -41,7 +41,7 @@ jobs:
       - name: Lint and unit tests without release credentials
         run: ./gradlew lint test --continue
       - name: Compile the optional Guardian messaging pilot
-        run: ./gradlew --no-configuration-cache -I gradle/check-runtime.gradle -PguardianFcmCompileTest=true :app:checkRuntimeVersions :core:guardian:compileDebugKotlin
+        run: ./gradlew --no-configuration-cache -I gradle/check-runtime.gradle -PguardianFcmCompileTest=true -PguardianFcmReleaseCompileTest=true :app:checkRuntimeVersions :core:guardian:compileDebugKotlin :core:guardian:compileReleaseKotlin
 
   build:
     if: github.event_name != 'pull_request'
@@ -56,6 +56,7 @@ jobs:
       RIDGELINE_KEYSTORE_PASSWORD: ${{ secrets.RIDGELINE_KEYSTORE_PASSWORD }}
       RIDGELINE_KEY_ALIAS: ${{ secrets.RIDGELINE_KEY_ALIAS }}
       RIDGELINE_KEY_PASSWORD: ${{ secrets.RIDGELINE_KEY_PASSWORD }}
+      GUARDIAN_RELEASE_GOOGLE_SERVICES_JSON: ${{ secrets.GUARDIAN_RELEASE_GOOGLE_SERVICES_JSON }}
 
     steps:
       - uses: actions/checkout@v7
@@ -68,6 +69,12 @@ jobs:
           java-version: "21"
 
       - uses: gradle/actions/setup-gradle@v6
+
+      - name: Configure optional production Guardian messaging
+        if: env.GUARDIAN_RELEASE_GOOGLE_SERVICES_JSON != ''
+        run: |
+          mkdir -p app/src/release
+          printf '%s' "$GUARDIAN_RELEASE_GOOGLE_SERVICES_JSON" > app/src/release/google-services.json
 
       - name: Restore upload keystore
         env:
@@ -128,4 +135,6 @@ jobs:
 
       - name: Remove keystore
         if: always()
-        run: rm -f "$RUNNER_TEMP/upload.jks"
+        run: |
+          rm -f "$RUNNER_TEMP/upload.jks"
+          rm -f app/src/release/google-services.json

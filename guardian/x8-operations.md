@@ -26,11 +26,22 @@ No Firebase configuration is needed for ordinary Outdoors builds, hourly Guardia
 
 The test switch is separate from the free local watch. No production service credentials or live sends are configured by this change. Validate Firebase registration, topic removal, delivery latency and battery use on devices before enabling sends. Never interpret validation-only success as delivery.
 
+Release builds are gated separately: add a production `app/src/release/google-services.json` for package
+`com.jamesellette.trailmaster`, or set the GitHub secret `GUARDIAN_RELEASE_GOOGLE_SERVICES_JSON` to that
+client configuration. Without it, release builds contain no messaging SDK or receiver. The switch is off
+by default, and the ordinary hourly fallback remains independent. The production Firebase project and
+private Cloudflare token Worker must be distinct from staging; the owner must approve live production
+sending before enabling it.
+
 Dec 19, 2026: The isolated `ridgeline-guardian-staging` project accepted a validation-only request and a separate data-only delivery request to a topic registered by the staging phone. The phone's private WorkManager database recorded the exact synthetic ID and state `SUCCEEDED`. The hint carried no notification text or real NWS report; this confirms handset receipt and refresh work, not a visible alert. On the same phone, opting out cleared all 14 local topic leases and completed all 14 Firebase unsubscriptions; Guardian and warnings remained enabled. Re-enabling restored all 14 local topics, and a second isolated hint reached the phone and completed refresh work. A third normal-priority hint was queued while the phone was unplugged and locked; WorkManager recorded `SUCCEEDED`. An airplane-mode repeat confirmed no active network and no queued work before recovery; after airplane mode was turned off, the exact hint appeared and completed successfully. The second device and travel checks remain open. Production live sending remains disabled.
 
 ## X8D · Separate dispatch process
 
-The private [dispatch Worker](../tools/guardian-dispatch/README.md) runs every minute, separately from the five-minute archive poll. It reads eligible previews from the archive, rechecks supersession, expiry and target zones, and records per-report/per-zone decisions in `push_deliveries`. It never reads review decisions. It was first deployed as `dry-run`, which records candidates but does not request a Firebase token or send a message. The hosted archive check found 61 recent previews, all outside the Android watch list, so the dispatch ledger was empty at verification; no live send occurred.
+The private [dispatch Worker](../tools/guardian-dispatch/README.md) runs every minute, separately from the one-minute archive poll. It reads eligible previews from the archive, rechecks supersession, expiry and target zones, and records per-report/per-zone decisions in `push_deliveries`. It never reads review decisions. It was first deployed as `dry-run`, which records candidates but does not request a Firebase token or send a message. The hosted archive check found 61 recent previews, all outside the Android watch list, so the dispatch ledger was empty at verification; no live send occurred.
+
+The archive now polls every minute (Cloudflare's supported minimum); the admin panel reports the latest
+attempt, latest successful check, and median/95th-percentile agency-to-archive latency. These are not
+handset delivery measurements. The separate production dispatch configuration defaults to dry-run.
 
 **Live pilot · Dec 20, 2026.** The owner turned on live mode for `ridgeline-guardian-staging` only. Real NWS warnings are pushed to topics that only the configured debug build joins; the release app has no receiver. To stop it, set `GUARDIAN_DISPATCH_MODE` to `dry-run` in `tools/guardian-dispatch/wrangler.toml` and deploy again.
 

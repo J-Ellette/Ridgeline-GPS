@@ -6,6 +6,7 @@ const session = new Session({ url: "https://qnvpwiercwyguxycrchz.supabase.co",
 const $ = selector => document.querySelector(selector);
 const dialog = $("dialog");
 const time = ms => ms ? new Date(ms).toLocaleString() : "none";
+const duration = ms => ms == null ? "unknown" : ms < 60000 ? Math.round(ms/1000)+" s" : (ms/60000).toFixed(1)+" min";
 function node(tag, text) {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -64,8 +65,14 @@ async function refresh() {
       [c.mode, c.outcome, c.reports+" reports", c.n+" checks"].join(" · "))),
       ...(data.dispatch||[]).map(c=>node("p",["dispatch",c.outcome,c.reports+" reports",c.n+" zones"].join(" · "))));
     if (!data.push.length && !(data.dispatch||[]).length) $("#push").textContent = "No checks recorded in this period.";
-    const stale = !data.lastGood || Date.now() - data.lastGood > 900000 || data.polls[0]?.problem;
-    $("#status").textContent = (stale ? "Feed unavailable or delayed · " : "NWS · ") + "Last successful check " + time(data.lastGood);
+    const stale = !data.lastGood || Date.now() - data.lastGood > 180000 || data.polls[0]?.problem;
+    $("#status").textContent = (stale ? "Feed unavailable or delayed · " : "NWS · ") +
+      "Last successful check " + time(data.lastGood) + " · Last attempt " + time(data.lastAttempt) +
+      " · Cadence " + (data.cadenceSeconds || 60) + " s";
+    const latency = data.latency;
+    $("#latency").textContent = latency ? "Agency issue to archive (past 24h): median " + duration(latency.median) +
+      " · 95th " + duration(latency.p95) + " · " + latency.samples + " reports. Not handset delivery." :
+      "Agency-to-archive latency is unknown; no recent reports.";
     $("#health").replaceChildren(...data.polls.map(p => node("p",
       [time(p.at), p.problem || "OK", p.scanned + " checked", p.added + " archived", p.rejected + " rejected"].join(" · "))));
     $("#list").replaceChildren(...data.items.map(r => {
@@ -118,7 +125,7 @@ async function show(id, simulated=false) {
       node("p","Reconstructed from the source in English using this browser’s time zone. Actual device text is unavailable."),
       comparison,
       node("h3","Linked reports"),...related.map(r=>link(r,simulated)),
-      node("h3","Push checks · no live sends"),
+      node("h3","Push checks · staging and provider evidence"),
       ...checks.map(c => node("p",[time(c.checked),c.mode,c.zone || "Report",c.outcome,
         c.deadline ? "Deadline "+time(c.deadline) : ""].filter(Boolean).join(" · "))),
       ...deliveries.map(c=>node("p",["dispatch",c.zone,c.state,c.attempts+" attempts",

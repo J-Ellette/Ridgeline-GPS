@@ -206,7 +206,7 @@ fun GuardianSettingsPage(
             if (viewModel.watch.pushAvailable && GuardianKind.WARNINGS in settings.kinds) {
                 val enabled by viewModel.watch.pushEnabled.collectAsStateWithLifecycle()
                 Row(Modifier.padding(horizontal = Spacing.l), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.guardian_pilot), Modifier.weight(1f))
+                    Text(stringResource(if (com.jamesellette.trailmaster.core.guardian.BuildConfig.DEBUG) R.string.guardian_pilot else R.string.guardian_push), Modifier.weight(1f))
                     Switch(checked = enabled, onCheckedChange = {
                         viewModel.watch.setPush(it)
                         if (it) viewModel.checkNow()

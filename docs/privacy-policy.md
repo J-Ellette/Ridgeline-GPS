@@ -113,6 +113,10 @@ Two features hand your location or a place to another app, and only when you tap
 - **Share my position** opens Android's share sheet with your current or last known coordinates, the time and a map link. You choose which app, and who, gets it.
 - **Directions to the start** opens your maps app (such as Google Maps) with the trail or route's starting point, so it can give you directions there. That app's own privacy policy then applies.
 
+### Guardian warning refreshes
+
+Guardian is off until you turn it on. Its ordinary hourly checks ask public government feeds about the area around you, rounded to about 1 km; the app does not send your exact position to Ridgeline or keep it on our servers. If a build has Firebase warning refreshes and you separately turn them on, Google receives a device token and the coarse NWS zone codes for your current watch area, not your coordinates, account or contacts. The token and zone subscriptions are used to wake the phone to check the official warning itself; a push alone cannot show a warning. Turning the switch off removes subscriptions and cancels queued refreshes; hourly checks remain available when Guardian is on. Google’s [Firebase privacy information](https://firebase.google.com/support/privacy) applies to that optional service.
+
 ## Health Connect
 
 Health Connect is Android's on-device store for health and fitness data, which apps such as Samsung Health, Fitbit and Garmin Connect also use. Ridgeline GPS uses it only if you switch it on in **Profile → Connected apps**, and only for the kinds of data you allow when Android asks.

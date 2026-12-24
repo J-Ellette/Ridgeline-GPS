@@ -51,6 +51,9 @@ test("misconfigured accounts and provider failures never expose credentials or u
   const response=await worker.fetch(request(),env);
   assert.equal(response.status,502);
   assert.deepEqual(await response.json(),{error:"google-403"});
+  const missing=await worker.fetch(request(),{...env,GUARDIAN_FCM_REQUIRE_PROJECT:"true"});
+  assert.equal(missing.status,503);
+  assert.deepEqual(await missing.json(),{error:"project-required"});
   const invalid=createTokenWorker({crypto,get:async()=>Response.json({access_token:"x",expires_in:999999})});
   assert.equal((await invalid.fetch(request(),env)).status,502);
 });

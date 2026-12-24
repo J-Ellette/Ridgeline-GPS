@@ -174,6 +174,7 @@ class GuardianWatchTest {
             LocalResource.DOUGLAS_NV to GeoPoint(38.85, -119.65),
             LocalResource.POCATELLO to GeoPoint(42.87, -112.45),
             LocalResource.DAVIS to GeoPoint(41.06, -111.97),
+            LocalResource.WASHINGTON to GeoPoint(47.5, -120.5),
         )
         for ((link, point) in sites) {
             val status = GuardianStatus(latitude = point.latitude, longitude = point.longitude, checkedAt = 1L)
@@ -472,6 +473,18 @@ class GuardianWatchTest {
             "deadline" to now.plusSeconds(300).toEpochMilli().toString())
         assertEquals(0, watch.checkPush(data))
         assertTrue(posted.isEmpty())
+    }
+
+    @Test
+    fun radiusChangeClearsPushTopicsBeforeTheConnectedRefresh() = runTest {
+        watch.setOn(true)
+        watch.setPush(true)
+        watch.check()
+        assertTrue(watch.acceptsTopic("CAZ264"))
+        watch.setRadius(10)
+        assertTrue(!watch.acceptsTopic("CAZ264"))
+        watch.check()
+        assertTrue(watch.acceptsTopic("CAZ264"))
     }
 
     @Test

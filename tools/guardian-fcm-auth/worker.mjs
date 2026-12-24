@@ -36,6 +36,7 @@ export function createTokenWorker({get=fetch,clock=Date.now,crypto=globalThis.cr
     try { data=account(env.GUARDIAN_FCM_SERVICE_ACCOUNT); }
     catch { return failure(503,"missing-or-invalid-credential"); }
     const expected = env.GUARDIAN_FCM_PROJECT;
+    if (env.GUARDIAN_FCM_REQUIRE_PROJECT === "true" && !expected) return failure(503,"project-required");
     if (expected && expected !== data.value.project_id) return failure(503,"project-mismatch");
     const now = Math.floor(clock()/1000);
     if (cached?.email === data.value.client_email && cached.project === data.value.project_id &&

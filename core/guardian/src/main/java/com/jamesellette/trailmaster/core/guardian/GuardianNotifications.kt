@@ -20,7 +20,9 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -251,12 +253,21 @@ class GuardianWorker @AssistedInject constructor(
 
     companion object {
         const val NAME = "guardian"
+        private const val NOW = "guardian-now"
         const val EVERY_MINUTES = 60L
+
+        fun refreshNow(context: Context) {
+            val request = OneTimeWorkRequestBuilder<GuardianWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(NOW, ExistingWorkPolicy.KEEP, request)
+        }
 
         fun schedule(context: Context, on: Boolean) {
             val work = WorkManager.getInstance(context)
             if (!on) {
                 work.cancelUniqueWork(NAME)
+                work.cancelUniqueWork(NOW)
                 return
             }
             val request = PeriodicWorkRequestBuilder<GuardianWorker>(EVERY_MINUTES, TimeUnit.MINUTES)

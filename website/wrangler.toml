@@ -31,7 +31,7 @@ bucket_name = "ridgeline-maps"
 
 # Nationwide Guardian archive. Admin access and Firebase are independent of this schedule.
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["* * * * *"]
 
 [[d1_databases]]
 binding = "GUARDIAN_DB"

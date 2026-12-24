@@ -4,6 +4,13 @@ const hour = 3600000;
 const lastGood = "SELECT max(at) AS at FROM polls WHERE success=1";
 const string = x => typeof x === "string" ? x.trim() : "";
 
+export function archiveLatency(rows) {
+  const delays = rows.map(r => r.delay).filter(n => Number.isFinite(n) && n >= 0).sort((a,b) => a-b);
+  if (!delays.length) return null;
+  const percentile = p => delays[Math.min(delays.length-1, Math.ceil(delays.length*p)-1)];
+  return { samples: delays.length, median: percentile(0.5), p95: percentile(0.95), max: delays.at(-1) };
+}
+
 export async function poll(db, now = Date.now(), get = fetch) {
   const last = (await db.prepare(lastGood).first()).at;
   // Bound initial work. Later runs overlap by ten minutes for late postings.
@@ -166,10 +173,13 @@ export async function guardianApi(request, env, get = fetch) {
       FROM push_checks WHERE checked>=? GROUP BY mode,outcome ORDER BY mode,outcome`,Date.now()-24*hour);
     const dispatch = await rows(`SELECT state outcome,count(*) n,count(DISTINCT report) reports
       FROM push_deliveries WHERE checked>=? GROUP BY state ORDER BY state`,Date.now()-24*hour);
+    const recentPolls = (await db.prepare("SELECT * FROM polls ORDER BY at DESC LIMIT 10").all()).results;
+    const latency = archiveLatency(await rows(`SELECT received-issued delay FROM reports
+      WHERE received>=? AND issued<=received ORDER BY received DESC LIMIT 1000`, Date.now()-24*hour));
     return reply({ items: items.slice(0,50), more: items.length > 50, totals, push,
       dispatch,
       lastGood: (await db.prepare(lastGood).first()).at,
-      polls: (await db.prepare("SELECT * FROM polls ORDER BY at DESC LIMIT 10").all()).results });
+      lastAttempt: recentPolls[0]?.at ?? null, cadenceSeconds: 60, latency, polls: recentPolls });
   } catch {
     return fail("Monitoring unavailable", 503);
   }

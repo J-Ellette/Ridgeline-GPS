@@ -765,6 +765,9 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 - [ ] After connecting Firebase on a dedicated test device, check topic changes when moving between zones, opting out, reconnecting after expiry and Android background limits.
 - [ ] **Live pilot (on since Dec 20, staging only).** Install a debug APK from this PC, turn on Guardian, warnings and the Firebase test switch, then run Check now. Over 1–2 weeks, for each real warning note when NWS issued it, when the phone alerted, and whether the push or the hourly check came first. Expect one alert each, including after an update or a cancellation. Compare battery use with the switch off.
 - [ ] **Owner:** the debug `google-services.json` has been added. Confirm actual device registration on the dedicated pilot phone, separate opt-in, topic subscription/removal, reconnect after expiry, and sender retry rules. Live sending goes to the staging project only; distinguish Firebase acceptance from actual device receipt.
+- [x] Local website tests verify the one-minute cadence, latest attempt, last successful check and agency-to-archive median/95th percentile. They do not measure handset delivery.
+- [x] The release receiver compiles only with a production Firebase registration or the explicit compile-test flag. Ordinary release builds remain without Firebase; the switch remains opt-in and hourly polling independent.
+- [ ] **Owner / production:** supply a separate production Firebase project, Android registration and Cloudflare service-account secret; confirm privacy and Play data-safety review, then enable production dispatch explicitly. Do not reuse the staging project.
 
 ### Session X8 — Guardian Lite inbox
 

@@ -7,3 +7,12 @@ preview_urls = false
 # Set GUARDIAN_FCM_SERVICE_ACCOUNT as a secret in Cloudflare, never in this file.
 [vars]
 GUARDIAN_FCM_PROJECT = "ridgeline-guardian-staging"
+
+[env.production]
+name = "ridgeline-guardian-fcm-auth-production"
+workers_dev = false
+preview_urls = false
+
+[env.production.vars]
+GUARDIAN_FCM_PROJECT = ""
+GUARDIAN_FCM_REQUIRE_PROJECT = "true"

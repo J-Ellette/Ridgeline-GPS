@@ -91,7 +91,7 @@ No permission is needed for these; the app must keep their credit and follow the
 
 ### Guardian X8 data flows
 
-The Oregon source receives a rounded watch envelope when checking that region. County matching uses bundled boundaries and radio data locally. Declaration refresh downloads a national file. The optional configured debug Firebase pilot sends device registration data and coarse NWS zone subscriptions to Google after opt-in. It uses the existing notification and location permissions. Saved-place rules currently run locally without uploads. See [pilot operations](../guardian/x8-operations.md).
+The Oregon source receives a rounded watch envelope when checking that region. County matching uses bundled boundaries and radio data locally. Declaration refresh downloads a national file. The optional configured Firebase refresh sends device registration data and coarse NWS zone subscriptions to Google after separate opt-in; a release build needs its own Firebase registration and remains off by default. It uses the existing notification and location permissions. Saved-place rules currently run locally without uploads. See [pilot operations](../guardian/x8-operations.md).
 
 ### X9 · Optional route planning pilot
 

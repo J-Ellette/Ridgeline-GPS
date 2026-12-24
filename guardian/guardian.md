@@ -6,7 +6,7 @@
 
 **The standalone Guardian app and Guardian Pro are planned.** The Android project contains a reusable library and the Outdoors integration. There is no standalone application target, published package ID, Pro purchase flow or saved-place monitoring service yet.
 
-**Automatic monitoring is live. Live push is disabled.** The website collects nationwide National Weather Service (NWS) messages every five minutes. The Android app independently checks nearby sources about once an hour when connected. The server archive does not make those phone checks happen every five minutes.
+**Automatic monitoring is live. Production push is disabled; staging push is live.** The website collects nationwide National Weather Service (NWS) messages every minute. The Android app independently checks nearby sources about once an hour when connected. The server archive does not make those phone checks happen every minute. Release Firebase is gated by a separate production registration and remains off until opt-in.
 
 > Guardian is supplementary. The app tells people to follow local authorities and emergency alerts. Keep official phone alerts enabled. Coverage varies, refreshes can be delayed and a short-lived alert can fall entirely between checks. A missing report, unavailable feed or empty map cannot establish an all-clear.
 
@@ -45,7 +45,7 @@ The owner’s D03 decision keeps official warnings for the current watch area fr
 | Earthquakes and disasters | Locally relevant earthquakes, tsunami context and recent quake map. County disaster context proposed | Shaking at saved places, aftershock forecasts, quake history and saved-place disaster notifications |
 | Follow-up | Bounded on-device history, read status, original instructions and source links where available | Extended history, family sharing, per-kind sounds, quiet hours with serious-warning exceptions, widget and watch complication |
 
-**Decisions still needed.** Lite already retains 100 historical versions and shows distance when known. Preserve these features when defining paid history and fire context. The tier table proposes paid faster delivery and extra official warning kinds, while D03 protects local official warnings. Resolve eligibility and timing explicitly before adding purchase checks. The 30–60 second server research target, five-minute archive cadence, proposed 15-minute Pro checks and hourly Lite checks describe different processes. None guarantees time to handset delivery.
+**Decisions still needed.** Lite already retains 100 historical versions and shows distance when known. Preserve these features when defining paid history and fire context. The tier table proposes paid faster delivery and extra official warning kinds, while D03 protects local official warnings. Resolve eligibility and timing explicitly before adding purchase checks. The 30–60 second server research target, one-minute archive cadence, proposed 15-minute Pro checks and hourly Lite checks describe different processes. None guarantees time to handset delivery.
 
 ## Building the standalone app
 

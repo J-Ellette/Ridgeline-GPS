@@ -19,3 +19,26 @@ service = "ridgeline-guardian-fcm-auth"
 [vars]
 GUARDIAN_DISPATCH_MODE = "live"
 GUARDIAN_FCM_PROJECT = "ridgeline-guardian-staging"
+
+# Separate production deployment. It remains dry-run until the owner supplies a production
+# Firebase project and service-account secret, and explicitly enables live dispatch.
+[env.production]
+name = "ridgeline-guardian-dispatch-production"
+workers_dev = false
+preview_urls = false
+
+[env.production.triggers]
+crons = ["* * * * *"]
+
+[[env.production.d1_databases]]
+binding = "GUARDIAN_DB"
+database_name = "ridgeline-guardian"
+database_id = "bd46a043-7378-49c1-abc3-348a7ff5d1fe"
+
+[[env.production.services]]
+binding = "GUARDIAN_FCM_AUTH"
+service = "ridgeline-guardian-fcm-auth-production"
+
+[env.production.vars]
+GUARDIAN_DISPATCH_MODE = "dry-run"
+GUARDIAN_FCM_PROJECT = ""

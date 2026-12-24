@@ -20,7 +20,7 @@
   <main id="main" class="section">
     <article class="wrap doc">
       <h1 class="doc-title">Ridgeline GPS Privacy Policy</h1>
-<p><strong>Effective date:</strong> December 12, 2026<br><strong>Contact:</strong> <a href="mailto:support@ridgelinegps.com">support@ridgelinegps.com</a></p>
+<p><strong>Effective date:</strong> December 16, 2026<br><strong>Contact:</strong> <a href="mailto:support@ridgelinegps.com">support@ridgelinegps.com</a></p>
 <p>Ridgeline GPS: Outdoors (&quot;Ridgeline GPS&quot;, &quot;the app&quot;) is a hiking and navigation app. It is built to work offline, and your trail data stays on your device. This policy is also published at <a href="https://ridgelinegps.com/privacy.html">ridgelinegps.com/privacy.html</a>.</p>
 <h2>What stays on your device</h2>
 <p>The following are stored only in the app's private storage on your phone:</p>
@@ -146,12 +146,14 @@ your name, email address, contacts or other account information
 </li></ul>
 <p>Our Sentry project is set not to store IP addresses. Sentry deletes reports after a limited retention period set by our plan. You can read <a href="https://sentry.io/privacy/">Sentry's privacy policy</a> for more detail.</p>
 <h2>Location</h2>
-<p>The app uses your location only on your device: to show where you are on the map, to record hikes you choose to record, and to guide you along a route you choose to follow (including off-route alerts). Your location is not sent to us, to Sentry or to anyone else.</p>
+<p>The app uses your location only on your device: to show where you are on the map, to record hikes you choose to record, and to guide you along a route you choose to follow (including off-route alerts). Your location is not sent to us, to Sentry or to anyone else, except by the features you turn on that this policy describes: a trip plan's live track and a group hike (below), sync and trip report pages.</p>
 <p>Two features hand your location or a place to another app, and only when you tap them:</p>
 <ul><li><strong>Share my position</strong> opens Android's share sheet with your current or last known coordinates, the time and a map link. You choose which app, and who, gets it.
 </li><li>
 <strong>Directions to the start</strong> opens your maps app (such as Google Maps) with the trail or route's starting point, so it can give you directions there. That app's own privacy policy then applies.
 </li></ul>
+<h3>Guardian warning refreshes</h3>
+<p>Guardian is off until you turn it on. Its ordinary hourly checks ask public government feeds about the area around you, rounded to about 1 km; the app does not send your exact position to Ridgeline or keep it on our servers. If a build has Firebase warning refreshes and you separately turn them on, Google receives a device token and the coarse NWS zone codes for your current watch area, not your coordinates, account or contacts. The token and zone subscriptions are used to wake the phone to check the official warning itself; a push alone cannot show a warning. Turning the switch off removes subscriptions and cancels queued refreshes; hourly checks remain available when Guardian is on. Google’s <a href="https://firebase.google.com/support/privacy">Firebase privacy information</a> applies to that optional service.</p>
 <h2>Health Connect</h2>
 <p>Health Connect is Android's on-device store for health and fitness data, which apps such as Samsung Health, Fitbit and Garmin Connect also use. Ridgeline GPS uses it only if you switch it on in <strong>Profile → Connected apps</strong>, and only for the kinds of data you allow when Android asks.</p>
 <p>If you switch it on, Ridgeline GPS:</p>
@@ -230,9 +232,21 @@ your instructions for them
 </li><li>
 <strong>Signing out</strong> removes your profile from your phone; it stays with your account. Your body stats stay on your phone.
 </li><li>
-<strong>Deleting your account:</strong> in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at <a href="https://share.ridgelinegps.com/delete-account">share.ridgelinegps.com/delete-account</a>, where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages and their photos, community board posts, replies, votes and photos (with the replies others made to your posts), backed-up hike photos, plans and positions from our server immediately (the photo files within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
+<strong>Deleting your account:</strong> in the app, Profile → Account and profile → Delete account (also under Trip plan and check-in), or without the app at <a href="https://share.ridgelinegps.com/delete-account">share.ridgelinegps.com/delete-account</a>, where you sign in with a code sent to your email. It deletes your account, profile, picture, synced body stats, synced routes, hikes, places, saved trails and collections, trail name suggestions, hazard reports and votes, water reports, trip report pages and their photos, community board posts, replies, votes and photos (with the replies others made to your posts), backed-up hike photos, plans and positions, and group hikes you lead or joined, with your positions in them, from our server immediately (the photo files within the hour). Hikes and settings on your phone, and backup files you saved, aren't affected.
 </li><li>
 <strong>Ridgeline GPS isn't a rescue service.</strong> An alert reaches help only if your contact reads their email and acts on it.
+</li></ul>
+<h2>Group hikes</h2>
+<p>A group hike lets people hiking together see each other on the map. It needs an account. Starting one is part of Pro; joining one is free.</p>
+<ul><li><strong>What's shared, and with whom:</strong> the name you give for the group, and your newest position (with its time and accuracy), go to the people in that group and no one else. The app says this before you start or join. The leader also shares the hike's name, its route or trail, and a regroup point if they drop one. There's no web page that shows positions: the invite link (share.ridgelinegps.com/g/…) only shows the code.
+</li><li>
+<strong>When it's sent:</strong> about once a minute while you record a hike, when you have signal. Without signal the others see your last position and how old it is. We keep only your newest position, not a track.
+</li><li>
+<strong>When it stops:</strong> when the leader ends the hike, when you leave, when the leader removes you, or at the time the leader chose when starting it (3 days at most). Your position is deleted when you leave or are removed, and everyone's is deleted when the hike ends (within 15 minutes of its end time).
+</li><li>
+<strong>How long it's kept:</strong> the group (its name, route, the members' names and when they joined) is deleted a day after the hike ends. It's deleted with your account at once if you lead it; if you joined it, your membership and position are.
+</li><li>
+<strong>Where it's kept:</strong> with Supabase, in the United States.
 </li></ul>
 <h2>Park alerts and shared links</h2>
 <ul><li><strong>Park alerts:</strong> on the page of a trail in a national park, the app asks our server (share.ridgelinegps.com) for the National Park Service's current alerts for the park at the trail's start. Only the trail's start point is sent, rounded to about 100 m, never your position. Our server asks the NPS and keeps its answers for up to an hour; it keeps no record of who asked.

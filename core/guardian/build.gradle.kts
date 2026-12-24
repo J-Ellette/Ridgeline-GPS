@@ -5,9 +5,11 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// The FCM pilot is debug-only. Ordinary builds contain neither the SDK nor its receiver.
+// Firebase is opt-in per variant. Ordinary builds contain neither the SDK nor its receiver.
 val pilotFile = rootProject.file("app/src/debug/google-services.json")
 val pilot = pilotFile.isFile || providers.gradleProperty("guardianFcmCompileTest").orNull == "true"
+val releaseFile = rootProject.file("app/src/release/google-services.json")
+val releasePush = releaseFile.isFile || providers.gradleProperty("guardianFcmReleaseCompileTest").orNull == "true"
 
 // Session D03: Guardian, alerts for where you are. Its own module so the stand-alone Guardian app can reuse it.
 android {
@@ -22,20 +24,23 @@ android {
         minSdk = 26
     }
 
-    sourceSets["release"].kotlin.srcDir("src/disabled/java")
+    sourceSets["release"].apply {
+        kotlin.srcDir(if (releasePush) "src/fcm/java" else "src/disabled/java")
+        if (releasePush) manifest.srcFile("src/fcm/AndroidManifest.xml")
+    }
     sourceSets["debug"].apply {
         kotlin.srcDir(if (pilot) "src/fcm/java" else "src/disabled/java")
         if (pilot) manifest.srcFile("src/fcm/AndroidManifest.xml")
     }
     buildFeatures { buildConfig = true }
-    if (pilot) {
-        val config = if (pilotFile.isFile) groovy.json.JsonSlurper().parse(pilotFile) as Map<*, *> else null
+    fun configure(file: java.io.File, variant: String, packageName: String) {
+        val config = if (file.isFile) groovy.json.JsonSlurper().parse(file) as Map<*, *> else null
         val info = config?.get("project_info") as? Map<*, *>
         val client = (config?.get("client") as? List<*>)?.map { it as Map<*, *> }?.singleOrNull {
             val ci = it["client_info"] as Map<*, *>
-            (ci["android_client_info"] as? Map<*, *>)?.get("package_name") == "com.jamesellette.trailmaster.debug"
+            (ci["android_client_info"] as? Map<*, *>)?.get("package_name") == packageName
         }
-        if (config != null) require(client != null) { "Use the Outdoors debug Firebase registration" }
+        if (config != null) require(client != null) { "Use the Outdoors $variant Firebase registration" }
         val keys = client?.get("api_key") as? List<*>
         val values = mapOf(
             "PROJECT" to info?.get("project_id"),
@@ -45,9 +50,11 @@ android {
         )
         values.forEach { (name, value) ->
             require(config == null || value is String && value.isNotBlank()) { "Missing Firebase $name" }
-            buildTypes.getByName("debug").buildConfigField("String", "FCM_$name", groovy.json.JsonOutput.toJson(value ?: ""))
+            buildTypes.getByName(variant).buildConfigField("String", "FCM_$name", groovy.json.JsonOutput.toJson(value ?: ""))
         }
     }
+    if (pilot) configure(pilotFile, "debug", "com.jamesellette.trailmaster.debug")
+    if (releasePush) configure(releaseFile, "release", "com.jamesellette.trailmaster")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -69,6 +76,10 @@ dependencies {
     if (pilot) {
         debugImplementation(platform(libs.firebase.bom))
         debugImplementation(libs.firebase.messaging)
+    }
+    if (releasePush) {
+        releaseImplementation(platform(libs.firebase.bom))
+        releaseImplementation(libs.firebase.messaging)
     }
     api(project(":core:data"))
     api(project(":core:model"))
