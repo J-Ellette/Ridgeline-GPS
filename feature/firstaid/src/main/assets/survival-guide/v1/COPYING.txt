@@ -1,0 +1,7 @@
+Wilderness survival guide adaptations
+Written by Kyle Corry, Trail Sense; adapted by Ridgeline GPS.
+Source revision: 0c64187b7c9b8cffabcccf79c44b84a68d9408b6
+License: Creative Commons Attribution-ShareAlike 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+Changes: general preparedness summaries; procedural and medical material excluded.
+Illustrations: Ridgeline-created, distributed under the same CC BY-SA 4.0 pack license.

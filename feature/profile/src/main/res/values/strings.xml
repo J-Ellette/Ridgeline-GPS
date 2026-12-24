@@ -67,6 +67,8 @@
     <string name="settings_switching_summary">How to bring your hikes and routes with you</string>
     <string name="settings_first_aid">First aid</string>
     <string name="settings_first_aid_summary">Emergency numbers, the nearest help and offline guides</string>
+    <string name="settings_survival">Wilderness survival guide</string>
+    <string name="settings_survival_summary">Offline preparedness and reviewed general guidance</string>
     <string name="settings_feedback">Send feedback</string>
     <string name="settings_feedback_summary">Ideas, bugs and questions, on our community board at ridgelinegps.com</string>
     <string name="settings_version">Ridgeline GPS: Outdoors %1$s</string>

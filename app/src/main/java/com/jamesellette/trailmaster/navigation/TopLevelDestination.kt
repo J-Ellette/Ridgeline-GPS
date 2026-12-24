@@ -81,6 +81,8 @@ import kotlinx.serialization.Serializable
 
 /** First aid (Session 23B), from the Explore map and the Record tab. */
 @Serializable data object FirstAidRoute
+@Serializable data class FirstAidGuideRoute(val guide: String)
+@Serializable data object SurvivalGuideRoute
 
 /** Historical Hikes and Treks (Session 23C), from the Explore map. */
 @Serializable data object HistoricRoute

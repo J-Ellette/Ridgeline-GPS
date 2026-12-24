@@ -81,11 +81,11 @@ const val FIRST_AID_CALL_TAG = "firstaid:call"
  * Everything here works without signal except the call itself (and 112/911 often work on any network).
  */
 @Composable
-fun FirstAidScreen(onBack: () -> Unit, viewModel: FirstAidViewModel = hiltViewModel()) {
+fun FirstAidScreen(onBack: () -> Unit, initialGuide: String? = null, onSurvivalGuide: () -> Unit = {}, viewModel: FirstAidViewModel = hiltViewModel()) {
     val context = LocalContext.current
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var open by rememberSaveable(initialGuide) { mutableStateOf(initialGuide) }
     val guide = GUIDES.firstOrNull { it.id == open }
-    BackHandler(enabled = guide != null) { open = null }
+    BackHandler(enabled = guide != null) { if (initialGuide != null) onBack() else open = null }
 
     RememberFix(context, viewModel::onFix)
     val fix by viewModel.fix.collectAsStateWithLifecycle()
@@ -97,7 +97,7 @@ fun FirstAidScreen(onBack: () -> Unit, viewModel: FirstAidViewModel = hiltViewMo
             TopAppBar(
                 title = { Text(stringResource(guide?.title ?: R.string.first_aid_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { if (guide != null) open = null else onBack() }) {
+                    IconButton(onClick = { if (guide != null && initialGuide == null) open = null else onBack() }) {
                         Icon(painterResource(com.jamesellette.trailmaster.feature.map.R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.first_aid_back))
                     }
                 },
@@ -117,6 +117,9 @@ fun FirstAidScreen(onBack: () -> Unit, viewModel: FirstAidViewModel = hiltViewMo
                     fix?.let { com.jamesellette.trailmaster.core.ui.SosPosition(it.point, it.accuracyMeters, it.atMillis) }
                 }
                 NearestHelp(fix, help)
+                TextButton(onClick = onSurvivalGuide) {
+                    Text(stringResource(R.string.first_aid_survival))
+                }
                 Heading(stringResource(R.string.first_aid_guides))
                 GUIDES.forEach { g -> GuideRow(g) { open = g.id } }
             }

@@ -402,7 +402,16 @@ fun TrailMasterApp(
             }
             composable<CompassRoute> { CompassScreen(onBack = { navController.popBackStack() }, onOpenHorizons = { navController.navigate(HorizonsRoute) }) }
             composable<HorizonsRoute> { com.jamesellette.trailmaster.feature.map.horizons.HorizonsScreen(onBack = { navController.popBackStack() }) }
-            composable<FirstAidRoute> { com.jamesellette.trailmaster.feature.firstaid.FirstAidScreen(onBack = { navController.popBackStack() }) }
+            composable<FirstAidRoute> {
+                com.jamesellette.trailmaster.feature.firstaid.FirstAidScreen(onBack = { navController.popBackStack() }, onSurvivalGuide = { navController.navigate(SurvivalGuideRoute) })
+            }
+            composable<FirstAidGuideRoute> { entry ->
+                val route = entry.toRoute<FirstAidGuideRoute>()
+                com.jamesellette.trailmaster.feature.firstaid.FirstAidScreen(onBack = { navController.popBackStack() }, initialGuide = route.guide, onSurvivalGuide = { navController.navigate(SurvivalGuideRoute) })
+            }
+            composable<SurvivalGuideRoute> {
+                com.jamesellette.trailmaster.feature.firstaid.SurvivalGuideScreen(onBack = { navController.popBackStack() }, onFirstAid = { navController.navigate(FirstAidGuideRoute(it)) })
+            }
             composable<OfflineRoute> { entry ->
                 TabScreen(entry, current = { backStackEntry }) {
                     OfflineScreen(
@@ -441,10 +450,13 @@ fun TrailMasterApp(
                     onDownloads = { navController.navigateToTab(TopLevelDestination.entries.first { it.route == OfflineRoute }) },
                     onSwitchingGuide = { navController.navigate(SwitchingGuideRoute) },
                     onFirstAid = { navController.navigate(FirstAidRoute) },
+                    onSurvivalGuide = { navController.navigate(SurvivalGuideRoute) },
                 )
             }
             composable<ConnectedAppsRoute> { ConnectedAppsScreen(onBack = { navController.popBackStack() }) }
-            composable<TripPlanRoute> { com.jamesellette.trailmaster.feature.safety.TripPlanScreen(onBack = { navController.popBackStack() }) }
+            composable<TripPlanRoute> {
+                com.jamesellette.trailmaster.feature.safety.TripPlanScreen(onBack = { navController.popBackStack() }, onSurvivalGuide = { navController.navigate(SurvivalGuideRoute) })
+            }
             composable<GroupHikeRoute> { com.jamesellette.trailmaster.feature.safety.GroupHikeScreen(onBack = { navController.popBackStack() }) }
             composable<AccountRoute> { com.jamesellette.trailmaster.feature.account.AccountScreen(onBack = { navController.popBackStack() }) }
         }

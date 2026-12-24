@@ -1,6 +1,6 @@
 # Third-party attribution (TS01)
 
-`register.json` is the source of truth. It records shipped and reference-only components, their source, revision, local paths, affected builds, licenses, required notices, changes, review dates and where users see credit. The register distinguishes Trail Sense code (MIT) from its survival guide (CC BY-SA 4.0); neither is imported by TS01. Libraries, translations and illustrations remain unverified and excluded until individually reviewed.
+`register.json` is the source of truth. It records shipped and reference-only components, their source, revision, local paths, affected builds, licenses, required notices, changes, review dates and where users see credit. The register distinguishes Trail Sense code (MIT) from its survival guide (CC BY-SA 4.0); neither was imported by TS01. TS02 adapts selected general guide summaries, while upstream medical/procedural text, translations and illustrations remain excluded pending review.
 
 ## Refresh and verify
 
@@ -17,6 +17,8 @@ On Windows use `.\gradlew.bat` and `python`. The Gradle task resolves `:app` and
 `generate` writes the offline index to `feature/profile/src/main/assets/third-party-notices.json` and copies required notices to `feature/profile/src/main/assets/third-party-notices/`. Commit both the register and generated assets. The Profile screen reads them without network access; source links are optional online follow-ups. Point-of-use credits remain on the map, route editor, tide card and content pages.
 
 `fetch-licenses` and `fetch-notices` refresh canonical, redistributable license texts and pinned upstream notices. They are maintenance commands, not build-time network requirements. The Android SDK terms are summarized locally with a link to the full terms; do not replace that summary with an unverified copy.
+
+TS02's guide pack is maintained separately: `python tools/survival_guide.py check` validates its pinned revision, review records, images, accessible text and offline license. `generate` recreates the Ridgeline-owned illustrations and copy; `inventory` refreshes the public upstream chapter/asset inventory. The pack is CC BY-SA 4.0; upstream medical/procedural text and illustrations remain excluded.
 
 ## Review rules
 

@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "revision": "0c64187b7c9b8cffabcccf79c44b84a68d9408b6",
+  "title": "Wilderness survival guide",
+  "author": "Kyle Corry; Ridgeline adaptations",
+  "source": "https://github.com/kylecorry31/Trail-Sense/tree/0c64187b7c9b8cffabcccf79c44b84a68d9408b6",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "licensePath": "survival-guide/v1/LICENSE.txt",
+  "topics": [
+    {
+      "id": "overview",
+      "title": "If you are lost or delayed",
+      "category": "Overview",
+      "summary": "Pause, assess what is known, and use a plan that someone else knows.",
+      "keywords": ["lost", "delayed", "rescue", "trip plan", "emergency", "overview"],
+      "paragraphs": [
+        "This is general preparedness information, not a rescue service or a substitute for training. If you are in immediate danger or someone is seriously hurt, contact emergency services when possible and follow their instructions.",
+        "Before leaving, share your route and expected return with someone you trust. Keep a paper map or downloaded map, a way to signal, and supplies appropriate for the weather and trip length.",
+        "If you become delayed or uncertain about your location, pause when it is safe to do so. Recheck your last known position and the route you intended to follow. Avoid making a new plan based only on an uncertain phone fix.",
+        "Use the First Aid section for medical concerns. This guide does not replace those reviewed reminders or professional care."
+      ],
+      "image": {"path": "survival-guide/v1/images/overview.png", "alt": "A map pin, a route line and a check mark represent a known plan and a pause to reassess."},
+      "links": ["navigation", "signaling"],
+      "firstAid": ["check"],
+      "source": "https://github.com/kylecorry31/Trail-Sense/blob/0c64187b7c9b8cffabcccf79c44b84a68d9408b6/guides/en-US/guide_survival_chapter_overview.txt",
+      "changes": "Ridgeline summary; procedural and medical advice omitted; local First Aid and trip-plan links added.",
+      "review": {"reviewer": "Ridgeline editorial review (non-medical)", "date": "2026-12-24", "scope": "General preparedness only; no treatment or emergency procedure.", "status": "approved-general"}
+    },
+    {
+      "id": "shelter",
+      "title": "Shelter and clothing",
+      "category": "Shelter",
+      "summary": "Plan for changing weather and keep dry layers available.",
+      "keywords": ["shelter", "clothing", "cold", "heat", "rain", "layers", "tent"],
+      "paragraphs": [
+        "Choose clothing and shelter for the forecast and the coldest or wettest conditions you could reasonably encounter. A route that is comfortable at midday may be very different after sunset.",
+        "Carry spare dry layers and a weather-appropriate shelter when the trip calls for them. Check equipment and practice setting it up before departure; follow the manufacturer's instructions.",
+        "Consider exposure, nearby hazards and the ability to be found when choosing a place to stop. Do not assume a map, phone or shelter makes a location safe.",
+        "For symptoms of cold or heat illness, use First Aid and seek qualified help. This topic does not provide treatment instructions."
+      ],
+      "image": {"path": "survival-guide/v1/images/shelter.png", "alt": "A tent with rain and wind lines illustrates protection from changing weather."},
+      "links": ["weather", "overview"],
+      "firstAid": ["cold", "heat"],
+      "source": "https://github.com/kylecorry31/Trail-Sense/blob/0c64187b7c9b8cffabcccf79c44b84a68d9408b6/guides/en-US/guide_survival_chapter_shelter.txt",
+      "changes": "Ridgeline summary; shelter construction, knots and repair procedures omitted.",
+      "review": {"reviewer": "Ridgeline editorial review (non-medical)", "date": "2026-12-24", "scope": "Preparation and hazard awareness only; no construction or treatment instructions.", "status": "approved-general"}
+    },
+    {
+      "id": "water",
+      "title": "Water planning and uncertainty",
+      "category": "Water",
+      "summary": "Plan a supply; a mapped source is not proof of availability or potability.",
+      "keywords": ["water", "hydration", "thirst", "source", "filter", "treatment", "mapped"],
+      "paragraphs": [
+        "Plan water for the trip, including delays and conditions that may increase demand. Carry a backup supply when practical and identify where you could leave the route to obtain water.",
+        "A mapped spring, tap, crossing or gauge does not establish that water is available, safe or drinkable. Check current local information and carry a suitable treatment method when needed.",
+        "Follow a treatment product's instructions and its limits. This guide does not provide dosing, boiling, chemical treatment or improvised purification procedures; obtain training and qualified local guidance.",
+        "If someone is ill, confused or worsening, use First Aid and seek help. Do not rely on this guide to diagnose dehydration or other illness."
+      ],
+      "image": {"path": "survival-guide/v1/images/water.png", "alt": "A water bottle and drop with a question mark show that a mapped source is uncertain."},
+      "links": ["weather", "overview"],
+      "firstAid": ["check", "heat"],
+      "source": "https://github.com/kylecorry31/Trail-Sense/blob/0c64187b7c9b8cffabcccf79c44b84a68d9408b6/guides/en-US/guide_survival_chapter_water.txt",
+      "changes": "Ridgeline summary; purification, dosing, collection and improvised-device procedures omitted pending qualified review.",
+      "review": {"reviewer": "Ridgeline editorial review (non-medical)", "date": "2026-12-24", "scope": "Planning and uncertainty only; no treatment or purification instructions.", "status": "approved-general"}
+    },
+    {
+      "id": "weather",
+      "title": "Weather and changing conditions",
+      "category": "Weather",
+      "summary": "Use official forecasts and warnings; local observations do not replace them.",
+      "keywords": ["weather", "forecast", "storm", "lightning", "wind", "rain", "snow", "cloud"],
+      "paragraphs": [
+        "Check official forecasts and warnings before departure and when conditions change. Downloaded forecasts age; a clear sky or an old forecast does not rule out a hazard.",
+        "Weather can change quickly with elevation and exposure. Plan turnaround options and shelter before you need them, especially near ridgelines, water crossings and exposed terrain.",
+        "If thunder or severe weather is nearby, seek appropriate shelter and follow official guidance. Do not use this guide as a lightning, flood or avalanche procedure.",
+        "For cold or heat symptoms, use First Aid and seek qualified help. Keep official alerts separate from observations and estimates."
+      ],
+      "image": {"path": "survival-guide/v1/images/weather.png", "alt": "A sun, cloud and warning triangle illustrate changing weather and uncertainty."},
+      "links": ["shelter", "navigation"],
+      "firstAid": ["cold", "heat"],
+      "source": "https://github.com/kylecorry31/Trail-Sense/blob/0c64187b7c9b8cffabcccf79c44b84a68d9408b6/guides/en-US/guide_survival_chapter_weather.txt",
+      "changes": "Ridgeline summary; forecasting rules and lightning procedures omitted; official alerts emphasized.",
+      "review": {"reviewer": "Ridgeline editorial review (non-medical)", "date": "2026-12-24", "scope": "Forecast awareness and uncertainty only; no emergency weather procedure.", "status": "approved-general"}
+    },
+    {
+      "id": "navigation",
+      "title": "Navigation and a backup plan",
+      "category": "Navigation",
+      "summary": "Know the route, the limits of the map and how to get help if position is uncertain.",
+      "keywords": ["navigation", "map", "compass", "gps", "route", "lost", "position"],
+      "paragraphs": [
+        "Choose a route that matches the group and conditions. Download maps and elevation before leaving, and carry a backup when a phone failure would leave you without a plan.",
+        "A GPS fix, map label or compass reading can be wrong or stale. Confirm uncertain position from independent information rather than continuing on a guess.",
+        "If you are lost, delayed or unsure, use the overview topic and contact help when possible. Do not assume a river, road or trail will lead to a safe exit.",
+        "This topic does not teach compass, river-crossing or avalanche procedures. Get qualified instruction before relying on those skills."
+      ],
+      "image": {"path": "survival-guide/v1/images/navigation.png", "alt": "A compass and a dotted route illustrate navigation with a backup plan."},
+      "links": ["overview", "signaling"],
+      "firstAid": ["check"],
+      "source": "https://github.com/kylecorry31/Trail-Sense/blob/0c64187b7c9b8cffabcccf79c44b84a68d9408b6/guides/en-US/guide_survival_chapter_navigation.txt",
+      "changes": "Ridgeline summary; bearings, river-crossing and avalanche procedures omitted.",
+      "review": {"reviewer": "Ridgeline editorial review (non-medical)", "date": "2026-12-24", "scope": "Planning and uncertainty only; no navigation procedure in hazardous terrain.", "status": "approved-general"}
+    },
+    {
+      "id": "signaling",
+      "title": "Signaling and getting found",
+      "category": "Signaling",
+      "summary": "Make a plan for contact and signaling before you leave.",
+      "keywords": ["signal", "signaling", "rescue", "whistle", "mirror", "sos", "help"],
+      "paragraphs": [
+        "Tell someone where you are going and when you expect to return. Carry a suitable signaling tool and know how to use it before departure.",
+        "A phone, whistle, mirror or other signal is not a guarantee that help will hear or see you. Keep a backup plan and do not delay contacting emergency services when possible.",
+        "This topic does not provide mirror aiming, flashing, or other procedural instructions. Do not look directly at the sun or assume a phone screen can replace a proper signal.",
+        "For injury or illness, use First Aid and follow emergency-service instructions."
+      ],
+      "image": {"path": "survival-guide/v1/images/signaling.png", "alt": "A whistle and three signal marks illustrate planning to attract attention."},
+      "links": ["overview", "navigation"],
+      "firstAid": ["check"],
+      "source": "https://github.com/kylecorry31/Trail-Sense/blob/0c64187b7c9b8cffabcccf79c44b84a68d9408b6/guides/en-US/guide_survival_chapter_overview.txt",
+      "changes": "Ridgeline summary; mirror aiming and SOS procedures omitted pending qualified review.",
+      "review": {"reviewer": "Ridgeline editorial review (non-medical)", "date": "2026-12-24", "scope": "Preparedness and limits only; no signaling procedure.", "status": "approved-general"}
+    }
+  ],
+  "retired": []
+}

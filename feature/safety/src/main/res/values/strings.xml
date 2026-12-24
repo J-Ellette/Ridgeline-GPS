@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="trip_plan_survival">Wilderness survival guide (offline)</string>
     <!-- Session 22: trip plan, check-in and live track. -->
     <string name="trip_plan_title">Trip plan and check-in</string>
     <string name="trip_plan_back">Back</string>

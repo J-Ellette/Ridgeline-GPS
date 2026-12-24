@@ -12233,7 +12233,7 @@
       "author": "Trail Sense contributors and individual asset authors",
       "copyright": "Not verified per asset",
       "sourceUrl": "https://github.com/kylecorry31/Trail-Sense",
-      "version": "1e09e7df1af040b7b1f701804b88be2059a7205a",
+      "version": "0c64187b7c9b8cffabcccf79c44b84a68d9408b6",
       "upstreamPaths": [
         "app/src/main/res",
         "gradle"
@@ -12244,7 +12244,7 @@
         "UNVERIFIED"
       ],
       "notices": [],
-      "changes": "No assets imported; verify each library, translation and illustration separately before TS02 or later sessions.",
+      "changes": "No upstream assets imported by TS02; the pack uses Ridgeline-created illustrations. Verify each upstream library, translation and illustration separately before any future import.",
       "reviewStatus": "unresolved",
       "creditAt": [],
       "redistribution": "Exclude unverified new imports.",
@@ -12282,26 +12282,36 @@
     },
     {
       "id": "trail-sense-guide",
-      "name": "Trail Sense survival guide (reference only)",
-      "type": "reference",
+      "name": "Trail Sense survival guide (selected adaptations)",
+      "type": "content",
       "author": "Kyle Corry",
       "copyright": "Survival guide written by Kyle Corry",
-      "sourceUrl": "https://github.com/kylecorry31/Trail-Sense/blob/1e09e7df1af040b7b1f701804b88be2059a7205a/SURVIVAL_GUIDE_LICENSE.md",
-      "version": "1e09e7df1af040b7b1f701804b88be2059a7205a",
+      "sourceUrl": "https://github.com/kylecorry31/Trail-Sense/blob/0c64187b7c9b8cffabcccf79c44b84a68d9408b6/SURVIVAL_GUIDE_LICENSE.md",
+      "version": "0c64187b7c9b8cffabcccf79c44b84a68d9408b6",
       "upstreamPaths": [
-        "SURVIVAL_GUIDE_LICENSE.md"
+        "SURVIVAL_GUIDE_LICENSE.md",
+        "guides/en-US/guide_survival_chapter_overview.txt",
+        "guides/en-US/guide_survival_chapter_shelter.txt",
+        "guides/en-US/guide_survival_chapter_water.txt",
+        "guides/en-US/guide_survival_chapter_weather.txt",
+        "guides/en-US/guide_survival_chapter_navigation.txt"
       ],
-      "localPaths": [],
-      "builds": [],
+      "localPaths": [
+        "feature/firstaid/src/main/assets/survival-guide/v1/pack.json",
+        "feature/firstaid/src/main/assets/survival-guide/v1/guide.txt",
+        "feature/firstaid/src/main/assets/survival-guide/v1/COPYING.txt",
+        "feature/firstaid/src/main/assets/survival-guide/v1/images"
+      ],
+      "builds": ["app"],
       "licenses": [
         "CC-BY-SA-4.0"
       ],
-      "notices": [],
-      "changes": "Reference only; no guide text, translations or illustrations were imported. TS02 must review each asset and publish adaptations under CC BY-SA 4.0.",
-      "reviewStatus": "reference-only",
-      "creditAt": [],
+      "notices": [{"path":"feature/firstaid/src/main/assets/survival-guide/v1/COPYING.txt","required":true,"contains":["Kyle Corry","CC BY-SA 4.0"]}],
+      "changes": "TS02 adapted general preparedness summaries only. Medical and procedural material is held; no upstream translations or illustrations imported. Ridgeline-created illustrations are distributed with the pack under CC BY-SA 4.0.",
+      "reviewStatus": "verified",
+      "creditAt": ["Safety trip plan", "First Aid", "Survival guide credits", "Profile notices"],
       "redistribution": "Credit Kyle Corry, identify changes, link source and terms, and distribute adaptations under CC BY-SA 4.0.",
-      "shipped": false,
+      "shipped": true,
       "addedAt": "2026-12-24",
       "reviewedAt": "2026-12-24",
       "optional": false

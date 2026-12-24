@@ -104,6 +104,7 @@ fun SettingsScreen(
     onDownloads: () -> Unit = {},
     onSwitchingGuide: () -> Unit = {},
     onFirstAid: () -> Unit = {},
+    onSurvivalGuide: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -182,6 +183,7 @@ fun SettingsScreen(
                 SettingsGroup.HELP -> {
                     LinkRow(R.drawable.ic_help, stringResource(R.string.settings_switching), stringResource(R.string.settings_switching_summary), onSwitchingGuide)
                     LinkRow(R.drawable.ic_heart, stringResource(R.string.settings_first_aid), stringResource(R.string.settings_first_aid_summary), onFirstAid)
+                    LinkRow(R.drawable.ic_book, stringResource(R.string.settings_survival), stringResource(R.string.settings_survival_summary), onSurvivalGuide)
                     // Session W5A: the community board, in the browser.
                     val uriHandler = LocalUriHandler.current
                     val version = appVersion()

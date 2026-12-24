@@ -104,6 +104,7 @@ const val TRIP_PLAN_SCREEN_TAG = "screen:trip-plan"
 fun TripPlanScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onSurvivalGuide: () -> Unit = {},
     viewModel: TripPlanViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -139,6 +140,7 @@ fun TripPlanScreen(
         ) {
             com.jamesellette.trailmaster.core.ui.SosTextButton(viewModel::sosPosition)
             com.jamesellette.trailmaster.core.ui.SosContacts()
+            TextButton(onClick = onSurvivalGuide) { Text(stringResource(R.string.trip_plan_survival)) }
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             state.error?.let { AccountErrorCard(it, onDismiss = viewModel::dismissError) }
             when {

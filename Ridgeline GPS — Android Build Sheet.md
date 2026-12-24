@@ -4402,13 +4402,15 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 ### Session TS02 · Offline wilderness survival guide
 
-**Goal.** Make reviewed field guidance available from Safety and First Aid on a fresh install without a connection.
+**Goal.** Make reviewed field guidance available from Safety and First Aid on a fresh install without a connection. https://github.com/kylecorry31/Trail-Sense/tree/main
 
-- [ ] Inventory chapters and assets at a pinned revision. Map overlapping medical topics to Ridgeline’s First Aid entries. Prioritize shelter, water, weather, navigation and signaling. Track sources, reviewer and review date per topic. Hold safety-critical material for qualified review before publication.
-- [ ] Bundle approved articles and illustrations as a separate versioned content pack with stable IDs, local search, contents, bookmarks and cross-links. Preserve bookmarks across updates and handle retired topics.
-- [ ] Credit Kyle Corry, link the source, identify edits and include [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) terms offline. Distribute guide adaptations under the same license and clearly distinguish them from proprietary app terms. Provide an accessible copy users can reuse.
+- [x] Inventory chapters and assets at a pinned revision. Map overlapping medical topics to Ridgeline’s First Aid entries. Prioritize shelter, water, weather, navigation and signaling. Track sources, reviewer and review date per topic. Hold safety-critical material for qualified review before publication.
+- [x] Bundle approved articles and illustrations as a separate versioned content pack with stable IDs, local search, contents, bookmarks and cross-links. Preserve bookmarks across updates and handle retired topics.
+- [x] Credit Kyle Corry, link the source, identify edits and include [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) terms offline. Distribute guide adaptations under the same license and clearly distinguish them from proprietary app terms. Provide an accessible copy users can reuse.
 
 **Done when** a first-launch flight-mode test finds a topic by keyword, opens its images and credits, follows a First Aid link and restores a bookmark after a pack update. Every published topic has a review record.
+
+**Verification:** revision `0c64187b7c9b8cffabcccf79c44b84a68d9408b6` is pinned. The pack contains six general-preparedness topics, Ridgeline-created illustrations and per-topic editorial review records; upstream medical/procedural text and all upstream illustrations remain held. The pack and its adaptations are CC BY-SA 4.0, separate from app terms. Physical flight-mode and TalkBack checks remain in [docs/testing.md](docs/testing.md).
 
 ### Session TS03 · Sensor diagnostics and calibration
 

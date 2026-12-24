@@ -860,6 +860,13 @@ These entries are for when the owner starts the feature. Keep them separate from
 - [ ] On a phone in flight mode, open Profile → Settings → About → Third-party notices. Search for BRouter, MapLibre and Wikipedia; trace each to its source and open the bundled licence/notice without a connection.
 - [ ] With large text and TalkBack, open a dependency, a vendored file and a content item; verify source links, licence text and back navigation. The map and tide card retain point-of-use credits.
 
+### Session TS02: Offline wilderness survival guide
+
+- [x] Kotlin and Python: stable topic IDs, keyword search, First Aid mappings, bookmarks across a pack update, retired replacements, pinned sources, review records and bundled illustrations are checked.
+- [ ] On a fresh install in flight mode, open Safety → Trip plan → Wilderness survival guide and First Aid → Wilderness survival guide. Search for water, open an illustration and credits, follow a First Aid link, then bookmark and reopen the topic.
+- [ ] With large text and TalkBack, verify image descriptions, search, bookmark, copy article/whole guide and offline licence text. Simulate a pack update with a retired bookmarked topic and confirm the replacement is offered.
+- [ ] No upstream medical, purification, shelter-construction, fire, food or signaling procedure is published; those remain held for qualified review.
+
 ### Session E01: Water intelligence
 
 - [x] JVM: a downloaded-route fixture with a 9.4-mile gap returns the right endpoints, distance and interpolated climb; start/finish, off-route distance, no mapped sources, stage boundaries, reversal, repeated visits, recent reports and separate gauges are covered.

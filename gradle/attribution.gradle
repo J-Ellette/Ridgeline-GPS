@@ -80,10 +80,19 @@ tasks.register("checkThirdPartyAttribution", Exec) {
                    "tools/attribution.py", "check", "--dependencies", "build/third-party-dependencies.json"]
 }
 
+tasks.register("checkSurvivalGuide", Exec) {
+    group = "verification"
+    description = "Checks the versioned offline survival guide, review records and bundled images."
+    workingDir = projectDir
+    commandLine = [System.getProperty("os.name").toLowerCase().contains("windows") ? "python" : "python3",
+                   "tools/survival_guide.py", "check"]
+}
+
 gradle.projectsEvaluated {
     [":app", ":wear"].each { path ->
         project(path).tasks.matching { it.name == "preReleaseBuild" }.configureEach {
             dependsOn rootProject.tasks.named("checkThirdPartyAttribution")
+            dependsOn rootProject.tasks.named("checkSurvivalGuide")
         }
     }
 }
