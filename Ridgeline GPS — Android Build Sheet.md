@@ -3682,7 +3682,8 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - **Emulator checks.** With a locally built file in the debug app, the Kiowa route in New Mexico showed the Cibola Stage 1 order and link. Hocking Hills in Ohio directed the hiker to the land manager. Both worked in flight mode. Tapping a shaded area in Wyoming showed the Casper Field Office Stage 1 and year-round orders together. See [the testing checklist](docs/testing.md) for the first hosted download and real-phone checks.
 - **Rollout.** The local file is separate from the APK. Run the Fire restrictions workflow after it reaches the default branch and check a clean install before release. The emulator's seeded cache does not exercise the public download.
 
-###### Agency layers checked for X6 (Dec 17, 2026)
+<details>
+<summary>Agency layers checked for X6 (Dec 17, 2026)</summary>
 
 | Source | Owner | Covers | Layer |
 | --- | --- | --- | --- |
@@ -3704,6 +3705,8 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 | Arizona Forestry and Fire Management | Arizona DFFM (on NIFC's host) | State and private land in Arizona | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/AZ_DFFM_Fire_Restrictions_Public/FeatureServer/0> |
 | Wyoming counties | Wyoming counties (on NIFC's host) | County land and private land in Wyoming | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WY_County_Fire_Restrictions_(view)/FeatureServer/1> |
 | Washington DNR burn restrictions | Washington Department of Natural Resources | Land DNR protects (state and private forest land) in Washington | <https://gis.dnr.wa.gov/site3/rest/services/Public_Wildfire/WADNR_PUBLIC_WD_WildfireDanger/MapServer/1> |
+
+</details>
 
 #### Session X7: Guardian: more official feeds (Lite)
 
