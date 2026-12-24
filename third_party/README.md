@@ -20,6 +20,8 @@ On Windows use `.\gradlew.bat` and `python`. The Gradle task resolves `:app` and
 
 TS02's guide pack is maintained separately: `python tools/survival_guide.py check` validates its pinned revision, review records, images, accessible text and offline license. `generate` recreates the Ridgeline-owned illustrations and copy; `inventory` refreshes the public upstream chapter/asset inventory. The pack is CC BY-SA 4.0; upstream medical/procedural text and illustrations remain excluded.
 
+TS03 is an independent implementation. Reference revision `0bf44bc619c0e3d59174cc9773431051702902fe`: `tools/diagnostics/ui/DiagnosticsFragment.kt`, `tools/sensors/ui/SensorDetailsFragment.kt`, `tools/level/ui/LevelFragment.kt` and `settings/ui/CalibrateCompassFragment.kt`. No upstream code was copied; Ridgeline reuses its own compass orientation and recorder listener ownership.
+
 ## Review rules
 
 - Pin the upstream revision and relevant files before copying. Record modifications and dates; retain MIT/BSD copyright and permission notices and Apache NOTICE files.

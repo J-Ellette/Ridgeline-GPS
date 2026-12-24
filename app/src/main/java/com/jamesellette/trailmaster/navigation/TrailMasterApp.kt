@@ -391,6 +391,7 @@ fun TrailMasterApp(
                     RecordScreen(
                         onOpenRecording = { id -> navController.navigate(LibraryItemRoute("RECORDING", id)) },
                         onOpenCompass = { navController.navigate(CompassRoute) },
+                        onOpenDiagnostics = { navController.navigate(SensorDiagnosticsRoute) },
                         onOpenFirstAid = { navController.navigate(FirstAidRoute) },
                         startRequested = startRecord || startHike,
                         onStartHandled = {
@@ -400,7 +401,8 @@ fun TrailMasterApp(
                     )
                 }
             }
-            composable<CompassRoute> { CompassScreen(onBack = { navController.popBackStack() }, onOpenHorizons = { navController.navigate(HorizonsRoute) }) }
+            composable<CompassRoute> { CompassScreen(onBack = { navController.popBackStack() }, onOpenHorizons = { navController.navigate(HorizonsRoute) }, onOpenDiagnostics = { navController.navigate(SensorDiagnosticsRoute) }) }
+            composable<SensorDiagnosticsRoute> { com.jamesellette.trailmaster.feature.record.SensorDiagnosticsScreen(onBack = { navController.popBackStack() }) }
             composable<HorizonsRoute> { com.jamesellette.trailmaster.feature.map.horizons.HorizonsScreen(onBack = { navController.popBackStack() }) }
             composable<FirstAidRoute> {
                 com.jamesellette.trailmaster.feature.firstaid.FirstAidScreen(onBack = { navController.popBackStack() }, onSurvivalGuide = { navController.navigate(SurvivalGuideRoute) })

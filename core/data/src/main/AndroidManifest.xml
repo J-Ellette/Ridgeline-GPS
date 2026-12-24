@@ -17,6 +17,8 @@
     <!-- Session 20A: off-route alerts buzz, so they're felt with the phone in a pocket. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-feature android:name="android.hardware.sensor.barometer" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.gyroscope" android:required="false" />
     <!-- The compass tool (Session 18B) uses it where there is one. -->
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
 

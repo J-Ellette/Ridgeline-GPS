@@ -867,6 +867,13 @@ These entries are for when the owner starts the feature. Keep them separate from
 - [ ] With large text and TalkBack, verify image descriptions, search, bookmark, copy article/whole guide and offline licence text. Simulate a pack update with a retired bookmarked topic and confirm the replacement is offered.
 - [ ] No upstream medical, purification, shelter-construction, fire, food or signaling procedure is published; those remain held for qualified review.
 
+### Session TS03: Sensor diagnostics and calibration
+
+- [x] JVM: replayed ready, low-accuracy and stale sensor readings; absent, denied and disabled capabilities; level offsets, reset and display rotation; foreground listener ownership and release.
+- [ ] On a physical phone, open Record → Sensor diagnostics and Compass → Sensor diagnostics. Rotate the phone, deny location/steps, and confirm absent hardware, denied access, stale readings and low accuracy are distinct.
+- [ ] On a known level surface, set a reference, tilt the phone, then reset; confirm raw readings return and Horizons camera aiming is unchanged. Run the guided compass check away from metal and compare with a known landmark.
+- [ ] Start a recording, open and leave diagnostics repeatedly, then confirm recording continues and its own pressure/step listeners are unaffected. Record device, OS, observed errors and hardware limitations.
+
 ### Session E01: Water intelligence
 
 - [x] JVM: a downloaded-route fixture with a 9.4-mile gap returns the right endpoints, distance and interpolated climb; start/finish, off-route distance, no mapped sources, stage boundaries, reversal, repeated visits, recent reports and separate gauges are covered.

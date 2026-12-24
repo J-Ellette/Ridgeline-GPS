@@ -46,6 +46,8 @@ internal abstract class DataModule {
     @Binds @Singleton abstract fun longDistance(impl: RoomLongDistanceRepository): LongDistanceRepository
     @Binds @Singleton abstract fun library(impl: RoomLibraryRepository): LibraryRepository
     @Binds @Singleton abstract fun collections(impl: com.jamesellette.trailmaster.core.data.library.RoomCollectionsRepository): com.jamesellette.trailmaster.core.data.library.CollectionsRepository
+    @Binds abstract fun sensorProbe(impl: com.jamesellette.trailmaster.core.data.sensors.AndroidSensorProbe): com.jamesellette.trailmaster.core.data.sensors.SensorProbe
+    @Binds @Singleton abstract fun sensorCalibration(impl: com.jamesellette.trailmaster.core.data.sensors.AndroidSensorCalibrationStore): com.jamesellette.trailmaster.core.data.sensors.SensorCalibrationStore
 
     companion object {
         /** Injectable so tests can fix the time. */

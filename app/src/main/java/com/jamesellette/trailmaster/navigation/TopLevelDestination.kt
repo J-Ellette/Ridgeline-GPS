@@ -75,6 +75,7 @@ import kotlinx.serialization.Serializable
 
 /** The compass tool (Session 18B), from the Record tab. */
 @Serializable data object CompassRoute
+@Serializable data object SensorDiagnosticsRoute
 
 /** Horizons (Session 24B): peak names over the camera's view. */
 @Serializable data object HorizonsRoute

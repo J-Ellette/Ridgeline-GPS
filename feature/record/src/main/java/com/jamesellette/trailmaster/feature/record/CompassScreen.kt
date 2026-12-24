@@ -109,7 +109,7 @@ class CompassViewModel @Inject constructor(private val preferences: UserPreferen
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CompassScreen(onBack: () -> Unit, onOpenHorizons: () -> Unit = {}, viewModel: CompassViewModel = hiltViewModel()) {
+fun CompassScreen(onBack: () -> Unit, onOpenHorizons: () -> Unit = {}, onOpenDiagnostics: () -> Unit = {}, viewModel: CompassViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val north by viewModel.north.collectAsStateWithLifecycle()
     val reading = rememberCompassReading(context)
@@ -172,6 +172,7 @@ fun CompassScreen(onBack: () -> Unit, onOpenHorizons: () -> Unit = {}, viewModel
             }
             position?.let { CoordinateText(it, style = MaterialTheme.typography.bodyLarge) }
             Text(stringResource(R.string.compass_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            androidx.compose.material3.TextButton(onClick = onOpenDiagnostics) { Text(stringResource(R.string.sensors_open)) }
         }
     }
 }
@@ -286,7 +287,7 @@ internal fun rememberCompassReading(context: Context): CompassReading {
 }
 
 @Suppress("DEPRECATION")
-private fun displayRotation(context: Context): Int =
+internal fun displayRotation(context: Context): Int =
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) context.display.rotation
     else context.getSystemService(WindowManager::class.java).defaultDisplay.rotation
 

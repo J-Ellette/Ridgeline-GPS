@@ -12272,6 +12272,19 @@
       ],
       "notices": [],
       "changes": "Reference only; no Trail Sense code was imported by TS01. Pin and record each copied file and preserve the MIT notice before any import.",
+      "references": [
+        {
+          "session": "TS03",
+          "revision": "0bf44bc619c0e3d59174cc9773431051702902fe",
+          "paths": [
+            "app/src/main/java/com/kylecorry/trail_sense/tools/diagnostics/ui/DiagnosticsFragment.kt",
+            "app/src/main/java/com/kylecorry/trail_sense/tools/sensors/ui/SensorDetailsFragment.kt",
+            "app/src/main/java/com/kylecorry/trail_sense/tools/level/ui/LevelFragment.kt",
+            "app/src/main/java/com/kylecorry/trail_sense/settings/ui/CalibrateCompassFragment.kt"
+          ],
+          "mode": "independent implementation; no upstream code copied"
+        }
+      ],
       "reviewStatus": "reference-only",
       "creditAt": [],
       "redistribution": "If copied, retain the upstream MIT notice; check libraries individually.",

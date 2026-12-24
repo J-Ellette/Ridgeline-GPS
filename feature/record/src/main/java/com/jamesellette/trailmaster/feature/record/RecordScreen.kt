@@ -86,6 +86,7 @@ const val RECORD_RESUME_UNFINISHED_TAG = "record:resume-unfinished"
 const val RECORD_STATS_TAG = "record:stats"
 const val RECORD_MARKER_TAG = "record:marker"
 const val RECORD_COMPASS_TAG = "record:compass"
+const val RECORD_SENSORS_TAG = "record:sensors"
 const val RECORD_FIRST_AID_TAG = "record:first-aid"
 const val RECORD_POSITION_TAG = "record:position"
 const val FOLLOW_READY_TAG = "record:follow-ready"
@@ -102,6 +103,7 @@ fun RecordScreen(
     onOpenRecording: (Long) -> Unit,
     modifier: Modifier = Modifier,
     onOpenCompass: () -> Unit = {},
+    onOpenDiagnostics: () -> Unit = {},
     /** First aid (Session 23B), one tap from recording. */
     onOpenFirstAid: () -> Unit = {},
     /** Start was tapped on the home-screen widget or the quick-settings tile (Session 18B). */
@@ -121,17 +123,17 @@ fun RecordScreen(
     }
     Box(modifier.fillMaxSize().testTag(RECORD_SCREEN_TAG)) {
         when (val s = state) {
-            RecorderState.Idle -> IdlePanel(viewModel, onOpenCompass, onOpenFirstAid, startRequested, onStartHandled)
+            RecorderState.Idle -> IdlePanel(viewModel, onOpenCompass, onOpenDiagnostics, onOpenFirstAid, startRequested, onStartHandled)
             is RecorderState.Active -> {
                 if (startRequested) LaunchedEffect(Unit) { onStartHandled() }
-                ActivePanel(s, viewModel, onOpenCompass, onOpenFirstAid)
+                ActivePanel(s, viewModel, onOpenCompass, onOpenDiagnostics, onOpenFirstAid)
             }
         }
     }
 }
 
 @Composable
-private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, onOpenFirstAid: () -> Unit, startRequested: Boolean, onStartHandled: () -> Unit) {
+private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, onOpenDiagnostics: () -> Unit, onOpenFirstAid: () -> Unit, startRequested: Boolean, onStartHandled: () -> Unit) {
     val context = LocalContext.current
     val mode by viewModel.mode.collectAsStateWithLifecycle()
     val unfinished by viewModel.unfinished.collectAsStateWithLifecycle()
@@ -235,6 +237,7 @@ private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, onO
             OutlinedButton(onClick = onOpenCompass, modifier = Modifier.testTag(RECORD_COMPASS_TAG)) { Text(stringResource(R.string.record_compass)) }
             SharePositionButton(viewModel)
         }
+        TextButton(onClick = onOpenDiagnostics, modifier = Modifier.testTag(RECORD_SENSORS_TAG)) { Text(stringResource(R.string.sensors_open)) }
         FirstAidButton(onOpenFirstAid)
     }
 
@@ -282,7 +285,7 @@ private fun UnfinishedCard(rec: Recording, onResume: () -> Unit, onFinish: () ->
 }
 
 @Composable
-private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onOpenCompass: () -> Unit, onOpenFirstAid: () -> Unit) {
+private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onOpenCompass: () -> Unit, onOpenDiagnostics: () -> Unit, onOpenFirstAid: () -> Unit) {
     val segments by viewModel.segments.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     val markers by viewModel.markers.collectAsStateWithLifecycle()
@@ -356,6 +359,7 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
                     SharePositionButton(viewModel)
                     FirstAidButton(onOpenFirstAid)
                 }
+                TextButton(onClick = onOpenDiagnostics, modifier = Modifier.testTag(RECORD_SENSORS_TAG)) { Text(stringResource(R.string.sensors_open)) }
                 Physical(s.stats, s.physical, physicalSetup, onStepsAllowed = viewModel::stepsAllowed)
                 val pressure by viewModel.pressure.collectAsStateWithLifecycle()
                 Environment(s.stats, pressure, viewModel.weather)

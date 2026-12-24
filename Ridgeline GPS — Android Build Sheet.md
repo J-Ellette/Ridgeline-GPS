@@ -4416,11 +4416,13 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 **Goal.** Show which tools the phone supports and whether readings are usable.
 
-- [ ] Inventory pressure, accelerometer, gyroscope, magnetometer, rotation vector, step counter and location capabilities. Distinguish absent hardware, denied access, stale readings and low accuracy.
-- [ ] Reuse compass accuracy warnings and existing orientation handling. Add a level reference check, guided compass checks and resettable tool offsets. Keep camera horizon adjustments separate.
+- [x] Inventory pressure, accelerometer, gyroscope, magnetometer, rotation vector, step counter and location capabilities. Distinguish absent hardware, denied access, stale readings and low accuracy.
+- [x] Reuse compass accuracy warnings and existing orientation handling. Add a level reference check, guided compass checks and resettable tool offsets. Keep camera horizon adjustments separate.
 - [ ] Test with recorded sensor streams and a physical phone. Release foreground tool listeners on exit without interrupting the recorder.
 
 **Done when** rotating the device, denying access or removing a simulated sensor produces the expected state in each affected tool. Reset restores the original readings.
+
+**Verification:** reference revision `0bf44bc619c0e3d59174cc9773431051702902fe`; compared `tools/diagnostics/ui/DiagnosticsFragment.kt`, `tools/sensors/ui/SensorDetailsFragment.kt`, `tools/level/ui/LevelFragment.kt` and `settings/ui/CalibrateCompassFragment.kt`. Ridgeline uses an independent implementation and reuses its existing compass display rotation and recorder listeners. Physical phone checks remain in [docs/testing.md](docs/testing.md).
 
 ### Session TS04 · Barometric weather outlook
 
