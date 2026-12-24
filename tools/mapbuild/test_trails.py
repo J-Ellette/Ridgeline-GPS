@@ -84,6 +84,19 @@ class UnnamedTest(unittest.TestCase):
         self.assertTrue(trail_name("Sheep Mountain"))
         self.assertFalse(trail_name("Forest Fence"))
 
+    def test_agency_names_need_no_park_or_trail_word(self):
+        self.assertEqual("Cane Spring", pick_official_name([{"CANE SPRING"}] * 5, points=5))
+        self.assertEqual("La Cima Trail", pick_official_name([{"La Cima Trl"}] * 5, points=5))
+        self.assertEqual("Mel's Loop", pick_official_name([{"Mel's  Loop"}] * 5, points=5))
+        self.assertEqual("Taber Nature Trail", pick_official_name([{"TABER NATURE TRL."}] * 5, points=5))
+        for name in ("Savage River Trail", "Cripple Creek", "Goat Creek", "First Notch 2", "12-mile Loop", "Trout-Pine", "Snow Hollow", "Moose Peak"):
+            self.assertTrue(trail_name(name), name)
+        for name in ("Un-Named", "Unnamed Trl", "Untitled Path", "Walking Path", "Designated Route", "Cart Path",
+                     "Tr 327", "NFST-4581", "Primary 156", "Fr 54/59 Bypass", "SHELBURNE SNOMO", "Two Top Loop (snowmo)",
+                     "Squaw Creek", "UPPER SQ___ CREEK", "Negro Creek Trail", "Chinamans Gulch",
+                     "Sawmill Snow", "High Ridge Xc Ski", "Skyline Drive (Road)", "Abbey, Benedictine"):
+            self.assertFalse(trail_name(name), name)
+
     def test_park_tracks_only_in_walking_parks(self):
         self.assertTrue(walking_park("Keystone Ancient Forest"))
         self.assertTrue(walking_park("Big Bend Ranch State Park"))

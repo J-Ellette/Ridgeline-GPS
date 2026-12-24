@@ -38,6 +38,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import sqlite3
 import sys
 import time
@@ -104,8 +105,8 @@ def pick_official_name(names_at: list[set[str]], points: int) -> str | None:
     name, n = ranked[0]
     if len(ranked) > 1 and ranked[1][1] == n:
         return None  # two agency trails along all of it (a shared stretch): which name is a guess
-    ok = n / len(names_at) >= OFFICIAL_NAME_SHARE and place_name(name) and trail_name(name)
-    return title_case(name) if ok else None
+    ok = n / len(names_at) >= OFFICIAL_NAME_SHARE and trail_name(name)
+    return tidy_agency_name(name) if ok else None
 
 
 REVIEWED_NAMES = HERE / "official_names.csv"
@@ -134,6 +135,11 @@ def title_case(name: str) -> str:
     small = {"of", "the", "and", "to", "at", "on", "in", "a"}
     words = name.lower().split()
     return " ".join(w if i and w in small else w[:1].upper() + w[1:] for i, w in enumerate(words))
+
+
+def tidy_agency_name(name: str) -> str:
+    """An agency's name as the app shows it: single spaces, sign capitals, and "Trl" written out."""
+    return re.sub(r"\bTrl\b\.?", "Trail", title_case(" ".join(name.split())), flags=re.I)
 
 
 # Open on foot: not foot=no/private, and not access=no/private unless foot says walkers may (Turkey Mountain,
@@ -201,9 +207,35 @@ def walking_park(unit: str | None) -> bool:
 NOT_TRAIL_NAMES = ("road", "rd", "fence", "maintenance", "maintanence", "boundary", "powerline", "pipeline")
 
 
+# Winter routes: often on the same ground as a hiking path, but not its name ("SHELBURNE SNOMO", "Obsidian Dome Ski").
+WINTER_NAMES = ("snomo", "snowmo", "snowmobile", "snowshoe", "ski", "xc", "nordic", "winter", "smt")
+# Words that only describe a trail: a name made of nothing else is a label ("Walking Path", "Designated Route").
+LABEL_WORDS = ("trail", "trails", "trl", "tr", "path", "pathway", "walkway", "walking", "hiking", "route", "loop", "spur",
+               "connector", "access", "public", "designated", "horse", "bike", "ohv", "atv", "cart", "the", "to", "of", "and")
+NO_NAME = re.compile(r"\b(?:un-?named|untitled|unknown|no name)\b|\bgolf\b", re.I)
+
+
+# Slurs still in old agency data, some since renamed or blanked out by the agency ("UPPER SQ___ CREEK"). A trail with
+# one stays unnamed until its current name is found.
+OFFENSIVE = re.compile(r"squaw|\bsq_+|\bnegro\b|\bchinam[ae]n|\bdark(?:ey|ie)|\bredskin|\binjun|\bjaps?\b|\bhalf.?breed", re.I)
+
+
 def trail_name(name: str) -> bool:
-    words = name.lower().replace("-", " ").split()
-    return len(words) > 1 and not any(w.strip(".") in NOT_TRAIL_NAMES for w in words)
+    """Whether an agency's name for a trail reads like one ("CANE SPRING", "Goat Creek"), not a label, a road, a
+    winter route or a route number ("Un-Named", "Tr 327", "NFST-4581"). It needn't say "trail" or name a park."""
+    if "," in name or NO_NAME.search(name) or OFFENSIVE.search(name):
+        return False
+    words = [w.strip(".()#") for w in re.split(r"[\s/-]+", name.lower())]
+    words = [w for w in words if w]
+    if len(words) < 2 or words[-1] == "snow" or any(w in NOT_TRAIL_NAMES or w in WINTER_NAMES for w in words):
+        return False
+    if all(w in LABEL_WORDS for w in words):
+        return False
+    if any(c.isdigit() for c in name):  # "First Notch 2" is a name; "Primary 156" and "Fr 54/59 Bypass" are numbers
+        return sum(len(w) > 2 and w.isalpha() and w not in ("ohv", "atv") for w in words) > 1
+    return True
+
+
 UNPAVED = ("dirt", "ground", "earth", "gravel", "fine_gravel", "compacted", "grass", "sand", "rock", "rocks",
            "pebblestone", "mud", "woodchips", "unpaved", "stone")
 LOOP_CLOSE_M = 60                 # ends this close: a loop
