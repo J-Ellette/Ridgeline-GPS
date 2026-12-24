@@ -1,5 +1,6 @@
 ﻿trail_id,name,state,land,source,evidence,osm_way,approved_by_hand
 u482115450,Alcantra Trail,AK,,edit comment text,Updated Alcantra Trail and added frolfing course,https://www.openstreetmap.org/way/482115450,
+u891325211,Chugach Foothills Trail,AK,,edit comment,"Minor adjustments of multi-use Trail and streets near Chugach Foothills Trail, to better align with Municipality of Anchorage GIS.",https://www.openstreetmap.org/way/891325211,yes
 u836630556,Chugach Trail,AK,,edit comment,Chugach Trail Updates,https://www.openstreetmap.org/way/836630556,
 u480279365,Chugach Trail,AK,,edit comment,Chugach Trail Updates,https://www.openstreetmap.org/way/480279365,
 u685368431,Dozer Line Connector Trail,AK,,edit comment,"Naming paths (Little Chena Dozer Line, Dozer Line Connector), minor edits",https://www.openstreetmap.org/way/685368431,
@@ -69,6 +70,7 @@ u1074883967,Seminary,AZ,Coconino National Forest,owner,Forest Service trail data
 u1075222748,Seminary,AZ,Coconino National Forest,owner,Forest Service trail data: SEMINARY; reviewed 2026-12-24,https://www.openstreetmap.org/way/1075222748,yes
 u647585493,Table Top,AZ,Coconino National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/647585493,yes
 u315468165,Weatherford Trail,AZ,Coconino National Forest,edit comment,USA-AZ: Weatherford Trail to Arizona Snowbowl. Created Arizona Trail-Snow Bowl Connector and 4 unnamed Trail,https://www.openstreetmap.org/way/315468165,
+u243876446,Arizona Trail,AZ,Coronado National Forest,edit comment,Arizona Trail and Forest Service Roads around Kentucky Camp,https://www.openstreetmap.org/way/243876446,yes
 u1046969202,Cochise Stronghold Trail,AZ,Coronado National Forest,edit comment,Cochise Stronghold Trail,https://www.openstreetmap.org/way/1046969202,
 u663906699,Cochise Trail,AZ,Coronado National Forest,edit comment,Cochise Trail and horse parking,https://www.openstreetmap.org/way/663906699,
 u37847776,Grant Hill Loop Trail #322,AZ,Coronado National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/37847776,yes
@@ -129,6 +131,7 @@ u185563861,La Cima Trail,CA,Anza-Borrego Desert State Park,owner,USGS National D
 u429568755,La Cima Trail,CA,Anza-Borrego Desert State Park,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/429568755,yes
 u10639714,River Trail,CA,Arcata Field Office,edit comment,Attempts to sort out what happens around the inholding at Henthorne Lake (where the road goes). There's lots of roads and few trail to see there. Also much reroute for the River Trail.,https://www.openstreetmap.org/way/10639714,
 u558080565,Jill Trail,CA,Arroyo Sorrento Open Space,edit comment,"Deep Sand and very narrow deep cuts into hillsides and sandstone make this almost impossible to bike plus the Sign""Jack & Jill Trail"" has a horseshoe on it",https://www.openstreetmap.org/way/558080565,
+k658581043,American Discovery Trail,CA,Auburn State Recreation Area,edit comment,relation for American Discovery Trail,https://www.openstreetmap.org/way/658581043,yes
 u311055461,Olmstead Loop,CA,Auburn State Recreation Area,edit comment,"Added some more of the many side Trail by the Olmstead Loop trail and town of Cool, CA. Used Strava Heatmap data and Bing images. ",https://www.openstreetmap.org/way/311055461,
 u310881177,Olmstead Loop,CA,Auburn State Recreation Area,edit comment,Created many ways that have heavy Strava Heatmap data in the Olmstead Loop and Cool area in the Auburn State Recreation Area. ,https://www.openstreetmap.org/way/310881177,
 k36902242,Quarry Trail,CA,Auburn State Recreation Area,edit comment,Aligned Trail south of Quarry Trail in the Auburn State Recreation Area and added some Trail using  Strava Heatmap data and USGS imagery.  Needs ground survey for trail names and allowed activities on the Trail. ,https://www.openstreetmap.org/way/36902242,
@@ -251,6 +254,7 @@ u890494850,Hub Trail,CA,San Bernardino National Forest,edit comment text,Trace H
 u890854682,Hub Trail,CA,San Bernardino National Forest,edit comment text,Trace Hub Trail on Strava heatmap,https://www.openstreetmap.org/way/890854682,
 u890854683,Hub Trail,CA,San Bernardino National Forest,edit comment text,Trace Hub Trail on Strava heatmap,https://www.openstreetmap.org/way/890854683,
 u383399656,Pacific Crest National Scenic Trail,CA,San Bernardino National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/383399656,yes
+u745630329,Pacific Crest Trail,CA,San Bernardino National Forest,edit comment,Add details along the Pacific Crest Trail,https://www.openstreetmap.org/way/745630329,yes
 u114764178,Raywood Flat,CA,San Bernardino National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/114764178,yes
 u7035296,Redonda Ridge Trail,CA,San Bernardino National Forest,edit comment,Tagging and alignment along Wright Mine Road and Redonda Ridge Trail,https://www.openstreetmap.org/way/7035296,
 u525487062,Running Springs Trail,CA,San Bernardino National Forest,edit comment text,Running Springs Trail,https://www.openstreetmap.org/way/525487062,
@@ -415,11 +419,14 @@ u743187143,Bull Sorcerer,CO,San Luis Valley Field Office,owner,USGS National Dig
 u1140393529,Poncha All Terrain,CO,San Luis Valley Field Office,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1140393529,yes
 u1158063808,Rons Loop,CO,San Luis Valley Field Office,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1158063808,yes
 u486778873,West Trail,CO,Spring Gulch Equestrian Park,edit comment,"Uniform naming convention for East/West Trail, designate as cycle/footpath. Remove non-existent paths and mark social Trail as such.",https://www.openstreetmap.org/way/486778873,
+u324607470,Canm,CO,Tres Rios Field Office,owner,BLM route data: CANM; reviewed 2026-12-24,https://www.openstreetmap.org/way/324607470,yes
 u1360216400,Buttermilk Loop,CO,Uncompahgre Field Office,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1360216400,yes
 u1319795757,Red Rocks,CO,Uncompahgre Field Office,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1319795757,yes
 u443378861,Tres Coyotes Trail,CO,Uncompahgre Field Office,edit comment,Tres Coyotes Trail added per CDOT,https://www.openstreetmap.org/way/443378861,
 u443380176,Aspen,CO,Uncompahgre National Forest,owner,Forest Service trail data: ASPEN; reviewed 2026-12-24,https://www.openstreetmap.org/way/443380176,yes
 u443376377,Clear Creek,CO,Uncompahgre National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/443376377,yes
+u443376353,Forest Fence,CO,Uncompahgre National Forest,owner,Forest Service trail data: FOREST FENCE; reviewed 2026-12-24,https://www.openstreetmap.org/way/443376353,yes
+u443376358,Forest Fence,CO,Uncompahgre National Forest,owner,Forest Service trail data: FOREST FENCE; reviewed 2026-12-24,https://www.openstreetmap.org/way/443376358,yes
 u17142880,Goat Creek,CO,Uncompahgre National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/17142880,yes
 u443380183,Hornet,CO,Uncompahgre National Forest,owner,Forest Service trail data: HORNET; reviewed 2026-12-24,https://www.openstreetmap.org/way/443380183,yes
 u443380188,Parallel,CO,Uncompahgre National Forest,owner,Forest Service trail data: PARALLEL; reviewed 2026-12-24,https://www.openstreetmap.org/way/443380188,yes
@@ -444,12 +451,18 @@ u713231706,Charles Bailey Trail,DE,White Clay Creek State Park,edit comment,"Adj
 u659231766,Wells Field,DE,White Clay Creek State Park,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/659231766,yes
 u612211056,CREW Cypress Dome Trail,FL,,edit comment,"Updated CREW Cypress Dome Trail, Immokalee, FL.",https://www.openstreetmap.org/way/612211056,
 u937426950,Richloam South Loop Trail,FL,,edit comment,USA-FL - 11 new water bodies south of Richloam South Loop Trail,https://www.openstreetmap.org/way/937426950,
+u556866144,Florida Trail,FL,Apalachicola National Forest,edit comment,USA-FL: Florida Trail from Camel Pond to Bradwell Bay Wilderness,https://www.openstreetmap.org/way/556866144,yes
+u11063008,Florida Trail,FL,Apalachicola National Forest,edit comment,USA-FL: Florida Trail from Camel Pond to Bradwell Bay Wilderness,https://www.openstreetmap.org/way/11063008,yes
+u964104251,Florida Trail,FL,Apalachicola National Forest,edit comment,USA-FL: Florida Trail from Camel Pond to Bradwell Bay Wilderness,https://www.openstreetmap.org/way/964104251,yes
+u937013806,Florida Trail,FL,Apalachicola National Forest,edit comment,USA-FL: Florida Trail from Camel Pond to Bradwell Bay Wilderness,https://www.openstreetmap.org/way/937013806,yes
 u367594752,Munson Hills Mountain Bike Trail,FL,Apalachicola National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/367594752,yes
 u429093115,Buckingham Trail,FL,Buckingham Trail Preserve,edit comment,Buckingham Trail Preserve,https://www.openstreetmap.org/way/429093115,
+u612086790,Florida Trail,FL,Hal Scott Regional Preserve and Park,edit comment,Orange County reroute of the Florida Trail,https://www.openstreetmap.org/way/612086790,yes
 u944497798,Alford Loop,FL,J. R. Alford Greenway,edit comment,"Added Alford Loop, Bluebird Trail, and several other trail segments around Alford Greenway",https://www.openstreetmap.org/way/944497798,
 k151558398,JDSP Trail,FL,Jonathan Dickinson State Park,edit comment,JDSP Trail additions and corrections.,https://www.openstreetmap.org/way/151558398,
 u552481953,Juno Dunes,FL,Juno Dunes Natural Area,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/552481953,yes
 u559596436,Jupiter Ridge,FL,Jupiter Ridge Natural Area,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/559596436,yes
+k328695821,Florida Trail,FL,Kissimmee Prairie Preserve State Park,edit comment,adjusted section of Florida Trail,https://www.openstreetmap.org/way/328695821,yes
 u385305724,Lake Runnymede Trail,FL,Lake Runnymede Conservation Area,edit comment text,re-aligning lake runnymede Trail,https://www.openstreetmap.org/way/385305724,
 u1134797721,Jupiter Island Trail,FL,Nathaniel P. Reed Hobe Sound National Wildlife Refuge,owner,Fish and Wildlife Service trail data: Jupiter Island Trail; reviewed 2026-12-24,https://www.openstreetmap.org/way/1134797721,yes
 u325883168,Long Beach Road Trail,FL,National Key Deer Refuge,edit comment text,Long Beach Road trail,https://www.openstreetmap.org/way/325883168,
@@ -469,7 +482,13 @@ u853038425,Kittredge Park Trail,GA,,edit comment text,updated kittredge park Tra
 u1465429915,Liberty School Trail,GA,,edit comment,Liberty School Trail,https://www.openstreetmap.org/way/1465429915,
 u1284288604,HILLIARD PLANTATION Trail,GA,Chattahoochee Fall Line Wildlife Management Area,edit comment text,UPDATING HILLIARD PLANTATION Trail,https://www.openstreetmap.org/way/1284288604,
 u1284288693,HILLIARD PLANTATION Trail,GA,Chattahoochee Fall Line Wildlife Management Area,edit comment text,UPDATING HILLIARD PLANTATION Trail,https://www.openstreetmap.org/way/1284288693,
+u371029254,Appalachian Trail,GA,Chattahoochee National Forest,edit comment,USA-NC: S Nantahala Wilderness - Appalachian Trail and connectors into Georgia,https://www.openstreetmap.org/way/371029254,yes
+u9445399,Appalachian Trail,GA,Chattahoochee National Forest,edit comment,USA-NC: S Nantahala Wilderness - Appalachian Trail and connectors into Georgia,https://www.openstreetmap.org/way/9445399,yes
+u607182582,Appalachian Trail,GA,Chattahoochee National Forest,edit comment,USA-NC: S Nantahala Wilderness - Appalachian Trail and connectors into Georgia,https://www.openstreetmap.org/way/607182582,yes
 u428354735,Bartram Trail,GA,Chattahoochee National Forest,edit comment,Bartram Trail edits,https://www.openstreetmap.org/way/428354735,
+u387622622,Benton MacKaye Trail,GA,Chattahoochee National Forest,edit comment,Benton MacKaye Trail edits,https://www.openstreetmap.org/way/387622622,yes
+u387623155,Benton MacKaye Trail,GA,Chattahoochee National Forest,edit comment,Benton MacKaye Trail edits,https://www.openstreetmap.org/way/387623155,yes
+u9207780,Benton MacKaye Trail,GA,Chattahoochee National Forest,edit comment,"Murray County, GA: Chattahoochee-Oconee National Forest: Cohutta Wildlife Management Area: Realigned Trail near the Benton MacKaye Trail based on Strava Global Heatmap.",https://www.openstreetmap.org/way/9207780,yes
 u389317020,Coosa Backcountry Trail,GA,Chattahoochee National Forest,edit comment,Coosa Backcountry Trail,https://www.openstreetmap.org/way/389317020,
 u493519736,Panther Creek Trail,GA,Chattahoochee National Forest,edit comment,Panther Creek Trail edits,https://www.openstreetmap.org/way/493519736,
 u244901378,Klondike Park Trail,GA,Davidson-Arabia Nature Preserve,edit comment text,Klondike Park Trail,https://www.openstreetmap.org/way/244901378,
@@ -527,6 +546,7 @@ u1490273656,Rattlesnake Basin,ID,Boise National Forest,owner,USGS National Digit
 u1352310612,Vulcan Hot Springs,ID,Boise National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1352310612,yes
 u1464996878,William Pogue National Recreational Trail,ID,Boise National Forest,edit comment,extending William Pogue National Recreational Trail,https://www.openstreetmap.org/way/1464996878,
 u1530491870,Willow Creek,ID,Boise National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1530491870,yes
+u1499999856,Sheep Creek Road Closer,ID,Bruneau Field Office,owner,BLM route data: sheep creek road closer; reviewed 2026-12-24,https://www.openstreetmap.org/way/1499999856,yes
 u438748936,Highline,ID,Cache National Forest,owner,Forest Service trail data: HIGHLINE; reviewed 2026-12-24,https://www.openstreetmap.org/way/438748936,yes
 u1031400698,Highline Trail,ID,Cache National Forest,edit comment,"waterway fixes, Highline Trail",https://www.openstreetmap.org/way/1031400698,
 u1031400692,Highline Trail,ID,Cache National Forest,edit comment,"waterway fixes, Highline Trail",https://www.openstreetmap.org/way/1031400692,
@@ -548,6 +568,7 @@ u406525142,South Fork Fall Creek,ID,Caribou National Forest,owner,USGS National 
 u495623959,West Fork Gibson Jack,ID,Caribou National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/495623959,yes
 u1137107467,Little Buck Multi Trail,ID,Caribou-Targhee National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1137107467,yes
 u1408131410,Challis Trail,ID,Challis Field Office,edit comment text,Challis Trail,https://www.openstreetmap.org/way/1408131410,
+u1298278709,Foothills Trail,ID,Challis Field Office,edit comment,Foothills Trail system,https://www.openstreetmap.org/way/1298278709,yes
 u1293770345,Hole in Rock Creek,ID,Challis Field Office,owner,BLM route data: HOLE IN ROCK CREEK; reviewed 2026-12-24,https://www.openstreetmap.org/way/1293770345,yes
 u1293770350,Hole in Rock Creek,ID,Challis Field Office,owner,BLM route data: HOLE IN ROCK CREEK; reviewed 2026-12-24,https://www.openstreetmap.org/way/1293770350,yes
 u1386166246,Petes Creek,ID,Challis Field Office,owner,BLM route data: PETES CREEK; reviewed 2026-12-24,https://www.openstreetmap.org/way/1386166246,yes
@@ -647,6 +668,7 @@ u1229074148,Hidden Springs Nature Trail,KS,Hillsdale Recreation Area,edit commen
 u562777334,Arboretum Trail,KS,Overland Park Arboretum and Botanical Gardens,edit comment text,Arboretum trail updates,https://www.openstreetmap.org/way/562777334,
 u962517274,Buckskin Connector,KY,Daniel Boone National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/962517274,yes
 u775661624,Double Arch Trail,KY,Daniel Boone National Forest,edit comment,"Aligned Double Arch Trail to  Strava Heatmap, Added several social Trail. Source Strava Heatmap data and  2019 US Forest Service Map. Red River Gorge, Daniel Boone National Forest, KY",https://www.openstreetmap.org/way/775661624,
+u16308659,Sheltowee Trace Trail,KY,Daniel Boone National Forest,edit comment,Updated path type to match Sheltowee Trace Trail bikepacking route,https://www.openstreetmap.org/way/16308659,yes
 k1392397862,Bo Beckett Memorial,KY,Kentucky Dam Village State Resort Park,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1392397862,yes
 u1561017768,Boones Trace,KY,Levi Jackson Wilderness Road Park,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1561017768,yes
 u1180236447,Big Branch,LA,Kisatchie National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1180236447,yes
@@ -686,6 +708,8 @@ u400661420,Fred Meijer Trail,MI,Ada Park,edit comment,added paths and corrected 
 u288534126,Ocqueoc Falls Bicentennial Pathway,MI,Atlanta State Forest Area,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/288534126,yes
 u8627152,Flint River Trail,MI,Genessee Recreation Area,edit comment,added relation to Flint River Trail and side Trail,https://www.openstreetmap.org/way/8627152,
 u1310971836,Flint River Trail,MI,Genessee Recreation Area,edit comment,added relation to Flint River Trail and side Trail,https://www.openstreetmap.org/way/1310971836,
+u981712296,Iron Belle Trail,MI,Genessee Recreation Area,edit comment text,iron belle trail,https://www.openstreetmap.org/way/981712296,yes
+u981712292,Iron Belle Trail,MI,Genessee Recreation Area,edit comment text,iron belle trail,https://www.openstreetmap.org/way/981712292,yes
 u1471023720,Harbor Shores Trail,MI,Grand Mere State Park,edit comment,added paths to the Harbor Shores Trail System in Benton harbor,https://www.openstreetmap.org/way/1471023720,
 u1290801867,Pine Marten Run,MI,Hiawatha National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1290801867,yes
 u1206368842,Wildcat Trail,MI,Huron National Forest,edit comment,corrected shape of path and added paths around the Wildcat Trail near Oscoda,https://www.openstreetmap.org/way/1206368842,
@@ -694,9 +718,11 @@ u1341335561,Wildcat Trail,MI,Huron National Forest,edit comment,corrected shape 
 u1174457966,Wildcat Trail,MI,Huron National Forest,edit comment,corrected shape of path and added paths around the Wildcat Trail near Oscoda,https://www.openstreetmap.org/way/1174457966,
 u8630221,MCMBA Trail,MI,Island Lake Recreation Area,edit comment,"Updated Orange loop per MCMBA Trail Coordinator, realigned routes.",https://www.openstreetmap.org/way/8630221,
 u293207734,Purple Trail,MI,Island Lake Recreation Area,edit comment,added path and name to the Badlands newly made Purple Trail at ILRA,https://www.openstreetmap.org/way/293207734,
+u609759448,Caberfae Way Smt Dnr638,MI,Manistee National Forest,owner,Forest Service trail data: CABERFAE WAY SMT DNR638; reviewed 2026-12-24,https://www.openstreetmap.org/way/609759448,yes
 u1156701634,Hungerford Horse Mapseg 12,MI,Manistee National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1156701634,yes
 u1156701637,Hungerford Horse Mapseg 21,MI,Manistee National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1156701637,yes
 u1244192415,MCCCT–BWC,MI,Manistee National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1244192415,yes
+u630294364,Newaygo-wellston Smt Dnr3,MI,Manistee National Forest,owner,Forest Service trail data: NEWAYGO-WELLSTON SMT DNR3; reviewed 2026-12-24,https://www.openstreetmap.org/way/630294364,yes
 u1213890785,High Country Pathway,MI,Pigeon River Country State Forest Area,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1213890785,yes
 u736337371,Shingle Mill Pathway,MI,Pigeon River Country State Forest Area,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/736337371,yes
 k17925139,Keweenaw Nordic Ski Trail,MI,Porcupine Mountains Wilderness State Park,edit comment,Updated Keweenaw Nordic Ski Trail,https://www.openstreetmap.org/way/17925139,
@@ -753,6 +779,8 @@ u914530858,Poplar-Meeds,MN,Superior National Forest,owner,USGS National Digital 
 u846955387,Ruby-Lynx,MN,Superior National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/846955387,yes
 u366199565,Shell-Pauness,MN,Superior National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/366199565,yes
 u1155147552,Snake Creek Entry-Snake Creek,MN,Superior National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1155147552,yes
+u18050076,Superior Hiking Trail,MN,Superior National Forest,edit comment,"USA-MN: Superior Hiking Trail, more connections and waterways near Lutsen Ski Area",https://www.openstreetmap.org/way/18050076,yes
+u18052300,Superior Hiking Trail,MN,Superior National Forest,edit comment,"USA-MN: Superior Hiking Trail, more connections and waterways near Lutsen Ski Area",https://www.openstreetmap.org/way/18052300,yes
 u1161829702,Thomas-Cacabic,MN,Superior National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1161829702,yes
 u1155366013,Triangle-Kawishiwi River,MN,Superior National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1155366013,yes
 u1476486377,Trout-Merritt,MN,Superior National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1476486377,yes
@@ -760,6 +788,7 @@ u332043423,Trout-Pine,MN,Superior National Forest,owner,USGS National Digital Tr
 u173696873,Two Harbors Corridor Trail,MN,Superior National Forest,edit comment,Created Route: Two Harbors Corridor Trail/Yukon northern sections,https://www.openstreetmap.org/way/173696873,
 u332040810,Vermilion-Trout,MN,Superior National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/332040810,yes
 u1476557163,Vermillion Water Trail,MN,Superior National Forest,edit comment text,vermillion water trail,https://www.openstreetmap.org/way/1476557163,
+u954154668,Superior Hiking Trail,MN,Temperance River State Park,edit comment,"USA-MN: Superior Hiking Trail, connections and waterways near Sugarbush and Britton Peak",https://www.openstreetmap.org/way/954154668,yes
 u1466360731,Minnesota DNR Snowmobile Trail,MN,Tiger Lake State Wildlife Management Area,edit comment text,Add Minnesota DNR snowmobile trail,https://www.openstreetmap.org/way/1466360731,
 u1033847892,Woodland Trail,MN,Woodland Trail Park,edit comment,Add Woodland Trail ski Trail and missing footpaths,https://www.openstreetmap.org/way/1033847892,
 u1088901483,Frog Hollow Nature Trail,MO,,edit comment,Update Frog Hollow Nature Trail,https://www.openstreetmap.org/way/1088901483,
@@ -849,7 +878,9 @@ u1119283359,Welcome-Sawmill Saddle,MT,Lolo National Forest,owner,USGS National D
 u946513834,Davis Gulch,MT,Mt Ascension Park,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/946513834,yes
 u483303627,Iron Falls MTB Trail,NC,,edit comment,Adding in the Iron Falls MTB Trail and Possom Shot MTB Trail via GPS Trace.,https://www.openstreetmap.org/way/483303627,
 u373696473,Cumberland Knob,NC,Blue Ridge Parkway,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/373696473,yes
+u18925043,Mountains-to-Sea Trail,NC,Blue Ridge Parkway,osm other name,"NC, Stone Mountain State Park, tidy paths to 30cm",https://www.openstreetmap.org/way/18925043,yes
 u81528671,Patsy Pond Orange Loop,NC,Croatan National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/81528671,yes
+u354917742,Mountains-to-Sea Trail,NC,Guilford County Park,edit comment,"Mapping sidewalks and the Mountains-to-Sea Trail in Oak Ridge, using imagery.",https://www.openstreetmap.org/way/354917742,yes
 u369080897,Greensboro Watershed Trail,NC,Lake Brandt - Owls Roost,edit comment,Reviewing tags for the Greensboro Watershed Trail.,https://www.openstreetmap.org/way/369080897,
 u681033854,Mill's Creek,NC,Lake James State Park,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/681033854,yes
 u1135498062,Lost Cove Trail,NC,Pisgah National Forest,edit comment,Realigned Lost Cove Trail,https://www.openstreetmap.org/way/1135498062,
@@ -867,6 +898,7 @@ u741015702,Durham Trail,NH,Powder Major's Forest,edit comment text,durham Trail,
 u406664865,Black Mountain Trail,NH,White Mountain National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/406664865,yes
 u405669332,Brooks Fisher Trail,NH,White Mountain National Forest,edit comment,Added Brooks Fisher Trail.,https://www.openstreetmap.org/way/405669332,
 u1105671605,Mountain Pond Trail,NH,White Mountain National Forest,osm other name,"Added Track and Service roads in Chatham, NH and Reclassified roads added stone walls, References:  UNH granitview imagery",https://www.openstreetmap.org/way/1105671605,
+u1099859461,Primary 156,NH,White Mountain National Forest,owner,Forest Service trail data: PRIMARY 156; reviewed 2026-12-24,https://www.openstreetmap.org/way/1099859461,yes
 u18831826,Shelburne Basin Trail,NH,White Mountain National Forest,edit comment text,Added Shelburne Basin trail,https://www.openstreetmap.org/way/18831826,
 u118669750,Sidecountry Ski Trail,NH,White Mountain National Forest,edit comment text,Add sidecountry ski Trail,https://www.openstreetmap.org/way/118669750,
 u697124581,Trestle Trail,NH,White Mountain National Forest,edit comment,Added Trestle Trail from GPS tracks.,https://www.openstreetmap.org/way/697124581,
@@ -1102,6 +1134,7 @@ u358572791,Jack Pine Way,OR,Willamette National Forest,owner,USGS National Digit
 u540089419,Ogle Mountain Trail,OR,Willamette National Forest,edit comment,Ogle Mountain Trail & Three Pools,https://www.openstreetmap.org/way/540089419,
 u692905680,Twin Buttes,OR,Willamette National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/692905680,yes
 u554578596,Waldo Lake Area Trail,OR,Willamette National Forest,edit comment text,Waldo Lake area Trail,https://www.openstreetmap.org/way/554578596,
+u655935016,Appalachian Trail,PA,,edit comment,"Appalachian Trail, path under road deleted and added relation to the road itself",https://www.openstreetmap.org/way/655935016,yes
 u161384618,Avondale Area Trail,PA,,edit comment text,Updated and added Avondale area Trail,https://www.openstreetmap.org/way/161384618,
 u1093483344,Avondale Area Trail,PA,,edit comment text,Updated and added Avondale area Trail,https://www.openstreetmap.org/way/1093483344,
 u1330768933,Blue Knob Trail,PA,,edit comment text,Blue Knob Trail,https://www.openstreetmap.org/way/1330768933,
@@ -1110,6 +1143,8 @@ u489715873,Corl Street Mtb Trail,PA,,edit comment text,edited corl street mtb Tr
 u865803475,Laurel Highlands Hiking Trail,PA,,edit comment,Laurel Highlands Hiking Trail area,https://www.openstreetmap.org/way/865803475,
 u951844493,Laurel Ridge Trail,PA,,edit comment text,Laurel Ridge Trail,https://www.openstreetmap.org/way/951844493,
 u948568499,Laurel Ridge Trail,PA,,edit comment text,Laurel Ridge Trail,https://www.openstreetmap.org/way/948568499,
+u1102466221,North Country Trail,PA,,edit comment,North Country Trail - SGL 285,https://www.openstreetmap.org/way/1102466221,yes
+u1102466230,North Country Trail,PA,,edit comment,North Country Trail - SGL 285,https://www.openstreetmap.org/way/1102466230,yes
 u1104361923,Old Forge Road Rail Trail,PA,,edit comment,"Aligned and mapped paths near Gold Mine Road. Adjusted Sharp Mt. ridge. Aligned Old Forge Road Rail Trail.  Merged parking lots with node. Tagged and moved Dresden Lake as wetland now. Mapped dam and Swatara Furnace. Moved Fishing Creek, shaped reservoir.",https://www.openstreetmap.org/way/1104361923,
 u804466837,Rochester Trail,PA,,edit comment,Lowries Run ALT - Rochester Trail,https://www.openstreetmap.org/way/804466837,
 u1050669484,SGL 51 Trail,PA,,edit comment text,SGL 51 Trail,https://www.openstreetmap.org/way/1050669484,
@@ -1117,6 +1152,7 @@ u931871242,SGL 51 Trail,PA,,edit comment text,SGL 51 Trail,https://www.openstree
 k1308641695,Rachel Carson Trail,PA,Agan Park,edit comment,Fixed segments of Rachel Carson Trail,https://www.openstreetmap.org/way/1308641695,
 u12055363,Asl #31 Farnsworth,PA,Allegheny National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/12055363,yes
 u11890190,Buzzard Swamp Hiking,PA,Allegheny National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/11890190,yes
+u623588572,Appalachian Trail,PA,Appalachian National Scenic Trail,edit comment,"The entire Appalachian Trail is for hikers only, so just clearing that up in the tags",https://www.openstreetmap.org/way/623588572,yes
 u53720656,Drew Knoll Ridge Trail,PA,Bald Eagle State Forest,edit comment,"Union County, PA: Hartley Township: Bald Eagle State Forest: Drew Knoll Ridge Trail, Buffalo Path Trail, and Mule Shanty Trail and added trail usage designations based on DCNR Bald Eagle SF map and Strava Global Heatmap.",https://www.openstreetmap.org/way/53720656,
 u825280225,Labeled Big Woods Trail,PA,Big Woods Natural Area,edit comment,Expanded area for Big Woods Natural Area and tagged as nature reserve. Aligned and mapped Trail in preserve. Mapped Parking lots and ponds. Labeled Big Woods Trail and aligned nearby roads and driveways.,https://www.openstreetmap.org/way/825280225,
 u825280226,Labeled Big Woods Trail,PA,Big Woods Natural Area,edit comment,Expanded area for Big Woods Natural Area and tagged as nature reserve. Aligned and mapped Trail in preserve. Mapped Parking lots and ponds. Labeled Big Woods Trail and aligned nearby roads and driveways.,https://www.openstreetmap.org/way/825280226,
@@ -1152,9 +1188,12 @@ u537180340,Pine Creek Trail,PA,Tioga State Forest,edit comment,Reworked area aro
 u1316219919,Set Dewey Hollow Trail,PA,Tioga State Forest,edit comment,"Tioga County, PA: Gaines Township: Tioga State Forest: Drew, realigned Trail based on Strava Global Heatmap. Set Dewey Hollow Trail to public based on Tioga Co Tax Parcel Viewer. Changed Wild Apple, Bake Oven, Rexford Trail to multiuse based on DCNR map",https://www.openstreetmap.org/way/1316219919,
 k11700796,Simpson Trail,PA,Yellow Creek State Park,edit comment,"Indiana County, PA: Brush Valley Township: Yellow Creek State Park: Added trail usage designations, hiking route and MTB route for the Simpson Trail based on Yellow Creek DCNR map.",https://www.openstreetmap.org/way/11700796,
 u1265330097,Sewee Shell Mound,SC,Francis Marion National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1265330097,yes
+u754143104,Foothills Trail,SC,Sumter National Forest,edit comment,USA-SC: Foothills Trail from Oconee SP to Burrells Ford,https://www.openstreetmap.org/way/754143104,yes
+u944106076,Foothills Trail,SC,Sumter National Forest,edit comment,USA-SC: Foothills Trail from Oconee SP to Burrells Ford,https://www.openstreetmap.org/way/944106076,yes
 u1569858197,Centennial Horse Bypass,SD,Black Hills National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1569858197,yes
 u1060954548,Grizzly Trail,SD,Black Hills National Forest,edit comment text,adding Grizzly #7 Trail,https://www.openstreetmap.org/way/1060954548,
 u9854318,Mickleson Trail,SD,Black Hills National Forest,edit comment,"Updates along Mickleson Trail, Black Hills SD.",https://www.openstreetmap.org/way/9854318,
+k9853840,Centennial Trail,SD,Custer State Park,edit comment,Centennial Trail at Needle Highway,https://www.openstreetmap.org/way/9853840,yes
 u1558616272,Brule Bottom Trail,SD,Union Grove State Park,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1558616272,yes
 u1480634476,Athens Loop,TN,Athens Regional Park,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1480634476,yes
 u519459890,Slave Falls - Middle Creek Connector,TN,Big South Fork National River and Recreation Area,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/519459890,yes
@@ -1209,6 +1248,7 @@ u1122794416,West Hodges Gwt,UT,Cache National Forest,owner,USGS National Digital
 u1501197343,Willow Creek Gwt,UT,Cache National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1501197343,yes
 u1128779602,Wood Camp Hollow,UT,Cache National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1128779602,yes
 u252227335,Colorado/Green River Overlook,UT,Canyonlands National Park,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/252227335,yes
+u322265430,American Discovery Trail,UT,Capitol Reef National Park,edit comment,relation for American Discovery Trail,https://www.openstreetmap.org/way/322265430,yes
 k1113449699,Corral Pink Sand Dunes Trail,UT,Coral Pink Sand Dunes State Park,edit comment text,Corral Pink Sand Dunes Trail,https://www.openstreetmap.org/way/1113449699,
 u807570188,South Boundary Trail,UT,Dixie National Forest,edit comment,Continued adding the South Boundary Trail,https://www.openstreetmap.org/way/807570188,
 u1086116004,Paul Bunyan's Woodpile and Trail,UT,Fillmore Field Office,edit comment text,Paul Bunyan's Woodpile and trail,https://www.openstreetmap.org/way/1086116004,
@@ -1233,6 +1273,7 @@ u1349335599,Mel's Loop,UT,Moab Field Office,owner,USGS National Digital Trails; 
 u983445186,Mel's Loop,UT,Moab Field Office,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/983445186,yes
 u983445187,Mel's Loop,UT,Moab Field Office,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/983445187,yes
 u1131817842,Jacob's Chair ATV Trail,UT,Monticello Field Office,edit comment text,Add Jacob's Chair ATV trail,https://www.openstreetmap.org/way/1131817842,
+u326780062,County Rd 3935,UT,Price Field Office,owner,BLM route data: County Rd 3935; reviewed 2026-12-24,https://www.openstreetmap.org/way/326780062,yes
 u1249725712,Immigrant Trail,UT,Salt Lake  Field Office,edit comment,Review imported TIGER roads around Immigrant Trail Rd,https://www.openstreetmap.org/way/1249725712,
 u1448034942,Rattlesnake Gulch Side Trail,UT,St. George Field Office,edit comment text,Rattlesnake Gulch side Trail,https://www.openstreetmap.org/way/1448034942,
 u1448034947,Rattlesnake Gulch Side Trail,UT,St. George Field Office,edit comment text,Rattlesnake Gulch side Trail,https://www.openstreetmap.org/way/1448034947,
@@ -1255,6 +1296,10 @@ u629885004,Willis River Trail,VA,Cumberland State Forest,edit comment,Rough alig
 u629954437,Willis River Trail,VA,Cumberland State Forest,edit comment,Rough alignment of the Willis River Trail,https://www.openstreetmap.org/way/629954437,
 u897334787,Rocky Branch Trail,VA,Difficult Run Stream Valley Park,edit comment,"Rocky Branch, the Rocky Branch Trail, other HOA paths, Oakborough Square path, Oakton Ridge based on GPS trace",https://www.openstreetmap.org/way/897334787,
 u807387186,Fairfax Trail,VA,Draper Drive City Park,edit comment,Fairfax Trail updates,https://www.openstreetmap.org/way/807387186,
+u19837720,Appalachian Trail,VA,George Washington National Forest,edit comment,Adding and updating Appalachian Trail and other nearby Trail,https://www.openstreetmap.org/way/19837720,yes
+u1119408678,Appalachian Trail,VA,George Washington National Forest,edit comment,Adding and updating Appalachian Trail and other nearby Trail,https://www.openstreetmap.org/way/1119408678,yes
+u1119408672,Appalachian Trail,VA,George Washington National Forest,edit comment,Adding and updating Appalachian Trail and other nearby Trail,https://www.openstreetmap.org/way/1119408672,yes
+u1119381242,Appalachian Trail,VA,George Washington National Forest,edit comment,Adding and updating Appalachian Trail and other nearby Trail,https://www.openstreetmap.org/way/1119381242,yes
 u389903579,Brushy Ridge,VA,George Washington National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/389903579,yes
 u19857177,Georgia Camp,VA,George Washington National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/19857177,yes
 u20310322,Georgia Camp,VA,George Washington National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/20310322,yes
@@ -1268,6 +1313,7 @@ u19815349,Wallace Tract,VA,George Washington National Forest,owner,USGS National
 u597330177,Whetstone Ridge,VA,George Washington National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/597330177,yes
 u472420493,Government Island,VA,Government Island Park,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/472420493,yes
 u876264193,Heyward Trail,VA,Heyward Community Forest,edit comment,Heyward Trail,https://www.openstreetmap.org/way/876264193,
+u466918535,Appalachian Trail,VA,Jefferson National Forest,edit comment,Refining Appalachian Trail using LIDAR imagery (USGS Elevation Program) with validation using the Strava heat map.  I'm finding some significant deviations between prior trail mapping and LIDAR/Strava ground truth.,https://www.openstreetmap.org/way/466918535,yes
 u1292905216,Broad Mountain Trail,VA,Jefferson National Forest,edit comment,Extend Price - Broad Mountain Trail southward,https://www.openstreetmap.org/way/1292905216,
 u1345267052,Devils Fork,VA,Jefferson National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1345267052,yes
 u625146949,Hoop Hole,VA,Jefferson National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/625146949,yes
@@ -1279,11 +1325,18 @@ u899078074,FFX Trail,VA,Kemper City Park,edit comment,FFX Trail updates,https://
 u899088779,FFX Trail,VA,Lahey Lost Valley Park,edit comment,FFX Trail updates,https://www.openstreetmap.org/way/899088779,
 u1272733537,FFX Trail,VA,Lake Mercer City Park,edit comment,FFX Trail updates,https://www.openstreetmap.org/way/1272733537,
 u907203000,FFX Trail,VA,Middle Run Stream Valley Park,edit comment,FFX Trail updates,https://www.openstreetmap.org/way/907203000,
+u1119408670,Appalachian Trail,VA,Mint Springs Park,edit comment,Adding and updating Appalachian Trail and other nearby Trail,https://www.openstreetmap.org/way/1119408670,yes
 u318660628,Alphonse Quesnel,VT,Green Mountain National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/318660628,yes
 u1545572045,Broad Brook,VT,Green Mountain National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1545572045,yes
+u1134373954,Catamount - 30 to 11,VT,Green Mountain National Forest,owner,Forest Service trail data: CATAMOUNT - 30 TO 11; reviewed 2026-12-24,https://www.openstreetmap.org/way/1134373954,yes
 u1308016194,Catamount - Pony Hill,VT,Green Mountain National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1308016194,yes
 u1314047832,Catamount - Spruce Lodge,VT,Green Mountain National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1314047832,yes
+u1308016219,Catamount Trail,VT,Green Mountain National Forest,edit comment,Catamount Trail relation,https://www.openstreetmap.org/way/1308016219,yes
+u1308016209,Catamount Trail,VT,Green Mountain National Forest,edit comment,Catamount Trail relation,https://www.openstreetmap.org/way/1308016209,yes
+u1308016204,Catamount Trail,VT,Green Mountain National Forest,edit comment,Catamount Trail relation,https://www.openstreetmap.org/way/1308016204,yes
 u1314030625,Cemetery Run,VT,Green Mountain National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1314030625,yes
+u1334605081,Corridor 9,VT,Green Mountain National Forest,owner,Forest Service trail data: CORRIDOR 9; reviewed 2026-12-24,https://www.openstreetmap.org/way/1334605081,yes
+u1563121905,Corridor 9,VT,Green Mountain National Forest,owner,Forest Service trail data: CORRIDOR 9; reviewed 2026-12-24,https://www.openstreetmap.org/way/1563121905,yes
 u853567014,Mt. Carmel,VT,Green Mountain National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/853567014,yes
 u318660606,North Pond,VT,Green Mountain National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/318660606,yes
 u1065585307,Velomont - Pesky Cairn,VT,Green Mountain National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/1065585307,yes
@@ -1304,6 +1357,7 @@ u6111399,Upper Hardy Creek,WA,Beacon Rock State Park,owner,USGS National Digital
 u47277400,Bridal Trail,WA,Bridle Trail,edit comment,"Updated a few tracks around Bridal Trail State Park, Kirkland, WA from heatmaps",https://www.openstreetmap.org/way/47277400,
 u49732965,Bridle Trail,WA,Bridle Trail,edit comment,Added and updated Trail in Bridle Trail.,https://www.openstreetmap.org/way/49732965,
 u86967461,Bridle Trail,WA,Bridle Trail,edit comment,Added bicycle=no to footpaths/bridleways within Bridle Trail State park.,https://www.openstreetmap.org/way/86967461,
+u242990681,Centennial Trail,WA,Centennial Trail,edit comment text,centennial trail,https://www.openstreetmap.org/way/242990681,yes
 k57355972,Chamna Trail,WA,Chamna Natural Preserve,edit comment text,Chamna trail updates part 2,https://www.openstreetmap.org/way/57355972,
 u109152143,Burnt Bridge Creek Trail,WA,David Douglas Community Park,edit comment,made name of the Burnt Bridge Creek Trail consistent,https://www.openstreetmap.org/way/109152143,
 u436161943,Walla Walla Rempel Nature Area Trail,WA,Fort Walla Walla Park,edit comment,Walla Walla Rempel Nature Area Trail Updates,https://www.openstreetmap.org/way/436161943,
@@ -1384,6 +1438,7 @@ u147796044,Started Fox River Trail,WI,East River Emilie Park,edit comment,"Start
 u1393695360,Governor Knowles Bike and Hike Trail,WI,Governor Knowles State Forest,edit comment text,updated governor knowles bike and hike Trail,https://www.openstreetmap.org/way/1393695360,
 u4729863,Green Circle Trail,WI,Green Circle Trail,edit comment,updates to the Green Circle Trail lcn,https://www.openstreetmap.org/way/4729863,
 u4744453,Mainland Meadows Trail,WI,Green Circle Trail,osm other name,updates to the Green Circle Trail lcn,https://www.openstreetmap.org/way/4744453,
+u562639638,Ice Age Trail,WI,Kettle Moraine State Forest-Northern Unit-Iansr,edit comment,"Updates to Ice Age Trail. Aligned to leaf off Esri, added missing parking lots, crossings, bridges, water, pit toilets.",https://www.openstreetmap.org/way/562639638,yes
 u181383174,Lower Yahara River Trail,WI,Lake Kegonsa State Park,edit comment,added extension of Lower Yahara River Trail,https://www.openstreetmap.org/way/181383174,
 u1072298468,Realigned Bugline Trail,WI,Menomonee Park,edit comment,"Realigned Bugline Trail to more recent imagery for better routing & tracking, added crosswalks and other nearby amenities, etc.",https://www.openstreetmap.org/way/1072298468,
 u373111219,Tancho Path,WI,North-East Park,edit comment text,improve alignment of Tancho path,https://www.openstreetmap.org/way/373111219,
@@ -1391,6 +1446,7 @@ u224337982,Ice Age National Scenic Trail,WI,Point Beach State Forest,edit commen
 u1411003401,Hunter Walking Trail,WI,Price County Forest,edit comment text,so-called hunter walking trail,https://www.openstreetmap.org/way/1411003401,
 u956151271,Riveredge Trail,WI,River Forest Nature Preserve,edit comment text,Riveredge trail,https://www.openstreetmap.org/way/956151271,
 u1131226101,Glacial Drumlin State Trail,WI,Rome Pond Wildlife Area,edit comment,Added roads and paths and waterways that intersect or are near the Glacial Drumlin State Trail.,https://www.openstreetmap.org/way/1131226101,
+u668865876,Ice Age Trail,WI,Taylor County Forest,edit comment,Add new trail found near Ice Age Trail segment hiked in 2012 (traced via Strava Heat),https://www.openstreetmap.org/way/668865876,yes
 u406516808,Token Creek Ski Trail,WI,Token Creek County Park,edit comment text,Add Token Creek ski Trail,https://www.openstreetmap.org/way/406516808,
 u205395799,Started Fox River Trail,WI,Wiese Park,edit comment,"Started Fox River Trail and Riverwalk in Green Bay, WI",https://www.openstreetmap.org/way/205395799,
 u968907047,Dolly Sods Wilderness. Trail,WV,Monongahela National Forest,edit comment,USA-WV: Dolly Sods Wilderness. Trail extension and alignment,https://www.openstreetmap.org/way/968907047,
@@ -1422,8 +1478,10 @@ u746181562,Blacktail Butte Trail,WY,Grand Teton National Park,edit comment text,
 u913468248,Disappointment Peak Trail,WY,Grand Teton National Park,edit comment,USA-WY: Disappointment Peak Trail + 5 unnamed trail stubs/connectors,https://www.openstreetmap.org/way/913468248,
 u163835579,Sheridan Trail,WY,Kendrick Park,edit comment text,Updates and improvements to the Sheridan Trail,https://www.openstreetmap.org/way/163835579,
 u326316307,Bottle Creek Snowshoe Trail,WY,Medicine Bow National Forest,edit comment text,Bottle Creek snowshoe Trail,https://www.openstreetmap.org/way/326316307,
+u1131424265,Continental Divide Trail,WY,Medicine Bow National Forest,edit comment text,continental divide trail edits,https://www.openstreetmap.org/way/1131424265,yes
 u1214357528,Pennock Mountain Trail,WY,Medicine Bow National Forest,edit comment,Added Pennock Mountain Trail,https://www.openstreetmap.org/way/1214357528,
 u722827619,Wallis,WY,Medicine Bow National Forest,owner,Forest Service trail data: WALLIS; reviewed 2026-12-24,https://www.openstreetmap.org/way/722827619,yes
+u60089549,Continental Divide Trail,WY,Red Rim-Grizzly Wildlife Habitat Management Area,edit comment,Added a segment of Continental Divide Trail in Wyoming from a GPS trace of a hike.,https://www.openstreetmap.org/way/60089549,yes
 u358638984,Bear's Ears,WY,Shoshone National Forest,owner,USGS National Digital Trails; reviewed 2026-12-24,https://www.openstreetmap.org/way/358638984,yes
 u1172207204,Jack Creek Trail,WY,Shoshone National Forest,edit comment,modify Jack Creek Trail,https://www.openstreetmap.org/way/1172207204,
 u643442052,Wolf,WY,Shoshone National Forest,owner,Forest Service trail data: WOLF; reviewed 2026-12-24,https://www.openstreetmap.org/way/643442052,yes
@@ -1442,3 +1500,4 @@ u1074732532,Horsetail Trail,WY,Teton National Forest,edit comment,update Horseta
 u926396609,Lower Willow Trail,WY,Teton National Forest,edit comment,USA-WY: Bridger/Teton NF - Edits to Lower Willow Trail and adjacent Trail + various connected roads & informal paths,https://www.openstreetmap.org/way/926396609,
 u900534773,North Fork Snowmobile Trail,WY,Teton National Forest,edit comment,adding North Fork Snowmobile Trail,https://www.openstreetmap.org/way/900534773,
 u926839918,Willow Creek Trail,WY,Teton National Forest,edit comment,USA-WY: Snake River Headwaters - Willow Creek Trail and Rimrock Trail updates and realignment + connecting Trail and waterways.,https://www.openstreetmap.org/way/926839918,
+u103758055,Continental Divide National Scenic Trail,WY,Yellowstone National Park,osm other name,added foot=yes to path,https://www.openstreetmap.org/way/103758055,yes
