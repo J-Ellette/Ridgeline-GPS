@@ -50,6 +50,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Wishlist and Done lists, Trails tab | 12A, 23D | ✅ | Free | Core |
 | Long-distance routes (AT, PCT, CDT, JMT, Long Trail): stages, resupply towns, alternates | 12B, 17C | ✅ | Free | Draws thru-hikers in; free competitors have them |
 | Hiker places: water, camps, shelters, trailheads, peaks, towns, crossings with gauges | 13, 17D | ✅ | Free | Core and safety |
+| Water intelligence: mapped gaps, ascent, stage summaries and separate gauge/report evidence | E01 | 🔶 | **Pro** | Additional planning; basic water information and community reports stay Free |
 | "Haven't been": nearby trails you haven't hiked | 23G | 🔶 | Free | Owner, Dec 12: completion is already tracked on the phone; using that history to find the next trail is a reason to keep recording in the app |
 | Suggest a trail name | 22C | ✅ | Free | Community improves our data |
 | Permit links (Recreation.gov) | 23F | ✅ | Free | A link |

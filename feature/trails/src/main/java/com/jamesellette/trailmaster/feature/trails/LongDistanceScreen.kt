@@ -156,6 +156,13 @@ private fun RoutePage(
     val stageLine = remember(plan, stage) { stage?.let { viewModel.stageLine(plan, it) } }
     val focus = stageLine?.let { BoundingBox.of(it) } ?: route.bounds
     val walkLine = if (plan.plan.reversed) line.asReversed() else line
+    val waterRoute = remember(route, plan.plan.reversed) {
+        val parts = route.sections.map { com.jamesellette.trailmaster.core.model.WaterRoutePart(it.geometry, it.lengthMeters) }
+        com.jamesellette.trailmaster.core.model.WaterRoute(parts).let { if (plan.plan.reversed) it.reversed() else it }
+    }
+    val waterStages = plan.stages.map { s ->
+        com.jamesellette.trailmaster.core.model.WaterStage(s.sectionName ?: stringResource(R.string.route_stage_title, s.number), s.fromMeters, s.toMeters)
+    }
     // Trail miles show only once calibrated to landmark miles: evenly stretched ones can be ~30 mi off
     // guidebook miles (Session 17C), so until then stages show distance walked.
     val miles = route.miles?.takeIf { !it.approximate }
@@ -258,6 +265,14 @@ private fun RoutePage(
                     )
                 }
             }
+        }
+        item {
+            com.jamesellette.trailmaster.feature.map.WaterIntelligenceCard(
+                route = waterRoute,
+                profile = plan.walk,
+                stages = waterStages,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+            )
         }
         item {
             Section(stringResource(R.string.route_stages)) {

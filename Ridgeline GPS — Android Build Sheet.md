@@ -4279,11 +4279,11 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 **Goal.** Identify the longest stretches of a planned route between mapped water sources and help hikers evaluate the evidence for each stop.
 
-- [ ] Use route geometry, water POIs, stream gauges and community observations from Sessions 13, 16A and 21B. Order stops by distance along the walk and show how far each lies off the route.
-- [ ] Calculate distance and ascent between stops, including the start and finish. Highlight the longest mapped gap for each stage and the whole trip. Handle reversed routes, out-and-backs and repeated visits to a source.
-- [ ] Separate taps, springs, crossings and gauges. Show report age, recent dry or flowing observations and seasonal patterns where observations support them. A mapped point or gauge reading cannot establish availability or potability.
+- [x] Use route geometry, water POIs, stream gauges and community observations from Sessions 13, 16A and 21B. Order stops by distance along the walk and show how far each lies off the route.
+- [x] Calculate distance and ascent between stops, including the start and finish. Highlight the longest mapped gap for each stage and the whole trip. Handle reversed routes, out-and-backs and repeated visits to a source.
+- [x] Separate taps, springs, crossings and gauges. Show report age and recent dry or flowing observations. Show mapped seasonal notes separately; community history is only 30 days, so the UI says there is not enough history to infer a seasonal pattern. A mapped point or gauge reading cannot establish availability or potability.
 
-**Done when** a downloaded route with a known 9.4-mile gap shows the correct endpoints, distance and climb offline. A route with no mapped sources clearly describes the missing information.
+**Done when** a downloaded route with a known 9.4-mile gap shows the correct endpoints, distance and climb offline. A route with no mapped sources clearly describes the missing information. The Android model test verifies the 9.4-mile gap and climb; physical flight-mode verification remains in [docs/testing.md](docs/testing.md).
 
 ### Session E02 · Expedition Mode
 

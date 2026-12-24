@@ -366,6 +366,16 @@ private fun TrailPage(
                 )
             }
         }
+        item {
+            val waterRoute = remember(trail.geometry, trail.lengthMeters) {
+                com.jamesellette.trailmaster.core.model.WaterRoute.of(trail.geometry, trail.lengthMeters)
+            }
+            com.jamesellette.trailmaster.feature.map.WaterIntelligenceCard(
+                route = waterRoute,
+                profile = (profile as? ProfileState.Loaded)?.profile,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+            )
+        }
         if (along.isNotEmpty()) {
             item { Section(stringResource(R.string.trail_along)) { AlongTrail(along, waterAlong.associate { it.poi.id to it.report }) } }
         }

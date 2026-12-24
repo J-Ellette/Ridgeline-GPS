@@ -854,6 +854,13 @@ For a quiet day in one area, 24 repeat checks at 12–35 kB plus eight FIRMS tra
 
 These entries are for when the owner starts the feature. Keep them separate from v1 acceptance; no paid service is authorized just because a checkbox exists.
 
+### Session E01: Water intelligence
+
+- [x] JVM: a downloaded-route fixture with a 9.4-mile gap returns the right endpoints, distance and interpolated climb; start/finish, off-route distance, no mapped sources, stage boundaries, reversal, repeated visits, recent reports and separate gauges are covered.
+- [ ] On a Pro phone, download a route with a known 9.4-mile mapped water gap and elevation; switch to flight mode and verify the endpoints, distance and climb on the saved route page. Repeat on a long-distance route and a trail page.
+- [ ] In flight mode, open a route with no mapped taps/springs; verify the missing-information wording, and that crossings/gauges do not close a mapped gap. Verify cached community reports and gauge dates; do not infer availability or potability.
+- [ ] Check reversed routes and an out-and-back that passes a source twice; verify repeated stops remain in walking order and stage gaps use the walking direction. Free still sees basic water information and the Pro card, never the additional analysis.
+
 ### Session X3: Bluetooth environmental sensors
 
 - [ ] Pair a RuuviTag (or the debug pretend sensor); temperature, humidity and pressure appear in Connected apps, Record and the hike chart. Check GPX/CSV export and the no-barometer altitude fallback.

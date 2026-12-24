@@ -210,6 +210,21 @@ fun LibraryItemScreen(
                                 },
                             )
                         }
+                        if (it.kind == LibraryKind.ROUTE && line.size >= 2) {
+                            val waterRoute = remember(line, it.distanceMeters) {
+                                com.jamesellette.trailmaster.core.model.WaterRoute.of(line, it.distanceMeters)
+                            }
+                            val waterStages = remember(days) {
+                                days?.days.orEmpty().map { d ->
+                                    com.jamesellette.trailmaster.core.model.WaterStage(d.day.stage.name, d.day.fromMeters, d.day.toMeters)
+                                }
+                            }
+                            com.jamesellette.trailmaster.feature.map.WaterIntelligenceCard(
+                                route = waterRoute,
+                                profile = (profile as? ProfileState.Loaded)?.profile,
+                                stages = waterStages,
+                            )
+                        }
                         // Session 21A: the forecast, alerts, sun and UV along it.
                         com.jamesellette.trailmaster.feature.map.WeatherCard(
                             line = it.lines.flatten(),
