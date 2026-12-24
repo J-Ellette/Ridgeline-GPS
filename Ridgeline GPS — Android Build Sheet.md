@@ -3682,31 +3682,28 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - **Emulator checks.** With a locally built file in the debug app, the Kiowa route in New Mexico showed the Cibola Stage 1 order and link. Hocking Hills in Ohio directed the hiker to the land manager. Both worked in flight mode. Tapping a shaded area in Wyoming showed the Casper Field Office Stage 1 and year-round orders together. See [the testing checklist](docs/testing.md) for the first hosted download and real-phone checks.
 - **Rollout.** The local file is separate from the APK. Run the Fire restrictions workflow after it reaches the default branch and check a clean install before release. The emulator's seeded cache does not exercise the public download.
 
-<details>
-<summary>Agency layers checked for X6 (Dec 17, 2026)</summary>
+###### Agency layers checked for X6 (Dec 17, 2026)
 
 | Source | Owner | Covers | Layer |
 | --- | --- | --- | --- |
-| Forest Service Southwestern Region | USDA Forest Service | National forests and grasslands in Arizona and New Mexico (orders in effect only) | https://apps.fs.usda.gov/fsgisx02/rest/services/r03/r03_FireRestriction_01/MapServer/0 |
-| National Park Service | National Park Service (on NIFC's host) | National park units | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/NPS_Unit_Fire_Restrictions_(Public_VIew)/FeatureServer/0 |
-| Nevada fire restrictions | Nevada interagency (nevadafireinfo.org, on NIFC's host) | Nevada's fire restriction zones, all agencies | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Nevada_Fire_Restrictions_Public_View/FeatureServer/0 |
-| Idaho fire restrictions | Idaho interagency fire restriction areas (on NIFC's host) | Idaho, by land manager | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Idaho_Fire_Restrictions_v2/FeatureServer/1 |
-| Montana fire restrictions | Montana DNRC and partners | Montana, by jurisdiction | https://services2.arcgis.com/DRQySz3VhPgOv7Bo/arcgis/rest/services/Fire_Restrictions_by_Jurisdiction_Update_-_Read_Only_view/FeatureServer/3 |
-| Utah fire restrictions | Utah Division of Forestry, Fire and State Lands | Utah orders from all agencies (in effect only) | https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/Fire_Restrictions/FeatureServer/0 |
-| BLM Rocky Mountain Area | Bureau of Land Management (on NIFC's host) | BLM land in Colorado, Wyoming, South Dakota and Nebraska | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Rocky_Mountain_Area_BLM_Fire_Restriction_Polygons_NEW_VIEW/FeatureServer/0 |
-| BLM Wyoming | Bureau of Land Management | BLM land in Wyoming | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/BLM_WY_Fire_Restrictions_view/FeatureServer/2 |
-| BIA Rocky Mountain Area | Bureau of Indian Affairs (on NIFC's host) | Tribal land in the Rocky Mountain Area | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Rocky_Mountain_Area_BIA_Fire_Restriction_Polygons_VIEW/FeatureServer/0 |
-| Fish and Wildlife Service Rocky Mountain Area | US Fish and Wildlife Service (on NIFC's host) | Wildlife refuges in the Rocky Mountain Area | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Rocky_Mountain_Area_FWS_Fire_Restriction_Polygons_NEW_VIEW/FeatureServer/1 |
-| BLM New Mexico | Bureau of Land Management (on NIFC's host) | BLM land in New Mexico | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/NM_BLM_Fire_Restrictions_Public/FeatureServer/0 |
-| BLM Arizona | Bureau of Land Management (on NIFC's host) | BLM land in Arizona | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/2023_BLM_AZ_Fire_Restrictions_view/FeatureServer/0 |
-| BLM Arizona year-round order | Bureau of Land Management (on NIFC's host) | BLM land in Arizona | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/2023_BLM_AZ_Year-Round_Fire_Restrictions_Public_View/FeatureServer/0 |
-| BIA Southwest | Bureau of Indian Affairs (on NIFC's host) | Tribal land in Arizona and New Mexico | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/SW_BIA_Fire_Restrictions_Public/FeatureServer/0 |
-| New Mexico Forestry | New Mexico Forestry Division (on NIFC's host) | State and private land in New Mexico, by county | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/New_Mexico_Division_of_Forestry_Fire_Restrictions___Public/FeatureServer/0 |
-| Arizona Forestry and Fire Management | Arizona DFFM (on NIFC's host) | State and private land in Arizona | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/AZ_DFFM_Fire_Restrictions_Public/FeatureServer/0 |
-| Wyoming counties | Wyoming counties (on NIFC's host) | County land and private land in Wyoming | https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WY_County_Fire_Restrictions_(view)/FeatureServer/1 |
-| Washington DNR burn restrictions | Washington Department of Natural Resources | Land DNR protects (state and private forest land) in Washington | https://gis.dnr.wa.gov/site3/rest/services/Public_Wildfire/WADNR_PUBLIC_WD_WildfireDanger/MapServer/1 |
-
-</details>
+| Forest Service Southwestern Region | USDA Forest Service | National forests and grasslands in Arizona and New Mexico (orders in effect only) | <https://apps.fs.usda.gov/fsgisx02/rest/services/r03/r03_FireRestriction_01/MapServer/0> |
+| National Park Service | National Park Service (on NIFC's host) | National park units | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/NPS_Unit_Fire_Restrictions_(Public_VIew)/FeatureServer/0> |
+| Nevada fire restrictions | Nevada interagency (nevadafireinfo.org, on NIFC's host) | Nevada's fire restriction zones, all agencies | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Nevada_Fire_Restrictions_Public_View/FeatureServer/0> |
+| Idaho fire restrictions | Idaho interagency fire restriction areas (on NIFC's host) | Idaho, by land manager | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Idaho_Fire_Restrictions_v2/FeatureServer/1> |
+| Montana fire restrictions | Montana DNRC and partners | Montana, by jurisdiction | <https://services2.arcgis.com/DRQySz3VhPgOv7Bo/arcgis/rest/services/Fire_Restrictions_by_Jurisdiction_Update_-_Read_Only_view/FeatureServer/3> |
+| Utah fire restrictions | Utah Division of Forestry, Fire and State Lands | Utah orders from all agencies (in effect only) | <https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/Fire_Restrictions/FeatureServer/0> |
+| BLM Rocky Mountain Area | Bureau of Land Management (on NIFC's host) | BLM land in Colorado, Wyoming, South Dakota and Nebraska | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Rocky_Mountain_Area_BLM_Fire_Restriction_Polygons_NEW_VIEW/FeatureServer/0> |
+| BLM Wyoming | Bureau of Land Management | BLM land in Wyoming | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/BLM_WY_Fire_Restrictions_view/FeatureServer/2> |
+| BIA Rocky Mountain Area | Bureau of Indian Affairs (on NIFC's host) | Tribal land in the Rocky Mountain Area | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Rocky_Mountain_Area_BIA_Fire_Restriction_Polygons_VIEW/FeatureServer/0> |
+| Fish and Wildlife Service Rocky Mountain Area | US Fish and Wildlife Service (on NIFC's host) | Wildlife refuges in the Rocky Mountain Area | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Rocky_Mountain_Area_FWS_Fire_Restriction_Polygons_NEW_VIEW/FeatureServer/1> |
+| BLM New Mexico | Bureau of Land Management (on NIFC's host) | BLM land in New Mexico | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/NM_BLM_Fire_Restrictions_Public/FeatureServer/0> |
+| BLM Arizona | Bureau of Land Management (on NIFC's host) | BLM land in Arizona | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/2023_BLM_AZ_Fire_Restrictions_view/FeatureServer/0> |
+| BLM Arizona year-round order | Bureau of Land Management (on NIFC's host) | BLM land in Arizona | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/2023_BLM_AZ_Year-Round_Fire_Restrictions_Public_View/FeatureServer/0> |
+| BIA Southwest | Bureau of Indian Affairs (on NIFC's host) | Tribal land in Arizona and New Mexico | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/SW_BIA_Fire_Restrictions_Public/FeatureServer/0> |
+| New Mexico Forestry | New Mexico Forestry Division (on NIFC's host) | State and private land in New Mexico, by county | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/New_Mexico_Division_of_Forestry_Fire_Restrictions___Public/FeatureServer/0> |
+| Arizona Forestry and Fire Management | Arizona DFFM (on NIFC's host) | State and private land in Arizona | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/AZ_DFFM_Fire_Restrictions_Public/FeatureServer/0> |
+| Wyoming counties | Wyoming counties (on NIFC's host) | County land and private land in Wyoming | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WY_County_Fire_Restrictions_(view)/FeatureServer/1> |
+| Washington DNR burn restrictions | Washington Department of Natural Resources | Land DNR protects (state and private forest land) in Washington | <https://gis.dnr.wa.gov/site3/rest/services/Public_Wildfire/WADNR_PUBLIC_WD_WildfireDanger/MapServer/1> |
 
 #### Session X7: Guardian: more official feeds (Lite)
 
@@ -3720,15 +3717,14 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Limits.** NWS carries only some non-weather alerts. An alert can start and expire between hourly checks. Keep Wireless Emergency Alerts enabled. X8 addresses delivery and regional coverage separately.
 
-<details>
-<summary>Original X7 source research and proposals (Dec 15–17). The implementation notes above record which ideas were verified and used.</summary>
+Original X7 source research and proposals (Dec 15–17). The implementation notes above record which ideas were verified and used.
 
 - **New fires as points:** NIFC's WFIGS incident locations (public domain), so a new wildfire is told when it's reported, before a perimeter is mapped (most small fires never get one). Prescribed burns left out, as now; the point's acres and "reported at" shown
 - **Evacuation and shelter-in-place orders:** the government's own alerts (IPAWS, the system behind Wireless Emergency Alerts): evacuation immediate, shelter in place, fire warnings and civil emergencies, relayed word for word with the issuing agency and expiry.
 
 - OpenFEMA's public archive of IPAWS alerts is keyless but may lag. The NWS no longer sends its full alerts to IPAWS, so NWS stays on the NWS API - instead, replace OpenFEMA IPAWS with the NWS/IPAWS CAP Atom Feed (Critical Latency Upgrade)
 • The Issue: In Session X7, it is noted using OpenFEMA’s public archive of IPAWS alerts, recognizing that it lags. In a life-safety scenario (evacuation immediate / shelter-in-place), even a 15-to-30-minute archive delay defeats the purpose.
-• The Better Source: Poll the NWS CAP v1.2 Atom Feed (https://weather.gov...) directly for non-weather civil emergencies, or subscribe to the public IPAWS-OPEN CAP feed via NWS/FEMA’s public aggregation endpoints.
+• The Better Source: Poll the NWS CAP v1.2 Atom Feed (<https://weather.gov>...) directly for non-weather civil emergencies, or subscribe to the public IPAWS-OPEN CAP feed via NWS/FEMA’s public aggregation endpoints.
 • Why it works: Even though NWS stopped forwarding weather alerts into IPAWS-OPEN, NWS’s public API (api.weather.gov/alerts/active) still ingests and redistributes non-weather IPAWS/EAS Civil Emergency Messages (CEM), Evacuation Immediate (EVI), Shelter in Place Warnings (SPW), Fire Warnings (FRW), and Local Area Emergencies (LAE) in real time with GeoJSON polygons and exact expiry timestamps—using the exact same keyless NWS client you already built in D03.
 - **State feeds where official and open:** CAL FIRE's incidents (California's own fires and evacuation links) first; then any state or county evacuation layer with documented official ownership and terms that allow it, each listed with its owner. A feed that's down is shown as missed, never as "no evacuations"
 - **The fire restriction where you are** (X6) and the national Preparedness Level (NICC, 1 to 5) on the Guardian screen, as context, not notifications
@@ -3748,14 +3744,14 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 - NIFC "WFIGS Current Interagency Fire Locations" Layer Directly (Skip WildCAD)
 • The Issue: You noted WildCAD dispatch logs vs. IRWIN/NIFC Open Data. WildCAD web tables are notoriously brittle to parse, vary by dispatch center, and include unverified smoke checks that get canceled minutes later.
-• The Better Source: Query the NIFC WFIGS Current_Interagency_Fire_Locations ArcGIS Feature Service (https://arcgis.com).
+• The Better Source: Query the NIFC WFIGS Current_Interagency_Fire_Locations ArcGIS Feature Service (<https://arcgis.com>).
 • Why it works: This is the official public-domain downstream feed of IRWIN. Filter on IncidentTypeCategory = 'WF' (Wildfire—automatically excluding 'RX' Prescribed Burns and 'IC' Incident Complexes) and IsValid = 1. It gives you the exact discovery timestamp (FireDiscoveryDateTime), calculated acres (DailyAcres or CalculatedAcres), and fire cause/containment status in lightweight JSON/PBF without needing WildCAD.
 
 - Use NIFC National Interagency Coordination Center (NICC) ArcGIS / JSON Feeds for Preparedness Level & Restrictions
 • The Issue: For X7's context cards (National Preparedness Level 1–5 and local fire restrictions), scraping NICC PDFs or HTML pages is fragile.
 • The Better Source:
-	• Fire Restrictions: NIFC hosts a national USFS / BLM Fire Restrictions ArcGIS Feature Layer (National_Fire_Restrictions) that maps active Stage 1, Stage 2, and area closure polygons nationwide. A simple point-in-polygon bounding box check gives you the exact restriction text and issuing forest/district for the user's current coordinates.
-	• Preparedness Level: Poll the NIFC IMSR (Incident Management Situation Report) JSON/RSS summary feed or GACC (Geographic Area Coordination Center) status layer, which exposes both the National PL (1–5) and the regional GACC PL (e.g., Northern Rockies, Southwest) so you can show local readiness alongside national readiness.
+ • Fire Restrictions: NIFC hosts a national USFS / BLM Fire Restrictions ArcGIS Feature Layer (National_Fire_Restrictions) that maps active Stage 1, Stage 2, and area closure polygons nationwide. A simple point-in-polygon bounding box check gives you the exact restriction text and issuing forest/district for the user's current coordinates.
+ • Preparedness Level: Poll the NIFC IMSR (Incident Management Situation Report) JSON/RSS summary feed or GACC (Geographic Area Coordination Center) status layer, which exposes both the National PL (1–5) and the regional GACC PL (e.g., Northern Rockies, Southwest) so you can show local readiness alongside national readiness.
 
 **Not used (Dec 15):**
 
@@ -3895,11 +3891,9 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
   - [x] **Local checks · Dec 18.** Across model, data, Guardian, UI and map, 532 tests passed and one GeoPDF test was skipped. Website tests passed (74), as did both FEMA builder tests. The Firebase pilot assembled with placeholder configuration and the final receiver recompiled. The ordinary debug APK at `dist/session-x8h-debug.apk` contains the three verified county assets and excludes the pilot messaging service. No test messages were sent. Device and production rollout checks remain open.
 
-
 **Website redesign follow-up.** Start with a labelled map and phone preview showing a real route, topo, elevation and offline use. Lead with “Plan your hike. Keep navigating when the signal disappears.” Bring free offline maps and account-free navigation forward. Walk through finding a trail, planning, downloading and navigating while recording. Feature the AT, PCT, CDT or John Muir Trail only where route details are ready. Separate free offline hiking from Pro syncing, sharing and server planning. Use Features · Trails · Pro · About · Sign in. Explain that the account map displays synced data. Review CalTopo, Komoot, FarOut, onX Backcountry, Gaia GPS, AllTrails and the [shared design discussion](https://chatgpt.com/share/6b245065-fdcc-83e9-8b37-bae853d8a53f) before redesign. The shared page could not be retrieved during this pass.
 
-
-**Implementation and test notes**
+##### Implementation and test notes
 
 - **Guardian Lite.** The [USGS past-hour feed](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) supplies earthquake ID, origin time, magnitude, depth, location, PAGER and the tsunami flag. The app ignores deleted reports, non-earthquakes and events outside the hour. Distance and direction are relative to Guardian's rounded position. Revisions with the same ID stay silent. As in D03 the first check establishes a baseline. A delayed hourly check can miss events.
 - **Thresholds for review.** The first build uses the proposed M4 in the selected area, M5 within 100 miles and M6 within 250 miles. Yellow, orange and red PAGER events also qualify within 250 miles. The cap avoids worldwide alerts for distant earthquakes. These are provisional notification filters. Compare with felt reports before release. They do not predict local shaking. Users can turn earthquakes off independently.
@@ -3912,7 +3906,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 
 **Combined scope (Dec 17).** X8 absorbs the proposed X7A and X7B work. Keep it one session for planning and split implementation later if needed. Start with the X7 NWS client, WFIGS, Cal OES and the existing hourly fallback. X8 can proceed without FEMA feed access.
 
-**Emergency delivery and regional coverage**
+##### Emergency delivery and regional coverage
 
 - [x] **Server monitoring (formerly X7A).** X8B's D1 archive now polls every minute (Cloudflare's supported minimum), preserving updates, cancellations and deduplication. The admin panel shows the latest attempt and successful check, and median/95th-percentile agency-to-archive latency; these are not handset measurements. The separate dispatch still runs each minute.
   - [x] **Dec 23 deployment:** website Worker version `fc04c97c-027b-420a-af87-f2f90cd8f2ae`; Cloudflare confirmed `schedule: * * * * *`. Production Firebase sending remains separate and disabled.
@@ -3921,7 +3915,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [x] **Lite and Pro review.** Official warnings for the current watch remain free and independent of Firebase or Pro. Pro saved-place matching reuses the same lifecycle rules in staging; standalone UI, billing and live saved-place delivery remain separate. X6 restrictions and preparedness stay informational. No paid speed feature is enabled.
 - [x] **Delivery checks.** Test one in-area order, an update, a cancellation, an outside order and a state outage. Verify one initial notification across push and polling. Test Doze, lost connectivity, expired messages, location changes and opt-out. Measure latency, battery and data use on a physical phone. *(Moved to [docs/testing.md](docs/testing.md), X8H, Dec 20; still to be run.)*
 
-**Existing X8 safety features**
+##### Existing X8 safety features
 
 - [x] **Earthquakes in Guardian Lite (USGS, public domain, no key):** the hourly check adds USGS's GeoJSON summary feed for the past hour (a few kB). Tell only shaking that matters: a quake USGS rates yellow or worse on its PAGER alert level, or above a magnitude that scales with distance (proposal: M4 within the area, M5 within 100 mi, M6 within 250 mi; set from the USGS "felt" data before building). One notification per quake, with magnitude, distance, direction, depth and the USGS event link; small quakes stay quiet
 - [x] **Tsunamis:** a quake with USGS's tsunami flag gets a line saying to check tsunami.gov, never "no tsunami". The NWS's own Tsunami Warning and Advisory join D03's NWS alert types, and coastal tide-limited sections (D01) show an active tsunami warning above the tide times
@@ -4182,7 +4176,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - [ ] Contact [ipaws@fema.dhs.gov](mailto:ipaws@fema.dhs.gov) about the required Memorandum of Agreement (MOA). Follow [FEMA’s application guidance](https://content.govdelivery.com/attachments/USDHSFEMA/2020/09/24/file_attachments/1554592/IPAWS%20All%20Hazards%20Information%20Feed.pdf).
 - [ ] After approval, integrate the live feed with X8 delivery and check for overlap with NWS and regional alerts. Preserve the issuing authority, original instructions, affected area, expiry, updates and cancellations.
 
-**Expected additional coverage**
+##### Expected additional coverage
 
 - Evacuation orders
 - Shelter-in-place warnings
@@ -4402,7 +4396,7 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 ### Session TS02 · Offline wilderness survival guide
 
-**Goal.** Make reviewed field guidance available from Safety and First Aid on a fresh install without a connection. https://github.com/kylecorry31/Trail-Sense/tree/main
+**Goal.** Make reviewed field guidance available from Safety and First Aid on a fresh install without a connection. <https://github.com/kylecorry31/Trail-Sense/tree/main>
 
 - [x] Inventory chapters and assets at a pinned revision. Map overlapping medical topics to Ridgeline’s First Aid entries. Prioritize shelter, water, weather, navigation and signaling. Track sources, reviewer and review date per topic. Hold safety-critical material for qualified review before publication.
 - [x] Bundle approved articles and illustrations as a separate versioned content pack with stable IDs, local search, contents, bookmarks and cross-links. Preserve bookmarks across updates and handle retired topics.
@@ -4415,6 +4409,8 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 ### Session TS03 · Sensor diagnostics and calibration
 
 **Goal.** Show which tools the phone supports and whether readings are usable.
+
+[Trail Sense](https://github.com/kylecorry31/Trail-Sense)
 
 - [x] Inventory pressure, accelerometer, gyroscope, magnetometer, rotation vector, step counter and location capabilities. Distinguish absent hardware, denied access, stale readings and low accuracy.
 - [x] Reuse compass accuracy warnings and existing orientation handling. Add a level reference check, guided compass checks and resettable tool offsets. Keep camera horizon adjustments separate.
@@ -4436,6 +4432,8 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 ### Session TS05 · Sun and moon planner
 
+[Trail Sense](https://github.com/kylecorry31/Trail-Sense)
+
 **Goal.** Extend `SunTimes` and `MoonTonight` to answer daylight and moonlight questions for a chosen place and date.
 
 - [ ] Audit existing calculations. Add missing twilight intervals, solar noon, moonrise, moonset, illumination and bearings for the current position, map pin or planned camp.
@@ -4445,6 +4443,8 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 **Done when** the planner and Record agree for identical inputs, fixtures meet documented tolerances and a day without sunrise or sunset displays correctly offline.
 
 ### Session TS06 · Astronomy and celestial navigation
+
+[Trail Sense](https://github.com/kylecorry31/Trail-Sense)
 
 **Goal.** Let hikers compare a visible celestial object’s predicted bearing with a known heading.
 
@@ -4456,6 +4456,8 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 ### Session TS07 · Signal mirror and emergency signaling
 
+[Trail Sense](https://github.com/kylecorry31/Trail-Sense)
+
 **Goal.** Make signaling instructions easy to reach from Safety without initiating an emergency action.
 
 - [ ] Review Trail Sense’s mirror workflow. Provide illustrated instructions for a physical signal mirror and a practice mode. Explain the limits of phone-screen reflection and avoid any workflow requiring direct viewing of the sun.
@@ -4465,6 +4467,8 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 **Done when** timing tests pass, stopping works during every phase and backgrounding, camera contention or a missing flash leaves the device in a predictable state with no outbound communication.
 
 ### Session TS08 · Clinometer and slope measurement
+
+[Trail Sense](https://github.com/kylecorry31/Trail-Sense)
 
 **Goal.** Measure a sighted incline and distinguish it from the terrain map’s slope estimate.
 
@@ -4476,6 +4480,8 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 ### Session TS09 · Distance and height estimation
 
+[Trail Sense](https://github.com/kylecorry31/Trail-Sense)
+
 **Goal.** Estimate an inaccessible object’s dimensions from measured angles and a known reference.
 
 - [ ] Reuse TS08 for top and base sightings. Estimate height from horizontal distance and both angles, or horizontal distance from known vertical height and both angles. Allow manual inputs and unit conversion.
@@ -4485,6 +4491,8 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 **Done when** metric and imperial fixtures agree, measured field errors are documented and poor geometry produces an explanation instead of a misleading number.
 
 ### Session TS10 · Backpack inventory and packing lists
+
+[Trail Sense](https://github.com/kylecorry31/Trail-Sense)
 
 **Goal.** Build reusable gear lists and attach a packing checklist to a trip.
 
@@ -4496,6 +4504,8 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 ### Session TS11 · Pedometer and dead reckoning
 
+[Trail Sense](https://github.com/kylecorry31/Trail-Sense)
+
 **Goal.** Extend Session 19B’s step counting with an optional estimate during GPS gaps.
 
 - [ ] Reuse `RecordingService` and `Recorder`. Handle counter resets, delayed batches, pauses, reboot and denied activity permission. Calibrate step length over a measured walk.
@@ -4506,6 +4516,8 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 **Done when** the estimate is always distinguishable, missing sensors leave normal GPS recording intact and exports and safety messages contain no estimated fixes.
 
 ### Session TS12 · Battery conservation and integrated field test
+
+[Trail Sense](https://github.com/kylecorry31/Trail-Sense)
 
 **Goal.** Measure and reduce the power cost of the new tools on a day hike.
 
@@ -4521,6 +4533,8 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 **Scope.** Study [Organic Maps](https://github.com/organicmaps/organicmaps) for offline behavior and implement improvements in Ridgeline’s existing MapLibre, Planetiler, Room, PMTiles and BRouter stack. Keep US coverage, existing Free access and on-device operation. Start with the data pipeline, then storage and updates so search and navigation can rely on consistent regional data.
 
 **Commercial reuse.** Use independent implementations by default. The [root license](https://github.com/organicmaps/organicmaps/blob/master/LICENSE) points to Apache 2.0. Check the [notices](https://github.com/organicmaps/organicmaps/blob/master/NOTICE), [data terms](https://github.com/organicmaps/organicmaps/blob/master/DATA_LICENSE.txt) and individual file and dependency licenses at the revision reviewed. Exclude noncommercial, unlicensed, unclear or incompatible material. If permission is required and has not been obtained, leave the material out and implement the feature independently.
+
+[Organic Maps](https://github.com/organicmaps/organicmaps)
 
 - [ ] Before importing anything, use TS01 to document the exact source, modification and commercial redistribution rights, applicable attribution, license texts and other obligations. Retain required notices for every accepted component. Record rejected sources and reasons in development notes only.
 - [ ] Build from Ridgeline’s own approved inputs. Leave Organic Maps binary maps, terrain, indexes, branding, UI assets and third-party bundles out of these sessions. Keep [OpenStreetMap attribution and database obligations](https://www.openstreetmap.org/copyright) visible in the release checklist, including for newly distributed search databases.
