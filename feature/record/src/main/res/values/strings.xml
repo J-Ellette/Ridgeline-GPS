@@ -221,14 +221,34 @@
     <!-- Session 21A: the Environment panel -->
     <string name="record_environment">Environment</string>
     <string name="record_environment_waiting">Weather shows once the GPS has a position.</string>
+    <string name="record_environment_official">Official weather and alerts, when available</string>
     <string name="record_barometer">Barometer %1$s</string>
+    <string name="record_barometer_station">Station pressure %1$s (sea-level correction unavailable)</string>
     <string name="record_barometer_trend">%1$s: %2$s in 3 hours</string>
+    <string name="record_barometer_rate">%1$s: %2$s projected over 3 hours</string>
     <string name="record_barometer_building">The 3-hour trend needs about 90 minutes of readings.</string>
     <string name="record_barometer_none">No barometer on this phone: no pressure trend.</string>
     <string name="record_barometer_warning">Pressure falling fast (%1$s in 3 hours): weather may be turning. Check the sky and think about shelter.</string>
+    <string name="record_barometer_observed">Last pressure reading: %1$s</string>
+    <string name="record_barometer_period">Observation period: %1$d min · %2$d reliable samples</string>
+    <string name="record_barometer_graph">Sea-level pressure graph: %1$d samples, from %2$s to %3$s.</string>
+    <string name="record_barometer_graph_start">3 hours ago</string>
+    <string name="record_barometer_graph_range">%1$s–%2$s</string>
+    <string name="record_barometer_graph_end">Latest reading</string>
+    <string name="record_barometer_stale">Pressure readings are stale; no local outlook is shown.</string>
+    <string name="record_barometer_gap">A gap or unreliable altitude interrupted the history; the local outlook is rebuilding.</string>
+    <string name="record_barometer_altitude_missing">GPS altitude is missing; station pressure is shown, but no local outlook is reliable.</string>
+    <string name="record_barometer_altitude_poor">GPS altitude accuracy is poor or unknown; no local outlook is shown.</string>
+    <string name="record_barometer_altitude_stale">GPS altitude is stale; no local outlook is shown.</string>
+    <string name="record_barometer_elevation_change">Elevation changed too quickly for a reliable local outlook.</string>
+    <string name="record_barometer_ready">Local pressure history is reliable.</string>
+    <string name="record_barometer_local_note">Local barometer outlook, not an official forecast. Check official alerts and forecasts; conditions can still change.</string>
     <string name="record_pressure_rising">Rising</string>
     <string name="record_pressure_steady">Steady</string>
     <string name="record_pressure_falling">Falling</string>
     <string name="record_pressure_falling_fast">Falling fast</string>
+    <string name="record_pressure_outlook_rising">Pressure is rising; this alone does not guarantee improving weather.</string>
+    <string name="record_pressure_outlook_steady">No strong local pressure trend; weather can still change.</string>
+    <string name="record_pressure_outlook_falling">Pressure is falling; check the official forecast and nearby conditions.</string>
     <string name="record_first_aid">First aid</string>
 </resources>

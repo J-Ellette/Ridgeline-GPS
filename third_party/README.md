@@ -22,6 +22,8 @@ TS02's guide pack is maintained separately: `python tools/survival_guide.py chec
 
 TS03 is an independent implementation. Reference revision `0bf44bc619c0e3d59174cc9773431051702902fe`: `tools/diagnostics/ui/DiagnosticsFragment.kt`, `tools/sensors/ui/SensorDetailsFragment.kt`, `tools/level/ui/LevelFragment.kt` and `settings/ui/CalibrateCompassFragment.kt`. No upstream code was copied; Ridgeline reuses its own compass orientation and recorder listener ownership.
 
+TS04 is an independent extension of Ridgeline's existing `PressureTrend`. Reference revision `9f554053b499070b82c8684a6ffcfd89d53b6f86`: `tools/weather/domain/forecasting/PressureTendencyCalculator.kt`, `tools/weather/domain/forecasting/ForecastPressures.kt` and `tools/weather/domain/sealevel/PressureCalibration.kt`. No upstream code was copied; Ridgeline retains its 1/3 hPa thresholds and 90-minute minimum and does not claim atmospheric-tide correction.
+
 ## Review rules
 
 - Pin the upstream revision and relevant files before copying. Record modifications and dates; retain MIT/BSD copyright and permission notices and Apache NOTICE files.

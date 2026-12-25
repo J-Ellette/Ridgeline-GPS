@@ -3682,8 +3682,7 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 - **Emulator checks.** With a locally built file in the debug app, the Kiowa route in New Mexico showed the Cibola Stage 1 order and link. Hocking Hills in Ohio directed the hiker to the land manager. Both worked in flight mode. Tapping a shaded area in Wyoming showed the Casper Field Office Stage 1 and year-round orders together. See [the testing checklist](docs/testing.md) for the first hosted download and real-phone checks.
 - **Rollout.** The local file is separate from the APK. Run the Fire restrictions workflow after it reaches the default branch and check a clean install before release. The emulator's seeded cache does not exercise the public download.
 
-<details>
-<summary>Agency layers checked for X6 (Dec 17, 2026)</summary>
+###### Agency layers checked for X6 (Dec 17, 2026)
 
 | Source | Owner | Covers | Layer |
 | --- | --- | --- | --- |
@@ -3705,8 +3704,6 @@ By the end of Phase 6 the app is on the Play Store (closed testing first), with 
 | Arizona Forestry and Fire Management | Arizona DFFM (on NIFC's host) | State and private land in Arizona | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/AZ_DFFM_Fire_Restrictions_Public/FeatureServer/0> |
 | Wyoming counties | Wyoming counties (on NIFC's host) | County land and private land in Wyoming | <https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WY_County_Fire_Restrictions_(view)/FeatureServer/1> |
 | Washington DNR burn restrictions | Washington Department of Natural Resources | Land DNR protects (state and private forest land) in Washington | <https://gis.dnr.wa.gov/site3/rest/services/Public_Wildfire/WADNR_PUBLIC_WD_WildfireDanger/MapServer/1> |
-
-</details>
 
 #### Session X7: Guardian: more official feeds (Lite)
 
@@ -4427,11 +4424,13 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 **Goal.** Extend the Record environment panel’s `PressureTrend` with a local, time-stamped outlook.
 
-- [ ] Compare Trail Sense’s forecasting approach with our GPS-altitude correction, history window and falling-pressure warning. Preserve existing units and avoid duplicate alerts.
-- [ ] Show a pressure graph, observation period, trend and cautious interpretation. Suppress predictions when elevation changes, gaps or poor altitude data make the trend unreliable. Keep official alerts and downloaded forecasts clearly labeled.
+- [x] Compare Trail Sense’s forecasting approach with our GPS-altitude correction, history window and falling-pressure warning. Preserve existing units and avoid duplicate alerts.
+- [x] Show a pressure graph, observation period, trend and cautious interpretation. Suppress predictions when elevation changes, gaps or poor altitude data make the trend unreliable. Keep official alerts and downloaded forecasts clearly labeled.
 - [ ] Replay steady, rising and falling pressure, a climb in stable weather and loss of altitude data. Compare a real afternoon on the S26 Ultra with a nearby station and document discrepancies.
 
 **Done when** a simulated climb alone does not trigger a deteriorating-weather message, stale data is visible and a phone without a barometer retains the existing weather panel.
+
+**Verification:** reference revision `9f554053b499070b82c8684a6ffcfd89d53b6f86`; compared `PressureTendencyCalculator.kt`, `ForecastPressures.kt` and `PressureCalibration.kt`. Ridgeline keeps its existing 1/3 hPa thresholds, 90-minute minimum and GPS sea-level correction; Trail Sense uses 1.5/3.5 hPa, shorter history scaling and atmospheric-tide removal. No upstream code was copied. Automated replay tests cover steady, rising, falling, climbing, gaps and altitude loss; the physical S26 Ultra comparison remains in [docs/testing.md](docs/testing.md).
 
 ### Session TS05 · Sun and moon planner
 

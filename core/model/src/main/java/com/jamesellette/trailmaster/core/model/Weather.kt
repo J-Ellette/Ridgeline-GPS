@@ -9,6 +9,7 @@ package com.jamesellette.trailmaster.core.model
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import kotlin.math.abs
 import kotlin.math.pow
 
 /** One hour of the National Weather Service's hourly forecast (Session 21A). */
@@ -223,40 +224,107 @@ object FeelsLike {
  * classic sign of a front: worth a warning.
  */
 class PressureTrend {
-    private data class Sample(val atMillis: Long, val seaLevelHpa: Double)
-
-    private val samples = ArrayDeque<Sample>()
+    private val samples = ArrayDeque<PressureSample>()
+    private var lastEventAt: Long? = null
 
     /** A reading: the barometer's [stationHpa] at [altitudeMeters] (GPS or the map's elevation). */
-    fun add(atMillis: Long, stationHpa: Double, altitudeMeters: Double) {
-        if (stationHpa !in 300.0..1100.0) return
+    fun add(atMillis: Long, stationHpa: Double, altitudeMeters: Double?, altitudeAccuracy: Float? = 0f, altitudeAtMillis: Long? = atMillis) {
+        if (!stationHpa.isFinite() || stationHpa !in 300.0..1100.0) return
         val last = samples.lastOrNull()
-        // One a minute is plenty, and keeps six hours small.
-        if (last != null && atMillis - last.atMillis < SAMPLE_MILLIS) return
-        samples.addLast(Sample(atMillis, seaLevel(stationHpa, altitudeMeters)))
+        if (last != null && atMillis < last.atMillis) return
+        lastEventAt = atMillis
+        val altitude = altitudeMeters?.takeIf { it.isFinite() && it in -500.0..10_000.0 }
+        val good = altitude != null && altitudeAccuracy != null && altitudeAccuracy <= ALTITUDE_ACCURACY_METERS &&
+            altitudeAtMillis != null && atMillis - altitudeAtMillis in 0..ALTITUDE_FRESH_MILLIS
+        val sea = if (good) seaLevel(stationHpa, altitude!!) else null
+        val sample = PressureSample(atMillis, stationHpa, sea, altitude, altitudeAccuracy, altitudeAtMillis)
+        // One a minute is plenty. If altitude validity changes within that minute, replace the last point
+        // so a poor or missing fix suppresses the outlook immediately.
+        if (last != null && atMillis - last.atMillis < SAMPLE_MILLIS) {
+            if ((last.seaLevelHpa != null) != (sea != null) || last.altitudeAccuracy != altitudeAccuracy) {
+                samples.removeLast()
+                samples.addLast(sample.copy(atMillis = last.atMillis))
+            }
+            return
+        }
+        samples.addLast(sample)
         while (samples.isNotEmpty() && atMillis - samples.first().atMillis > KEEP_MILLIS) samples.removeFirst()
     }
 
-    fun clear() = samples.clear()
+    fun clear() {
+        samples.clear()
+        lastEventAt = null
+    }
 
     /** The change over the last three hours, hPa (a least-squares slope), or null with under 90 minutes of readings. */
-    fun changeOver3h(): Double? {
-        val end = samples.lastOrNull()?.atMillis ?: return null
-        val window = samples.filter { end - it.atMillis <= WINDOW_MILLIS }
-        if (window.size < MIN_SAMPLES || end - window.first().atMillis < MIN_SPAN_MILLIS) return null
-        val xs = window.map { (it.atMillis - end) / 3_600_000.0 }
-        val ys = window.map { it.seaLevelHpa }
-        val mx = xs.average()
-        val my = ys.average()
-        val sxx = xs.sumOf { (it - mx) * (it - mx) }
-        if (sxx == 0.0) return null
-        val slope = xs.indices.sumOf { (xs[it] - mx) * (ys[it] - my) } / sxx
-        return slope * 3
+    fun changeOver3h(): Double? = outlook(lastEventAt ?: samples.lastOrNull()?.atMillis ?: return null).change3hHpa
+
+    fun outlook(nowMillis: Long): PressureOutlook {
+        val latest = samples.lastOrNull() ?: return PressureOutlook()
+        val eventAt = lastEventAt ?: latest.atMillis
+        val window = samples.filter { eventAt - it.atMillis <= WINDOW_MILLIS }
+        val latestAltitude = latest.altitudeMeters
+        val latestAccuracy = latest.altitudeAccuracy
+        val latestAltitudeAt = latest.altitudeAtMillis
+        val status = when {
+            nowMillis - eventAt > STALE_MILLIS || eventAt - nowMillis > 5_000L -> PressureReliability.STALE
+            latestAccuracy != null && latestAccuracy > ALTITUDE_ACCURACY_METERS -> PressureReliability.ALTITUDE_POOR
+            latestAltitude == null -> PressureReliability.ALTITUDE_MISSING
+            latestAccuracy == null -> PressureReliability.ALTITUDE_POOR
+            latestAltitudeAt == null || eventAt - latestAltitudeAt > ALTITUDE_FRESH_MILLIS -> PressureReliability.ALTITUDE_STALE
+            elevationJump(window) -> PressureReliability.ELEVATION_CHANGE
+            else -> null
+        }
+        val segment = contiguous(window)
+        val span = if (segment.size >= 2) segment.last().atMillis - segment.first().atMillis else 0L
+        val interrupted = segment.size < window.size
+        val finalStatus = status ?: when {
+            segment.size < MIN_SAMPLES || span < MIN_SPAN_MILLIS -> if (interrupted) PressureReliability.GAP else PressureReliability.BUILDING
+            else -> PressureReliability.READY
+        }
+        val change = if (finalStatus == PressureReliability.READY) slope(segment) else null
+        return PressureOutlook(finalStatus, window.toList(), eventAt, span, segment.size, latest.stationHpa, latest.seaLevelHpa, change, change?.let(PressureTendency::of))
     }
 
     val latestHpa: Double? get() = samples.lastOrNull()?.seaLevelHpa
 
     fun tendency(): PressureTendency? = changeOver3h()?.let { PressureTendency.of(it) }
+
+    private fun elevationJump(window: List<PressureSample>): Boolean {
+        val last = window.lastOrNull() ?: return false
+        val previous = window.dropLast(1).lastOrNull { it.seaLevelHpa != null } ?: return false
+        return last.atMillis - previous.atMillis <= MAX_GAP_MILLIS && abs((last.altitudeMeters ?: return false) - (previous.altitudeMeters ?: return false)) > ELEVATION_JUMP_METERS
+    }
+
+    private fun contiguous(window: List<PressureSample>): List<PressureSample> {
+        if (window.isEmpty()) return emptyList()
+        var start = 0
+        for (i in window.indices) {
+            val sample = window[i]
+            if (sample.seaLevelHpa == null) {
+                start = i + 1
+            } else if (i > 0 && sample.atMillis - window[i - 1].atMillis > MAX_GAP_MILLIS) {
+                start = i
+            } else if (i > 0 && window[i - 1].seaLevelHpa != null &&
+                abs((sample.altitudeMeters ?: 0.0) - (window[i - 1].altitudeMeters ?: 0.0)) > ELEVATION_JUMP_METERS) {
+                start = i
+            }
+        }
+        return window.drop(start)
+    }
+
+    private fun slope(window: List<PressureSample>): Double? {
+        if (window.size < 2) return null
+        val end = window.last().atMillis
+        val xs = window.map { (it.atMillis - end) / 3_600_000.0 }
+        val ys = window.mapNotNull { it.seaLevelHpa }
+        if (ys.size != xs.size) return null
+        val mx = xs.average()
+        val my = ys.average()
+        val sxx = xs.sumOf { (it - mx) * (it - mx) }
+        if (sxx == 0.0) return null
+        return xs.indices.sumOf { (xs[it] - mx) * (ys[it] - my) } / sxx * 3
+    }
 
     companion object {
         const val WARN_HPA = 3.0
@@ -265,6 +333,11 @@ class PressureTrend {
         private const val WINDOW_MILLIS = 3 * 3_600_000L
         private const val MIN_SPAN_MILLIS = 90 * 60_000L
         private const val MIN_SAMPLES = 20
+        const val ALTITUDE_ACCURACY_METERS = 25f
+        const val ALTITUDE_FRESH_MILLIS = 120_000L
+        const val MAX_GAP_MILLIS = 5 * 60_000L
+        const val STALE_MILLIS = 5 * 60_000L
+        const val ELEVATION_JUMP_METERS = 100.0
 
         /** The barometric formula: station pressure at [altitudeMeters] as it would read at sea level. */
         fun seaLevel(stationHpa: Double, altitudeMeters: Double): Double =
@@ -273,7 +346,7 @@ class PressureTrend {
 }
 
 /** The barometer now: sea-level pressure, hPa, and the change over three hours when there's enough history. */
-data class PressureReading(val seaLevelHpa: Double, val change3hHpa: Double?, val tendency: PressureTendency?)
+data class PressureReading(val seaLevelHpa: Double?, val change3hHpa: Double?, val tendency: PressureTendency?, val stationHpa: Double? = seaLevelHpa, val outlook: PressureOutlook? = null)
 
 enum class PressureTendency {
     RISING, STEADY, FALLING, FALLING_FAST;

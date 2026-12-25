@@ -12283,6 +12283,16 @@
             "app/src/main/java/com/kylecorry/trail_sense/settings/ui/CalibrateCompassFragment.kt"
           ],
           "mode": "independent implementation; no upstream code copied"
+        },
+        {
+          "session": "TS04",
+          "revision": "9f554053b499070b82c8684a6ffcfd89d53b6f86",
+          "paths": [
+            "app/src/main/java/com/kylecorry/trail_sense/tools/weather/domain/forecasting/PressureTendencyCalculator.kt",
+            "app/src/main/java/com/kylecorry/trail_sense/tools/weather/domain/forecasting/ForecastPressures.kt",
+            "app/src/main/java/com/kylecorry/trail_sense/tools/weather/domain/sealevel/PressureCalibration.kt"
+          ],
+          "mode": "independent extension of Ridgeline PressureTrend; no upstream code copied"
         }
       ],
       "reviewStatus": "reference-only",

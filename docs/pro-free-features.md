@@ -116,6 +116,7 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | First aid: 911, nearest help, offline guides | 23B | ✅ | Free | Safety (guides need a medical review) |
 | Wilderness survival guide: offline general preparedness, bookmarks and First Aid links | TS02 | 🔶 | Free | Safety; medical and procedural upstream material is held for qualified review |
 | Sensor diagnostics: capability, freshness, accuracy, level reference and compass checks | TS03 | 🔶 | Free | On-device diagnostics; no subscription or paid service |
+| Barometric weather outlook: local pressure graph, freshness and cautious trend | TS04 | 🔶 | Free | Extends the existing Free recording weather panel; not an official forecast |
 | Trip plans with overdue alerts by email | 22 | ✅ | Free | Safety |
 | Live track for your contact | 22 | ✅ | **Pro** | Our server and data every minute |
 

@@ -12,7 +12,6 @@ import androidx.core.content.ContextCompat
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.model.PressureTrend
-import com.jamesellette.trailmaster.core.model.PressureTendency
 import com.jamesellette.trailmaster.core.model.PressureReading
 import com.jamesellette.trailmaster.core.model.AltitudeBlender
 import com.jamesellette.trailmaster.core.model.FieldMarker
@@ -96,6 +95,9 @@ class Recorder @Inject constructor(
     // (not the blended one, which follows the barometer and would hide a falling glass).
     private val pressureTrend = PressureTrend()
     private var gpsAltitude: Double? = null
+    private var gpsAltitudeAt: Long? = null
+    private var gpsAltitudeAccuracy: Float? = null
+    private var gpsAltitudeAvailable = false
     private val _pressure = MutableStateFlow<PressureReading?>(null)
 
     /** The barometer's sea-level pressure and its three-hour trend while recording; null without a barometer. */
@@ -210,6 +212,9 @@ class Recorder @Inject constructor(
         physical = PhysicalAccumulator(preferences.preferences.first().bodyWeightKg)
         synchronized(pressureTrend) { pressureTrend.clear() }
         gpsAltitude = null
+        gpsAltitudeAt = null
+        gpsAltitudeAccuracy = null
+        gpsAltitudeAvailable = false
         _pressure.value = null
         val existing = resumeId?.let { recordings.observeRecording(it).first() }
         val id: Long
@@ -244,7 +249,13 @@ class Recorder @Inject constructor(
         val active = _state.value as? RecorderState.Active ?: return@withLock
         lastFixAt = fix.time
         val alt = altitude.update(fix.point.elevationMeters, vertAccuracy, baroMeters)
-        fix.point.elevationMeters?.let { raw -> gpsAltitude = gpsAltitude?.let { it + (raw - it) * GPS_ALTITUDE_SMOOTHING } ?: raw }
+        gpsAltitudeAvailable = fix.point.elevationMeters != null
+        gpsAltitudeAccuracy = vertAccuracy
+        gpsAltitudeAt = fix.time.toEpochMilli()
+        if (gpsAltitudeAvailable && vertAccuracy != null && vertAccuracy <= PressureTrend.ALTITUDE_ACCURACY_METERS) {
+            val raw = fix.point.elevationMeters!!
+            gpsAltitude = gpsAltitude?.let { it + (raw - it) * GPS_ALTITUDE_SMOOTHING } ?: raw
+        }
         val decision = if (active.paused) null else filter.accept(fix)
         var segment = active.segment
         if (decision is FixDecision.Keep) {
@@ -302,15 +313,11 @@ class Recorder @Inject constructor(
     /** The barometer: its altitude, metres, and the pressure it read, hPa. */
     internal fun onPressure(altitudeMeters: Double, hpa: Double) {
         baroMeters = altitudeMeters
-        val gps = gpsAltitude ?: return
         // The sensor's thread; a new recording clears the trend on another.
-        val reading = synchronized(pressureTrend) {
-            pressureTrend.add(clock.instant().toEpochMilli(), hpa, gps)
-            val sea = pressureTrend.latestHpa ?: return
-            val change = pressureTrend.changeOver3h()
-            PressureReading(sea, change, change?.let { PressureTendency.of(it) })
+        synchronized(pressureTrend) {
+            pressureTrend.add(clock.instant().toEpochMilli(), hpa, if (gpsAltitudeAvailable) gpsAltitude else null, gpsAltitudeAccuracy, gpsAltitudeAt)
+            publishPressure()
         }
-        if (reading != _pressure.value) _pressure.value = reading
     }
 
     /** Every few seconds: notices when the fix has gone (a canyon, a building, the phone in a pocket). */
@@ -319,6 +326,14 @@ class Recorder @Inject constructor(
         val since = lastFixAt?.let { Duration.between(it, clock.instant()).toMillis() }
         val quality = FixQuality.of(active.stats.accuracyMeters, since)
         if (quality != active.quality) _state.value = active.copy(quality = quality)
+        synchronized(pressureTrend) { publishPressure() }
+    }
+
+    private fun publishPressure() {
+        val outlook = pressureTrend.outlook(clock.instant().toEpochMilli())
+        if (outlook.latestStationHpa == null) return
+        val reading = PressureReading(outlook.latestSeaLevelHpa, outlook.change3hHpa, outlook.tendency, outlook.latestStationHpa, outlook)
+        if (reading != _pressure.value) _pressure.value = reading
     }
 
     internal suspend fun pauseRecording() = lock.withLock {

@@ -874,6 +874,12 @@ These entries are for when the owner starts the feature. Keep them separate from
 - [ ] On a known level surface, set a reference, tilt the phone, then reset; confirm raw readings return and Horizons camera aiming is unchanged. Run the guided compass check away from metal and compare with a known landmark.
 - [ ] Start a recording, open and leave diagnostics repeatedly, then confirm recording continues and its own pressure/step listeners are unaffected. Record device, OS, observed errors and hardware limitations.
 
+### Session TS04: Barometric weather outlook
+
+- [x] JVM: steady, rising and falling pressure; a 600 m climb in stable weather; gaps; missing, poor and stale GPS altitude; rapid elevation jumps; same-minute altitude loss; and legacy trend thresholds.
+- [ ] On a phone with a barometer, record a real afternoon on the S26 Ultra and compare with a nearby station. Record device, OS, station, time window, altitude changes and discrepancies.
+- [ ] In flight mode, confirm the graph, observation period and stale/altitude messages; a phone without a barometer still shows the existing weather panel and official alerts.
+
 ### Session E01: Water intelligence
 
 - [x] JVM: a downloaded-route fixture with a 9.4-mile gap returns the right endpoints, distance and interpolated climb; start/finish, off-route distance, no mapped sources, stage boundaries, reversal, repeated visits, recent reports and separate gauges are covered.
