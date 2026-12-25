@@ -18,6 +18,8 @@ import com.jamesellette.trailmaster.core.model.MapLayers
 import com.jamesellette.trailmaster.core.model.ThemeMode
 import com.jamesellette.trailmaster.core.model.UnitSystem
 import com.jamesellette.trailmaster.core.model.UserPreferences
+import com.jamesellette.trailmaster.core.model.EnvironmentalProtocol
+import com.jamesellette.trailmaster.core.model.EnvironmentalSensorPair
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -63,6 +65,16 @@ class UserPreferencesRepositoryTest {
         store.edit { it[stringPreferencesKey("unit_system")] = "NAUTICAL" }
         val repo = DataStoreUserPreferencesRepository(store)
         assertEquals(UnitSystem.IMPERIAL, repo.preferences.first().unitSystem)
+    }
+
+    @Test
+    fun environmentalPairPersistsAndCanBeForgotten() = runTest {
+        val repo = DataStoreUserPreferencesRepository(newStore())
+        val pair = EnvironmentalSensorPair("AA:BB:CC:DD:EE:FF", "Ruuvi", EnvironmentalProtocol.RUUVI)
+        repo.setEnvironmentalSensor(pair)
+        assertEquals(pair, repo.preferences.first().environmentalSensor)
+        repo.setEnvironmentalSensor(null)
+        assertEquals(null, repo.preferences.first().environmentalSensor)
     }
 
     @Test

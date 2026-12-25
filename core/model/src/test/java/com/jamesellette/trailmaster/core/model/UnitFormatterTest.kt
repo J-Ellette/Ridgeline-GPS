@@ -74,4 +74,12 @@ class UnitFormatterTest {
         assertEquals(Measurement("-0.12", "inHg"), imperial.pressureChange(-4.0))
         assertEquals(Measurement("+1.5", "hPa"), metric.pressureChange(1.5))
     }
+
+    @Test
+    fun environmentalUnitsKeepSensorPrecision() {
+        assertEquals("65.3°F", imperial.temperaturePrecise(18.5))
+        assertEquals("18.5°C", metric.temperaturePrecise(18.5))
+        assertEquals(Measurement("29.92", "inHg"), imperial.pressurePrecise(1013.25))
+        assertEquals(Measurement("1,013.25", "hPa"), metric.pressurePrecise(1013.25))
+    }
 }

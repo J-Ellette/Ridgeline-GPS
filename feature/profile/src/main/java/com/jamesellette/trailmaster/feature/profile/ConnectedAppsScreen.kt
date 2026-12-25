@@ -154,6 +154,7 @@ fun ConnectedAppsScreen(
             }
             // Session 19B: a Bluetooth heart-rate strap, before the apps.
             StrapCard()
+            EnvironmentalCard()
             list.orEmpty().forEach { status ->
                 ProviderCard(
                     status = status,

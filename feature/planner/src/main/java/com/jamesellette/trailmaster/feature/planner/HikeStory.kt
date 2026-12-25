@@ -125,7 +125,7 @@ const val STORY_EXPORT_TAG = "story:export"
 const val STORY_TIMELINE_TAG = "story:timeline"
 
 /** A hike's photos and timeline, as the hike page shows them. */
-data class HikeStoryState(val photos: List<HikePhoto> = emptyList(), val moments: List<Moment> = emptyList())
+data class HikeStoryState(val photos: List<HikePhoto> = emptyList(), val moments: List<Moment> = emptyList(), val environment: List<com.jamesellette.trailmaster.core.model.TrackPoint> = emptyList())
 
 /**
  * A finished hike's story (Session 23G): its photos on the track, a timeline built from what the phone has,
@@ -167,7 +167,7 @@ class HikeStoryViewModel @Inject constructor(
             story.observe(id),
             combine(places, recordings.observeRecording(id)) { p, r -> p to r },
         ) { points, markers, shots, weather, (near, hike) ->
-            HikeStoryState(shots, HikeTimeline.build(points, markers, shots, near, weather, hike?.ascentMeters ?: 0.0))
+            HikeStoryState(shots, HikeTimeline.build(points, markers, shots, near, weather, hike?.ascentMeters ?: 0.0), points.filter { it.temperatureC != null || it.humidityPercent != null || it.pressureHpa != null }.sortedBy { it.timestamp })
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HikeStoryState())
     }
 
@@ -206,10 +206,18 @@ class HikeStoryViewModel @Inject constructor(
             p.point?.let { FileWaypoint(name.removeSuffix(".jpg"), it, time = p.takenAt, link = "photos/$name") }
         }
         val segments = points.sortedBy { it.timestamp }.groupBy { it.segment }.values.map { seg ->
-            seg.map { com.jamesellette.trailmaster.core.interop.TrackPoint(it.point, it.timestamp, it.heartRate, it.cadence) }
+            seg.map { com.jamesellette.trailmaster.core.interop.TrackPoint(it.point, it.timestamp, it.heartRate, it.cadence, it.temperatureC, it.humidityPercent, it.pressureHpa) }
         }
         val file = GeoFile(hike.name, tracks = listOf(Track(hike.name, segments)), waypoints = waypoints)
         return exports.writeHikeZip(file, prepared.map { (name, f, _) -> name to f }, hike.name)
+    }
+
+    suspend fun exportEnvironmentalCsv(): File? {
+        val hike = recordings.observeRecording(id).first() ?: return null
+        val points = recordings.observeTrackPoints(id).first().sortedBy { it.timestamp }.map {
+            com.jamesellette.trailmaster.core.interop.TrackPoint(it.point, it.timestamp, it.heartRate, it.cadence, it.temperatureC, it.humidityPercent, it.pressureHpa)
+        }
+        return exports.writeEnvironmentalCsv(points, "${hike.name} sensors")
     }
 
     /** The trip report as a picture: map outline, numbers, timeline and up to three photos. */
@@ -390,6 +398,15 @@ fun HikeStorySection(onShow: (GeoPoint?) -> Unit, viewModel: HikeStoryViewModel 
     }
 
     Column(Modifier.testTag(STORY_SECTION_TAG), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        EnvironmentalHikeChart(state.environment)
+        if (state.environment.isNotEmpty()) {
+            OutlinedButton(onClick = {
+                scope.launch {
+                    val file = runCatching { viewModel.exportEnvironmentalCsv() }.getOrNull()
+                    if (file == null) Toast.makeText(context, failed, Toast.LENGTH_SHORT).show() else shareFile(context, file, "text/csv")
+                }
+            }, modifier = Modifier.testTag("hike:environment:export")) { Text(stringResource(R.string.hike_environment_export)) }
+        }
         Text(stringResource(R.string.story_photos_title), style = MaterialTheme.typography.titleMedium)
         if (state.photos.isEmpty()) {
             Text(stringResource(R.string.story_photos_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

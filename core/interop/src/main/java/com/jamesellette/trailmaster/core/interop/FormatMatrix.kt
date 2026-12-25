@@ -22,6 +22,9 @@ enum class GeoField {
     ELEVATION,
     HEART_RATE,
     CADENCE,
+    TEMPERATURE,
+    HUMIDITY,
+    PRESSURE,
     /** Planned lines kept as routes, apart from tracks. */
     ROUTES,
     WAYPOINTS,

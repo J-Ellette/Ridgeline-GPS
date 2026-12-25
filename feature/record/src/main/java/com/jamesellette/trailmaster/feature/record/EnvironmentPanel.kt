@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jamesellette.trailmaster.core.data.weather.WeatherRepository
+import com.jamesellette.trailmaster.core.data.sensors.EnvironmentalSensorState
 import com.jamesellette.trailmaster.core.model.AlertsStatus
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.LiveStats
@@ -66,7 +67,7 @@ const val RECORD_BAROMETER_TAG = "record:barometer"
  * the barometer's 3-hour trend with a warning when it falls fast, and the UV index.
  */
 @Composable
-internal fun Environment(stats: LiveStats, pressure: PressureReading?, weather: WeatherRepository) {
+internal fun Environment(stats: LiveStats, pressure: PressureReading?, weather: WeatherRepository, environmental: EnvironmentalSensorState) {
     val position = stats.position
     // About 5 km squares, so walking doesn't refetch every step.
     val place = position?.let { GeoPoint((it.latitude * 20).roundToInt() / 20.0, (it.longitude * 20).roundToInt() / 20.0) }
@@ -101,6 +102,7 @@ internal fun Environment(stats: LiveStats, pressure: PressureReading?, weather: 
             SunRow(position, now, zoneOf(r))
         }
         Barometer(pressure)
+        EnvironmentalLive(environmental)
         if (position != null) UvRow(uvFor(report, position, LocalDate.now(zoneOf(report)), stats.altitudeMeters))
     }
 }
@@ -113,13 +115,15 @@ private fun Barometer(pressure: PressureReading?) {
     val units = TrailTheme.units
     Column(Modifier.testTag(RECORD_BAROMETER_TAG)) {
         when {
-            !hasSensor -> Text(stringResource(R.string.record_barometer_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            !hasSensor && pressure == null -> Text(stringResource(R.string.record_barometer_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             pressure == null -> Text(stringResource(R.string.record_barometer_building), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             else -> {
+                if (pressure.external) Text(stringResource(R.string.record_barometer_external), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 pressure.seaLevelHpa?.let { Text(stringResource(R.string.record_barometer, units.pressure(it).toString()), style = MaterialTheme.typography.bodyMedium) }
                 if (pressure.seaLevelHpa == null) pressure.stationHpa?.let {
                     Text(stringResource(R.string.record_barometer_station, units.pressure(it).toString()), style = MaterialTheme.typography.bodyMedium)
                 }
+
                 val outlook = pressure.outlook
                 if (outlook != null) {
                     outlook.latestAtMillis?.let { Text(stringResource(R.string.record_barometer_observed, java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))), style = MaterialTheme.typography.bodySmall) }
@@ -143,6 +147,31 @@ private fun Barometer(pressure: PressureReading?) {
                 }
                 Text(stringResource(R.string.record_barometer_local_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+@Composable
+internal fun EnvironmentalLive(state: EnvironmentalSensorState) {
+    if (state == EnvironmentalSensorState.Off) return
+    val units = TrailTheme.units
+    Column(Modifier.testTag("record:environmental"), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(stringResource(R.string.record_environmental_title), style = MaterialTheme.typography.titleSmall)
+        when (state) {
+            is EnvironmentalSensorState.Connected -> {
+                val now = maxOf(rememberNow().toEpochMilli(), System.currentTimeMillis())
+                val reading = state.reading?.fresh(now)
+                if (reading == null || !reading.hasValues) Text(stringResource(R.string.record_environmental_stale), style = MaterialTheme.typography.bodySmall)
+                else {
+                    reading.temperatureC?.let { Text(stringResource(R.string.record_environmental_temperature, units.temperaturePrecise(it)), style = MaterialTheme.typography.bodyMedium) }
+                    reading.humidityPercent?.let { Text(stringResource(R.string.record_environmental_humidity, it), style = MaterialTheme.typography.bodyMedium) }
+                    reading.pressureHpa?.let { Text(stringResource(R.string.record_environmental_pressure, units.pressurePrecise(it).toString()), style = MaterialTheme.typography.bodyMedium) }
+                }
+            }
+            is EnvironmentalSensorState.Connecting -> Text(stringResource(R.string.record_environmental_connecting), style = MaterialTheme.typography.bodySmall)
+            is EnvironmentalSensorState.Lost -> Text(stringResource(R.string.record_environmental_lost), style = MaterialTheme.typography.bodySmall)
+            is EnvironmentalSensorState.Unsupported -> Text(stringResource(R.string.record_environmental_unsupported), style = MaterialTheme.typography.bodySmall)
+            EnvironmentalSensorState.Off -> Unit
         }
     }
 }

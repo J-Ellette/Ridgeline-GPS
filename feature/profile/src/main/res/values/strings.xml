@@ -1,4 +1,21 @@
 <resources>
+    <string name="environment_title">Bluetooth environmental sensor</string>
+    <string name="environment_description">Standard Environmental Sensing Service devices and RuuviTag. Readings stay on this phone and are saved with hikes.</string>
+    <string name="environment_find">Find a sensor</string>
+    <string name="environment_again">Search again</string>
+    <string name="environment_pair">Pair</string>
+    <string name="environment_forget">Forget sensor</string>
+    <string name="environment_searching">Searching for sensors…</string>
+    <string name="environment_none">No compatible sensor found. Wake it and try again.</string>
+    <string name="environment_connecting">Connecting…</string>
+    <string name="environment_lost">Out of range or off. Ridgeline will keep trying.</string>
+    <string name="environment_service_missing">No supported environmental service was found.</string>
+    <string name="environment_stale">No recent reading yet.</string>
+    <string name="environment_unsupported">This device does not have Bluetooth LE.</string>
+    <string name="environment_permission">Nearby-device permission is needed to find a sensor.</string>
+    <string name="environment_humidity">%1$.1f%% humidity</string>
+    <string name="environment_debug">Use pretend sensor</string>
+    <string name="environment_debug_sample">Send sample reading</string>
     <string name="profile_title">Profile</string>
     <string name="profile_this_year">This year (%1$d)</string>
     <string name="profile_all_time">All time</string>

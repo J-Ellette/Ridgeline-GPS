@@ -113,6 +113,11 @@ fun RecordScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val finished by viewModel.finished.collectAsStateWithLifecycle()
+    val environmentalPaired by viewModel.environmentalPaired.collectAsStateWithLifecycle()
+    DisposableEffect(environmentalPaired) {
+        viewModel.showEnvironmental(environmentalPaired != null)
+        onDispose { viewModel.showEnvironmental(false) }
+    }
     LaunchedEffect(finished) {
         finished?.let {
             viewModel.consumeFinished()
@@ -239,6 +244,8 @@ private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, onO
         }
         TextButton(onClick = onOpenDiagnostics, modifier = Modifier.testTag(RECORD_SENSORS_TAG)) { Text(stringResource(R.string.sensors_open)) }
         FirstAidButton(onOpenFirstAid)
+        val environmental by viewModel.environmentalState.collectAsStateWithLifecycle()
+        EnvironmentalLive(environmental)
     }
 
     if (batteryPrompt) {
@@ -362,7 +369,8 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
                 TextButton(onClick = onOpenDiagnostics, modifier = Modifier.testTag(RECORD_SENSORS_TAG)) { Text(stringResource(R.string.sensors_open)) }
                 Physical(s.stats, s.physical, physicalSetup, onStepsAllowed = viewModel::stepsAllowed)
                 val pressure by viewModel.pressure.collectAsStateWithLifecycle()
-                Environment(s.stats, pressure, viewModel.weather)
+                val environmental by viewModel.environmentalState.collectAsStateWithLifecycle()
+                Environment(s.stats, pressure, viewModel.weather, environmental)
                 PauseStop(s, viewModel, height = 56, onStop = { confirmStop = true })
             }
         }

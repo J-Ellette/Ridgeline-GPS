@@ -44,6 +44,9 @@ data class TrackPoint(
     val time: Instant? = null,
     val heartRate: Int? = null,
     val cadence: Int? = null,
+    val temperatureC: Double? = null,
+    val humidityPercent: Double? = null,
+    val pressureHpa: Double? = null,
 )
 
 /** A planned line with no times: a GPX route, a KML or GeoJSON line. */

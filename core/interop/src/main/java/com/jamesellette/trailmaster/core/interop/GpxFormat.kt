@@ -40,6 +40,9 @@ internal object GpxFormat {
         private var time: Instant? = null
         private var hr: Int? = null
         private var cad: Int? = null
+        private var temperature: Double? = null
+        private var humidity: Double? = null
+        private var pressure: Double? = null
         private var pointName: String? = null
         private var pointDesc: String? = null
         private var pointSym: String? = null
@@ -57,6 +60,7 @@ internal object GpxFormat {
                     lat = attributes.getValue("lat")?.toDoubleOrNull() ?: throw SAXException("$tag without lat")
                     lon = attributes.getValue("lon")?.toDoubleOrNull() ?: throw SAXException("$tag without lon")
                     ele = null; time = null; hr = null; cad = null; pointName = null; pointDesc = null; pointSym = null
+                    temperature = null; humidity = null; pressure = null
                 }
                 "trk" -> { trackName = null; segments.clear() }
                 "trkseg" -> segment.clear()
@@ -71,12 +75,15 @@ internal object GpxFormat {
                 tag == "time" && inPoint -> time = Xml.parseTime(text)
                 tag == "hr" && inPoint -> hr = text.toDoubleOrNull()?.toInt()
                 tag == "cad" && inPoint -> cad = text.toDoubleOrNull()?.toInt()
+                tag == "temperature_c" && inPoint -> temperature = text.toDoubleOrNull()
+                tag == "humidity_pct" && inPoint -> humidity = text.toDoubleOrNull()
+                tag == "pressure_hpa" && inPoint -> pressure = text.toDoubleOrNull()
                 tag == "name" && inPoint -> pointName = text
                 tag == "desc" && inPoint -> pointDesc = text
                 tag == "sym" && inPoint -> pointSym = text
                 tag == "wpt" -> waypoints += FileWaypoint(pointName?.ifBlank { null }, geoPoint(lat, lon, ele), pointDesc?.ifBlank { null }, time, pointSym?.ifBlank { null })
                 tag == "rtept" -> routePoints += geoPoint(lat, lon, ele)
-                tag == "trkpt" -> segment += TrackPoint(geoPoint(lat, lon, ele), time, hr, cad)
+                tag == "trkpt" -> segment += TrackPoint(geoPoint(lat, lon, ele), time, hr, cad, temperature, humidity, pressure)
                 tag == "name" && parent == "trk" -> trackName = text
                 tag == "name" && parent == "rte" -> routeName = text
                 tag == "desc" && parent == "rte" -> routeDesc = text
@@ -96,6 +103,7 @@ internal object GpxFormat {
         w.write(
             """<gpx version="1.1" creator="Ridgeline GPS" xmlns="http://www.topografix.com/GPX/1/1" """ +
                 """xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1" """ +
+                """xmlns:ridgeline="https://ridgelinegps.com/gpx/environment/1" """ +
                 """xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" """ +
                 """xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">""",
         )
@@ -139,11 +147,18 @@ internal object GpxFormat {
                     w.write("""<trkpt lat="${num(p.point.latitude)}" lon="${num(p.point.longitude)}">""")
                     p.point.elevationMeters?.let { w.write("<ele>${num(it, 1)}</ele>") }
                     p.time?.let { w.write("<time>${Xml.time(it)}</time>") }
-                    if (p.heartRate != null || p.cadence != null) {
-                        w.write("<extensions><gpxtpx:TrackPointExtension>")
-                        p.heartRate?.let { w.write("<gpxtpx:hr>$it</gpxtpx:hr>") }
-                        p.cadence?.let { w.write("<gpxtpx:cad>$it</gpxtpx:cad>") }
-                        w.write("</gpxtpx:TrackPointExtension></extensions>")
+                    if (p.heartRate != null || p.cadence != null || p.temperatureC != null || p.humidityPercent != null || p.pressureHpa != null) {
+                        w.write("<extensions>")
+                        if (p.heartRate != null || p.cadence != null) {
+                            w.write("<gpxtpx:TrackPointExtension>")
+                            p.heartRate?.let { w.write("<gpxtpx:hr>$it</gpxtpx:hr>") }
+                            p.cadence?.let { w.write("<gpxtpx:cad>$it</gpxtpx:cad>") }
+                            w.write("</gpxtpx:TrackPointExtension>")
+                        }
+                        p.temperatureC?.let { w.write("<ridgeline:temperature_c>$it</ridgeline:temperature_c>") }
+                        p.humidityPercent?.let { w.write("<ridgeline:humidity_pct>$it</ridgeline:humidity_pct>") }
+                        p.pressureHpa?.let { w.write("<ridgeline:pressure_hpa>$it</ridgeline:pressure_hpa>") }
+                        w.write("</extensions>")
                     }
                     w.write("</trkpt>\n")
                 }

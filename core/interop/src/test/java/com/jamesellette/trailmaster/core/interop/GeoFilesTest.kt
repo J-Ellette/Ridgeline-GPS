@@ -31,7 +31,7 @@ class GeoFilesTest {
                 "Morning hike",
                 listOf(
                     listOf(
-                        TrackPoint(GeoPoint(40.0206, -105.2963, 1702.4), t0, 98, 52),
+                        TrackPoint(GeoPoint(40.0206, -105.2963, 1702.4), t0, 98, 52, 18.5, 55.0, 1013.25),
                         TrackPoint(GeoPoint(40.0215, -105.2971, 1731.0), t0.plusSeconds(60), 121, 55),
                     ),
                     listOf(
@@ -69,6 +69,9 @@ class GeoFilesTest {
             if (keeps(GeoField.ELEVATION)) assertEquals("$format ele", original.points.map { it.point.elevationMeters }, track.points.map { it.point.elevationMeters })
             assertEquals("$format hr", if (keeps(GeoField.HEART_RATE)) original.points.map { it.heartRate } else List(4) { null }, track.points.map { it.heartRate })
             assertEquals("$format cad", if (keeps(GeoField.CADENCE)) original.points.map { it.cadence } else List(4) { null }, track.points.map { it.cadence })
+            assertEquals("$format temperature", if (keeps(GeoField.TEMPERATURE)) original.points.map { it.temperatureC } else List(4) { null }, track.points.map { it.temperatureC })
+            assertEquals("$format humidity", if (keeps(GeoField.HUMIDITY)) original.points.map { it.humidityPercent } else List(4) { null }, track.points.map { it.humidityPercent })
+            assertEquals("$format pressure", if (keeps(GeoField.PRESSURE)) original.points.map { it.pressureHpa } else List(4) { null }, track.points.map { it.pressureHpa })
             if (keeps(GeoField.ROUTES)) {
                 val route = back.routes.single()
                 assertEquals("$format route", sample.routes[0].points, route.points)

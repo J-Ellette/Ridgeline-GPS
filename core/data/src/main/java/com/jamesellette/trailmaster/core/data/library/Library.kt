@@ -238,6 +238,7 @@ internal class RoomLibraryRepository @Inject constructor(
                 TrackPointEntity(
                     recordingId = 0, timestamp = p.time!!, lat = p.point.latitude, lon = p.point.longitude, elevationMeters = p.point.elevationMeters,
                     accuracyMeters = null, speedMetersPerSecond = null, bearingDegrees = null, segment = segment, heartRate = p.heartRate, cadence = p.cadence,
+                    temperatureC = p.temperatureC, humidityPercent = p.humidityPercent, pressureHpa = p.pressureHpa,
                 )
             }
         }
@@ -274,7 +275,7 @@ internal class RoomLibraryRepository @Inject constructor(
         val points = recordings.observeTrackPoints(id).first().map { it.asModel() }
         if (points.isEmpty()) return null
         val segments = points.groupBy { it.segment }.toSortedMap().values.map { seg ->
-            seg.map { com.jamesellette.trailmaster.core.interop.TrackPoint(it.point, it.timestamp, it.heartRate, it.cadence) }
+            seg.map { com.jamesellette.trailmaster.core.interop.TrackPoint(it.point, it.timestamp, it.heartRate, it.cadence, it.temperatureC, it.humidityPercent, it.pressureHpa) }
         }
         // Field markers (Session 18B) go out as waypoints, with their time and a symbol other apps draw.
         val markers = recordings.observeMarkers(id).first().map { it.asModel() }.map { m ->

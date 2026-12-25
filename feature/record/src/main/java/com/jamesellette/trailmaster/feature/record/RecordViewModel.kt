@@ -46,6 +46,7 @@ import com.jamesellette.trailmaster.core.data.repository.EntitlementRepository
 import com.jamesellette.trailmaster.core.data.repository.RecordingRepository
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.data.sensors.HeartRateStrap
+import com.jamesellette.trailmaster.core.data.sensors.EnvironmentalSensor
 import com.jamesellette.trailmaster.core.model.FieldMarker
 import com.jamesellette.trailmaster.core.model.GeoPoint
 import com.jamesellette.trailmaster.core.model.LayerSelection
@@ -77,6 +78,7 @@ class RecordViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     entitlements: EntitlementRepository,
     strap: HeartRateStrap,
+    private val environmental: EnvironmentalSensor,
     watchHeart: com.jamesellette.trailmaster.core.data.sensors.WatchHeart,
     private val follower: RouteFollower,
     private val alerts: NavigationAlerts,
@@ -93,6 +95,15 @@ class RecordViewModel @Inject constructor(
 ) : ViewModel() {
     /** Sea-level pressure and its 3-hour trend from the barometer (Session 21A). */
     val pressure: StateFlow<PressureReading?> = recorder.pressure
+    val environmentalPaired = preferences.preferences.map { it.environmentalSensor }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val environmentalState = environmental.state
+
+    fun showEnvironmental(on: Boolean) {
+        if (!on) { environmental.release("record-screen"); return }
+        viewModelScope.launch { preferences.preferences.first().environmentalSensor?.let { environmental.hold("record-screen", it) } }
+    }
+
+    override fun onCleared() = environmental.release("record-screen")
 
     // --- Follow mode (Session 20A) ---
 

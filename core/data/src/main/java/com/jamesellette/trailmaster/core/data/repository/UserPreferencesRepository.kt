@@ -22,6 +22,8 @@ import com.jamesellette.trailmaster.core.model.LayerSelection
 import com.jamesellette.trailmaster.core.model.Sex
 import com.jamesellette.trailmaster.core.model.SheetHeight
 import com.jamesellette.trailmaster.core.model.PairedSensor
+import com.jamesellette.trailmaster.core.model.EnvironmentalProtocol
+import com.jamesellette.trailmaster.core.model.EnvironmentalSensorPair
 import com.jamesellette.trailmaster.core.model.FollowKind
 import com.jamesellette.trailmaster.core.model.FollowTarget
 import com.jamesellette.trailmaster.core.model.GeoPoint
@@ -76,6 +78,7 @@ interface UserPreferencesRepository {
 
     /** Pairs (or, with null, forgets) the heart-rate strap. */
     suspend fun setHeartRateStrap(sensor: PairedSensor?)
+    suspend fun setEnvironmentalSensor(sensor: EnvironmentalSensorPair?)
 
     suspend fun setMaxHeartRate(bpm: Int?)
 
@@ -126,6 +129,11 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
                 bodyWeightKg = prefs[BODY_WEIGHT]?.takeIf { it > 0 },
                 healthConnectRoutes = prefs[HEALTH_CONNECT_ROUTES] ?: false,
                 heartRateStrap = prefs[HR_STRAP_ADDRESS]?.let { PairedSensor(it, prefs[HR_STRAP_NAME].orEmpty()) },
+                environmentalSensor = prefs[ENV_ADDRESS]?.let { address ->
+                    prefs[ENV_PROTOCOL]?.let { protocol -> EnvironmentalProtocol.entries.firstOrNull { it.name == protocol } }?.let {
+                        EnvironmentalSensorPair(address, prefs[ENV_NAME] ?: address, it)
+                    }
+                },
                 maxHeartRate = prefs[MAX_HEART_RATE]?.takeIf { it > 0 },
                 birthYear = prefs[BIRTH_YEAR]?.takeIf { it > 0 },
                 sex = prefs[SEX]?.let { v -> Sex.entries.firstOrNull { it.name == v } },
@@ -246,6 +254,18 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         }
     }
 
+    override suspend fun setEnvironmentalSensor(sensor: EnvironmentalSensorPair?) {
+        dataStore.edit {
+            if (sensor == null) {
+                it.remove(ENV_ADDRESS); it.remove(ENV_NAME); it.remove(ENV_PROTOCOL)
+            } else {
+                it[ENV_ADDRESS] = sensor.address
+                it[ENV_NAME] = sensor.name
+                it[ENV_PROTOCOL] = sensor.protocol.name
+            }
+        }
+    }
+
     override suspend fun setBirthYear(year: Int?) = editStat { if (year == null || year <= 0) it.remove(BIRTH_YEAR) else it[BIRTH_YEAR] = year }
 
     override suspend fun setSex(sex: Sex?) = editStat { if (sex == null) it.remove(SEX) else it[SEX] = sex.name }
@@ -356,6 +376,9 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
 
         val HR_STRAP_ADDRESS = stringPreferencesKey("hr_strap_address")
         val HR_STRAP_NAME = stringPreferencesKey("hr_strap_name")
+        val ENV_ADDRESS = stringPreferencesKey("environmental_address")
+        val ENV_NAME = stringPreferencesKey("environmental_name")
+        val ENV_PROTOCOL = stringPreferencesKey("environmental_protocol")
         val MAX_HEART_RATE = intPreferencesKey("max_heart_rate")
         val BODY_WEIGHT = doublePreferencesKey("body_weight_kg")
         val BIRTH_YEAR = intPreferencesKey("birth_year")

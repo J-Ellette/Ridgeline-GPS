@@ -889,7 +889,10 @@ These entries are for when the owner starts the feature. Keep them separate from
 
 ### Session X3: Bluetooth environmental sensors
 
+- [x] JVM: Ruuvi RAWv2 byte order, sentinels and MAC; standard ESS byte order and sentinels; independent field freshness; pressure altitude; GPX round trip; CSV blanks versus zero; pairing persistence; Room 26→27; backup/restore.
+- [x] Emulator (Medium Phone API 37): the debug pretend sensor shows live readings in Connected apps and on Record, including after a fresh sample; the UI test passes.
 - [ ] Pair a RuuviTag (or the debug pretend sensor); temperature, humidity and pressure appear in Connected apps, Record and the hike chart. Check GPX/CSV export and the no-barometer altitude fallback.
+- [ ] On an emulator, use Connected apps → Use pretend sensor, start a hike with mock GPS, then stop and open the hike. Confirm the chart and CSV; repeat with a real RuuviTag when available. No physical BLE device was available for this implementation session.
 
 ### Session X5: BRouter website snapping ⭐ 🌐
 

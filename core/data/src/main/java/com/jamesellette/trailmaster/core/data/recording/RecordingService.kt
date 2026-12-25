@@ -9,6 +9,10 @@ package com.jamesellette.trailmaster.core.data.recording
 import com.jamesellette.trailmaster.core.data.R
 import com.jamesellette.trailmaster.core.data.repository.UserPreferencesRepository
 import com.jamesellette.trailmaster.core.data.sensors.HeartRateStrap
+import com.jamesellette.trailmaster.core.data.sensors.EnvironmentalSensor
+import com.jamesellette.trailmaster.core.model.EnvironmentalCodec
+import com.jamesellette.trailmaster.core.model.EnvironmentalReading
+import com.jamesellette.trailmaster.core.data.sensors.EnvironmentalSensorState
 import com.jamesellette.trailmaster.core.data.sensors.WatchHeart
 import com.jamesellette.trailmaster.core.data.navigation.RouteFollower
 import com.jamesellette.trailmaster.core.model.Announcer
@@ -70,6 +74,7 @@ class RecordingService : Service() {
     @Inject lateinit var recorder: Recorder
     @Inject lateinit var preferences: UserPreferencesRepository
     @Inject lateinit var strap: HeartRateStrap
+    @Inject lateinit var environmental: EnvironmentalSensor
     @Inject lateinit var watchHeart: WatchHeart
     @Inject lateinit var follower: RouteFollower
     @Inject lateinit var alerts: com.jamesellette.trailmaster.core.data.navigation.NavigationAlerts
@@ -164,6 +169,7 @@ class RecordingService : Service() {
     private suspend fun stopNow() {
         stopListening()
         strap.release(STRAP_HOLDER)
+        environmental.release(ENV_HOLDER)
         recorder.finish()
         RecordingControls.refresh(this, RecorderState.Idle, units)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -183,6 +189,12 @@ class RecordingService : Service() {
         }
         // The paired heart-rate strap (Session 19B), connected for as long as the recording runs.
         scope.launch { preferences.preferences.first().heartRateStrap?.let { strap.hold(STRAP_HOLDER, it) } }
+        scope.launch {
+            preferences.preferences.first().environmentalSensor?.let {
+                environmental.hold(ENV_HOLDER, it)
+                (environmental.state.value as? EnvironmentalSensorState.Connected)?.reading?.let { reading -> acceptEnvironmental(reading) }
+            }
+        }
         listening = true
     }
 
@@ -194,6 +206,7 @@ class RecordingService : Service() {
         runCatching { locationManager?.removeUpdates(locationListener) }
         sensorManager?.unregisterListener(pressureListener)
         sensorManager?.unregisterListener(stepListener)
+        environmental.release(ENV_HOLDER)
         listening = false
     }
 
@@ -219,6 +232,16 @@ class RecordingService : Service() {
             strap.readings.collect {
                 strapAt = SystemClock.elapsedRealtime()
                 recorder.onHeartRate(it.bpm)
+            }
+        }
+        scope.launch {
+            environmental.readings.collect { reading -> acceptEnvironmental(reading) }
+        }
+        scope.launch {
+            preferences.preferences.map { it.environmentalSensor }.distinctUntilChangedBy { it }.collect { paired ->
+                if (listening) {
+                    if (paired == null) environmental.release(ENV_HOLDER) else environmental.hold(ENV_HOLDER, paired)
+                }
             }
         }
         // The watch's heart rate (Session 24). A strap is more accurate, so while one is sending it wins.
@@ -255,6 +278,13 @@ class RecordingService : Service() {
             recorder.tick()
             // Standing still off route sends no new state, but the off-route delay still runs out.
             (recorder.state.value as? RecorderState.Active)?.let { follower.onRecorder(it) }
+        }
+    }
+
+    private suspend fun acceptEnvironmental(reading: EnvironmentalReading) {
+        recorder.onEnvironmental(reading)
+        if (sensorManager?.getDefaultSensor(Sensor.TYPE_PRESSURE) == null) {
+            reading.fresh(System.currentTimeMillis()).pressureHpa?.let { recorder.onPressure(EnvironmentalCodec.pressureAltitude(it), it, external = true) }
         }
     }
 
@@ -315,6 +345,7 @@ class RecordingService : Service() {
     override fun onDestroy() {
         stopListening()
         strap.release(STRAP_HOLDER)
+        environmental.release(ENV_HOLDER)
         scope.cancel()
         super.onDestroy()
     }
@@ -339,6 +370,7 @@ class RecordingService : Service() {
         /** The watch's heart rate is used once the strap has been silent this long. */
         private const val STRAP_FIRST_MS = 10_000L
         private const val STRAP_HOLDER = "recording"
+        private const val ENV_HOLDER = "recording"
         private val R_STARTING = com.jamesellette.trailmaster.core.data.R.string.recording_starting
     }
 }

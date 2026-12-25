@@ -24,6 +24,7 @@ import com.jamesellette.trailmaster.core.model.PhysicalAccumulator
 import com.jamesellette.trailmaster.core.model.PhysicalStats
 import com.jamesellette.trailmaster.core.model.Recording
 import com.jamesellette.trailmaster.core.model.RecordingMode
+import com.jamesellette.trailmaster.core.model.EnvironmentalReading
 import com.jamesellette.trailmaster.core.model.RecordingStatus
 import com.jamesellette.trailmaster.core.model.StatsAccumulator
 import com.jamesellette.trailmaster.core.model.TrackFilter
@@ -90,6 +91,9 @@ class Recorder @Inject constructor(
     private var stats = StatsAccumulator()
     private val altitude = AltitudeBlender()
     private var baroMeters: Double? = null
+    private var externalPressureAt: Long? = null
+    private var externalPressure = false
+    private var lastEnvironmental: EnvironmentalReading? = null
 
     // The weather barometer (Session 21A): sea-level pressure from the sensor and the GPS's own altitude
     // (not the blended one, which follows the barometer and would hide a falling glass).
@@ -209,6 +213,10 @@ class Recorder @Inject constructor(
         segmentPending = false
         keptSinceSave = 0
         lastHeartRate = null
+        lastEnvironmental = null
+        externalPressureAt = null
+        externalPressure = false
+        baroMeters = null
         physical = PhysicalAccumulator(preferences.preferences.first().bodyWeightKg)
         synchronized(pressureTrend) { pressureTrend.clear() }
         gpsAltitude = null
@@ -266,6 +274,7 @@ class Recorder @Inject constructor(
             firstSinceBegin = false
             segmentPending = false
             val point = fix.point.copy(elevationMeters = alt)
+            val environment = lastEnvironmental?.fresh(clock.instant().toEpochMilli())
             val kept = TrackPoint(
                 recordingId = active.recordingId,
                 timestamp = fix.time,
@@ -277,6 +286,9 @@ class Recorder @Inject constructor(
                 heartRate = lastHeartRate?.takeIf { clock.instant() <= it.second }?.first,
                 // FIT's cadence for walking and running counts strides (each foot once), half the steps.
                 cadence = physical.stats.cadence?.let { (it + 1) / 2 },
+                temperatureC = environment?.temperatureC,
+                humidityPercent = environment?.humidityPercent,
+                pressureHpa = environment?.pressureHpa,
             )
             recordings.addTrackPoint(kept)
             pointListeners.forEach { runCatching { it.onKeptPoint(kept) } }
@@ -310,9 +322,18 @@ class Recorder @Inject constructor(
         _state.value = active.copy(physical = physical.stats)
     }
 
+    internal suspend fun onEnvironmental(reading: EnvironmentalReading) = lock.withLock {
+        val active = _state.value as? RecorderState.Active ?: return@withLock
+        if (active.paused) return@withLock
+        lastEnvironmental = reading
+    }
+
     /** The barometer: its altitude, metres, and the pressure it read, hPa. */
-    internal fun onPressure(altitudeMeters: Double, hpa: Double) {
+    internal fun onPressure(altitudeMeters: Double, hpa: Double, external: Boolean = false) {
+        if (external && (_state.value as? RecorderState.Active)?.paused != false) return
         baroMeters = altitudeMeters
+        externalPressure = external
+        externalPressureAt = if (external) clock.instant().toEpochMilli() else null
         // The sensor's thread; a new recording clears the trend on another.
         synchronized(pressureTrend) {
             pressureTrend.add(clock.instant().toEpochMilli(), hpa, if (gpsAltitudeAvailable) gpsAltitude else null, gpsAltitudeAccuracy, gpsAltitudeAt)
@@ -323,6 +344,7 @@ class Recorder @Inject constructor(
     /** Every few seconds: notices when the fix has gone (a canyon, a building, the phone in a pocket). */
     internal fun tick() {
         val active = _state.value as? RecorderState.Active ?: return
+        externalPressureAt?.let { if (clock.instant().toEpochMilli() - it > EnvironmentalReading.FRESH_MILLIS) { baroMeters = null; externalPressureAt = null } }
         val since = lastFixAt?.let { Duration.between(it, clock.instant()).toMillis() }
         val quality = FixQuality.of(active.stats.accuracyMeters, since)
         if (quality != active.quality) _state.value = active.copy(quality = quality)
@@ -332,7 +354,7 @@ class Recorder @Inject constructor(
     private fun publishPressure() {
         val outlook = pressureTrend.outlook(clock.instant().toEpochMilli())
         if (outlook.latestStationHpa == null) return
-        val reading = PressureReading(outlook.latestSeaLevelHpa, outlook.change3hHpa, outlook.tendency, outlook.latestStationHpa, outlook)
+        val reading = PressureReading(outlook.latestSeaLevelHpa, outlook.change3hHpa, outlook.tendency, outlook.latestStationHpa, outlook, externalPressure)
         if (reading != _pressure.value) _pressure.value = reading
     }
 

@@ -1,4 +1,13 @@
 <resources>
+    <string name="hike_environment_title">Environmental readings</string>
+    <string name="hike_environment_empty">No paired sensor readings were saved with this hike.</string>
+    <string name="hike_environment_temperature">Temperature</string>
+    <string name="hike_environment_humidity">Humidity</string>
+    <string name="hike_environment_humidity_value">%1$.1f%%</string>
+    <string name="hike_environment_pressure">Pressure</string>
+    <string name="hike_environment_range">Range: %1$s to %2$s</string>
+    <string name="hike_environment_chart">%1$s chart, %2$d readings, minimum %3$s, maximum %4$s</string>
+    <string name="hike_environment_export">Export sensor CSV</string>
     <string name="plan_title">Plan</string>
     <plurals name="plan_route_count">
         <item quantity="one">%d planned route</item>

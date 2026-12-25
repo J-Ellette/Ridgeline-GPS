@@ -105,6 +105,11 @@ class UnitFormatter(
         UnitSystem.METRIC -> "${whole.format(Math.round(celsius))}°C"
     }
 
+    fun temperaturePrecise(celsius: Double): String = when (unitSystem) {
+        UnitSystem.IMPERIAL -> "${oneDecimal.format(celsius * 9 / 5 + 32)}°F"
+        UnitSystem.METRIC -> "${oneDecimal.format(celsius)}°C"
+    }
+
     /** Wind, in whole mph or km/h (Session 21A). */
     fun windSpeed(kmh: Double): Measurement = when (unitSystem) {
         UnitSystem.IMPERIAL -> Measurement(whole.format(Math.round(kmh * 1000 / METERS_PER_MILE)), "mph")
@@ -115,6 +120,11 @@ class UnitFormatter(
     fun pressure(hpa: Double): Measurement = when (unitSystem) {
         UnitSystem.IMPERIAL -> Measurement(twoDecimals.format(hpa * INHG_PER_HPA), "inHg")
         UnitSystem.METRIC -> Measurement(whole.format(Math.round(hpa)), "hPa")
+    }
+
+    fun pressurePrecise(hpa: Double): Measurement = when (unitSystem) {
+        UnitSystem.IMPERIAL -> Measurement(twoDecimals.format(hpa * INHG_PER_HPA), "inHg")
+        UnitSystem.METRIC -> Measurement(twoDecimals.format(hpa), "hPa")
     }
 
     /** A pressure change, signed: "-0.12 inHg" or "-4 hPa". */

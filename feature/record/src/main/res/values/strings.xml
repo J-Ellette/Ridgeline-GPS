@@ -1,4 +1,13 @@
 <resources>
+    <string name="record_environmental_title">Paired environmental sensor</string>
+    <string name="record_environmental_temperature">Temperature %1$s</string>
+    <string name="record_environmental_humidity">Humidity %1$.1f%%</string>
+    <string name="record_environmental_pressure">Pressure %1$s</string>
+    <string name="record_environmental_stale">No recent sensor reading.</string>
+    <string name="record_environmental_connecting">Connecting to sensor…</string>
+    <string name="record_environmental_lost">Sensor out of range or off.</string>
+    <string name="record_environmental_unsupported">No supported environmental service found.</string>
+    <string name="record_barometer_external">Pressure from the paired sensor; this phone has no barometer.</string>
     <string name="record_title">Record</string>
     <plurals name="record_recording_count">
         <item quantity="one">%d recorded hike</item>

@@ -74,7 +74,7 @@ class KeptItemsTest {
         val hike = dao.putRecording(
             RecordingEntity(name = "Loop hike", status = RecordingStatus.FINISHED, startedAt = t0, endedAt = t0.plusSeconds(3600), distanceMeters = 5100.0, movingTimeMillis = 3_000_000, ascentMeters = 310.0, descentMeters = 305.0, routeId = route, averageHeartRate = 120),
             listOf(
-                TrackPointEntity(recordingId = 0, timestamp = t0, lat = 35.0, lon = -83.0, elevationMeters = 900.0, accuracyMeters = 4f, speedMetersPerSecond = null, bearingDegrees = null, heartRate = 110),
+                TrackPointEntity(recordingId = 0, timestamp = t0, lat = 35.0, lon = -83.0, elevationMeters = 900.0, accuracyMeters = 4f, speedMetersPerSecond = null, bearingDegrees = null, heartRate = 110, temperatureC = 18.5, humidityPercent = 55.0, pressureHpa = 1013.25),
                 TrackPointEntity(recordingId = 0, timestamp = t0.plusSeconds(5), lat = 35.0001, lon = -83.0001, elevationMeters = null, accuracyMeters = null, speedMetersPerSecond = 1.2f, bearingDegrees = 45f, segment = 1, cadence = 55),
             ),
             listOf(FieldMarkerEntity(0, 0, t0.plusSeconds(5), 35.0001, -83.0001, null, "WATER", "Spring")),
@@ -113,6 +113,9 @@ class KeptItemsTest {
         assertEquals(120, hike.averageHeartRate)
         val points = dao.trackPoints(hike.id)
         assertEquals(listOf(110, null), points.map { it.heartRate })
+        assertEquals(listOf(18.5, null), points.map { it.temperatureC })
+        assertEquals(listOf(55.0, null), points.map { it.humidityPercent })
+        assertEquals(listOf(1013.25, null), points.map { it.pressureHpa })
         assertEquals(listOf(0, 1), points.map { it.segment })
         assertEquals(45f, points[1].bearingDegrees)
         assertNull(points[1].elevationMeters)

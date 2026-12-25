@@ -256,6 +256,9 @@ data class TrackPointEntity(
     @ColumnInfo(defaultValue = "0") val segment: Int = 0,
     @ColumnInfo(name = "heart_rate") val heartRate: Int? = null,
     val cadence: Int? = null,
+    @ColumnInfo(name = "temperature_c") val temperatureC: Double? = null,
+    @ColumnInfo(name = "humidity_pct") val humidityPercent: Double? = null,
+    @ColumnInfo(name = "pressure_hpa") val pressureHpa: Double? = null,
 )
 
 /** A field marker dropped while recording (Session 18B). */

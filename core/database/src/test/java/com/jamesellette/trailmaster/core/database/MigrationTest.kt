@@ -400,6 +400,27 @@ class MigrationTest {
     @Test
     fun version22To26_keepsTrailHikeAndOfflineRegion() = checkTrailUpgrade(22, 26)
 
+    @Test
+    fun version26To27_keepsTrackPointsAndAddsEnvironmentalColumns() {
+        helper.createDatabase(26).use { db ->
+            db.execSQL("INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m) VALUES (1, 'Hike', 'FINISHED', 0, 1000, 123, 900, 5, 4)")
+            db.execSQL("INSERT INTO track_points (recording_id, timestamp, lat, lon, elevation_m, accuracy_m, speed_mps, bearing_deg) VALUES (1, 0, 40, -105, 1700, NULL, NULL, NULL)")
+        }
+        helper.runMigrationsAndValidate(27).use { db ->
+            db.prepare("SELECT temperature_c, humidity_pct, pressure_hpa FROM track_points WHERE recording_id=1").use { row ->
+                assertEquals(true, row.step())
+                assertEquals(true, row.isNull(0) && row.isNull(1) && row.isNull(2))
+            }
+            db.execSQL("UPDATE track_points SET temperature_c=18.5, humidity_pct=55, pressure_hpa=1013.25 WHERE recording_id=1")
+            db.prepare("SELECT temperature_c, humidity_pct, pressure_hpa FROM track_points WHERE recording_id=1").use { row ->
+                assertEquals(true, row.step())
+                assertEquals(18.5, row.getDouble(0), 0.0)
+                assertEquals(55.0, row.getDouble(1), 0.0)
+                assertEquals(1013.25, row.getDouble(2), 0.0)
+            }
+        }
+    }
+
     private fun checkTrailUpgrade(from: Int, to: Int) {
         helper.createDatabase(from).use { db ->
             db.execSQL(

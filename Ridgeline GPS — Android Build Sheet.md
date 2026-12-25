@@ -4145,11 +4145,11 @@ Original X7 source research and proposals (Dec 15–17). The implementation note
 
 **Goal:** temperature, humidity and pressure from a small Bluetooth sensor clipped to a pack, live while hiking and saved with the hike.
 
-- [ ] The standard Environmental Sensing Service (temperature, humidity, pressure) and RuuviTag's published broadcast format. Others only where the maker publishes the format (no reverse-engineered or encrypted ones)
-- [ ] Paired in Connected apps like a heart-rate strap (19B); shown on the Record tab and in a panel; saved on the hike's points
-- [ ] On the hike page: temperature, humidity and pressure over the hike; export in GPX extensions and CSV
-- [ ] A sensor's pressure helps the altitude where the phone has no barometer
-- [ ] A pretend sensor for the emulator (debug builds only), like the pretend strap
+- [x] The standard Environmental Sensing Service (temperature, humidity, pressure) and RuuviTag's published RAWv2 / Data Format 5 broadcast. Others only where the maker publishes the format (no reverse-engineered or encrypted ones). Sources: [Bluetooth ESS 1.0](https://www.bluetooth.com/specifications/specs/environmental-sensing-service-1-0/) and [Ruuvi data formats](https://docs.ruuvi.com/communication/bluetooth-advertisements/data-format-5-rawv2).
+- [x] Paired in Connected apps like a heart-rate strap (19B); shown on the Record tab and in its Environment panel; fresh readings are saved on the hike's points. Read-only ESS characteristics are polled every 15 seconds; notification/indication devices use their own cadence.
+- [x] On the hike page: separate temperature, humidity and pressure charts; export in GPX extensions and a per-point CSV. Blank CSV cells mean missing, not zero; old hikes remain unchanged.
+- [x] A sensor's pressure helps the altitude where the phone has no barometer; a present phone barometer always wins. Stale external pressure stops contributing after two minutes.
+- [x] A pretend sensor for the emulator (debug builds only), like the pretend strap: Connected apps → Use pretend sensor; Send sample reading supplies 18.5 °C, 55%, 1013.25 hPa.
 
 **Done when:** a RuuviTag (or the pretend sensor on the emulator) shows live temperature on the Record tab and its readings are on the saved hike's chart.
 

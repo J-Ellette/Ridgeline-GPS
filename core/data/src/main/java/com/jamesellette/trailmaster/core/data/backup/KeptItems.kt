@@ -513,7 +513,7 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
 
 /** A hike's track points, packed as columns of numbers, gzipped and in base64: about a tenth the size of plain JSON. */
 internal object Track {
-    private val COLUMNS = listOf("t", "lat", "lon", "ele", "acc", "spd", "brg", "seg", "hr", "cad")
+    private val COLUMNS = listOf("t", "lat", "lon", "ele", "acc", "spd", "brg", "seg", "hr", "cad", "temp", "hum", "pres")
 
     fun encode(points: List<TrackPointEntity>): String {
         val cols = COLUMNS.associateWith { JSONArray() }
@@ -529,6 +529,9 @@ internal object Track {
             cols.getValue("seg").put(p.segment)
             cols.getValue("hr").put(p.heartRate ?: JSONObject.NULL)
             cols.getValue("cad").put(p.cadence ?: JSONObject.NULL)
+            cols.getValue("temp").put(p.temperatureC ?: JSONObject.NULL)
+            cols.getValue("hum").put(p.humidityPercent ?: JSONObject.NULL)
+            cols.getValue("pres").put(p.pressureHpa ?: JSONObject.NULL)
         }
         val json = JSONObject().put("start", start).also { o -> cols.forEach { (k, v) -> o.put(k, v) } }.toString()
         val bytes = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(json.toByteArray()) } }.toByteArray()
@@ -556,6 +559,9 @@ internal object Track {
                 segment = col("seg")?.optInt(i, 0) ?: 0,
                 heartRate = col("hr")?.numberOrNull(i)?.toInt(),
                 cadence = col("cad")?.numberOrNull(i)?.toInt(),
+                temperatureC = col("temp")?.numberOrNull(i),
+                humidityPercent = col("hum")?.numberOrNull(i),
+                pressureHpa = col("pres")?.numberOrNull(i),
             )
         }
     }

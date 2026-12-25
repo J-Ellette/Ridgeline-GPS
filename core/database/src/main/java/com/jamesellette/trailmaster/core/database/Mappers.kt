@@ -257,6 +257,9 @@ fun TrackPointEntity.asModel() = TrackPoint(
     segment = segment,
     heartRate = heartRate,
     cadence = cadence,
+    temperatureC = temperatureC,
+    humidityPercent = humidityPercent,
+    pressureHpa = pressureHpa,
 )
 
 fun TrackPoint.asEntity() = TrackPointEntity(
@@ -272,6 +275,9 @@ fun TrackPoint.asEntity() = TrackPointEntity(
     segment = segment,
     heartRate = heartRate,
     cadence = cadence,
+    temperatureC = temperatureC,
+    humidityPercent = humidityPercent,
+    pressureHpa = pressureHpa,
 )
 
 fun PlaceEntity.asModel() = Place(id, name, GeoPoint(lat, lon, elevationMeters), description, symbol, time, createdAt)

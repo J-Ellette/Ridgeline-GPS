@@ -12,6 +12,8 @@ import com.jamesellette.trailmaster.core.interop.GeoFiles
 import com.jamesellette.trailmaster.core.interop.GeoFormat
 import com.jamesellette.trailmaster.core.interop.HikeStats
 import com.jamesellette.trailmaster.core.interop.HikeStatsCsv
+import com.jamesellette.trailmaster.core.interop.EnvironmentalCsv
+import com.jamesellette.trailmaster.core.interop.TrackPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
@@ -36,6 +38,12 @@ class Exports @Inject constructor(@param:ApplicationContext private val context:
     suspend fun writeCsv(rows: List<HikeStats>, baseName: String): File = withContext(Dispatchers.IO) {
         val out = target(baseName, "csv")
         out.outputStream().use { HikeStatsCsv.write(rows, it) }
+        out
+    }
+
+    suspend fun writeEnvironmentalCsv(points: List<TrackPoint>, baseName: String): File = withContext(Dispatchers.IO) {
+        val out = target(baseName, "csv")
+        out.outputStream().use { EnvironmentalCsv.write(points, it) }
         out
     }
 

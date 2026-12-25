@@ -40,6 +40,7 @@ data class UserPreferences(
     val healthConnectRoutes: Boolean = false,
     /** The Bluetooth heart-rate strap paired in Connected apps (Session 19B); null when none. */
     val heartRateStrap: PairedSensor? = null,
+    val environmentalSensor: EnvironmentalSensorPair? = null,
     /** For heart-rate zones (Session 19B); null until the user enters it. Kept on the phone. */
     val maxHeartRate: Int? = null,
     /** What's being followed (Session 20A); null when nothing is. Kept so it survives a restart. */

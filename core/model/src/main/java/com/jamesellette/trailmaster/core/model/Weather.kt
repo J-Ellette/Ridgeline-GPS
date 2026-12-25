@@ -346,7 +346,7 @@ class PressureTrend {
 }
 
 /** The barometer now: sea-level pressure, hPa, and the change over three hours when there's enough history. */
-data class PressureReading(val seaLevelHpa: Double?, val change3hHpa: Double?, val tendency: PressureTendency?, val stationHpa: Double? = seaLevelHpa, val outlook: PressureOutlook? = null)
+data class PressureReading(val seaLevelHpa: Double?, val change3hHpa: Double?, val tendency: PressureTendency?, val stationHpa: Double? = seaLevelHpa, val outlook: PressureOutlook? = null, val external: Boolean = false)
 
 enum class PressureTendency {
     RISING, STEADY, FALLING, FALLING_FAST;

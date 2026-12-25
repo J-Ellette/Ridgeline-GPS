@@ -153,6 +153,9 @@ data class TrackPoint(
     val heartRate: Int? = null,
     /** As FIT counts it for walking and running: strides (one foot) a minute, half the steps. */
     val cadence: Int? = null,
+    val temperatureC: Double? = null,
+    val humidityPercent: Double? = null,
+    val pressureHpa: Double? = null,
 )
 
 data class OfflineRegion(
