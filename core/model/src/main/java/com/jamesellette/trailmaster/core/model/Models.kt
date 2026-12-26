@@ -137,6 +137,8 @@ data class Recording(
     val caloriesKcal: Double? = null,
     val averageHeartRate: Int? = null,
     val maxHeartRate: Int? = null,
+    /** Session E03: "RECORDED", "IMPORTED", or empty for a recording from before the passport. */
+    val origin: String = "",
 )
 
 /** One GPS fix. Stored one row per fix as it arrives, so nothing is lost on a crash. */

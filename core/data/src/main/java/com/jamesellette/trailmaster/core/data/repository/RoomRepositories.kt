@@ -166,6 +166,7 @@ internal class RoomRecordingRepository @Inject constructor(
             ascentMeters = 0.0,
             descentMeters = 0.0,
             routeId = routeId,
+            origin = ORIGIN_RECORDED,
         ),
     )
 

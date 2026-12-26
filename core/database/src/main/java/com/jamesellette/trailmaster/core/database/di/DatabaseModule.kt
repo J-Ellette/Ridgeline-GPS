@@ -36,6 +36,8 @@ object DatabaseModule {
     @Provides fun backupDao(db: TrailMasterDatabase) = db.backupDao()
     @Provides fun waterReportDao(db: TrailMasterDatabase) = db.waterReportDao()
     @Provides fun storyDao(db: TrailMasterDatabase) = db.storyDao()
+    @Provides fun expeditionDao(db: TrailMasterDatabase) = db.expeditionDao()
+    @Provides fun passportDao(db: TrailMasterDatabase) = db.passportDao()
     @Provides fun longDistanceDao(db: TrailMasterDatabase) = db.longDistanceDao()
     @Provides fun placeDao(db: TrailMasterDatabase) = db.placeDao()
     @Provides fun importDao(db: TrailMasterDatabase) = db.importDao()

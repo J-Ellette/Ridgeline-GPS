@@ -343,8 +343,13 @@ class Follower(
     private val settings: OffRouteSettings,
     pace: HikingPace,
     profile: ElevationProfile? = null,
+    /**
+     * Where along the line the hiker last was, when following resumes after a restart (Session E02): the
+     * first position is matched near it, so an out-and-back's way back isn't taken for its way out.
+     */
+    resumeAlong: Double? = null,
 ) {
-    private val tracker: LineTracker? = line.takeIf { target.kind != FollowKind.POINT && it.size >= 2 }?.let { LineTracker(it) }
+    private val tracker: LineTracker? = line.takeIf { target.kind != FollowKind.POINT && it.size >= 2 }?.let { LineTracker(it, resumeAlong ?: 0.0) }
     private val monitor = OffRouteMonitor(settings)
     private val pace = pace
     private var table: TimeTable? = tracker?.let { TimeTable(it.lengthMeters, profile, pace) }

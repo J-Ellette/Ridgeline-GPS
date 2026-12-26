@@ -232,6 +232,7 @@ internal class RoomLibraryRepository @Inject constructor(
             ascentMeters = up,
             descentMeters = down,
             routeId = null,
+            origin = com.jamesellette.trailmaster.core.data.repository.ORIGIN_IMPORTED,
         )
         val points = timed.flatMapIndexed { segment, seg ->
             seg.map { p ->

@@ -90,6 +90,8 @@ fun LibraryItemScreen(
     onOpenRoute: (Long) -> Unit = {},
     /** Start hike (Session 20A): this is being followed; open the Record tab to start recording. */
     onStartHike: () -> Unit = {},
+    /** An expedition on this route (Session E02). */
+    onOpenExpedition: (Long) -> Unit = {},
     viewModel: LibraryItemViewModel = hiltViewModel(),
 ) {
     val profile by viewModel.profile.collectAsStateWithLifecycle()
@@ -270,6 +272,10 @@ fun LibraryItemScreen(
                                     onSelect = { i -> cursor = null; viewModel.selectDay(i) },
                                     onShareDay = { i -> sharingDay = i },
                                 )
+                            }
+                            // Session E02: the route's days as one expedition.
+                            viewModel.editableRouteId?.let { rid ->
+                                ExpeditionEntryCard(routeId = rid, dayCount = days?.days?.size ?: 0, onOpen = onOpenExpedition)
                             }
                         } else FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                             StatTile(stringResource(R.string.library_stat_distance), units.distance(it.distanceMeters))

@@ -398,6 +398,7 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
         .put("ascent", r.ascentMeters)
         .put("descent", r.descentMeters)
         .putOpt("route", r.routeId?.let { routeUidIfAny(it) })
+        .putOpt("origin", r.origin.takeIf { it.isNotEmpty() })
         .putOpt("steps", r.steps)
         .putOpt("calories", r.caloriesKcal)
         .putOpt("avgHeartRate", r.averageHeartRate)
@@ -427,6 +428,7 @@ class KeptItems @Inject constructor(private val dao: BackupDao) {
         caloriesKcal = p.optDoubleOrNull("calories"),
         averageHeartRate = p.optLongOrNull("avgHeartRate")?.toInt(),
         maxHeartRate = p.optLongOrNull("maxHeartRate")?.toInt(),
+        origin = p.optStringOrNull("origin").orEmpty(),
     )
 
     private fun trackPoints(p: JSONObject): List<TrackPointEntity> = p.optStringOrNull("track")?.let { Track.decode(it) }.orEmpty()

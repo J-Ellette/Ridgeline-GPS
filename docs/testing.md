@@ -887,6 +887,27 @@ These entries are for when the owner starts the feature. Keep them separate from
 - [ ] In flight mode, open a route with no mapped taps/springs; verify the missing-information wording, and that crossings/gauges do not close a mapped gap. Verify cached community reports and gauge dates; do not infer availability or potability.
 - [ ] Check reversed routes and an out-and-back that passes a source twice; verify repeated stops remain in walking order and stage gaps use the walking direction. Free still sees basic water information and the Pro card, never the additional analysis.
 
+### Session E02: Expedition mode
+
+- [x] JVM (`ExpeditionTest`): days from a route with camps and moving times; dates and delays; a missed day shown and moved; a changed itinerary noticed and rebased by place; the day moving on at camp and never back; resuming an out-and-back on the way back (16 km, not 4 km); the twelve checks (a prepared trip, missing coverage, unresolved and reviewed checks, sunset, an early return, no email, fire restrictions); the panel's order and its time to camp; a three-day journal with each recording intact, an out-and-back's way back on its own day, off-route recordings by date, and corrections.
+- [x] Robolectric (`MigrationTest`): Room 27→28 keeps recordings and adds the expedition tables; deleting an expedition removes its days and corrections, never a recording.
+- [ ] On a Pro phone, split a route into three days with camps, plan an expedition and set a date. On Prepare, check each item against the route page's readiness, weather, fire and water cards. Download the missing parts and see the items turn Ready. Mark a check reviewed and see the count drop without it turning green.
+- [ ] In flight mode, start day 1 and walk or replay part of it. Force-stop the app and reboot. The Record tab's panel and following resume on day 1, and the day moves on at camp 1. Repeat on an out-and-back: after a restart on the way back, the distance left is the way back's.
+- [ ] Next morning, or with the phone's date set a day ahead, see "You're 1 day behind". Move the days, and extend the trip plan with signal. Edit the route's days and use "Use the route's days" while on day 2.
+- [ ] Record each day separately, with a marker and a photo. The journal shows three days, each recording with its own stats unchanged. Move a photo to another day, leave a recording out, and put it back. Open each recording from the journal: its track and stats are the same as before.
+- [ ] Panel order: under 20% battery off the charger, and late in the day, the battery and daylight lines turn red and move to the top. With TalkBack and the largest text, the tabs, checks and Move menus read in order.
+- [ ] A Free account sees the Pro card on the route page. With Pro lapsed, an existing expedition's Journal still opens.
+
+### Session E03: Personal trail passport
+
+- [x] JVM (`PassportTest`): the same out-and-back hiked twice is two visits and counts the trail once, and removing either hike keeps the trail covered; partial hikes adding up and per-year new ground; GPS drift; two trails on one tread counting once; a parallel trail shown as uncertain; recorded, imported and marked-done sources; a reroute; stale rows ignored; states, parks, summits and long lines; the annual summary text; National Scenic Trail names.
+- [x] Robolectric (`MigrationTest`): Room 28→29 keeps recordings with an empty origin and adds the passport tables; deleting one hike removes only its own coverage, summits and signature.
+- [ ] On a Pro phone in flight mode, hike (or import twice) the same out-and-back. Profile → Trail passport shows the trail with 2 visits, the trail's length once in unique distance, and "Recorded" or "Imported". Delete one hike: the trail stays covered with 1 visit. Delete the other: it disappears unless it's on the Done list, where it shows "Marked done".
+- [ ] Trim a hike (edit its end) and see its trail's share change. Replace an imported GPX by importing a longer copy and deleting the old one, and see the passport follow the new one.
+- [ ] Hike a stretch where two trails share a tread, and one beside a road or a parallel trail: shared tread counts once, and the parallel stretch shows "could belong to either". Check a state, a national park, a summit, a National Scenic Trail section and a historical journey appear with first visits.
+- [ ] Share a year's summary to a notes app: plain text, no ranking or other people. Export the exploration map and open it in a GeoJSON viewer: hike lines and visited trails with walked share and visits.
+- [ ] A Free account sees the Pro card. With Pro lapsed, an existing passport still opens and exports, and a new hike isn't added until Pro returns. With TalkBack and the largest text, section headings and trail rows read in order.
+
 ### Session X3: Bluetooth environmental sensors
 
 - [x] JVM: Ruuvi RAWv2 byte order, sentinels and MAC; standard ESS byte order and sentinels; independent field freshness; pressure altitude; GPX round trip; CSV blanks versus zero; pairing persistence; Room 26→27; backup/restore.

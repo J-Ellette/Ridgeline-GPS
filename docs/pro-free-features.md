@@ -51,6 +51,8 @@ Status: ✅ built · 🔶 built, not checked on a phone · ⏳ planned. A built 
 | Long-distance routes (AT, PCT, CDT, JMT, Long Trail): stages, resupply towns, alternates | 12B, 17C | ✅ | Free | Draws thru-hikers in; free competitors have them |
 | Hiker places: water, camps, shelters, trailheads, peaks, towns, crossings with gauges | 13, 17D | ✅ | Free | Core and safety |
 | Water intelligence: mapped gaps, ascent, stage summaries and separate gauge/report evidence | E01 | 🔶 | **Pro** | Additional planning; basic water information and community reports stay Free |
+| Expedition mode: multi-day checks before leaving, the trail panel, restart recovery and the trip journal | E02 | 🔶 | **Pro** | Additional planning. Days, GPX, following, the readiness check and trip plans stay Free, and an expedition's journal stays open after Pro lapses |
+| Personal trail passport: unique trail distance with uncertainty, visits and repeats, states, parks, summits, scenic trails and journeys, annual summary and exploration map export | E03 | 🔶 | **Pro** | Additional history. Your map, lifetime totals, trail completion and the Done list (23G) stay Free, and a passport stays open to read and export after Pro lapses |
 | "Haven't been": nearby trails you haven't hiked | 23G | 🔶 | Free | Owner, Dec 12: completion is already tracked on the phone; using that history to find the next trail is a reason to keep recording in the app |
 | Suggest a trail name | 22C | ✅ | Free | Community improves our data |
 | Permit links (Recreation.gov) | 23F | ✅ | Free | A link |

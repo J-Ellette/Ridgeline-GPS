@@ -4283,22 +4283,88 @@ The supplied **Ridgeline GPS Website.pdf** is a design proposal, not a list of r
 
 **Goal.** Bring preparation, navigation and the trip journal together for multi-day hikes.
 
-- [ ] Link a persistent expedition record to the planned route, daily stages, camps, recordings, photos and field markers. Reuse Sessions 17A, 18A–18B, 20A–20B and 23G.
-- [ ] Before departure, gather offline map and routing coverage, forecast and alert freshness, fire restrictions, water gaps, camps, daylight, emergency contacts, trip plan and expected return. Show missing coverage and unresolved checks.
-- [ ] During the trip, prioritize position, remaining distance, next waypoint, water, camp, daylight and battery. Preserve navigation and recovery after an app restart, a changed itinerary or a missed day.
-- [ ] After the trip, organize the daily recordings and observations into one reviewable journal. Let the hiker correct associations without changing original tracks.
+- [x] Link a persistent expedition record to the planned route, daily stages, camps, recordings, photos and field markers. Reuse Sessions 17A, 18A–18B, 20A–20B and 23G.
+- [x] Before departure, gather offline map and routing coverage, forecast and alert freshness, fire restrictions, water gaps, camps, daylight, emergency contacts, trip plan and expected return. Show missing coverage and unresolved checks.
+- [x] During the trip, prioritize position, remaining distance, next waypoint, water, camp, daylight and battery. Preserve navigation and recovery after an app restart, a changed itinerary or a missed day.
+- [x] After the trip, organize the daily recordings and observations into one reviewable journal. Let the hiker correct associations without changing original tracks.
 
-**Done when** a three-day trip can be prepared, followed offline across a restart and reviewed as one expedition with each daily recording intact.
+**Done when** a three-day trip can be prepared, followed offline across a restart and reviewed as one expedition with each daily recording intact. *The JVM tests cover this. On the phone, the flight-mode walk across a restart is still to check, in [docs/testing.md](docs/testing.md).*
+
+**How it was built (Dec 25, 2026):**
+
+- **Model** (`core/model/Expedition.kt`, tested in `ExpeditionTest`, 15 tests):
+  - Each day is a snapshot of the route's day (Session 17A): its distances along the route, the night's camp, the moving time at the hiker's pace, its start point and any delay. The record survives the route being edited or deleted.
+  - Dates run from the start date. A delay moves that day and every later one.
+  - `itineraryChanged` and `rebase` take the route's new days. The hiker's place along the route then sets the current day again, and delays keep their day numbers.
+- **Before departure:**
+  - Twelve checks: maps, elevation, routing and POIs from 20B's readiness check; forecast and alerts; fire restrictions (X6's file); water gaps (E01); camps; daylight; emergency contact, trip plan and expected return (Session 22's plan).
+  - Each check is Ready, Check, Missing or Unknown. Only Ready is green.
+  - Water is always a check to review: a mapped source doesn't prove the water is there or safe.
+  - Daylight takes each day's moving time plus 20% for breaks, from the planned start time, against sunset at that day's start on its date.
+  - "Mark as reviewed" takes a check off the unresolved count without turning it green.
+  - A missing download or check is a warning, never a block. "Download the missing parts" reuses 20B's corridor downloads and also fetches the forecast.
+- **On the trail:**
+  - Following always tracks the whole route. Today's figures come from how far along the route the hiker is.
+  - The panel lists position, left today and in the trip, next waypoint, next mapped water (flagged when it's past tonight's camp), camp with its time at the hiker's own pace, daylight left, and battery. Whatever needs attention moves to the top in red: off route, arriving after sunset, low battery, no water before camp.
+  - The day moves on once the hiker is within 150 m of camp, and never moves back by itself. The hiker can set it.
+- **Restart recovery:**
+  - `ExpeditionRepository` keeps the hiker's place along the route while following, every 50 m or minute.
+  - The new `FollowResume` hook passes that place to `RouteFollower`, which starts its `LineTracker` near it (the new `resumeAlong` on `Follower`).
+  - After an app kill, a reboot or the next morning, an out-and-back resumes on the way back rather than the way out. A unit test checks this: a fresh tracker matches 4 km, a resumed one 16 km.
+- **Missed day:** today later than the current day's date shows "You're 1 day behind", with "Move the remaining days 1 day later" and "Extend trip plan by 1 day" (Session 22's `extend`), so the contact isn't alerted too soon.
+- **Journal:**
+  - Recordings from a day before the trip to two days after it, or until now while on the trail, are matched to the route in time order. One `LineTracker` carries on from each recording to the next, so an out-and-back's way back goes on its own day. A side trip off the route starts the match again from the last good point.
+  - A recording off the route goes by its date. One that fits neither is listed under "Other recordings from these dates".
+  - Markers and photos go with their recording.
+  - "Move" puts any item on another day, leaves it out, or puts it back automatically.
+  - Corrections live in their own table, and recordings, markers and photos are only read, never written.
+- **Storage:** Room version 28 adds `expeditions`, `expedition_days` and `expedition_corrections` (auto-migration, tested in `MigrationTest`). There's no foreign key to the route, and deleting an expedition never touches its recordings. Nothing leaves the phone, and expeditions aren't in backup or sync yet.
+- **Screens:**
+  - The route page has an Expedition card under Days: plan one when the route has at least 2 days, or open the route's expedition.
+  - The Expedition screen has three tabs. Prepare: start date, morning start time, days with dates, camps and moving times, the checks, and "Use the route's days" after an edit. On trail: start a day; once active, the panel, "which day you're on" and Finish. Journal: each day with its recordings, markers and photos.
+  - The Record tab shows the panel before and during recording, with "Follow day N" when the route isn't being followed.
+- **Pro:** planning and the panel are Pro. A planned expedition's journal, recordings and exports stay open after Pro lapses.
+- **APK:** `dist\session-E02-debug.apk`.
 
 ### Session E03 · Personal Trail Passport
 
 **Goal.** Extend Session 23G’s personal map, state totals and completion tracking into a private geographic history.
 
-- [ ] Show first visits, repeats, annual summaries and progress by state, National Scenic Trail, historical journey, summit and national park. Distinguish recorded, imported and manually marked accomplishments.
-- [ ] Calculate unique trail mileage on the device. Account for drift, overlapping tracks, repeated legs, parallel trails, trail aliases and reroutes. Show uncertainty where matching is ambiguous.
-- [ ] Recalculate after an edit, deletion or replacement import. Offer an exportable annual summary and personal exploration map without public rankings.
+- [x] Show first visits, repeats, annual summaries and progress by state, National Scenic Trail, historical journey, summit and national park. Distinguish recorded, imported and manually marked accomplishments.
+- [x] Calculate unique trail mileage on the device. Account for drift, overlapping tracks, repeated legs, parallel trails, trail aliases and reroutes. Show uncertainty where matching is ambiguous.
+- [x] Recalculate after an edit, deletion or replacement import. Offer an exportable annual summary and personal exploration map without public rankings.
 
-**Done when** hiking the same out-and-back twice adds two visits but counts the covered trail once. Removing either track preserves the coverage supported by the other.
+**Done when** hiking the same out-and-back twice adds two visits but counts the covered trail once. Removing either track preserves the coverage supported by the other. *The JVM tests cover this (`PassportTest`), and `MigrationTest` checks that deleting one hike keeps the other's rows. On the phone, the checks are in [docs/testing.md](docs/testing.md).*
+
+**How it was built (Dec 25, 2026):**
+
+- **Model** (`core/model/Passport.kt`, tested in `PassportTest`, 11 tests):
+  - Each trail is checked at Session 23G's points (every 25 m) and each hike marks the points it came within 30 m of. A hike counts as a **visit** to a trail when it walks at least 200 m of it, or 75% of a short one.
+  - **Unique distance** puts every walked point of every trail on one grid. Ground within about half a point's spacing of ground already counted (at least 12 m) is the same tread, so a repeated leg, an out-and-back's way back, two hikes of one loop and two trails sharing a tread all count once. GPS drift within 30 m still matches the trail.
+  - Ground 12–30 m from another trail's walked ground is a **parallel trail**: it counts once, and is shown as uncertain ("could belong to either"), with the share on each trail.
+  - **Sources:** each visit is Recorded or Imported. A trail on the Done list without 90% walked by hikes is Marked done. Recordings from before origins were kept count as recorded when their points carry GPS accuracy, and as imported when they don't.
+  - **Reroutes:** a trail 23G finished with a hike but no longer 90% covered (its line has changed) says so, and stays done.
+  - **Trail aliases** were already moved to their target trail when the region was installed (Session 23B), so a renamed trail is one trail.
+  - **Breakdowns:**
+    - States come from each trail's region, with trails visited, done, out of the region's total, unique distance and first visit.
+    - National parks come from trails managed by the Park Service, named by the nearest NPS place within 30 km (X5's file).
+    - Summits are peaks a hike came within 150 m of, with the first time and how many times.
+    - National Scenic Trails are matched by name in the long-distance routes file, and historical journeys use 23G's line progress.
+    - Each year has hikes, recorded and imported, distance, new trail ground, first visits, repeats, trails done and summits.
+  - The annual summary is plain text with no ranking and nothing about anyone else.
+- **Storage:**
+  - Room version 29 adds `recordings.origin` (`RECORDED` from the recorder, `IMPORTED` from a file; kept in backups) and three tables: `passport_coverage` (what one recording walked of one trail, as bits), `passport_summits` and `passport_counted` (a signature per recording).
+  - Every row has a foreign key to its recording with cascade delete, so deleting a hike removes only its own rows, and the other hikes' coverage is still there.
+  - The signature is the trail files' versions, the end time, the length and the start. An edit (a trim, or a new end), a replacement import (a new recording, with the old one deleted) or new trail files make a recording be matched again. The auto-migration is tested in `MigrationTest`.
+- **Data** (`PassportRepository`): `refresh()` matches each new or changed recording on a background thread, after each hike (in 23G's `TrailProgressWorker`) and when the screen opens. `report()` builds the passport from the stored rows. Everything is worked out on the phone from downloaded files, so it works in flight mode.
+- **Screen** (Profile → Trail passport):
+  - It shows unique trail distance, with how much of it is uncertain, then hikes recorded and imported, trails visited and done, and summits.
+  - Each year has "Share summary". Then come states, national parks, National Scenic Trails, historical journeys and summits.
+  - Each trail shows how much was walked, its first visit, its visits, its source, and any parallel-trail or reroute notes. Tapping a trail opens it.
+  - "Open your map" opens 23G's Your map. "Export exploration map" shares a GeoJSON file of every hike's line and each trail visited, with how much was walked and how many visits.
+  - The screen rebuilds when a hike is added, edited, replaced or deleted.
+- **Pro:** the passport is Pro. After a lapse it stays to read and export, and new hikes are added again with Pro. Your map and the Done list (23G) stay free.
+- **APK:** `dist\session-E03-debug.apk`.
 
 ### Session E04 · Ridgeline Field Notebook
 

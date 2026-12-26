@@ -109,6 +109,8 @@ fun RecordScreen(
     /** Start was tapped on the home-screen widget or the quick-settings tile (Session 18B). */
     startRequested: Boolean = false,
     onStartHandled: () -> Unit = {},
+    /** An expedition's page (Session E02), from its panel. */
+    onOpenExpedition: (Long) -> Unit = {},
     viewModel: RecordViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -128,17 +130,17 @@ fun RecordScreen(
     }
     Box(modifier.fillMaxSize().testTag(RECORD_SCREEN_TAG)) {
         when (val s = state) {
-            RecorderState.Idle -> IdlePanel(viewModel, onOpenCompass, onOpenDiagnostics, onOpenFirstAid, startRequested, onStartHandled)
+            RecorderState.Idle -> IdlePanel(viewModel, onOpenCompass, onOpenDiagnostics, onOpenFirstAid, startRequested, onStartHandled, onOpenExpedition)
             is RecorderState.Active -> {
                 if (startRequested) LaunchedEffect(Unit) { onStartHandled() }
-                ActivePanel(s, viewModel, onOpenCompass, onOpenDiagnostics, onOpenFirstAid)
+                ActivePanel(s, viewModel, onOpenCompass, onOpenDiagnostics, onOpenFirstAid, onOpenExpedition)
             }
         }
     }
 }
 
 @Composable
-private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, onOpenDiagnostics: () -> Unit, onOpenFirstAid: () -> Unit, startRequested: Boolean, onStartHandled: () -> Unit) {
+private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, onOpenDiagnostics: () -> Unit, onOpenFirstAid: () -> Unit, startRequested: Boolean, onStartHandled: () -> Unit, onOpenExpedition: (Long) -> Unit) {
     val context = LocalContext.current
     val mode by viewModel.mode.collectAsStateWithLifecycle()
     val unfinished by viewModel.unfinished.collectAsStateWithLifecycle()
@@ -203,6 +205,8 @@ private fun IdlePanel(viewModel: RecordViewModel, onOpenCompass: () -> Unit, onO
     ) {
         Text(stringResource(R.string.record_title), style = MaterialTheme.typography.headlineSmall)
         unfinished?.let { rec -> UnfinishedCard(rec, onResume = { begin(rec.id) }, onFinish = { viewModel.finishUnfinished(rec) }) }
+        // Session E02: an expedition on the trail, between days or after a restart.
+        com.jamesellette.trailmaster.feature.map.ExpeditionDashboardCard(onOpen = onOpenExpedition)
         // "Start hike" from a trail or route page (Session 20A), waiting for the recording to start.
         following?.let { t ->
             Card(Modifier.fillMaxWidth().testTag(FOLLOW_READY_TAG)) {
@@ -292,7 +296,7 @@ private fun UnfinishedCard(rec: Recording, onResume: () -> Unit, onFinish: () ->
 }
 
 @Composable
-private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onOpenCompass: () -> Unit, onOpenDiagnostics: () -> Unit, onOpenFirstAid: () -> Unit) {
+private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onOpenCompass: () -> Unit, onOpenDiagnostics: () -> Unit, onOpenFirstAid: () -> Unit, onOpenExpedition: (Long) -> Unit) {
     val segments by viewModel.segments.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     val markers by viewModel.markers.collectAsStateWithLifecycle()
@@ -362,6 +366,8 @@ private fun ActivePanel(s: RecorderState.Active, viewModel: RecordViewModel, onO
                 // Session 23G: a photo for the hike's journal, placed on the track where it was taken.
                 TakePhotoButton(viewModel)
                 Navigation(s.stats, north) { FollowSection(s, viewModel, north) }
+                // Session E02: the expedition's day, water, camp, daylight and battery.
+                com.jamesellette.trailmaster.feature.map.ExpeditionDashboardCard(onOpen = onOpenExpedition)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
                     SharePositionButton(viewModel)
                     FirstAidButton(onOpenFirstAid)

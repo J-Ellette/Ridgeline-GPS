@@ -20,6 +20,8 @@ Everything that needs someone's permission, a licence, an approval or a sign-off
 | Google Play: payments profile and Play Billing | Google | Selling Pro (Session 27) | ⛔ for Pro | Needs a merchant account and tax details. |
 | Health Connect data types | — | The permissions table in Session 19A was checked Dec 4, 2026 | ✅ | Recheck against Google's current list before release. |
 | avalanche.org terms | avalanche.org | Avalanche danger by zone, shown only while each forecast is current | ✅ | Checked in Session 21B (`TermsCheck`); recheck before release. |
+| Expedition mode (E02) | — | The battery level on the trail panel comes from Android's battery broadcast, which needs no permission. Following uses the existing foreground location service | ✅ | No new permission or data type: expeditions and their journals stay on the phone (not in backup or sync), so the Play data safety answers don't change. |
+| Trail passport (E03) | — | None: worked out on the phone from the hiker's own recordings and the downloaded trail, peak, park and long-trail files. Sharing the summary or exploration map uses the system share sheet (the existing FileProvider exports folder) | ✅ | No new data type leaves the phone. `recordings.origin` (recorded or imported) is kept in the local backup with the hike; the passport tables aren't backed up, since they're rebuilt from the hikes. |
 | "Ridgeline GPS" name | — | A trademark search before spending on the brand | Suggested | Not required by the stores. |
 
 ## Built but held back

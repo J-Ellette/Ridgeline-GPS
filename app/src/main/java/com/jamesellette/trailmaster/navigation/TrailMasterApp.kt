@@ -339,6 +339,14 @@ fun TrailMasterApp(
                     onOpenTrail = { navController.navigate(TrailRoute(it)) },
                 )
             }
+            // Session E03: the Personal Trail Passport, worked out on the phone.
+            composable<PassportRoute> {
+                com.jamesellette.trailmaster.feature.map.PassportScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTrail = { navController.navigate(TrailRoute(it)) },
+                    onYourMap = { navController.navigate(YourMapRoute) },
+                )
+            }
             composable<SharedLinkRoute> {
                 com.jamesellette.trailmaster.feature.planner.SharedLineScreen(
                     onBack = { navController.popBackStack() },
@@ -373,6 +381,15 @@ fun TrailMasterApp(
                     onEdit = { navController.navigate(RouteEditorRoute(it)) },
                     onOpenRoute = { navController.navigate(LibraryItemRoute("ROUTE", it)) },
                     onStartHike = onStartHike,
+                    onOpenExpedition = { navController.navigate(ExpeditionRoute(it)) },
+                )
+            }
+            composable<ExpeditionRoute> {
+                com.jamesellette.trailmaster.feature.planner.ExpeditionScreen(
+                    onBack = { navController.popBackStack() },
+                    onStartHike = onStartHike,
+                    onOpenRecording = { id -> navController.navigate(LibraryItemRoute("RECORDING", id)) },
+                    onTripPlan = { navController.navigate(TripPlanRoute) },
                 )
             }
             composable<RouteEditorRoute> {
@@ -393,6 +410,7 @@ fun TrailMasterApp(
                         onOpenCompass = { navController.navigate(CompassRoute) },
                         onOpenDiagnostics = { navController.navigate(SensorDiagnosticsRoute) },
                         onOpenFirstAid = { navController.navigate(FirstAidRoute) },
+                        onOpenExpedition = { id -> navController.navigate(ExpeditionRoute(id)) },
                         startRequested = startRecord || startHike,
                         onStartHandled = {
                             startHike = false
@@ -435,6 +453,7 @@ fun TrailMasterApp(
                         onTripPlan = { navController.navigate(TripPlanRoute) },
                         onGroupHike = { navController.navigate(GroupHikeRoute()) },
                         onYourMap = { navController.navigate(YourMapRoute) },
+                        onPassport = { navController.navigate(PassportRoute) },
                     )
                 }
             }

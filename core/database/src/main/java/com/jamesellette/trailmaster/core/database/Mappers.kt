@@ -227,6 +227,7 @@ fun RecordingEntity.asModel() = Recording(
     caloriesKcal = caloriesKcal,
     averageHeartRate = averageHeartRate,
     maxHeartRate = maxHeartRate,
+    origin = origin,
 )
 
 fun Recording.asEntity() = RecordingEntity(
@@ -244,6 +245,7 @@ fun Recording.asEntity() = RecordingEntity(
     caloriesKcal = caloriesKcal,
     averageHeartRate = averageHeartRate,
     maxHeartRate = maxHeartRate,
+    origin = origin,
 )
 
 fun TrackPointEntity.asModel() = TrackPoint(

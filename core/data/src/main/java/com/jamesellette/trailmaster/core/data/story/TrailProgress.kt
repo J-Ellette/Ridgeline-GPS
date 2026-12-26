@@ -214,9 +214,12 @@ class TrailProgressWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val progress: TrailProgressRepository,
+    /** Session E03: each hike matched once more for the passport. */
+    private val passport: PassportRepository,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         runCatching { progress.countNew() }
+        runCatching { passport.refresh() }
         return Result.success()
     }
 

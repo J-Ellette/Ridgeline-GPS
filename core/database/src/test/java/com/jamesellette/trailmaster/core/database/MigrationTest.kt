@@ -421,6 +421,70 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version27To28_keepsRecordingsAndAddsExpeditions() {
+        helper.createDatabase(27).use { db ->
+            db.execSQL("INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m) VALUES (1, 'Day 1', 'FINISHED', 0, 1000, 10000, 900, 5, 4)")
+        }
+        helper.runMigrationsAndValidate(28).use { db ->
+            db.prepare("SELECT name FROM recordings WHERE id=1").use { row ->
+                assertEquals(true, row.step())
+                assertEquals("Day 1", row.getText(0))
+            }
+            db.execSQL(
+                """
+                INSERT INTO expeditions (id, route_id, name, start_date, time_zone, depart_minutes, status, current_day,
+                    last_along_m, last_along_at, reviewed, started_at, finished_at, created_at, updated_at)
+                VALUES (1, 7, 'Three days', '2027-07-10', 'America/Denver', 480, 'PLANNING', 1, NULL, NULL, '', NULL, NULL, 0, 0)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO expedition_days (expedition_id, number, name, from_m, to_m, camp_name, camp_lat, camp_lon, camp_poi_id,
+                    delay_days, moving_s, start_lat, start_lon)
+                VALUES (1, 1, 'Day 1', 0, 10000, 'Lake', 40.1, -105.6, NULL, 0, 14400, 40, -105.6)
+                """.trimIndent(),
+            )
+            db.execSQL("INSERT INTO expedition_corrections (expedition_id, item_kind, item_id, day) VALUES (1, 'RECORDING', 1, 1)")
+            // Deleting the expedition takes its days and corrections, and never the recording.
+            db.execSQL("PRAGMA foreign_keys = ON")
+            db.execSQL("DELETE FROM expeditions WHERE id = 1")
+            db.prepare("SELECT (SELECT COUNT(*) FROM expedition_days) + (SELECT COUNT(*) FROM expedition_corrections), (SELECT COUNT(*) FROM recordings)").use { row ->
+                assertEquals(true, row.step())
+                assertEquals(0L, row.getLong(0))
+                assertEquals(1L, row.getLong(1))
+            }
+        }
+    }
+
+    @Test
+    fun version28To29_keepsRecordingsAndAddsPassport() {
+        helper.createDatabase(28).use { db ->
+            db.execSQL("INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m) VALUES (1, 'Loop', 'FINISHED', 0, 1000, 10000, 900, 5, 4)")
+            db.execSQL("INSERT INTO recordings (id, name, status, started_at, ended_at, distance_m, moving_time_ms, ascent_m, descent_m) VALUES (2, 'Again', 'FINISHED', 0, 1000, 10000, 900, 5, 4)")
+        }
+        helper.runMigrationsAndValidate(29).use { db ->
+            // Recordings from before keep an empty origin, worked out from their points later.
+            db.prepare("SELECT name, origin FROM recordings WHERE id=1").use { row ->
+                assertEquals(true, row.step())
+                assertEquals("Loop", row.getText(0))
+                assertEquals("", row.getText(1))
+            }
+            db.execSQL("INSERT INTO passport_coverage (recording_id, trail_id, samples, bits) VALUES (1, 't', 8, x'FF')")
+            db.execSQL("INSERT INTO passport_coverage (recording_id, trail_id, samples, bits) VALUES (2, 't', 8, x'0F')")
+            db.execSQL("INSERT INTO passport_summits (recording_id, poi_id) VALUES (1, 'peak')")
+            db.execSQL("INSERT INTO passport_counted (recording_id, signature) VALUES (1, 'v1')")
+            // Deleting one hike takes only its own rows; the other hike's coverage stays.
+            db.execSQL("PRAGMA foreign_keys = ON")
+            db.execSQL("DELETE FROM recordings WHERE id = 1")
+            db.prepare("SELECT (SELECT COUNT(*) FROM passport_coverage), (SELECT COUNT(*) FROM passport_summits) + (SELECT COUNT(*) FROM passport_counted)").use { row ->
+                assertEquals(true, row.step())
+                assertEquals(1L, row.getLong(0))
+                assertEquals(0L, row.getLong(1))
+            }
+        }
+    }
+
     private fun checkTrailUpgrade(from: Int, to: Int) {
         helper.createDatabase(from).use { db ->
             db.execSQL(

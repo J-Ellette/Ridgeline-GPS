@@ -96,6 +96,8 @@ class RouteFollower @Inject constructor(
     private val historic: com.jamesellette.trailmaster.core.data.historic.HistoricRepository,
     /** Tide-limited sections (Session D01). */
     private val tides: com.jamesellette.trailmaster.core.data.hazards.TideRepository,
+    /** An expedition's place along its route, to resume on the right leg (Session E02). */
+    private val resume: FollowResume,
 ) : RecordingFinishedListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Mutex()
@@ -204,13 +206,14 @@ class RouteFollower @Inject constructor(
         val position = state.stats.position ?: return
         val current = line.value ?: return
         val settings = preferences.preferences.first()
+        val resumeAlong = if (follower == null || followerLine != current) runCatching { resume.resumeAlong(current.target) }.getOrNull() else null
         val step = lock.withLock {
             if (follower == null || followerLine != current) {
                 val keepProfile = profile.takeIf { followerLine == current } ?: pendingProfile?.takeIf { it.first == current }?.second
                 reset(current)
                 profile = keepProfile
                 _profile.value = keepProfile
-                follower = Follower(current.target, current.points, current.waypoints, settings.offRoute, settings.hikingPace, keepProfile).also { f ->
+                follower = Follower(current.target, current.points, current.waypoints, settings.offRoute, settings.hikingPace, keepProfile, resumeAlong).also { f ->
                     if (current.target.kind != FollowKind.POINT && current.points.size >= 2) {
                         cueState = if (settings.navigation.turnCues) CueState.WORKING else CueState.OFF
                         f.setCues(CuePlan.EMPTY, cueState)
@@ -222,6 +225,7 @@ class RouteFollower @Inject constructor(
             val f = follower ?: return
             val step = f.update(position, state.stats.accuracyMeters, clock.instant(), state.stats.movingMillis)
             _guidance.value = step.guidance
+            f.alongMeters?.let { along -> resume.onAlong(current.target, along) }
             if (settings.navigation.turnCues) f.alongMeters?.let { along -> moreCues(current, along) }
             step
         }

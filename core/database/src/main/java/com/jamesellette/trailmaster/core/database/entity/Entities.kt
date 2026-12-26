@@ -229,6 +229,11 @@ data class RecordingEntity(
     @ColumnInfo(name = "calories_kcal") val caloriesKcal: Double? = null,
     @ColumnInfo(name = "avg_heart_rate") val averageHeartRate: Int? = null,
     @ColumnInfo(name = "max_heart_rate") val maxHeartRate: Int? = null,
+    /**
+     * Session E03: RECORDED in the app or IMPORTED from a file; empty for recordings from before version 29,
+     * which the passport tells apart by whether their points carry GPS accuracy.
+     */
+    @ColumnInfo(defaultValue = "") val origin: String = "",
 )
 
 @Entity(

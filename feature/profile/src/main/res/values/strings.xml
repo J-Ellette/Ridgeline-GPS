@@ -33,6 +33,8 @@
     <string name="profile_collections_summary">Routes, hikes, places and trails kept together</string>
     <string name="profile_your_map">Your map</string>
     <string name="profile_your_map_summary">Everywhere you\'ve hiked, trails done, and ones you haven\'t been to</string>
+    <string name="profile_passport">Trail passport</string>
+    <string name="profile_passport_summary">Unique trail miles, states, parks, summits and each year\'s summary</string>
     <string name="profile_historic">Historical Hikes and Treks</string>
     <string name="profile_historic_summary">Real journeys from old books, and walks that follow them today</string>
 

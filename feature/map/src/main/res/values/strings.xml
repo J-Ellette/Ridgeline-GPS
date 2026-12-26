@@ -1060,4 +1060,99 @@
     <string name="guardian_radio_less">Show first station only</string>
     <string name="guardian_fema_missing">FEMA declaration snapshot unavailable. Check local conditions.</string>
     <string name="guardian_fema_empty">No matching declarations in the %1$s FEMA snapshot. Check local closures separately.</string>
+    <!-- Session E02: the expedition panel on the trail. -->
+    <string name="expedition_day_of">Day %1$d of %2$d · %3$s</string>
+    <plurals name="expedition_behind">
+        <item quantity="one">Day %1$d was planned for %2$s. You\'re %3$d day behind.</item>
+        <item quantity="other">Day %1$d was planned for %2$s. You\'re %3$d days behind.</item>
+    </plurals>
+    <plurals name="expedition_shift">
+        <item quantity="one">Move the remaining days %1$d day later</item>
+        <item quantity="other">Move the remaining days %1$d days later</item>
+    </plurals>
+    <plurals name="expedition_extend_plan">
+        <item quantity="one">Extend trip plan by %1$d day</item>
+        <item quantity="other">Extend trip plan by %1$d days</item>
+    </plurals>
+    <string name="expedition_not_following">Not following the route now. Following picks up where you last were.</string>
+    <string name="expedition_follow">Follow day %1$d</string>
+    <string name="expedition_position_on">On route, %1$s into today</string>
+    <string name="expedition_position_off">Off route: %1$s from the line</string>
+    <string name="expedition_position_last">Last place on the route: %1$s into day %2$d</string>
+    <string name="expedition_remaining">Left today: %1$s · Left in trip: %2$s</string>
+    <string name="expedition_next">Next waypoint: %1$s in %2$s</string>
+    <string name="expedition_next_none">No named waypoint ahead today</string>
+    <string name="expedition_water">Next mapped water: %1$s in %2$s</string>
+    <string name="expedition_water_after_camp">Next mapped water: %1$s in %2$s, past tonight\'s camp</string>
+    <string name="expedition_water_none">No mapped water ahead on the route</string>
+    <string name="expedition_camp">Camp: %1$s in %2$s, about %3$s walking</string>
+    <string name="expedition_camp_unnamed">end of today\'s stage</string>
+    <string name="expedition_finish">Finish in %1$s, about %2$s walking</string>
+    <string name="expedition_daylight">Daylight left: %1$s</string>
+    <string name="expedition_daylight_short">Daylight left: %1$s. At this pace you\'d reach camp after sunset.</string>
+    <string name="expedition_daylight_unknown">No sunset today at this latitude</string>
+    <string name="expedition_battery">Battery %1$d%%</string>
+    <string name="expedition_battery_low">Battery %1$d%%: turn on Battery saver and keep it warm</string>
+    <string name="expedition_battery_charging">Battery %1$d%%, charging</string>
+    <string name="expedition_battery_unknown">Battery level unknown</string>
+    <string name="expedition_dashboard_note">Mapped water isn\'t proof that water is there or safe to drink. Times are estimates from your pace.</string>
+    <string name="expedition_open">Open expedition</string>
+
+    <!-- Session E03: Personal Trail Passport. -->
+    <string name="passport_title">Trail passport</string>
+    <string name="passport_back">Back</string>
+    <string name="passport_pro_title">Trail passport is part of Outdoors Pro</string>
+    <string name="passport_pro_text">See every trail, state, park, summit and long trail you\'ve walked, with your unique trail miles and a summary for each year. Worked out on your phone from your own hikes.</string>
+    <string name="passport_lapsed">Your passport stays here to read and export. New hikes are added while you have Outdoors Pro.</string>
+    <string name="passport_working">Matching your hikes to trails…</string>
+    <string name="passport_empty">No hikes yet. Record or import a hike and it shows up here.</string>
+    <string name="passport_unique">Unique trail distance</string>
+    <string name="passport_unique_hint">Ground walked more than once, or on trails that share a tread, counts once.</string>
+    <string name="passport_uncertain">Of that, %1$s is beside a parallel trail and could belong to either.</string>
+    <string name="passport_hikes">Hikes</string>
+    <string name="passport_hikes_split">%1$d recorded, %2$d imported</string>
+    <string name="passport_trails_visited">Trails visited</string>
+    <string name="passport_trails_done">Trails done</string>
+    <string name="passport_summits">Summits</string>
+    <string name="passport_years">By year</string>
+    <string name="passport_year_row">%1$d hikes · %2$s walked · %3$s new trail</string>
+    <string name="passport_year_detail">%1$d trails first visited · %2$d repeat visits · %3$d done · %4$d new summits</string>
+    <string name="passport_share_year">Share %1$d summary</string>
+    <string name="passport_states">States</string>
+    <string name="passport_area_row">%1$d of %2$d trails visited · %3$d done · %4$s</string>
+    <string name="passport_area_first">First visit %1$s</string>
+    <string name="passport_parks">National parks</string>
+    <string name="passport_park_row">%1$d trails visited · %2$d done · %3$s</string>
+    <string name="passport_scenic">National Scenic Trails</string>
+    <string name="passport_journeys">Historical journeys</string>
+    <string name="passport_line_row">%1$s of %2$s · %3$d%%</string>
+    <string name="passport_summit_row">First %1$s</string>
+    <plurals name="passport_summit_times">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <string name="passport_trails">Trails</string>
+    <string name="passport_trail_row">%1$d%% walked · first %2$s</string>
+    <plurals name="passport_visits">
+        <item quantity="one">%d visit</item>
+        <item quantity="other">%d visits</item>
+    </plurals>
+    <string name="passport_source_recorded">Recorded</string>
+    <string name="passport_source_imported">Imported</string>
+    <string name="passport_source_manual">Marked done</string>
+    <string name="passport_ambiguous">%1$d%% beside another trail, may be counted on either</string>
+    <string name="passport_rerouted">Was done; the trail has changed since, so it\'s no longer all walked</string>
+    <string name="passport_unnamed">Unnamed trail</string>
+    <string name="passport_your_map">Open your map</string>
+    <string name="passport_export_map">Export exploration map</string>
+    <string name="passport_private">Your passport is worked out on this phone from your own hikes. It has no rankings and isn\'t shared unless you share it.</string>
+    <string name="passport_summary_title">My %1$d on the trail</string>
+    <string name="passport_summary_hikes">Hikes: %1$d (%2$d recorded, %3$d imported)</string>
+    <string name="passport_summary_distance">Walked: %1$s</string>
+    <string name="passport_summary_new">New trail: %1$s</string>
+    <string name="passport_summary_trails">Trails: %1$d first visits, %2$d repeat visits, %3$d done</string>
+    <string name="passport_summary_summits">Summits: %1$d new, %2$d again</string>
+    <string name="passport_summary_states">States: %1$s</string>
+    <string name="passport_summary_parks">National parks: %1$s</string>
+    <string name="passport_summary_footer">From my Ridgeline GPS trail passport</string>
 </resources>

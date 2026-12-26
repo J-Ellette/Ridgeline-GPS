@@ -170,3 +170,9 @@ interface HazardRepository {
     /** Signing out: this account's reports (sent or not) leave the phone. */
     suspend fun forgetMine()
 }
+
+/** A recording's origin (Session E03): recorded in the app. */
+const val ORIGIN_RECORDED = "RECORDED"
+
+/** A recording's origin (Session E03): imported from a file. */
+const val ORIGIN_IMPORTED = "IMPORTED"
